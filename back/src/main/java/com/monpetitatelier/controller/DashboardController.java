@@ -3,7 +3,6 @@ package com.monpetitatelier.controller;
 import com.monpetitatelier.dto.response.AppointmentResponse;
 import com.monpetitatelier.dto.response.DashboardResponse;
 import com.monpetitatelier.entity.Appointment;
-import com.monpetitatelier.service.AppointmentService;
 import com.monpetitatelier.service.DashboardService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -19,20 +18,26 @@ import java.util.stream.Collectors;
 public class DashboardController {
 
     private final DashboardService dashboardService;
-    private final AppointmentService appointmentService;
 
     @GetMapping
     public ResponseEntity<DashboardResponse> getDashboard(@PathVariable UUID garageId) {
-        DashboardResponse stats = dashboardService.getDashboardStats(garageId);
+        DashboardService.DashboardStats stats = dashboardService.getDashboardStats(garageId);
 
-        List<Appointment> upcoming = appointmentService.getUpcomingAppointments(garageId);
-        List<AppointmentResponse> upcomingResponses = upcoming.stream()
+        List<AppointmentResponse> upcomingResponses = stats.upcomingAppointments().stream()
                 .map(this::mapToAppointmentResponse)
                 .collect(Collectors.toList());
 
-        stats.setUpcomingAppointments(upcomingResponses);
+        DashboardResponse response = DashboardResponse.builder()
+                .todayAppointments(stats.todayAppointments())
+                .weekAppointments(stats.weekAppointments())
+                .totalClients(stats.totalClients())
+                .totalVehicles(stats.totalVehicles())
+                .pendingRepairOrders(stats.pendingRepairOrders())
+                .pendingQuotes(stats.pendingQuotes())
+                .upcomingAppointments(upcomingResponses)
+                .build();
 
-        return ResponseEntity.ok(stats);
+        return ResponseEntity.ok(response);
     }
 
     private AppointmentResponse mapToAppointmentResponse(Appointment appointment) {

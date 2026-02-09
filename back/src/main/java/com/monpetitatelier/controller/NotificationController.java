@@ -23,7 +23,7 @@ public class NotificationController {
     @GetMapping
     public ResponseEntity<List<NotificationResponse>> getNotifications(
             @AuthenticationPrincipal UserPrincipal userPrincipal) {
-        List<Notification> notifications = notificationService.getNotificationsByUserId(userPrincipal.getId());
+        List<Notification> notifications = notificationService.getUserNotifications(userPrincipal.getId());
         List<NotificationResponse> responses = notifications.stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
@@ -33,7 +33,7 @@ public class NotificationController {
     @GetMapping("/unread")
     public ResponseEntity<List<NotificationResponse>> getUnreadNotifications(
             @AuthenticationPrincipal UserPrincipal userPrincipal) {
-        List<Notification> notifications = notificationService.getUnreadNotificationsByUserId(userPrincipal.getId());
+        List<Notification> notifications = notificationService.getUnreadNotifications(userPrincipal.getId());
         List<NotificationResponse> responses = notifications.stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
@@ -43,16 +43,16 @@ public class NotificationController {
     @GetMapping("/unread/count")
     public ResponseEntity<Long> getUnreadCount(
             @AuthenticationPrincipal UserPrincipal userPrincipal) {
-        long count = notificationService.getUnreadCountByUserId(userPrincipal.getId());
+        long count = notificationService.getUnreadCount(userPrincipal.getId());
         return ResponseEntity.ok(count);
     }
 
     @PatchMapping("/{id}/read")
-    public ResponseEntity<NotificationResponse> markAsRead(
+    public ResponseEntity<Void> markAsRead(
             @AuthenticationPrincipal UserPrincipal userPrincipal,
             @PathVariable UUID id) {
-        Notification notification = notificationService.markAsRead(userPrincipal.getId(), id);
-        return ResponseEntity.ok(mapToResponse(notification));
+        notificationService.markAsRead(id);
+        return ResponseEntity.ok().build();
     }
 
     private NotificationResponse mapToResponse(Notification notification) {

@@ -24,7 +24,7 @@ public class InvoiceController {
     public ResponseEntity<Page<InvoiceResponse>> listInvoices(@PathVariable UUID garageId,
                                                               @RequestParam(defaultValue = "0") int page,
                                                               @RequestParam(defaultValue = "20") int size) {
-        Page<Invoice> invoices = invoiceService.getInvoicesByGarageId(garageId, PageRequest.of(page, size));
+        Page<Invoice> invoices = invoiceService.getInvoices(garageId, PageRequest.of(page, size));
         Page<InvoiceResponse> responses = invoices.map(this::mapToResponse);
         return ResponseEntity.ok(responses);
     }
@@ -32,7 +32,7 @@ public class InvoiceController {
     @GetMapping("/{id}")
     public ResponseEntity<InvoiceResponse> getInvoice(@PathVariable UUID garageId,
                                                       @PathVariable UUID id) {
-        Invoice invoice = invoiceService.getInvoiceById(garageId, id);
+        Invoice invoice = invoiceService.getInvoiceById(id, garageId);
         return ResponseEntity.ok(mapToResponse(invoice));
     }
 
@@ -43,26 +43,11 @@ public class InvoiceController {
         return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(saved));
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<InvoiceResponse> updateInvoice(@PathVariable UUID garageId,
-                                                         @PathVariable UUID id,
-                                                         @RequestBody Invoice invoiceData) {
-        Invoice updated = invoiceService.updateInvoice(garageId, id, invoiceData);
-        return ResponseEntity.ok(mapToResponse(updated));
-    }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteInvoice(@PathVariable UUID garageId,
-                                              @PathVariable UUID id) {
-        invoiceService.deleteInvoice(garageId, id);
-        return ResponseEntity.noContent().build();
-    }
-
     @PatchMapping("/{id}/status")
     public ResponseEntity<InvoiceResponse> updateStatus(@PathVariable UUID garageId,
                                                         @PathVariable UUID id,
                                                         @RequestParam InvoiceStatus status) {
-        Invoice invoice = invoiceService.updateStatus(garageId, id, status);
+        Invoice invoice = invoiceService.updateInvoiceStatus(id, garageId, status);
         return ResponseEntity.ok(mapToResponse(invoice));
     }
 

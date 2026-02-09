@@ -23,7 +23,7 @@ public class VehicleController {
 
     @GetMapping
     public ResponseEntity<List<VehicleResponse>> listVehicles(@PathVariable UUID garageId) {
-        List<Vehicle> vehicles = vehicleService.getVehiclesByGarageId(garageId);
+        List<Vehicle> vehicles = vehicleService.getVehiclesByGarage(garageId);
         List<VehicleResponse> responses = vehicles.stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
@@ -33,7 +33,7 @@ public class VehicleController {
     @GetMapping("/{id}")
     public ResponseEntity<VehicleResponse> getVehicle(@PathVariable UUID garageId,
                                                       @PathVariable UUID id) {
-        Vehicle vehicle = vehicleService.getVehicleById(garageId, id);
+        Vehicle vehicle = vehicleService.getVehicleById(id, garageId);
         return ResponseEntity.ok(mapToResponse(vehicle));
     }
 
@@ -74,21 +74,21 @@ public class VehicleController {
                 .notes(request.getNotes())
                 .build();
 
-        Vehicle updated = vehicleService.updateVehicle(garageId, id, vehicle);
+        Vehicle updated = vehicleService.updateVehicle(id, garageId, vehicle);
         return ResponseEntity.ok(mapToResponse(updated));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteVehicle(@PathVariable UUID garageId,
                                               @PathVariable UUID id) {
-        vehicleService.deleteVehicle(garageId, id);
+        vehicleService.deleteVehicle(id, garageId);
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/client/{clientId}")
     public ResponseEntity<List<VehicleResponse>> getVehiclesByClient(@PathVariable UUID garageId,
                                                                      @PathVariable UUID clientId) {
-        List<Vehicle> vehicles = vehicleService.getVehiclesByClientId(garageId, clientId);
+        List<Vehicle> vehicles = vehicleService.getVehiclesByClient(clientId);
         List<VehicleResponse> responses = vehicles.stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());

@@ -106,14 +106,14 @@ public class GarageController {
                 .estimatedPrice(request.getEstimatedPrice())
                 .build();
 
-        GarageService updated = garageManagementService.updateService(garageId, serviceId, service);
+        GarageService updated = garageManagementService.updateService(serviceId, service);
         return ResponseEntity.ok(mapToServiceResponse(updated));
     }
 
     @DeleteMapping("/{garageId}/services/{serviceId}")
     public ResponseEntity<Void> deleteService(@PathVariable UUID garageId,
                                               @PathVariable UUID serviceId) {
-        garageManagementService.deleteService(garageId, serviceId);
+        garageManagementService.deleteService(serviceId);
         return ResponseEntity.noContent().build();
     }
 

@@ -27,7 +27,7 @@ public class ClientController {
     public ResponseEntity<Page<ClientResponse>> listClients(@PathVariable UUID garageId,
                                                             @RequestParam(defaultValue = "0") int page,
                                                             @RequestParam(defaultValue = "20") int size) {
-        Page<Client> clients = clientService.getClientsByGarageId(garageId, PageRequest.of(page, size));
+        Page<Client> clients = clientService.getClients(garageId, PageRequest.of(page, size));
         Page<ClientResponse> responses = clients.map(this::mapToResponse);
         return ResponseEntity.ok(responses);
     }
@@ -45,7 +45,7 @@ public class ClientController {
     @GetMapping("/{id}")
     public ResponseEntity<ClientResponse> getClient(@PathVariable UUID garageId,
                                                     @PathVariable UUID id) {
-        Client client = clientService.getClientById(garageId, id);
+        Client client = clientService.getClientById(id, garageId);
         return ResponseEntity.ok(mapToResponse(client));
     }
 
@@ -84,14 +84,14 @@ public class ClientController {
                 .consentGiven(request.isConsentGiven())
                 .build();
 
-        Client updated = clientService.updateClient(garageId, id, client);
+        Client updated = clientService.updateClient(id, garageId, client);
         return ResponseEntity.ok(mapToResponse(updated));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteClient(@PathVariable UUID garageId,
                                              @PathVariable UUID id) {
-        clientService.deleteClient(garageId, id);
+        clientService.deleteClient(id, garageId);
         return ResponseEntity.noContent().build();
     }
 

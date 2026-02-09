@@ -4,8 +4,11 @@ import com.monpetitatelier.dto.request.AppointmentRequest;
 import com.monpetitatelier.dto.response.AppointmentResponse;
 import com.monpetitatelier.dto.response.TimeSlotResponse;
 import com.monpetitatelier.entity.Appointment;
+import com.monpetitatelier.entity.GarageService;
 import com.monpetitatelier.entity.enums.AppointmentStatus;
 import com.monpetitatelier.service.AppointmentService;
+import com.monpetitatelier.service.GarageManagementService;
+import com.monpetitatelier.service.VehicleService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -23,11 +26,13 @@ import java.util.stream.Collectors;
 public class AppointmentController {
 
     private final AppointmentService appointmentService;
+    private final GarageManagementService garageManagementService;
+    private final VehicleService vehicleService;
 
     @GetMapping
     public ResponseEntity<List<AppointmentResponse>> listByDate(@PathVariable UUID garageId,
                                                                 @RequestParam LocalDate date) {
-        List<Appointment> appointments = appointmentService.getAppointmentsByDate(garageId, date);
+        List<Appointment> appointments = appointmentService.getAppointmentsByGarage(garageId, date);
         List<AppointmentResponse> responses = appointments.stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
@@ -37,7 +42,7 @@ public class AppointmentController {
     @GetMapping("/week")
     public ResponseEntity<List<AppointmentResponse>> listByWeek(@PathVariable UUID garageId,
                                                                 @RequestParam LocalDate weekStart) {
-        List<Appointment> appointments = appointmentService.getAppointmentsByWeek(garageId, weekStart);
+        List<Appointment> appointments = appointmentService.getAppointmentsByGarageAndWeek(garageId, weekStart);
         List<AppointmentResponse> responses = appointments.stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
@@ -48,49 +53,65 @@ public class AppointmentController {
     public ResponseEntity<List<TimeSlotResponse>> getAvailableSlots(@PathVariable UUID garageId,
                                                                     @RequestParam LocalDate date,
                                                                     @RequestParam UUID serviceId) {
-        List<TimeSlotResponse> slots = appointmentService.getAvailableSlots(garageId, date, serviceId);
-        return ResponseEntity.ok(slots);
+        List<AppointmentService.TimeSlot> slots = appointmentService.getAvailableSlots(garageId, date, serviceId);
+        List<TimeSlotResponse> responses = slots.stream()
+                .map(ts -> TimeSlotResponse.builder()
+                        .startTime(ts.startTime())
+                        .endTime(ts.endTime())
+                        .available(true)
+                        .build())
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(responses);
     }
 
     @PostMapping
     public ResponseEntity<AppointmentResponse> createAppointment(@PathVariable UUID garageId,
                                                                  @Valid @RequestBody AppointmentRequest request) {
-        Appointment appointment = Appointment.builder()
+        GarageService service = garageManagementService.getServiceById(request.getServiceId());
+
+        Appointment.AppointmentBuilder builder = Appointment.builder()
                 .startTime(request.getStartTime())
+                .endTime(request.getStartTime().plusMinutes(service.getDurationMinutes()))
                 .status(AppointmentStatus.PENDING)
                 .clientNotes(request.getClientNotes())
-                .build();
+                .garage(garageManagementService.getGarageById(garageId))
+                .service(service);
 
-        Appointment saved = appointmentService.createAppointment(garageId, appointment,
-                request.getServiceId(), request.getVehicleId(), request.getMechanicId());
+        if (request.getVehicleId() != null) {
+            var vehicle = vehicleService.getVehicleById(request.getVehicleId(), garageId);
+            builder.vehicle(vehicle);
+            builder.client(vehicle.getClient());
+        }
+
+        Appointment saved = appointmentService.createAppointment(garageId, builder.build());
         return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(saved));
     }
 
     @PatchMapping("/{id}/confirm")
     public ResponseEntity<AppointmentResponse> confirmAppointment(@PathVariable UUID garageId,
                                                                   @PathVariable UUID id) {
-        Appointment appointment = appointmentService.updateStatus(garageId, id, AppointmentStatus.CONFIRMED);
+        Appointment appointment = appointmentService.confirmAppointment(id);
         return ResponseEntity.ok(mapToResponse(appointment));
     }
 
     @PatchMapping("/{id}/start")
     public ResponseEntity<AppointmentResponse> startAppointment(@PathVariable UUID garageId,
                                                                 @PathVariable UUID id) {
-        Appointment appointment = appointmentService.updateStatus(garageId, id, AppointmentStatus.IN_PROGRESS);
+        Appointment appointment = appointmentService.startAppointment(id);
         return ResponseEntity.ok(mapToResponse(appointment));
     }
 
     @PatchMapping("/{id}/complete")
     public ResponseEntity<AppointmentResponse> completeAppointment(@PathVariable UUID garageId,
                                                                    @PathVariable UUID id) {
-        Appointment appointment = appointmentService.updateStatus(garageId, id, AppointmentStatus.COMPLETED);
+        Appointment appointment = appointmentService.completeAppointment(id);
         return ResponseEntity.ok(mapToResponse(appointment));
     }
 
     @PatchMapping("/{id}/cancel")
     public ResponseEntity<AppointmentResponse> cancelAppointment(@PathVariable UUID garageId,
                                                                  @PathVariable UUID id) {
-        Appointment appointment = appointmentService.updateStatus(garageId, id, AppointmentStatus.CANCELLED);
+        Appointment appointment = appointmentService.cancelAppointment(id);
         return ResponseEntity.ok(mapToResponse(appointment));
     }
 

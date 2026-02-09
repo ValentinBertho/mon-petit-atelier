@@ -6,7 +6,9 @@ import com.monpetitatelier.dto.response.RepairOrderResponse;
 import com.monpetitatelier.entity.RepairOrder;
 import com.monpetitatelier.entity.RepairOrderLine;
 import com.monpetitatelier.entity.enums.RepairOrderStatus;
+import com.monpetitatelier.service.ClientService;
 import com.monpetitatelier.service.RepairOrderService;
+import com.monpetitatelier.service.VehicleService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -26,12 +28,14 @@ import java.util.stream.Collectors;
 public class RepairOrderController {
 
     private final RepairOrderService repairOrderService;
+    private final ClientService clientService;
+    private final VehicleService vehicleService;
 
     @GetMapping
     public ResponseEntity<Page<RepairOrderResponse>> listRepairOrders(@PathVariable UUID garageId,
                                                                       @RequestParam(defaultValue = "0") int page,
                                                                       @RequestParam(defaultValue = "20") int size) {
-        Page<RepairOrder> orders = repairOrderService.getRepairOrdersByGarageId(garageId, PageRequest.of(page, size));
+        Page<RepairOrder> orders = repairOrderService.getRepairOrders(garageId, PageRequest.of(page, size));
         Page<RepairOrderResponse> responses = orders.map(this::mapToResponse);
         return ResponseEntity.ok(responses);
     }
@@ -39,7 +43,7 @@ public class RepairOrderController {
     @GetMapping("/{id}")
     public ResponseEntity<RepairOrderResponse> getRepairOrder(@PathVariable UUID garageId,
                                                               @PathVariable UUID id) {
-        RepairOrder order = repairOrderService.getRepairOrderById(garageId, id);
+        RepairOrder order = repairOrderService.getRepairOrderById(id, garageId);
         return ResponseEntity.ok(mapToResponse(order));
     }
 
@@ -53,6 +57,13 @@ public class RepairOrderController {
                 .hourlyRate(request.getHourlyRate())
                 .status(RepairOrderStatus.DRAFT)
                 .build();
+
+        if (request.getClientId() != null) {
+            order.setClient(clientService.getClientById(request.getClientId(), garageId));
+        }
+        if (request.getVehicleId() != null) {
+            order.setVehicle(vehicleService.getVehicleById(request.getVehicleId(), garageId));
+        }
 
         if (request.getLines() != null) {
             List<RepairOrderLine> lines = request.getLines().stream()
@@ -68,9 +79,7 @@ public class RepairOrderController {
             order.setLines(lines);
         }
 
-        RepairOrder saved = repairOrderService.createRepairOrder(garageId, order,
-                request.getClientId(), request.getVehicleId(),
-                request.getMechanicId(), request.getAppointmentId());
+        RepairOrder saved = repairOrderService.createRepairOrder(garageId, order);
         return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(saved));
     }
 
@@ -98,7 +107,7 @@ public class RepairOrderController {
             order.setLines(lines);
         }
 
-        RepairOrder updated = repairOrderService.updateRepairOrder(garageId, id, order);
+        RepairOrder updated = repairOrderService.updateRepairOrder(id, garageId, order);
         return ResponseEntity.ok(mapToResponse(updated));
     }
 
@@ -106,7 +115,7 @@ public class RepairOrderController {
     public ResponseEntity<RepairOrderResponse> updateStatus(@PathVariable UUID garageId,
                                                             @PathVariable UUID id,
                                                             @RequestParam RepairOrderStatus status) {
-        RepairOrder order = repairOrderService.updateStatus(garageId, id, status);
+        RepairOrder order = repairOrderService.updateStatus(id, garageId, status);
         return ResponseEntity.ok(mapToResponse(order));
     }
 

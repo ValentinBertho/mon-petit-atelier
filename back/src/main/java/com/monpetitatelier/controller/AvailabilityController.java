@@ -3,7 +3,6 @@ package com.monpetitatelier.controller;
 import com.monpetitatelier.dto.request.AvailabilityRequest;
 import com.monpetitatelier.dto.response.AvailabilityResponse;
 import com.monpetitatelier.entity.Availability;
-import com.monpetitatelier.entity.enums.DayOfWeekFlag;
 import com.monpetitatelier.service.AvailabilityService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -24,7 +23,7 @@ public class AvailabilityController {
 
     @GetMapping
     public ResponseEntity<List<AvailabilityResponse>> listAvailabilities(@PathVariable UUID garageId) {
-        List<Availability> availabilities = availabilityService.getAvailabilitiesByGarageId(garageId);
+        List<Availability> availabilities = availabilityService.getAvailabilities(garageId);
         List<AvailabilityResponse> responses = availabilities.stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
@@ -57,14 +56,14 @@ public class AvailabilityController {
                 .slotDurationMinutes(request.getSlotDurationMinutes())
                 .build();
 
-        Availability updated = availabilityService.updateAvailability(garageId, id, availability);
+        Availability updated = availabilityService.updateAvailability(id, availability);
         return ResponseEntity.ok(mapToResponse(updated));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteAvailability(@PathVariable UUID garageId,
                                                    @PathVariable UUID id) {
-        availabilityService.deleteAvailability(garageId, id);
+        availabilityService.deleteAvailability(id);
         return ResponseEntity.noContent().build();
     }
 
