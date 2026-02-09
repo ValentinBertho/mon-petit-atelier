@@ -1,0 +1,49 @@
+<div class="page-header">
+  <h1>Factures</h1>
+</div>
+
+<div class="loading" *ngIf="loading">Chargement...</div>
+
+<div class="card" *ngIf="!loading">
+  <div class="table-container" *ngIf="invoices.length > 0">
+    <table>
+      <thead>
+        <tr>
+          <th>N. Facture</th>
+          <th>Client</th>
+          <th>Date</th>
+          <th>Echeance</th>
+          <th>Statut</th>
+          <th>Total HT</th>
+          <th>Total TTC</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let inv of invoices">
+          <td><strong>{{ inv.invoiceNumber }}</strong></td>
+          <td>{{ inv.clientFullName }}</td>
+          <td>{{ inv.issueDate | date:'dd/MM/yyyy' }}</td>
+          <td>{{ inv.dueDate | date:'dd/MM/yyyy' }}</td>
+          <td><span [class]="getStatusBadgeClass(inv.status)">{{ inv.status }}</span></td>
+          <td>{{ inv.totalHt | number:'1.2-2' }} EUR</td>
+          <td><strong>{{ inv.totalTtc | number:'1.2-2' }} EUR</strong></td>
+          <td class="actions-cell">
+            <button *ngIf="inv.status === 'ISSUED'" class="btn btn-sm btn-success" (click)="updateStatus(inv.id, 'PAID')">Payee</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="empty-state" *ngIf="invoices.length === 0">
+    <h3>Aucune facture</h3>
+    <p>Les factures apparaitront ici une fois generees.</p>
+  </div>
+
+  <div class="pagination" *ngIf="totalPages > 1">
+    <button (click)="goToPage(page - 1)" [disabled]="page === 0">Precedent</button>
+    <span class="page-info">Page {{ page + 1 }} / {{ totalPages }}</span>
+    <button (click)="goToPage(page + 1)" [disabled]="page >= totalPages - 1">Suivant</button>
+  </div>
+</div>

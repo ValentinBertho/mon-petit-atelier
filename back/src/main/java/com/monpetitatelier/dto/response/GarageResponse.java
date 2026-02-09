@@ -1,0 +1,46 @@
+package com.monpetitatelier.dto.response;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class GarageResponse {
+
+    private UUID id;
+
+    private String name;
+
+    private String siret;
+
+    private String addressLine1;
+
+    private String addressLine2;
+
+    private String zipCode;
+
+    private String city;
+
+    private String phone;
+
+    private String email;
+
+    private String description;
+
+    private String slug;
+
+    private String logoUrl;
+
+    private boolean active;
+
+    private String subscriptionPlan;
+
+    private LocalDateTime createdAt;
+}

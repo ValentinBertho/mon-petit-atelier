@@ -1,0 +1,126 @@
+package com.monpetitatelier.service;
+
+import com.monpetitatelier.entity.Garage;
+import com.monpetitatelier.entity.RepairOrder;
+import com.monpetitatelier.entity.RepairOrderLine;
+import com.monpetitatelier.entity.enums.RepairOrderStatus;
+import com.monpetitatelier.exception.ResourceNotFoundException;
+import com.monpetitatelier.repository.ClientRepository;
+import com.monpetitatelier.repository.GarageRepository;
+import com.monpetitatelier.repository.RepairOrderRepository;
+import com.monpetitatelier.repository.VehicleRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+
+@Service
+@RequiredArgsConstructor
+public class RepairOrderService {
+
+    private final RepairOrderRepository repairOrderRepository;
+    private final GarageRepository garageRepository;
+    private final ClientRepository clientRepository;
+    private final VehicleRepository vehicleRepository;
+
+    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd");
+    private static final AtomicInteger SEQUENCE = new AtomicInteger(1);
+
+    @Transactional
+    public RepairOrder createRepairOrder(UUID garageId, RepairOrder order) {
+        Garage garage = garageRepository.findById(garageId)
+                .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
+
+        order.setGarage(garage);
+        order.setOrderNumber(generateOrderNumber());
+        order.setStatus(RepairOrderStatus.DRAFT);
+        calculateTotals(order);
+
+        return repairOrderRepository.save(order);
+    }
+
+    public RepairOrder getRepairOrderById(UUID id, UUID garageId) {
+        return repairOrderRepository.findByIdAndGarageId(id, garageId)
+                .orElseThrow(() -> new ResourceNotFoundException("RepairOrder", "id", id));
+    }
+
+    public Page<RepairOrder> getRepairOrders(UUID garageId, Pageable pageable) {
+        return repairOrderRepository.findByGarageId(garageId, pageable);
+    }
+
+    @Transactional
+    public RepairOrder updateRepairOrder(UUID id, UUID garageId, RepairOrder updates) {
+        RepairOrder order = getRepairOrderById(id, garageId);
+
+        if (updates.getDescription() != null) {
+            order.setDescription(updates.getDescription());
+        }
+        if (updates.getNotes() != null) {
+            order.setNotes(updates.getNotes());
+        }
+        if (updates.getLaborHours() != null) {
+            order.setLaborHours(updates.getLaborHours());
+        }
+        if (updates.getHourlyRate() != null) {
+            order.setHourlyRate(updates.getHourlyRate());
+        }
+        if (updates.getLines() != null && !updates.getLines().isEmpty()) {
+            order.getLines().clear();
+            for (RepairOrderLine line : updates.getLines()) {
+                line.setRepairOrder(order);
+                order.getLines().add(line);
+            }
+        }
+
+        calculateTotals(order);
+        return repairOrderRepository.save(order);
+    }
+
+    @Transactional
+    public RepairOrder updateStatus(UUID id, UUID garageId, RepairOrderStatus status) {
+        RepairOrder order = getRepairOrderById(id, garageId);
+        order.setStatus(status);
+        return repairOrderRepository.save(order);
+    }
+
+    public void calculateTotals(RepairOrder order) {
+        BigDecimal totalParts = BigDecimal.ZERO;
+        BigDecimal totalLabor = BigDecimal.ZERO;
+
+        if (order.getLines() != null) {
+            for (RepairOrderLine line : order.getLines()) {
+                if (line.getTotalPrice() != null) {
+                    if ("PART".equalsIgnoreCase(line.getLineType())) {
+                        totalParts = totalParts.add(line.getTotalPrice());
+                    } else if ("LABOR".equalsIgnoreCase(line.getLineType())) {
+                        totalLabor = totalLabor.add(line.getTotalPrice());
+                    } else {
+                        totalParts = totalParts.add(line.getTotalPrice());
+                    }
+                }
+            }
+        }
+
+        // Also compute labor from hours and rate if provided
+        if (order.getLaborHours() != null && order.getHourlyRate() != null) {
+            totalLabor = totalLabor.add(order.getLaborHours().multiply(order.getHourlyRate()));
+        }
+
+        order.setTotalParts(totalParts);
+        order.setTotalLabor(totalLabor);
+        order.setTotalAmount(totalParts.add(totalLabor));
+    }
+
+    private String generateOrderNumber() {
+        String datePart = LocalDate.now().format(DATE_FORMAT);
+        int seq = SEQUENCE.getAndIncrement();
+        return String.format("OR-%s-%04d", datePart, seq);
+    }
+}

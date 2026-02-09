@@ -1,0 +1,97 @@
+<div class="loading" *ngIf="loading">Chargement...</div>
+
+<div *ngIf="!loading && repairOrder">
+  <div class="page-header">
+    <h1>OR {{ repairOrder.orderNumber }}</h1>
+    <div class="actions">
+      <span [class]="getStatusBadgeClass(repairOrder.status)">{{ repairOrder.status }}</span>
+      <button *ngIf="repairOrder.status === 'DRAFT'" class="btn btn-success" (click)="updateStatus('IN_PROGRESS')">Demarrer</button>
+      <button *ngIf="repairOrder.status === 'IN_PROGRESS'" class="btn btn-success" (click)="updateStatus('COMPLETED')">Terminer</button>
+      <a routerLink="/repair-orders" class="btn btn-secondary">Retour</a>
+    </div>
+  </div>
+
+  <div class="detail-grid">
+    <!-- Info -->
+    <div class="card">
+      <div class="card-header"><h3>Informations</h3></div>
+      <div class="detail-row">
+        <span class="detail-label">Client</span>
+        <span class="detail-value">{{ repairOrder.clientFullName }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Vehicule</span>
+        <span class="detail-value">{{ repairOrder.vehicleInfo }}</span>
+      </div>
+      <div class="detail-row" *ngIf="repairOrder.mechanicFullName">
+        <span class="detail-label">Mecanicien</span>
+        <span class="detail-value">{{ repairOrder.mechanicFullName }}</span>
+      </div>
+      <div class="detail-row" *ngIf="repairOrder.description">
+        <span class="detail-label">Description</span>
+        <span class="detail-value">{{ repairOrder.description }}</span>
+      </div>
+      <div class="detail-row" *ngIf="repairOrder.notes">
+        <span class="detail-label">Notes</span>
+        <span class="detail-value">{{ repairOrder.notes }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Date de creation</span>
+        <span class="detail-value">{{ repairOrder.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+      </div>
+    </div>
+
+    <!-- Totals -->
+    <div class="card">
+      <div class="card-header"><h3>Montants</h3></div>
+      <div class="detail-row">
+        <span class="detail-label">Heures de travail</span>
+        <span class="detail-value">{{ repairOrder.laborHours }}h x {{ repairOrder.hourlyRate | number:'1.2-2' }} EUR</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Total main d'oeuvre</span>
+        <span class="detail-value">{{ repairOrder.totalLabor | number:'1.2-2' }} EUR</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Total pieces</span>
+        <span class="detail-value">{{ repairOrder.totalParts | number:'1.2-2' }} EUR</span>
+      </div>
+      <div class="detail-row total-row">
+        <span class="detail-label"><strong>Total</strong></span>
+        <span class="detail-value"><strong>{{ repairOrder.totalAmount | number:'1.2-2' }} EUR</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lines -->
+  <div class="card">
+    <div class="card-header"><h3>Lignes de l'OR</h3></div>
+
+    <div class="table-container" *ngIf="repairOrder.lines && repairOrder.lines.length > 0">
+      <table>
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Quantite</th>
+            <th>Prix unitaire</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let line of repairOrder.lines">
+            <td><span class="badge badge-info">{{ line.lineType }}</span></td>
+            <td>{{ line.description }}</td>
+            <td>{{ line.quantity }}</td>
+            <td>{{ line.unitPrice | number:'1.2-2' }} EUR</td>
+            <td><strong>{{ line.totalPrice | number:'1.2-2' }} EUR</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="empty-state" *ngIf="!repairOrder.lines || repairOrder.lines.length === 0">
+      <p>Aucune ligne ajoutee.</p>
+    </div>
+  </div>
+</div>

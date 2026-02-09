@@ -1,0 +1,119 @@
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border, #e0e0e0);
+
+  h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0;
+  }
+}
+
+.line-item {
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f0f0;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.line-fields {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .form-group {
+    margin-bottom: 0;
+  }
+}
+
+.line-description {
+  flex: 1;
+}
+
+.line-qty {
+  width: 80px;
+  min-width: 80px;
+}
+
+.line-price {
+  width: 120px;
+  min-width: 120px;
+}
+
+.line-tva {
+  width: 90px;
+  min-width: 90px;
+}
+
+.line-total {
+  width: 120px;
+  min-width: 120px;
+  text-align: right;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+// Totals card
+.totals-card {
+  max-width: 350px;
+  margin-left: auto;
+}
+
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  font-size: 0.95rem;
+  border-bottom: 1px solid #f0f0f0;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.grand-total {
+  padding-top: 12px;
+  margin-top: 4px;
+  border-top: 2px solid var(--border, #e0e0e0);
+  font-size: 1.15rem;
+
+  strong {
+    color: var(--primary, #e94560);
+    font-size: 1.3rem;
+  }
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+}
+
+@media (max-width: 768px) {
+  .line-fields {
+    flex-wrap: wrap;
+  }
+
+  .line-qty,
+  .line-price,
+  .line-tva {
+    width: 100%;
+  }
+
+  .line-total {
+    width: 100%;
+    text-align: left;
+    padding: 4px 0;
+  }
+
+  .totals-card {
+    max-width: 100%;
+  }
+}

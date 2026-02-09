@@ -1,0 +1,45 @@
+export interface RepairOrder {
+  id: string;
+  orderNumber: string;
+  status: string;
+  description: string;
+  notes: string;
+  laborHours: number;
+  hourlyRate: number;
+  totalParts: number;
+  totalLabor: number;
+  totalAmount: number;
+  clientFullName: string;
+  vehicleInfo: string;
+  mechanicFullName: string;
+  lines: RepairOrderLine[];
+  createdAt: string;
+}
+
+export interface RepairOrderLine {
+  id: string;
+  description: string;
+  quantity: number;
+  unitPrice: number;
+  totalPrice: number;
+  lineType: string;
+}
+
+export interface RepairOrderRequest {
+  description?: string;
+  notes?: string;
+  clientId: string;
+  vehicleId: string;
+  mechanicId?: string;
+  appointmentId?: string;
+  laborHours?: number;
+  hourlyRate?: number;
+  lines?: RepairOrderLineRequest[];
+}
+
+export interface RepairOrderLineRequest {
+  description: string;
+  quantity: number;
+  unitPrice: number;
+  lineType: string;
+}

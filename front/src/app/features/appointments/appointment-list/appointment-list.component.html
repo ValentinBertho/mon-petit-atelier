@@ -1,0 +1,55 @@
+<div class="page-header">
+  <h1>Liste des rendez-vous</h1>
+  <div class="actions">
+    <a routerLink="/appointments" class="btn btn-secondary">Vue planning</a>
+    <a routerLink="/appointments/new" class="btn btn-primary">Nouveau RDV</a>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <div class="form-group">
+    <label for="date">Date</label>
+    <input id="date" type="date" class="form-control" [(ngModel)]="selectedDate" (change)="onDateChange()" />
+  </div>
+</div>
+
+<div class="loading" *ngIf="loading">Chargement...</div>
+
+<div class="card" *ngIf="!loading">
+  <div class="table-container" *ngIf="appointments.length > 0">
+    <table>
+      <thead>
+        <tr>
+          <th>Heure</th>
+          <th>Client</th>
+          <th>Telephone</th>
+          <th>Vehicule</th>
+          <th>Service</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let apt of appointments">
+          <td>{{ apt.startTime | date:'HH:mm' }} - {{ apt.endTime | date:'HH:mm' }}</td>
+          <td><strong>{{ apt.clientFullName }}</strong></td>
+          <td>{{ apt.clientPhone || '-' }}</td>
+          <td>{{ apt.vehicleInfo || '-' }}</td>
+          <td>{{ apt.serviceName }}</td>
+          <td><span [class]="getStatusBadgeClass(apt.status)">{{ apt.status }}</span></td>
+          <td class="actions-cell">
+            <button *ngIf="apt.status === 'PENDING'" class="btn btn-sm btn-success" (click)="confirmAppointment(apt.id)">Confirmer</button>
+            <button *ngIf="apt.status === 'CONFIRMED'" class="btn btn-sm btn-primary" (click)="startAppointment(apt.id)">Demarrer</button>
+            <button *ngIf="apt.status === 'IN_PROGRESS'" class="btn btn-sm btn-success" (click)="completeAppointment(apt.id)">Terminer</button>
+            <button *ngIf="apt.status !== 'CANCELLED' && apt.status !== 'COMPLETED'" class="btn btn-sm btn-danger" (click)="cancelAppointment(apt.id)">Annuler</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="empty-state" *ngIf="appointments.length === 0">
+    <h3>Aucun rendez-vous</h3>
+    <p>Pas de rendez-vous pour cette date.</p>
+  </div>
+</div>

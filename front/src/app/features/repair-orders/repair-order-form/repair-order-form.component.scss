@@ -1,0 +1,116 @@
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border, #e0e0e0);
+
+  h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0;
+  }
+}
+
+.labor-total {
+  padding: 12px 0;
+  text-align: right;
+  font-size: 0.95rem;
+  color: var(--text, #333);
+}
+
+// Lines
+.line-item {
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f0f0;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.line-fields {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .form-group {
+    margin-bottom: 0;
+  }
+}
+
+.line-type {
+  width: 120px;
+  min-width: 120px;
+}
+
+.line-description {
+  flex: 1;
+}
+
+.line-qty {
+  width: 80px;
+  min-width: 80px;
+}
+
+.line-price {
+  width: 120px;
+  min-width: 120px;
+}
+
+.line-total {
+  width: 110px;
+  min-width: 110px;
+  text-align: right;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.lines-total {
+  padding: 12px 0;
+  text-align: right;
+  font-size: 0.95rem;
+  border-top: 1px solid var(--border, #e0e0e0);
+  margin-top: 8px;
+}
+
+.grand-total-card {
+  background: rgba(233, 69, 96, 0.05);
+  border: 2px solid var(--primary, #e94560);
+}
+
+.grand-total {
+  text-align: right;
+  font-size: 1.2rem;
+
+  strong {
+    color: var(--primary, #e94560);
+    font-size: 1.4rem;
+  }
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+}
+
+@media (max-width: 768px) {
+  .line-fields {
+    flex-wrap: wrap;
+  }
+
+  .line-type,
+  .line-qty,
+  .line-price {
+    width: 100%;
+  }
+
+  .line-total {
+    width: 100%;
+    text-align: left;
+    padding: 4px 0;
+  }
+}

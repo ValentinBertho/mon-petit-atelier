@@ -1,0 +1,39 @@
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { Quote, QuoteRequest } from '../models/quote.model';
+import { environment } from '../../../environments/environment';
+
+@Injectable({ providedIn: 'root' })
+export class QuoteService {
+  private readonly apiUrl = environment.apiUrl;
+
+  constructor(private http: HttpClient) {}
+
+  getQuotes(garageId: string, page: number, size: number): Observable<any> {
+    const params = new HttpParams()
+      .set('page', page.toString())
+      .set('size', size.toString());
+    return this.http.get<any>(`${this.apiUrl}/garages/${garageId}/quotes`, { params });
+  }
+
+  getQuote(garageId: string, id: string): Observable<Quote> {
+    return this.http.get<Quote>(`${this.apiUrl}/garages/${garageId}/quotes/${id}`);
+  }
+
+  createQuote(garageId: string, request: QuoteRequest): Observable<Quote> {
+    return this.http.post<Quote>(`${this.apiUrl}/garages/${garageId}/quotes`, request);
+  }
+
+  updateQuote(garageId: string, id: string, request: QuoteRequest): Observable<Quote> {
+    return this.http.put<Quote>(`${this.apiUrl}/garages/${garageId}/quotes/${id}`, request);
+  }
+
+  deleteQuote(garageId: string, id: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/garages/${garageId}/quotes/${id}`);
+  }
+
+  updateStatus(garageId: string, id: string, status: string): Observable<Quote> {
+    return this.http.patch<Quote>(`${this.apiUrl}/garages/${garageId}/quotes/${id}/status`, { status });
+  }
+}

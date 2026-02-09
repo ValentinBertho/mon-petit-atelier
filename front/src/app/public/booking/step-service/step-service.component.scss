@@ -1,0 +1,102 @@
+@import '../booking-shared';
+
+.services-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.service-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 20px;
+  background: $bg-white;
+  border: 2px solid $border-color;
+  border-radius: $radius-md;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+  font-family: inherit;
+
+  &:hover {
+    border-color: $primary;
+    box-shadow: $shadow-md;
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+.service-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.service-name {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: $text-dark;
+  margin: 0 0 4px 0;
+}
+
+.service-description {
+  font-size: 0.875rem;
+  color: $text-medium;
+  margin: 0 0 8px 0;
+  line-height: 1.4;
+}
+
+.service-duration {
+  font-size: 0.8rem;
+  color: $text-light;
+  font-weight: 500;
+  background: $bg-light;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.service-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  margin-left: 16px;
+}
+
+.service-price {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: $primary;
+  white-space: nowrap;
+}
+
+.service-arrow {
+  color: $text-light;
+  display: flex;
+  align-items: center;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 48px 20px;
+  color: $text-medium;
+  font-size: 1rem;
+}
+
+@media (max-width: 640px) {
+  .service-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .service-right {
+    margin-left: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+}

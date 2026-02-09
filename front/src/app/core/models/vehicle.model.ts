@@ -1,0 +1,30 @@
+export interface Vehicle {
+  id: string;
+  registrationNumber: string;
+  brand: string;
+  model: string;
+  year: number;
+  vin: string;
+  fuelType: string;
+  mileage: number;
+  nextMotDate: string;
+  nextServiceDate: string;
+  notes: string;
+  clientId: string;
+  clientFullName: string;
+  createdAt: string;
+}
+
+export interface VehicleRequest {
+  registrationNumber: string;
+  brand?: string;
+  model?: string;
+  year?: number;
+  vin?: string;
+  fuelType?: string;
+  mileage?: number;
+  nextMotDate?: string;
+  nextServiceDate?: string;
+  notes?: string;
+  clientId: string;
+}

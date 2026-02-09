@@ -1,0 +1,84 @@
+<div class="booking-layout">
+
+  <!-- Header -->
+  <div class="booking-header">
+    <h1 class="garage-name">{{ bookingState.state.garageSlug }}</h1>
+    <div class="booking-progress">
+      <div class="step completed">1. Prestation</div>
+      <div class="step active">2. Creneau</div>
+      <div class="step">3. Vehicule</div>
+      <div class="step">4. Coordonnees</div>
+      <div class="step">5. Confirmation</div>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="booking-content">
+    <h2 class="step-title">Choisissez un creneau</h2>
+
+    <!-- Selected service recap -->
+    <div class="recap-badge">
+      {{ bookingState.state.serviceName }}
+    </div>
+
+    <!-- Date picker -->
+    <div class="date-picker-section">
+      <label class="form-label" for="date-input">Date souhaitee</label>
+      <input
+        id="date-input"
+        type="date"
+        class="form-input date-input"
+        [(ngModel)]="selectedDate"
+        [min]="minDate"
+        (change)="onDateChange()"
+      />
+    </div>
+
+    <!-- Selected date display -->
+    <p class="selected-date-label" *ngIf="selectedDate">
+      {{ formatSelectedDate() }}
+    </p>
+
+    <!-- Loading -->
+    <div class="booking-loading" *ngIf="loading">
+      <div class="spinner"></div>
+      <p>Recherche des creneaux disponibles...</p>
+    </div>
+
+    <!-- Slots grid -->
+    <div class="slots-section" *ngIf="!loading && slotsLoaded">
+      <div class="slots-grid" *ngIf="slots.length > 0">
+        <button
+          *ngFor="let slot of slots"
+          class="slot-btn"
+          [class.selected]="isSelected(slot)"
+          (click)="selectSlot(slot)"
+          type="button"
+        >
+          {{ formatSlotTime(slot.startTime) }}
+        </button>
+      </div>
+
+      <div class="no-slots" *ngIf="slots.length === 0">
+        <p>Aucun creneau disponible pour cette date.</p>
+        <p class="no-slots-hint">Essayez une autre date.</p>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="form-actions">
+      <button class="btn-back" (click)="goBack()" type="button">
+        Retour
+      </button>
+      <button
+        class="btn-primary"
+        (click)="goNext()"
+        [disabled]="!selectedSlot || !selectedDate"
+        type="button"
+      >
+        Suivant
+      </button>
+    </div>
+  </div>
+
+</div>

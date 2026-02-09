@@ -1,0 +1,56 @@
+<div class="page-header">
+  <h1>Ordres de reparation</h1>
+  <div class="actions">
+    <a routerLink="/repair-orders/new" class="btn btn-primary">Nouvel OR</a>
+  </div>
+</div>
+
+<div class="loading" *ngIf="loading">Chargement...</div>
+
+<div class="card" *ngIf="!loading">
+  <div class="table-container" *ngIf="repairOrders.length > 0">
+    <table>
+      <thead>
+        <tr>
+          <th>N. OR</th>
+          <th>Client</th>
+          <th>Vehicule</th>
+          <th>Description</th>
+          <th>Statut</th>
+          <th>Total</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let ro of repairOrders">
+          <td>
+            <a [routerLink]="['/repair-orders', ro.id]"><strong>{{ ro.orderNumber }}</strong></a>
+          </td>
+          <td>{{ ro.clientFullName }}</td>
+          <td>{{ ro.vehicleInfo }}</td>
+          <td class="description-cell">{{ ro.description || '-' }}</td>
+          <td><span [class]="getStatusBadgeClass(ro.status)">{{ ro.status }}</span></td>
+          <td><strong>{{ ro.totalAmount | number:'1.2-2' }} EUR</strong></td>
+          <td class="actions-cell">
+            <a [routerLink]="['/repair-orders', ro.id]" class="btn btn-sm btn-secondary">Voir</a>
+            <button *ngIf="ro.status === 'DRAFT'" class="btn btn-sm btn-success" (click)="updateStatus(ro.id, 'IN_PROGRESS')">Demarrer</button>
+            <button *ngIf="ro.status === 'IN_PROGRESS'" class="btn btn-sm btn-success" (click)="updateStatus(ro.id, 'COMPLETED')">Terminer</button>
+            <button *ngIf="ro.status === 'DRAFT'" class="btn btn-sm btn-danger" (click)="deleteRepairOrder(ro.id)">Supprimer</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="empty-state" *ngIf="repairOrders.length === 0">
+    <h3>Aucun ordre de reparation</h3>
+    <p>Creez votre premier OR pour commencer.</p>
+    <a routerLink="/repair-orders/new" class="btn btn-primary">Creer un OR</a>
+  </div>
+
+  <div class="pagination" *ngIf="totalPages > 1">
+    <button (click)="goToPage(page - 1)" [disabled]="page === 0">Precedent</button>
+    <span class="page-info">Page {{ page + 1 }} / {{ totalPages }}</span>
+    <button (click)="goToPage(page + 1)" [disabled]="page >= totalPages - 1">Suivant</button>
+  </div>
+</div>

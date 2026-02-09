@@ -1,0 +1,37 @@
+package com.monpetitatelier.dto.response;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class GaragePublicResponse {
+
+    private String name;
+
+    private String slug;
+
+    private String addressLine1;
+
+    private String zipCode;
+
+    private String city;
+
+    private String phone;
+
+    private String email;
+
+    private String description;
+
+    private String logoUrl;
+
+    private List<GarageServiceResponse> services;
+
+    private List<AvailabilityResponse> availabilities;
+}

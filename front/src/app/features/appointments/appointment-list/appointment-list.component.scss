@@ -1,0 +1,15 @@
+.filter-bar {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+
+  .form-group {
+    margin-bottom: 0;
+  }
+}
+
+.actions-cell {
+  display: flex;
+  gap: 4px;
+  flex-wrap: nowrap;
+}

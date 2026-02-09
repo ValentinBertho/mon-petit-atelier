@@ -1,0 +1,120 @@
+<div class="booking-layout">
+
+  <!-- Header -->
+  <div class="booking-header">
+    <h1 class="garage-name">{{ bookingState.state.garageSlug }}</h1>
+    <div class="booking-progress">
+      <div class="step completed">1. Prestation</div>
+      <div class="step completed">2. Creneau</div>
+      <div class="step completed">3. Vehicule</div>
+      <div class="step active">4. Coordonnees</div>
+      <div class="step">5. Confirmation</div>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="booking-content">
+    <h2 class="step-title">Vos coordonnees</h2>
+
+    <form (ngSubmit)="goNext()" #clientForm="ngForm">
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="firstName">Prenom *</label>
+          <input
+            id="firstName"
+            type="text"
+            class="form-input"
+            [(ngModel)]="firstName"
+            name="firstName"
+            placeholder="Votre prenom"
+            required
+            #fnInput="ngModel"
+          />
+          <p class="form-error" *ngIf="fnInput.invalid && fnInput.touched">
+            Le prenom est requis.
+          </p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="lastName">Nom *</label>
+          <input
+            id="lastName"
+            type="text"
+            class="form-input"
+            [(ngModel)]="lastName"
+            name="lastName"
+            placeholder="Votre nom"
+            required
+            #lnInput="ngModel"
+          />
+          <p class="form-error" *ngIf="lnInput.invalid && lnInput.touched">
+            Le nom est requis.
+          </p>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="email">Email *</label>
+        <input
+          id="email"
+          type="email"
+          class="form-input"
+          [(ngModel)]="email"
+          name="email"
+          placeholder="votre@email.com"
+          required
+          email
+          #emailInput="ngModel"
+        />
+        <p class="form-error" *ngIf="emailInput.invalid && emailInput.touched">
+          Veuillez saisir un email valide.
+        </p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="phone">Telephone *</label>
+        <input
+          id="phone"
+          type="tel"
+          class="form-input"
+          [(ngModel)]="phone"
+          name="phone"
+          placeholder="06 12 34 56 78"
+          required
+          #phoneInput="ngModel"
+        />
+        <p class="form-error" *ngIf="phoneInput.invalid && phoneInput.touched">
+          Le telephone est requis.
+        </p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="clientNotes">Notes (optionnel)</label>
+        <textarea
+          id="clientNotes"
+          class="form-input"
+          [(ngModel)]="clientNotes"
+          name="clientNotes"
+          placeholder="Informations complementaires, symptomes du vehicule..."
+          rows="3"
+        ></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn-back" (click)="goBack()" type="button">
+          Retour
+        </button>
+        <button
+          class="btn-primary"
+          type="submit"
+          [disabled]="!isValid"
+        >
+          Confirmer le rendez-vous
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+</div>

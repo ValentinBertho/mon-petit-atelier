@@ -1,0 +1,58 @@
+<div class="booking-layout">
+
+  <!-- Header -->
+  <div class="booking-header">
+    <h1 class="garage-name" *ngIf="garage">{{ garage.name }}</h1>
+    <div class="booking-progress">
+      <div class="step active">1. Prestation</div>
+      <div class="step">2. Creneau</div>
+      <div class="step">3. Vehicule</div>
+      <div class="step">4. Coordonnees</div>
+      <div class="step">5. Confirmation</div>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="booking-content" *ngIf="!loading && !error">
+    <h2 class="step-title">Choisissez une prestation</h2>
+
+    <div class="services-list">
+      <button
+        class="service-card"
+        *ngFor="let service of activeServices"
+        (click)="selectService(service)"
+        type="button"
+      >
+        <div class="service-info">
+          <h3 class="service-name">{{ service.name }}</h3>
+          <p class="service-description" *ngIf="service.description">{{ service.description }}</p>
+          <span class="service-duration">{{ formatDuration(service.durationMinutes) }}</span>
+        </div>
+        <div class="service-right">
+          <span class="service-price">{{ formatPrice(service.estimatedPrice) }}</span>
+          <span class="service-arrow">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </span>
+        </div>
+      </button>
+    </div>
+
+    <div class="empty-state" *ngIf="activeServices.length === 0">
+      <p>Aucune prestation disponible pour le moment.</p>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="booking-loading" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Chargement des prestations...</p>
+  </div>
+
+  <!-- Error -->
+  <div class="booking-error" *ngIf="error">
+    <p>Impossible de charger les prestations. Veuillez reessayer.</p>
+  </div>
+
+</div>

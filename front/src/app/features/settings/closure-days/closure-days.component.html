@@ -1,0 +1,60 @@
+<div class="page-header">
+  <h1>Jours de fermeture</h1>
+  <div class="actions">
+    <a routerLink="/settings/garage" class="btn btn-secondary">Retour</a>
+  </div>
+</div>
+
+<div class="loading" *ngIf="loading">Chargement...</div>
+
+<div *ngIf="!loading">
+  <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+  <div class="alert alert-success" *ngIf="success">{{ success }}</div>
+
+  <!-- Add Closure Day -->
+  <div class="card">
+    <div class="card-header"><h3>Ajouter un jour de fermeture</h3></div>
+
+    <div class="add-form">
+      <div class="form-group">
+        <label for="newDate">Date *</label>
+        <input id="newDate" type="date" class="form-control" [(ngModel)]="newDate" />
+      </div>
+      <div class="form-group">
+        <label for="newReason">Motif</label>
+        <input id="newReason" type="text" class="form-control" [(ngModel)]="newReason" placeholder="Jour ferie, conges, etc." />
+      </div>
+      <button class="btn btn-primary" (click)="addClosureDay()">Ajouter</button>
+    </div>
+  </div>
+
+  <!-- Closure Days List -->
+  <div class="card">
+    <div class="card-header"><h3>Jours de fermeture planifies</h3></div>
+
+    <div class="table-container" *ngIf="closureDays.length > 0">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Motif</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let cd of closureDays">
+            <td><strong>{{ cd.date | date:'EEEE dd MMMM yyyy':'':'fr-FR' }}</strong></td>
+            <td>{{ cd.reason || '-' }}</td>
+            <td>
+              <button class="btn btn-sm btn-danger" (click)="deleteClosureDay(cd.id!)">Supprimer</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="empty-state" *ngIf="closureDays.length === 0">
+      <p>Aucun jour de fermeture planifie.</p>
+    </div>
+  </div>
+</div>

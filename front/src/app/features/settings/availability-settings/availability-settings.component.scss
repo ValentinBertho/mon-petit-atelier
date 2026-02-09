@@ -1,0 +1,120 @@
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border, #e0e0e0);
+
+  h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0;
+  }
+}
+
+.hint {
+  font-size: 0.85rem;
+  color: var(--text-light, #777);
+  margin-bottom: 20px;
+}
+
+.availability-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.day-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  padding: 12px 0;
+  border-bottom: 1px solid #f0f0f0;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.day-info {
+  width: 160px;
+  min-width: 160px;
+}
+
+.day-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-weight: 500;
+
+  input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary, #e94560);
+  }
+}
+
+.day-name {
+  font-size: 0.95rem;
+}
+
+.day-times {
+  flex: 1;
+}
+
+.time-inputs {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+
+  .form-group {
+    margin-bottom: 0;
+
+    label {
+      font-size: 0.8rem;
+      margin-bottom: 4px;
+    }
+  }
+
+  input {
+    width: 140px;
+  }
+}
+
+.day-closed {
+  padding: 10px 0;
+  color: var(--text-light, #777);
+  font-style: italic;
+  font-size: 0.85rem;
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border, #e0e0e0);
+}
+
+.alert-success {
+  background: rgba(39, 174, 96, 0.1);
+  color: var(--success, #27ae60);
+  padding: 10px 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 0.85rem;
+  border: 1px solid rgba(39, 174, 96, 0.2);
+}
+
+@media (max-width: 768px) {
+  .day-row {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .time-inputs {
+    flex-wrap: wrap;
+  }
+}

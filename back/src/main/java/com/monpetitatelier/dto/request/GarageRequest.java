@@ -1,0 +1,31 @@
+package com.monpetitatelier.dto.request;
+
+import jakarta.validation.constraints.NotBlank;
+import lombok.Data;
+
+@Data
+public class GarageRequest {
+
+    @NotBlank
+    private String name;
+
+    private String siret;
+
+    private String addressLine1;
+
+    private String addressLine2;
+
+    private String zipCode;
+
+    private String city;
+
+    private String phone;
+
+    private String email;
+
+    private String description;
+
+    private String logoUrl;
+
+    private String subscriptionPlan;
+}

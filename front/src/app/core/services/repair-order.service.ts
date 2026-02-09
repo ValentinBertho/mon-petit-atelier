@@ -1,0 +1,39 @@
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { RepairOrder, RepairOrderRequest } from '../models/repair-order.model';
+import { environment } from '../../../environments/environment';
+
+@Injectable({ providedIn: 'root' })
+export class RepairOrderService {
+  private readonly apiUrl = environment.apiUrl;
+
+  constructor(private http: HttpClient) {}
+
+  getRepairOrders(garageId: string, page: number, size: number): Observable<any> {
+    const params = new HttpParams()
+      .set('page', page.toString())
+      .set('size', size.toString());
+    return this.http.get<any>(`${this.apiUrl}/garages/${garageId}/repair-orders`, { params });
+  }
+
+  getRepairOrder(garageId: string, id: string): Observable<RepairOrder> {
+    return this.http.get<RepairOrder>(`${this.apiUrl}/garages/${garageId}/repair-orders/${id}`);
+  }
+
+  createRepairOrder(garageId: string, request: RepairOrderRequest): Observable<RepairOrder> {
+    return this.http.post<RepairOrder>(`${this.apiUrl}/garages/${garageId}/repair-orders`, request);
+  }
+
+  updateRepairOrder(garageId: string, id: string, request: RepairOrderRequest): Observable<RepairOrder> {
+    return this.http.put<RepairOrder>(`${this.apiUrl}/garages/${garageId}/repair-orders/${id}`, request);
+  }
+
+  deleteRepairOrder(garageId: string, id: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/garages/${garageId}/repair-orders/${id}`);
+  }
+
+  updateStatus(garageId: string, id: string, status: string): Observable<RepairOrder> {
+    return this.http.patch<RepairOrder>(`${this.apiUrl}/garages/${garageId}/repair-orders/${id}/status`, { status });
+  }
+}

@@ -1,0 +1,58 @@
+package com.monpetitatelier.entity;
+
+import com.monpetitatelier.entity.enums.QuoteStatus;
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "quotes")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class Quote extends BaseEntity {
+
+    @Column(name = "quote_number", unique = true, nullable = false)
+    private String quoteNumber;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private QuoteStatus status;
+
+    @Column(name = "valid_until")
+    private LocalDate validUntil;
+
+    @Column(name = "total_ht", precision = 10, scale = 2)
+    private BigDecimal totalHt;
+
+    @Column(name = "total_tva", precision = 10, scale = 2)
+    private BigDecimal totalTva;
+
+    @Column(name = "total_ttc", precision = 10, scale = 2)
+    private BigDecimal totalTtc;
+
+    @Column(length = 2000)
+    private String notes;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "garage_id", nullable = false)
+    private Garage garage;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "client_id", nullable = false)
+    private Client client;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "vehicle_id")
+    private Vehicle vehicle;
+
+    @OneToMany(mappedBy = "quote", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<QuoteLine> lines = new ArrayList<>();
+}

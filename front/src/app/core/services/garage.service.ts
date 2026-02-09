@@ -1,0 +1,40 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { Garage, GaragePublic, GarageServiceModel } from '../models/garage.model';
+import { environment } from '../../../environments/environment';
+
+@Injectable({ providedIn: 'root' })
+export class GarageService {
+  private readonly apiUrl = environment.apiUrl;
+
+  constructor(private http: HttpClient) {}
+
+  getGarage(id: string): Observable<Garage> {
+    return this.http.get<Garage>(`${this.apiUrl}/garages/${id}`);
+  }
+
+  updateGarage(id: string, garage: any): Observable<Garage> {
+    return this.http.put<Garage>(`${this.apiUrl}/garages/${id}`, garage);
+  }
+
+  getPublicGarage(slug: string): Observable<GaragePublic> {
+    return this.http.get<GaragePublic>(`${this.apiUrl}/public/garages/${slug}`);
+  }
+
+  getServices(garageId: string): Observable<GarageServiceModel[]> {
+    return this.http.get<GarageServiceModel[]>(`${this.apiUrl}/garages/${garageId}/services`);
+  }
+
+  addService(garageId: string, service: any): Observable<GarageServiceModel> {
+    return this.http.post<GarageServiceModel>(`${this.apiUrl}/garages/${garageId}/services`, service);
+  }
+
+  updateService(garageId: string, serviceId: string, service: any): Observable<GarageServiceModel> {
+    return this.http.put<GarageServiceModel>(`${this.apiUrl}/garages/${garageId}/services/${serviceId}`, service);
+  }
+
+  deleteService(garageId: string, serviceId: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/garages/${garageId}/services/${serviceId}`);
+  }
+}

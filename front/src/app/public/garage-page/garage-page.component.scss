@@ -1,0 +1,373 @@
+// Variables
+$primary: #2563eb;
+$primary-dark: #1d4ed8;
+$primary-light: #dbeafe;
+$text-dark: #1e293b;
+$text-medium: #475569;
+$text-light: #94a3b8;
+$bg-light: #f8fafc;
+$bg-white: #ffffff;
+$border-color: #e2e8f0;
+$radius-sm: 8px;
+$radius-md: 12px;
+$radius-lg: 16px;
+$shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+$shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
+$shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+
+// Page container
+.garage-page {
+  min-height: 100vh;
+  background: $bg-light;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: $text-dark;
+}
+
+// Container
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+// Section
+.section {
+  padding: 48px 0;
+}
+
+.section-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: $text-dark;
+  margin: 0 0 24px 0;
+}
+
+// Hero
+.hero {
+  background: linear-gradient(135deg, $primary 0%, $primary-dark 100%);
+  color: $bg-white;
+  padding: 64px 20px;
+  text-align: center;
+}
+
+.hero-content {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.hero-logo {
+  margin-bottom: 24px;
+
+  img {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+  }
+}
+
+.hero-title {
+  font-size: 2.25rem;
+  font-weight: 800;
+  margin: 0 0 12px 0;
+  line-height: 1.2;
+}
+
+.hero-description {
+  font-size: 1.1rem;
+  opacity: 0.9;
+  margin: 0 0 32px 0;
+  line-height: 1.6;
+}
+
+// CTA Button
+.btn-cta {
+  display: inline-block;
+  background: $bg-white;
+  color: $primary;
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 14px 36px;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: $shadow-md;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: $shadow-lg;
+    background: darken($bg-white, 2%);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+// Services
+.services-section {
+  background: $bg-white;
+}
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.service-card {
+  background: $bg-white;
+  border: 1px solid $border-color;
+  border-radius: $radius-md;
+  overflow: hidden;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+  display: flex;
+  flex-direction: column;
+
+  &:hover {
+    box-shadow: $shadow-md;
+    transform: translateY(-2px);
+  }
+}
+
+.service-card-body {
+  padding: 20px;
+  flex: 1;
+}
+
+.service-name {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: $text-dark;
+  margin: 0 0 8px 0;
+}
+
+.service-description {
+  font-size: 0.875rem;
+  color: $text-medium;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.service-card-footer {
+  padding: 12px 20px;
+  background: $bg-light;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid $border-color;
+}
+
+.service-duration {
+  font-size: 0.85rem;
+  color: $text-light;
+  font-weight: 500;
+}
+
+.service-price {
+  font-size: 1rem;
+  font-weight: 700;
+  color: $primary;
+}
+
+// Hours
+.hours-section {
+  background: $bg-light;
+}
+
+.hours-card {
+  background: $bg-white;
+  border: 1px solid $border-color;
+  border-radius: $radius-md;
+  overflow: hidden;
+  max-width: 480px;
+}
+
+.hours-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 20px;
+
+  &:not(:last-child) {
+    border-bottom: 1px solid $border-color;
+  }
+}
+
+.hours-day {
+  font-weight: 600;
+  color: $text-dark;
+  font-size: 0.95rem;
+}
+
+.hours-time {
+  color: $text-medium;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+// Contact
+.contact-section {
+  background: $bg-white;
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.contact-card {
+  display: flex;
+  gap: 16px;
+  padding: 20px;
+  background: $bg-light;
+  border-radius: $radius-md;
+  border: 1px solid $border-color;
+}
+
+.contact-icon {
+  color: $primary;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.contact-info {
+  h4 {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: $text-light;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 0 0 6px 0;
+  }
+
+  p {
+    font-size: 0.95rem;
+    color: $text-dark;
+    margin: 0;
+    line-height: 1.5;
+  }
+}
+
+// CTA Section
+.cta-section {
+  background: $bg-light;
+}
+
+.cta-container {
+  text-align: center;
+  padding: 48px 20px;
+  background: linear-gradient(135deg, $primary 0%, $primary-dark 100%);
+  border-radius: $radius-lg;
+  color: $bg-white;
+
+  h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0 0 8px 0;
+  }
+
+  p {
+    font-size: 1rem;
+    opacity: 0.9;
+    margin: 0 0 24px 0;
+  }
+}
+
+// Loading
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  color: $text-medium;
+
+  p {
+    margin-top: 16px;
+    font-size: 1rem;
+  }
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid $border-color;
+  border-top-color: $primary;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+// Error
+.error-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  padding: 20px;
+}
+
+.error-card {
+  text-align: center;
+  background: $bg-white;
+  padding: 48px;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-md;
+  max-width: 480px;
+
+  h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: $text-dark;
+    margin: 0 0 12px 0;
+  }
+
+  p {
+    color: $text-medium;
+    margin: 0;
+    line-height: 1.6;
+  }
+}
+
+// Responsive
+@media (max-width: 640px) {
+  .hero {
+    padding: 48px 16px;
+  }
+
+  .hero-title {
+    font-size: 1.75rem;
+  }
+
+  .hero-description {
+    font-size: 1rem;
+  }
+
+  .section {
+    padding: 32px 0;
+  }
+
+  .section-title {
+    font-size: 1.25rem;
+  }
+
+  .services-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .contact-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .btn-cta {
+    width: 100%;
+    text-align: center;
+  }
+}

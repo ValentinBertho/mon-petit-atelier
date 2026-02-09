@@ -1,0 +1,46 @@
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border, #e0e0e0);
+
+  h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0;
+  }
+}
+
+.add-form {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+
+  .form-group {
+    margin-bottom: 0;
+    flex: 1;
+  }
+
+  .btn {
+    height: 42px;
+  }
+}
+
+.alert-success {
+  background: rgba(39, 174, 96, 0.1);
+  color: var(--success, #27ae60);
+  padding: 10px 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 0.85rem;
+  border: 1px solid rgba(39, 174, 96, 0.2);
+}
+
+@media (max-width: 768px) {
+  .add-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

@@ -1,0 +1,13 @@
+package com.monpetitatelier.entity.enums;
+
+public enum NotificationType {
+    APPOINTMENT_CONFIRMATION,
+    APPOINTMENT_REMINDER,
+    APPOINTMENT_CANCELLED,
+    REPAIR_STARTED,
+    REPAIR_COMPLETED,
+    QUOTE_SENT,
+    INVOICE_SENT,
+    MAINTENANCE_REMINDER,
+    MOT_REMINDER
+}

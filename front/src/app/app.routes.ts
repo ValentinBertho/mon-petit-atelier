@@ -1,0 +1,82 @@
+import { Routes } from '@angular/router';
+import { authGuard } from './core/guards/auth.guard';
+
+export const routes: Routes = [
+  { path: '', redirectTo: '/dashboard', pathMatch: 'full' },
+  { path: 'login', loadComponent: () => import('./features/auth/login/login.component').then(m => m.LoginComponent) },
+  { path: 'register', loadComponent: () => import('./features/auth/register/register.component').then(m => m.RegisterComponent) },
+  {
+    path: 'dashboard',
+    loadComponent: () => import('./features/dashboard/dashboard.component').then(m => m.DashboardComponent),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'clients',
+    canActivate: [authGuard],
+    children: [
+      { path: '', loadComponent: () => import('./features/clients/client-list/client-list.component').then(m => m.ClientListComponent) },
+      { path: 'new', loadComponent: () => import('./features/clients/client-form/client-form.component').then(m => m.ClientFormComponent) },
+      { path: ':id', loadComponent: () => import('./features/clients/client-detail/client-detail.component').then(m => m.ClientDetailComponent) },
+      { path: ':id/edit', loadComponent: () => import('./features/clients/client-form/client-form.component').then(m => m.ClientFormComponent) }
+    ]
+  },
+  {
+    path: 'vehicles',
+    canActivate: [authGuard],
+    children: [
+      { path: '', loadComponent: () => import('./features/vehicles/vehicle-list/vehicle-list.component').then(m => m.VehicleListComponent) },
+      { path: 'new', loadComponent: () => import('./features/vehicles/vehicle-form/vehicle-form.component').then(m => m.VehicleFormComponent) },
+      { path: ':id/edit', loadComponent: () => import('./features/vehicles/vehicle-form/vehicle-form.component').then(m => m.VehicleFormComponent) }
+    ]
+  },
+  {
+    path: 'appointments',
+    canActivate: [authGuard],
+    children: [
+      { path: '', loadComponent: () => import('./features/appointments/appointment-calendar/appointment-calendar.component').then(m => m.AppointmentCalendarComponent) },
+      { path: 'new', loadComponent: () => import('./features/appointments/appointment-form/appointment-form.component').then(m => m.AppointmentFormComponent) },
+      { path: 'list', loadComponent: () => import('./features/appointments/appointment-list/appointment-list.component').then(m => m.AppointmentListComponent) }
+    ]
+  },
+  {
+    path: 'repair-orders',
+    canActivate: [authGuard],
+    children: [
+      { path: '', loadComponent: () => import('./features/repair-orders/repair-order-list/repair-order-list.component').then(m => m.RepairOrderListComponent) },
+      { path: 'new', loadComponent: () => import('./features/repair-orders/repair-order-form/repair-order-form.component').then(m => m.RepairOrderFormComponent) },
+      { path: ':id', loadComponent: () => import('./features/repair-orders/repair-order-detail/repair-order-detail.component').then(m => m.RepairOrderDetailComponent) }
+    ]
+  },
+  {
+    path: 'quotes',
+    canActivate: [authGuard],
+    children: [
+      { path: '', loadComponent: () => import('./features/quotes/quote-list/quote-list.component').then(m => m.QuoteListComponent) },
+      { path: 'new', loadComponent: () => import('./features/quotes/quote-form/quote-form.component').then(m => m.QuoteFormComponent) }
+    ]
+  },
+  {
+    path: 'invoices',
+    canActivate: [authGuard],
+    children: [
+      { path: '', loadComponent: () => import('./features/invoices/invoice-list/invoice-list.component').then(m => m.InvoiceListComponent) }
+    ]
+  },
+  {
+    path: 'settings',
+    canActivate: [authGuard],
+    children: [
+      { path: 'garage', loadComponent: () => import('./features/settings/garage-settings/garage-settings.component').then(m => m.GarageSettingsComponent) },
+      { path: 'availabilities', loadComponent: () => import('./features/settings/availability-settings/availability-settings.component').then(m => m.AvailabilitySettingsComponent) },
+      { path: 'closure-days', loadComponent: () => import('./features/settings/closure-days/closure-days.component').then(m => m.ClosureDaysComponent) }
+    ]
+  },
+  // Public routes (no auth)
+  { path: 'garage/:slug', loadComponent: () => import('./public/garage-page/garage-page.component').then(m => m.GaragePageComponent) },
+  { path: 'garage/:slug/book', loadComponent: () => import('./public/booking/step-service/step-service.component').then(m => m.StepServiceComponent) },
+  { path: 'garage/:slug/book/slot', loadComponent: () => import('./public/booking/step-slot/step-slot.component').then(m => m.StepSlotComponent) },
+  { path: 'garage/:slug/book/vehicle', loadComponent: () => import('./public/booking/step-vehicle/step-vehicle.component').then(m => m.StepVehicleComponent) },
+  { path: 'garage/:slug/book/client', loadComponent: () => import('./public/booking/step-client/step-client.component').then(m => m.StepClientComponent) },
+  { path: 'garage/:slug/book/confirmation', loadComponent: () => import('./public/booking/step-confirmation/step-confirmation.component').then(m => m.StepConfirmationComponent) },
+  { path: '**', redirectTo: '/dashboard' }
+];

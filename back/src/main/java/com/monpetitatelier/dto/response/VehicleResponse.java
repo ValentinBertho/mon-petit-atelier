@@ -1,0 +1,45 @@
+package com.monpetitatelier.dto.response;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class VehicleResponse {
+
+    private UUID id;
+
+    private String registrationNumber;
+
+    private String brand;
+
+    private String model;
+
+    private Integer year;
+
+    private String vin;
+
+    private String fuelType;
+
+    private Integer mileage;
+
+    private LocalDate nextMotDate;
+
+    private LocalDate nextServiceDate;
+
+    private String notes;
+
+    private UUID clientId;
+
+    private String clientFullName;
+
+    private LocalDateTime createdAt;
+}

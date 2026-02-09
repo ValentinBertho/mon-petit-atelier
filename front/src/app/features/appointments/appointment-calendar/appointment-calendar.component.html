@@ -1,0 +1,54 @@
+<div class="page-header">
+  <h1>Planning</h1>
+  <div class="actions">
+    <a routerLink="/appointments/list" class="btn btn-secondary">Vue liste</a>
+    <a routerLink="/appointments/new" class="btn btn-primary">Nouveau RDV</a>
+  </div>
+</div>
+
+<!-- Calendar Controls -->
+<div class="calendar-controls">
+  <div class="nav-controls">
+    <button class="btn btn-secondary btn-sm" (click)="navigatePrev()">&#8592;</button>
+    <button class="btn btn-secondary btn-sm" (click)="goToToday()">Aujourd'hui</button>
+    <button class="btn btn-secondary btn-sm" (click)="navigateNext()">&#8594;</button>
+    <span class="current-period">{{ formatMonthYear() }}</span>
+  </div>
+  <div class="view-toggle">
+    <button class="btn btn-sm" [class.btn-primary]="viewMode === 'day'" [class.btn-secondary]="viewMode !== 'day'" (click)="setViewMode('day')">Jour</button>
+    <button class="btn btn-sm" [class.btn-primary]="viewMode === 'week'" [class.btn-secondary]="viewMode !== 'week'" (click)="setViewMode('week')">Semaine</button>
+  </div>
+</div>
+
+<div class="loading" *ngIf="loading">Chargement...</div>
+
+<!-- Calendar Grid -->
+<div class="calendar-grid" *ngIf="!loading">
+  <div class="calendar-header">
+    <div class="time-column-header"></div>
+    <div class="day-header" *ngFor="let day of weekDays" [class.today]="isToday(day)">
+      {{ formatDayHeader(day) }}
+    </div>
+  </div>
+
+  <div class="calendar-body">
+    <div class="time-row" *ngFor="let hour of hours">
+      <div class="time-label">{{ hour }}:00</div>
+      <div class="day-cell" *ngFor="let day of weekDays" [class.today]="isToday(day)">
+        <div
+          class="appointment-block"
+          *ngFor="let apt of getAppointmentsForSlot(day, hour)"
+          [class]="getStatusClass(apt.status)"
+        >
+          <div class="apt-time">{{ apt.startTime | date:'HH:mm' }}</div>
+          <div class="apt-client">{{ apt.clientFullName }}</div>
+          <div class="apt-service">{{ apt.serviceName }}</div>
+          <div class="apt-actions">
+            <button *ngIf="apt.status === 'PENDING'" class="btn-mini" (click)="confirmAppointment(apt)">Confirmer</button>
+            <button *ngIf="apt.status !== 'CANCELLED' && apt.status !== 'COMPLETED'" class="btn-mini btn-mini-danger" (click)="cancelAppointment(apt)">Annuler</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

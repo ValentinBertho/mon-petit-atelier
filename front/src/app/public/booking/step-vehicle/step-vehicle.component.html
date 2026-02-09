@@ -1,0 +1,78 @@
+<div class="booking-layout">
+
+  <!-- Header -->
+  <div class="booking-header">
+    <h1 class="garage-name">{{ bookingState.state.garageSlug }}</h1>
+    <div class="booking-progress">
+      <div class="step completed">1. Prestation</div>
+      <div class="step completed">2. Creneau</div>
+      <div class="step active">3. Vehicule</div>
+      <div class="step">4. Coordonnees</div>
+      <div class="step">5. Confirmation</div>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="booking-content">
+    <h2 class="step-title">Informations sur le vehicule</h2>
+
+    <form (ngSubmit)="goNext()" #vehicleForm="ngForm">
+
+      <div class="form-group">
+        <label class="form-label" for="registrationNumber">Immatriculation *</label>
+        <input
+          id="registrationNumber"
+          type="text"
+          class="form-input"
+          [(ngModel)]="registrationNumber"
+          name="registrationNumber"
+          placeholder="AA-123-BB"
+          required
+          #regInput="ngModel"
+        />
+        <p class="form-error" *ngIf="regInput.invalid && regInput.touched">
+          L'immatriculation est requise.
+        </p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="vehicleBrand">Marque</label>
+        <input
+          id="vehicleBrand"
+          type="text"
+          class="form-input"
+          [(ngModel)]="vehicleBrand"
+          name="vehicleBrand"
+          placeholder="Ex: Renault, Peugeot, Volkswagen..."
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="vehicleModel">Modele</label>
+        <input
+          id="vehicleModel"
+          type="text"
+          class="form-input"
+          [(ngModel)]="vehicleModel"
+          name="vehicleModel"
+          placeholder="Ex: Clio, 308, Golf..."
+        />
+      </div>
+
+      <div class="form-actions">
+        <button class="btn-back" (click)="goBack()" type="button">
+          Retour
+        </button>
+        <button
+          class="btn-primary"
+          type="submit"
+          [disabled]="!isValid"
+        >
+          Suivant
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+</div>

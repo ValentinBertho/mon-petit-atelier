@@ -1,0 +1,48 @@
+package com.monpetitatelier.dto.response;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class RepairOrderResponse {
+
+    private UUID id;
+
+    private String orderNumber;
+
+    private String status;
+
+    private String description;
+
+    private String notes;
+
+    private BigDecimal laborHours;
+
+    private BigDecimal hourlyRate;
+
+    private BigDecimal totalParts;
+
+    private BigDecimal totalLabor;
+
+    private BigDecimal totalAmount;
+
+    private String clientFullName;
+
+    private String vehicleInfo;
+
+    private String mechanicFullName;
+
+    private List<RepairOrderLineResponse> lines;
+
+    private LocalDateTime createdAt;
+}

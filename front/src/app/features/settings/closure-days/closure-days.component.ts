@@ -1,0 +1,92 @@
+import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
+import { AuthService } from '../../../core/services/auth.service';
+import { environment } from '../../../../environments/environment';
+
+interface ClosureDay {
+  id?: string;
+  date: string;
+  reason: string;
+}
+
+@Component({
+  selector: 'app-closure-days',
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterLink],
+  templateUrl: './closure-days.component.html',
+  styleUrl: './closure-days.component.scss'
+})
+export class ClosureDaysComponent implements OnInit {
+  private http = inject(HttpClient);
+  private authService = inject(AuthService);
+  private apiUrl = environment.apiUrl;
+
+  closureDays: ClosureDay[] = [];
+  loading = true;
+  error = '';
+  success = '';
+
+  // New closure day form
+  newDate = '';
+  newReason = '';
+
+  ngOnInit(): void {
+    this.loadClosureDays();
+  }
+
+  private loadClosureDays(): void {
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+
+    this.loading = true;
+    this.http.get<ClosureDay[]>(`${this.apiUrl}/garages/${garageId}/closure-days`).subscribe({
+      next: (data) => {
+        this.closureDays = data;
+        this.loading = false;
+      },
+      error: () => {
+        this.loading = false;
+      }
+    });
+  }
+
+  addClosureDay(): void {
+    if (!this.newDate) {
+      this.error = 'Veuillez selectionner une date.';
+      return;
+    }
+
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+
+    this.error = '';
+    this.success = '';
+
+    const data = { date: this.newDate, reason: this.newReason };
+
+    this.http.post(`${this.apiUrl}/garages/${garageId}/closure-days`, data).subscribe({
+      next: () => {
+        this.newDate = '';
+        this.newReason = '';
+        this.success = 'Jour de fermeture ajoute.';
+        this.loadClosureDays();
+      },
+      error: (err) => {
+        this.error = err.error?.message || 'Erreur lors de l\'ajout.';
+      }
+    });
+  }
+
+  deleteClosureDay(id: string): void {
+    if (!confirm('Supprimer ce jour de fermeture ?')) return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+
+    this.http.delete(`${this.apiUrl}/garages/${garageId}/closure-days/${id}`).subscribe({
+      next: () => this.loadClosureDays()
+    });
+  }
+}

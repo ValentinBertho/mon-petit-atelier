@@ -1,0 +1,40 @@
+package com.monpetitatelier.dto.response;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class InvoiceResponse {
+
+    private UUID id;
+
+    private String invoiceNumber;
+
+    private String status;
+
+    private LocalDate issueDate;
+
+    private LocalDate dueDate;
+
+    private BigDecimal totalHt;
+
+    private BigDecimal totalTva;
+
+    private BigDecimal totalTtc;
+
+    private String notes;
+
+    private String clientFullName;
+
+    private LocalDateTime createdAt;
+}

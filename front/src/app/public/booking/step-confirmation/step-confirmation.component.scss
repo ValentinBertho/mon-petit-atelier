@@ -1,0 +1,117 @@
+@import '../booking-shared';
+
+// Confirmation success card
+.confirmation-card {
+  background: $bg-white;
+  border: 1px solid $border-color;
+  border-radius: $radius-lg;
+  padding: 40px 32px;
+  text-align: center;
+}
+
+.confirmation-icon {
+  color: $success;
+  margin-bottom: 16px;
+}
+
+.confirmation-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: $text-dark;
+  margin: 0 0 8px 0;
+}
+
+.confirmation-subtitle {
+  font-size: 0.95rem;
+  color: $text-medium;
+  margin: 0 0 32px 0;
+}
+
+// Summary
+.summary {
+  text-align: left;
+  border-top: 1px solid $border-color;
+  margin-top: 8px;
+}
+
+.summary-section {
+  padding: 16px 0;
+  border-bottom: 1px solid $border-color;
+}
+
+.summary-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: $text-light;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 0 0 4px 0;
+}
+
+.summary-value {
+  font-size: 0.95rem;
+  color: $text-dark;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.capitalize {
+  text-transform: capitalize;
+}
+
+.btn-full {
+  width: 100%;
+  margin-top: 32px;
+}
+
+// Error card
+.error-card {
+  background: $bg-white;
+  border: 1px solid $border-color;
+  border-radius: $radius-lg;
+  padding: 40px 32px;
+  text-align: center;
+}
+
+.error-icon {
+  color: $error;
+  margin-bottom: 16px;
+}
+
+.error-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: $text-dark;
+  margin: 0 0 8px 0;
+}
+
+.error-message {
+  font-size: 0.95rem;
+  color: $text-medium;
+  margin: 0 0 32px 0;
+  line-height: 1.5;
+}
+
+.error-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+@media (max-width: 640px) {
+  .confirmation-card,
+  .error-card {
+    padding: 32px 20px;
+  }
+
+  .error-actions {
+    flex-direction: column-reverse;
+
+    .btn-primary,
+    .btn-back {
+      width: 100%;
+      text-align: center;
+      justify-content: center;
+    }
+  }
+}

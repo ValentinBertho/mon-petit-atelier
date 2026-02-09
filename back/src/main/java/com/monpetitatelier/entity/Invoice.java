@@ -1,0 +1,68 @@
+package com.monpetitatelier.entity;
+
+import com.monpetitatelier.entity.enums.InvoiceStatus;
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "invoices")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class Invoice extends BaseEntity {
+
+    @Column(name = "invoice_number", unique = true, nullable = false)
+    private String invoiceNumber;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private InvoiceStatus status;
+
+    @Column(name = "issue_date", nullable = false)
+    private LocalDate issueDate;
+
+    @Column(name = "due_date")
+    private LocalDate dueDate;
+
+    @Column(name = "total_ht", precision = 10, scale = 2)
+    private BigDecimal totalHt;
+
+    @Column(name = "total_tva", precision = 10, scale = 2)
+    private BigDecimal totalTva;
+
+    @Column(name = "total_ttc", precision = 10, scale = 2)
+    private BigDecimal totalTtc;
+
+    @Column(name = "pdf_url")
+    private String pdfUrl;
+
+    @Column(length = 2000)
+    private String notes;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "garage_id", nullable = false)
+    private Garage garage;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "client_id", nullable = false)
+    private Client client;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "repair_order_id")
+    private RepairOrder repairOrder;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "quote_id")
+    private Quote quote;
+
+    @OneToMany(mappedBy = "invoice", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<InvoiceLine> lines = new ArrayList<>();
+}

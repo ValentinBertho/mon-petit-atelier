@@ -1,0 +1,1049 @@
+databaseChangeLog:
+
+  # =============================================
+  # GARAGES - must be created before users
+  # =============================================
+  - changeSet:
+      id: 001-create-garages
+      author: mon-petit-atelier
+      changes:
+        - createTable:
+            tableName: garages
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: siret
+                  type: VARCHAR(255)
+                  constraints:
+                    unique: true
+              - column:
+                  name: address_line1
+                  type: VARCHAR(255)
+              - column:
+                  name: address_line2
+                  type: VARCHAR(255)
+              - column:
+                  name: zip_code
+                  type: VARCHAR(255)
+              - column:
+                  name: city
+                  type: VARCHAR(255)
+              - column:
+                  name: phone
+                  type: VARCHAR(255)
+              - column:
+                  name: email
+                  type: VARCHAR(255)
+              - column:
+                  name: description
+                  type: VARCHAR(2000)
+              - column:
+                  name: slug
+                  type: VARCHAR(255)
+                  constraints:
+                    unique: true
+                    nullable: false
+              - column:
+                  name: logo_url
+                  type: VARCHAR(255)
+              - column:
+                  name: active
+                  type: BOOLEAN
+                  defaultValueBoolean: true
+              - column:
+                  name: subscription_plan
+                  type: VARCHAR(255)
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+
+  # =============================================
+  # USERS
+  # =============================================
+  - changeSet:
+      id: 001-create-users
+      author: mon-petit-atelier
+      changes:
+        - createTable:
+            tableName: users
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: email
+                  type: VARCHAR(255)
+                  constraints:
+                    unique: true
+                    nullable: false
+              - column:
+                  name: password
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: first_name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: last_name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: phone
+                  type: VARCHAR(255)
+              - column:
+                  name: role
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: enabled
+                  type: BOOLEAN
+                  defaultValueBoolean: true
+              - column:
+                  name: garage_id
+                  type: UUID
+                  constraints:
+                    foreignKeyName: fk_users_garage
+                    referencedTableName: garages
+                    referencedColumnNames: id
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+
+  # =============================================
+  # GARAGE_SERVICES
+  # =============================================
+  - changeSet:
+      id: 001-create-garage-services
+      author: mon-petit-atelier
+      changes:
+        - createTable:
+            tableName: garage_services
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description
+                  type: VARCHAR(1000)
+              - column:
+                  name: duration_minutes
+                  type: INT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: estimated_price
+                  type: DECIMAL(10, 2)
+              - column:
+                  name: active
+                  type: BOOLEAN
+                  defaultValueBoolean: true
+              - column:
+                  name: garage_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_garage_services_garage
+                    referencedTableName: garages
+                    referencedColumnNames: id
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+
+  # =============================================
+  # CLIENTS
+  # =============================================
+  - changeSet:
+      id: 001-create-clients
+      author: mon-petit-atelier
+      changes:
+        - createTable:
+            tableName: clients
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: first_name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: last_name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: email
+                  type: VARCHAR(255)
+              - column:
+                  name: phone
+                  type: VARCHAR(255)
+              - column:
+                  name: address_line1
+                  type: VARCHAR(255)
+              - column:
+                  name: zip_code
+                  type: VARCHAR(255)
+              - column:
+                  name: city
+                  type: VARCHAR(255)
+              - column:
+                  name: notes
+                  type: VARCHAR(1000)
+              - column:
+                  name: consent_given
+                  type: BOOLEAN
+              - column:
+                  name: garage_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_clients_garage
+                    referencedTableName: garages
+                    referencedColumnNames: id
+              - column:
+                  name: user_id
+                  type: UUID
+                  constraints:
+                    foreignKeyName: fk_clients_user
+                    referencedTableName: users
+                    referencedColumnNames: id
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+
+  # =============================================
+  # VEHICLES
+  # =============================================
+  - changeSet:
+      id: 001-create-vehicles
+      author: mon-petit-atelier
+      changes:
+        - createTable:
+            tableName: vehicles
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: registration_number
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: brand
+                  type: VARCHAR(255)
+              - column:
+                  name: model
+                  type: VARCHAR(255)
+              - column:
+                  name: year
+                  type: INT
+              - column:
+                  name: vin
+                  type: VARCHAR(255)
+              - column:
+                  name: fuel_type
+                  type: VARCHAR(255)
+              - column:
+                  name: mileage
+                  type: INT
+              - column:
+                  name: next_mot_date
+                  type: DATE
+              - column:
+                  name: next_service_date
+                  type: DATE
+              - column:
+                  name: notes
+                  type: VARCHAR(1000)
+              - column:
+                  name: client_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_vehicles_client
+                    referencedTableName: clients
+                    referencedColumnNames: id
+              - column:
+                  name: garage_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_vehicles_garage
+                    referencedTableName: garages
+                    referencedColumnNames: id
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+
+  # =============================================
+  # APPOINTMENTS
+  # =============================================
+  - changeSet:
+      id: 001-create-appointments
+      author: mon-petit-atelier
+      changes:
+        - createTable:
+            tableName: appointments
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: start_time
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: end_time
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: notes
+                  type: VARCHAR(2000)
+              - column:
+                  name: client_notes
+                  type: VARCHAR(2000)
+              - column:
+                  name: garage_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_appointments_garage
+                    referencedTableName: garages
+                    referencedColumnNames: id
+              - column:
+                  name: client_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_appointments_client
+                    referencedTableName: clients
+                    referencedColumnNames: id
+              - column:
+                  name: vehicle_id
+                  type: UUID
+                  constraints:
+                    foreignKeyName: fk_appointments_vehicle
+                    referencedTableName: vehicles
+                    referencedColumnNames: id
+              - column:
+                  name: service_id
+                  type: UUID
+                  constraints:
+                    foreignKeyName: fk_appointments_service
+                    referencedTableName: garage_services
+                    referencedColumnNames: id
+              - column:
+                  name: mechanic_id
+                  type: UUID
+                  constraints:
+                    foreignKeyName: fk_appointments_mechanic
+                    referencedTableName: users
+                    referencedColumnNames: id
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+        - createIndex:
+            indexName: idx_appointment_garage_date
+            tableName: appointments
+            columns:
+              - column:
+                  name: garage_id
+              - column:
+                  name: start_time
+        - createIndex:
+            indexName: idx_appointment_mechanic_date
+            tableName: appointments
+            columns:
+              - column:
+                  name: mechanic_id
+              - column:
+                  name: start_time
+        - createIndex:
+            indexName: idx_appointment_status
+            tableName: appointments
+            columns:
+              - column:
+                  name: status
+
+  # =============================================
+  # AVAILABILITIES
+  # =============================================
+  - changeSet:
+      id: 001-create-availabilities
+      author: mon-petit-atelier
+      changes:
+        - createTable:
+            tableName: availabilities
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: day_of_week
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: start_time
+                  type: TIME
+                  constraints:
+                    nullable: false
+              - column:
+                  name: end_time
+                  type: TIME
+                  constraints:
+                    nullable: false
+              - column:
+                  name: slot_duration_minutes
+                  type: INT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: active
+                  type: BOOLEAN
+                  defaultValueBoolean: true
+              - column:
+                  name: garage_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_availabilities_garage
+                    referencedTableName: garages
+                    referencedColumnNames: id
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+
+  # =============================================
+  # CLOSURE_DAYS
+  # =============================================
+  - changeSet:
+      id: 001-create-closure-days
+      author: mon-petit-atelier
+      changes:
+        - createTable:
+            tableName: closure_days
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: closure_date
+                  type: DATE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: reason
+                  type: VARCHAR(255)
+              - column:
+                  name: garage_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_closure_days_garage
+                    referencedTableName: garages
+                    referencedColumnNames: id
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+
+  # =============================================
+  # REPAIR_ORDERS
+  # =============================================
+  - changeSet:
+      id: 001-create-repair-orders
+      author: mon-petit-atelier
+      changes:
+        - createTable:
+            tableName: repair_orders
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: order_number
+                  type: VARCHAR(255)
+                  constraints:
+                    unique: true
+                    nullable: false
+              - column:
+                  name: status
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description
+                  type: VARCHAR(3000)
+              - column:
+                  name: notes
+                  type: VARCHAR(2000)
+              - column:
+                  name: labor_hours
+                  type: DECIMAL(5, 2)
+              - column:
+                  name: hourly_rate
+                  type: DECIMAL(10, 2)
+              - column:
+                  name: total_parts
+                  type: DECIMAL(10, 2)
+              - column:
+                  name: total_labor
+                  type: DECIMAL(10, 2)
+              - column:
+                  name: total_amount
+                  type: DECIMAL(10, 2)
+              - column:
+                  name: client_signature_url
+                  type: VARCHAR(255)
+              - column:
+                  name: garage_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_repair_orders_garage
+                    referencedTableName: garages
+                    referencedColumnNames: id
+              - column:
+                  name: client_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_repair_orders_client
+                    referencedTableName: clients
+                    referencedColumnNames: id
+              - column:
+                  name: vehicle_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_repair_orders_vehicle
+                    referencedTableName: vehicles
+                    referencedColumnNames: id
+              - column:
+                  name: mechanic_id
+                  type: UUID
+                  constraints:
+                    foreignKeyName: fk_repair_orders_mechanic
+                    referencedTableName: users
+                    referencedColumnNames: id
+              - column:
+                  name: appointment_id
+                  type: UUID
+                  constraints:
+                    foreignKeyName: fk_repair_orders_appointment
+                    referencedTableName: appointments
+                    referencedColumnNames: id
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+
+  # =============================================
+  # REPAIR_ORDER_LINES
+  # =============================================
+  - changeSet:
+      id: 001-create-repair-order-lines
+      author: mon-petit-atelier
+      changes:
+        - createTable:
+            tableName: repair_order_lines
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: description
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: quantity
+                  type: INT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: unit_price
+                  type: DECIMAL(10, 2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: total_price
+                  type: DECIMAL(10, 2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: line_type
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: repair_order_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_repair_order_lines_repair_order
+                    referencedTableName: repair_orders
+                    referencedColumnNames: id
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+
+  # =============================================
+  # QUOTES
+  # =============================================
+  - changeSet:
+      id: 001-create-quotes
+      author: mon-petit-atelier
+      changes:
+        - createTable:
+            tableName: quotes
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: quote_number
+                  type: VARCHAR(255)
+                  constraints:
+                    unique: true
+                    nullable: false
+              - column:
+                  name: status
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: valid_until
+                  type: DATE
+              - column:
+                  name: total_ht
+                  type: DECIMAL(10, 2)
+              - column:
+                  name: total_tva
+                  type: DECIMAL(10, 2)
+              - column:
+                  name: total_ttc
+                  type: DECIMAL(10, 2)
+              - column:
+                  name: notes
+                  type: VARCHAR(2000)
+              - column:
+                  name: garage_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_quotes_garage
+                    referencedTableName: garages
+                    referencedColumnNames: id
+              - column:
+                  name: client_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_quotes_client
+                    referencedTableName: clients
+                    referencedColumnNames: id
+              - column:
+                  name: vehicle_id
+                  type: UUID
+                  constraints:
+                    foreignKeyName: fk_quotes_vehicle
+                    referencedTableName: vehicles
+                    referencedColumnNames: id
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+
+  # =============================================
+  # QUOTE_LINES
+  # =============================================
+  - changeSet:
+      id: 001-create-quote-lines
+      author: mon-petit-atelier
+      changes:
+        - createTable:
+            tableName: quote_lines
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: description
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: quantity
+                  type: INT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: unit_price_ht
+                  type: DECIMAL(10, 2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: tva_rate
+                  type: DECIMAL(5, 2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: total_ht
+                  type: DECIMAL(10, 2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: total_ttc
+                  type: DECIMAL(10, 2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: quote_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_quote_lines_quote
+                    referencedTableName: quotes
+                    referencedColumnNames: id
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+
+  # =============================================
+  # INVOICES
+  # =============================================
+  - changeSet:
+      id: 001-create-invoices
+      author: mon-petit-atelier
+      changes:
+        - createTable:
+            tableName: invoices
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: invoice_number
+                  type: VARCHAR(255)
+                  constraints:
+                    unique: true
+                    nullable: false
+              - column:
+                  name: status
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: issue_date
+                  type: DATE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: due_date
+                  type: DATE
+              - column:
+                  name: total_ht
+                  type: DECIMAL(10, 2)
+              - column:
+                  name: total_tva
+                  type: DECIMAL(10, 2)
+              - column:
+                  name: total_ttc
+                  type: DECIMAL(10, 2)
+              - column:
+                  name: pdf_url
+                  type: VARCHAR(255)
+              - column:
+                  name: notes
+                  type: VARCHAR(2000)
+              - column:
+                  name: garage_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_invoices_garage
+                    referencedTableName: garages
+                    referencedColumnNames: id
+              - column:
+                  name: client_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_invoices_client
+                    referencedTableName: clients
+                    referencedColumnNames: id
+              - column:
+                  name: repair_order_id
+                  type: UUID
+                  constraints:
+                    foreignKeyName: fk_invoices_repair_order
+                    referencedTableName: repair_orders
+                    referencedColumnNames: id
+              - column:
+                  name: quote_id
+                  type: UUID
+                  constraints:
+                    foreignKeyName: fk_invoices_quote
+                    referencedTableName: quotes
+                    referencedColumnNames: id
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+
+  # =============================================
+  # INVOICE_LINES
+  # =============================================
+  - changeSet:
+      id: 001-create-invoice-lines
+      author: mon-petit-atelier
+      changes:
+        - createTable:
+            tableName: invoice_lines
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: description
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: quantity
+                  type: INT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: unit_price_ht
+                  type: DECIMAL(10, 2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: tva_rate
+                  type: DECIMAL(5, 2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: total_ht
+                  type: DECIMAL(10, 2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: total_ttc
+                  type: DECIMAL(10, 2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: invoice_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_invoice_lines_invoice
+                    referencedTableName: invoices
+                    referencedColumnNames: id
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+
+  # =============================================
+  # NOTIFICATIONS
+  # =============================================
+  - changeSet:
+      id: 001-create-notifications
+      author: mon-petit-atelier
+      changes:
+        - createTable:
+            tableName: notifications
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: type
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: title
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: message
+                  type: VARCHAR(2000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: is_read
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+              - column:
+                  name: sent_by_email
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+              - column:
+                  name: sent_by_sms
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+              - column:
+                  name: user_id
+                  type: UUID
+                  constraints:
+                    foreignKeyName: fk_notifications_user
+                    referencedTableName: users
+                    referencedColumnNames: id
+              - column:
+                  name: garage_id
+                  type: UUID
+                  constraints:
+                    foreignKeyName: fk_notifications_garage
+                    referencedTableName: garages
+                    referencedColumnNames: id
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP

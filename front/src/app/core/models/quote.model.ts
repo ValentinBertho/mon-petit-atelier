@@ -1,0 +1,39 @@
+export interface Quote {
+  id: string;
+  quoteNumber: string;
+  status: string;
+  validUntil: string;
+  totalHt: number;
+  totalTva: number;
+  totalTtc: number;
+  notes: string;
+  clientFullName: string;
+  vehicleInfo: string;
+  lines: QuoteLine[];
+  createdAt: string;
+}
+
+export interface QuoteLine {
+  id: string;
+  description: string;
+  quantity: number;
+  unitPriceHt: number;
+  tvaRate: number;
+  totalHt: number;
+  totalTtc: number;
+}
+
+export interface QuoteRequest {
+  clientId: string;
+  vehicleId?: string;
+  validUntil?: string;
+  notes?: string;
+  lines?: QuoteLineRequest[];
+}
+
+export interface QuoteLineRequest {
+  description: string;
+  quantity: number;
+  unitPriceHt: number;
+  tvaRate: number;
+}

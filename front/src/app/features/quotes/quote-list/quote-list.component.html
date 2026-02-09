@@ -1,0 +1,56 @@
+<div class="page-header">
+  <h1>Devis</h1>
+  <div class="actions">
+    <a routerLink="/quotes/new" class="btn btn-primary">Nouveau devis</a>
+  </div>
+</div>
+
+<div class="loading" *ngIf="loading">Chargement...</div>
+
+<div class="card" *ngIf="!loading">
+  <div class="table-container" *ngIf="quotes.length > 0">
+    <table>
+      <thead>
+        <tr>
+          <th>N. Devis</th>
+          <th>Client</th>
+          <th>Vehicule</th>
+          <th>Statut</th>
+          <th>Valide jusqu'au</th>
+          <th>Total HT</th>
+          <th>Total TTC</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let q of quotes">
+          <td><strong>{{ q.quoteNumber }}</strong></td>
+          <td>{{ q.clientFullName }}</td>
+          <td>{{ q.vehicleInfo || '-' }}</td>
+          <td><span [class]="getStatusBadgeClass(q.status)">{{ q.status }}</span></td>
+          <td>{{ q.validUntil | date:'dd/MM/yyyy' }}</td>
+          <td>{{ q.totalHt | number:'1.2-2' }} EUR</td>
+          <td><strong>{{ q.totalTtc | number:'1.2-2' }} EUR</strong></td>
+          <td class="actions-cell">
+            <button *ngIf="q.status === 'DRAFT'" class="btn btn-sm btn-success" (click)="updateStatus(q.id, 'SENT')">Envoyer</button>
+            <button *ngIf="q.status === 'SENT'" class="btn btn-sm btn-success" (click)="updateStatus(q.id, 'ACCEPTED')">Accepte</button>
+            <button *ngIf="q.status === 'SENT'" class="btn btn-sm btn-danger" (click)="updateStatus(q.id, 'REFUSED')">Refuse</button>
+            <button *ngIf="q.status === 'DRAFT'" class="btn btn-sm btn-danger" (click)="deleteQuote(q.id)">Supprimer</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="empty-state" *ngIf="quotes.length === 0">
+    <h3>Aucun devis</h3>
+    <p>Creez votre premier devis.</p>
+    <a routerLink="/quotes/new" class="btn btn-primary">Creer un devis</a>
+  </div>
+
+  <div class="pagination" *ngIf="totalPages > 1">
+    <button (click)="goToPage(page - 1)" [disabled]="page === 0">Precedent</button>
+    <span class="page-info">Page {{ page + 1 }} / {{ totalPages }}</span>
+    <button (click)="goToPage(page + 1)" [disabled]="page >= totalPages - 1">Suivant</button>
+  </div>
+</div>

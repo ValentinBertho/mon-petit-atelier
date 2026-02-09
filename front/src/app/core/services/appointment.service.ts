@@ -1,0 +1,60 @@
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { Appointment, AppointmentRequest, TimeSlot } from '../models/appointment.model';
+import { environment } from '../../../environments/environment';
+
+@Injectable({ providedIn: 'root' })
+export class AppointmentService {
+  private readonly apiUrl = environment.apiUrl;
+
+  constructor(private http: HttpClient) {}
+
+  getAppointments(garageId: string, date: string): Observable<Appointment[]> {
+    const params = new HttpParams().set('date', date);
+    return this.http.get<Appointment[]>(`${this.apiUrl}/garages/${garageId}/appointments`, { params });
+  }
+
+  getWeekAppointments(garageId: string, weekStart: string): Observable<Appointment[]> {
+    const params = new HttpParams().set('weekStart', weekStart);
+    return this.http.get<Appointment[]>(`${this.apiUrl}/garages/${garageId}/appointments/week`, { params });
+  }
+
+  getAvailableSlots(garageId: string, date: string, serviceId: string): Observable<TimeSlot[]> {
+    const params = new HttpParams()
+      .set('date', date)
+      .set('serviceId', serviceId);
+    return this.http.get<TimeSlot[]>(`${this.apiUrl}/garages/${garageId}/appointments/slots`, { params });
+  }
+
+  getPublicSlots(slug: string, date: string, serviceId: string): Observable<TimeSlot[]> {
+    const params = new HttpParams()
+      .set('date', date)
+      .set('serviceId', serviceId);
+    return this.http.get<TimeSlot[]>(`${this.apiUrl}/public/garages/${slug}/slots`, { params });
+  }
+
+  createAppointment(garageId: string, request: AppointmentRequest): Observable<Appointment> {
+    return this.http.post<Appointment>(`${this.apiUrl}/garages/${garageId}/appointments`, request);
+  }
+
+  createPublicAppointment(slug: string, request: AppointmentRequest): Observable<Appointment> {
+    return this.http.post<Appointment>(`${this.apiUrl}/public/garages/${slug}/appointments`, request);
+  }
+
+  confirmAppointment(garageId: string, id: string): Observable<Appointment> {
+    return this.http.patch<Appointment>(`${this.apiUrl}/garages/${garageId}/appointments/${id}/confirm`, {});
+  }
+
+  startAppointment(garageId: string, id: string): Observable<Appointment> {
+    return this.http.patch<Appointment>(`${this.apiUrl}/garages/${garageId}/appointments/${id}/start`, {});
+  }
+
+  completeAppointment(garageId: string, id: string): Observable<Appointment> {
+    return this.http.patch<Appointment>(`${this.apiUrl}/garages/${garageId}/appointments/${id}/complete`, {});
+  }
+
+  cancelAppointment(garageId: string, id: string): Observable<Appointment> {
+    return this.http.patch<Appointment>(`${this.apiUrl}/garages/${garageId}/appointments/${id}/cancel`, {});
+  }
+}

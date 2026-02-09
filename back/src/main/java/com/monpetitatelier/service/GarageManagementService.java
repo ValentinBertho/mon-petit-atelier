@@ -1,0 +1,142 @@
+package com.monpetitatelier.service;
+
+import com.monpetitatelier.entity.Garage;
+import com.monpetitatelier.entity.GarageService;
+import com.monpetitatelier.exception.ResourceNotFoundException;
+import com.monpetitatelier.repository.GarageRepository;
+import com.monpetitatelier.repository.GarageServiceRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.security.SecureRandom;
+import java.util.List;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+public class GarageManagementService {
+
+    private final GarageRepository garageRepository;
+    private final GarageServiceRepository garageServiceRepository;
+
+    private static final SecureRandom RANDOM = new SecureRandom();
+    private static final String ALPHA_NUMERIC = "abcdefghijklmnopqrstuvwxyz0123456789";
+
+    @Transactional
+    public Garage createGarage(Garage garage) {
+        String slug = generateSlug(garage.getName());
+        garage.setSlug(slug);
+        return garageRepository.save(garage);
+    }
+
+    public Garage getGarageById(UUID id) {
+        return garageRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", id));
+    }
+
+    public Garage getGarageBySlug(String slug) {
+        return garageRepository.findBySlug(slug)
+                .orElseThrow(() -> new ResourceNotFoundException("Garage", "slug", slug));
+    }
+
+    @Transactional
+    public Garage updateGarage(UUID id, Garage updates) {
+        Garage garage = getGarageById(id);
+
+        if (updates.getName() != null) {
+            garage.setName(updates.getName());
+        }
+        if (updates.getSiret() != null) {
+            garage.setSiret(updates.getSiret());
+        }
+        if (updates.getAddressLine1() != null) {
+            garage.setAddressLine1(updates.getAddressLine1());
+        }
+        if (updates.getAddressLine2() != null) {
+            garage.setAddressLine2(updates.getAddressLine2());
+        }
+        if (updates.getZipCode() != null) {
+            garage.setZipCode(updates.getZipCode());
+        }
+        if (updates.getCity() != null) {
+            garage.setCity(updates.getCity());
+        }
+        if (updates.getPhone() != null) {
+            garage.setPhone(updates.getPhone());
+        }
+        if (updates.getEmail() != null) {
+            garage.setEmail(updates.getEmail());
+        }
+        if (updates.getDescription() != null) {
+            garage.setDescription(updates.getDescription());
+        }
+        if (updates.getLogoUrl() != null) {
+            garage.setLogoUrl(updates.getLogoUrl());
+        }
+        if (updates.getSubscriptionPlan() != null) {
+            garage.setSubscriptionPlan(updates.getSubscriptionPlan());
+        }
+
+        return garageRepository.save(garage);
+    }
+
+    public List<GarageService> getGarageServices(UUID garageId) {
+        return garageServiceRepository.findByGarageIdAndActiveTrue(garageId);
+    }
+
+    @Transactional
+    public GarageService addService(UUID garageId, GarageService service) {
+        Garage garage = getGarageById(garageId);
+        service.setGarage(garage);
+        return garageServiceRepository.save(service);
+    }
+
+    @Transactional
+    public GarageService updateService(UUID serviceId, GarageService updates) {
+        GarageService service = garageServiceRepository.findById(serviceId)
+                .orElseThrow(() -> new ResourceNotFoundException("GarageService", "id", serviceId));
+
+        if (updates.getName() != null) {
+            service.setName(updates.getName());
+        }
+        if (updates.getDescription() != null) {
+            service.setDescription(updates.getDescription());
+        }
+        if (updates.getDurationMinutes() != null) {
+            service.setDurationMinutes(updates.getDurationMinutes());
+        }
+        if (updates.getEstimatedPrice() != null) {
+            service.setEstimatedPrice(updates.getEstimatedPrice());
+        }
+
+        return garageServiceRepository.save(service);
+    }
+
+    @Transactional
+    public void deleteService(UUID serviceId) {
+        GarageService service = garageServiceRepository.findById(serviceId)
+                .orElseThrow(() -> new ResourceNotFoundException("GarageService", "id", serviceId));
+        garageServiceRepository.delete(service);
+    }
+
+    public GarageService getServiceById(UUID serviceId) {
+        return garageServiceRepository.findById(serviceId)
+                .orElseThrow(() -> new ResourceNotFoundException("GarageService", "id", serviceId));
+    }
+
+    private String generateSlug(String name) {
+        String baseSlug = name.toLowerCase()
+                .replaceAll("[^a-z0-9\\s-]", "")
+                .replaceAll("\\s+", "-")
+                .replaceAll("-+", "-")
+                .replaceAll("^-|-$", "");
+
+        StringBuilder suffix = new StringBuilder();
+        for (int i = 0; i < 4; i++) {
+            suffix.append(ALPHA_NUMERIC.charAt(RANDOM.nextInt(ALPHA_NUMERIC.length())));
+        }
+
+        return baseSlug + "-" + suffix;
+    }
+}

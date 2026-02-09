@@ -1,0 +1,80 @@
+<div class="dashboard">
+  <div class="page-header">
+    <h1>Tableau de bord</h1>
+    <div class="actions">
+      <a routerLink="/appointments/new" class="btn btn-primary">Nouveau rendez-vous</a>
+    </div>
+  </div>
+
+  <div class="loading" *ngIf="loading">Chargement...</div>
+
+  <div *ngIf="!loading && stats">
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value">{{ stats.todayAppointments }}</div>
+        <div class="stat-label">RDV aujourd'hui</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">{{ stats.weekAppointments }}</div>
+        <div class="stat-label">RDV cette semaine</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">{{ stats.totalClients }}</div>
+        <div class="stat-label">Clients</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">{{ stats.totalVehicles }}</div>
+        <div class="stat-label">Vehicules</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">{{ stats.pendingRepairOrders }}</div>
+        <div class="stat-label">OR en cours</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">{{ stats.pendingQuotes }}</div>
+        <div class="stat-label">Devis en attente</div>
+      </div>
+    </div>
+
+    <!-- Upcoming Appointments -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Prochains rendez-vous</h2>
+        <a routerLink="/appointments" class="btn btn-sm btn-secondary">Voir le planning</a>
+      </div>
+
+      <div class="table-container" *ngIf="stats.upcomingAppointments && stats.upcomingAppointments.length > 0">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Heure</th>
+              <th>Client</th>
+              <th>Vehicule</th>
+              <th>Service</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let apt of stats.upcomingAppointments">
+              <td>{{ formatDate(apt.startTime) }}</td>
+              <td>{{ formatTime(apt.startTime) }} - {{ formatTime(apt.endTime) }}</td>
+              <td>{{ apt.clientFullName }}</td>
+              <td>{{ apt.vehicleInfo }}</td>
+              <td>{{ apt.serviceName }}</td>
+              <td><span [class]="getStatusBadgeClass(apt.status)">{{ apt.status }}</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="empty-state" *ngIf="!stats.upcomingAppointments || stats.upcomingAppointments.length === 0">
+        <h3>Aucun rendez-vous a venir</h3>
+        <p>Les prochains rendez-vous apparaitront ici.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+</div>

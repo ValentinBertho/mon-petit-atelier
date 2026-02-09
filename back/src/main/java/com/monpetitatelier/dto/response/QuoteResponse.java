@@ -1,0 +1,43 @@
+package com.monpetitatelier.dto.response;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class QuoteResponse {
+
+    private UUID id;
+
+    private String quoteNumber;
+
+    private String status;
+
+    private LocalDate validUntil;
+
+    private BigDecimal totalHt;
+
+    private BigDecimal totalTva;
+
+    private BigDecimal totalTtc;
+
+    private String notes;
+
+    private String clientFullName;
+
+    private String vehicleInfo;
+
+    private List<QuoteLineResponse> lines;
+
+    private LocalDateTime createdAt;
+}

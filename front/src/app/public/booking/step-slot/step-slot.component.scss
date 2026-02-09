@@ -1,0 +1,95 @@
+@import '../booking-shared';
+
+.recap-badge {
+  display: inline-block;
+  background: $primary-light;
+  color: $primary;
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 20px;
+  margin-bottom: 24px;
+}
+
+.date-picker-section {
+  margin-bottom: 20px;
+}
+
+.date-input {
+  max-width: 260px;
+}
+
+.selected-date-label {
+  font-size: 0.95rem;
+  color: $text-medium;
+  margin: 0 0 20px 0;
+  text-transform: capitalize;
+}
+
+// Slots
+.slots-section {
+  margin-top: 8px;
+}
+
+.slots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  gap: 10px;
+}
+
+.slot-btn {
+  padding: 12px 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-family: inherit;
+  color: $text-dark;
+  background: $bg-white;
+  border: 2px solid $border-color;
+  border-radius: $radius-sm;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: center;
+
+  &:hover {
+    border-color: $primary;
+    color: $primary;
+    background: $primary-light;
+  }
+
+  &.selected {
+    border-color: $primary;
+    background: $primary;
+    color: $bg-white;
+    box-shadow: 0 2px 8px rgba($primary, 0.3);
+  }
+}
+
+.no-slots {
+  text-align: center;
+  padding: 32px 20px;
+  background: $bg-white;
+  border: 1px solid $border-color;
+  border-radius: $radius-md;
+
+  p {
+    color: $text-medium;
+    margin: 0;
+    font-size: 0.95rem;
+  }
+}
+
+.no-slots-hint {
+  margin-top: 8px !important;
+  font-size: 0.85rem !important;
+  color: $text-light !important;
+}
+
+@media (max-width: 640px) {
+  .slots-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .date-input {
+    max-width: 100%;
+  }
+}

@@ -1,0 +1,150 @@
+package com.monpetitatelier.controller;
+
+import com.monpetitatelier.dto.request.GarageRequest;
+import com.monpetitatelier.dto.request.GarageServiceRequest;
+import com.monpetitatelier.dto.response.GarageResponse;
+import com.monpetitatelier.dto.response.GarageServiceResponse;
+import com.monpetitatelier.entity.Garage;
+import com.monpetitatelier.entity.GarageService;
+import com.monpetitatelier.service.GarageManagementService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+@RestController
+@RequestMapping("/garages")
+@RequiredArgsConstructor
+public class GarageController {
+
+    private final GarageManagementService garageManagementService;
+
+    @PostMapping
+    public ResponseEntity<GarageResponse> createGarage(@Valid @RequestBody GarageRequest request) {
+        Garage garage = Garage.builder()
+                .name(request.getName())
+                .siret(request.getSiret())
+                .addressLine1(request.getAddressLine1())
+                .addressLine2(request.getAddressLine2())
+                .zipCode(request.getZipCode())
+                .city(request.getCity())
+                .phone(request.getPhone())
+                .email(request.getEmail())
+                .description(request.getDescription())
+                .logoUrl(request.getLogoUrl())
+                .subscriptionPlan(request.getSubscriptionPlan())
+                .build();
+
+        Garage saved = garageManagementService.createGarage(garage);
+        return ResponseEntity.status(HttpStatus.CREATED).body(mapToGarageResponse(saved));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<GarageResponse> getGarage(@PathVariable UUID id) {
+        Garage garage = garageManagementService.getGarageById(id);
+        return ResponseEntity.ok(mapToGarageResponse(garage));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<GarageResponse> updateGarage(@PathVariable UUID id,
+                                                       @Valid @RequestBody GarageRequest request) {
+        Garage garage = Garage.builder()
+                .name(request.getName())
+                .siret(request.getSiret())
+                .addressLine1(request.getAddressLine1())
+                .addressLine2(request.getAddressLine2())
+                .zipCode(request.getZipCode())
+                .city(request.getCity())
+                .phone(request.getPhone())
+                .email(request.getEmail())
+                .description(request.getDescription())
+                .logoUrl(request.getLogoUrl())
+                .subscriptionPlan(request.getSubscriptionPlan())
+                .build();
+
+        Garage updated = garageManagementService.updateGarage(id, garage);
+        return ResponseEntity.ok(mapToGarageResponse(updated));
+    }
+
+    @GetMapping("/{garageId}/services")
+    public ResponseEntity<List<GarageServiceResponse>> getGarageServices(@PathVariable UUID garageId) {
+        List<GarageService> services = garageManagementService.getGarageServices(garageId);
+        List<GarageServiceResponse> responses = services.stream()
+                .map(this::mapToServiceResponse)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(responses);
+    }
+
+    @PostMapping("/{garageId}/services")
+    public ResponseEntity<GarageServiceResponse> addService(@PathVariable UUID garageId,
+                                                            @Valid @RequestBody GarageServiceRequest request) {
+        GarageService service = GarageService.builder()
+                .name(request.getName())
+                .description(request.getDescription())
+                .durationMinutes(request.getDurationMinutes())
+                .estimatedPrice(request.getEstimatedPrice())
+                .active(true)
+                .build();
+
+        GarageService saved = garageManagementService.addService(garageId, service);
+        return ResponseEntity.status(HttpStatus.CREATED).body(mapToServiceResponse(saved));
+    }
+
+    @PutMapping("/{garageId}/services/{serviceId}")
+    public ResponseEntity<GarageServiceResponse> updateService(@PathVariable UUID garageId,
+                                                               @PathVariable UUID serviceId,
+                                                               @Valid @RequestBody GarageServiceRequest request) {
+        GarageService service = GarageService.builder()
+                .name(request.getName())
+                .description(request.getDescription())
+                .durationMinutes(request.getDurationMinutes())
+                .estimatedPrice(request.getEstimatedPrice())
+                .build();
+
+        GarageService updated = garageManagementService.updateService(garageId, serviceId, service);
+        return ResponseEntity.ok(mapToServiceResponse(updated));
+    }
+
+    @DeleteMapping("/{garageId}/services/{serviceId}")
+    public ResponseEntity<Void> deleteService(@PathVariable UUID garageId,
+                                              @PathVariable UUID serviceId) {
+        garageManagementService.deleteService(garageId, serviceId);
+        return ResponseEntity.noContent().build();
+    }
+
+    private GarageResponse mapToGarageResponse(Garage garage) {
+        return GarageResponse.builder()
+                .id(garage.getId())
+                .name(garage.getName())
+                .siret(garage.getSiret())
+                .addressLine1(garage.getAddressLine1())
+                .addressLine2(garage.getAddressLine2())
+                .zipCode(garage.getZipCode())
+                .city(garage.getCity())
+                .phone(garage.getPhone())
+                .email(garage.getEmail())
+                .description(garage.getDescription())
+                .slug(garage.getSlug())
+                .logoUrl(garage.getLogoUrl())
+                .active(garage.isActive())
+                .subscriptionPlan(garage.getSubscriptionPlan())
+                .createdAt(garage.getCreatedAt())
+                .build();
+    }
+
+    private GarageServiceResponse mapToServiceResponse(GarageService service) {
+        return GarageServiceResponse.builder()
+                .id(service.getId())
+                .name(service.getName())
+                .description(service.getDescription())
+                .durationMinutes(service.getDurationMinutes())
+                .estimatedPrice(service.getEstimatedPrice())
+                .active(service.isActive())
+                .build();
+    }
+}

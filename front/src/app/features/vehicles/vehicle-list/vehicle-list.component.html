@@ -1,0 +1,54 @@
+<div class="page-header">
+  <h1>Vehicules</h1>
+  <div class="actions">
+    <a routerLink="/vehicles/new" class="btn btn-primary">Nouveau vehicule</a>
+  </div>
+</div>
+
+<div class="loading" *ngIf="loading">Chargement...</div>
+
+<div class="card" *ngIf="!loading">
+  <div class="table-container" *ngIf="vehicles.length > 0">
+    <table>
+      <thead>
+        <tr>
+          <th>Immatriculation</th>
+          <th>Marque</th>
+          <th>Modele</th>
+          <th>Annee</th>
+          <th>Client</th>
+          <th>Kilometrage</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let v of vehicles">
+          <td><strong>{{ v.registrationNumber }}</strong></td>
+          <td>{{ v.brand || '-' }}</td>
+          <td>{{ v.model || '-' }}</td>
+          <td>{{ v.year || '-' }}</td>
+          <td>
+            <a [routerLink]="['/clients', v.clientId]">{{ v.clientFullName }}</a>
+          </td>
+          <td>{{ v.mileage ? (v.mileage | number) + ' km' : '-' }}</td>
+          <td class="actions-cell">
+            <a [routerLink]="['/vehicles', v.id, 'edit']" class="btn btn-sm btn-secondary">Modifier</a>
+            <button class="btn btn-sm btn-danger" (click)="deleteVehicle(v.id)">Supprimer</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="empty-state" *ngIf="vehicles.length === 0">
+    <h3>Aucun vehicule</h3>
+    <p>Ajoutez votre premier vehicule pour commencer.</p>
+    <a routerLink="/vehicles/new" class="btn btn-primary">Ajouter un vehicule</a>
+  </div>
+
+  <div class="pagination" *ngIf="totalPages > 1">
+    <button (click)="goToPage(page - 1)" [disabled]="page === 0">Precedent</button>
+    <span class="page-info">Page {{ page + 1 }} / {{ totalPages }}</span>
+    <button (click)="goToPage(page + 1)" [disabled]="page >= totalPages - 1">Suivant</button>
+  </div>
+</div>

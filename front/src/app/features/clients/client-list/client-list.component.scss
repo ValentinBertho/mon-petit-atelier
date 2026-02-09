@@ -1,0 +1,14 @@
+.client-name {
+  font-weight: 600;
+  color: var(--text, #333);
+
+  &:hover {
+    color: var(--primary, #e94560);
+  }
+}
+
+.actions-cell {
+  display: flex;
+  gap: 4px;
+  flex-wrap: nowrap;
+}

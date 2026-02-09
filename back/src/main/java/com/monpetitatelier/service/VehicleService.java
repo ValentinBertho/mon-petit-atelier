@@ -1,0 +1,107 @@
+package com.monpetitatelier.service;
+
+import com.monpetitatelier.entity.Client;
+import com.monpetitatelier.entity.Garage;
+import com.monpetitatelier.entity.Vehicle;
+import com.monpetitatelier.exception.ResourceNotFoundException;
+import com.monpetitatelier.repository.ClientRepository;
+import com.monpetitatelier.repository.GarageRepository;
+import com.monpetitatelier.repository.VehicleRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+public class VehicleService {
+
+    private final VehicleRepository vehicleRepository;
+    private final ClientRepository clientRepository;
+    private final GarageRepository garageRepository;
+
+    @Transactional
+    public Vehicle createVehicle(UUID garageId, Vehicle vehicle, UUID clientId) {
+        Garage garage = garageRepository.findById(garageId)
+                .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
+        Client client = clientRepository.findById(clientId)
+                .orElseThrow(() -> new ResourceNotFoundException("Client", "id", clientId));
+
+        vehicle.setGarage(garage);
+        vehicle.setClient(client);
+        return vehicleRepository.save(vehicle);
+    }
+
+    public Vehicle getVehicleById(UUID id, UUID garageId) {
+        return vehicleRepository.findByIdAndGarageId(id, garageId)
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicle", "id", id));
+    }
+
+    public List<Vehicle> getVehiclesByClient(UUID clientId) {
+        return vehicleRepository.findByClientId(clientId);
+    }
+
+    public List<Vehicle> getVehiclesByGarage(UUID garageId) {
+        return vehicleRepository.findByGarageId(garageId);
+    }
+
+    @Transactional
+    public Vehicle updateVehicle(UUID id, UUID garageId, Vehicle updates) {
+        Vehicle vehicle = getVehicleById(id, garageId);
+
+        if (updates.getRegistrationNumber() != null) {
+            vehicle.setRegistrationNumber(updates.getRegistrationNumber());
+        }
+        if (updates.getBrand() != null) {
+            vehicle.setBrand(updates.getBrand());
+        }
+        if (updates.getModel() != null) {
+            vehicle.setModel(updates.getModel());
+        }
+        if (updates.getYear() != null) {
+            vehicle.setYear(updates.getYear());
+        }
+        if (updates.getVin() != null) {
+            vehicle.setVin(updates.getVin());
+        }
+        if (updates.getFuelType() != null) {
+            vehicle.setFuelType(updates.getFuelType());
+        }
+        if (updates.getMileage() != null) {
+            vehicle.setMileage(updates.getMileage());
+        }
+        if (updates.getNextMotDate() != null) {
+            vehicle.setNextMotDate(updates.getNextMotDate());
+        }
+        if (updates.getNextServiceDate() != null) {
+            vehicle.setNextServiceDate(updates.getNextServiceDate());
+        }
+        if (updates.getNotes() != null) {
+            vehicle.setNotes(updates.getNotes());
+        }
+
+        return vehicleRepository.save(vehicle);
+    }
+
+    public java.util.Optional<Vehicle> findByRegistrationNumberAndGarageId(String registrationNumber, UUID garageId) {
+        return vehicleRepository.findByRegistrationNumberAndGarageId(registrationNumber, garageId);
+    }
+
+    @Transactional
+    public Vehicle createVehicle(UUID garageId, Vehicle vehicle) {
+        if (vehicle.getGarage() == null) {
+            Garage garage = garageRepository.findById(garageId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
+            vehicle.setGarage(garage);
+        }
+        return vehicleRepository.save(vehicle);
+    }
+
+    @Transactional
+    public void deleteVehicle(UUID id, UUID garageId) {
+        Vehicle vehicle = getVehicleById(id, garageId);
+        vehicleRepository.delete(vehicle);
+    }
+}

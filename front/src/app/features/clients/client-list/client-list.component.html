@@ -1,0 +1,66 @@
+<div class="page-header">
+  <h1>Clients</h1>
+  <div class="actions">
+    <a routerLink="/clients/new" class="btn btn-primary">Nouveau client</a>
+  </div>
+</div>
+
+<div class="search-bar">
+  <input
+    type="text"
+    class="form-control"
+    [(ngModel)]="searchQuery"
+    placeholder="Rechercher un client (nom, email, telephone)..."
+    (keyup.enter)="search()"
+  />
+  <button class="btn btn-secondary" (click)="search()">Rechercher</button>
+</div>
+
+<div class="loading" *ngIf="loading">Chargement...</div>
+
+<div class="card" *ngIf="!loading">
+  <div class="table-container" *ngIf="clients.length > 0">
+    <table>
+      <thead>
+        <tr>
+          <th>Nom</th>
+          <th>Email</th>
+          <th>Telephone</th>
+          <th>Ville</th>
+          <th>Vehicules</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let client of clients">
+          <td>
+            <a [routerLink]="['/clients', client.id]" class="client-name">
+              {{ client.firstName }} {{ client.lastName }}
+            </a>
+          </td>
+          <td>{{ client.email || '-' }}</td>
+          <td>{{ client.phone || '-' }}</td>
+          <td>{{ client.city || '-' }}</td>
+          <td>{{ client.vehicleCount }}</td>
+          <td class="actions-cell">
+            <a [routerLink]="['/clients', client.id]" class="btn btn-sm btn-secondary">Voir</a>
+            <a [routerLink]="['/clients', client.id, 'edit']" class="btn btn-sm btn-secondary">Modifier</a>
+            <button class="btn btn-sm btn-danger" (click)="deleteClient(client.id)">Supprimer</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="empty-state" *ngIf="clients.length === 0">
+    <h3>Aucun client</h3>
+    <p>Ajoutez votre premier client pour commencer.</p>
+    <a routerLink="/clients/new" class="btn btn-primary">Ajouter un client</a>
+  </div>
+
+  <div class="pagination" *ngIf="totalPages > 1">
+    <button (click)="goToPage(page - 1)" [disabled]="page === 0">Precedent</button>
+    <span class="page-info">Page {{ page + 1 }} / {{ totalPages }}</span>
+    <button (click)="goToPage(page + 1)" [disabled]="page >= totalPages - 1">Suivant</button>
+  </div>
+</div>

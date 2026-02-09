@@ -1,0 +1,81 @@
+<div class="loading" *ngIf="loading">Chargement...</div>
+
+<div *ngIf="!loading && client">
+  <div class="page-header">
+    <h1>{{ client.firstName }} {{ client.lastName }}</h1>
+    <div class="actions">
+      <a [routerLink]="['/clients', client.id, 'edit']" class="btn btn-secondary">Modifier</a>
+      <a routerLink="/clients" class="btn btn-secondary">Retour</a>
+    </div>
+  </div>
+
+  <div class="detail-grid">
+    <!-- Client Info -->
+    <div class="card">
+      <div class="card-header">
+        <h3>Informations client</h3>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Email</span>
+        <span class="detail-value">{{ client.email || '-' }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Telephone</span>
+        <span class="detail-value">{{ client.phone || '-' }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Adresse</span>
+        <span class="detail-value">{{ client.addressLine1 || '-' }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Code postal</span>
+        <span class="detail-value">{{ client.zipCode || '-' }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Ville</span>
+        <span class="detail-value">{{ client.city || '-' }}</span>
+      </div>
+      <div class="detail-row" *ngIf="client.notes">
+        <span class="detail-label">Notes</span>
+        <span class="detail-value">{{ client.notes }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Client depuis</span>
+        <span class="detail-value">{{ client.createdAt | date:'dd/MM/yyyy' }}</span>
+      </div>
+    </div>
+
+    <!-- Vehicles -->
+    <div class="card">
+      <div class="card-header">
+        <h3>Vehicules ({{ vehicles.length }})</h3>
+        <a routerLink="/vehicles/new" class="btn btn-sm btn-primary">Ajouter</a>
+      </div>
+
+      <div class="table-container" *ngIf="vehicles.length > 0">
+        <table>
+          <thead>
+            <tr>
+              <th>Immatriculation</th>
+              <th>Marque / Modele</th>
+              <th>Annee</th>
+              <th>Kilometrage</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let v of vehicles">
+              <td><strong>{{ v.registrationNumber }}</strong></td>
+              <td>{{ v.brand }} {{ v.model }}</td>
+              <td>{{ v.year || '-' }}</td>
+              <td>{{ v.mileage ? (v.mileage | number) + ' km' : '-' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="empty-state" *ngIf="vehicles.length === 0">
+        <p>Aucun vehicule enregistre pour ce client.</p>
+      </div>
+    </div>
+  </div>
+</div>

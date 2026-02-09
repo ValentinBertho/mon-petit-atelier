@@ -1,0 +1,61 @@
+<div class="app-layout" *ngIf="isLoggedIn && !isPublicRoute; else publicLayout">
+  <!-- Sidebar -->
+  <aside class="sidebar" [class.collapsed]="!sidebarOpen">
+    <div class="sidebar-header">
+      <h2 *ngIf="sidebarOpen">Mon Petit Atelier</h2>
+      <button class="toggle-btn" (click)="toggleSidebar()">
+        <span>{{ sidebarOpen ? '◀' : '▶' }}</span>
+      </button>
+    </div>
+    <nav class="sidebar-nav">
+      <a routerLink="/dashboard" routerLinkActive="active">
+        <span class="icon">📊</span>
+        <span class="label" *ngIf="sidebarOpen">Tableau de bord</span>
+      </a>
+      <a routerLink="/appointments" routerLinkActive="active">
+        <span class="icon">📅</span>
+        <span class="label" *ngIf="sidebarOpen">Planning</span>
+      </a>
+      <a routerLink="/clients" routerLinkActive="active">
+        <span class="icon">👥</span>
+        <span class="label" *ngIf="sidebarOpen">Clients</span>
+      </a>
+      <a routerLink="/vehicles" routerLinkActive="active">
+        <span class="icon">🚗</span>
+        <span class="label" *ngIf="sidebarOpen">Vehicules</span>
+      </a>
+      <a routerLink="/repair-orders" routerLinkActive="active">
+        <span class="icon">🔧</span>
+        <span class="label" *ngIf="sidebarOpen">Ordres de reparation</span>
+      </a>
+      <a routerLink="/quotes" routerLinkActive="active">
+        <span class="icon">📄</span>
+        <span class="label" *ngIf="sidebarOpen">Devis</span>
+      </a>
+      <a routerLink="/invoices" routerLinkActive="active">
+        <span class="icon">💰</span>
+        <span class="label" *ngIf="sidebarOpen">Factures</span>
+      </a>
+      <div class="nav-divider"></div>
+      <a routerLink="/settings/garage" routerLinkActive="active">
+        <span class="icon">⚙️</span>
+        <span class="label" *ngIf="sidebarOpen">Parametres</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer" *ngIf="sidebarOpen">
+      <div class="user-info">
+        <span>{{ authService.getCurrentUser()?.firstName }}</span>
+      </div>
+      <button class="logout-btn" (click)="logout()">Deconnexion</button>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+</div>
+
+<ng-template #publicLayout>
+  <router-outlet></router-outlet>
+</ng-template>
