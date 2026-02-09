@@ -1,6 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ReactiveFormsModule, FormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AppointmentService } from '../../../core/services/appointment.service';
 import { GarageService } from '../../../core/services/garage.service';
@@ -15,7 +15,7 @@ import { TimeSlot } from '../../../core/models/appointment.model';
 @Component({
   selector: 'app-appointment-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterLink],
   templateUrl: './appointment-form.component.html',
   styleUrl: './appointment-form.component.scss'
 })
