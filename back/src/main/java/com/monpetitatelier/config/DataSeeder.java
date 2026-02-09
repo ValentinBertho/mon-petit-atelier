@@ -93,7 +93,23 @@ public class DataSeeder implements CommandLineRunner {
                 .subscriptionPlan("STARTER")
                 .build());
 
-        log.info("  Garages créés : {} et {}", garage1.getName(), garage2.getName());
+        // Cycle shop garage
+        Garage cycleGarage = garageRepository.save(Garage.builder()
+                .name("L'Atelier du Cycle")
+                .slug("atelier-du-cycle")
+                .siret("98765432100012")
+                .addressLine1("5 rue du Velo")
+                .zipCode("69001")
+                .city("Lyon")
+                .phone("04 72 00 00 00")
+                .email("contact@atelier-du-cycle.fr")
+                .description("Reparation et entretien de velos et cycles")
+                .active(true)
+                .garageType(GarageType.CYCLE)
+                .subscriptionPlan("PRO")
+                .build());
+
+        log.info("  Garages créés : {}, {} et {}", garage1.getName(), garage2.getName(), cycleGarage.getName());
 
         // ── Utilisateurs ─────────────────────────────────────────
         String encodedPassword = passwordEncoder.encode(DEFAULT_PASSWORD);
@@ -151,6 +167,52 @@ public class DataSeeder implements CommandLineRunner {
                 .enabled(true)
                 .build());
 
+        // Cycle shop owner
+        User cycleOwner = userRepository.save(User.builder()
+                .email("cycle@test.com")
+                .password(passwordEncoder.encode("password"))
+                .firstName("Pierre")
+                .lastName("Cycliste")
+                .phone("06 11 22 33 44")
+                .role(UserRole.GARAGE_OWNER)
+                .garage(cycleGarage)
+                .enabled(true)
+                .build());
+
+        // Cycle shop mechanic
+        User cycleMechanic = userRepository.save(User.builder()
+                .email("meca-cycle@test.com")
+                .password(passwordEncoder.encode("password"))
+                .firstName("Louis")
+                .lastName("Pedaleur")
+                .phone("06 55 66 77 88")
+                .role(UserRole.MECHANIC)
+                .garage(cycleGarage)
+                .enabled(true)
+                .build());
+
+        // Additional admin user
+        User adminTest = userRepository.save(User.builder()
+                .email("admin@test.com")
+                .password(passwordEncoder.encode("password"))
+                .firstName("Admin")
+                .lastName("System")
+                .role(UserRole.ADMIN)
+                .enabled(true)
+                .build());
+
+        // Additional mechanic for garage 1
+        User mechanic = userRepository.save(User.builder()
+                .email("meca@test.com")
+                .password(passwordEncoder.encode("password"))
+                .firstName("Jean")
+                .lastName("Mecanicien")
+                .phone("06 77 88 99 00")
+                .role(UserRole.MECHANIC)
+                .garage(garage1)
+                .enabled(true)
+                .build());
+
         // ── Clients avec comptes utilisateur ─────────────────────
         User clientUser1 = userRepository.save(User.builder()
                 .email("marie.dupont@email.fr")
@@ -201,7 +263,28 @@ public class DataSeeder implements CommandLineRunner {
         GarageService sEchap2 = saveService(garage2, "Ligne d'échappement", "Diagnostic et remplacement éléments défectueux", 90, "199.00");
         GarageService sSusp2 = saveService(garage2, "Amortisseurs (paire)", "Remplacement amortisseurs avant ou arrière", 120, "249.00");
 
-        log.info("  Services créés : {} pour garage 1, {} pour garage 2", 8, 5);
+        // ── Services Cycle Shop ────────────────────────────────
+        GarageService cycleRepair = GarageService.builder()
+                .name("Reparation crevaison")
+                .description("Reparation ou remplacement de chambre a air")
+                .durationMinutes(30)
+                .estimatedPrice(BigDecimal.valueOf(15))
+                .active(true)
+                .garage(cycleGarage)
+                .build();
+        garageServiceRepository.save(cycleRepair);
+
+        GarageService cycleRevision = GarageService.builder()
+                .name("Revision complete velo")
+                .description("Verification freins, derailleurs, pneus, cables")
+                .durationMinutes(60)
+                .estimatedPrice(BigDecimal.valueOf(45))
+                .active(true)
+                .garage(cycleGarage)
+                .build();
+        garageServiceRepository.save(cycleRevision);
+
+        log.info("  Services créés : {} pour garage 1, {} pour garage 2, {} pour cycle shop", 8, 5, 2);
 
         // ── Clients Garage 1 ─────────────────────────────────────
         Client cMarie = clientRepository.save(Client.builder()
@@ -247,7 +330,17 @@ public class DataSeeder implements CommandLineRunner {
                 .addressLine1("56 Rue de Rivoli").zipCode("75004").city("Paris")
                 .consentGiven(true).garage(garage2).build());
 
-        log.info("  Clients créés : 4 pour garage 1, 3 pour garage 2");
+        // ── Client Cycle Shop ────────────────────────────────────
+        Client cycleClient = Client.builder()
+                .firstName("Marie")
+                .lastName("Velo")
+                .email("marie.velo@email.com")
+                .phone("06 99 88 77 66")
+                .garage(cycleGarage)
+                .build();
+        cycleClient = clientRepository.save(cycleClient);
+
+        log.info("  Clients créés : 4 pour garage 1, 3 pour garage 2, 1 pour cycle shop");
 
         // ── Véhicules Garage 1 ───────────────────────────────────
         Vehicle vClio = vehicleRepository.save(Vehicle.builder()
@@ -303,7 +396,20 @@ public class DataSeeder implements CommandLineRunner {
                 .nextMotDate(LocalDate.now().plusMonths(14))
                 .client(cCamille).garage(garage2).build());
 
-        log.info("  Véhicules créés : 5 pour garage 1, 3 pour garage 2");
+        // ── Véhicule Cycle Shop ───────────────────────────────────
+        Vehicle bike = Vehicle.builder()
+                .brand("Giant")
+                .model("Escape 3")
+                .year(2023)
+                .serialNumber("GNT2023ESC3001")
+                .vehicleType(VehicleType.CYCLE)
+                .notes("Velo de ville, cadre taille M")
+                .client(cycleClient)
+                .garage(cycleGarage)
+                .build();
+        vehicleRepository.save(bike);
+
+        log.info("  Véhicules créés : 5 pour garage 1, 3 pour garage 2, 1 pour cycle shop");
 
         // ── Disponibilités Garage 1 (Lun-Ven 8h-12h/14h-18h, Sam 8h-12h) ──
         for (DayOfWeekFlag day : List.of(DayOfWeekFlag.MONDAY, DayOfWeekFlag.TUESDAY,

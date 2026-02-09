@@ -11,6 +11,8 @@ export interface Appointment {
   serviceName: string;
   serviceDuration: number;
   mechanicFullName: string;
+  linkedRepairOrderId: string;
+  linkedRepairOrderNumber: string;
   createdAt: string;
 }
 

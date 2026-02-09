@@ -2,6 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { QuoteService } from '../../../core/services/quote.service';
+import { InvoiceService } from '../../../core/services/invoice.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Quote } from '../../../core/models/quote.model';
 
@@ -16,12 +17,14 @@ export class QuoteDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private quoteService = inject(QuoteService);
+  private invoiceService = inject(InvoiceService);
   private authService = inject(AuthService);
 
   quote: Quote | null = null;
   loading = true;
   updatingStatus = false;
   sendingEmail = false;
+  creatingInvoice = false;
 
   readonly statusLabels: Record<string, string> = {
     DRAFT: 'Brouillon',
@@ -85,6 +88,21 @@ export class QuoteDetailComponent implements OnInit {
       },
       error: () => {
         this.sendingEmail = false;
+      }
+    });
+  }
+
+  createInvoice(): void {
+    if (!this.quote) return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.creatingInvoice = true;
+    this.invoiceService.createFromQuote(garageId, this.quote.id).subscribe({
+      next: (invoice) => {
+        this.router.navigate(['/invoices', invoice.id]);
+      },
+      error: () => {
+        this.creatingInvoice = false;
       }
     });
   }

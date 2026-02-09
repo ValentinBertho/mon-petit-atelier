@@ -14,6 +14,7 @@ export interface Garage {
   slug: string;
   logoUrl: string;
   active: boolean;
+  garageType: string;
   subscriptionPlan: string;
   createdAt: string;
 }

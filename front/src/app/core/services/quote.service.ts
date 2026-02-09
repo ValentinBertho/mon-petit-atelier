@@ -33,4 +33,8 @@ export class QuoteService {
   sendByEmail(garageId: string, id: string): Observable<Quote> {
     return this.http.post<Quote>(`${this.apiUrl}/garages/${garageId}/quotes/${id}/send-email`, null);
   }
+
+  createFromRepairOrder(garageId: string, repairOrderId: string): Observable<Quote> {
+    return this.http.post<Quote>(`${this.apiUrl}/garages/${garageId}/quotes/from-repair-order/${repairOrderId}`, null);
+  }
 }

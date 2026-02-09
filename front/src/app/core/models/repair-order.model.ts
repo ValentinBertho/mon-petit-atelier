@@ -12,6 +12,11 @@ export interface RepairOrder {
   clientFullName: string;
   vehicleInfo: string;
   mechanicFullName: string;
+  appointmentId: string;
+  linkedQuoteNumber: string;
+  linkedQuoteId: string;
+  linkedInvoiceNumber: string;
+  linkedInvoiceId: string;
   lines: RepairOrderLine[];
   createdAt: string;
 }

@@ -60,12 +60,24 @@
       </div>
     </div>
 
+    <!-- Vehicle type (for CYCLE/MULTI garages) -->
+    <div class="form-section" *ngIf="garageType === 'CYCLE' || garageType === 'MULTI'">
+      <h3 class="form-section-title">Type de vehicule</h3>
+      <div class="form-group">
+        <label for="vehicleType">Type</label>
+        <select id="vehicleType" class="form-control" formControlName="vehicleType">
+          <option value="AUTO">Automobile</option>
+          <option value="CYCLE">Velo / Cycle</option>
+        </select>
+      </div>
+    </div>
+
     <!-- Vehicle identity section -->
     <div class="form-section">
       <h3 class="form-section-title">Identification du vehicule</h3>
       <div class="form-row">
-        <div class="form-group">
-          <label for="registrationNumber">Immatriculation *</label>
+        <div class="form-group" *ngIf="form.get('vehicleType')?.value !== 'CYCLE'">
+          <label for="registrationNumber">Immatriculation</label>
           <input
             id="registrationNumber"
             type="text"
@@ -74,6 +86,16 @@
             placeholder="AB-123-CD"
           />
           <div class="error-message" *ngIf="hasError('registrationNumber')">{{ getError('registrationNumber') }}</div>
+        </div>
+        <div class="form-group" *ngIf="form.get('vehicleType')?.value === 'CYCLE'">
+          <label for="serialNumber">Numero de serie</label>
+          <input
+            id="serialNumber"
+            type="text"
+            class="form-control"
+            formControlName="serialNumber"
+            placeholder="Numero de serie du cadre"
+          />
         </div>
         <div class="form-group">
           <label for="vin">Numero VIN</label>
@@ -122,7 +144,7 @@
           />
           <div class="error-message" *ngIf="hasError('year')">{{ getError('year') }}</div>
         </div>
-        <div class="form-group">
+        <div class="form-group" *ngIf="form.get('vehicleType')?.value !== 'CYCLE'">
           <label for="fuelType">Carburant</label>
           <select id="fuelType" class="form-control" formControlName="fuelType">
             <option value="">Selectionner le type de carburant</option>
@@ -147,7 +169,7 @@
           />
           <div class="error-message" *ngIf="hasError('mileage')">{{ getError('mileage') }}</div>
         </div>
-        <div class="form-group">
+        <div class="form-group" *ngIf="form.get('vehicleType')?.value !== 'CYCLE'">
           <label for="nextMotDate">Prochain controle technique</label>
           <input id="nextMotDate" type="date" class="form-control" formControlName="nextMotDate" />
         </div>

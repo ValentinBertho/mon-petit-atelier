@@ -69,7 +69,25 @@
         <span class="nav-label">Factures</span>
       </a>
 
+      @if (currentUser?.role === 'GARAGE_OWNER' || currentUser?.role === 'ADMIN') {
+        <a class="nav-item" routerLink="/settings/mechanics" routerLinkActive="active" (click)="closeMobileSidebar()">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+          </span>
+          <span class="nav-label">Mecaniciens</span>
+        </a>
+      }
+
       <div class="nav-divider"></div>
+
+      @if (currentUser?.role === 'ADMIN') {
+        <a class="nav-item" routerLink="/admin/users" routerLinkActive="active" (click)="closeMobileSidebar()">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </span>
+          <span class="nav-label">Administration</span>
+        </a>
+      }
 
       <a class="nav-item" routerLink="/settings/garage" routerLinkActive="active" (click)="closeMobileSidebar()">
         <span class="nav-icon">

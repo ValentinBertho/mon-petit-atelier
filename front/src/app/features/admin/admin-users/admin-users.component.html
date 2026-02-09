@@ -1,0 +1,72 @@
+<div class="page-header">
+  <h1>Gestion des utilisateurs</h1>
+  <div class="actions">
+    <a routerLink="/admin/users/new" class="btn btn-primary">Nouvel utilisateur</a>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <div class="form-group">
+    <input type="text" class="form-control" [(ngModel)]="searchQuery" (input)="applyFilters()" placeholder="Rechercher par nom ou email..." />
+  </div>
+  <div class="form-group">
+    <select class="form-control" [(ngModel)]="roleFilter" (change)="applyFilters()">
+      <option value="">Tous les roles</option>
+      <option value="ADMIN">Administrateur</option>
+      <option value="GARAGE_OWNER">Gerant</option>
+      <option value="MECHANIC">Mecanicien</option>
+      <option value="CLIENT">Client</option>
+    </select>
+  </div>
+</div>
+
+@if (loading) {
+  <div class="loading"><div class="spinner"></div> Chargement...</div>
+}
+
+@if (!loading) {
+  <div class="card">
+    @if (filteredUsers.length > 0) {
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Nom</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Garage</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (u of filteredUsers; track u.id) {
+              <tr>
+                <td><span class="font-semibold">{{ u.firstName }} {{ u.lastName }}</span></td>
+                <td>{{ u.email }}</td>
+                <td><span class="badge badge-info">{{ roleLabels[u.role] || u.role }}</span></td>
+                <td>{{ u.garageName || '-' }}</td>
+                <td>
+                  <span class="badge" [class.badge-COMPLETED]="u.enabled" [class.badge-CANCELLED]="!u.enabled">
+                    {{ u.enabled ? 'Actif' : 'Inactif' }}
+                  </span>
+                </td>
+                <td class="actions-cell">
+                  <a [routerLink]="['/admin/users', u.id, 'edit']" class="btn btn-sm btn-secondary">Modifier</a>
+                  <button class="btn btn-sm btn-ghost" (click)="toggleStatus(u)">
+                    {{ u.enabled ? 'Desactiver' : 'Activer' }}
+                  </button>
+                  <button class="btn btn-sm btn-danger" (click)="deleteUser(u)">Supprimer</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty-state">
+        <p>Aucun utilisateur trouve.</p>
+      </div>
+    }
+  </div>
+}

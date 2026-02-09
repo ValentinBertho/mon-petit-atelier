@@ -57,4 +57,9 @@ export class AppointmentService {
   cancelAppointment(garageId: string, id: string): Observable<Appointment> {
     return this.http.patch<Appointment>(`${this.apiUrl}/garages/${garageId}/appointments/${id}/cancel`, {});
   }
+
+  assignMechanic(garageId: string, appointmentId: string, mechanicId: string): Observable<Appointment> {
+    const params = new HttpParams().set('mechanicId', mechanicId);
+    return this.http.patch<Appointment>(`${this.apiUrl}/garages/${garageId}/appointments/${appointmentId}/assign-mechanic`, null, { params });
+  }
 }

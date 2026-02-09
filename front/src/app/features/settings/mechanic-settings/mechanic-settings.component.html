@@ -1,0 +1,96 @@
+<div class="page-header">
+  <h1>Gestion des mecaniciens</h1>
+  <div class="actions">
+    <a routerLink="/settings/garage" class="btn btn-secondary">Parametres</a>
+    <button class="btn btn-primary" (click)="toggleForm()">
+      {{ showForm ? 'Annuler' : 'Ajouter un mecanicien' }}
+    </button>
+  </div>
+</div>
+
+@if (loading) {
+  <div class="loading"><div class="spinner"></div> Chargement...</div>
+}
+
+@if (showForm) {
+  <div class="card">
+    <div class="card-header"><h3>Nouveau mecanicien</h3></div>
+    <div class="error-banner" *ngIf="error"><p>{{ error }}</p></div>
+    <form [formGroup]="form" (ngSubmit)="addMechanic()">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Prenom *</label>
+          <input type="text" class="form-control" formControlName="firstName" />
+        </div>
+        <div class="form-group">
+          <label>Nom *</label>
+          <input type="text" class="form-control" formControlName="lastName" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Email *</label>
+          <input type="email" class="form-control" formControlName="email" />
+        </div>
+        <div class="form-group">
+          <label>Mot de passe *</label>
+          <input type="password" class="form-control" formControlName="password" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Telephone</label>
+        <input type="tel" class="form-control" formControlName="phone" />
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="saving">
+          {{ saving ? 'Ajout...' : 'Ajouter' }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="toggleForm()">Annuler</button>
+      </div>
+    </form>
+  </div>
+}
+
+@if (!loading) {
+  <div class="card">
+    @if (mechanics.length > 0) {
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Nom</th>
+              <th>Email</th>
+              <th>Telephone</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (m of mechanics; track m.id) {
+              <tr>
+                <td><span class="font-semibold">{{ m.firstName }} {{ m.lastName }}</span></td>
+                <td>{{ m.email }}</td>
+                <td>{{ m.phone || '-' }}</td>
+                <td>
+                  <span class="badge" [class.badge-COMPLETED]="m.enabled" [class.badge-CANCELLED]="!m.enabled">
+                    {{ m.enabled ? 'Actif' : 'Inactif' }}
+                  </span>
+                </td>
+                <td class="actions-cell">
+                  <button class="btn btn-sm btn-ghost" (click)="toggleStatus(m)">
+                    {{ m.enabled ? 'Desactiver' : 'Activer' }}
+                  </button>
+                  <button class="btn btn-sm btn-danger" (click)="deleteMechanic(m)">Supprimer</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty-state">
+        <p>Aucun mecanicien. Ajoutez des mecaniciens pour pouvoir leur assigner des rendez-vous.</p>
+      </div>
+    }
+  </div>
+}

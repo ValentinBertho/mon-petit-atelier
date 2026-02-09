@@ -42,6 +42,16 @@
           Annuler
         </button>
       }
+      @if (!repairOrder.linkedQuoteId && (repairOrder.status === 'DRAFT' || repairOrder.status === 'IN_PROGRESS' || repairOrder.status === 'COMPLETED')) {
+        <button class="btn btn-secondary" (click)="createQuote()" [disabled]="creatingQuote">
+          {{ creatingQuote ? 'Creation...' : 'Creer un devis' }}
+        </button>
+      }
+      @if (!repairOrder.linkedInvoiceId && (repairOrder.status === 'COMPLETED')) {
+        <button class="btn btn-success" (click)="createInvoice()" [disabled]="creatingInvoice">
+          {{ creatingInvoice ? 'Creation...' : 'Creer une facture' }}
+        </button>
+      }
       <button class="btn btn-secondary hide-print" (click)="printOrder()">Imprimer</button>
       <a routerLink="/repair-orders" class="btn btn-ghost hide-print">Retour a la liste</a>
     </div>
@@ -67,6 +77,28 @@
           <div class="detail-row">
             <span class="detail-label">Mecanicien</span>
             <span class="detail-value">{{ repairOrder.mechanicFullName }}</span>
+          </div>
+        }
+        @if (repairOrder.linkedQuoteNumber) {
+          <div class="detail-row">
+            <span class="detail-label">Devis lie</span>
+            <span class="detail-value">
+              <a [routerLink]="['/quotes', repairOrder.linkedQuoteId]" class="link">{{ repairOrder.linkedQuoteNumber }}</a>
+            </span>
+          </div>
+        }
+        @if (repairOrder.linkedInvoiceNumber) {
+          <div class="detail-row">
+            <span class="detail-label">Facture liee</span>
+            <span class="detail-value">
+              <a [routerLink]="['/invoices', repairOrder.linkedInvoiceId]" class="link">{{ repairOrder.linkedInvoiceNumber }}</a>
+            </span>
+          </div>
+        }
+        @if (repairOrder.appointmentId) {
+          <div class="detail-row">
+            <span class="detail-label">Rendez-vous</span>
+            <span class="detail-value">Lie a un rendez-vous</span>
           </div>
         }
       </div>

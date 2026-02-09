@@ -42,6 +42,17 @@
             <button *ngIf="apt.status === 'CONFIRMED'" class="btn btn-sm btn-primary" (click)="startAppointment(apt.id)">Demarrer</button>
             <button *ngIf="apt.status === 'IN_PROGRESS'" class="btn btn-sm btn-success" (click)="completeAppointment(apt.id)">Terminer</button>
             <button *ngIf="apt.status !== 'CANCELLED' && apt.status !== 'COMPLETED'" class="btn btn-sm btn-danger" (click)="cancelAppointment(apt.id)">Annuler</button>
+            <button *ngIf="(apt.status === 'CONFIRMED' || apt.status === 'IN_PROGRESS' || apt.status === 'COMPLETED') && !apt.linkedRepairOrderId"
+                    class="btn btn-sm btn-secondary"
+                    (click)="createRepairOrder(apt.id)"
+                    [disabled]="creatingRO[apt.id]">
+              {{ creatingRO[apt.id] ? '...' : 'Creer OR' }}
+            </button>
+            <a *ngIf="apt.linkedRepairOrderId"
+               [routerLink]="['/repair-orders', apt.linkedRepairOrderId]"
+               class="btn btn-sm btn-ghost">
+              OR {{ apt.linkedRepairOrderNumber }}
+            </a>
           </td>
         </tr>
       </tbody>

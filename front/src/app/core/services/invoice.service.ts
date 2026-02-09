@@ -33,4 +33,12 @@ export class InvoiceService {
   sendByEmail(garageId: string, id: string): Observable<Invoice> {
     return this.http.post<Invoice>(`${this.apiUrl}/garages/${garageId}/invoices/${id}/send-email`, null);
   }
+
+  createFromRepairOrder(garageId: string, repairOrderId: string): Observable<Invoice> {
+    return this.http.post<Invoice>(`${this.apiUrl}/garages/${garageId}/invoices/from-repair-order/${repairOrderId}`, null);
+  }
+
+  createFromQuote(garageId: string, quoteId: string): Observable<Invoice> {
+    return this.http.post<Invoice>(`${this.apiUrl}/garages/${garageId}/invoices/from-quote/${quoteId}`, null);
+  }
 }

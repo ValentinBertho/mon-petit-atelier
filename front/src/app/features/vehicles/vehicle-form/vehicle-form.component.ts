@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { VehicleService } from '../../../core/services/vehicle.service';
 import { ClientService } from '../../../core/services/client.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { GarageService } from '../../../core/services/garage.service';
 import { Client } from '../../../core/models/client.model';
 
 @Component({
@@ -19,10 +20,12 @@ export class VehicleFormComponent implements OnInit {
   private vehicleService = inject(VehicleService);
   private clientService = inject(ClientService);
   private authService = inject(AuthService);
+  private garageService = inject(GarageService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
 
   form!: FormGroup;
+  garageType = 'AUTO';
   isEdit = false;
   vehicleId = '';
   loading = false;
@@ -49,7 +52,9 @@ export class VehicleFormComponent implements OnInit {
 
   ngOnInit(): void {
     this.form = this.fb.group({
-      registrationNumber: ['', [Validators.required]],
+      registrationNumber: [''],
+      vehicleType: ['AUTO'],
+      serialNumber: [''],
       brand: [''],
       model: [''],
       year: [null, [Validators.min(1900), Validators.max(2100)]],
@@ -64,12 +69,26 @@ export class VehicleFormComponent implements OnInit {
 
     this.preselectedClientId = this.route.snapshot.queryParamMap.get('clientId') || '';
     this.loadClients();
+    this.loadGarageType();
 
     this.vehicleId = this.route.snapshot.paramMap.get('id') || '';
     if (this.vehicleId) {
       this.isEdit = true;
       this.loadVehicle();
     }
+  }
+
+  private loadGarageType(): void {
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.garageService.getGarage(garageId).subscribe({
+      next: (garage) => {
+        this.garageType = garage.garageType || 'AUTO';
+        if (this.garageType === 'CYCLE') {
+          this.form.patchValue({ vehicleType: 'CYCLE' });
+        }
+      }
+    });
   }
 
   private loadClients(): void {
@@ -193,7 +212,7 @@ export class VehicleFormComponent implements OnInit {
     if (!control || !control.errors) return '';
 
     if (control.errors['required']) {
-      if (field === 'registrationNumber') return 'L\'immatriculation est requise.';
+      if (field === 'registrationNumber') return 'L\'immatriculation est requise pour un vehicule automobile.';
       if (field === 'clientId') return 'Le client est requis.';
       return 'Ce champ est requis.';
     }

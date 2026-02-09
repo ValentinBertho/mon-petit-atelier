@@ -7,6 +7,10 @@ export interface Quote {
   totalTva: number;
   totalTtc: number;
   notes: string;
+  repairOrderNumber: string;
+  repairOrderId: string;
+  linkedInvoiceNumber: string;
+  linkedInvoiceId: string;
   clientFullName: string;
   vehicleInfo: string;
   lines: QuoteLine[];

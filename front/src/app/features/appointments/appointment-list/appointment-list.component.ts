@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AppointmentService } from '../../../core/services/appointment.service';
+import { RepairOrderService } from '../../../core/services/repair-order.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Appointment } from '../../../core/models/appointment.model';
 
@@ -15,11 +16,13 @@ import { Appointment } from '../../../core/models/appointment.model';
 })
 export class AppointmentListComponent implements OnInit {
   private appointmentService = inject(AppointmentService);
+  private repairOrderService = inject(RepairOrderService);
   private authService = inject(AuthService);
 
   appointments: Appointment[] = [];
   loading = true;
   selectedDate: string;
+  creatingRO: Record<string, boolean> = {};
 
   constructor() {
     this.selectedDate = new Date().toISOString().split('T')[0];
@@ -83,6 +86,21 @@ export class AppointmentListComponent implements OnInit {
     if (!garageId) return;
     this.appointmentService.cancelAppointment(garageId, id).subscribe({
       next: () => this.loadAppointments()
+    });
+  }
+
+  createRepairOrder(appointmentId: string): void {
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.creatingRO[appointmentId] = true;
+    this.repairOrderService.createFromAppointment(garageId, appointmentId).subscribe({
+      next: (ro) => {
+        // Navigate to the new repair order
+        window.location.href = '/repair-orders/' + ro.id;
+      },
+      error: () => {
+        this.creatingRO[appointmentId] = false;
+      }
     });
   }
 }

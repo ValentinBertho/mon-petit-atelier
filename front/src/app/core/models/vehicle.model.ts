@@ -1,6 +1,8 @@
 export interface Vehicle {
   id: string;
   registrationNumber: string;
+  vehicleType: string;
+  serialNumber: string;
   brand: string;
   model: string;
   year: number;
@@ -17,6 +19,8 @@ export interface Vehicle {
 
 export interface VehicleRequest {
   registrationNumber: string;
+  vehicleType?: string;
+  serialNumber?: string;
   brand?: string;
   model?: string;
   year?: number;

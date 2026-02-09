@@ -59,6 +59,17 @@
           </div>
         </div>
 
+        <div class="form-row">
+          <div class="form-group">
+            <label for="garageType">Type d'activite</label>
+            <select id="garageType" class="form-control" formControlName="garageType">
+              <option value="AUTO">Garage automobile</option>
+              <option value="CYCLE">Atelier velo / cycle</option>
+              <option value="MULTI">Multi-activite</option>
+            </select>
+          </div>
+        </div>
+
         <div class="form-group">
           <label for="addressLine1">Adresse</label>
           <input id="addressLine1" type="text" class="form-control" formControlName="addressLine1" placeholder="12 rue de la Paix" />

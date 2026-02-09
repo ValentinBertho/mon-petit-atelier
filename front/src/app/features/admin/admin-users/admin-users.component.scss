@@ -1,0 +1,11 @@
+// Uses global styles, minimal additions
+.filter-bar {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  .form-group {
+    flex: 1;
+    min-width: 200px;
+  }
+}

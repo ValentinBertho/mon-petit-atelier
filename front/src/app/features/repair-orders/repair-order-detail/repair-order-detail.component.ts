@@ -2,6 +2,8 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { RepairOrderService } from '../../../core/services/repair-order.service';
+import { QuoteService } from '../../../core/services/quote.service';
+import { InvoiceService } from '../../../core/services/invoice.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { RepairOrder } from '../../../core/models/repair-order.model';
 
@@ -16,11 +18,15 @@ export class RepairOrderDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private repairOrderService = inject(RepairOrderService);
+  private quoteService = inject(QuoteService);
+  private invoiceService = inject(InvoiceService);
   private authService = inject(AuthService);
 
   repairOrder: RepairOrder | null = null;
   loading = true;
   updatingStatus = false;
+  creatingQuote = false;
+  creatingInvoice = false;
 
   readonly statusLabels: Record<string, string> = {
     DRAFT: 'Brouillon',
@@ -92,6 +98,36 @@ export class RepairOrderDetailComponent implements OnInit {
 
   printOrder(): void {
     window.print();
+  }
+
+  createQuote(): void {
+    if (!this.repairOrder) return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.creatingQuote = true;
+    this.quoteService.createFromRepairOrder(garageId, this.repairOrder.id).subscribe({
+      next: (quote) => {
+        this.router.navigate(['/quotes', quote.id]);
+      },
+      error: () => {
+        this.creatingQuote = false;
+      }
+    });
+  }
+
+  createInvoice(): void {
+    if (!this.repairOrder) return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.creatingInvoice = true;
+    this.invoiceService.createFromRepairOrder(garageId, this.repairOrder.id).subscribe({
+      next: (invoice) => {
+        this.router.navigate(['/invoices', invoice.id]);
+      },
+      error: () => {
+        this.creatingInvoice = false;
+      }
+    });
   }
 
   canTransitionTo(status: string): boolean {

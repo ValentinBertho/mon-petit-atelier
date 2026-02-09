@@ -38,6 +38,7 @@ export class GarageSettingsComponent implements OnInit {
     this.form = this.fb.group({
       name: ['', Validators.required],
       siret: [''],
+      garageType: ['AUTO'],
       addressLine1: [''],
       addressLine2: [''],
       zipCode: [''],

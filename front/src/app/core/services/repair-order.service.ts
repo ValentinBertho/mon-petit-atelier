@@ -33,4 +33,8 @@ export class RepairOrderService {
     const params = new HttpParams().set('status', status);
     return this.http.patch<RepairOrder>(`${this.apiUrl}/garages/${garageId}/repair-orders/${id}/status`, null, { params });
   }
+
+  createFromAppointment(garageId: string, appointmentId: string): Observable<RepairOrder> {
+    return this.http.post<RepairOrder>(`${this.apiUrl}/garages/${garageId}/repair-orders/from-appointment/${appointmentId}`, null);
+  }
 }
