@@ -1,0 +1,660 @@
+package com.monpetitatelier.config;
+
+import com.monpetitatelier.entity.*;
+import com.monpetitatelier.entity.enums.*;
+import com.monpetitatelier.repository.*;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.List;
+
+/**
+ * Données de test pour le profil dev.
+ *
+ * Comptes disponibles (mot de passe : Test1234!) :
+ *   - admin@monpetitatelier.fr          (ADMIN)
+ *   - pierre.martin@monpetitatelier.fr   (GARAGE_OWNER - Garage Martin & Fils)
+ *   - lucas.bernard@monpetitatelier.fr   (MECHANIC     - Garage Martin & Fils)
+ *   - francois.dupont@monpetitatelier.fr (GARAGE_OWNER - Auto Service Dupont)
+ *   - alexandre.roux@monpetitatelier.fr  (MECHANIC     - Auto Service Dupont)
+ */
+@Slf4j
+@Component
+@Profile("dev")
+@RequiredArgsConstructor
+public class DataSeeder implements CommandLineRunner {
+
+    private final PasswordEncoder passwordEncoder;
+    private final GarageRepository garageRepository;
+    private final UserRepository userRepository;
+    private final GarageServiceRepository garageServiceRepository;
+    private final ClientRepository clientRepository;
+    private final VehicleRepository vehicleRepository;
+    private final AppointmentRepository appointmentRepository;
+    private final AvailabilityRepository availabilityRepository;
+    private final ClosureDayRepository closureDayRepository;
+    private final RepairOrderRepository repairOrderRepository;
+    private final QuoteRepository quoteRepository;
+    private final InvoiceRepository invoiceRepository;
+    private final NotificationRepository notificationRepository;
+
+    private static final String DEFAULT_PASSWORD = "Test1234!";
+
+    @Override
+    @Transactional
+    public void run(String... args) {
+        if (userRepository.count() > 0) {
+            log.info("Données de test déjà présentes, skip du seeding.");
+            return;
+        }
+
+        log.info("=== Insertion des données de test ===");
+
+        // ── Garages ──────────────────────────────────────────────
+        Garage garage1 = garageRepository.save(Garage.builder()
+                .name("Garage Martin & Fils")
+                .siret("44012345600011")
+                .slug("garage-martin-fils")
+                .addressLine1("15 Rue de la République")
+                .zipCode("69001")
+                .city("Lyon")
+                .phone("04 78 12 34 56")
+                .email("contact@garage-martin.fr")
+                .description("Garage familial depuis 1985. Entretien, réparation et contrôle technique pour toutes marques.")
+                .active(true)
+                .subscriptionPlan("PRO")
+                .build());
+
+        Garage garage2 = garageRepository.save(Garage.builder()
+                .name("Auto Service Dupont")
+                .siret("55098765400022")
+                .slug("auto-service-dupont")
+                .addressLine1("42 Avenue des Champs")
+                .addressLine2("Bâtiment B")
+                .zipCode("75008")
+                .city("Paris")
+                .phone("01 42 56 78 90")
+                .email("contact@auto-dupont.fr")
+                .description("Spécialiste toutes marques. Diagnostic électronique, mécanique générale et carrosserie.")
+                .active(true)
+                .subscriptionPlan("STARTER")
+                .build());
+
+        log.info("  Garages créés : {} et {}", garage1.getName(), garage2.getName());
+
+        // ── Utilisateurs ─────────────────────────────────────────
+        String encodedPassword = passwordEncoder.encode(DEFAULT_PASSWORD);
+
+        User admin = userRepository.save(User.builder()
+                .email("admin@monpetitatelier.fr")
+                .password(encodedPassword)
+                .firstName("Admin")
+                .lastName("Système")
+                .role(UserRole.ADMIN)
+                .enabled(true)
+                .build());
+
+        User owner1 = userRepository.save(User.builder()
+                .email("pierre.martin@monpetitatelier.fr")
+                .password(encodedPassword)
+                .firstName("Pierre")
+                .lastName("Martin")
+                .phone("06 11 22 33 44")
+                .role(UserRole.GARAGE_OWNER)
+                .garage(garage1)
+                .enabled(true)
+                .build());
+
+        User mechanic1 = userRepository.save(User.builder()
+                .email("lucas.bernard@monpetitatelier.fr")
+                .password(encodedPassword)
+                .firstName("Lucas")
+                .lastName("Bernard")
+                .phone("06 22 33 44 55")
+                .role(UserRole.MECHANIC)
+                .garage(garage1)
+                .enabled(true)
+                .build());
+
+        User owner2 = userRepository.save(User.builder()
+                .email("francois.dupont@monpetitatelier.fr")
+                .password(encodedPassword)
+                .firstName("François")
+                .lastName("Dupont")
+                .phone("06 33 44 55 66")
+                .role(UserRole.GARAGE_OWNER)
+                .garage(garage2)
+                .enabled(true)
+                .build());
+
+        User mechanic2 = userRepository.save(User.builder()
+                .email("alexandre.roux@monpetitatelier.fr")
+                .password(encodedPassword)
+                .firstName("Alexandre")
+                .lastName("Roux")
+                .phone("06 44 55 66 77")
+                .role(UserRole.MECHANIC)
+                .garage(garage2)
+                .enabled(true)
+                .build());
+
+        log.info("  Utilisateurs créés (mot de passe : {})", DEFAULT_PASSWORD);
+
+        // ── Services Garage 1 ────────────────────────────────────
+        GarageService sVidange1 = saveService(garage1, "Vidange + filtre", "Vidange huile moteur et remplacement filtre à huile", 45, "59.90");
+        GarageService sFreins1 = saveService(garage1, "Remplacement plaquettes de frein", "Plaquettes avant ou arrière, contrôle disques", 90, "149.00");
+        GarageService sPneus1 = saveService(garage1, "Montage pneus (x4)", "Démontage, montage, équilibrage de 4 pneus", 60, "60.00");
+        GarageService sCT1 = saveService(garage1, "Contrôle technique", "Contrôle technique obligatoire véhicule léger", 45, "79.90");
+        GarageService sClim1 = saveService(garage1, "Recharge climatisation", "Contrôle d'étanchéité et recharge gaz R134a/R1234yf", 60, "89.00");
+        GarageService sDistrib1 = saveService(garage1, "Kit distribution", "Remplacement courroie ou chaîne de distribution + galets", 240, "450.00");
+        GarageService sDiag1 = saveService(garage1, "Diagnostic électronique", "Lecture codes défaut, analyse et rapport", 30, "39.90");
+        GarageService sCarross1 = saveService(garage1, "Carrosserie / débosselage", "Réparation bosses et rayures, peinture", 180, "350.00");
+
+        // ── Services Garage 2 ────────────────────────────────────
+        GarageService sVidange2 = saveService(garage2, "Vidange standard", "Huile moteur + filtre à huile", 30, "49.90");
+        GarageService sFreins2 = saveService(garage2, "Freins complets", "Plaquettes + disques avant", 120, "289.00");
+        GarageService sEmbray2 = saveService(garage2, "Remplacement embrayage", "Kit embrayage complet + volant moteur si nécessaire", 300, "650.00");
+        GarageService sEchap2 = saveService(garage2, "Ligne d'échappement", "Diagnostic et remplacement éléments défectueux", 90, "199.00");
+        GarageService sSusp2 = saveService(garage2, "Amortisseurs (paire)", "Remplacement amortisseurs avant ou arrière", 120, "249.00");
+
+        log.info("  Services créés : {} pour garage 1, {} pour garage 2", 8, 5);
+
+        // ── Clients Garage 1 ─────────────────────────────────────
+        Client cMarie = clientRepository.save(Client.builder()
+                .firstName("Marie").lastName("Dupont")
+                .email("marie.dupont@email.fr").phone("06 55 66 77 88")
+                .addressLine1("8 Rue Victor Hugo").zipCode("69002").city("Lyon")
+                .notes("Cliente fidèle depuis 2019").consentGiven(true).garage(garage1).build());
+
+        Client cJeanPaul = clientRepository.save(Client.builder()
+                .firstName("Jean-Paul").lastName("Lefebvre")
+                .email("jp.lefebvre@email.fr").phone("06 66 77 88 99")
+                .addressLine1("22 Boulevard Gambetta").zipCode("69003").city("Lyon")
+                .consentGiven(true).garage(garage1).build());
+
+        Client cSophie = clientRepository.save(Client.builder()
+                .firstName("Sophie").lastName("Moreau")
+                .email("sophie.moreau@email.fr").phone("06 77 88 99 00")
+                .addressLine1("5 Place Bellecour").zipCode("69002").city("Lyon")
+                .notes("Préfère être contactée par SMS").consentGiven(true).garage(garage1).build());
+
+        Client cThomas = clientRepository.save(Client.builder()
+                .firstName("Thomas").lastName("Petit")
+                .email("thomas.petit@email.fr").phone("06 88 99 00 11")
+                .addressLine1("17 Rue de la Barre").zipCode("69001").city("Lyon")
+                .consentGiven(false).garage(garage1).build());
+
+        // ── Clients Garage 2 ─────────────────────────────────────
+        Client cIsabelle = clientRepository.save(Client.builder()
+                .firstName("Isabelle").lastName("Garcia")
+                .email("isabelle.garcia@email.fr").phone("06 99 00 11 22")
+                .addressLine1("10 Rue du Faubourg Saint-Honoré").zipCode("75008").city("Paris")
+                .consentGiven(true).garage(garage2).build());
+
+        Client cNicolas = clientRepository.save(Client.builder()
+                .firstName("Nicolas").lastName("Robert")
+                .email("nicolas.robert@email.fr").phone("07 00 11 22 33")
+                .addressLine1("33 Avenue Montaigne").zipCode("75008").city("Paris")
+                .notes("Flotte de 3 véhicules professionnels").consentGiven(true).garage(garage2).build());
+
+        Client cCamille = clientRepository.save(Client.builder()
+                .firstName("Camille").lastName("Fournier")
+                .email("camille.fournier@email.fr").phone("07 11 22 33 44")
+                .addressLine1("56 Rue de Rivoli").zipCode("75004").city("Paris")
+                .consentGiven(true).garage(garage2).build());
+
+        log.info("  Clients créés : 4 pour garage 1, 3 pour garage 2");
+
+        // ── Véhicules Garage 1 ───────────────────────────────────
+        Vehicle vClio = vehicleRepository.save(Vehicle.builder()
+                .registrationNumber("AB-123-CD").brand("Renault").model("Clio V")
+                .year(2021).fuelType("Essence").mileage(42000)
+                .nextMotDate(LocalDate.now().plusMonths(8))
+                .nextServiceDate(LocalDate.now().plusMonths(2))
+                .client(cMarie).garage(garage1).build());
+
+        Vehicle v208 = vehicleRepository.save(Vehicle.builder()
+                .registrationNumber("EF-456-GH").brand("Peugeot").model("208")
+                .year(2020).fuelType("Diesel").mileage(67000)
+                .nextMotDate(LocalDate.now().plusMonths(3))
+                .client(cMarie).garage(garage1).build());
+
+        Vehicle vC3 = vehicleRepository.save(Vehicle.builder()
+                .registrationNumber("IJ-789-KL").brand("Citroën").model("C3 Aircross")
+                .year(2022).fuelType("Essence").mileage(28000)
+                .nextMotDate(LocalDate.now().plusYears(1))
+                .nextServiceDate(LocalDate.now().plusMonths(4))
+                .client(cJeanPaul).garage(garage1).build());
+
+        Vehicle vBMW = vehicleRepository.save(Vehicle.builder()
+                .registrationNumber("MN-012-OP").brand("BMW").model("Série 3 (G20)")
+                .year(2019).fuelType("Diesel").mileage(95000)
+                .nextMotDate(LocalDate.now().minusMonths(1))
+                .notes("CT à refaire, dépassé d'un mois")
+                .client(cSophie).garage(garage1).build());
+
+        Vehicle vMegane = vehicleRepository.save(Vehicle.builder()
+                .registrationNumber("QR-345-ST").brand("Renault").model("Mégane IV")
+                .year(2018).fuelType("Diesel").mileage(112000)
+                .nextServiceDate(LocalDate.now().minusWeeks(2))
+                .notes("Vidange en retard")
+                .client(cThomas).garage(garage1).build());
+
+        // ── Véhicules Garage 2 ───────────────────────────────────
+        Vehicle vGolf = vehicleRepository.save(Vehicle.builder()
+                .registrationNumber("UV-678-WX").brand("Volkswagen").model("Golf VIII")
+                .year(2023).fuelType("Hybride").mileage(15000)
+                .nextMotDate(LocalDate.now().plusYears(2))
+                .client(cIsabelle).garage(garage2).build());
+
+        Vehicle vA3 = vehicleRepository.save(Vehicle.builder()
+                .registrationNumber("YZ-901-AB").brand("Audi").model("A3 Sportback")
+                .year(2020).fuelType("Essence").mileage(58000)
+                .nextMotDate(LocalDate.now().plusMonths(5))
+                .client(cNicolas).garage(garage2).build());
+
+        Vehicle vYaris = vehicleRepository.save(Vehicle.builder()
+                .registrationNumber("CD-234-EF").brand("Toyota").model("Yaris")
+                .year(2021).fuelType("Hybride").mileage(35000)
+                .nextMotDate(LocalDate.now().plusMonths(14))
+                .client(cCamille).garage(garage2).build());
+
+        log.info("  Véhicules créés : 5 pour garage 1, 3 pour garage 2");
+
+        // ── Disponibilités Garage 1 (Lun-Ven 8h-12h/14h-18h, Sam 8h-12h) ──
+        for (DayOfWeekFlag day : List.of(DayOfWeekFlag.MONDAY, DayOfWeekFlag.TUESDAY,
+                DayOfWeekFlag.WEDNESDAY, DayOfWeekFlag.THURSDAY, DayOfWeekFlag.FRIDAY)) {
+            saveAvailability(garage1, day, "08:00", "12:00", 30);
+            saveAvailability(garage1, day, "14:00", "18:00", 30);
+        }
+        saveAvailability(garage1, DayOfWeekFlag.SATURDAY, "08:00", "12:00", 30);
+
+        // ── Disponibilités Garage 2 (Lun-Ven 9h-12h30/14h-18h30) ──
+        for (DayOfWeekFlag day : List.of(DayOfWeekFlag.MONDAY, DayOfWeekFlag.TUESDAY,
+                DayOfWeekFlag.WEDNESDAY, DayOfWeekFlag.THURSDAY, DayOfWeekFlag.FRIDAY)) {
+            saveAvailability(garage2, day, "09:00", "12:30", 30);
+            saveAvailability(garage2, day, "14:00", "18:30", 30);
+        }
+
+        log.info("  Disponibilités créées");
+
+        // ── Jours de fermeture ───────────────────────────────────
+        int year = LocalDate.now().getYear();
+        closureDayRepository.save(ClosureDay.builder().closureDate(LocalDate.of(year, 1, 1)).reason("Jour de l'an").garage(garage1).build());
+        closureDayRepository.save(ClosureDay.builder().closureDate(LocalDate.of(year, 5, 1)).reason("Fête du travail").garage(garage1).build());
+        closureDayRepository.save(ClosureDay.builder().closureDate(LocalDate.of(year, 7, 14)).reason("Fête nationale").garage(garage1).build());
+        closureDayRepository.save(ClosureDay.builder().closureDate(LocalDate.of(year, 8, 15)).reason("Assomption").garage(garage1).build());
+        closureDayRepository.save(ClosureDay.builder().closureDate(LocalDate.of(year, 12, 25)).reason("Noël").garage(garage1).build());
+        // Fermeture annuelle garage 1
+        for (int d = 1; d <= 15; d++) {
+            closureDayRepository.save(ClosureDay.builder()
+                    .closureDate(LocalDate.of(year, 8, d))
+                    .reason("Fermeture annuelle")
+                    .garage(garage1).build());
+        }
+        // Garage 2 : mêmes fériés
+        closureDayRepository.save(ClosureDay.builder().closureDate(LocalDate.of(year, 1, 1)).reason("Jour de l'an").garage(garage2).build());
+        closureDayRepository.save(ClosureDay.builder().closureDate(LocalDate.of(year, 5, 1)).reason("Fête du travail").garage(garage2).build());
+        closureDayRepository.save(ClosureDay.builder().closureDate(LocalDate.of(year, 12, 25)).reason("Noël").garage(garage2).build());
+
+        log.info("  Jours de fermeture créés");
+
+        // ── Rendez-vous Garage 1 ─────────────────────────────────
+        LocalDate today = LocalDate.now();
+
+        // RDV passés (terminés)
+        Appointment apt1 = saveAppointment(garage1, cMarie, vClio, sVidange1, mechanic1,
+                today.minusDays(10), LocalTime.of(9, 0), AppointmentStatus.COMPLETED,
+                "Vidange effectuée, RAS", "Merci de vérifier aussi les essuie-glaces");
+
+        Appointment apt2 = saveAppointment(garage1, cJeanPaul, vC3, sFreins1, mechanic1,
+                today.minusDays(7), LocalTime.of(14, 0), AppointmentStatus.COMPLETED,
+                "Plaquettes avant remplacées. Disques en bon état.", null);
+
+        Appointment apt3 = saveAppointment(garage1, cSophie, vBMW, sCT1, mechanic1,
+                today.minusDays(3), LocalTime.of(10, 0), AppointmentStatus.COMPLETED,
+                "CT OK avec observations mineures (usure pneus AR)", null);
+
+        // RDV aujourd'hui
+        Appointment apt4 = saveAppointment(garage1, cThomas, vMegane, sVidange1, mechanic1,
+                today, LocalTime.of(9, 0), AppointmentStatus.CONFIRMED,
+                null, "Véhicule fait un bruit au démarrage à froid");
+
+        Appointment apt5 = saveAppointment(garage1, cMarie, v208, sDiag1, mechanic1,
+                today, LocalTime.of(11, 0), AppointmentStatus.IN_PROGRESS,
+                "Diagnostic en cours, voyant moteur allumé", null);
+
+        // RDV futurs
+        Appointment apt6 = saveAppointment(garage1, cSophie, vBMW, sDistrib1, mechanic1,
+                today.plusDays(3), LocalTime.of(8, 0), AppointmentStatus.CONFIRMED,
+                null, "Kit distribution à remplacer, kilométrage élevé");
+
+        Appointment apt7 = saveAppointment(garage1, cJeanPaul, vC3, sClim1, mechanic1,
+                today.plusDays(5), LocalTime.of(14, 0), AppointmentStatus.PENDING,
+                null, "La clim ne refroidit plus du tout");
+
+        Appointment apt8 = saveAppointment(garage1, cMarie, vClio, sPneus1, mechanic1,
+                today.plusDays(8), LocalTime.of(10, 0), AppointmentStatus.PENDING,
+                null, "Pneus hiver → été");
+
+        // RDV annulé
+        saveAppointment(garage1, cThomas, vMegane, sCarross1, mechanic1,
+                today.minusDays(1), LocalTime.of(14, 0), AppointmentStatus.CANCELLED,
+                "Client a annulé - report à planifier", "Finalement je reporte");
+
+        // ── Rendez-vous Garage 2 ─────────────────────────────────
+        Appointment apt10 = saveAppointment(garage2, cIsabelle, vGolf, sVidange2, mechanic2,
+                today.minusDays(5), LocalTime.of(10, 0), AppointmentStatus.COMPLETED,
+                "Vidange effectuée, niveau liquide de frein vérifié", null);
+
+        saveAppointment(garage2, cNicolas, vA3, sFreins2, mechanic2,
+                today.plusDays(1), LocalTime.of(9, 0), AppointmentStatus.CONFIRMED,
+                null, "Bruit de grincement au freinage");
+
+        saveAppointment(garage2, cCamille, vYaris, sVidange2, mechanic2,
+                today.plusDays(4), LocalTime.of(14, 30), AppointmentStatus.PENDING,
+                null, null);
+
+        log.info("  Rendez-vous créés : 9 pour garage 1, 3 pour garage 2");
+
+        // ── Ordres de réparation Garage 1 ────────────────────────
+        // OR terminé → facturé
+        RepairOrder ro1 = RepairOrder.builder()
+                .orderNumber("OR-20260115-0001").status(RepairOrderStatus.INVOICED)
+                .description("Vidange complète + remplacement filtre à huile et filtre à air")
+                .notes("Huile 5W30 Castrol Edge")
+                .laborHours(new BigDecimal("1.00")).hourlyRate(new BigDecimal("55.00"))
+                .totalParts(new BigDecimal("42.50")).totalLabor(new BigDecimal("55.00"))
+                .totalAmount(new BigDecimal("97.50"))
+                .garage(garage1).client(cMarie).vehicle(vClio).mechanic(mechanic1).appointment(apt1)
+                .build();
+        ro1 = repairOrderRepository.save(ro1);
+        saveRepairOrderLine(ro1, "Huile moteur 5W30 5L", 1, "28.50", "PART");
+        saveRepairOrderLine(ro1, "Filtre à huile", 1, "8.90", "PART");
+        saveRepairOrderLine(ro1, "Filtre à air", 1, "5.10", "PART");
+        saveRepairOrderLine(ro1, "Main d'oeuvre vidange", 1, "55.00", "LABOR");
+
+        // OR en cours
+        RepairOrder ro2 = RepairOrder.builder()
+                .orderNumber("OR-20260202-0002").status(RepairOrderStatus.IN_PROGRESS)
+                .description("Remplacement plaquettes de frein avant + contrôle disques")
+                .laborHours(new BigDecimal("1.50")).hourlyRate(new BigDecimal("55.00"))
+                .totalParts(new BigDecimal("67.80")).totalLabor(new BigDecimal("82.50"))
+                .totalAmount(new BigDecimal("150.30"))
+                .garage(garage1).client(cJeanPaul).vehicle(vC3).mechanic(mechanic1).appointment(apt2)
+                .build();
+        ro2 = repairOrderRepository.save(ro2);
+        saveRepairOrderLine(ro2, "Jeu plaquettes frein AV", 1, "45.90", "PART");
+        saveRepairOrderLine(ro2, "Capteur d'usure", 2, "10.95", "PART");
+        saveRepairOrderLine(ro2, "Main d'oeuvre freins", 1, "82.50", "LABOR");
+
+        // OR en attente de pièces
+        RepairOrder ro3 = RepairOrder.builder()
+                .orderNumber("OR-20260205-0003").status(RepairOrderStatus.WAITING_PARTS)
+                .description("Remplacement kit distribution + pompe à eau")
+                .notes("Courroie Gates K015603XS commandée - livraison prévue J+2")
+                .laborHours(new BigDecimal("4.00")).hourlyRate(new BigDecimal("55.00"))
+                .totalParts(new BigDecimal("285.00")).totalLabor(new BigDecimal("220.00"))
+                .totalAmount(new BigDecimal("505.00"))
+                .garage(garage1).client(cSophie).vehicle(vBMW).mechanic(mechanic1)
+                .build();
+        ro3 = repairOrderRepository.save(ro3);
+        saveRepairOrderLine(ro3, "Kit distribution Gates", 1, "189.00", "PART");
+        saveRepairOrderLine(ro3, "Pompe à eau", 1, "78.00", "PART");
+        saveRepairOrderLine(ro3, "Liquide de refroidissement 5L", 1, "18.00", "PART");
+        saveRepairOrderLine(ro3, "Main d'oeuvre distribution", 1, "220.00", "LABOR");
+
+        // OR brouillon
+        RepairOrder ro4 = RepairOrder.builder()
+                .orderNumber("OR-20260209-0004").status(RepairOrderStatus.DRAFT)
+                .description("Diagnostic voyant moteur - à compléter après diagnostic")
+                .garage(garage1).client(cMarie).vehicle(v208).mechanic(mechanic1).appointment(apt5)
+                .build();
+        repairOrderRepository.save(ro4);
+
+        // ── OR Garage 2 ─────────────────────────────────────────
+        RepairOrder ro5 = RepairOrder.builder()
+                .orderNumber("OR-20260204-0005").status(RepairOrderStatus.COMPLETED)
+                .description("Vidange + contrôle niveaux")
+                .laborHours(new BigDecimal("0.50")).hourlyRate(new BigDecimal("60.00"))
+                .totalParts(new BigDecimal("35.90")).totalLabor(new BigDecimal("30.00"))
+                .totalAmount(new BigDecimal("65.90"))
+                .garage(garage2).client(cIsabelle).vehicle(vGolf).mechanic(mechanic2).appointment(apt10)
+                .build();
+        ro5 = repairOrderRepository.save(ro5);
+        saveRepairOrderLine(ro5, "Huile 0W20 4L", 1, "32.90", "PART");
+        saveRepairOrderLine(ro5, "Filtre à huile", 1, "3.00", "PART");
+        saveRepairOrderLine(ro5, "Main d'oeuvre", 1, "30.00", "LABOR");
+
+        log.info("  Ordres de réparation créés : 4 pour garage 1, 1 pour garage 2");
+
+        // ── Devis Garage 1 ───────────────────────────────────────
+        Quote q1 = Quote.builder()
+                .quoteNumber("DEV-20260120-0001").status(QuoteStatus.ACCEPTED)
+                .validUntil(LocalDate.now().plusDays(15))
+                .totalHt(new BigDecimal("421.67")).totalTva(new BigDecimal("84.33"))
+                .totalTtc(new BigDecimal("506.00"))
+                .notes("Devis accepté le 25/01, intervention planifiée")
+                .garage(garage1).client(cSophie).vehicle(vBMW)
+                .build();
+        q1 = quoteRepository.save(q1);
+        saveQuoteLine(q1, "Kit distribution Gates", 1, "189.00", "20.00");
+        saveQuoteLine(q1, "Pompe à eau", 1, "78.00", "20.00");
+        saveQuoteLine(q1, "Liquide de refroidissement 5L", 1, "18.00", "20.00");
+        saveQuoteLine(q1, "Main d'oeuvre (4h)", 1, "220.00", "20.00");
+
+        Quote q2 = Quote.builder()
+                .quoteNumber("DEV-20260203-0002").status(QuoteStatus.SENT)
+                .validUntil(LocalDate.now().plusDays(30))
+                .totalHt(new BigDecimal("583.33")).totalTva(new BigDecimal("116.67"))
+                .totalTtc(new BigDecimal("700.00"))
+                .notes("Devis envoyé par email le 03/02")
+                .garage(garage1).client(cThomas).vehicle(vMegane)
+                .build();
+        q2 = quoteRepository.save(q2);
+        saveQuoteLine(q2, "Embrayage complet (kit)", 1, "320.00", "20.00");
+        saveQuoteLine(q2, "Volant moteur bimasse", 1, "180.00", "20.00");
+        saveQuoteLine(q2, "Main d'oeuvre (5h)", 1, "275.00", "20.00");
+
+        Quote q3 = Quote.builder()
+                .quoteNumber("DEV-20260207-0003").status(QuoteStatus.DRAFT)
+                .validUntil(LocalDate.now().plusDays(30))
+                .totalHt(new BigDecimal("95.83")).totalTva(new BigDecimal("19.17"))
+                .totalTtc(new BigDecimal("115.00"))
+                .garage(garage1).client(cJeanPaul).vehicle(vC3)
+                .build();
+        q3 = quoteRepository.save(q3);
+        saveQuoteLine(q3, "Recharge gaz clim R1234yf", 1, "60.00", "20.00");
+        saveQuoteLine(q3, "Contrôle étanchéité circuit", 1, "35.00", "20.00");
+
+        // ── Devis Garage 2 ───────────────────────────────────────
+        Quote q4 = Quote.builder()
+                .quoteNumber("DEV-20260201-0004").status(QuoteStatus.REFUSED)
+                .validUntil(LocalDate.now().minusDays(5))
+                .totalHt(new BigDecimal("704.17")).totalTva(new BigDecimal("140.83"))
+                .totalTtc(new BigDecimal("845.00"))
+                .notes("Client a trouvé moins cher ailleurs")
+                .garage(garage2).client(cNicolas).vehicle(vA3)
+                .build();
+        q4 = quoteRepository.save(q4);
+        saveQuoteLine(q4, "Kit embrayage complet Sachs", 1, "380.00", "20.00");
+        saveQuoteLine(q4, "Volant moteur LUK", 1, "220.00", "20.00");
+        saveQuoteLine(q4, "Main d'oeuvre (5h)", 1, "300.00", "20.00");
+
+        log.info("  Devis créés : 3 pour garage 1, 1 pour garage 2");
+
+        // ── Factures Garage 1 ────────────────────────────────────
+        Invoice inv1 = Invoice.builder()
+                .invoiceNumber("FA-202601-0001").status(InvoiceStatus.PAID)
+                .issueDate(LocalDate.now().minusDays(10))
+                .dueDate(LocalDate.now().minusDays(10).plusDays(30))
+                .totalHt(new BigDecimal("81.25")).totalTva(new BigDecimal("16.25"))
+                .totalTtc(new BigDecimal("97.50"))
+                .notes("Payée par CB le jour même")
+                .garage(garage1).client(cMarie).repairOrder(ro1)
+                .build();
+        inv1 = invoiceRepository.save(inv1);
+        saveInvoiceLine(inv1, "Huile 5W30 + filtres", 1, "42.50", "20.00");
+        saveInvoiceLine(inv1, "Main d'oeuvre vidange (1h)", 1, "55.00", "20.00");
+
+        Invoice inv2 = Invoice.builder()
+                .invoiceNumber("FA-202602-0002").status(InvoiceStatus.ISSUED)
+                .issueDate(LocalDate.now().minusDays(2))
+                .dueDate(LocalDate.now().plusDays(28))
+                .totalHt(new BigDecimal("125.25")).totalTva(new BigDecimal("25.05"))
+                .totalTtc(new BigDecimal("150.30"))
+                .garage(garage1).client(cJeanPaul).repairOrder(ro2)
+                .build();
+        inv2 = invoiceRepository.save(inv2);
+        saveInvoiceLine(inv2, "Plaquettes + capteurs", 1, "67.80", "20.00");
+        saveInvoiceLine(inv2, "Main d'oeuvre freins (1.5h)", 1, "82.50", "20.00");
+
+        Invoice inv3 = Invoice.builder()
+                .invoiceNumber("FA-202601-0003").status(InvoiceStatus.OVERDUE)
+                .issueDate(LocalDate.now().minusDays(45))
+                .dueDate(LocalDate.now().minusDays(15))
+                .totalHt(new BigDecimal("66.58")).totalTva(new BigDecimal("13.32"))
+                .totalTtc(new BigDecimal("79.90"))
+                .notes("Relance envoyée le " + LocalDate.now().minusDays(5))
+                .garage(garage1).client(cSophie)
+                .build();
+        inv3 = invoiceRepository.save(inv3);
+        saveInvoiceLine(inv3, "Contrôle technique VL", 1, "79.90", "20.00");
+
+        // ── Facture Garage 2 ─────────────────────────────────────
+        Invoice inv4 = Invoice.builder()
+                .invoiceNumber("FA-202602-0004").status(InvoiceStatus.PAID)
+                .issueDate(LocalDate.now().minusDays(5))
+                .dueDate(LocalDate.now().plusDays(25))
+                .totalHt(new BigDecimal("54.92")).totalTva(new BigDecimal("10.98"))
+                .totalTtc(new BigDecimal("65.90"))
+                .notes("Payée par virement")
+                .garage(garage2).client(cIsabelle).repairOrder(ro5)
+                .build();
+        inv4 = invoiceRepository.save(inv4);
+        saveInvoiceLine(inv4, "Huile + filtre", 1, "35.90", "20.00");
+        saveInvoiceLine(inv4, "Main d'oeuvre (0.5h)", 1, "30.00", "20.00");
+
+        log.info("  Factures créées : 3 pour garage 1, 1 pour garage 2");
+
+        // ── Notifications ────────────────────────────────────────
+        notificationRepository.save(Notification.builder()
+                .type(NotificationType.APPOINTMENT_CONFIRMATION)
+                .title("RDV confirmé").message("Votre rendez-vous du " + today + " à 09:00 pour Vidange + filtre est confirmé.")
+                .read(false).garage(garage1).user(owner1).build());
+
+        notificationRepository.save(Notification.builder()
+                .type(NotificationType.APPOINTMENT_REMINDER)
+                .title("Rappel RDV demain").message("Rappel : RDV demain à 09:00 pour " + cNicolas.getFirstName() + " " + cNicolas.getLastName() + " (Freins complets)")
+                .read(false).garage(garage2).user(owner2).build());
+
+        notificationRepository.save(Notification.builder()
+                .type(NotificationType.REPAIR_COMPLETED)
+                .title("Réparation terminée").message("La vidange du véhicule AB-123-CD (Renault Clio V) est terminée.")
+                .read(true).sentByEmail(true).garage(garage1).user(owner1).build());
+
+        notificationRepository.save(Notification.builder()
+                .type(NotificationType.QUOTE_SENT)
+                .title("Devis envoyé").message("Le devis DEV-20260203-0002 a été envoyé à Thomas Petit par email.")
+                .read(true).sentByEmail(true).garage(garage1).user(owner1).build());
+
+        notificationRepository.save(Notification.builder()
+                .type(NotificationType.INVOICE_SENT)
+                .title("Facture envoyée").message("La facture FA-202602-0002 de 150,30€ TTC a été envoyée à Jean-Paul Lefebvre.")
+                .read(false).sentByEmail(true).garage(garage1).user(owner1).build());
+
+        notificationRepository.save(Notification.builder()
+                .type(NotificationType.MOT_REMINDER)
+                .title("CT à renouveler").message("Le véhicule MN-012-OP (BMW Série 3) de Sophie Moreau a un contrôle technique expiré.")
+                .read(false).garage(garage1).user(owner1).build());
+
+        notificationRepository.save(Notification.builder()
+                .type(NotificationType.MAINTENANCE_REMINDER)
+                .title("Entretien en retard").message("Le véhicule QR-345-ST (Renault Mégane IV) de Thomas Petit a une vidange en retard.")
+                .read(false).garage(garage1).user(owner1).build());
+
+        notificationRepository.save(Notification.builder()
+                .type(NotificationType.APPOINTMENT_CANCELLED)
+                .title("RDV annulé").message("Thomas Petit a annulé son RDV carrosserie du " + today.minusDays(1) + ".")
+                .read(true).garage(garage1).user(owner1).build());
+
+        log.info("  Notifications créées : 8");
+        log.info("=== Données de test insérées avec succès ===");
+        log.info("  Connexion : admin@monpetitatelier.fr / {}", DEFAULT_PASSWORD);
+        log.info("  Connexion : pierre.martin@monpetitatelier.fr / {}", DEFAULT_PASSWORD);
+    }
+
+    // ── Helpers ──────────────────────────────────────────────────
+
+    private GarageService saveService(Garage garage, String name, String description, int durationMinutes, String price) {
+        return garageServiceRepository.save(GarageService.builder()
+                .name(name).description(description)
+                .durationMinutes(durationMinutes).estimatedPrice(new BigDecimal(price))
+                .active(true).garage(garage).build());
+    }
+
+    private void saveAvailability(Garage garage, DayOfWeekFlag day, String start, String end, int slotMinutes) {
+        availabilityRepository.save(Availability.builder()
+                .dayOfWeek(day)
+                .startTime(LocalTime.parse(start))
+                .endTime(LocalTime.parse(end))
+                .slotDurationMinutes(slotMinutes)
+                .active(true).garage(garage).build());
+    }
+
+    private Appointment saveAppointment(Garage garage, Client client, Vehicle vehicle,
+                                        GarageService service, User mechanic,
+                                        LocalDate date, LocalTime time,
+                                        AppointmentStatus status, String notes, String clientNotes) {
+        return appointmentRepository.save(Appointment.builder()
+                .startTime(LocalDateTime.of(date, time))
+                .endTime(LocalDateTime.of(date, time).plusMinutes(service.getDurationMinutes()))
+                .status(status).notes(notes).clientNotes(clientNotes)
+                .garage(garage).client(client).vehicle(vehicle).service(service).mechanic(mechanic)
+                .build());
+    }
+
+    private void saveRepairOrderLine(RepairOrder order, String desc, int qty, String unitPrice, String lineType) {
+        BigDecimal up = new BigDecimal(unitPrice);
+        RepairOrderLine line = RepairOrderLine.builder()
+                .description(desc).quantity(qty).unitPrice(up)
+                .totalPrice(up.multiply(BigDecimal.valueOf(qty)))
+                .lineType(lineType).repairOrder(order).build();
+        order.getLines().add(line);
+        repairOrderRepository.save(order);
+    }
+
+    private void saveQuoteLine(Quote quote, String desc, int qty, String unitPriceHt, String tvaRate) {
+        BigDecimal ht = new BigDecimal(unitPriceHt);
+        BigDecimal tva = new BigDecimal(tvaRate);
+        BigDecimal totalHt = ht.multiply(BigDecimal.valueOf(qty));
+        BigDecimal totalTtc = totalHt.add(totalHt.multiply(tva).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP));
+        QuoteLine line = QuoteLine.builder()
+                .description(desc).quantity(qty).unitPriceHt(ht).tvaRate(tva)
+                .totalHt(totalHt).totalTtc(totalTtc).quote(quote).build();
+        quote.getLines().add(line);
+        quoteRepository.save(quote);
+    }
+
+    private void saveInvoiceLine(Invoice invoice, String desc, int qty, String unitPriceHt, String tvaRate) {
+        BigDecimal ht = new BigDecimal(unitPriceHt);
+        BigDecimal tva = new BigDecimal(tvaRate);
+        BigDecimal totalHt = ht.multiply(BigDecimal.valueOf(qty));
+        BigDecimal totalTtc = totalHt.add(totalHt.multiply(tva).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP));
+        InvoiceLine line = InvoiceLine.builder()
+                .description(desc).quantity(qty).unitPriceHt(ht).tvaRate(tva)
+                .totalHt(totalHt).totalTtc(totalTtc).invoice(invoice).build();
+        invoice.getLines().add(line);
+        invoiceRepository.save(invoice);
+    }
+}
