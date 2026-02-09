@@ -39,8 +39,8 @@ export class InvoiceFormComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
-    this.clientService.getClients(garageId).subscribe({
-      next: (clients) => this.clients = clients,
+    this.clientService.getClients(garageId, 0, 1000).subscribe({
+      next: (data) => this.clients = data.content || [],
       error: () => {}
     });
 
