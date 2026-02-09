@@ -10,6 +10,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,6 +20,7 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/garages/{garageId}/clients")
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class ClientController {
 
     private final ClientService clientService;
@@ -50,6 +52,7 @@ public class ClientController {
     }
 
     @PostMapping
+    @Transactional
     public ResponseEntity<ClientResponse> createClient(@PathVariable UUID garageId,
                                                        @Valid @RequestBody ClientRequest request) {
         Client client = Client.builder()
@@ -69,6 +72,7 @@ public class ClientController {
     }
 
     @PutMapping("/{id}")
+    @Transactional
     public ResponseEntity<ClientResponse> updateClient(@PathVariable UUID garageId,
                                                        @PathVariable UUID id,
                                                        @Valid @RequestBody ClientRequest request) {
@@ -89,6 +93,7 @@ public class ClientController {
     }
 
     @DeleteMapping("/{id}")
+    @Transactional
     public ResponseEntity<Void> deleteClient(@PathVariable UUID garageId,
                                              @PathVariable UUID id) {
         clientService.deleteClient(id, garageId);

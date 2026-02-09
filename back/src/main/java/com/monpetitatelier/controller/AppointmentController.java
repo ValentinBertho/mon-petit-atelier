@@ -13,6 +13,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -23,6 +24,7 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/garages/{garageId}/appointments")
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class AppointmentController {
 
     private final AppointmentService appointmentService;
@@ -65,6 +67,7 @@ public class AppointmentController {
     }
 
     @PostMapping
+    @Transactional
     public ResponseEntity<AppointmentResponse> createAppointment(@PathVariable UUID garageId,
                                                                  @Valid @RequestBody AppointmentRequest request) {
         GarageService service = garageManagementService.getServiceById(request.getServiceId());
@@ -88,6 +91,7 @@ public class AppointmentController {
     }
 
     @PatchMapping("/{id}/confirm")
+    @Transactional
     public ResponseEntity<AppointmentResponse> confirmAppointment(@PathVariable UUID garageId,
                                                                   @PathVariable UUID id) {
         Appointment appointment = appointmentService.confirmAppointment(id);
@@ -95,6 +99,7 @@ public class AppointmentController {
     }
 
     @PatchMapping("/{id}/start")
+    @Transactional
     public ResponseEntity<AppointmentResponse> startAppointment(@PathVariable UUID garageId,
                                                                 @PathVariable UUID id) {
         Appointment appointment = appointmentService.startAppointment(id);
@@ -102,6 +107,7 @@ public class AppointmentController {
     }
 
     @PatchMapping("/{id}/complete")
+    @Transactional
     public ResponseEntity<AppointmentResponse> completeAppointment(@PathVariable UUID garageId,
                                                                    @PathVariable UUID id) {
         Appointment appointment = appointmentService.completeAppointment(id);
@@ -109,6 +115,7 @@ public class AppointmentController {
     }
 
     @PatchMapping("/{id}/cancel")
+    @Transactional
     public ResponseEntity<AppointmentResponse> cancelAppointment(@PathVariable UUID garageId,
                                                                  @PathVariable UUID id) {
         Appointment appointment = appointmentService.cancelAppointment(id);

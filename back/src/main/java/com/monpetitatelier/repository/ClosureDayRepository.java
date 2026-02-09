@@ -11,6 +11,8 @@ import java.util.UUID;
 @Repository
 public interface ClosureDayRepository extends JpaRepository<ClosureDay, UUID> {
 
+    List<ClosureDay> findByGarageId(UUID garageId);
+
     List<ClosureDay> findByGarageIdAndClosureDateBetween(UUID garageId, LocalDate start, LocalDate end);
 
     boolean existsByGarageIdAndClosureDate(UUID garageId, LocalDate date);

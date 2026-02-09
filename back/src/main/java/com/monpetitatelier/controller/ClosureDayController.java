@@ -1,0 +1,64 @@
+package com.monpetitatelier.controller;
+
+import com.monpetitatelier.dto.request.ClosureDayRequest;
+import com.monpetitatelier.dto.response.ClosureDayResponse;
+import com.monpetitatelier.entity.ClosureDay;
+import com.monpetitatelier.service.ClosureDayService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+@RestController
+@RequestMapping("/garages/{garageId}/closure-days")
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class ClosureDayController {
+
+    private final ClosureDayService closureDayService;
+
+    @GetMapping
+    public ResponseEntity<List<ClosureDayResponse>> listClosureDays(@PathVariable UUID garageId) {
+        List<ClosureDay> closureDays = closureDayService.getClosureDaysByGarage(garageId);
+        List<ClosureDayResponse> responses = closureDays.stream()
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(responses);
+    }
+
+    @PostMapping
+    @Transactional
+    public ResponseEntity<ClosureDayResponse> createClosureDay(@PathVariable UUID garageId,
+                                                                @Valid @RequestBody ClosureDayRequest request) {
+        ClosureDay closureDay = ClosureDay.builder()
+                .closureDate(request.getClosureDate())
+                .reason(request.getReason())
+                .build();
+
+        ClosureDay saved = closureDayService.createClosureDay(garageId, closureDay);
+        return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(saved));
+    }
+
+    @DeleteMapping("/{id}")
+    @Transactional
+    public ResponseEntity<Void> deleteClosureDay(@PathVariable UUID garageId,
+                                                  @PathVariable UUID id) {
+        closureDayService.deleteClosureDay(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    private ClosureDayResponse mapToResponse(ClosureDay closureDay) {
+        return ClosureDayResponse.builder()
+                .id(closureDay.getId())
+                .closureDate(closureDay.getClosureDate())
+                .reason(closureDay.getReason())
+                .createdAt(closureDay.getCreatedAt())
+                .build();
+    }
+}

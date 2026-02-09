@@ -12,6 +12,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -22,6 +23,7 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/public")
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class PublicController {
 
     private final GarageManagementService garageManagementService;
@@ -77,6 +79,7 @@ public class PublicController {
     }
 
     @PostMapping("/garages/{slug}/appointments")
+    @Transactional
     public ResponseEntity<AppointmentResponse> bookAppointment(@PathVariable String slug,
                                                                @Valid @RequestBody AppointmentRequest request) {
         Garage garage = garageManagementService.getGarageBySlug(slug);

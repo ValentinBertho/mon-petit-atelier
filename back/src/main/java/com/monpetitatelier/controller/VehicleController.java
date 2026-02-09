@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,6 +18,7 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/garages/{garageId}/vehicles")
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class VehicleController {
 
     private final VehicleService vehicleService;
@@ -38,6 +40,7 @@ public class VehicleController {
     }
 
     @PostMapping
+    @Transactional
     public ResponseEntity<VehicleResponse> createVehicle(@PathVariable UUID garageId,
                                                          @Valid @RequestBody VehicleRequest request) {
         Vehicle vehicle = Vehicle.builder()
@@ -58,6 +61,7 @@ public class VehicleController {
     }
 
     @PutMapping("/{id}")
+    @Transactional
     public ResponseEntity<VehicleResponse> updateVehicle(@PathVariable UUID garageId,
                                                          @PathVariable UUID id,
                                                          @Valid @RequestBody VehicleRequest request) {
@@ -79,6 +83,7 @@ public class VehicleController {
     }
 
     @DeleteMapping("/{id}")
+    @Transactional
     public ResponseEntity<Void> deleteVehicle(@PathVariable UUID garageId,
                                               @PathVariable UUID id) {
         vehicleService.deleteVehicle(id, garageId);

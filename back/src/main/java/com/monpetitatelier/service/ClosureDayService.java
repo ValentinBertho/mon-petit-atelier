@@ -33,6 +33,10 @@ public class ClosureDayService {
                 .orElseThrow(() -> new ResourceNotFoundException("ClosureDay", "id", id));
     }
 
+    public List<ClosureDay> getClosureDaysByGarage(UUID garageId) {
+        return closureDayRepository.findByGarageId(garageId);
+    }
+
     public List<ClosureDay> getClosureDays(UUID garageId, LocalDate startDate, LocalDate endDate) {
         return closureDayRepository.findByGarageIdAndClosureDateBetween(garageId, startDate, endDate);
     }

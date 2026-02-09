@@ -15,6 +15,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collections;
@@ -25,6 +26,7 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/garages/{garageId}/repair-orders")
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class RepairOrderController {
 
     private final RepairOrderService repairOrderService;
@@ -48,6 +50,7 @@ public class RepairOrderController {
     }
 
     @PostMapping
+    @Transactional
     public ResponseEntity<RepairOrderResponse> createRepairOrder(@PathVariable UUID garageId,
                                                                   @Valid @RequestBody RepairOrderRequest request) {
         RepairOrder order = RepairOrder.builder()
@@ -84,6 +87,7 @@ public class RepairOrderController {
     }
 
     @PutMapping("/{id}")
+    @Transactional
     public ResponseEntity<RepairOrderResponse> updateRepairOrder(@PathVariable UUID garageId,
                                                                   @PathVariable UUID id,
                                                                   @Valid @RequestBody RepairOrderRequest request) {
@@ -112,6 +116,7 @@ public class RepairOrderController {
     }
 
     @PatchMapping("/{id}/status")
+    @Transactional
     public ResponseEntity<RepairOrderResponse> updateStatus(@PathVariable UUID garageId,
                                                             @PathVariable UUID id,
                                                             @RequestParam RepairOrderStatus status) {

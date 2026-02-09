@@ -15,6 +15,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -26,6 +27,7 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/garages/{garageId}/quotes")
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class QuoteController {
 
     private final QuoteService quoteService;
@@ -49,6 +51,7 @@ public class QuoteController {
     }
 
     @PostMapping
+    @Transactional
     public ResponseEntity<QuoteResponse> createQuote(@PathVariable UUID garageId,
                                                      @Valid @RequestBody QuoteRequest request) {
         Quote quote = Quote.builder()
@@ -92,6 +95,7 @@ public class QuoteController {
     }
 
     @PatchMapping("/{id}/status")
+    @Transactional
     public ResponseEntity<QuoteResponse> updateStatus(@PathVariable UUID garageId,
                                                       @PathVariable UUID id,
                                                       @RequestParam QuoteStatus status) {

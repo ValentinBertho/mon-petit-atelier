@@ -9,6 +9,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -16,6 +17,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/garages/{garageId}/invoices")
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class InvoiceController {
 
     private final InvoiceService invoiceService;
@@ -37,6 +39,7 @@ public class InvoiceController {
     }
 
     @PostMapping
+    @Transactional
     public ResponseEntity<InvoiceResponse> createInvoice(@PathVariable UUID garageId,
                                                          @RequestBody Invoice invoiceData) {
         Invoice saved = invoiceService.createInvoice(garageId, invoiceData);
@@ -44,6 +47,7 @@ public class InvoiceController {
     }
 
     @PatchMapping("/{id}/status")
+    @Transactional
     public ResponseEntity<InvoiceResponse> updateStatus(@PathVariable UUID garageId,
                                                         @PathVariable UUID id,
                                                         @RequestParam InvoiceStatus status) {
