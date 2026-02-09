@@ -2,10 +2,9 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
+import { AvailabilityService } from '../../../core/services/availability.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Availability } from '../../../core/models/appointment.model';
-import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-availability-settings',
@@ -15,9 +14,8 @@ import { environment } from '../../../../environments/environment';
   styleUrl: './availability-settings.component.scss'
 })
 export class AvailabilitySettingsComponent implements OnInit {
-  private http = inject(HttpClient);
+  private availabilityService = inject(AvailabilityService);
   private authService = inject(AuthService);
-  private apiUrl = environment.apiUrl;
 
   availabilities: Availability[] = [];
   loading = true;
@@ -26,7 +24,7 @@ export class AvailabilitySettingsComponent implements OnInit {
   success = '';
 
   daysOfWeek = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
-  dayLabels: { [key: string]: string } = {
+  dayLabels: Record<string, string> = {
     MONDAY: 'Lundi',
     TUESDAY: 'Mardi',
     WEDNESDAY: 'Mercredi',
@@ -34,6 +32,15 @@ export class AvailabilitySettingsComponent implements OnInit {
     FRIDAY: 'Vendredi',
     SATURDAY: 'Samedi',
     SUNDAY: 'Dimanche'
+  };
+  dayAbbrevs: Record<string, string> = {
+    MONDAY: 'Lun',
+    TUESDAY: 'Mar',
+    WEDNESDAY: 'Mer',
+    THURSDAY: 'Jeu',
+    FRIDAY: 'Ven',
+    SATURDAY: 'Sam',
+    SUNDAY: 'Dim'
   };
 
   ngOnInit(): void {
@@ -45,12 +52,13 @@ export class AvailabilitySettingsComponent implements OnInit {
     if (!garageId) return;
 
     this.loading = true;
-    this.http.get<Availability[]>(`${this.apiUrl}/garages/${garageId}/availabilities`).subscribe({
+    this.availabilityService.getAvailabilities(garageId).subscribe({
       next: (data) => {
         this.availabilities = data;
         this.loading = false;
       },
       error: () => {
+        this.error = 'Impossible de charger les disponibilites.';
         this.loading = false;
       }
     });
@@ -67,6 +75,27 @@ export class AvailabilitySettingsComponent implements OnInit {
     }
   }
 
+  isActive(day: string): boolean {
+    return this.getAvailabilityForDay(day)?.active ?? false;
+  }
+
+  getStartTime(day: string): string {
+    return this.getAvailabilityForDay(day)?.startTime ?? '';
+  }
+
+  getEndTime(day: string): string {
+    return this.getAvailabilityForDay(day)?.endTime ?? '';
+  }
+
+  getSlotDuration(day: string): number {
+    return this.getAvailabilityForDay(day)?.slotDurationMinutes ?? 30;
+  }
+
+  formatTime(time: string): string {
+    if (!time) return '';
+    return time.substring(0, 5);
+  }
+
   saveAvailabilities(): void {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
@@ -75,15 +104,20 @@ export class AvailabilitySettingsComponent implements OnInit {
     this.error = '';
     this.success = '';
 
-    this.http.put(`${this.apiUrl}/garages/${garageId}/availabilities`, this.availabilities).subscribe({
+    this.availabilityService.saveAvailabilities(garageId, this.availabilities).subscribe({
       next: () => {
         this.saving = false;
         this.success = 'Disponibilites mises a jour avec succes.';
+        setTimeout(() => this.success = '', 4000);
       },
       error: (err) => {
         this.saving = false;
         this.error = err.error?.message || 'Erreur lors de la mise a jour.';
       }
     });
+  }
+
+  get activeDaysCount(): number {
+    return this.availabilities.filter(a => a.active).length;
   }
 }

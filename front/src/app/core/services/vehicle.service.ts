@@ -10,11 +10,8 @@ export class VehicleService {
 
   constructor(private http: HttpClient) {}
 
-  getVehicles(garageId: string, page: number, size: number): Observable<any> {
-    const params = new HttpParams()
-      .set('page', page.toString())
-      .set('size', size.toString());
-    return this.http.get<any>(`${this.apiUrl}/garages/${garageId}/vehicles`, { params });
+  getVehicles(garageId: string): Observable<Vehicle[]> {
+    return this.http.get<Vehicle[]>(`${this.apiUrl}/garages/${garageId}/vehicles`);
   }
 
   getVehicle(garageId: string, id: string): Observable<Vehicle> {
@@ -22,7 +19,7 @@ export class VehicleService {
   }
 
   getByClient(garageId: string, clientId: string): Observable<Vehicle[]> {
-    return this.http.get<Vehicle[]>(`${this.apiUrl}/garages/${garageId}/clients/${clientId}/vehicles`);
+    return this.http.get<Vehicle[]>(`${this.apiUrl}/garages/${garageId}/vehicles/client/${clientId}`);
   }
 
   createVehicle(garageId: string, vehicle: VehicleRequest): Observable<Vehicle> {

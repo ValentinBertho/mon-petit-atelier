@@ -1,14 +1,20 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { RepairOrderService } from '../../../core/services/repair-order.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { RepairOrder } from '../../../core/models/repair-order.model';
 
+interface StatusTab {
+  label: string;
+  value: string;
+}
+
 @Component({
   selector: 'app-repair-order-list',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, FormsModule],
   templateUrl: './repair-order-list.component.html',
   styleUrl: './repair-order-list.component.scss'
 })
@@ -21,6 +27,28 @@ export class RepairOrderListComponent implements OnInit {
   page = 0;
   size = 20;
   totalPages = 0;
+  totalElements = 0;
+  activeFilter = 'ALL';
+  searchQuery = '';
+
+  statusTabs: StatusTab[] = [
+    { label: 'Tous', value: 'ALL' },
+    { label: 'En attente', value: 'PENDING' },
+    { label: 'En cours', value: 'IN_PROGRESS' },
+    { label: 'Attente pieces', value: 'WAITING_PARTS' },
+    { label: 'Termine', value: 'COMPLETED' },
+    { label: 'Facture', value: 'INVOICED' },
+    { label: 'Annule', value: 'CANCELLED' }
+  ];
+
+  readonly statusLabels: Record<string, string> = {
+    PENDING: 'En attente',
+    IN_PROGRESS: 'En cours',
+    WAITING_PARTS: 'Attente pieces',
+    COMPLETED: 'Termine',
+    INVOICED: 'Facture',
+    CANCELLED: 'Annule'
+  };
 
   ngOnInit(): void {
     this.loadRepairOrders();
@@ -35,6 +63,7 @@ export class RepairOrderListComponent implements OnInit {
       next: (data) => {
         this.repairOrders = data.content || [];
         this.totalPages = data.totalPages || 0;
+        this.totalElements = data.totalElements || 0;
         this.loading = false;
       },
       error: () => {
@@ -43,30 +72,61 @@ export class RepairOrderListComponent implements OnInit {
     });
   }
 
+  get filteredOrders(): RepairOrder[] {
+    let result = this.repairOrders;
+    if (this.activeFilter !== 'ALL') {
+      result = result.filter(ro => ro.status === this.activeFilter);
+    }
+    if (this.searchQuery.trim()) {
+      const q = this.searchQuery.toLowerCase().trim();
+      result = result.filter(ro =>
+        ro.orderNumber?.toLowerCase().includes(q) ||
+        ro.clientFullName?.toLowerCase().includes(q) ||
+        ro.vehicleInfo?.toLowerCase().includes(q)
+      );
+    }
+    return result;
+  }
+
+  setFilter(status: string): void {
+    this.activeFilter = status;
+  }
+
+  getFilterCount(status: string): number {
+    if (status === 'ALL') return this.repairOrders.length;
+    return this.repairOrders.filter(ro => ro.status === status).length;
+  }
+
   goToPage(p: number): void {
+    if (p < 0 || p >= this.totalPages) return;
     this.page = p;
     this.loadRepairOrders();
   }
 
-  getStatusBadgeClass(status: string): string {
-    return 'badge badge-' + status.toLowerCase().replace('_', '-');
+  get pages(): number[] {
+    const result: number[] = [];
+    const start = Math.max(0, this.page - 2);
+    const end = Math.min(this.totalPages - 1, this.page + 2);
+    for (let i = start; i <= end; i++) {
+      result.push(i);
+    }
+    return result;
   }
 
-  updateStatus(id: string, status: string): void {
+  getStatusBadgeClass(status: string): string {
+    return 'badge badge-' + status;
+  }
+
+  getStatusLabel(status: string): string {
+    return this.statusLabels[status] || status;
+  }
+
+  updateStatus(id: string, status: string, event: Event): void {
+    event.stopPropagation();
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
     this.repairOrderService.updateStatus(garageId, id, status).subscribe({
-      next: () => this.loadRepairOrders()
-    });
-  }
-
-  deleteRepairOrder(id: string): void {
-    if (!confirm('Supprimer cet ordre de reparation ?')) return;
-    const garageId = this.authService.getGarageId();
-    if (!garageId) return;
-
-    this.repairOrderService.deleteRepairOrder(garageId, id).subscribe({
       next: () => this.loadRepairOrders()
     });
   }

@@ -35,7 +35,6 @@
             <button *ngIf="q.status === 'DRAFT'" class="btn btn-sm btn-success" (click)="updateStatus(q.id, 'SENT')">Envoyer</button>
             <button *ngIf="q.status === 'SENT'" class="btn btn-sm btn-success" (click)="updateStatus(q.id, 'ACCEPTED')">Accepte</button>
             <button *ngIf="q.status === 'SENT'" class="btn btn-sm btn-danger" (click)="updateStatus(q.id, 'REFUSED')">Refuse</button>
-            <button *ngIf="q.status === 'DRAFT'" class="btn btn-sm btn-danger" (click)="deleteQuote(q.id)">Supprimer</button>
           </td>
         </tr>
       </tbody>

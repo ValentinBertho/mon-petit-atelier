@@ -1,54 +1,123 @@
 <div class="page-header">
-  <h1>Planning</h1>
+  <div>
+    <h1>Planning</h1>
+    <p class="text-sm text-secondary">{{ formatWeekRange() }}</p>
+  </div>
   <div class="actions">
-    <a routerLink="/appointments/list" class="btn btn-secondary">Vue liste</a>
-    <a routerLink="/appointments/new" class="btn btn-primary">Nouveau RDV</a>
-  </div>
-</div>
-
-<!-- Calendar Controls -->
-<div class="calendar-controls">
-  <div class="nav-controls">
-    <button class="btn btn-secondary btn-sm" (click)="navigatePrev()">&#8592;</button>
-    <button class="btn btn-secondary btn-sm" (click)="goToToday()">Aujourd'hui</button>
-    <button class="btn btn-secondary btn-sm" (click)="navigateNext()">&#8594;</button>
-    <span class="current-period">{{ formatMonthYear() }}</span>
-  </div>
-  <div class="view-toggle">
-    <button class="btn btn-sm" [class.btn-primary]="viewMode === 'day'" [class.btn-secondary]="viewMode !== 'day'" (click)="setViewMode('day')">Jour</button>
-    <button class="btn btn-sm" [class.btn-primary]="viewMode === 'week'" [class.btn-secondary]="viewMode !== 'week'" (click)="setViewMode('week')">Semaine</button>
-  </div>
-</div>
-
-<div class="loading" *ngIf="loading">Chargement...</div>
-
-<!-- Calendar Grid -->
-<div class="calendar-grid" *ngIf="!loading">
-  <div class="calendar-header">
-    <div class="time-column-header"></div>
-    <div class="day-header" *ngFor="let day of weekDays" [class.today]="isToday(day)">
-      {{ formatDayHeader(day) }}
+    <div class="calendar-controls">
+      <button class="btn btn-secondary btn-sm" (click)="prevWeek()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button class="btn btn-ghost btn-sm" (click)="goToToday()">Aujourd'hui</button>
+      <button class="btn btn-secondary btn-sm" (click)="nextWeek()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
     </div>
+    <a routerLink="/appointments/list" class="btn btn-secondary btn-sm">Vue liste</a>
+    <a routerLink="/appointments/new" class="btn btn-primary btn-sm">Nouveau RDV</a>
   </div>
+</div>
 
-  <div class="calendar-body">
-    <div class="time-row" *ngFor="let hour of hours">
-      <div class="time-label">{{ hour }}:00</div>
-      <div class="day-cell" *ngFor="let day of weekDays" [class.today]="isToday(day)">
-        <div
-          class="appointment-block"
-          *ngFor="let apt of getAppointmentsForSlot(day, hour)"
-          [class]="getStatusClass(apt.status)"
-        >
-          <div class="apt-time">{{ apt.startTime | date:'HH:mm' }}</div>
-          <div class="apt-client">{{ apt.clientFullName }}</div>
-          <div class="apt-service">{{ apt.serviceName }}</div>
-          <div class="apt-actions">
-            <button *ngIf="apt.status === 'PENDING'" class="btn-mini" (click)="confirmAppointment(apt)">Confirmer</button>
-            <button *ngIf="apt.status !== 'CANCELLED' && apt.status !== 'COMPLETED'" class="btn-mini btn-mini-danger" (click)="cancelAppointment(apt)">Annuler</button>
-          </div>
-        </div>
+<!-- Loading -->
+<div *ngIf="loading" class="loading">
+  <div class="spinner"></div>
+  Chargement du planning...
+</div>
+
+<!-- Week grid -->
+<div *ngIf="!loading" class="week-grid">
+  <div
+    *ngFor="let day of weekDays"
+    class="day-column"
+    [class.today]="isToday(day)"
+  >
+    <div class="day-header" [class.today]="isToday(day)">
+      <span class="day-name">{{ formatDayName(day) }}</span>
+      <span class="day-number" [class.today-number]="isToday(day)">{{ formatDayNumber(day) }}</span>
+      <span class="day-month">{{ formatMonthLabel(day) }}</span>
+    </div>
+    <div class="day-body">
+      <div
+        *ngFor="let appt of getAppointmentsForDay(day)"
+        class="appt-card status-{{ appt.status }}"
+        [class.selected]="selectedAppointment?.id === appt.id"
+        (click)="selectAppointment(appt)"
+      >
+        <div class="appt-time">{{ formatTime(appt.startTime) }} - {{ formatTime(appt.endTime) }}</div>
+        <div class="appt-client">{{ appt.clientFullName }}</div>
+        <div class="appt-service">{{ appt.serviceName }}</div>
+        <span class="badge badge-{{ appt.status }}">{{ getStatusLabel(appt.status) }}</span>
+      </div>
+      <div *ngIf="getAppointmentsForDay(day).length === 0" class="day-empty">
+        Aucun RDV
       </div>
     </div>
+  </div>
+</div>
+
+<!-- Detail panel -->
+<div *ngIf="selectedAppointment" class="detail-panel slide-in-up">
+  <div class="detail-panel-header">
+    <h3>Details du rendez-vous</h3>
+    <button class="btn btn-ghost btn-icon btn-sm" (click)="closeDetail()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
+  <div class="detail-grid">
+    <div class="detail-item">
+      <label>Client</label>
+      <span>{{ selectedAppointment.clientFullName }}</span>
+    </div>
+    <div class="detail-item">
+      <label>Telephone</label>
+      <span>{{ selectedAppointment.clientPhone || '-' }}</span>
+    </div>
+    <div class="detail-item">
+      <label>Vehicule</label>
+      <span>{{ selectedAppointment.vehicleInfo || '-' }}</span>
+    </div>
+    <div class="detail-item">
+      <label>Prestation</label>
+      <span>{{ selectedAppointment.serviceName }}</span>
+    </div>
+    <div class="detail-item">
+      <label>Debut</label>
+      <span>{{ formatDateTime(selectedAppointment.startTime) }}</span>
+    </div>
+    <div class="detail-item">
+      <label>Fin</label>
+      <span>{{ formatDateTime(selectedAppointment.endTime) }}</span>
+    </div>
+    <div class="detail-item">
+      <label>Duree</label>
+      <span>{{ selectedAppointment.serviceDuration }} min</span>
+    </div>
+    <div class="detail-item">
+      <label>Mecanicien</label>
+      <span>{{ selectedAppointment.mechanicFullName || '-' }}</span>
+    </div>
+    <div class="detail-item">
+      <label>Statut</label>
+      <span class="badge badge-{{ selectedAppointment.status }}">{{ getStatusLabel(selectedAppointment.status) }}</span>
+    </div>
+    <div class="detail-item" *ngIf="selectedAppointment.clientNotes">
+      <label>Notes du client</label>
+      <span>{{ selectedAppointment.clientNotes }}</span>
+    </div>
+    <div class="detail-item" *ngIf="selectedAppointment.notes">
+      <label>Notes internes</label>
+      <span>{{ selectedAppointment.notes }}</span>
+    </div>
+  </div>
+
+  <div class="detail-actions" *ngIf="getAvailableActions(selectedAppointment.status).length > 0">
+    <button
+      *ngFor="let act of getAvailableActions(selectedAppointment.status)"
+      [class]="act.btnClass"
+      (click)="updateStatus(selectedAppointment.id, act.action)"
+    >
+      {{ act.label }}
+    </button>
   </div>
 </div>

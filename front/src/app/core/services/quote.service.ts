@@ -25,15 +25,8 @@ export class QuoteService {
     return this.http.post<Quote>(`${this.apiUrl}/garages/${garageId}/quotes`, request);
   }
 
-  updateQuote(garageId: string, id: string, request: QuoteRequest): Observable<Quote> {
-    return this.http.put<Quote>(`${this.apiUrl}/garages/${garageId}/quotes/${id}`, request);
-  }
-
-  deleteQuote(garageId: string, id: string): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/garages/${garageId}/quotes/${id}`);
-  }
-
   updateStatus(garageId: string, id: string, status: string): Observable<Quote> {
-    return this.http.patch<Quote>(`${this.apiUrl}/garages/${garageId}/quotes/${id}/status`, { status });
+    const params = new HttpParams().set('status', status);
+    return this.http.patch<Quote>(`${this.apiUrl}/garages/${garageId}/quotes/${id}/status`, null, { params });
   }
 }

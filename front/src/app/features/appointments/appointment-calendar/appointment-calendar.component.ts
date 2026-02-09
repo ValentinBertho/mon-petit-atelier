@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AppointmentService } from '../../../core/services/appointment.service';
@@ -16,150 +16,171 @@ export class AppointmentCalendarComponent implements OnInit {
   private appointmentService = inject(AppointmentService);
   private authService = inject(AuthService);
 
-  currentDate = new Date();
-  viewMode: 'day' | 'week' = 'week';
+  currentWeekStart = this.getMonday(new Date());
   appointments: Appointment[] = [];
   loading = true;
-  hours: number[] = [];
+  selectedAppointment: Appointment | null = null;
   weekDays: Date[] = [];
 
   ngOnInit(): void {
-    this.hours = Array.from({ length: 12 }, (_, i) => i + 7); // 7h - 18h
-    this.updateView();
+    this.buildWeekDays();
+    this.loadAppointments();
   }
 
-  updateView(): void {
-    if (this.viewMode === 'week') {
-      this.calculateWeekDays();
-      this.loadWeekAppointments();
-    } else {
-      this.weekDays = [new Date(this.currentDate)];
-      this.loadDayAppointments();
-    }
+  private getMonday(d: Date): Date {
+    const date = new Date(d);
+    const day = date.getDay();
+    const diff = date.getDate() - day + (day === 0 ? -6 : 1);
+    date.setDate(diff);
+    date.setHours(0, 0, 0, 0);
+    return date;
   }
 
-  private calculateWeekDays(): void {
-    const startOfWeek = new Date(this.currentDate);
-    const day = startOfWeek.getDay();
-    const diff = day === 0 ? -6 : 1 - day; // Monday start
-    startOfWeek.setDate(startOfWeek.getDate() + diff);
-
+  buildWeekDays(): void {
     this.weekDays = [];
     for (let i = 0; i < 7; i++) {
-      const d = new Date(startOfWeek);
+      const d = new Date(this.currentWeekStart);
       d.setDate(d.getDate() + i);
       this.weekDays.push(d);
     }
   }
 
-  private loadWeekAppointments(): void {
+  loadAppointments(): void {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
-
     this.loading = true;
-    const weekStart = this.formatDate(this.weekDays[0]);
-
+    const weekStart = this.formatDate(this.currentWeekStart);
     this.appointmentService.getWeekAppointments(garageId, weekStart).subscribe({
       next: (data) => {
         this.appointments = data;
         this.loading = false;
       },
-      error: () => {
-        this.loading = false;
-      }
+      error: () => { this.loading = false; }
     });
   }
 
-  private loadDayAppointments(): void {
-    const garageId = this.authService.getGarageId();
-    if (!garageId) return;
-
-    this.loading = true;
-    const dateStr = this.formatDate(this.currentDate);
-
-    this.appointmentService.getAppointments(garageId, dateStr).subscribe({
-      next: (data) => {
-        this.appointments = data;
-        this.loading = false;
-      },
-      error: () => {
-        this.loading = false;
-      }
-    });
+  prevWeek(): void {
+    this.currentWeekStart = new Date(this.currentWeekStart.getTime() - 7 * 86400000);
+    this.buildWeekDays();
+    this.loadAppointments();
   }
 
-  navigatePrev(): void {
-    if (this.viewMode === 'week') {
-      this.currentDate.setDate(this.currentDate.getDate() - 7);
-    } else {
-      this.currentDate.setDate(this.currentDate.getDate() - 1);
-    }
-    this.currentDate = new Date(this.currentDate);
-    this.updateView();
-  }
-
-  navigateNext(): void {
-    if (this.viewMode === 'week') {
-      this.currentDate.setDate(this.currentDate.getDate() + 7);
-    } else {
-      this.currentDate.setDate(this.currentDate.getDate() + 1);
-    }
-    this.currentDate = new Date(this.currentDate);
-    this.updateView();
+  nextWeek(): void {
+    this.currentWeekStart = new Date(this.currentWeekStart.getTime() + 7 * 86400000);
+    this.buildWeekDays();
+    this.loadAppointments();
   }
 
   goToToday(): void {
-    this.currentDate = new Date();
-    this.updateView();
+    this.currentWeekStart = this.getMonday(new Date());
+    this.buildWeekDays();
+    this.loadAppointments();
   }
 
-  setViewMode(mode: 'day' | 'week'): void {
-    this.viewMode = mode;
-    this.updateView();
+  getAppointmentsForDay(day: Date): Appointment[] {
+    const dayStr = this.formatDate(day);
+    return this.appointments.filter(a => a.startTime?.startsWith(dayStr))
+      .sort((a, b) => a.startTime.localeCompare(b.startTime));
   }
 
-  getAppointmentsForSlot(day: Date, hour: number): Appointment[] {
-    return this.appointments.filter(apt => {
-      const start = new Date(apt.startTime);
-      return start.toDateString() === day.toDateString() && start.getHours() === hour;
+  selectAppointment(a: Appointment): void {
+    this.selectedAppointment = this.selectedAppointment?.id === a.id ? null : a;
+  }
+
+  closeDetail(): void {
+    this.selectedAppointment = null;
+  }
+
+  updateStatus(id: string, action: string): void {
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    let obs;
+    switch (action) {
+      case 'confirm': obs = this.appointmentService.confirmAppointment(garageId, id); break;
+      case 'start': obs = this.appointmentService.startAppointment(garageId, id); break;
+      case 'complete': obs = this.appointmentService.completeAppointment(garageId, id); break;
+      case 'cancel': obs = this.appointmentService.cancelAppointment(garageId, id); break;
+      default: return;
+    }
+    obs.subscribe({
+      next: () => {
+        this.selectedAppointment = null;
+        this.loadAppointments();
+      }
     });
   }
 
-  isToday(date: Date): boolean {
+  getStatusLabel(status: string): string {
+    const labels: Record<string, string> = {
+      'PENDING': 'En attente',
+      'CONFIRMED': 'Confirme',
+      'IN_PROGRESS': 'En cours',
+      'COMPLETED': 'Termine',
+      'CANCELLED': 'Annule'
+    };
+    return labels[status] || status;
+  }
+
+  getAvailableActions(status: string): { action: string; label: string; btnClass: string }[] {
+    switch (status) {
+      case 'PENDING':
+        return [
+          { action: 'confirm', label: 'Confirmer', btnClass: 'btn btn-sm btn-primary' },
+          { action: 'cancel', label: 'Annuler', btnClass: 'btn btn-sm btn-danger' }
+        ];
+      case 'CONFIRMED':
+        return [
+          { action: 'start', label: 'Demarrer', btnClass: 'btn btn-sm btn-primary' },
+          { action: 'cancel', label: 'Annuler', btnClass: 'btn btn-sm btn-danger' }
+        ];
+      case 'IN_PROGRESS':
+        return [
+          { action: 'complete', label: 'Terminer', btnClass: 'btn btn-sm btn-success' }
+        ];
+      default:
+        return [];
+    }
+  }
+
+  formatDate(d: Date): string {
+    return d.toISOString().split('T')[0];
+  }
+
+  formatTime(dateStr: string): string {
+    return new Date(dateStr).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  formatDateTime(dateStr: string): string {
+    return new Date(dateStr).toLocaleDateString('fr-FR', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }
+
+  formatDayName(d: Date): string {
+    return d.toLocaleDateString('fr-FR', { weekday: 'short' });
+  }
+
+  formatDayNumber(d: Date): string {
+    return d.getDate().toString();
+  }
+
+  formatMonthLabel(d: Date): string {
+    return d.toLocaleDateString('fr-FR', { month: 'short' });
+  }
+
+  formatWeekRange(): string {
+    const end = new Date(this.currentWeekStart);
+    end.setDate(end.getDate() + 6);
+    const opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long' };
+    return `${this.currentWeekStart.toLocaleDateString('fr-FR', opts)} - ${end.toLocaleDateString('fr-FR', { ...opts, year: 'numeric' })}`;
+  }
+
+  isToday(d: Date): boolean {
     const today = new Date();
-    return date.toDateString() === today.toDateString();
-  }
-
-  formatDayHeader(date: Date): string {
-    return date.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' });
-  }
-
-  formatMonthYear(): string {
-    return this.currentDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
-  }
-
-  private formatDate(date: Date): string {
-    return date.toISOString().split('T')[0];
-  }
-
-  getStatusClass(status: string): string {
-    return 'apt-' + status.toLowerCase().replace('_', '-');
-  }
-
-  confirmAppointment(apt: Appointment): void {
-    const garageId = this.authService.getGarageId();
-    if (!garageId) return;
-    this.appointmentService.confirmAppointment(garageId, apt.id).subscribe({
-      next: () => this.updateView()
-    });
-  }
-
-  cancelAppointment(apt: Appointment): void {
-    if (!confirm('Annuler ce rendez-vous ?')) return;
-    const garageId = this.authService.getGarageId();
-    if (!garageId) return;
-    this.appointmentService.cancelAppointment(garageId, apt.id).subscribe({
-      next: () => this.updateView()
-    });
+    return d.getDate() === today.getDate() && d.getMonth() === today.getMonth() && d.getFullYear() === today.getFullYear();
   }
 }

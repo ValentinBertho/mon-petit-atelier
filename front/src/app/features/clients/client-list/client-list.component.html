@@ -1,66 +1,152 @@
+<!-- Header -->
 <div class="page-header">
-  <h1>Clients</h1>
+  <div>
+    <h1>Clients</h1>
+    @if (!loading && totalElements > 0) {
+      <p class="text-muted text-sm">{{ totalElements }} client{{ totalElements > 1 ? 's' : '' }} enregistre{{ totalElements > 1 ? 's' : '' }}</p>
+    }
+  </div>
   <div class="actions">
-    <a routerLink="/clients/new" class="btn btn-primary">Nouveau client</a>
+    <a routerLink="/clients/new" class="btn btn-primary">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Nouveau client
+    </a>
   </div>
 </div>
 
+<!-- Search bar -->
 <div class="search-bar">
-  <input
-    type="text"
-    class="form-control"
-    [(ngModel)]="searchQuery"
-    placeholder="Rechercher un client (nom, email, telephone)..."
-    (keyup.enter)="search()"
-  />
-  <button class="btn btn-secondary" (click)="search()">Rechercher</button>
+  <div class="search-input-wrapper">
+    <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input
+      type="text"
+      class="form-control"
+      [(ngModel)]="searchQuery"
+      (input)="onSearchInput()"
+      placeholder="Rechercher par nom, email ou telephone..."
+    />
+  </div>
+  @if (searchQuery) {
+    <button class="btn btn-ghost" (click)="clearSearch()">Effacer</button>
+  }
 </div>
 
-<div class="loading" *ngIf="loading">Chargement...</div>
-
-<div class="card" *ngIf="!loading">
-  <div class="table-container" *ngIf="clients.length > 0">
-    <table>
-      <thead>
-        <tr>
-          <th>Nom</th>
-          <th>Email</th>
-          <th>Telephone</th>
-          <th>Ville</th>
-          <th>Vehicules</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let client of clients">
-          <td>
-            <a [routerLink]="['/clients', client.id]" class="client-name">
-              {{ client.firstName }} {{ client.lastName }}
-            </a>
-          </td>
-          <td>{{ client.email || '-' }}</td>
-          <td>{{ client.phone || '-' }}</td>
-          <td>{{ client.city || '-' }}</td>
-          <td>{{ client.vehicleCount }}</td>
-          <td class="actions-cell">
-            <a [routerLink]="['/clients', client.id]" class="btn btn-sm btn-secondary">Voir</a>
-            <a [routerLink]="['/clients', client.id, 'edit']" class="btn btn-sm btn-secondary">Modifier</a>
-            <button class="btn btn-sm btn-danger" (click)="deleteClient(client.id)">Supprimer</button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+<!-- Loading -->
+@if (loading) {
+  <div class="loading">
+    <div class="spinner"></div>
+    Chargement des clients...
   </div>
+}
 
-  <div class="empty-state" *ngIf="clients.length === 0">
-    <h3>Aucun client</h3>
-    <p>Ajoutez votre premier client pour commencer.</p>
-    <a routerLink="/clients/new" class="btn btn-primary">Ajouter un client</a>
+<!-- Error -->
+@if (error && !loading) {
+  <div class="card error-banner">
+    <p>{{ error }}</p>
   </div>
+}
 
-  <div class="pagination" *ngIf="totalPages > 1">
-    <button (click)="goToPage(page - 1)" [disabled]="page === 0">Precedent</button>
-    <span class="page-info">Page {{ page + 1 }} / {{ totalPages }}</span>
-    <button (click)="goToPage(page + 1)" [disabled]="page >= totalPages - 1">Suivant</button>
-  </div>
-</div>
+<!-- Results -->
+@if (!loading) {
+  <!-- Search result count -->
+  @if (isSearchMode && clients.length > 0) {
+    <div class="result-count">
+      {{ clients.length }} resultat{{ clients.length > 1 ? 's' : '' }} pour "{{ searchQuery }}"
+    </div>
+  }
+
+  <!-- Table -->
+  @if (clients.length > 0) {
+    <div class="card">
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Nom</th>
+              <th>Email</th>
+              <th>Telephone</th>
+              <th>Ville</th>
+              <th>Vehicules</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (client of clients; track client.id) {
+              <tr>
+                <td>
+                  <a [routerLink]="['/clients', client.id]" class="client-link">
+                    <strong>{{ client.firstName }} {{ client.lastName }}</strong>
+                  </a>
+                </td>
+                <td class="cell-secondary">{{ client.email || '-' }}</td>
+                <td class="cell-secondary">{{ client.phone || '-' }}</td>
+                <td class="cell-secondary">{{ client.city || '-' }}</td>
+                <td>
+                  <span class="vehicle-count">{{ client.vehicleCount || 0 }}</span>
+                </td>
+                <td>
+                  <div class="actions-cell">
+                    <a [routerLink]="['/clients', client.id]" class="btn btn-sm btn-ghost" title="Voir le detail">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </a>
+                    <a [routerLink]="['/clients', client.id, 'edit']" class="btn btn-sm btn-ghost" title="Modifier">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    </a>
+                    <button class="btn btn-sm btn-ghost btn-danger-text" (click)="deleteClient(client)" title="Supprimer">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      @if (!isSearchMode && totalPages > 1) {
+        <div class="pagination">
+          <button class="btn btn-sm btn-ghost" (click)="goToPage(0)" [disabled]="page === 0">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/></svg>
+          </button>
+          <button class="btn btn-sm btn-ghost" (click)="goToPage(page - 1)" [disabled]="page === 0">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          @for (p of getPageNumbers(); track p) {
+            <button
+              class="btn btn-sm"
+              [class.btn-primary]="p === page"
+              [class.btn-ghost]="p !== page"
+              (click)="goToPage(p)"
+            >{{ p + 1 }}</button>
+          }
+          <button class="btn btn-sm btn-ghost" (click)="goToPage(page + 1)" [disabled]="page >= totalPages - 1">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <button class="btn btn-sm btn-ghost" (click)="goToPage(totalPages - 1)" [disabled]="page >= totalPages - 1">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg>
+          </button>
+          <span class="page-info text-muted text-sm">Page {{ page + 1 }} sur {{ totalPages }}</span>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Empty state -->
+  @if (clients.length === 0 && !error) {
+    <div class="card">
+      <div class="empty-state">
+        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="empty-icon-svg"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        @if (!isSearchMode) {
+          <h3>Aucun client enregistre</h3>
+          <p>Commencez par ajouter votre premier client.</p>
+          <a routerLink="/clients/new" class="btn btn-primary">Nouveau client</a>
+        } @else {
+          <h3>Aucun resultat</h3>
+          <p>Aucun client ne correspond a votre recherche "{{ searchQuery }}".</p>
+          <button class="btn btn-secondary" (click)="clearSearch()">Effacer la recherche</button>
+        }
+      </div>
+    </div>
+  }
+}

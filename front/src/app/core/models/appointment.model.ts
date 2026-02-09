@@ -43,3 +43,9 @@ export interface Availability {
   slotDurationMinutes: number;
   active: boolean;
 }
+
+export interface ClosureDay {
+  id: string;
+  closureDate: string;
+  reason: string;
+}

@@ -1,56 +1,139 @@
 <div class="page-header">
-  <h1>Ordres de reparation</h1>
+  <div>
+    <h1>Ordres de reparation</h1>
+    <p class="subtitle">Gerez vos ordres de reparation et suivez leur avancement</p>
+  </div>
   <div class="actions">
-    <a routerLink="/repair-orders/new" class="btn btn-primary">Nouvel OR</a>
+    <a routerLink="/repair-orders/new" class="btn btn-primary">
+      + Nouvel OR
+    </a>
   </div>
 </div>
 
-<div class="loading" *ngIf="loading">Chargement...</div>
+<!-- Status filter tabs -->
+<div class="status-tabs">
+  @for (tab of statusTabs; track tab.value) {
+    <button
+      class="status-tab"
+      [class.active]="activeFilter === tab.value"
+      (click)="setFilter(tab.value)">
+      {{ tab.label }}
+      <span class="tab-count">{{ getFilterCount(tab.value) }}</span>
+    </button>
+  }
+</div>
 
-<div class="card" *ngIf="!loading">
-  <div class="table-container" *ngIf="repairOrders.length > 0">
-    <table>
-      <thead>
-        <tr>
-          <th>N. OR</th>
-          <th>Client</th>
-          <th>Vehicule</th>
-          <th>Description</th>
-          <th>Statut</th>
-          <th>Total</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let ro of repairOrders">
-          <td>
-            <a [routerLink]="['/repair-orders', ro.id]"><strong>{{ ro.orderNumber }}</strong></a>
-          </td>
-          <td>{{ ro.clientFullName }}</td>
-          <td>{{ ro.vehicleInfo }}</td>
-          <td class="description-cell">{{ ro.description || '-' }}</td>
-          <td><span [class]="getStatusBadgeClass(ro.status)">{{ ro.status }}</span></td>
-          <td><strong>{{ ro.totalAmount | number:'1.2-2' }} EUR</strong></td>
-          <td class="actions-cell">
-            <a [routerLink]="['/repair-orders', ro.id]" class="btn btn-sm btn-secondary">Voir</a>
-            <button *ngIf="ro.status === 'DRAFT'" class="btn btn-sm btn-success" (click)="updateStatus(ro.id, 'IN_PROGRESS')">Demarrer</button>
-            <button *ngIf="ro.status === 'IN_PROGRESS'" class="btn btn-sm btn-success" (click)="updateStatus(ro.id, 'COMPLETED')">Terminer</button>
-            <button *ngIf="ro.status === 'DRAFT'" class="btn btn-sm btn-danger" (click)="deleteRepairOrder(ro.id)">Supprimer</button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
-  <div class="empty-state" *ngIf="repairOrders.length === 0">
-    <h3>Aucun ordre de reparation</h3>
-    <p>Creez votre premier OR pour commencer.</p>
-    <a routerLink="/repair-orders/new" class="btn btn-primary">Creer un OR</a>
-  </div>
-
-  <div class="pagination" *ngIf="totalPages > 1">
-    <button (click)="goToPage(page - 1)" [disabled]="page === 0">Precedent</button>
-    <span class="page-info">Page {{ page + 1 }} / {{ totalPages }}</span>
-    <button (click)="goToPage(page + 1)" [disabled]="page >= totalPages - 1">Suivant</button>
+<!-- Search bar -->
+<div class="search-bar">
+  <div class="search-input">
+    <input
+      type="text"
+      class="form-control"
+      placeholder="Rechercher par numero, client ou vehicule..."
+      [(ngModel)]="searchQuery" />
   </div>
 </div>
+
+<!-- Loading state -->
+@if (loading) {
+  <div class="loading">
+    <div class="spinner"></div>
+    Chargement des ordres de reparation...
+  </div>
+}
+
+<!-- Content -->
+@if (!loading) {
+  @if (filteredOrders.length > 0) {
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>N. OR</th>
+            <th>Statut</th>
+            <th>Client</th>
+            <th>Vehicule</th>
+            <th class="text-right">Montant</th>
+            <th>Cree le</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (ro of filteredOrders; track ro.id) {
+            <tr>
+              <td>
+                <a [routerLink]="['/repair-orders', ro.id]" class="order-link">
+                  {{ ro.orderNumber }}
+                </a>
+              </td>
+              <td>
+                <span [class]="getStatusBadgeClass(ro.status)">{{ getStatusLabel(ro.status) }}</span>
+              </td>
+              <td class="client-cell">{{ ro.clientFullName }}</td>
+              <td class="text-secondary">{{ ro.vehicleInfo || '-' }}</td>
+              <td class="text-right font-semibold">{{ ro.totalAmount | currency:'EUR':'symbol':'1.2-2' }}</td>
+              <td class="text-secondary">{{ ro.createdAt | date:'dd/MM/yyyy' }}</td>
+              <td>
+                <div class="actions-cell">
+                  <a [routerLink]="['/repair-orders', ro.id]" class="btn btn-sm btn-ghost">Voir</a>
+                  @if (ro.status === 'DRAFT') {
+                    <button class="btn btn-sm btn-primary" (click)="updateStatus(ro.id, 'IN_PROGRESS', $event)">Demarrer</button>
+                  }
+                  @if (ro.status === 'IN_PROGRESS') {
+                    <button class="btn btn-sm btn-success" (click)="updateStatus(ro.id, 'COMPLETED', $event)">Terminer</button>
+                  }
+                  @if (ro.status === 'IN_PROGRESS') {
+                    <button class="btn btn-sm btn-secondary" (click)="updateStatus(ro.id, 'WAITING_PARTS', $event)">Attente pieces</button>
+                  }
+                  @if (ro.status === 'WAITING_PARTS') {
+                    <button class="btn btn-sm btn-primary" (click)="updateStatus(ro.id, 'IN_PROGRESS', $event)">Reprendre</button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    @if (totalPages > 1) {
+      <div class="pagination">
+        <button (click)="goToPage(0)" [disabled]="page === 0">
+          &laquo;
+        </button>
+        <button (click)="goToPage(page - 1)" [disabled]="page === 0">
+          &lsaquo;
+        </button>
+        @for (p of pages; track p) {
+          <button [class.active]="p === page" (click)="goToPage(p)">
+            {{ p + 1 }}
+          </button>
+        }
+        <button (click)="goToPage(page + 1)" [disabled]="page >= totalPages - 1">
+          &rsaquo;
+        </button>
+        <button (click)="goToPage(totalPages - 1)" [disabled]="page >= totalPages - 1">
+          &raquo;
+        </button>
+        <span class="pagination-info">
+          {{ totalElements }} resultat(s)
+        </span>
+      </div>
+    }
+  } @else {
+    <div class="card">
+      <div class="empty-state">
+        <div class="empty-icon"></div>
+        <h3>Aucun ordre de reparation</h3>
+        @if (activeFilter !== 'ALL' || searchQuery) {
+          <p>Aucun resultat pour les filtres selectionnes.</p>
+          <button class="btn btn-secondary" (click)="activeFilter = 'ALL'; searchQuery = ''">Reinitialiser les filtres</button>
+        } @else {
+          <p>Creez votre premier ordre de reparation pour commencer le suivi de vos travaux.</p>
+          <a routerLink="/repair-orders/new" class="btn btn-primary">Creer un OR</a>
+        }
+      </div>
+    </div>
+  }
+}

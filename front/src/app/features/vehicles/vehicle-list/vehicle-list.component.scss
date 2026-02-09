@@ -1,5 +1,54 @@
+.result-count {
+  font-size: 0.85rem;
+  color: var(--text-light);
+  margin-bottom: 12px;
+}
+
+.vehicle-reg {
+  font-weight: 700;
+  font-family: monospace;
+  letter-spacing: 0.5px;
+  color: var(--text);
+}
+
+.brand-model {
+  font-weight: 500;
+}
+
+.fuel-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  background: var(--bg);
+  color: var(--text-light);
+}
+
+.client-link {
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 500;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.overdue {
+  color: var(--danger);
+  font-weight: 600;
+}
+
 .actions-cell {
   display: flex;
   gap: 4px;
   flex-wrap: nowrap;
+}
+
+.error-banner {
+  text-align: center;
+  color: var(--danger);
+  padding: 16px;
 }

@@ -1,18 +1,63 @@
-.dashboard {
-  max-width: 1200px;
+// Dashboard-specific styles (leverages global design system)
+
+.stat-card-link {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: none;
+    color: inherit;
+  }
 }
 
-.card-header {
+.stat-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md, 8px);
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border, #e0e0e0);
+  justify-content: center;
+  margin-bottom: var(--sp-2, 8px);
 
-  h2 {
-    font-size: 1.1rem;
-    font-weight: 600;
-    margin: 0;
+  &.stat-icon-primary {
+    background: var(--primary-light, #eef2ff);
+    color: var(--primary, #4f46e5);
   }
+
+  &.stat-icon-info {
+    background: var(--info-bg, #eff6ff);
+    color: var(--info, #2563eb);
+  }
+
+  &.stat-icon-success {
+    background: var(--success-bg, #ecfdf5);
+    color: var(--success, #059669);
+  }
+
+  &.stat-icon-warning {
+    background: var(--warning-bg, #fffbeb);
+    color: var(--warning, #d97706);
+  }
+
+  &.stat-icon-danger {
+    background: var(--danger-bg, #fef2f2);
+    color: var(--danger, #dc2626);
+  }
+
+  &.stat-icon-purple {
+    background: #f5f3ff;
+    color: #7c3aed;
+  }
+}
+
+.cell-date {
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.cell-time {
+  white-space: nowrap;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
 }

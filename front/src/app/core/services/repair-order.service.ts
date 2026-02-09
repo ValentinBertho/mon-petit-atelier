@@ -29,11 +29,8 @@ export class RepairOrderService {
     return this.http.put<RepairOrder>(`${this.apiUrl}/garages/${garageId}/repair-orders/${id}`, request);
   }
 
-  deleteRepairOrder(garageId: string, id: string): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/garages/${garageId}/repair-orders/${id}`);
-  }
-
   updateStatus(garageId: string, id: string, status: string): Observable<RepairOrder> {
-    return this.http.patch<RepairOrder>(`${this.apiUrl}/garages/${garageId}/repair-orders/${id}/status`, { status });
+    const params = new HttpParams().set('status', status);
+    return this.http.patch<RepairOrder>(`${this.apiUrl}/garages/${garageId}/repair-orders/${id}/status`, null, { params });
   }
 }

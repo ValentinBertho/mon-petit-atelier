@@ -1,54 +1,102 @@
+<!-- Header -->
 <div class="page-header">
   <h1>Vehicules</h1>
   <div class="actions">
-    <a routerLink="/vehicles/new" class="btn btn-primary">Nouveau vehicule</a>
+    <a routerLink="/vehicles/new" class="btn btn-primary">Ajouter un vehicule</a>
   </div>
 </div>
 
-<div class="loading" *ngIf="loading">Chargement...</div>
+<!-- Search bar -->
+<div class="search-bar">
+  <input
+    type="text"
+    class="form-control"
+    [(ngModel)]="searchQuery"
+    (input)="onSearchInput()"
+    placeholder="Rechercher par immatriculation, marque, modele, client ou VIN..."
+  />
+  <button class="btn btn-secondary" *ngIf="searchQuery" (click)="clearSearch()">Effacer</button>
+</div>
 
-<div class="card" *ngIf="!loading">
-  <div class="table-container" *ngIf="vehicles.length > 0">
-    <table>
-      <thead>
-        <tr>
-          <th>Immatriculation</th>
-          <th>Marque</th>
-          <th>Modele</th>
-          <th>Annee</th>
-          <th>Client</th>
-          <th>Kilometrage</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let v of vehicles">
-          <td><strong>{{ v.registrationNumber }}</strong></td>
-          <td>{{ v.brand || '-' }}</td>
-          <td>{{ v.model || '-' }}</td>
-          <td>{{ v.year || '-' }}</td>
-          <td>
-            <a [routerLink]="['/clients', v.clientId]">{{ v.clientFullName }}</a>
-          </td>
-          <td>{{ v.mileage ? (v.mileage | number) + ' km' : '-' }}</td>
-          <td class="actions-cell">
-            <a [routerLink]="['/vehicles', v.id, 'edit']" class="btn btn-sm btn-secondary">Modifier</a>
-            <button class="btn btn-sm btn-danger" (click)="deleteVehicle(v.id)">Supprimer</button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+<!-- Loading -->
+<div class="loading" *ngIf="loading">Chargement des vehicules...</div>
+
+<!-- Error -->
+<div class="card error-banner" *ngIf="error && !loading">
+  <p>{{ error }}</p>
+</div>
+
+<!-- Results -->
+<div *ngIf="!loading">
+  <!-- Result count -->
+  <div class="result-count" *ngIf="filteredVehicles.length > 0">
+    <span *ngIf="!searchQuery">{{ allVehicles.length }} vehicule{{ allVehicles.length > 1 ? 's' : '' }} au total</span>
+    <span *ngIf="searchQuery">{{ filteredVehicles.length }} resultat{{ filteredVehicles.length > 1 ? 's' : '' }} pour "{{ searchQuery }}"</span>
   </div>
 
-  <div class="empty-state" *ngIf="vehicles.length === 0">
-    <h3>Aucun vehicule</h3>
-    <p>Ajoutez votre premier vehicule pour commencer.</p>
-    <a routerLink="/vehicles/new" class="btn btn-primary">Ajouter un vehicule</a>
+  <!-- Table -->
+  <div class="card" *ngIf="filteredVehicles.length > 0">
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Immatriculation</th>
+            <th>Marque / Modele</th>
+            <th>Annee</th>
+            <th>Carburant</th>
+            <th>Kilometrage</th>
+            <th>Client</th>
+            <th>Prochain CT</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let v of filteredVehicles">
+            <td>
+              <span class="vehicle-reg">{{ v.registrationNumber }}</span>
+            </td>
+            <td>
+              <span class="brand-model" *ngIf="v.brand || v.model">{{ v.brand }} {{ v.model }}</span>
+              <span *ngIf="!v.brand && !v.model">-</span>
+            </td>
+            <td>{{ v.year || '-' }}</td>
+            <td>
+              <span class="fuel-badge" *ngIf="v.fuelType">{{ v.fuelType }}</span>
+              <span *ngIf="!v.fuelType">-</span>
+            </td>
+            <td>{{ formatMileage(v.mileage) }}</td>
+            <td>
+              <a *ngIf="v.clientId" [routerLink]="['/clients', v.clientId]" class="client-link">{{ v.clientFullName }}</a>
+              <span *ngIf="!v.clientId">-</span>
+            </td>
+            <td>
+              <span *ngIf="v.nextMotDate" [class.overdue]="isMotOverdue(v.nextMotDate)">
+                {{ formatDate(v.nextMotDate) }}
+              </span>
+              <span *ngIf="!v.nextMotDate">-</span>
+            </td>
+            <td>
+              <div class="actions-cell">
+                <a [routerLink]="['/vehicles', v.id, 'edit']" class="btn btn-sm btn-secondary">Modifier</a>
+                <button class="btn btn-sm btn-danger" (click)="deleteVehicle(v)">Supprimer</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 
-  <div class="pagination" *ngIf="totalPages > 1">
-    <button (click)="goToPage(page - 1)" [disabled]="page === 0">Precedent</button>
-    <span class="page-info">Page {{ page + 1 }} / {{ totalPages }}</span>
-    <button (click)="goToPage(page + 1)" [disabled]="page >= totalPages - 1">Suivant</button>
+  <!-- Empty state -->
+  <div class="card" *ngIf="filteredVehicles.length === 0 && !error">
+    <div class="empty-state">
+      <div class="empty-icon">--</div>
+      <h3 *ngIf="!searchQuery">Aucun vehicule enregistre</h3>
+      <h3 *ngIf="searchQuery">Aucun resultat</h3>
+      <p *ngIf="!searchQuery">Commencez par ajouter votre premier vehicule.</p>
+      <p *ngIf="searchQuery">Aucun vehicule ne correspond a "{{ searchQuery }}".</p>
+      <a routerLink="/vehicles/new" class="btn btn-primary" *ngIf="!searchQuery">Ajouter un vehicule</a>
+      <button class="btn btn-secondary" *ngIf="searchQuery" (click)="clearSearch()">Effacer la recherche</button>
+    </div>
   </div>
 </div>

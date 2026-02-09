@@ -25,15 +25,8 @@ export class InvoiceService {
     return this.http.post<Invoice>(`${this.apiUrl}/garages/${garageId}/invoices`, request);
   }
 
-  updateInvoice(garageId: string, id: string, request: any): Observable<Invoice> {
-    return this.http.put<Invoice>(`${this.apiUrl}/garages/${garageId}/invoices/${id}`, request);
-  }
-
-  deleteInvoice(garageId: string, id: string): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/garages/${garageId}/invoices/${id}`);
-  }
-
   updateStatus(garageId: string, id: string, status: string): Observable<Invoice> {
-    return this.http.patch<Invoice>(`${this.apiUrl}/garages/${garageId}/invoices/${id}/status`, { status });
+    const params = new HttpParams().set('status', status);
+    return this.http.patch<Invoice>(`${this.apiUrl}/garages/${garageId}/invoices/${id}/status`, null, { params });
   }
 }

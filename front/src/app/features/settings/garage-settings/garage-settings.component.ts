@@ -26,10 +26,13 @@ export class GarageSettingsComponent implements OnInit {
   error = '';
   success = '';
 
+  activeTab: 'info' | 'services' = 'info';
+
   // Service form
   serviceForm!: FormGroup;
   editingServiceId: string | null = null;
   showServiceForm = false;
+  savingService = false;
 
   ngOnInit(): void {
     this.form = this.fb.group({
@@ -96,15 +99,22 @@ export class GarageSettingsComponent implements OnInit {
     this.success = '';
 
     this.garageService.updateGarage(garageId, this.form.value).subscribe({
-      next: () => {
+      next: (updatedGarage) => {
+        this.garage = updatedGarage;
         this.saving = false;
         this.success = 'Informations mises a jour avec succes.';
+        setTimeout(() => this.success = '', 4000);
       },
       error: (err) => {
         this.saving = false;
         this.error = err.error?.message || 'Erreur lors de la mise a jour.';
       }
     });
+  }
+
+  // Tab
+  setTab(tab: 'info' | 'services'): void {
+    this.activeTab = tab;
   }
 
   // Service CRUD
@@ -126,24 +136,36 @@ export class GarageSettingsComponent implements OnInit {
   }
 
   saveService(): void {
-    if (this.serviceForm.invalid) return;
+    if (this.serviceForm.invalid) {
+      this.serviceForm.markAllAsTouched();
+      return;
+    }
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
+    this.savingService = true;
     const data = this.serviceForm.value;
 
     if (this.editingServiceId) {
       this.garageService.updateService(garageId, this.editingServiceId, data).subscribe({
         next: () => {
           this.showServiceForm = false;
+          this.savingService = false;
           this.loadServices();
+        },
+        error: () => {
+          this.savingService = false;
         }
       });
     } else {
       this.garageService.addService(garageId, data).subscribe({
         next: () => {
           this.showServiceForm = false;
+          this.savingService = false;
           this.loadServices();
+        },
+        error: () => {
+          this.savingService = false;
         }
       });
     }
@@ -157,5 +179,27 @@ export class GarageSettingsComponent implements OnInit {
     this.garageService.deleteService(garageId, id).subscribe({
       next: () => this.loadServices()
     });
+  }
+
+  toggleServiceActive(service: GarageServiceModel): void {
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+
+    this.garageService.updateService(garageId, service.id, {
+      ...service,
+      active: !service.active
+    }).subscribe({
+      next: () => this.loadServices()
+    });
+  }
+
+  get publicUrl(): string {
+    return this.garage?.slug ? `${window.location.origin}/garage/${this.garage.slug}` : '';
+  }
+
+  copyPublicUrl(): void {
+    if (this.publicUrl) {
+      navigator.clipboard.writeText(this.publicUrl);
+    }
   }
 }

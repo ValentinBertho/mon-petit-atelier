@@ -1,60 +1,103 @@
 <div class="page-header">
   <h1>Disponibilites</h1>
   <div class="actions">
-    <a routerLink="/settings/garage" class="btn btn-secondary">Retour</a>
+    <a routerLink="/settings/garage" class="btn btn-secondary">Retour aux parametres</a>
   </div>
 </div>
 
-<div class="loading" *ngIf="loading">Chargement...</div>
+<div class="loading" *ngIf="loading">
+  <div class="spinner"></div>
+  Chargement...
+</div>
 
-<div *ngIf="!loading">
+<div *ngIf="!loading" class="fade-in">
   <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
   <div class="alert alert-success" *ngIf="success">{{ success }}</div>
+
+  <!-- Summary bar -->
+  <div class="summary-bar">
+    <span class="summary-text">{{ activeDaysCount }} jour(s) actif(s) sur 7</span>
+  </div>
 
   <div class="card">
     <div class="card-header">
       <h3>Horaires d'ouverture</h3>
     </div>
 
-    <p class="hint">Configurez les jours et horaires ou vous acceptez des rendez-vous.</p>
+    <p class="hint-text">
+      Configurez les jours et horaires ou vous acceptez des rendez-vous.
+      Desactivez un jour pour le marquer comme ferme.
+    </p>
 
-    <div class="availability-grid">
-      <div class="day-row" *ngFor="let day of daysOfWeek">
-        <div class="day-info">
-          <label class="day-toggle">
-            <input
-              type="checkbox"
-              [checked]="getAvailabilityForDay(day)?.active"
-              (change)="toggleDay(day)"
-            />
-            <span class="day-name">{{ dayLabels[day] }}</span>
+    <div class="schedule-grid">
+      <div
+        class="day-row"
+        *ngFor="let day of daysOfWeek"
+        [class.day-inactive]="!isActive(day)"
+      >
+        <div class="day-toggle-area">
+          <label class="toggle-label">
+            <span class="toggle-switch">
+              <input
+                type="checkbox"
+                [checked]="isActive(day)"
+                (change)="toggleDay(day)"
+              />
+              <span class="toggle-track"></span>
+            </span>
+            <span class="day-label">{{ dayLabels[day] }}</span>
+            <span class="day-abbrev">{{ dayAbbrevs[day] }}</span>
           </label>
         </div>
-        <div class="day-times" *ngIf="getAvailabilityForDay(day) as avail">
-          <div class="time-inputs" *ngIf="avail.active">
-            <div class="form-group">
-              <label>Debut</label>
-              <input type="time" class="form-control" [(ngModel)]="avail.startTime" />
+
+        <div class="day-config" *ngIf="getAvailabilityForDay(day) as avail">
+          <div class="time-fields" *ngIf="avail.active">
+            <div class="time-field">
+              <label class="time-field-label">Debut</label>
+              <input
+                type="time"
+                class="form-control time-input"
+                [(ngModel)]="avail.startTime"
+              />
             </div>
-            <div class="form-group">
-              <label>Fin</label>
-              <input type="time" class="form-control" [(ngModel)]="avail.endTime" />
+            <span class="time-separator">-</span>
+            <div class="time-field">
+              <label class="time-field-label">Fin</label>
+              <input
+                type="time"
+                class="form-control time-input"
+                [(ngModel)]="avail.endTime"
+              />
             </div>
-            <div class="form-group">
-              <label>Duree creneau (min)</label>
-              <input type="number" class="form-control" [(ngModel)]="avail.slotDurationMinutes" min="15" step="15" />
+            <div class="time-field slot-field">
+              <label class="time-field-label">Creneau</label>
+              <div class="slot-input-group">
+                <input
+                  type="number"
+                  class="form-control slot-input"
+                  [(ngModel)]="avail.slotDurationMinutes"
+                  min="15"
+                  step="15"
+                />
+                <span class="slot-unit">min</span>
+              </div>
             </div>
           </div>
-          <div class="day-closed" *ngIf="!avail.active">
-            <span>Ferme</span>
+          <div class="day-closed-label" *ngIf="!avail.active">
+            Ferme
           </div>
         </div>
       </div>
     </div>
 
     <div class="form-actions">
-      <button class="btn btn-primary" (click)="saveAvailabilities()" [disabled]="saving">
-        {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+      <button
+        class="btn btn-primary"
+        (click)="saveAvailabilities()"
+        [disabled]="saving"
+        type="button"
+      >
+        {{ saving ? 'Enregistrement...' : 'Enregistrer les modifications' }}
       </button>
     </div>
   </div>

@@ -1,80 +1,186 @@
-<div class="dashboard">
+<!-- Loading -->
+<div class="loading" *ngIf="loading">
+  <span class="spinner"></span>
+  Chargement du tableau de bord...
+</div>
+
+<!-- Error -->
+<div *ngIf="error && !loading">
+  <div class="alert alert-danger">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/>
+      <line x1="12" y1="8" x2="12" y2="12"/>
+      <line x1="12" y1="16" x2="12.01" y2="16"/>
+    </svg>
+    <span>{{ error }}</span>
+  </div>
+  <div style="text-align: center;">
+    <button class="btn btn-secondary" (click)="loadDashboard()">Reessayer</button>
+  </div>
+</div>
+
+<!-- Content -->
+<div *ngIf="!loading && !error && stats" class="fade-in">
+  <!-- Header -->
   <div class="page-header">
-    <h1>Tableau de bord</h1>
+    <div>
+      <h1>Tableau de bord</h1>
+      <p class="subtitle">{{ getTodayFormatted() }}</p>
+    </div>
     <div class="actions">
-      <a routerLink="/appointments/new" class="btn btn-primary">Nouveau rendez-vous</a>
+      <a routerLink="/appointments/new" class="btn btn-primary">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        Nouveau RDV
+      </a>
+      <a routerLink="/repair-orders/new" class="btn btn-secondary hide-mobile">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+        </svg>
+        Nouvel OR
+      </a>
     </div>
   </div>
 
-  <div class="loading" *ngIf="loading">Chargement...</div>
+  <!-- Stats Grid -->
+  <div class="stats-grid">
+    <a routerLink="/appointments" class="stat-card stat-card-link">
+      <div class="stat-icon stat-icon-primary">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+      </div>
+      <div class="stat-value">{{ stats.todayAppointments }}</div>
+      <div class="stat-label">RDV aujourd'hui</div>
+    </a>
 
-  <div *ngIf="!loading && stats">
-    <!-- Stats Grid -->
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-value">{{ stats.todayAppointments }}</div>
-        <div class="stat-label">RDV aujourd'hui</div>
+    <a routerLink="/appointments" class="stat-card stat-card-link">
+      <div class="stat-icon stat-icon-info">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
       </div>
-      <div class="stat-card">
-        <div class="stat-value">{{ stats.weekAppointments }}</div>
-        <div class="stat-label">RDV cette semaine</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value">{{ stats.totalClients }}</div>
-        <div class="stat-label">Clients</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value">{{ stats.totalVehicles }}</div>
-        <div class="stat-label">Vehicules</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value">{{ stats.pendingRepairOrders }}</div>
-        <div class="stat-label">OR en cours</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value">{{ stats.pendingQuotes }}</div>
-        <div class="stat-label">Devis en attente</div>
-      </div>
-    </div>
+      <div class="stat-value">{{ stats.weekAppointments }}</div>
+      <div class="stat-label">RDV cette semaine</div>
+    </a>
 
-    <!-- Upcoming Appointments -->
-    <div class="card">
-      <div class="card-header">
-        <h2>Prochains rendez-vous</h2>
-        <a routerLink="/appointments" class="btn btn-sm btn-secondary">Voir le planning</a>
+    <a routerLink="/clients" class="stat-card stat-card-link">
+      <div class="stat-icon stat-icon-success">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
       </div>
+      <div class="stat-value">{{ stats.totalClients }}</div>
+      <div class="stat-label">Clients</div>
+    </a>
 
-      <div class="table-container" *ngIf="stats.upcomingAppointments && stats.upcomingAppointments.length > 0">
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Heure</th>
-              <th>Client</th>
-              <th>Vehicule</th>
-              <th>Service</th>
-              <th>Statut</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let apt of stats.upcomingAppointments">
-              <td>{{ formatDate(apt.startTime) }}</td>
-              <td>{{ formatTime(apt.startTime) }} - {{ formatTime(apt.endTime) }}</td>
-              <td>{{ apt.clientFullName }}</td>
-              <td>{{ apt.vehicleInfo }}</td>
-              <td>{{ apt.serviceName }}</td>
-              <td><span [class]="getStatusBadgeClass(apt.status)">{{ apt.status }}</span></td>
-            </tr>
-          </tbody>
-        </table>
+    <a routerLink="/vehicles" class="stat-card stat-card-link">
+      <div class="stat-icon stat-icon-warning">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 17h14M5 17a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2M5 17l-1 4h16l-1-4"/>
+          <circle cx="8.5" cy="12.5" r="1.5"/>
+          <circle cx="15.5" cy="12.5" r="1.5"/>
+        </svg>
       </div>
+      <div class="stat-value">{{ stats.totalVehicles }}</div>
+      <div class="stat-label">Vehicules</div>
+    </a>
 
-      <div class="empty-state" *ngIf="!stats.upcomingAppointments || stats.upcomingAppointments.length === 0">
-        <h3>Aucun rendez-vous a venir</h3>
-        <p>Les prochains rendez-vous apparaitront ici.</p>
+    <a routerLink="/repair-orders" class="stat-card stat-card-link">
+      <div class="stat-icon stat-icon-danger">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+        </svg>
       </div>
-    </div>
+      <div class="stat-value">{{ stats.pendingRepairOrders }}</div>
+      <div class="stat-label">OR en cours</div>
+    </a>
+
+    <a routerLink="/quotes" class="stat-card stat-card-link">
+      <div class="stat-icon stat-icon-purple">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+          <polyline points="10 9 9 9 8 9"/>
+        </svg>
+      </div>
+      <div class="stat-value">{{ stats.pendingQuotes }}</div>
+      <div class="stat-label">Devis en attente</div>
+    </a>
   </div>
 
-  <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+  <!-- Upcoming Appointments -->
+  <div class="card">
+    <div class="card-header">
+      <h3>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px; margin-right: 8px;">
+          <circle cx="12" cy="12" r="10"/>
+          <polyline points="12 6 12 12 16 14"/>
+        </svg>
+        Prochains rendez-vous
+      </h3>
+      <a routerLink="/appointments" class="btn btn-sm btn-secondary">Voir le planning</a>
+    </div>
+
+    <!-- Table -->
+    <div class="table-container" *ngIf="stats.upcomingAppointments && stats.upcomingAppointments.length > 0" style="border: none; border-radius: 0;">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Horaire</th>
+            <th>Client</th>
+            <th class="hide-mobile">Vehicule</th>
+            <th class="hide-mobile">Prestation</th>
+            <th>Statut</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let apt of stats.upcomingAppointments">
+            <td class="cell-date">{{ formatDate(apt.startTime) }}</td>
+            <td class="cell-time">
+              {{ formatTime(apt.startTime) }} - {{ formatTime(apt.endTime) }}
+            </td>
+            <td>
+              <span class="font-medium">{{ apt.clientFullName }}</span>
+            </td>
+            <td class="hide-mobile text-sm text-secondary">{{ apt.vehicleInfo || '-' }}</td>
+            <td class="hide-mobile text-sm">{{ apt.serviceName || '-' }}</td>
+            <td>
+              <span class="badge badge-{{ apt.status }}">{{ getStatusLabel(apt.status) }}</span>
+            </td>
+            <td>
+              <a [routerLink]="['/appointments', apt.id]" class="btn btn-ghost btn-sm btn-icon" title="Voir le detail">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Empty state -->
+    <div class="empty-state" *ngIf="!stats.upcomingAppointments || stats.upcomingAppointments.length === 0">
+      <div class="empty-icon"></div>
+      <h3>Aucun rendez-vous a venir</h3>
+      <p>Les prochains rendez-vous de votre garage apparaitront ici.</p>
+      <a routerLink="/appointments/new" class="btn btn-primary">Planifier un rendez-vous</a>
+    </div>
+  </div>
 </div>

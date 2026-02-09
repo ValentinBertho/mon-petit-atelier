@@ -1,6 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { RepairOrderService } from '../../../core/services/repair-order.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { RepairOrder } from '../../../core/models/repair-order.model';
@@ -14,11 +14,28 @@ import { RepairOrder } from '../../../core/models/repair-order.model';
 })
 export class RepairOrderDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private repairOrderService = inject(RepairOrderService);
   private authService = inject(AuthService);
 
   repairOrder: RepairOrder | null = null;
   loading = true;
+  updatingStatus = false;
+
+  readonly statusLabels: Record<string, string> = {
+    DRAFT: 'Brouillon',
+    IN_PROGRESS: 'En cours',
+    WAITING_PARTS: 'Attente pieces',
+    COMPLETED: 'Termine',
+    INVOICED: 'Facture',
+    CANCELLED: 'Annule'
+  };
+
+  readonly lineTypeLabels: Record<string, string> = {
+    PART: 'Piece',
+    LABOR: 'Main d\'oeuvre',
+    OTHER: 'Autre'
+  };
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
@@ -37,7 +54,23 @@ export class RepairOrderDetailComponent implements OnInit {
   }
 
   getStatusBadgeClass(status: string): string {
-    return 'badge badge-' + status.toLowerCase().replace('_', '-');
+    return 'badge badge-' + status;
+  }
+
+  getStatusLabel(status: string): string {
+    return this.statusLabels[status] || status;
+  }
+
+  getLineTypeLabel(type: string): string {
+    return this.lineTypeLabels[type] || type;
+  }
+
+  getLineTypeBadgeClass(type: string): string {
+    switch (type) {
+      case 'PART': return 'line-badge line-badge-part';
+      case 'LABOR': return 'line-badge line-badge-labor';
+      default: return 'line-badge line-badge-other';
+    }
   }
 
   updateStatus(status: string): void {
@@ -45,10 +78,30 @@ export class RepairOrderDetailComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
+    this.updatingStatus = true;
     this.repairOrderService.updateStatus(garageId, this.repairOrder.id, status).subscribe({
       next: (updated) => {
         this.repairOrder = updated;
+        this.updatingStatus = false;
+      },
+      error: () => {
+        this.updatingStatus = false;
       }
     });
+  }
+
+  printOrder(): void {
+    window.print();
+  }
+
+  canTransitionTo(status: string): boolean {
+    if (!this.repairOrder) return false;
+    const transitions: Record<string, string[]> = {
+      DRAFT: ['IN_PROGRESS', 'CANCELLED'],
+      IN_PROGRESS: ['WAITING_PARTS', 'COMPLETED', 'CANCELLED'],
+      WAITING_PARTS: ['IN_PROGRESS', 'CANCELLED'],
+      COMPLETED: ['INVOICED']
+    };
+    return (transitions[this.repairOrder.status] || []).includes(status);
   }
 }

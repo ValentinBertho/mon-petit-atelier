@@ -1,7 +1,8 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { Subject, debounceTime, distinctUntilChanged, switchMap, of } from 'rxjs';
 import { ClientService } from '../../../core/services/client.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Client } from '../../../core/models/client.model';
@@ -13,27 +14,82 @@ import { Client } from '../../../core/models/client.model';
   templateUrl: './client-list.component.html',
   styleUrl: './client-list.component.scss'
 })
-export class ClientListComponent implements OnInit {
+export class ClientListComponent implements OnInit, OnDestroy {
   private clientService = inject(ClientService);
   private authService = inject(AuthService);
 
   clients: Client[] = [];
   loading = true;
+  error = '';
   searchQuery = '';
   page = 0;
   size = 20;
   totalPages = 0;
   totalElements = 0;
+  isSearchMode = false;
+
+  private searchSubject = new Subject<string>();
+  private destroy$ = new Subject<void>();
 
   ngOnInit(): void {
+    this.setupLiveSearch();
     this.loadClients();
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  private setupLiveSearch(): void {
+    this.searchSubject.pipe(
+      debounceTime(300),
+      distinctUntilChanged(),
+      switchMap((query) => {
+        const garageId = this.authService.getGarageId();
+        if (!garageId) return of([]);
+
+        if (!query.trim()) {
+          this.isSearchMode = false;
+          this.page = 0;
+          this.loadClients();
+          return of(null);
+        }
+
+        this.loading = true;
+        this.isSearchMode = true;
+        return this.clientService.searchClients(garageId, query);
+      })
+    ).subscribe({
+      next: (data) => {
+        if (data !== null && Array.isArray(data)) {
+          this.clients = data;
+          this.totalPages = 1;
+          this.totalElements = data.length;
+          this.loading = false;
+        }
+      },
+      error: () => {
+        this.error = 'Erreur lors de la recherche.';
+        this.loading = false;
+      }
+    });
+  }
+
+  onSearchInput(): void {
+    this.searchSubject.next(this.searchQuery);
   }
 
   loadClients(): void {
     const garageId = this.authService.getGarageId();
-    if (!garageId) return;
+    if (!garageId) {
+      this.error = 'Aucun garage associe.';
+      this.loading = false;
+      return;
+    }
 
     this.loading = true;
+    this.error = '';
     this.clientService.getClients(garageId, this.page, this.size).subscribe({
       next: (data) => {
         this.clients = data.content || [];
@@ -42,46 +98,51 @@ export class ClientListComponent implements OnInit {
         this.loading = false;
       },
       error: () => {
+        this.error = 'Impossible de charger la liste des clients.';
         this.loading = false;
       }
     });
   }
 
-  search(): void {
-    const garageId = this.authService.getGarageId();
-    if (!garageId) return;
-
-    if (!this.searchQuery.trim()) {
-      this.page = 0;
-      this.loadClients();
-      return;
-    }
-
-    this.loading = true;
-    this.clientService.searchClients(garageId, this.searchQuery).subscribe({
-      next: (data) => {
-        this.clients = data;
-        this.totalPages = 1;
-        this.loading = false;
-      },
-      error: () => {
-        this.loading = false;
-      }
-    });
+  clearSearch(): void {
+    this.searchQuery = '';
+    this.isSearchMode = false;
+    this.page = 0;
+    this.loadClients();
   }
 
   goToPage(p: number): void {
+    if (p < 0 || p >= this.totalPages) return;
     this.page = p;
     this.loadClients();
   }
 
-  deleteClient(id: string): void {
-    if (!confirm('Supprimer ce client ?')) return;
+  deleteClient(client: Client): void {
+    const fullName = `${client.firstName} ${client.lastName}`;
+    if (!confirm(`Supprimer le client "${fullName}" ? Cette action est irreversible.`)) return;
+
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
-    this.clientService.deleteClient(garageId, id).subscribe({
-      next: () => this.loadClients()
+    this.clientService.deleteClient(garageId, client.id).subscribe({
+      next: () => this.loadClients(),
+      error: () => {
+        this.error = 'Impossible de supprimer ce client. Il a peut-etre des rendez-vous ou vehicules associes.';
+      }
     });
+  }
+
+  getPageNumbers(): number[] {
+    const pages: number[] = [];
+    const maxVisible = 5;
+    let start = Math.max(0, this.page - Math.floor(maxVisible / 2));
+    const end = Math.min(this.totalPages, start + maxVisible);
+    if (end - start < maxVisible) {
+      start = Math.max(0, end - maxVisible);
+    }
+    for (let i = start; i < end; i++) {
+      pages.push(i);
+    }
+    return pages;
   }
 }

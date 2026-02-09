@@ -28,12 +28,12 @@ export class ClientFormComponent implements OnInit {
 
   ngOnInit(): void {
     this.form = this.fb.group({
-      firstName: ['', Validators.required],
-      lastName: ['', Validators.required],
-      email: ['', Validators.email],
-      phone: [''],
+      firstName: ['', [Validators.required, Validators.minLength(2)]],
+      lastName: ['', [Validators.required, Validators.minLength(2)]],
+      email: ['', [Validators.email]],
+      phone: ['', [Validators.pattern(/^[0-9+\s()-]{6,20}$/)]],
       addressLine1: [''],
-      zipCode: [''],
+      zipCode: ['', [Validators.pattern(/^[0-9]{5}$/)]],
       city: [''],
       notes: [''],
       consentGiven: [true]
@@ -57,7 +57,7 @@ export class ClientFormComponent implements OnInit {
         this.loading = false;
       },
       error: () => {
-        this.error = 'Impossible de charger le client.';
+        this.error = 'Impossible de charger les donnees du client.';
         this.loading = false;
       }
     });
@@ -86,8 +86,27 @@ export class ClientFormComponent implements OnInit {
       },
       error: (err) => {
         this.saving = false;
-        this.error = err.error?.message || 'Une erreur est survenue.';
+        this.error = err.error?.message || 'Une erreur est survenue lors de l\'enregistrement.';
       }
     });
+  }
+
+  hasError(field: string): boolean {
+    const control = this.form.get(field);
+    return !!(control && control.invalid && control.touched);
+  }
+
+  getError(field: string): string {
+    const control = this.form.get(field);
+    if (!control || !control.errors) return '';
+
+    if (control.errors['required']) return 'Ce champ est requis.';
+    if (control.errors['minlength']) return `Minimum ${control.errors['minlength'].requiredLength} caracteres.`;
+    if (control.errors['email']) return 'Adresse email invalide.';
+    if (control.errors['pattern']) {
+      if (field === 'phone') return 'Numero de telephone invalide.';
+      if (field === 'zipCode') return 'Code postal invalide (5 chiffres).';
+    }
+    return 'Valeur invalide.';
   }
 }

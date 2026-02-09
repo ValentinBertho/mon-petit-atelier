@@ -61,13 +61,4 @@ export class QuoteListComponent implements OnInit {
     });
   }
 
-  deleteQuote(id: string): void {
-    if (!confirm('Supprimer ce devis ?')) return;
-    const garageId = this.authService.getGarageId();
-    if (!garageId) return;
-
-    this.quoteService.deleteQuote(garageId, id).subscribe({
-      next: () => this.loadQuotes()
-    });
-  }
 }

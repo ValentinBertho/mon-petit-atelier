@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
-import { RegisterRequest } from '../../../core/models/user.model';
 
 @Component({
   selector: 'app-register',
@@ -16,43 +15,43 @@ export class RegisterComponent {
   private authService = inject(AuthService);
   private router = inject(Router);
 
-  form: RegisterRequest = {
-    email: '',
-    password: '',
-    firstName: '',
-    lastName: '',
-    phone: ''
-  };
+  firstName = '';
+  lastName = '';
+  email = '';
+  password = '';
   confirmPassword = '';
   loading = false;
   error = '';
+  success = '';
 
-  onSubmit(): void {
-    if (!this.form.email || !this.form.password || !this.form.firstName || !this.form.lastName) {
-      this.error = 'Veuillez remplir tous les champs obligatoires.';
+  register(): void {
+    if (!this.firstName || !this.lastName || !this.email || !this.password) {
+      this.error = 'Veuillez remplir tous les champs obligatoires';
       return;
     }
-
-    if (this.form.password !== this.confirmPassword) {
-      this.error = 'Les mots de passe ne correspondent pas.';
+    if (this.password !== this.confirmPassword) {
+      this.error = 'Les mots de passe ne correspondent pas';
       return;
     }
-
-    if (this.form.password.length < 8) {
-      this.error = 'Le mot de passe doit contenir au moins 8 caracteres.';
+    if (this.password.length < 8) {
+      this.error = 'Le mot de passe doit contenir au moins 8 caracteres';
       return;
     }
-
     this.loading = true;
     this.error = '';
-
-    this.authService.register(this.form).subscribe({
+    this.authService.register({
+      firstName: this.firstName,
+      lastName: this.lastName,
+      email: this.email,
+      password: this.password
+    }).subscribe({
       next: () => {
-        this.router.navigate(['/login']);
+        this.success = 'Compte cree avec succes ! Vous pouvez maintenant vous connecter.';
+        this.loading = false;
       },
       error: (err) => {
         this.loading = false;
-        this.error = err.error?.message || 'Une erreur est survenue lors de l\'inscription.';
+        this.error = err.error?.message || 'Erreur lors de la creation du compte';
       }
     });
   }

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { DashboardService } from '../../core/services/dashboard.service';
@@ -21,38 +21,52 @@ export class DashboardComponent implements OnInit {
   error = '';
 
   ngOnInit(): void {
-    this.loadStats();
+    this.loadDashboard();
   }
 
-  loadStats(): void {
+  loadDashboard(): void {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
-
+    this.loading = true;
     this.dashboardService.getDashboardStats(garageId).subscribe({
       next: (data) => {
         this.stats = data;
         this.loading = false;
       },
       error: () => {
-        this.error = 'Impossible de charger les statistiques.';
+        this.error = 'Impossible de charger le tableau de bord';
         this.loading = false;
       }
     });
   }
 
-  formatDate(dateStr: string): string {
-    if (!dateStr) return '';
-    const date = new Date(dateStr);
-    return date.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
-  }
-
   formatTime(dateStr: string): string {
-    if (!dateStr) return '';
-    const date = new Date(dateStr);
-    return date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    const d = new Date(dateStr);
+    return d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
   }
 
-  getStatusBadgeClass(status: string): string {
-    return 'badge badge-' + status.toLowerCase().replace('_', '-');
+  formatDate(dateStr: string): string {
+    const d = new Date(dateStr);
+    return d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+  }
+
+  getTodayFormatted(): string {
+    return new Date().toLocaleDateString('fr-FR', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    });
+  }
+
+  getStatusLabel(status: string): string {
+    const labels: Record<string, string> = {
+      'PENDING': 'En attente',
+      'CONFIRMED': 'Confirme',
+      'IN_PROGRESS': 'En cours',
+      'COMPLETED': 'Termine',
+      'CANCELLED': 'Annule'
+    };
+    return labels[status] || status;
   }
 }

@@ -1,3 +1,4 @@
+<!-- Header -->
 <div class="page-header">
   <h1>{{ isEdit ? 'Modifier le vehicule' : 'Nouveau vehicule' }}</h1>
   <div class="actions">
@@ -5,86 +6,178 @@
   </div>
 </div>
 
-<div class="loading" *ngIf="loading">Chargement...</div>
+<!-- Loading -->
+<div class="loading" *ngIf="loading">Chargement des donnees...</div>
 
+<!-- Form -->
 <div class="card" *ngIf="!loading">
-  <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+  <!-- Error banner -->
+  <div class="error-banner" *ngIf="error">
+    <p>{{ error }}</p>
+  </div>
 
   <form [formGroup]="form" (ngSubmit)="onSubmit()">
-    <div class="form-group">
-      <label for="clientId">Client *</label>
-      <select id="clientId" class="form-control" formControlName="clientId">
-        <option value="">Selectionner un client</option>
-        <option *ngFor="let c of clients" [value]="c.id">{{ c.firstName }} {{ c.lastName }}</option>
-      </select>
-      <div class="error-message" *ngIf="form.get('clientId')?.invalid && form.get('clientId')?.touched">
-        Le client est requis.
+    <!-- Client section -->
+    <div class="form-section">
+      <h3 class="form-section-title">Proprietaire</h3>
+      <div class="form-group">
+        <label>Client *</label>
+
+        <!-- Selected client display -->
+        <div class="selected-client" *ngIf="selectedClientName">
+          <span class="selected-client-name">{{ selectedClientName }}</span>
+          <button type="button" class="btn btn-sm btn-secondary" (click)="clearClient()">Changer</button>
+        </div>
+
+        <!-- Client search -->
+        <div class="client-search-wrapper" *ngIf="!selectedClientName">
+          <input
+            type="text"
+            class="form-control"
+            [(ngModel)]="clientSearchQuery"
+            [ngModelOptions]="{ standalone: true }"
+            (input)="onClientSearch()"
+            (focus)="onClientFocus()"
+            placeholder="Rechercher un client par nom, email ou telephone..."
+          />
+          <div class="client-dropdown" *ngIf="showClientDropdown && filteredClients.length > 0">
+            <div
+              class="client-option"
+              *ngFor="let c of filteredClients"
+              (mousedown)="selectClient(c)"
+            >
+              <span class="client-option-name">{{ c.firstName }} {{ c.lastName }}</span>
+              <span class="client-option-detail" *ngIf="c.email">{{ c.email }}</span>
+              <span class="client-option-detail" *ngIf="!c.email && c.phone">{{ c.phone }}</span>
+            </div>
+          </div>
+          <div class="client-dropdown" *ngIf="showClientDropdown && filteredClients.length === 0 && clientSearchQuery">
+            <div class="client-option no-result">Aucun client trouve</div>
+          </div>
+        </div>
+
+        <div class="error-message" *ngIf="hasError('clientId')">{{ getError('clientId') }}</div>
       </div>
     </div>
 
-    <div class="form-row">
-      <div class="form-group">
-        <label for="registrationNumber">Immatriculation *</label>
-        <input id="registrationNumber" type="text" class="form-control" formControlName="registrationNumber" placeholder="AB-123-CD" />
-        <div class="error-message" *ngIf="form.get('registrationNumber')?.invalid && form.get('registrationNumber')?.touched">
-          L'immatriculation est requise.
+    <!-- Vehicle identity section -->
+    <div class="form-section">
+      <h3 class="form-section-title">Identification du vehicule</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="registrationNumber">Immatriculation *</label>
+          <input
+            id="registrationNumber"
+            type="text"
+            class="form-control"
+            formControlName="registrationNumber"
+            placeholder="AB-123-CD"
+          />
+          <div class="error-message" *ngIf="hasError('registrationNumber')">{{ getError('registrationNumber') }}</div>
+        </div>
+        <div class="form-group">
+          <label for="vin">Numero VIN</label>
+          <input
+            id="vin"
+            type="text"
+            class="form-control"
+            formControlName="vin"
+            placeholder="Numero de chassis (17 caracteres)"
+          />
         </div>
       </div>
-      <div class="form-group">
-        <label for="vin">VIN</label>
-        <input id="vin" type="text" class="form-control" formControlName="vin" placeholder="Numero de chassis" />
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="brand">Marque</label>
+          <input
+            id="brand"
+            type="text"
+            class="form-control"
+            formControlName="brand"
+            placeholder="Renault, Peugeot, Citroen..."
+          />
+        </div>
+        <div class="form-group">
+          <label for="model">Modele</label>
+          <input
+            id="model"
+            type="text"
+            class="form-control"
+            formControlName="model"
+            placeholder="Clio, 308, C3..."
+          />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="year">Annee</label>
+          <input
+            id="year"
+            type="number"
+            class="form-control"
+            formControlName="year"
+            placeholder="2023"
+          />
+          <div class="error-message" *ngIf="hasError('year')">{{ getError('year') }}</div>
+        </div>
+        <div class="form-group">
+          <label for="fuelType">Carburant</label>
+          <select id="fuelType" class="form-control" formControlName="fuelType">
+            <option value="">Selectionner le type de carburant</option>
+            <option *ngFor="let fuel of fuelTypes" [value]="fuel">{{ fuelTypeLabels[fuel] || fuel }}</option>
+          </select>
+        </div>
       </div>
     </div>
 
-    <div class="form-row">
-      <div class="form-group">
-        <label for="brand">Marque</label>
-        <input id="brand" type="text" class="form-control" formControlName="brand" placeholder="Renault, Peugeot..." />
+    <!-- Technical section -->
+    <div class="form-section">
+      <h3 class="form-section-title">Informations techniques</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="mileage">Kilometrage</label>
+          <input
+            id="mileage"
+            type="number"
+            class="form-control"
+            formControlName="mileage"
+            placeholder="50000"
+          />
+          <div class="error-message" *ngIf="hasError('mileage')">{{ getError('mileage') }}</div>
+        </div>
+        <div class="form-group">
+          <label for="nextMotDate">Prochain controle technique</label>
+          <input id="nextMotDate" type="date" class="form-control" formControlName="nextMotDate" />
+        </div>
       </div>
+
       <div class="form-group">
-        <label for="model">Modele</label>
-        <input id="model" type="text" class="form-control" formControlName="model" placeholder="Clio, 308..." />
+        <label for="nextServiceDate">Prochain entretien</label>
+        <input id="nextServiceDate" type="date" class="form-control" formControlName="nextServiceDate" />
       </div>
     </div>
 
-    <div class="form-row">
+    <!-- Notes section -->
+    <div class="form-section">
+      <h3 class="form-section-title">Notes</h3>
       <div class="form-group">
-        <label for="year">Annee</label>
-        <input id="year" type="number" class="form-control" formControlName="year" placeholder="2023" />
-      </div>
-      <div class="form-group">
-        <label for="fuelType">Carburant</label>
-        <select id="fuelType" class="form-control" formControlName="fuelType">
-          <option value="">Selectionner</option>
-          <option *ngFor="let fuel of fuelTypes" [value]="fuel">{{ fuel }}</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="form-row">
-      <div class="form-group">
-        <label for="mileage">Kilometrage</label>
-        <input id="mileage" type="number" class="form-control" formControlName="mileage" placeholder="50000" />
-      </div>
-      <div class="form-group">
-        <label for="nextMotDate">Prochain CT</label>
-        <input id="nextMotDate" type="date" class="form-control" formControlName="nextMotDate" />
+        <label for="notes">Notes internes</label>
+        <textarea
+          id="notes"
+          class="form-control"
+          formControlName="notes"
+          rows="3"
+          placeholder="Notes sur le vehicule (historique, particularites...)"
+        ></textarea>
       </div>
     </div>
 
-    <div class="form-group">
-      <label for="nextServiceDate">Prochain entretien</label>
-      <input id="nextServiceDate" type="date" class="form-control" formControlName="nextServiceDate" />
-    </div>
-
-    <div class="form-group">
-      <label for="notes">Notes</label>
-      <textarea id="notes" class="form-control" formControlName="notes" rows="3" placeholder="Notes sur le vehicule..."></textarea>
-    </div>
-
+    <!-- Actions -->
     <div class="form-actions">
       <button type="submit" class="btn btn-primary" [disabled]="saving">
-        {{ saving ? 'Enregistrement...' : (isEdit ? 'Modifier' : 'Creer le vehicule') }}
+        {{ saving ? 'Enregistrement...' : (isEdit ? 'Enregistrer les modifications' : 'Creer le vehicule') }}
       </button>
       <a routerLink="/vehicles" class="btn btn-secondary">Annuler</a>
     </div>
