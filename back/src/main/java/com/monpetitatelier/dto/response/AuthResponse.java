@@ -26,4 +26,6 @@ public class AuthResponse {
     private String role;
 
     private UUID garageId;
+
+    private UUID clientId;
 }

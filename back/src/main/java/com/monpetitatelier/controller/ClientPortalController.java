@@ -1,0 +1,273 @@
+package com.monpetitatelier.controller;
+
+import com.monpetitatelier.entity.*;
+import com.monpetitatelier.entity.enums.*;
+import com.monpetitatelier.exception.ResourceNotFoundException;
+import com.monpetitatelier.repository.*;
+import com.monpetitatelier.security.UserPrincipal;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
+import java.util.*;
+import java.util.stream.Collectors;
+
+@RestController
+@RequestMapping("/client-portal")
+@RequiredArgsConstructor
+@PreAuthorize("hasRole('CLIENT')")
+@Transactional(readOnly = true)
+public class ClientPortalController {
+
+    private final ClientRepository clientRepository;
+    private final VehicleRepository vehicleRepository;
+    private final AppointmentRepository appointmentRepository;
+    private final RepairOrderRepository repairOrderRepository;
+    private final QuoteRepository quoteRepository;
+    private final InvoiceRepository invoiceRepository;
+
+    // GET /client-portal/profile - Get client profile
+    @GetMapping("/profile")
+    public ResponseEntity<Map<String, Object>> getProfile(@AuthenticationPrincipal UserPrincipal principal) {
+        Client client = getClientByUser(principal);
+        Map<String, Object> profile = new LinkedHashMap<>();
+        profile.put("id", client.getId());
+        profile.put("firstName", client.getFirstName());
+        profile.put("lastName", client.getLastName());
+        profile.put("email", client.getEmail());
+        profile.put("phone", client.getPhone());
+        profile.put("addressLine1", client.getAddressLine1());
+        profile.put("zipCode", client.getZipCode());
+        profile.put("city", client.getCity());
+
+        // Include garage info
+        if (client.getGarage() != null) {
+            Map<String, Object> garage = new LinkedHashMap<>();
+            garage.put("id", client.getGarage().getId());
+            garage.put("name", client.getGarage().getName());
+            garage.put("phone", client.getGarage().getPhone());
+            garage.put("email", client.getGarage().getEmail());
+            garage.put("address", client.getGarage().getAddressLine1());
+            garage.put("city", client.getGarage().getCity());
+            profile.put("garage", garage);
+        }
+        return ResponseEntity.ok(profile);
+    }
+
+    // PUT /client-portal/profile - Update profile (phone, address)
+    @PutMapping("/profile")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> updateProfile(@AuthenticationPrincipal UserPrincipal principal,
+                                                              @RequestBody Map<String, String> updates) {
+        Client client = getClientByUser(principal);
+        if (updates.containsKey("phone")) client.setPhone(updates.get("phone"));
+        if (updates.containsKey("addressLine1")) client.setAddressLine1(updates.get("addressLine1"));
+        if (updates.containsKey("zipCode")) client.setZipCode(updates.get("zipCode"));
+        if (updates.containsKey("city")) client.setCity(updates.get("city"));
+        clientRepository.save(client);
+        // Return same format as getProfile
+        return getProfile(principal);
+    }
+
+    // GET /client-portal/vehicles
+    @GetMapping("/vehicles")
+    public ResponseEntity<List<Map<String, Object>>> getVehicles(@AuthenticationPrincipal UserPrincipal principal) {
+        Client client = getClientByUser(principal);
+        List<Vehicle> vehicles = vehicleRepository.findByClientId(client.getId());
+        List<Map<String, Object>> result = vehicles.stream().map(v -> {
+            Map<String, Object> map = new LinkedHashMap<>();
+            map.put("id", v.getId());
+            map.put("registrationNumber", v.getRegistrationNumber());
+            map.put("brand", v.getBrand());
+            map.put("model", v.getModel());
+            map.put("year", v.getYear());
+            map.put("fuelType", v.getFuelType());
+            map.put("mileage", v.getMileage());
+            map.put("nextMotDate", v.getNextMotDate());
+            map.put("nextServiceDate", v.getNextServiceDate());
+            return map;
+        }).collect(Collectors.toList());
+        return ResponseEntity.ok(result);
+    }
+
+    // GET /client-portal/appointments
+    @GetMapping("/appointments")
+    public ResponseEntity<List<Map<String, Object>>> getAppointments(@AuthenticationPrincipal UserPrincipal principal) {
+        Client client = getClientByUser(principal);
+        List<Appointment> appointments = appointmentRepository.findByClientId(client.getId());
+        List<Map<String, Object>> result = appointments.stream()
+                .sorted(Comparator.comparing(Appointment::getStartTime).reversed())
+                .map(a -> {
+                    Map<String, Object> map = new LinkedHashMap<>();
+                    map.put("id", a.getId());
+                    map.put("startTime", a.getStartTime());
+                    map.put("endTime", a.getEndTime());
+                    map.put("status", a.getStatus().name());
+                    map.put("notes", a.getNotes());
+                    map.put("clientNotes", a.getClientNotes());
+                    if (a.getService() != null) {
+                        map.put("serviceName", a.getService().getName());
+                        map.put("servicePrice", a.getService().getEstimatedPrice());
+                    }
+                    if (a.getVehicle() != null) {
+                        map.put("vehicleInfo", a.getVehicle().getBrand() + " " + a.getVehicle().getModel() + " - " + a.getVehicle().getRegistrationNumber());
+                    }
+                    map.put("garageName", a.getGarage() != null ? a.getGarage().getName() : null);
+                    return map;
+                }).collect(Collectors.toList());
+        return ResponseEntity.ok(result);
+    }
+
+    // GET /client-portal/repair-orders
+    @GetMapping("/repair-orders")
+    public ResponseEntity<List<Map<String, Object>>> getRepairOrders(@AuthenticationPrincipal UserPrincipal principal) {
+        Client client = getClientByUser(principal);
+        List<RepairOrder> orders = repairOrderRepository.findByClientId(client.getId());
+        List<Map<String, Object>> result = orders.stream()
+                .sorted(Comparator.comparing(RepairOrder::getCreatedAt).reversed())
+                .map(ro -> {
+                    Map<String, Object> map = new LinkedHashMap<>();
+                    map.put("id", ro.getId());
+                    map.put("orderNumber", ro.getOrderNumber());
+                    map.put("status", ro.getStatus().name());
+                    map.put("description", ro.getDescription());
+                    map.put("totalAmount", ro.getTotalAmount());
+                    map.put("createdAt", ro.getCreatedAt());
+                    if (ro.getVehicle() != null) {
+                        map.put("vehicleInfo", ro.getVehicle().getBrand() + " " + ro.getVehicle().getModel() + " - " + ro.getVehicle().getRegistrationNumber());
+                    }
+                    return map;
+                }).collect(Collectors.toList());
+        return ResponseEntity.ok(result);
+    }
+
+    // GET /client-portal/quotes
+    @GetMapping("/quotes")
+    public ResponseEntity<List<Map<String, Object>>> getQuotes(@AuthenticationPrincipal UserPrincipal principal) {
+        Client client = getClientByUser(principal);
+        List<Quote> quotes = quoteRepository.findByClientId(client.getId());
+        List<Map<String, Object>> result = quotes.stream()
+                .sorted(Comparator.comparing(Quote::getCreatedAt).reversed())
+                .map(q -> {
+                    Map<String, Object> map = new LinkedHashMap<>();
+                    map.put("id", q.getId());
+                    map.put("quoteNumber", q.getQuoteNumber());
+                    map.put("status", q.getStatus().name());
+                    map.put("validUntil", q.getValidUntil());
+                    map.put("totalHt", q.getTotalHt());
+                    map.put("totalTtc", q.getTotalTtc());
+                    map.put("notes", q.getNotes());
+                    map.put("createdAt", q.getCreatedAt());
+                    if (q.getVehicle() != null) {
+                        map.put("vehicleInfo", q.getVehicle().getBrand() + " " + q.getVehicle().getModel());
+                    }
+                    return map;
+                }).collect(Collectors.toList());
+        return ResponseEntity.ok(result);
+    }
+
+    // GET /client-portal/invoices
+    @GetMapping("/invoices")
+    public ResponseEntity<List<Map<String, Object>>> getInvoices(@AuthenticationPrincipal UserPrincipal principal) {
+        Client client = getClientByUser(principal);
+        List<Invoice> invoices = invoiceRepository.findByClientId(client.getId());
+        List<Map<String, Object>> result = invoices.stream()
+                .sorted(Comparator.comparing(Invoice::getCreatedAt).reversed())
+                .map(inv -> {
+                    Map<String, Object> map = new LinkedHashMap<>();
+                    map.put("id", inv.getId());
+                    map.put("invoiceNumber", inv.getInvoiceNumber());
+                    map.put("status", inv.getStatus().name());
+                    map.put("issueDate", inv.getIssueDate());
+                    map.put("dueDate", inv.getDueDate());
+                    map.put("totalHt", inv.getTotalHt());
+                    map.put("totalTtc", inv.getTotalTtc());
+                    map.put("notes", inv.getNotes());
+                    map.put("createdAt", inv.getCreatedAt());
+                    return map;
+                }).collect(Collectors.toList());
+        return ResponseEntity.ok(result);
+    }
+
+    // GET /client-portal/dashboard - Summary data
+    @GetMapping("/dashboard")
+    public ResponseEntity<Map<String, Object>> getDashboard(@AuthenticationPrincipal UserPrincipal principal) {
+        Client client = getClientByUser(principal);
+
+        List<Vehicle> vehicles = vehicleRepository.findByClientId(client.getId());
+        List<Appointment> appointments = appointmentRepository.findByClientId(client.getId());
+        List<RepairOrder> orders = repairOrderRepository.findByClientId(client.getId());
+        List<Invoice> invoices = invoiceRepository.findByClientId(client.getId());
+
+        // Upcoming appointments
+        List<Map<String, Object>> upcomingAppointments = appointments.stream()
+                .filter(a -> a.getStartTime().isAfter(LocalDateTime.now()))
+                .filter(a -> a.getStatus() == AppointmentStatus.CONFIRMED || a.getStatus() == AppointmentStatus.PENDING)
+                .sorted(Comparator.comparing(Appointment::getStartTime))
+                .limit(5)
+                .map(a -> {
+                    Map<String, Object> map = new LinkedHashMap<>();
+                    map.put("id", a.getId());
+                    map.put("startTime", a.getStartTime());
+                    map.put("status", a.getStatus().name());
+                    map.put("serviceName", a.getService() != null ? a.getService().getName() : null);
+                    map.put("vehicleInfo", a.getVehicle() != null ? a.getVehicle().getBrand() + " " + a.getVehicle().getModel() : null);
+                    return map;
+                }).collect(Collectors.toList());
+
+        // Active repair orders
+        List<Map<String, Object>> activeOrders = orders.stream()
+                .filter(ro -> ro.getStatus() == RepairOrderStatus.IN_PROGRESS || ro.getStatus() == RepairOrderStatus.WAITING_PARTS)
+                .map(ro -> {
+                    Map<String, Object> map = new LinkedHashMap<>();
+                    map.put("id", ro.getId());
+                    map.put("orderNumber", ro.getOrderNumber());
+                    map.put("status", ro.getStatus().name());
+                    map.put("description", ro.getDescription());
+                    map.put("vehicleInfo", ro.getVehicle() != null ? ro.getVehicle().getBrand() + " " + ro.getVehicle().getModel() : null);
+                    return map;
+                }).collect(Collectors.toList());
+
+        // Unpaid invoices
+        List<Map<String, Object>> unpaidInvoices = invoices.stream()
+                .filter(inv -> inv.getStatus() == InvoiceStatus.ISSUED || inv.getStatus() == InvoiceStatus.OVERDUE)
+                .map(inv -> {
+                    Map<String, Object> map = new LinkedHashMap<>();
+                    map.put("id", inv.getId());
+                    map.put("invoiceNumber", inv.getInvoiceNumber());
+                    map.put("status", inv.getStatus().name());
+                    map.put("totalTtc", inv.getTotalTtc());
+                    map.put("dueDate", inv.getDueDate());
+                    return map;
+                }).collect(Collectors.toList());
+
+        Map<String, Object> dashboard = new LinkedHashMap<>();
+        dashboard.put("vehicleCount", vehicles.size());
+        dashboard.put("appointmentCount", appointments.size());
+        dashboard.put("repairOrderCount", orders.size());
+        dashboard.put("invoiceCount", invoices.size());
+        dashboard.put("upcomingAppointments", upcomingAppointments);
+        dashboard.put("activeRepairOrders", activeOrders);
+        dashboard.put("unpaidInvoices", unpaidInvoices);
+
+        // Garage info
+        if (client.getGarage() != null) {
+            Map<String, Object> garage = new LinkedHashMap<>();
+            garage.put("name", client.getGarage().getName());
+            garage.put("slug", client.getGarage().getSlug());
+            garage.put("phone", client.getGarage().getPhone());
+            dashboard.put("garage", garage);
+        }
+
+        return ResponseEntity.ok(dashboard);
+    }
+
+    private Client getClientByUser(UserPrincipal principal) {
+        return clientRepository.findByUserId(principal.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Client", "userId", principal.getId()));
+    }
+}

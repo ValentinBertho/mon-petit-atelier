@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
+import { clientGuard } from './core/guards/client.guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: '/dashboard', pathMatch: 'full' },
@@ -52,14 +53,17 @@ export const routes: Routes = [
     canActivate: [authGuard],
     children: [
       { path: '', loadComponent: () => import('./features/quotes/quote-list/quote-list.component').then(m => m.QuoteListComponent) },
-      { path: 'new', loadComponent: () => import('./features/quotes/quote-form/quote-form.component').then(m => m.QuoteFormComponent) }
+      { path: 'new', loadComponent: () => import('./features/quotes/quote-form/quote-form.component').then(m => m.QuoteFormComponent) },
+      { path: ':id', loadComponent: () => import('./features/quotes/quote-detail/quote-detail.component').then(m => m.QuoteDetailComponent) }
     ]
   },
   {
     path: 'invoices',
     canActivate: [authGuard],
     children: [
-      { path: '', loadComponent: () => import('./features/invoices/invoice-list/invoice-list.component').then(m => m.InvoiceListComponent) }
+      { path: '', loadComponent: () => import('./features/invoices/invoice-list/invoice-list.component').then(m => m.InvoiceListComponent) },
+      { path: 'new', loadComponent: () => import('./features/invoices/invoice-form/invoice-form.component').then(m => m.InvoiceFormComponent) },
+      { path: ':id', loadComponent: () => import('./features/invoices/invoice-detail/invoice-detail.component').then(m => m.InvoiceDetailComponent) }
     ]
   },
   {
@@ -69,6 +73,21 @@ export const routes: Routes = [
       { path: 'garage', loadComponent: () => import('./features/settings/garage-settings/garage-settings.component').then(m => m.GarageSettingsComponent) },
       { path: 'availabilities', loadComponent: () => import('./features/settings/availability-settings/availability-settings.component').then(m => m.AvailabilitySettingsComponent) },
       { path: 'closure-days', loadComponent: () => import('./features/settings/closure-days/closure-days.component').then(m => m.ClosureDaysComponent) }
+    ]
+  },
+  // Client portal routes
+  {
+    path: 'mon-espace',
+    loadComponent: () => import('./features/client-portal/client-portal-layout/client-portal-layout.component').then(m => m.ClientPortalLayoutComponent),
+    canActivate: [clientGuard],
+    children: [
+      { path: '', loadComponent: () => import('./features/client-portal/portal-dashboard/portal-dashboard.component').then(m => m.PortalDashboardComponent) },
+      { path: 'vehicules', loadComponent: () => import('./features/client-portal/portal-vehicles/portal-vehicles.component').then(m => m.PortalVehiclesComponent) },
+      { path: 'rendez-vous', loadComponent: () => import('./features/client-portal/portal-appointments/portal-appointments.component').then(m => m.PortalAppointmentsComponent) },
+      { path: 'reparations', loadComponent: () => import('./features/client-portal/portal-repairs/portal-repairs.component').then(m => m.PortalRepairsComponent) },
+      { path: 'devis', loadComponent: () => import('./features/client-portal/portal-quotes/portal-quotes.component').then(m => m.PortalQuotesComponent) },
+      { path: 'factures', loadComponent: () => import('./features/client-portal/portal-invoices/portal-invoices.component').then(m => m.PortalInvoicesComponent) },
+      { path: 'profil', loadComponent: () => import('./features/client-portal/portal-profile/portal-profile.component').then(m => m.PortalProfileComponent) }
     ]
   },
   // Public routes (no auth)

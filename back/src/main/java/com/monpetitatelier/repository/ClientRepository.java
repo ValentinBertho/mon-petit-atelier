@@ -21,4 +21,6 @@ public interface ClientRepository extends JpaRepository<Client, UUID>, JpaSpecif
     Page<Client> findByGarageId(UUID garageId, Pageable pageable);
 
     List<Client> findByGarageIdAndLastNameContainingIgnoreCase(UUID garageId, String lastName);
+
+    Optional<Client> findByUserId(UUID userId);
 }

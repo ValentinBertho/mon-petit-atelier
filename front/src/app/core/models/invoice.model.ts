@@ -9,5 +9,36 @@ export interface Invoice {
   totalTtc: number;
   notes: string;
   clientFullName: string;
+  vehicleInfo: string;
+  repairOrderNumber: string;
+  quoteNumber: string;
+  lines: InvoiceLine[];
   createdAt: string;
+}
+
+export interface InvoiceLine {
+  id: string;
+  description: string;
+  quantity: number;
+  unitPriceHt: number;
+  tvaRate: number;
+  totalHt: number;
+  totalTtc: number;
+}
+
+export interface InvoiceRequest {
+  clientId: string;
+  vehicleId?: string;
+  repairOrderId?: string;
+  quoteId?: string;
+  dueDate?: string;
+  notes?: string;
+  lines?: InvoiceLineRequest[];
+}
+
+export interface InvoiceLineRequest {
+  description: string;
+  quantity: number;
+  unitPriceHt: number;
+  tvaRate: number;
 }

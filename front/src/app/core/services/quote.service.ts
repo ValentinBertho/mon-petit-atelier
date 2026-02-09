@@ -29,4 +29,8 @@ export class QuoteService {
     const params = new HttpParams().set('status', status);
     return this.http.patch<Quote>(`${this.apiUrl}/garages/${garageId}/quotes/${id}/status`, null, { params });
   }
+
+  sendByEmail(garageId: string, id: string): Observable<Quote> {
+    return this.http.post<Quote>(`${this.apiUrl}/garages/${garageId}/quotes/${id}/send-email`, null);
+  }
 }

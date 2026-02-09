@@ -1,0 +1,174 @@
+@if (loading) {
+  <div class="loading">
+    <div class="spinner"></div>
+    Chargement du devis...
+  </div>
+}
+
+@if (!loading && quote) {
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <div class="header-title-row">
+        <h1>Devis {{ quote.quoteNumber }}</h1>
+        <span [class]="getStatusBadgeClass(quote.status)">{{ getStatusLabel(quote.status) }}</span>
+      </div>
+      <p class="subtitle">Cree le {{ quote.createdAt | date:'dd/MM/yyyy' }} a {{ quote.createdAt | date:'HH:mm' }}</p>
+    </div>
+    <div class="actions">
+      @if (quote.status === 'DRAFT') {
+        <button class="btn btn-primary" (click)="sendByEmail()" [disabled]="sendingEmail">
+          <svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          {{ sendingEmail ? 'Envoi...' : 'Envoyer par email' }}
+        </button>
+      }
+      @if (canTransitionTo('SENT')) {
+        <button class="btn btn-primary" (click)="updateStatus('SENT')" [disabled]="updatingStatus">
+          Marquer comme envoye
+        </button>
+      }
+      @if (canTransitionTo('ACCEPTED')) {
+        <button class="btn btn-success" (click)="updateStatus('ACCEPTED')" [disabled]="updatingStatus">
+          Accepter
+        </button>
+      }
+      @if (canTransitionTo('REFUSED')) {
+        <button class="btn btn-ghost" (click)="updateStatus('REFUSED')" [disabled]="updatingStatus">
+          Refuser
+        </button>
+      }
+      <button class="btn btn-secondary hide-print" (click)="printQuote()">Imprimer</button>
+      <a routerLink="/quotes" class="btn btn-ghost hide-print">Retour a la liste</a>
+    </div>
+  </div>
+
+  <!-- Info grid -->
+  <div class="detail-grid">
+    <div class="card">
+      <div class="card-header">
+        <h3>Informations</h3>
+      </div>
+      <div class="detail-rows">
+        <div class="detail-row">
+          <span class="detail-label">Client</span>
+          <span class="detail-value">{{ quote.clientFullName }}</span>
+        </div>
+        @if (quote.vehicleInfo) {
+          <div class="detail-row">
+            <span class="detail-label">Vehicule</span>
+            <span class="detail-value">{{ quote.vehicleInfo }}</span>
+          </div>
+        }
+        @if (quote.validUntil) {
+          <div class="detail-row">
+            <span class="detail-label">Valide jusqu'au</span>
+            <span class="detail-value">{{ quote.validUntil | date:'dd/MM/yyyy' }}</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3>Montants</h3>
+      </div>
+      <div class="detail-rows">
+        <div class="detail-row">
+          <span class="detail-label">Total HT</span>
+          <span class="detail-value">{{ quote.totalHt | currency:'EUR':'symbol':'1.2-2' }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">TVA</span>
+          <span class="detail-value">{{ quote.totalTva | currency:'EUR':'symbol':'1.2-2' }}</span>
+        </div>
+        <div class="detail-row total-row">
+          <span class="detail-label">Total TTC</span>
+          <span class="detail-value total-value">{{ quote.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notes -->
+  @if (quote.notes) {
+    <div class="card">
+      <div class="card-header">
+        <h3>Notes</h3>
+      </div>
+      <div class="text-block">
+        <p>{{ quote.notes }}</p>
+      </div>
+    </div>
+  }
+
+  <!-- Lines table -->
+  <div class="card">
+    <div class="card-header">
+      <h3>Lignes du devis</h3>
+      @if (quote.lines && quote.lines.length > 0) {
+        <span class="text-muted text-sm">{{ quote.lines.length }} ligne(s)</span>
+      }
+    </div>
+
+    @if (quote.lines && quote.lines.length > 0) {
+      <div class="table-container lines-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Description</th>
+              <th class="text-right">Qte</th>
+              <th class="text-right">Prix unit. HT</th>
+              <th class="text-right">TVA</th>
+              <th class="text-right">Total HT</th>
+              <th class="text-right">Total TTC</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (line of quote.lines; track line.id) {
+              <tr>
+                <td>{{ line.description }}</td>
+                <td class="text-right">{{ line.quantity }}</td>
+                <td class="text-right">{{ line.unitPriceHt | currency:'EUR':'symbol':'1.2-2' }}</td>
+                <td class="text-right">{{ line.tvaRate }}%</td>
+                <td class="text-right">{{ line.totalHt | currency:'EUR':'symbol':'1.2-2' }}</td>
+                <td class="text-right font-semibold">{{ line.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty-state compact-empty">
+        <p>Aucune ligne ajoutee a ce devis.</p>
+      </div>
+    }
+  </div>
+
+  <!-- Grand total card -->
+  <div class="card total-card">
+    <div class="total-summary">
+      <div class="total-line">
+        <span>Total HT</span>
+        <span>{{ quote.totalHt | currency:'EUR':'symbol':'1.2-2' }}</span>
+      </div>
+      <div class="total-line">
+        <span>TVA</span>
+        <span>{{ quote.totalTva | currency:'EUR':'symbol':'1.2-2' }}</span>
+      </div>
+      <div class="total-line grand-total">
+        <span>Total TTC</span>
+        <span>{{ quote.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</span>
+      </div>
+    </div>
+  </div>
+}
+
+@if (!loading && !quote) {
+  <div class="card">
+    <div class="empty-state">
+      <h3>Devis introuvable</h3>
+      <p>Le devis demande n'existe pas ou a ete supprime.</p>
+      <a routerLink="/quotes" class="btn btn-primary">Retour a la liste</a>
+    </div>
+  </div>
+}

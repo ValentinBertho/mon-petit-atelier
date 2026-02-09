@@ -1,0 +1,54 @@
+<div class="page-header">
+  <h1>Mes vehicules</h1>
+</div>
+
+@if (loading) {
+  <div class="loading"><div class="spinner"></div> Chargement...</div>
+}
+
+@if (!loading) {
+  @if (vehicles.length > 0) {
+    <div class="vehicles-grid">
+      @for (v of vehicles; track v.id) {
+        <div class="card vehicle-card">
+          <div class="vehicle-header">
+            <h3>{{ v.brand }} {{ v.model }}</h3>
+            <span class="vehicle-reg">{{ v.registrationNumber }}</span>
+          </div>
+          <div class="vehicle-details">
+            <div class="vehicle-detail">
+              <span class="label">Annee</span>
+              <span class="value">{{ v.year }}</span>
+            </div>
+            <div class="vehicle-detail">
+              <span class="label">Carburant</span>
+              <span class="value">{{ v.fuelType }}</span>
+            </div>
+            <div class="vehicle-detail">
+              <span class="label">Kilometrage</span>
+              <span class="value">{{ v.mileage | number }} km</span>
+            </div>
+            @if (v.nextMotDate) {
+              <div class="vehicle-detail">
+                <span class="label">Prochain CT</span>
+                <span class="value">{{ v.nextMotDate | date:'dd/MM/yyyy' }}</span>
+              </div>
+            }
+            @if (v.nextServiceDate) {
+              <div class="vehicle-detail">
+                <span class="label">Prochain entretien</span>
+                <span class="value">{{ v.nextServiceDate | date:'dd/MM/yyyy' }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="card">
+      <div class="empty-state">
+        <p>Aucun vehicule enregistre</p>
+      </div>
+    </div>
+  }
+}

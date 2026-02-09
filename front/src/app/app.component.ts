@@ -27,6 +27,7 @@ export class AppComponent implements OnInit {
 
   get isPublicRoute(): boolean {
     return this.router.url.startsWith('/garage/') ||
+           this.router.url.startsWith('/mon-espace') ||
            this.router.url === '/login' ||
            this.router.url === '/register';
   }

@@ -30,4 +30,5 @@ export interface AuthResponse {
   lastName: string;
   role: string;
   garageId: string;
+  clientId: string;
 }

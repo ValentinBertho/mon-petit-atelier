@@ -1,0 +1,46 @@
+.vehicles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.vehicle-card {
+  .vehicle-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border, #e2e8f0);
+
+    h3 { font-size: 1rem; font-weight: 600; margin: 0; }
+  }
+
+  .vehicle-reg {
+    background: #f1f5f9;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+  }
+}
+
+.vehicle-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.vehicle-detail {
+  .label {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--text-light, #64748b);
+    margin-bottom: 2px;
+  }
+  .value {
+    font-weight: 500;
+    font-size: 0.9rem;
+  }
+}

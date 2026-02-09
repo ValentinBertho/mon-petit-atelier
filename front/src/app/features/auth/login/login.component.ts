@@ -29,7 +29,12 @@ export class LoginComponent {
     this.error = '';
     this.authService.login({ email: this.email, password: this.password }).subscribe({
       next: () => {
-        this.router.navigate(['/dashboard']);
+        const user = this.authService.getCurrentUser();
+        if (user?.role === 'CLIENT') {
+          this.router.navigate(['/mon-espace']);
+        } else {
+          this.router.navigate(['/dashboard']);
+        }
       },
       error: (err) => {
         this.loading = false;

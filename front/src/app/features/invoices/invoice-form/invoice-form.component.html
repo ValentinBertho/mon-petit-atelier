@@ -1,0 +1,103 @@
+<div class="page-header">
+  <h1>Nouvelle facture</h1>
+  <a routerLink="/invoices" class="btn btn-ghost">Annuler</a>
+</div>
+
+@if (error) {
+  <div class="alert alert-error">{{ error }}</div>
+}
+
+<form (ngSubmit)="submit()">
+  <div class="card">
+    <div class="card-header">
+      <h3>Informations generales</h3>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="clientId">Client *</label>
+        <select id="clientId" [(ngModel)]="clientId" name="clientId" required>
+          <option value="">Selectionner un client</option>
+          @for (client of clients; track client.id) {
+            <option [value]="client.id">{{ client.firstName }} {{ client.lastName }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="dueDate">Date d'echeance</label>
+        <input type="date" id="dueDate" [(ngModel)]="dueDate" name="dueDate">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="notes">Notes</label>
+      <textarea id="notes" [(ngModel)]="notes" name="notes" rows="3" placeholder="Notes internes..."></textarea>
+    </div>
+  </div>
+
+  <!-- Lines -->
+  <div class="card">
+    <div class="card-header">
+      <h3>Lignes de la facture</h3>
+      <button type="button" class="btn btn-sm btn-secondary" (click)="addLine()">+ Ajouter une ligne</button>
+    </div>
+
+    @for (line of lines; track $index; let i = $index) {
+      <div class="line-row">
+        <div class="line-fields">
+          <div class="form-group line-desc">
+            <label>Description</label>
+            <input type="text" [(ngModel)]="line.description" [name]="'desc_' + i" placeholder="Description" required>
+          </div>
+          <div class="form-group line-qty">
+            <label>Qte</label>
+            <input type="number" [(ngModel)]="line.quantity" [name]="'qty_' + i" min="1" required>
+          </div>
+          <div class="form-group line-price">
+            <label>Prix unit. HT</label>
+            <input type="number" [(ngModel)]="line.unitPriceHt" [name]="'price_' + i" step="0.01" min="0" required>
+          </div>
+          <div class="form-group line-tva">
+            <label>TVA</label>
+            <select [(ngModel)]="line.tvaRate" [name]="'tva_' + i">
+              @for (opt of tvaOptions; track opt.value) {
+                <option [ngValue]="opt.value">{{ opt.label }}</option>
+              }
+            </select>
+          </div>
+          <div class="line-total">
+            <span class="line-total-label">Total TTC</span>
+            <span class="line-total-value">{{ getLineTtc(line) | currency:'EUR':'symbol':'1.2-2' }}</span>
+          </div>
+          <button type="button" class="btn btn-icon btn-ghost" (click)="removeLine(i)" [disabled]="lines.length <= 1">
+            <svg viewBox="0 0 24 24" width="18" height="18"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+    }
+
+    <!-- Totals -->
+    <div class="form-totals">
+      <div class="total-line">
+        <span>Total HT</span>
+        <span>{{ totalHt | currency:'EUR':'symbol':'1.2-2' }}</span>
+      </div>
+      <div class="total-line">
+        <span>TVA</span>
+        <span>{{ totalTva | currency:'EUR':'symbol':'1.2-2' }}</span>
+      </div>
+      <div class="total-line grand-total">
+        <span>Total TTC</span>
+        <span>{{ totalTtc | currency:'EUR':'symbol':'1.2-2' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary" [disabled]="submitting || !clientId">
+      {{ submitting ? 'Creation...' : 'Creer la facture' }}
+    </button>
+    <a routerLink="/invoices" class="btn btn-ghost">Annuler</a>
+  </div>
+</form>

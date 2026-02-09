@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Data
@@ -35,6 +36,14 @@ public class InvoiceResponse {
     private String notes;
 
     private String clientFullName;
+
+    private String vehicleInfo;
+
+    private String repairOrderNumber;
+
+    private String quoteNumber;
+
+    private List<InvoiceLineResponse> lines;
 
     private LocalDateTime createdAt;
 }

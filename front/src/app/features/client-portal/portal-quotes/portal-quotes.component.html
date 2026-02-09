@@ -1,0 +1,44 @@
+<div class="page-header">
+  <h1>Mes devis</h1>
+</div>
+
+@if (loading) {
+  <div class="loading"><div class="spinner"></div> Chargement...</div>
+}
+
+@if (!loading) {
+  @if (quotes.length > 0) {
+    <div class="card">
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Numero</th>
+              <th>Vehicule</th>
+              <th>Statut</th>
+              <th>Valide jusqu'au</th>
+              <th class="text-right">Total HT</th>
+              <th class="text-right">Total TTC</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (q of quotes; track q.id) {
+              <tr>
+                <td><span class="font-semibold">{{ q.quoteNumber }}</span></td>
+                <td>{{ q.vehicleInfo || '-' }}</td>
+                <td><span class="badge badge-{{ q.status }}">{{ statusLabels[q.status] || q.status }}</span></td>
+                <td>{{ q.validUntil | date:'dd/MM/yyyy' }}</td>
+                <td class="text-right">{{ q.totalHt | currency:'EUR':'symbol':'1.2-2' }}</td>
+                <td class="text-right font-semibold">{{ q.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</td>
+                <td>{{ q.createdAt | date:'dd/MM/yyyy' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  } @else {
+    <div class="card"><div class="empty-state"><p>Aucun devis</p></div></div>
+  }
+}

@@ -1,0 +1,105 @@
+@if (loading) {
+  <div class="loading"><div class="spinner"></div> Chargement...</div>
+}
+
+@if (!loading && dashboard) {
+  <div class="page-header">
+    <h1>Bienvenue sur votre espace client</h1>
+    @if (dashboard.garage) {
+      <p class="subtitle">{{ dashboard.garage.name }}</p>
+    }
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-number">{{ dashboard.vehicleCount }}</div>
+      <div class="stat-label">Vehicule(s)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">{{ dashboard.appointmentCount }}</div>
+      <div class="stat-label">Rendez-vous</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">{{ dashboard.repairOrderCount }}</div>
+      <div class="stat-label">Reparation(s)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">{{ dashboard.invoiceCount }}</div>
+      <div class="stat-label">Facture(s)</div>
+    </div>
+  </div>
+
+  <div class="dashboard-grid">
+    <!-- Upcoming appointments -->
+    <div class="card">
+      <div class="card-header">
+        <h3>Prochains rendez-vous</h3>
+        <a routerLink="/mon-espace/rendez-vous" class="link-sm">Voir tout</a>
+      </div>
+      @if (dashboard.upcomingAppointments?.length > 0) {
+        @for (apt of dashboard.upcomingAppointments; track apt.id) {
+          <div class="list-item">
+            <div class="list-item-main">
+              <span class="list-item-title">{{ apt.serviceName }}</span>
+              <span class="list-item-sub">{{ apt.startTime | date:'dd/MM/yyyy HH:mm' }} - {{ apt.vehicleInfo }}</span>
+            </div>
+            <span class="badge badge-{{ apt.status }}">{{ statusLabels[apt.status] || apt.status }}</span>
+          </div>
+        }
+      } @else {
+        <p class="empty-text">Aucun rendez-vous a venir</p>
+      }
+      @if (dashboard.garage?.slug) {
+        <div class="card-action">
+          <a [routerLink]="['/garage', dashboard.garage.slug, 'book']" class="btn btn-primary btn-sm">Prendre rendez-vous</a>
+        </div>
+      }
+    </div>
+
+    <!-- Active repairs -->
+    <div class="card">
+      <div class="card-header">
+        <h3>Reparations en cours</h3>
+        <a routerLink="/mon-espace/reparations" class="link-sm">Voir tout</a>
+      </div>
+      @if (dashboard.activeRepairOrders?.length > 0) {
+        @for (ro of dashboard.activeRepairOrders; track ro.id) {
+          <div class="list-item">
+            <div class="list-item-main">
+              <span class="list-item-title">{{ ro.orderNumber }}</span>
+              <span class="list-item-sub">{{ ro.description }}</span>
+            </div>
+            <span class="badge badge-{{ ro.status }}">{{ statusLabels[ro.status] || ro.status }}</span>
+          </div>
+        }
+      } @else {
+        <p class="empty-text">Aucune reparation en cours</p>
+      }
+    </div>
+
+    <!-- Unpaid invoices -->
+    <div class="card">
+      <div class="card-header">
+        <h3>Factures en attente</h3>
+        <a routerLink="/mon-espace/factures" class="link-sm">Voir tout</a>
+      </div>
+      @if (dashboard.unpaidInvoices?.length > 0) {
+        @for (inv of dashboard.unpaidInvoices; track inv.id) {
+          <div class="list-item">
+            <div class="list-item-main">
+              <span class="list-item-title">{{ inv.invoiceNumber }}</span>
+              <span class="list-item-sub">Echeance : {{ inv.dueDate | date:'dd/MM/yyyy' }}</span>
+            </div>
+            <div class="list-item-right">
+              <span class="amount">{{ inv.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</span>
+              <span class="badge badge-{{ inv.status }}">{{ statusLabels[inv.status] || inv.status }}</span>
+            </div>
+          </div>
+        }
+      } @else {
+        <p class="empty-text">Toutes vos factures sont a jour</p>
+      }
+    </div>
+  </div>
+}

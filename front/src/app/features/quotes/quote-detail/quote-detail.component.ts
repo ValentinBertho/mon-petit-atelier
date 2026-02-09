@@ -1,0 +1,104 @@
+import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { QuoteService } from '../../../core/services/quote.service';
+import { AuthService } from '../../../core/services/auth.service';
+import { Quote } from '../../../core/models/quote.model';
+
+@Component({
+  selector: 'app-quote-detail',
+  standalone: true,
+  imports: [CommonModule, RouterLink],
+  templateUrl: './quote-detail.component.html',
+  styleUrl: './quote-detail.component.scss'
+})
+export class QuoteDetailComponent implements OnInit {
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private quoteService = inject(QuoteService);
+  private authService = inject(AuthService);
+
+  quote: Quote | null = null;
+  loading = true;
+  updatingStatus = false;
+  sendingEmail = false;
+
+  readonly statusLabels: Record<string, string> = {
+    DRAFT: 'Brouillon',
+    SENT: 'Envoye',
+    ACCEPTED: 'Accepte',
+    REFUSED: 'Refuse',
+    EXPIRED: 'Expire'
+  };
+
+  ngOnInit(): void {
+    const id = this.route.snapshot.paramMap.get('id');
+    const garageId = this.authService.getGarageId();
+    if (!id || !garageId) return;
+
+    this.quoteService.getQuote(garageId, id).subscribe({
+      next: (q) => {
+        this.quote = q;
+        this.loading = false;
+      },
+      error: () => {
+        this.loading = false;
+      }
+    });
+  }
+
+  getStatusBadgeClass(status: string): string {
+    return 'badge badge-' + status;
+  }
+
+  getStatusLabel(status: string): string {
+    return this.statusLabels[status] || status;
+  }
+
+  updateStatus(status: string): void {
+    if (!this.quote) return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+
+    this.updatingStatus = true;
+    this.quoteService.updateStatus(garageId, this.quote.id, status).subscribe({
+      next: (updated) => {
+        this.quote = updated;
+        this.updatingStatus = false;
+      },
+      error: () => {
+        this.updatingStatus = false;
+      }
+    });
+  }
+
+  sendByEmail(): void {
+    if (!this.quote) return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+
+    this.sendingEmail = true;
+    this.quoteService.sendByEmail(garageId, this.quote.id).subscribe({
+      next: (updated) => {
+        this.quote = updated;
+        this.sendingEmail = false;
+      },
+      error: () => {
+        this.sendingEmail = false;
+      }
+    });
+  }
+
+  canTransitionTo(status: string): boolean {
+    if (!this.quote) return false;
+    const transitions: Record<string, string[]> = {
+      DRAFT: ['SENT'],
+      SENT: ['ACCEPTED', 'REFUSED']
+    };
+    return (transitions[this.quote.status] || []).includes(status);
+  }
+
+  printQuote(): void {
+    window.print();
+  }
+}

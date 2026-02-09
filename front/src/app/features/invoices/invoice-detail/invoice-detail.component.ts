@@ -1,0 +1,105 @@
+import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { InvoiceService } from '../../../core/services/invoice.service';
+import { AuthService } from '../../../core/services/auth.service';
+import { Invoice } from '../../../core/models/invoice.model';
+
+@Component({
+  selector: 'app-invoice-detail',
+  standalone: true,
+  imports: [CommonModule, RouterLink],
+  templateUrl: './invoice-detail.component.html',
+  styleUrl: './invoice-detail.component.scss'
+})
+export class InvoiceDetailComponent implements OnInit {
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private invoiceService = inject(InvoiceService);
+  private authService = inject(AuthService);
+
+  invoice: Invoice | null = null;
+  loading = true;
+  updatingStatus = false;
+  sendingEmail = false;
+
+  readonly statusLabels: Record<string, string> = {
+    DRAFT: 'Brouillon',
+    ISSUED: 'Emise',
+    PAID: 'Payee',
+    OVERDUE: 'En retard',
+    CANCELLED: 'Annulee'
+  };
+
+  ngOnInit(): void {
+    const id = this.route.snapshot.paramMap.get('id');
+    const garageId = this.authService.getGarageId();
+    if (!id || !garageId) return;
+
+    this.invoiceService.getInvoice(garageId, id).subscribe({
+      next: (inv) => {
+        this.invoice = inv;
+        this.loading = false;
+      },
+      error: () => {
+        this.loading = false;
+      }
+    });
+  }
+
+  getStatusBadgeClass(status: string): string {
+    return 'badge badge-' + status;
+  }
+
+  getStatusLabel(status: string): string {
+    return this.statusLabels[status] || status;
+  }
+
+  updateStatus(status: string): void {
+    if (!this.invoice) return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+
+    this.updatingStatus = true;
+    this.invoiceService.updateStatus(garageId, this.invoice.id, status).subscribe({
+      next: (updated) => {
+        this.invoice = updated;
+        this.updatingStatus = false;
+      },
+      error: () => {
+        this.updatingStatus = false;
+      }
+    });
+  }
+
+  sendByEmail(): void {
+    if (!this.invoice) return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+
+    this.sendingEmail = true;
+    this.invoiceService.sendByEmail(garageId, this.invoice.id).subscribe({
+      next: (updated) => {
+        this.invoice = updated;
+        this.sendingEmail = false;
+      },
+      error: () => {
+        this.sendingEmail = false;
+      }
+    });
+  }
+
+  canTransitionTo(status: string): boolean {
+    if (!this.invoice) return false;
+    const transitions: Record<string, string[]> = {
+      DRAFT: ['ISSUED'],
+      ISSUED: ['PAID', 'OVERDUE', 'CANCELLED'],
+      OVERDUE: ['PAID', 'CANCELLED']
+    };
+    return (transitions[this.invoice.status] || []).includes(status);
+  }
+
+  printInvoice(): void {
+    window.print();
+  }
+}

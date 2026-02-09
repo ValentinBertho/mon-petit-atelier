@@ -1,0 +1,36 @@
+<div class="portal-layout">
+  <!-- Top navbar -->
+  <header class="portal-header">
+    <div class="portal-header-inner">
+      <div class="portal-brand">
+        <div class="brand-mark"></div>
+        <span class="brand-text">Mon Petit Atelier</span>
+        <span class="portal-badge">Espace Client</span>
+      </div>
+
+      <button class="mobile-menu-toggle" (click)="toggleMobileMenu()">
+        <svg viewBox="0 0 24 24" width="24" height="24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+
+      <nav class="portal-nav" [class.mobile-open]="mobileMenuOpen">
+        <a routerLink="/mon-espace" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" (click)="mobileMenuOpen = false">Accueil</a>
+        <a routerLink="/mon-espace/vehicules" routerLinkActive="active" (click)="mobileMenuOpen = false">Vehicules</a>
+        <a routerLink="/mon-espace/rendez-vous" routerLinkActive="active" (click)="mobileMenuOpen = false">Rendez-vous</a>
+        <a routerLink="/mon-espace/reparations" routerLinkActive="active" (click)="mobileMenuOpen = false">Reparations</a>
+        <a routerLink="/mon-espace/devis" routerLinkActive="active" (click)="mobileMenuOpen = false">Devis</a>
+        <a routerLink="/mon-espace/factures" routerLinkActive="active" (click)="mobileMenuOpen = false">Factures</a>
+        <a routerLink="/mon-espace/profil" routerLinkActive="active" (click)="mobileMenuOpen = false">Profil</a>
+      </nav>
+
+      <div class="portal-user">
+        <div class="user-avatar-sm">{{ userInitials }}</div>
+        <button class="btn btn-ghost btn-sm" (click)="logout()">Deconnexion</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Content -->
+  <main class="portal-content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

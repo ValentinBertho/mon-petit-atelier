@@ -5,6 +5,7 @@ import com.monpetitatelier.dto.request.RegisterRequest;
 import com.monpetitatelier.dto.response.AuthResponse;
 import com.monpetitatelier.entity.User;
 import com.monpetitatelier.entity.enums.UserRole;
+import com.monpetitatelier.repository.ClientRepository;
 import com.monpetitatelier.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -15,6 +16,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/auth")
@@ -22,6 +24,7 @@ import java.util.Map;
 public class AuthController {
 
     private final AuthService authService;
+    private final ClientRepository clientRepository;
 
     @PostMapping("/register")
     public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
@@ -46,6 +49,7 @@ public class AuthController {
                 .lastName(user.getLastName())
                 .role(user.getRole().name())
                 .garageId(user.getGarage() != null ? user.getGarage().getId() : null)
+                .clientId(resolveClientId(user))
                 .build();
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -64,6 +68,7 @@ public class AuthController {
                 .lastName(user.getLastName())
                 .role(user.getRole().name())
                 .garageId(user.getGarage() != null ? user.getGarage().getId() : null)
+                .clientId(resolveClientId(user))
                 .build();
 
         return ResponseEntity.ok(response);
@@ -79,8 +84,18 @@ public class AuthController {
                 .lastName(user.getLastName())
                 .role(user.getRole().name())
                 .garageId(user.getGarage() != null ? user.getGarage().getId() : null)
+                .clientId(resolveClientId(user))
                 .build();
 
         return ResponseEntity.ok(response);
+    }
+
+    private UUID resolveClientId(User user) {
+        if (user.getRole() == UserRole.CLIENT) {
+            return clientRepository.findByUserId(user.getId())
+                    .map(client -> client.getId())
+                    .orElse(null);
+        }
+        return null;
     }
 }

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Invoice } from '../models/invoice.model';
+import { Invoice, InvoiceRequest } from '../models/invoice.model';
 import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
@@ -21,12 +21,16 @@ export class InvoiceService {
     return this.http.get<Invoice>(`${this.apiUrl}/garages/${garageId}/invoices/${id}`);
   }
 
-  createInvoice(garageId: string, request: any): Observable<Invoice> {
+  createInvoice(garageId: string, request: InvoiceRequest): Observable<Invoice> {
     return this.http.post<Invoice>(`${this.apiUrl}/garages/${garageId}/invoices`, request);
   }
 
   updateStatus(garageId: string, id: string, status: string): Observable<Invoice> {
     const params = new HttpParams().set('status', status);
     return this.http.patch<Invoice>(`${this.apiUrl}/garages/${garageId}/invoices/${id}/status`, null, { params });
+  }
+
+  sendByEmail(garageId: string, id: string): Observable<Invoice> {
+    return this.http.post<Invoice>(`${this.apiUrl}/garages/${garageId}/invoices/${id}/send-email`, null);
   }
 }

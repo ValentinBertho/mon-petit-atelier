@@ -103,6 +103,18 @@ public class QuoteController {
         return ResponseEntity.ok(mapToResponse(quote));
     }
 
+    @PostMapping("/{id}/send-email")
+    @Transactional
+    public ResponseEntity<QuoteResponse> sendQuoteByEmail(@PathVariable UUID garageId,
+                                                           @PathVariable UUID id) {
+        Quote quote = quoteService.getQuoteById(id, garageId);
+        if (quote.getStatus() == QuoteStatus.DRAFT) {
+            quote = quoteService.updateQuoteStatus(id, garageId, QuoteStatus.SENT);
+        }
+        // In a real app, send email with PDF here
+        return ResponseEntity.ok(mapToResponse(quote));
+    }
+
     private QuoteResponse mapToResponse(Quote quote) {
         List<QuoteLineResponse> lineResponses = quote.getLines() != null
                 ? quote.getLines().stream()

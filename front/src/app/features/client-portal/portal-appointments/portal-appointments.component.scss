@@ -1,0 +1,13 @@
+.date-cell {
+  display: flex;
+  flex-direction: column;
+
+  .date-main {
+    font-weight: 500;
+  }
+
+  .date-time {
+    font-size: 0.8rem;
+    color: var(--text-light, #64748b);
+  }
+}

@@ -27,6 +27,9 @@ import java.util.List;
  *   - lucas.bernard@monpetitatelier.fr   (MECHANIC     - Garage Martin & Fils)
  *   - francois.dupont@monpetitatelier.fr (GARAGE_OWNER - Auto Service Dupont)
  *   - alexandre.roux@monpetitatelier.fr  (MECHANIC     - Auto Service Dupont)
+ *   - marie.dupont@email.fr             (CLIENT      - Garage Martin & Fils)
+ *   - sophie.moreau@email.fr            (CLIENT      - Garage Martin & Fils)
+ *   - isabelle.garcia@email.fr          (CLIENT      - Auto Service Dupont)
  */
 @Slf4j
 @Component
@@ -148,7 +151,38 @@ public class DataSeeder implements CommandLineRunner {
                 .enabled(true)
                 .build());
 
-        log.info("  Utilisateurs créés (mot de passe : {})", DEFAULT_PASSWORD);
+        // ── Clients avec comptes utilisateur ─────────────────────
+        User clientUser1 = userRepository.save(User.builder()
+                .email("marie.dupont@email.fr")
+                .password(encodedPassword)
+                .firstName("Marie")
+                .lastName("Dupont")
+                .phone("06 55 66 77 88")
+                .role(UserRole.CLIENT)
+                .enabled(true)
+                .build());
+
+        User clientUser2 = userRepository.save(User.builder()
+                .email("sophie.moreau@email.fr")
+                .password(encodedPassword)
+                .firstName("Sophie")
+                .lastName("Moreau")
+                .phone("06 77 88 99 00")
+                .role(UserRole.CLIENT)
+                .enabled(true)
+                .build());
+
+        User clientUser3 = userRepository.save(User.builder()
+                .email("isabelle.garcia@email.fr")
+                .password(encodedPassword)
+                .firstName("Isabelle")
+                .lastName("Garcia")
+                .phone("06 99 00 11 22")
+                .role(UserRole.CLIENT)
+                .enabled(true)
+                .build());
+
+        log.info("  Utilisateurs créés : 5 staff + 3 clients (mot de passe : {})", DEFAULT_PASSWORD);
 
         // ── Services Garage 1 ────────────────────────────────────
         GarageService sVidange1 = saveService(garage1, "Vidange + filtre", "Vidange huile moteur et remplacement filtre à huile", 45, "59.90");
@@ -174,7 +208,7 @@ public class DataSeeder implements CommandLineRunner {
                 .firstName("Marie").lastName("Dupont")
                 .email("marie.dupont@email.fr").phone("06 55 66 77 88")
                 .addressLine1("8 Rue Victor Hugo").zipCode("69002").city("Lyon")
-                .notes("Cliente fidèle depuis 2019").consentGiven(true).garage(garage1).build());
+                .notes("Cliente fidèle depuis 2019").consentGiven(true).garage(garage1).user(clientUser1).build());
 
         Client cJeanPaul = clientRepository.save(Client.builder()
                 .firstName("Jean-Paul").lastName("Lefebvre")
@@ -186,7 +220,7 @@ public class DataSeeder implements CommandLineRunner {
                 .firstName("Sophie").lastName("Moreau")
                 .email("sophie.moreau@email.fr").phone("06 77 88 99 00")
                 .addressLine1("5 Place Bellecour").zipCode("69002").city("Lyon")
-                .notes("Préfère être contactée par SMS").consentGiven(true).garage(garage1).build());
+                .notes("Préfère être contactée par SMS").consentGiven(true).garage(garage1).user(clientUser2).build());
 
         Client cThomas = clientRepository.save(Client.builder()
                 .firstName("Thomas").lastName("Petit")
@@ -199,7 +233,7 @@ public class DataSeeder implements CommandLineRunner {
                 .firstName("Isabelle").lastName("Garcia")
                 .email("isabelle.garcia@email.fr").phone("06 99 00 11 22")
                 .addressLine1("10 Rue du Faubourg Saint-Honoré").zipCode("75008").city("Paris")
-                .consentGiven(true).garage(garage2).build());
+                .consentGiven(true).garage(garage2).user(clientUser3).build());
 
         Client cNicolas = clientRepository.save(Client.builder()
                 .firstName("Nicolas").lastName("Robert")

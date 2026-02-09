@@ -18,4 +18,6 @@ public interface QuoteRepository extends JpaRepository<Quote, UUID> {
     Optional<Quote> findByIdAndGarageId(UUID id, UUID garageId);
 
     Page<Quote> findByGarageId(UUID garageId, Pageable pageable);
+
+    List<Quote> findByClientId(UUID clientId);
 }

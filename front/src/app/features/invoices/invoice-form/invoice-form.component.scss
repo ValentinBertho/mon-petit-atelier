@@ -1,0 +1,84 @@
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.line-row {
+  padding: 12px 0;
+  border-bottom: 1px solid #f0f0f0;
+
+  &:last-of-type {
+    border-bottom: none;
+  }
+}
+
+.line-fields {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+
+  @media (max-width: 768px) {
+    flex-wrap: wrap;
+  }
+}
+
+.line-desc { flex: 3; }
+.line-qty { flex: 1; min-width: 70px; }
+.line-price { flex: 1.5; min-width: 100px; }
+.line-tva { flex: 1; min-width: 80px; }
+
+.line-total {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 100px;
+
+  .line-total-label {
+    font-size: 0.75rem;
+    color: var(--text-light, #777);
+  }
+
+  .line-total-value {
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+}
+
+.form-totals {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 2px solid var(--border, #e0e0e0);
+}
+
+.total-line {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 0.9rem;
+}
+
+.grand-total {
+  font-weight: 700;
+  font-size: 1.1rem;
+  padding-top: 8px;
+  margin-top: 4px;
+  border-top: 2px solid var(--border, #e0e0e0);
+  color: var(--primary, #4f46e5);
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.btn-icon {
+  padding: 4px;
+  min-width: auto;
+}

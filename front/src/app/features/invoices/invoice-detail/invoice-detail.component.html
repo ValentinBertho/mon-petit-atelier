@@ -1,0 +1,191 @@
+@if (loading) {
+  <div class="loading">
+    <div class="spinner"></div>
+    Chargement de la facture...
+  </div>
+}
+
+@if (!loading && invoice) {
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <div class="header-title-row">
+        <h1>Facture {{ invoice.invoiceNumber }}</h1>
+        <span [class]="getStatusBadgeClass(invoice.status)">{{ getStatusLabel(invoice.status) }}</span>
+      </div>
+      <p class="subtitle">Emise le {{ invoice.issueDate | date:'dd/MM/yyyy' }}</p>
+    </div>
+    <div class="actions">
+      @if (invoice.status === 'DRAFT') {
+        <button class="btn btn-primary" (click)="sendByEmail()" [disabled]="sendingEmail">
+          <svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          {{ sendingEmail ? 'Envoi...' : 'Envoyer par email' }}
+        </button>
+      }
+      @if (canTransitionTo('ISSUED')) {
+        <button class="btn btn-primary" (click)="updateStatus('ISSUED')" [disabled]="updatingStatus">
+          Emettre
+        </button>
+      }
+      @if (canTransitionTo('PAID')) {
+        <button class="btn btn-success" (click)="updateStatus('PAID')" [disabled]="updatingStatus">
+          Marquer payee
+        </button>
+      }
+      @if (canTransitionTo('OVERDUE')) {
+        <button class="btn btn-secondary" (click)="updateStatus('OVERDUE')" [disabled]="updatingStatus">
+          En retard
+        </button>
+      }
+      @if (canTransitionTo('CANCELLED')) {
+        <button class="btn btn-ghost" (click)="updateStatus('CANCELLED')" [disabled]="updatingStatus">
+          Annuler
+        </button>
+      }
+      <button class="btn btn-secondary hide-print" (click)="printInvoice()">Imprimer</button>
+      <a routerLink="/invoices" class="btn btn-ghost hide-print">Retour a la liste</a>
+    </div>
+  </div>
+
+  <!-- Info grid -->
+  <div class="detail-grid">
+    <div class="card">
+      <div class="card-header">
+        <h3>Informations</h3>
+      </div>
+      <div class="detail-rows">
+        <div class="detail-row">
+          <span class="detail-label">Client</span>
+          <span class="detail-value">{{ invoice.clientFullName }}</span>
+        </div>
+        @if (invoice.vehicleInfo) {
+          <div class="detail-row">
+            <span class="detail-label">Vehicule</span>
+            <span class="detail-value">{{ invoice.vehicleInfo }}</span>
+          </div>
+        }
+        @if (invoice.repairOrderNumber) {
+          <div class="detail-row">
+            <span class="detail-label">Ordre de reparation</span>
+            <span class="detail-value">{{ invoice.repairOrderNumber }}</span>
+          </div>
+        }
+        @if (invoice.quoteNumber) {
+          <div class="detail-row">
+            <span class="detail-label">Devis associe</span>
+            <span class="detail-value">{{ invoice.quoteNumber }}</span>
+          </div>
+        }
+        @if (invoice.dueDate) {
+          <div class="detail-row">
+            <span class="detail-label">Echeance</span>
+            <span class="detail-value">{{ invoice.dueDate | date:'dd/MM/yyyy' }}</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3>Montants</h3>
+      </div>
+      <div class="detail-rows">
+        <div class="detail-row">
+          <span class="detail-label">Total HT</span>
+          <span class="detail-value">{{ invoice.totalHt | currency:'EUR':'symbol':'1.2-2' }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">TVA</span>
+          <span class="detail-value">{{ invoice.totalTva | currency:'EUR':'symbol':'1.2-2' }}</span>
+        </div>
+        <div class="detail-row total-row">
+          <span class="detail-label">Total TTC</span>
+          <span class="detail-value total-value">{{ invoice.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notes -->
+  @if (invoice.notes) {
+    <div class="card">
+      <div class="card-header">
+        <h3>Notes</h3>
+      </div>
+      <div class="text-block">
+        <p>{{ invoice.notes }}</p>
+      </div>
+    </div>
+  }
+
+  <!-- Lines table -->
+  <div class="card">
+    <div class="card-header">
+      <h3>Lignes de la facture</h3>
+      @if (invoice.lines && invoice.lines.length > 0) {
+        <span class="text-muted text-sm">{{ invoice.lines.length }} ligne(s)</span>
+      }
+    </div>
+
+    @if (invoice.lines && invoice.lines.length > 0) {
+      <div class="table-container lines-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Description</th>
+              <th class="text-right">Qte</th>
+              <th class="text-right">Prix unit. HT</th>
+              <th class="text-right">TVA</th>
+              <th class="text-right">Total HT</th>
+              <th class="text-right">Total TTC</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (line of invoice.lines; track line.id) {
+              <tr>
+                <td>{{ line.description }}</td>
+                <td class="text-right">{{ line.quantity }}</td>
+                <td class="text-right">{{ line.unitPriceHt | currency:'EUR':'symbol':'1.2-2' }}</td>
+                <td class="text-right">{{ line.tvaRate }}%</td>
+                <td class="text-right">{{ line.totalHt | currency:'EUR':'symbol':'1.2-2' }}</td>
+                <td class="text-right font-semibold">{{ line.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty-state compact-empty">
+        <p>Aucune ligne ajoutee a cette facture.</p>
+      </div>
+    }
+  </div>
+
+  <!-- Grand total card -->
+  <div class="card total-card">
+    <div class="total-summary">
+      <div class="total-line">
+        <span>Total HT</span>
+        <span>{{ invoice.totalHt | currency:'EUR':'symbol':'1.2-2' }}</span>
+      </div>
+      <div class="total-line">
+        <span>TVA</span>
+        <span>{{ invoice.totalTva | currency:'EUR':'symbol':'1.2-2' }}</span>
+      </div>
+      <div class="total-line grand-total">
+        <span>Total TTC</span>
+        <span>{{ invoice.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</span>
+      </div>
+    </div>
+  </div>
+}
+
+@if (!loading && !invoice) {
+  <div class="card">
+    <div class="empty-state">
+      <h3>Facture introuvable</h3>
+      <p>La facture demandee n'existe pas ou a ete supprimee.</p>
+      <a routerLink="/invoices" class="btn btn-primary">Retour a la liste</a>
+    </div>
+  </div>
+}
