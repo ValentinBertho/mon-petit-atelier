@@ -5,7 +5,10 @@ import com.monpetitatelier.dto.response.InvoiceLineResponse;
 import com.monpetitatelier.dto.response.InvoiceResponse;
 import com.monpetitatelier.entity.Invoice;
 import com.monpetitatelier.entity.InvoiceLine;
+import com.monpetitatelier.entity.Quote;
+import com.monpetitatelier.entity.RepairOrder;
 import com.monpetitatelier.entity.enums.InvoiceStatus;
+import com.monpetitatelier.entity.enums.RepairOrderStatus;
 import com.monpetitatelier.service.ClientService;
 import com.monpetitatelier.service.InvoiceService;
 import com.monpetitatelier.service.RepairOrderService;
@@ -22,6 +25,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
@@ -128,6 +132,91 @@ public class InvoiceController {
         }
         // In a real app, send email with PDF here
         return ResponseEntity.ok(mapToResponse(invoice));
+    }
+
+    @PostMapping("/from-repair-order/{repairOrderId}")
+    @Transactional
+    public ResponseEntity<InvoiceResponse> createFromRepairOrder(@PathVariable UUID garageId,
+                                                                  @PathVariable UUID repairOrderId) {
+        RepairOrder order = repairOrderService.getRepairOrderById(repairOrderId, garageId);
+
+        Invoice invoice = Invoice.builder()
+                .dueDate(LocalDate.now().plusDays(30))
+                .notes("Facture creee a partir de l'OR " + order.getOrderNumber())
+                .status(InvoiceStatus.DRAFT)
+                .client(order.getClient())
+                .repairOrder(order)
+                .build();
+
+        if (order.getLines() != null) {
+            List<InvoiceLine> invoiceLines = order.getLines().stream()
+                    .map(roLine -> {
+                        BigDecimal totalHt = roLine.getTotalPrice();
+                        BigDecimal tvaRate = new BigDecimal("20.00");
+                        BigDecimal totalTtc = totalHt.add(totalHt.multiply(tvaRate).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP));
+                        return InvoiceLine.builder()
+                                .description(roLine.getDescription())
+                                .quantity(roLine.getQuantity())
+                                .unitPriceHt(roLine.getUnitPrice())
+                                .tvaRate(tvaRate)
+                                .totalHt(totalHt)
+                                .totalTtc(totalTtc)
+                                .invoice(invoice)
+                                .build();
+                    })
+                    .collect(Collectors.toList());
+            invoice.setLines(invoiceLines);
+
+            BigDecimal totalHt = invoiceLines.stream().map(InvoiceLine::getTotalHt).reduce(BigDecimal.ZERO, BigDecimal::add);
+            BigDecimal totalTtc = invoiceLines.stream().map(InvoiceLine::getTotalTtc).reduce(BigDecimal.ZERO, BigDecimal::add);
+            invoice.setTotalHt(totalHt);
+            invoice.setTotalTtc(totalTtc);
+            invoice.setTotalTva(totalTtc.subtract(totalHt));
+        }
+
+        Invoice saved = invoiceService.createInvoice(garageId, invoice);
+
+        // Mark repair order as invoiced
+        repairOrderService.updateStatus(repairOrderId, garageId, RepairOrderStatus.INVOICED);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(saved));
+    }
+
+    @PostMapping("/from-quote/{quoteId}")
+    @Transactional
+    public ResponseEntity<InvoiceResponse> createFromQuote(@PathVariable UUID garageId,
+                                                            @PathVariable UUID quoteId) {
+        Quote quote = quoteService.getQuoteById(quoteId, garageId);
+
+        Invoice invoice = Invoice.builder()
+                .dueDate(LocalDate.now().plusDays(30))
+                .notes("Facture creee a partir du devis " + quote.getQuoteNumber())
+                .status(InvoiceStatus.DRAFT)
+                .client(quote.getClient())
+                .quote(quote)
+                .build();
+
+        if (quote.getLines() != null) {
+            List<InvoiceLine> invoiceLines = quote.getLines().stream()
+                    .map(ql -> InvoiceLine.builder()
+                            .description(ql.getDescription())
+                            .quantity(ql.getQuantity())
+                            .unitPriceHt(ql.getUnitPriceHt())
+                            .tvaRate(ql.getTvaRate())
+                            .totalHt(ql.getTotalHt())
+                            .totalTtc(ql.getTotalTtc())
+                            .invoice(invoice)
+                            .build())
+                    .collect(Collectors.toList());
+            invoice.setLines(invoiceLines);
+
+            invoice.setTotalHt(quote.getTotalHt());
+            invoice.setTotalTtc(quote.getTotalTtc());
+            invoice.setTotalTva(quote.getTotalTva());
+        }
+
+        Invoice saved = invoiceService.createInvoice(garageId, invoice);
+        return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(saved));
     }
 
     private InvoiceResponse mapToResponse(Invoice invoice) {

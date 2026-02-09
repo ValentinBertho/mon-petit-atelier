@@ -1,5 +1,6 @@
 package com.monpetitatelier.entity;
 
+import com.monpetitatelier.entity.enums.VehicleType;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -14,8 +15,16 @@ import java.time.LocalDate;
 @Builder
 public class Vehicle extends BaseEntity {
 
-    @Column(name = "registration_number", nullable = false)
+    @Column(name = "registration_number")
     private String registrationNumber;
+
+    @Column(name = "serial_number")
+    private String serialNumber;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "vehicle_type", nullable = false)
+    @Builder.Default
+    private VehicleType vehicleType = VehicleType.AUTO;
 
     @Column
     private String brand;

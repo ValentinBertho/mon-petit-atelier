@@ -22,4 +22,6 @@ public interface RepairOrderRepository extends JpaRepository<RepairOrder, UUID> 
     Optional<RepairOrder> findTopByGarageIdOrderByCreatedAtDesc(UUID garageId);
 
     List<RepairOrder> findByClientId(UUID clientId);
+
+    Optional<RepairOrder> findByAppointmentId(UUID appointmentId);
 }

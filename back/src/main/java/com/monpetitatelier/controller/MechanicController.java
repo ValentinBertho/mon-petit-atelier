@@ -1,0 +1,86 @@
+package com.monpetitatelier.controller;
+
+import com.monpetitatelier.entity.User;
+import com.monpetitatelier.entity.enums.UserRole;
+import com.monpetitatelier.exception.ResourceNotFoundException;
+import com.monpetitatelier.repository.GarageRepository;
+import com.monpetitatelier.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+@RestController
+@RequestMapping("/garages/{garageId}/mechanics")
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class MechanicController {
+
+    private final UserRepository userRepository;
+    private final GarageRepository garageRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    @GetMapping
+    public ResponseEntity<List<Map<String, Object>>> listMechanics(@PathVariable UUID garageId) {
+        List<User> mechanics = userRepository.findByGarageIdAndRole(garageId, UserRole.MECHANIC);
+        return ResponseEntity.ok(mechanics.stream().map(this::mapMechanic).collect(Collectors.toList()));
+    }
+
+    @PostMapping
+    @Transactional
+    public ResponseEntity<Map<String, Object>> addMechanic(@PathVariable UUID garageId,
+                                                            @RequestBody Map<String, String> request) {
+        var garage = garageRepository.findById(garageId)
+                .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
+
+        User mechanic = User.builder()
+                .email(request.get("email"))
+                .password(passwordEncoder.encode(request.get("password")))
+                .firstName(request.get("firstName"))
+                .lastName(request.get("lastName"))
+                .phone(request.getOrDefault("phone", null))
+                .role(UserRole.MECHANIC)
+                .garage(garage)
+                .enabled(true)
+                .build();
+
+        User saved = userRepository.save(mechanic);
+        return ResponseEntity.status(HttpStatus.CREATED).body(mapMechanic(saved));
+    }
+
+    @PatchMapping("/{id}/toggle-status")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> toggleMechanicStatus(@PathVariable UUID garageId,
+                                                                     @PathVariable UUID id) {
+        User mechanic = userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("User", "id", id));
+        mechanic.setEnabled(!mechanic.isEnabled());
+        return ResponseEntity.ok(mapMechanic(userRepository.save(mechanic)));
+    }
+
+    @DeleteMapping("/{id}")
+    @Transactional
+    public ResponseEntity<Void> deleteMechanic(@PathVariable UUID garageId, @PathVariable UUID id) {
+        User mechanic = userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("User", "id", id));
+        userRepository.delete(mechanic);
+        return ResponseEntity.noContent().build();
+    }
+
+    private Map<String, Object> mapMechanic(User u) {
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("id", u.getId());
+        map.put("email", u.getEmail());
+        map.put("firstName", u.getFirstName());
+        map.put("lastName", u.getLastName());
+        map.put("phone", u.getPhone());
+        map.put("enabled", u.isEnabled());
+        map.put("createdAt", u.getCreatedAt());
+        return map;
+    }
+}

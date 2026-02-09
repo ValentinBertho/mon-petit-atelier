@@ -3,11 +3,15 @@ package com.monpetitatelier.controller;
 import com.monpetitatelier.dto.request.QuoteRequest;
 import com.monpetitatelier.dto.response.QuoteLineResponse;
 import com.monpetitatelier.dto.response.QuoteResponse;
+import com.monpetitatelier.entity.Invoice;
 import com.monpetitatelier.entity.Quote;
 import com.monpetitatelier.entity.QuoteLine;
+import com.monpetitatelier.entity.RepairOrder;
 import com.monpetitatelier.entity.enums.QuoteStatus;
+import com.monpetitatelier.repository.InvoiceRepository;
 import com.monpetitatelier.service.ClientService;
 import com.monpetitatelier.service.QuoteService;
+import com.monpetitatelier.service.RepairOrderService;
 import com.monpetitatelier.service.VehicleService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -19,8 +23,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -33,6 +39,8 @@ public class QuoteController {
     private final QuoteService quoteService;
     private final ClientService clientService;
     private final VehicleService vehicleService;
+    private final RepairOrderService repairOrderService;
+    private final InvoiceRepository invoiceRepository;
 
     @GetMapping
     public ResponseEntity<Page<QuoteResponse>> listQuotes(@PathVariable UUID garageId,
@@ -115,12 +123,50 @@ public class QuoteController {
         return ResponseEntity.ok(mapToResponse(quote));
     }
 
+    @PostMapping("/from-repair-order/{repairOrderId}")
+    @Transactional
+    public ResponseEntity<QuoteResponse> createFromRepairOrder(@PathVariable UUID garageId,
+                                                                @PathVariable UUID repairOrderId) {
+        RepairOrder order = repairOrderService.getRepairOrderById(repairOrderId, garageId);
+
+        Quote quote = Quote.builder()
+                .validUntil(LocalDate.now().plusDays(30))
+                .notes("Devis cree a partir de l'OR " + order.getOrderNumber())
+                .status(QuoteStatus.DRAFT)
+                .client(order.getClient())
+                .vehicle(order.getVehicle())
+                .repairOrder(order)
+                .build();
+
+        // Convert OR lines to quote lines
+        if (order.getLines() != null) {
+            List<QuoteLine> quoteLines = order.getLines().stream()
+                    .map(roLine -> QuoteLine.builder()
+                            .description(roLine.getDescription())
+                            .quantity(roLine.getQuantity())
+                            .unitPriceHt(roLine.getUnitPrice())
+                            .tvaRate(new BigDecimal("20.00"))
+                            .totalHt(roLine.getTotalPrice())
+                            .totalTtc(roLine.getTotalPrice().multiply(new BigDecimal("1.20")))
+                            .quote(quote)
+                            .build())
+                    .collect(Collectors.toList());
+            quote.setLines(quoteLines);
+        }
+
+        Quote saved = quoteService.createQuote(garageId, quote);
+        return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(saved));
+    }
+
     private QuoteResponse mapToResponse(Quote quote) {
         List<QuoteLineResponse> lineResponses = quote.getLines() != null
                 ? quote.getLines().stream()
                         .map(this::mapToLineResponse)
                         .collect(Collectors.toList())
                 : Collections.emptyList();
+
+        // Look up linked invoice
+        Optional<Invoice> linkedInvoice = invoiceRepository.findByQuoteId(quote.getId());
 
         return QuoteResponse.builder()
                 .id(quote.getId())
@@ -138,6 +184,10 @@ public class QuoteController {
                         ? quote.getVehicle().getBrand() + " " + quote.getVehicle().getModel()
                                 + " - " + quote.getVehicle().getRegistrationNumber()
                         : null)
+                .repairOrderNumber(quote.getRepairOrder() != null ? quote.getRepairOrder().getOrderNumber() : null)
+                .repairOrderId(quote.getRepairOrder() != null ? quote.getRepairOrder().getId() : null)
+                .linkedInvoiceNumber(linkedInvoice.map(Invoice::getInvoiceNumber).orElse(null))
+                .linkedInvoiceId(linkedInvoice.map(Invoice::getId).orElse(null))
                 .lines(lineResponses)
                 .createdAt(quote.getCreatedAt())
                 .build();

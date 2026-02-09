@@ -1,0 +1,74 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-add-garage-type
+      author: mon-petit-atelier
+      changes:
+        - addColumn:
+            tableName: garages
+            columns:
+              - column:
+                  name: garage_type
+                  type: varchar(20)
+                  defaultValue: AUTO
+                  constraints:
+                    nullable: false
+      rollback:
+        - dropColumn:
+            tableName: garages
+            columnName: garage_type
+
+  - changeSet:
+      id: 002-add-vehicle-type-and-serial
+      author: mon-petit-atelier
+      changes:
+        - addColumn:
+            tableName: vehicles
+            columns:
+              - column:
+                  name: vehicle_type
+                  type: varchar(20)
+                  defaultValue: AUTO
+                  constraints:
+                    nullable: false
+              - column:
+                  name: serial_number
+                  type: varchar(255)
+        - dropNotNullConstraint:
+            tableName: vehicles
+            columnName: registration_number
+            columnDataType: varchar(255)
+      rollback:
+        - dropColumn:
+            tableName: vehicles
+            columnName: vehicle_type
+        - dropColumn:
+            tableName: vehicles
+            columnName: serial_number
+        - addNotNullConstraint:
+            tableName: vehicles
+            columnName: registration_number
+            columnDataType: varchar(255)
+
+  - changeSet:
+      id: 002-add-quote-repair-order-link
+      author: mon-petit-atelier
+      changes:
+        - addColumn:
+            tableName: quotes
+            columns:
+              - column:
+                  name: repair_order_id
+                  type: uuid
+        - addForeignKeyConstraint:
+            baseTableName: quotes
+            baseColumnNames: repair_order_id
+            referencedTableName: repair_orders
+            referencedColumnNames: id
+            constraintName: fk_quotes_repair_order
+      rollback:
+        - dropForeignKeyConstraint:
+            baseTableName: quotes
+            constraintName: fk_quotes_repair_order
+        - dropColumn:
+            tableName: quotes
+            columnName: repair_order_id

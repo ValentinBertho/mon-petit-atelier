@@ -52,6 +52,10 @@ public class Quote extends BaseEntity {
     @JoinColumn(name = "vehicle_id")
     private Vehicle vehicle;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "repair_order_id")
+    private RepairOrder repairOrder;
+
     @OneToMany(mappedBy = "quote", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<QuoteLine> lines = new ArrayList<>();

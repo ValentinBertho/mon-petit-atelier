@@ -140,6 +140,11 @@ public class AppointmentService {
         return appointmentRepository.save(appointment);
     }
 
+    public Appointment getAppointmentById(UUID id) {
+        return appointmentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", id));
+    }
+
     public List<Appointment> getAppointmentsByGarage(UUID garageId, LocalDate date) {
         LocalDateTime start = date.atStartOfDay();
         LocalDateTime end = date.atTime(LocalTime.MAX);

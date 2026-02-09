@@ -42,6 +42,16 @@ public class RepairOrderResponse {
 
     private String mechanicFullName;
 
+    private UUID appointmentId;
+
+    private String linkedQuoteNumber;
+
+    private UUID linkedQuoteId;
+
+    private String linkedInvoiceNumber;
+
+    private UUID linkedInvoiceId;
+
     private List<RepairOrderLineResponse> lines;
 
     private LocalDateTime createdAt;

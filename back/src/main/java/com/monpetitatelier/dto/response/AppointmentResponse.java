@@ -38,5 +38,9 @@ public class AppointmentResponse {
 
     private String mechanicFullName;
 
+    private UUID linkedRepairOrderId;
+
+    private String linkedRepairOrderNumber;
+
     private LocalDateTime createdAt;
 }

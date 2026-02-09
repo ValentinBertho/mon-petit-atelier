@@ -37,6 +37,14 @@ public class QuoteResponse {
 
     private String vehicleInfo;
 
+    private String repairOrderNumber;
+
+    private UUID repairOrderId;
+
+    private String linkedInvoiceNumber;
+
+    private UUID linkedInvoiceId;
+
     private List<QuoteLineResponse> lines;
 
     private LocalDateTime createdAt;

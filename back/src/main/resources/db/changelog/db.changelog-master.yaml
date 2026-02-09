@@ -1,3 +1,5 @@
 databaseChangeLog:
   - include:
       file: db/changelog/changes/001-create-tables.yaml
+  - include:
+      file: db/changelog/changes/002-add-garage-type-vehicle-type-quote-ro-link.yaml

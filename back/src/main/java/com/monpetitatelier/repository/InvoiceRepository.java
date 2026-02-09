@@ -20,4 +20,8 @@ public interface InvoiceRepository extends JpaRepository<Invoice, UUID> {
     Page<Invoice> findByGarageId(UUID garageId, Pageable pageable);
 
     List<Invoice> findByClientId(UUID clientId);
+
+    Optional<Invoice> findByRepairOrderId(UUID repairOrderId);
+
+    Optional<Invoice> findByQuoteId(UUID quoteId);
 }

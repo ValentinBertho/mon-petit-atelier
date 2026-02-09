@@ -3,9 +3,15 @@ package com.monpetitatelier.controller;
 import com.monpetitatelier.dto.request.RepairOrderRequest;
 import com.monpetitatelier.dto.response.RepairOrderLineResponse;
 import com.monpetitatelier.dto.response.RepairOrderResponse;
+import com.monpetitatelier.entity.Appointment;
+import com.monpetitatelier.entity.Invoice;
+import com.monpetitatelier.entity.Quote;
 import com.monpetitatelier.entity.RepairOrder;
 import com.monpetitatelier.entity.RepairOrderLine;
 import com.monpetitatelier.entity.enums.RepairOrderStatus;
+import com.monpetitatelier.repository.InvoiceRepository;
+import com.monpetitatelier.repository.QuoteRepository;
+import com.monpetitatelier.service.AppointmentService;
 import com.monpetitatelier.service.ClientService;
 import com.monpetitatelier.service.RepairOrderService;
 import com.monpetitatelier.service.VehicleService;
@@ -20,6 +26,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -32,6 +39,9 @@ public class RepairOrderController {
     private final RepairOrderService repairOrderService;
     private final ClientService clientService;
     private final VehicleService vehicleService;
+    private final AppointmentService appointmentService;
+    private final QuoteRepository quoteRepository;
+    private final InvoiceRepository invoiceRepository;
 
     @GetMapping
     public ResponseEntity<Page<RepairOrderResponse>> listRepairOrders(@PathVariable UUID garageId,
@@ -124,12 +134,36 @@ public class RepairOrderController {
         return ResponseEntity.ok(mapToResponse(order));
     }
 
+    @PostMapping("/from-appointment/{appointmentId}")
+    @Transactional
+    public ResponseEntity<RepairOrderResponse> createFromAppointment(@PathVariable UUID garageId,
+                                                                      @PathVariable UUID appointmentId) {
+        Appointment appointment = appointmentService.getAppointmentById(appointmentId);
+
+        RepairOrder order = RepairOrder.builder()
+                .description(appointment.getService() != null ? appointment.getService().getName() : "")
+                .notes(appointment.getNotes())
+                .garage(appointment.getGarage())
+                .client(appointment.getClient())
+                .vehicle(appointment.getVehicle())
+                .mechanic(appointment.getMechanic())
+                .appointment(appointment)
+                .build();
+
+        RepairOrder saved = repairOrderService.createRepairOrder(garageId, order);
+        return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(saved));
+    }
+
     private RepairOrderResponse mapToResponse(RepairOrder order) {
         List<RepairOrderLineResponse> lineResponses = order.getLines() != null
                 ? order.getLines().stream()
                         .map(this::mapToLineResponse)
                         .collect(Collectors.toList())
                 : Collections.emptyList();
+
+        // Look up linked documents
+        Optional<Quote> linkedQuote = quoteRepository.findByRepairOrderId(order.getId());
+        Optional<Invoice> linkedInvoice = invoiceRepository.findByRepairOrderId(order.getId());
 
         return RepairOrderResponse.builder()
                 .id(order.getId())
@@ -152,6 +186,11 @@ public class RepairOrderController {
                 .mechanicFullName(order.getMechanic() != null
                         ? order.getMechanic().getFirstName() + " " + order.getMechanic().getLastName()
                         : null)
+                .appointmentId(order.getAppointment() != null ? order.getAppointment().getId() : null)
+                .linkedQuoteNumber(linkedQuote.map(Quote::getQuoteNumber).orElse(null))
+                .linkedQuoteId(linkedQuote.map(Quote::getId).orElse(null))
+                .linkedInvoiceNumber(linkedInvoice.map(Invoice::getInvoiceNumber).orElse(null))
+                .linkedInvoiceId(linkedInvoice.map(Invoice::getId).orElse(null))
                 .lines(lineResponses)
                 .createdAt(order.getCreatedAt())
                 .build();

@@ -17,4 +17,6 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     boolean existsByEmail(String email);
 
     List<User> findByGarageIdAndRole(UUID garageId, UserRole role);
+
+    List<User> findByGarageId(UUID garageId);
 }

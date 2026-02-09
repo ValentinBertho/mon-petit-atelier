@@ -1,5 +1,6 @@
 package com.monpetitatelier.entity;
 
+import com.monpetitatelier.entity.enums.GarageType;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -50,6 +51,11 @@ public class Garage extends BaseEntity {
 
     @Column(nullable = false)
     private boolean active = true;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "garage_type", nullable = false)
+    @Builder.Default
+    private GarageType garageType = GarageType.AUTO;
 
     @Column(name = "subscription_plan")
     private String subscriptionPlan;

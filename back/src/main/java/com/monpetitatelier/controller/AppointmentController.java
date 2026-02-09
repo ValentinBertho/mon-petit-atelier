@@ -5,7 +5,13 @@ import com.monpetitatelier.dto.response.AppointmentResponse;
 import com.monpetitatelier.dto.response.TimeSlotResponse;
 import com.monpetitatelier.entity.Appointment;
 import com.monpetitatelier.entity.GarageService;
+import com.monpetitatelier.entity.RepairOrder;
+import com.monpetitatelier.entity.User;
 import com.monpetitatelier.entity.enums.AppointmentStatus;
+import com.monpetitatelier.exception.ResourceNotFoundException;
+import com.monpetitatelier.repository.AppointmentRepository;
+import com.monpetitatelier.repository.RepairOrderRepository;
+import com.monpetitatelier.repository.UserRepository;
 import com.monpetitatelier.service.AppointmentService;
 import com.monpetitatelier.service.GarageManagementService;
 import com.monpetitatelier.service.VehicleService;
@@ -18,6 +24,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -30,6 +37,9 @@ public class AppointmentController {
     private final AppointmentService appointmentService;
     private final GarageManagementService garageManagementService;
     private final VehicleService vehicleService;
+    private final RepairOrderRepository repairOrderRepository;
+    private final AppointmentRepository appointmentRepository;
+    private final UserRepository userRepository;
 
     @GetMapping
     public ResponseEntity<List<AppointmentResponse>> listByDate(@PathVariable UUID garageId,
@@ -122,7 +132,23 @@ public class AppointmentController {
         return ResponseEntity.ok(mapToResponse(appointment));
     }
 
+    @PatchMapping("/{id}/assign-mechanic")
+    @Transactional
+    public ResponseEntity<AppointmentResponse> assignMechanic(@PathVariable UUID garageId,
+                                                               @PathVariable UUID id,
+                                                               @RequestParam UUID mechanicId) {
+        Appointment appointment = appointmentService.getAppointmentById(id);
+        User mechanic = userRepository.findById(mechanicId)
+                .orElseThrow(() -> new ResourceNotFoundException("User", "id", mechanicId));
+        appointment.setMechanic(mechanic);
+        Appointment saved = appointmentRepository.save(appointment);
+        return ResponseEntity.ok(mapToResponse(saved));
+    }
+
     private AppointmentResponse mapToResponse(Appointment appointment) {
+        // Look up linked repair order
+        Optional<RepairOrder> linkedRepairOrder = repairOrderRepository.findByAppointmentId(appointment.getId());
+
         return AppointmentResponse.builder()
                 .id(appointment.getId())
                 .startTime(appointment.getStartTime())
@@ -149,6 +175,8 @@ public class AppointmentController {
                 .mechanicFullName(appointment.getMechanic() != null
                         ? appointment.getMechanic().getFirstName() + " " + appointment.getMechanic().getLastName()
                         : null)
+                .linkedRepairOrderId(linkedRepairOrder.map(RepairOrder::getId).orElse(null))
+                .linkedRepairOrderNumber(linkedRepairOrder.map(RepairOrder::getOrderNumber).orElse(null))
                 .createdAt(appointment.getCreatedAt())
                 .build();
     }
