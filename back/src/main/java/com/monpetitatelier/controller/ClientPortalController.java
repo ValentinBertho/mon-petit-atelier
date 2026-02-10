@@ -306,7 +306,7 @@ public class ClientPortalController {
                 lineMap.put("quantity", line.getQuantity());
                 lineMap.put("unitPriceHt", line.getUnitPriceHt());
                 lineMap.put("totalHt", line.getTotalHt());
-                lineMap.put("vatRate", line.getVatRate());
+                lineMap.put("vatRate", line.getTvaRate());
                 return lineMap;
             }).collect(Collectors.toList());
             map.put("lines", lines);
@@ -352,7 +352,7 @@ public class ClientPortalController {
                 lineMap.put("quantity", line.getQuantity());
                 lineMap.put("unitPriceHt", line.getUnitPriceHt());
                 lineMap.put("totalHt", line.getTotalHt());
-                lineMap.put("vatRate", line.getVatRate());
+                lineMap.put("vatRate", line.getTvaRate());
                 return lineMap;
             }).collect(Collectors.toList());
             map.put("lines", lines);
