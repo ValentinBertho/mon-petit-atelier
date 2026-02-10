@@ -176,9 +176,9 @@ public class RepairOrderController {
                     .map(quoteLine -> RepairOrderLine.builder()
                             .description(quoteLine.getDescription())
                             .quantity(quoteLine.getQuantity())
-                            .unitPrice(quoteLine.getUnitPrice())
-                            .totalPrice(quoteLine.getTotalPrice())
-                            .lineType(quoteLine.getLineType())
+                            .unitPrice(quoteLine.getUnitPriceHt())
+                            .totalPrice(quoteLine.getTotalHt())
+                            .lineType("OTHER")
                             .repairOrder(order)
                             .build())
                     .collect(Collectors.toList());
