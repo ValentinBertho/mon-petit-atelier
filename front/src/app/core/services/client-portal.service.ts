@@ -40,4 +40,22 @@ export class ClientPortalService {
   getInvoices(): Observable<any[]> {
     return this.http.get<any[]>(`${this.apiUrl}/invoices`);
   }
+
+  getQuote(id: string): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/quotes/${id}`);
+  }
+
+  getInvoice(id: string): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/invoices/${id}`);
+  }
+
+  getRepairOrder(id: string): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/repair-orders/${id}`);
+  }
+
+  updateQuoteStatus(id: string, status: string): Observable<any> {
+    return this.http.patch<any>(`${this.apiUrl}/quotes/${id}/status`, null, {
+      params: { status }
+    });
+  }
 }

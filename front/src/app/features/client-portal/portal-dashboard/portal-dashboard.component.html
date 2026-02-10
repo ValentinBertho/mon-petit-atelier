@@ -65,13 +65,13 @@
       </div>
       @if (dashboard.activeRepairOrders?.length > 0) {
         @for (ro of dashboard.activeRepairOrders; track ro.id) {
-          <div class="list-item">
+          <a [routerLink]="['/mon-espace/reparations', ro.id]" class="list-item clickable">
             <div class="list-item-main">
               <span class="list-item-title">{{ ro.orderNumber }}</span>
               <span class="list-item-sub">{{ ro.description }}</span>
             </div>
             <span class="badge badge-{{ ro.status }}">{{ statusLabels[ro.status] || ro.status }}</span>
-          </div>
+          </a>
         }
       } @else {
         <p class="empty-text">Aucune reparation en cours</p>
@@ -86,7 +86,7 @@
       </div>
       @if (dashboard.unpaidInvoices?.length > 0) {
         @for (inv of dashboard.unpaidInvoices; track inv.id) {
-          <div class="list-item">
+          <a [routerLink]="['/mon-espace/factures', inv.id]" class="list-item clickable">
             <div class="list-item-main">
               <span class="list-item-title">{{ inv.invoiceNumber }}</span>
               <span class="list-item-sub">Echeance : {{ inv.dueDate | date:'dd/MM/yyyy' }}</span>
@@ -95,7 +95,7 @@
               <span class="amount">{{ inv.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</span>
               <span class="badge badge-{{ inv.status }}">{{ statusLabels[inv.status] || inv.status }}</span>
             </div>
-          </div>
+          </a>
         }
       } @else {
         <p class="empty-text">Toutes vos factures sont a jour</p>

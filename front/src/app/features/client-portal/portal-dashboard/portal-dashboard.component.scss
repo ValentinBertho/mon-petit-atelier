@@ -53,6 +53,19 @@
   &:last-of-type {
     border-bottom: none;
   }
+
+  &.clickable {
+    text-decoration: none;
+    color: inherit;
+    transition: background 0.2s;
+    padding: 12px 8px;
+    margin: 0 -8px;
+    border-radius: 6px;
+
+    &:hover {
+      background: var(--bg, #f8fafc);
+    }
+  }
 }
 
 .list-item-main {

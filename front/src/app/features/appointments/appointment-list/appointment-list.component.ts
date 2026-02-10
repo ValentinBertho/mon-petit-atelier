@@ -20,9 +20,20 @@ export class AppointmentListComponent implements OnInit {
   private authService = inject(AuthService);
 
   appointments: Appointment[] = [];
+  filteredAppointments: Appointment[] = [];
   loading = true;
   selectedDate: string;
+  selectedStatus: string = 'ALL';
   creatingRO: Record<string, boolean> = {};
+
+  statusOptions = [
+    { value: 'ALL', label: 'Tous les statuts' },
+    { value: 'PENDING', label: 'En attente' },
+    { value: 'CONFIRMED', label: 'Confirmé' },
+    { value: 'IN_PROGRESS', label: 'En cours' },
+    { value: 'COMPLETED', label: 'Terminé' },
+    { value: 'CANCELLED', label: 'Annulé' }
+  ];
 
   constructor() {
     this.selectedDate = new Date().toISOString().split('T')[0];
@@ -40,6 +51,7 @@ export class AppointmentListComponent implements OnInit {
     this.appointmentService.getAppointments(garageId, this.selectedDate).subscribe({
       next: (data) => {
         this.appointments = data;
+        this.applyFilters();
         this.loading = false;
       },
       error: () => {
@@ -48,8 +60,21 @@ export class AppointmentListComponent implements OnInit {
     });
   }
 
+  applyFilters(): void {
+    this.filteredAppointments = this.appointments.filter(apt => {
+      if (this.selectedStatus !== 'ALL' && apt.status !== this.selectedStatus) {
+        return false;
+      }
+      return true;
+    });
+  }
+
   onDateChange(): void {
     this.loadAppointments();
+  }
+
+  onStatusChange(): void {
+    this.applyFilters();
   }
 
   getStatusBadgeClass(status: string): string {

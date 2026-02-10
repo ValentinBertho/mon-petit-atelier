@@ -11,12 +11,18 @@
     <label for="date">Date</label>
     <input id="date" type="date" class="form-control" [(ngModel)]="selectedDate" (change)="onDateChange()" />
   </div>
+  <div class="form-group">
+    <label for="status">Statut</label>
+    <select id="status" class="form-control" [(ngModel)]="selectedStatus" (change)="onStatusChange()">
+      <option *ngFor="let opt of statusOptions" [value]="opt.value">{{ opt.label }}</option>
+    </select>
+  </div>
 </div>
 
 <div class="loading" *ngIf="loading">Chargement...</div>
 
 <div class="card" *ngIf="!loading">
-  <div class="table-container" *ngIf="appointments.length > 0">
+  <div class="table-container" *ngIf="filteredAppointments.length > 0">
     <table>
       <thead>
         <tr>
@@ -30,7 +36,7 @@
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let apt of appointments">
+        <tr *ngFor="let apt of filteredAppointments">
           <td>{{ apt.startTime | date:'HH:mm' }} - {{ apt.endTime | date:'HH:mm' }}</td>
           <td><strong>{{ apt.clientFullName }}</strong></td>
           <td>{{ apt.clientPhone || '-' }}</td>
@@ -60,6 +66,11 @@
         </tr>
       </tbody>
     </table>
+  </div>
+
+  <div class="empty-state" *ngIf="filteredAppointments.length === 0 && appointments.length > 0">
+    <h3>Aucun résultat</h3>
+    <p>Aucun rendez-vous ne correspond aux filtres sélectionnés.</p>
   </div>
 
   <div class="empty-state" *ngIf="appointments.length === 0">

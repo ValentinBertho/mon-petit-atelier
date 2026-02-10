@@ -1,0 +1,75 @@
+import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterLink, ActivatedRoute } from '@angular/router';
+import { ClientPortalService } from '../../../core/services/client-portal.service';
+
+@Component({
+  selector: 'app-portal-quote-detail',
+  standalone: true,
+  imports: [CommonModule, RouterLink],
+  templateUrl: './portal-quote-detail.component.html',
+  styleUrl: './portal-quote-detail.component.scss'
+})
+export class PortalQuoteDetailComponent implements OnInit {
+  private portalService = inject(ClientPortalService);
+  private route = inject(ActivatedRoute);
+
+  quote: any = null;
+  loading = true;
+  updating = false;
+
+  readonly statusLabels: Record<string, string> = {
+    DRAFT: 'Brouillon',
+    SENT: 'Envoye',
+    ACCEPTED: 'Accepte',
+    REFUSED: 'Refuse'
+  };
+
+  ngOnInit(): void {
+    const id = this.route.snapshot.paramMap.get('id');
+    if (id) {
+      this.loadQuote(id);
+    }
+  }
+
+  loadQuote(id: string): void {
+    this.loading = true;
+    this.portalService.getQuote(id).subscribe({
+      next: (data) => {
+        this.quote = data;
+        this.loading = false;
+      },
+      error: () => {
+        this.loading = false;
+      }
+    });
+  }
+
+  acceptQuote(): void {
+    if (!confirm('Accepter ce devis ?')) return;
+    this.updating = true;
+    this.portalService.updateQuoteStatus(this.quote.id, 'ACCEPTED').subscribe({
+      next: (data) => {
+        this.quote = data;
+        this.updating = false;
+      },
+      error: () => {
+        this.updating = false;
+      }
+    });
+  }
+
+  refuseQuote(): void {
+    if (!confirm('Refuser ce devis ?')) return;
+    this.updating = true;
+    this.portalService.updateQuoteStatus(this.quote.id, 'REFUSED').subscribe({
+      next: (data) => {
+        this.quote = data;
+        this.updating = false;
+      },
+      error: () => {
+        this.updating = false;
+      }
+    });
+  }
+}

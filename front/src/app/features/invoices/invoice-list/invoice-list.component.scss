@@ -1,5 +1,29 @@
+.invoice-number-link {
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
 .actions-cell {
   display: flex;
   gap: 4px;
   flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  white-space: nowrap;
+}
+
+table {
+  td, th {
+    vertical-align: middle;
+    padding: 12px 8px;
+  }
+
+  th {
+    white-space: nowrap;
+  }
 }

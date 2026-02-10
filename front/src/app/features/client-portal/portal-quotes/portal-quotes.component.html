@@ -20,18 +20,26 @@
               <th class="text-right">Total HT</th>
               <th class="text-right">Total TTC</th>
               <th>Date</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody>
             @for (q of quotes; track q.id) {
               <tr>
-                <td><span class="font-semibold">{{ q.quoteNumber }}</span></td>
+                <td><a [routerLink]="['/mon-espace/devis', q.id]" class="quote-link">{{ q.quoteNumber }}</a></td>
                 <td>{{ q.vehicleInfo || '-' }}</td>
                 <td><span class="badge badge-{{ q.status }}">{{ statusLabels[q.status] || q.status }}</span></td>
                 <td>{{ q.validUntil | date:'dd/MM/yyyy' }}</td>
                 <td class="text-right">{{ q.totalHt | currency:'EUR':'symbol':'1.2-2' }}</td>
                 <td class="text-right font-semibold">{{ q.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</td>
                 <td>{{ q.createdAt | date:'dd/MM/yyyy' }}</td>
+                <td class="actions-cell">
+                  <a [routerLink]="['/mon-espace/devis', q.id]" class="btn btn-sm btn-info"><i class="fas fa-eye"></i></a>
+                  @if (q.status === 'SENT') {
+                    <button class="btn btn-sm btn-success" (click)="acceptQuote(q.id)" [disabled]="updating[q.id]">Accepter</button>
+                    <button class="btn btn-sm btn-danger" (click)="refuseQuote(q.id)" [disabled]="updating[q.id]">Refuser</button>
+                  }
+                </td>
               </tr>
             }
           </tbody>

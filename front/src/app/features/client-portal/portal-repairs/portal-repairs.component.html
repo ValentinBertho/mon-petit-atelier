@@ -19,17 +19,21 @@
               <th>Statut</th>
               <th class="text-right">Montant</th>
               <th>Date</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody>
             @for (ro of orders; track ro.id) {
               <tr>
-                <td><span class="font-semibold">{{ ro.orderNumber }}</span></td>
+                <td><a [routerLink]="['/mon-espace/reparations', ro.id]" class="order-link">{{ ro.orderNumber }}</a></td>
                 <td>{{ ro.description }}</td>
                 <td>{{ ro.vehicleInfo }}</td>
                 <td><span class="badge badge-{{ ro.status }}">{{ statusLabels[ro.status] || ro.status }}</span></td>
                 <td class="text-right">{{ ro.totalAmount | currency:'EUR':'symbol':'1.2-2' }}</td>
                 <td>{{ ro.createdAt | date:'dd/MM/yyyy' }}</td>
+                <td class="actions-cell">
+                  <a [routerLink]="['/mon-espace/reparations', ro.id]" class="btn btn-sm btn-info"><i class="fas fa-eye"></i></a>
+                </td>
               </tr>
             }
           </tbody>

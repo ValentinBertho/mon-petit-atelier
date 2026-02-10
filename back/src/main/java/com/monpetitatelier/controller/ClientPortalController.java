@@ -266,6 +266,175 @@ public class ClientPortalController {
         return ResponseEntity.ok(dashboard);
     }
 
+    // GET /client-portal/quotes/{id} - Get quote detail
+    @GetMapping("/quotes/{id}")
+    public ResponseEntity<Map<String, Object>> getQuote(@AuthenticationPrincipal UserPrincipal principal,
+                                                        @PathVariable UUID id) {
+        Client client = getClientByUser(principal);
+        Quote quote = quoteRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Quote", "id", id));
+
+        // Verify this quote belongs to the client
+        if (!quote.getClient().getId().equals(client.getId())) {
+            throw new ResourceNotFoundException("Quote", "id", id);
+        }
+
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("id", quote.getId());
+        map.put("quoteNumber", quote.getQuoteNumber());
+        map.put("status", quote.getStatus().name());
+        map.put("validUntil", quote.getValidUntil());
+        map.put("totalHt", quote.getTotalHt());
+        map.put("totalTtc", quote.getTotalTtc());
+        map.put("notes", quote.getNotes());
+        map.put("createdAt", quote.getCreatedAt());
+
+        if (quote.getVehicle() != null) {
+            map.put("vehicleInfo", quote.getVehicle().getBrand() + " " + quote.getVehicle().getModel() + " - " + quote.getVehicle().getRegistrationNumber());
+        }
+
+        if (quote.getGarage() != null) {
+            map.put("garageName", quote.getGarage().getName());
+        }
+
+        // Include lines
+        if (quote.getLines() != null) {
+            List<Map<String, Object>> lines = quote.getLines().stream().map(line -> {
+                Map<String, Object> lineMap = new LinkedHashMap<>();
+                lineMap.put("id", line.getId());
+                lineMap.put("description", line.getDescription());
+                lineMap.put("quantity", line.getQuantity());
+                lineMap.put("unitPriceHt", line.getUnitPriceHt());
+                lineMap.put("totalHt", line.getTotalHt());
+                lineMap.put("vatRate", line.getVatRate());
+                return lineMap;
+            }).collect(Collectors.toList());
+            map.put("lines", lines);
+        }
+
+        return ResponseEntity.ok(map);
+    }
+
+    // GET /client-portal/invoices/{id} - Get invoice detail
+    @GetMapping("/invoices/{id}")
+    public ResponseEntity<Map<String, Object>> getInvoice(@AuthenticationPrincipal UserPrincipal principal,
+                                                          @PathVariable UUID id) {
+        Client client = getClientByUser(principal);
+        Invoice invoice = invoiceRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Invoice", "id", id));
+
+        // Verify this invoice belongs to the client
+        if (!invoice.getClient().getId().equals(client.getId())) {
+            throw new ResourceNotFoundException("Invoice", "id", id);
+        }
+
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("id", invoice.getId());
+        map.put("invoiceNumber", invoice.getInvoiceNumber());
+        map.put("status", invoice.getStatus().name());
+        map.put("issueDate", invoice.getIssueDate());
+        map.put("dueDate", invoice.getDueDate());
+        map.put("totalHt", invoice.getTotalHt());
+        map.put("totalTtc", invoice.getTotalTtc());
+        map.put("notes", invoice.getNotes());
+        map.put("createdAt", invoice.getCreatedAt());
+
+        if (invoice.getGarage() != null) {
+            map.put("garageName", invoice.getGarage().getName());
+        }
+
+        // Include lines
+        if (invoice.getLines() != null) {
+            List<Map<String, Object>> lines = invoice.getLines().stream().map(line -> {
+                Map<String, Object> lineMap = new LinkedHashMap<>();
+                lineMap.put("id", line.getId());
+                lineMap.put("description", line.getDescription());
+                lineMap.put("quantity", line.getQuantity());
+                lineMap.put("unitPriceHt", line.getUnitPriceHt());
+                lineMap.put("totalHt", line.getTotalHt());
+                lineMap.put("vatRate", line.getVatRate());
+                return lineMap;
+            }).collect(Collectors.toList());
+            map.put("lines", lines);
+        }
+
+        return ResponseEntity.ok(map);
+    }
+
+    // GET /client-portal/repair-orders/{id} - Get repair order detail
+    @GetMapping("/repair-orders/{id}")
+    public ResponseEntity<Map<String, Object>> getRepairOrder(@AuthenticationPrincipal UserPrincipal principal,
+                                                              @PathVariable UUID id) {
+        Client client = getClientByUser(principal);
+        RepairOrder order = repairOrderRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("RepairOrder", "id", id));
+
+        // Verify this order belongs to the client
+        if (!order.getClient().getId().equals(client.getId())) {
+            throw new ResourceNotFoundException("RepairOrder", "id", id);
+        }
+
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("id", order.getId());
+        map.put("orderNumber", order.getOrderNumber());
+        map.put("status", order.getStatus().name());
+        map.put("description", order.getDescription());
+        map.put("notes", order.getNotes());
+        map.put("totalAmount", order.getTotalAmount());
+        map.put("createdAt", order.getCreatedAt());
+
+        if (order.getVehicle() != null) {
+            map.put("vehicleInfo", order.getVehicle().getBrand() + " " + order.getVehicle().getModel() + " - " + order.getVehicle().getRegistrationNumber());
+        }
+
+        if (order.getGarage() != null) {
+            map.put("garageName", order.getGarage().getName());
+        }
+
+        // Include lines
+        if (order.getLines() != null) {
+            List<Map<String, Object>> lines = order.getLines().stream().map(line -> {
+                Map<String, Object> lineMap = new LinkedHashMap<>();
+                lineMap.put("id", line.getId());
+                lineMap.put("description", line.getDescription());
+                lineMap.put("quantity", line.getQuantity());
+                lineMap.put("unitPrice", line.getUnitPrice());
+                lineMap.put("totalPrice", line.getTotalPrice());
+                lineMap.put("lineType", line.getLineType());
+                return lineMap;
+            }).collect(Collectors.toList());
+            map.put("lines", lines);
+        }
+
+        return ResponseEntity.ok(map);
+    }
+
+    // PATCH /client-portal/quotes/{id}/status - Accept or refuse a quote
+    @PatchMapping("/quotes/{id}/status")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> updateQuoteStatus(@AuthenticationPrincipal UserPrincipal principal,
+                                                                  @PathVariable UUID id,
+                                                                  @RequestParam String status) {
+        Client client = getClientByUser(principal);
+        Quote quote = quoteRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Quote", "id", id));
+
+        // Verify this quote belongs to the client
+        if (!quote.getClient().getId().equals(client.getId())) {
+            throw new ResourceNotFoundException("Quote", "id", id);
+        }
+
+        // Only allow ACCEPTED or REFUSED status changes for clients
+        if (!"ACCEPTED".equals(status) && !"REFUSED".equals(status)) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        quote.setStatus(QuoteStatus.valueOf(status));
+        quoteRepository.save(quote);
+
+        return getQuote(principal, id);
+    }
+
     private Client getClientByUser(UserPrincipal principal) {
         return clientRepository.findByUserId(principal.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Client", "userId", principal.getId()));

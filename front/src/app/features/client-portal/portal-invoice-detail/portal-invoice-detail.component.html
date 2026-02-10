@@ -1,0 +1,84 @@
+<div class="page-header">
+  <div>
+    <a routerLink="/mon-espace/factures" class="back-link"><i class="fas fa-arrow-left"></i> Retour</a>
+    <h1>Facture {{ invoice?.invoiceNumber }}</h1>
+  </div>
+</div>
+
+@if (loading) {
+  <div class="loading"><div class="spinner"></div> Chargement...</div>
+}
+
+@if (!loading && invoice) {
+  <div class="card">
+    <div class="card-body">
+      <div class="detail-grid">
+        <div class="detail-item">
+          <span class="detail-label">Statut</span>
+          <span class="badge badge-{{ invoice.status }}">{{ statusLabels[invoice.status] || invoice.status }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Date d'emission</span>
+          <span class="detail-value">{{ invoice.issueDate | date:'dd/MM/yyyy' }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Date d'echeance</span>
+          <span class="detail-value">{{ invoice.dueDate | date:'dd/MM/yyyy' }}</span>
+        </div>
+        @if (invoice.garageName) {
+          <div class="detail-item">
+            <span class="detail-label">Garage</span>
+            <span class="detail-value">{{ invoice.garageName }}</span>
+          </div>
+        }
+      </div>
+
+      @if (invoice.notes) {
+        <div class="notes-section">
+          <h3>Notes</h3>
+          <p>{{ invoice.notes }}</p>
+        </div>
+      }
+
+      @if (invoice.lines && invoice.lines.length > 0) {
+        <div class="lines-section">
+          <h3>Details</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Description</th>
+                <th class="text-center">Quantite</th>
+                <th class="text-right">Prix unitaire HT</th>
+                <th class="text-right">Total HT</th>
+                <th class="text-center">TVA</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (line of invoice.lines; track line.id) {
+                <tr>
+                  <td>{{ line.description }}</td>
+                  <td class="text-center">{{ line.quantity }}</td>
+                  <td class="text-right">{{ line.unitPriceHt | currency:'EUR':'symbol':'1.2-2' }}</td>
+                  <td class="text-right">{{ line.totalHt | currency:'EUR':'symbol':'1.2-2' }}</td>
+                  <td class="text-center">{{ line.vatRate }}%</td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3" class="text-right"><strong>Total HT</strong></td>
+                <td class="text-right"><strong>{{ invoice.totalHt | currency:'EUR':'symbol':'1.2-2' }}</strong></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td colspan="3" class="text-right"><strong>Total TTC</strong></td>
+                <td class="text-right"><strong>{{ invoice.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</strong></td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      }
+    </div>
+  </div>
+}

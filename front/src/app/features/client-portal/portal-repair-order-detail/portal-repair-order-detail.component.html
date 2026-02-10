@@ -1,0 +1,85 @@
+<div class="page-header">
+  <div>
+    <a routerLink="/mon-espace/reparations" class="back-link"><i class="fas fa-arrow-left"></i> Retour</a>
+    <h1>Reparation {{ order?.orderNumber }}</h1>
+  </div>
+</div>
+
+@if (loading) {
+  <div class="loading"><div class="spinner"></div> Chargement...</div>
+}
+
+@if (!loading && order) {
+  <div class="card">
+    <div class="card-body">
+      <div class="detail-grid">
+        <div class="detail-item">
+          <span class="detail-label">Statut</span>
+          <span class="badge badge-{{ order.status }}">{{ statusLabels[order.status] || order.status }}</span>
+        </div>
+        @if (order.vehicleInfo) {
+          <div class="detail-item">
+            <span class="detail-label">Vehicule</span>
+            <span class="detail-value">{{ order.vehicleInfo }}</span>
+          </div>
+        }
+        @if (order.garageName) {
+          <div class="detail-item">
+            <span class="detail-label">Garage</span>
+            <span class="detail-value">{{ order.garageName }}</span>
+          </div>
+        }
+        <div class="detail-item">
+          <span class="detail-label">Date de creation</span>
+          <span class="detail-value">{{ order.createdAt | date:'dd/MM/yyyy' }}</span>
+        </div>
+      </div>
+
+      @if (order.description) {
+        <div class="description-section">
+          <h3>Description</h3>
+          <p>{{ order.description }}</p>
+        </div>
+      }
+
+      @if (order.notes) {
+        <div class="notes-section">
+          <h3>Notes</h3>
+          <p>{{ order.notes }}</p>
+        </div>
+      }
+
+      @if (order.lines && order.lines.length > 0) {
+        <div class="lines-section">
+          <h3>Details des travaux</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Description</th>
+                <th class="text-center">Quantite</th>
+                <th class="text-right">Prix unitaire</th>
+                <th class="text-right">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (line of order.lines; track line.id) {
+                <tr>
+                  <td>{{ line.description }}</td>
+                  <td class="text-center">{{ line.quantity }}</td>
+                  <td class="text-right">{{ line.unitPrice | currency:'EUR':'symbol':'1.2-2' }}</td>
+                  <td class="text-right">{{ line.totalPrice | currency:'EUR':'symbol':'1.2-2' }}</td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3" class="text-right"><strong>Montant total</strong></td>
+                <td class="text-right"><strong>{{ order.totalAmount | currency:'EUR':'symbol':'1.2-2' }}</strong></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      }
+    </div>
+  </div>
+}

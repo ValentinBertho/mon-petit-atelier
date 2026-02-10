@@ -1,0 +1,101 @@
+<div class="page-header">
+  <div>
+    <a routerLink="/mon-espace/devis" class="back-link"><i class="fas fa-arrow-left"></i> Retour</a>
+    <h1>Devis {{ quote?.quoteNumber }}</h1>
+  </div>
+</div>
+
+@if (loading) {
+  <div class="loading"><div class="spinner"></div> Chargement...</div>
+}
+
+@if (!loading && quote) {
+  <div class="card">
+    <div class="card-body">
+      <div class="detail-grid">
+        <div class="detail-item">
+          <span class="detail-label">Statut</span>
+          <span class="badge badge-{{ quote.status }}">{{ statusLabels[quote.status] || quote.status }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Valide jusqu'au</span>
+          <span class="detail-value">{{ quote.validUntil | date:'dd/MM/yyyy' }}</span>
+        </div>
+        @if (quote.vehicleInfo) {
+          <div class="detail-item">
+            <span class="detail-label">Vehicule</span>
+            <span class="detail-value">{{ quote.vehicleInfo }}</span>
+          </div>
+        }
+        @if (quote.garageName) {
+          <div class="detail-item">
+            <span class="detail-label">Garage</span>
+            <span class="detail-value">{{ quote.garageName }}</span>
+          </div>
+        }
+        <div class="detail-item">
+          <span class="detail-label">Date de creation</span>
+          <span class="detail-value">{{ quote.createdAt | date:'dd/MM/yyyy' }}</span>
+        </div>
+      </div>
+
+      @if (quote.notes) {
+        <div class="notes-section">
+          <h3>Notes</h3>
+          <p>{{ quote.notes }}</p>
+        </div>
+      }
+
+      @if (quote.lines && quote.lines.length > 0) {
+        <div class="lines-section">
+          <h3>Details</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Description</th>
+                <th class="text-center">Quantite</th>
+                <th class="text-right">Prix unitaire HT</th>
+                <th class="text-right">Total HT</th>
+                <th class="text-center">TVA</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (line of quote.lines; track line.id) {
+                <tr>
+                  <td>{{ line.description }}</td>
+                  <td class="text-center">{{ line.quantity }}</td>
+                  <td class="text-right">{{ line.unitPriceHt | currency:'EUR':'symbol':'1.2-2' }}</td>
+                  <td class="text-right">{{ line.totalHt | currency:'EUR':'symbol':'1.2-2' }}</td>
+                  <td class="text-center">{{ line.vatRate }}%</td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3" class="text-right"><strong>Total HT</strong></td>
+                <td class="text-right"><strong>{{ quote.totalHt | currency:'EUR':'symbol':'1.2-2' }}</strong></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td colspan="3" class="text-right"><strong>Total TTC</strong></td>
+                <td class="text-right"><strong>{{ quote.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</strong></td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      }
+
+      @if (quote.status === 'SENT') {
+        <div class="action-buttons">
+          <button class="btn btn-success" (click)="acceptQuote()" [disabled]="updating">
+            {{ updating ? 'Traitement...' : 'Accepter ce devis' }}
+          </button>
+          <button class="btn btn-danger" (click)="refuseQuote()" [disabled]="updating">
+            {{ updating ? 'Traitement...' : 'Refuser ce devis' }}
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+}
