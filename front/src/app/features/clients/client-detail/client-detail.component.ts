@@ -3,9 +3,15 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ClientService } from '../../../core/services/client.service';
 import { VehicleService } from '../../../core/services/vehicle.service';
+import { RepairOrderService } from '../../../core/services/repair-order.service';
+import { QuoteService } from '../../../core/services/quote.service';
+import { InvoiceService } from '../../../core/services/invoice.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Client } from '../../../core/models/client.model';
 import { Vehicle } from '../../../core/models/vehicle.model';
+import { RepairOrder } from '../../../core/models/repair-order.model';
+import { Quote } from '../../../core/models/quote.model';
+import { Invoice } from '../../../core/models/invoice.model';
 
 @Component({
   selector: 'app-client-detail',
@@ -19,13 +25,23 @@ export class ClientDetailComponent implements OnInit {
   private router = inject(Router);
   private clientService = inject(ClientService);
   private vehicleService = inject(VehicleService);
+  private repairOrderService = inject(RepairOrderService);
+  private quoteService = inject(QuoteService);
+  private invoiceService = inject(InvoiceService);
   private authService = inject(AuthService);
 
   client: Client | null = null;
   vehicles: Vehicle[] = [];
+  repairOrders: RepairOrder[] = [];
+  quotes: Quote[] = [];
+  invoices: Invoice[] = [];
+
   loading = true;
   loadingVehicles = false;
+  loadingHistory = false;
   error = '';
+
+  activeTab: 'vehicles' | 'repair-orders' | 'quotes' | 'invoices' = 'vehicles';
 
   private garageId = '';
   private clientId = '';
@@ -66,11 +82,87 @@ export class ClientDetailComponent implements OnInit {
       next: (vehicles) => {
         this.vehicles = vehicles;
         this.loadingVehicles = false;
+        this.loadHistory();
       },
       error: () => {
         this.loadingVehicles = false;
       }
     });
+  }
+
+  private loadHistory(): void {
+    this.loadingHistory = true;
+
+    this.repairOrderService.getByClient(this.garageId, this.clientId).subscribe({
+      next: (repairOrders) => {
+        this.repairOrders = repairOrders.sort((a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        );
+      },
+      error: (err) => {
+        console.error('Error loading repair orders:', err);
+      }
+    });
+
+    this.quoteService.getByClient(this.garageId, this.clientId).subscribe({
+      next: (quotes) => {
+        this.quotes = quotes.sort((a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        );
+      },
+      error: (err) => {
+        console.error('Error loading quotes:', err);
+      }
+    });
+
+    this.invoiceService.getByClient(this.garageId, this.clientId).subscribe({
+      next: (invoices) => {
+        this.invoices = invoices.sort((a, b) =>
+          new Date(b.issueDate).getTime() - new Date(a.issueDate).getTime()
+        );
+        this.loadingHistory = false;
+      },
+      error: (err) => {
+        console.error('Error loading invoices:', err);
+        this.loadingHistory = false;
+      }
+    });
+  }
+
+  setActiveTab(tab: 'vehicles' | 'repair-orders' | 'quotes' | 'invoices'): void {
+    this.activeTab = tab;
+  }
+
+  getStatusClass(status: string): string {
+    const statusMap: { [key: string]: string } = {
+      'DRAFT': 'status-draft',
+      'PENDING': 'status-pending',
+      'SENT': 'status-sent',
+      'ACCEPTED': 'status-accepted',
+      'REJECTED': 'status-rejected',
+      'IN_PROGRESS': 'status-in-progress',
+      'COMPLETED': 'status-completed',
+      'PAID': 'status-paid',
+      'CANCELLED': 'status-cancelled',
+      'OVERDUE': 'status-overdue'
+    };
+    return statusMap[status] || 'status-default';
+  }
+
+  getStatusLabel(status: string): string {
+    const statusLabels: { [key: string]: string } = {
+      'DRAFT': 'Brouillon',
+      'PENDING': 'En attente',
+      'SENT': 'Envoyé',
+      'ACCEPTED': 'Accepté',
+      'REJECTED': 'Refusé',
+      'IN_PROGRESS': 'En cours',
+      'COMPLETED': 'Terminé',
+      'PAID': 'Payé',
+      'CANCELLED': 'Annulé',
+      'OVERDUE': 'En retard'
+    };
+    return statusLabels[status] || status;
   }
 
   deleteClient(): void {

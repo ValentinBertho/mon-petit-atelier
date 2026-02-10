@@ -61,6 +61,13 @@ public class AppointmentController {
         return ResponseEntity.ok(responses);
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<AppointmentResponse> getAppointment(@PathVariable UUID garageId,
+                                                               @PathVariable UUID id) {
+        Appointment appointment = appointmentService.getAppointmentById(id);
+        return ResponseEntity.ok(mapToResponse(appointment));
+    }
+
     @GetMapping("/slots")
     public ResponseEntity<List<TimeSlotResponse>> getAvailableSlots(@PathVariable UUID garageId,
                                                                     @RequestParam LocalDate date,
@@ -143,6 +150,14 @@ public class AppointmentController {
         appointment.setMechanic(mechanic);
         Appointment saved = appointmentRepository.save(appointment);
         return ResponseEntity.ok(mapToResponse(saved));
+    }
+
+    @DeleteMapping("/{id}")
+    @Transactional
+    public ResponseEntity<Void> deleteAppointment(@PathVariable UUID garageId,
+                                                   @PathVariable UUID id) {
+        appointmentService.deleteAppointment(id);
+        return ResponseEntity.noContent().build();
     }
 
     private AppointmentResponse mapToResponse(Appointment appointment) {

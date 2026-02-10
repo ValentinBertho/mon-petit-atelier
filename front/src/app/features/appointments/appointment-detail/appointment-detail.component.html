@@ -1,0 +1,166 @@
+<div class="appointment-detail-container">
+  <div class="header">
+    <div class="header-left">
+      <button class="back-button" routerLink="/appointments">
+        <i class="fas fa-arrow-left"></i> Retour
+      </button>
+      <h1>Détails du rendez-vous</h1>
+    </div>
+    <div class="header-actions" *ngIf="appointment">
+      <button class="btn btn-secondary" (click)="editAppointment()">
+        <i class="fas fa-edit"></i> Modifier
+      </button>
+      <button class="btn btn-danger" (click)="deleteAppointment()">
+        <i class="fas fa-trash"></i> Supprimer
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading">
+    <i class="fas fa-spinner fa-spin"></i> Chargement...
+  </div>
+
+  <div *ngIf="error" class="error-message">
+    <i class="fas fa-exclamation-circle"></i> {{ error }}
+  </div>
+
+  <div *ngIf="!loading && !error && appointment" class="appointment-content">
+    <!-- Statut du RDV -->
+    <div class="section">
+      <h2>Statut</h2>
+      <div class="status-section">
+        <span class="status-badge" [ngClass]="getStatusClass(appointment.status)">
+          {{ getStatusLabel(appointment.status) }}
+        </span>
+        <div class="status-actions">
+          <button class="btn btn-sm" (click)="updateStatus('CONFIRMED')"
+                  [disabled]="appointment.status === 'CONFIRMED'">
+            Confirmer
+          </button>
+          <button class="btn btn-sm" (click)="updateStatus('IN_PROGRESS')"
+                  [disabled]="appointment.status === 'IN_PROGRESS'">
+            En cours
+          </button>
+          <button class="btn btn-sm" (click)="updateStatus('COMPLETED')"
+                  [disabled]="appointment.status === 'COMPLETED'">
+            Terminer
+          </button>
+          <button class="btn btn-sm btn-danger" (click)="updateStatus('CANCELLED')"
+                  [disabled]="appointment.status === 'CANCELLED'">
+            Annuler
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Informations générales -->
+    <div class="section">
+      <h2>Informations générales</h2>
+      <div class="info-grid">
+        <div class="info-item">
+          <label>Date et heure</label>
+          <div class="info-value">
+            <i class="fas fa-calendar"></i>
+            {{ appointment.startTime | date: 'EEEE d MMMM yyyy à HH:mm':'':'fr' }}
+            - {{ appointment.endTime | date: 'HH:mm':'':'fr' }}
+          </div>
+        </div>
+        <div class="info-item">
+          <label>Service</label>
+          <div class="info-value">
+            <i class="fas fa-tools"></i>
+            {{ appointment.serviceName }}
+            <span class="duration">({{ appointment.serviceDuration }} min)</span>
+          </div>
+        </div>
+        <div class="info-item" *ngIf="appointment.mechanicFullName">
+          <label>Mécanicien</label>
+          <div class="info-value">
+            <i class="fas fa-user-cog"></i>
+            {{ appointment.mechanicFullName }}
+          </div>
+        </div>
+        <div class="info-item">
+          <label>Créé le</label>
+          <div class="info-value">
+            <i class="fas fa-clock"></i>
+            {{ appointment.createdAt | date: 'd MMMM yyyy à HH:mm':'':'fr' }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Informations client -->
+    <div class="section">
+      <h2>Client</h2>
+      <div class="info-grid">
+        <div class="info-item">
+          <label>Nom</label>
+          <div class="info-value clickable" (click)="navigateToClient(appointment.clientFullName)">
+            <i class="fas fa-user"></i>
+            {{ appointment.clientFullName }}
+            <i class="fas fa-external-link-alt"></i>
+          </div>
+        </div>
+        <div class="info-item" *ngIf="appointment.clientPhone">
+          <label>Téléphone</label>
+          <div class="info-value">
+            <i class="fas fa-phone"></i>
+            <a href="tel:{{ appointment.clientPhone }}">{{ appointment.clientPhone }}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Informations véhicule -->
+    <div class="section">
+      <h2>Véhicule</h2>
+      <div class="info-grid">
+        <div class="info-item">
+          <label>Véhicule</label>
+          <div class="info-value">
+            <i class="fas fa-car"></i>
+            {{ appointment.vehicleInfo }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notes -->
+    <div class="section" *ngIf="appointment.clientNotes || appointment.notes">
+      <h2>Notes</h2>
+      <div class="notes-section">
+        <div class="note-item" *ngIf="appointment.clientNotes">
+          <label><i class="fas fa-comment"></i> Notes du client</label>
+          <div class="note-content">{{ appointment.clientNotes }}</div>
+        </div>
+        <div class="note-item" *ngIf="appointment.notes">
+          <label><i class="fas fa-sticky-note"></i> Notes internes</label>
+          <div class="note-content">{{ appointment.notes }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ordre de réparation lié -->
+    <div class="section" *ngIf="appointment.linkedRepairOrderId">
+      <h2>Ordre de réparation lié</h2>
+      <div class="linked-section">
+        <button class="btn btn-primary" (click)="navigateToRepairOrder()">
+          <i class="fas fa-wrench"></i>
+          Voir l'OR {{ appointment.linkedRepairOrderNumber }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Actions disponibles -->
+    <div class="section no-actions" *ngIf="!appointment.linkedRepairOrderId && appointment.status === 'CONFIRMED'">
+      <h2>Actions disponibles</h2>
+      <div class="action-buttons">
+        <button class="btn btn-primary" routerLink="/repair-orders/new"
+                [queryParams]="{appointmentId: appointment.id}">
+          <i class="fas fa-plus"></i> Créer un ordre de réparation
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

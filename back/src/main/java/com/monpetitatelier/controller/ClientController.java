@@ -2,7 +2,16 @@ package com.monpetitatelier.controller;
 
 import com.monpetitatelier.dto.request.ClientRequest;
 import com.monpetitatelier.dto.response.ClientResponse;
+import com.monpetitatelier.dto.response.RepairOrderResponse;
+import com.monpetitatelier.dto.response.QuoteResponse;
+import com.monpetitatelier.dto.response.InvoiceResponse;
 import com.monpetitatelier.entity.Client;
+import com.monpetitatelier.entity.RepairOrder;
+import com.monpetitatelier.entity.Quote;
+import com.monpetitatelier.entity.Invoice;
+import com.monpetitatelier.repository.RepairOrderRepository;
+import com.monpetitatelier.repository.QuoteRepository;
+import com.monpetitatelier.repository.InvoiceRepository;
 import com.monpetitatelier.service.ClientService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +33,9 @@ import java.util.stream.Collectors;
 public class ClientController {
 
     private final ClientService clientService;
+    private final RepairOrderRepository repairOrderRepository;
+    private final QuoteRepository quoteRepository;
+    private final InvoiceRepository invoiceRepository;
 
     @GetMapping
     public ResponseEntity<Page<ClientResponse>> listClients(@PathVariable UUID garageId,
@@ -100,6 +112,36 @@ public class ClientController {
         return ResponseEntity.noContent().build();
     }
 
+    @GetMapping("/{clientId}/repair-orders")
+    public ResponseEntity<List<RepairOrderResponse>> getClientRepairOrders(@PathVariable UUID garageId,
+                                                                            @PathVariable UUID clientId) {
+        List<RepairOrder> repairOrders = repairOrderRepository.findByClientIdAndGarageIdOrderByCreatedAtDesc(clientId, garageId);
+        List<RepairOrderResponse> responses = repairOrders.stream()
+                .map(this::mapToRepairOrderResponse)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(responses);
+    }
+
+    @GetMapping("/{clientId}/quotes")
+    public ResponseEntity<List<QuoteResponse>> getClientQuotes(@PathVariable UUID garageId,
+                                                                @PathVariable UUID clientId) {
+        List<Quote> quotes = quoteRepository.findByClientIdAndGarageIdOrderByCreatedAtDesc(clientId, garageId);
+        List<QuoteResponse> responses = quotes.stream()
+                .map(this::mapToQuoteResponse)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(responses);
+    }
+
+    @GetMapping("/{clientId}/invoices")
+    public ResponseEntity<List<InvoiceResponse>> getClientInvoices(@PathVariable UUID garageId,
+                                                                    @PathVariable UUID clientId) {
+        List<Invoice> invoices = invoiceRepository.findByClientIdAndGarageIdOrderByIssueDateDesc(clientId, garageId);
+        List<InvoiceResponse> responses = invoices.stream()
+                .map(this::mapToInvoiceResponse)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(responses);
+    }
+
     private ClientResponse mapToResponse(Client client) {
         return ClientResponse.builder()
                 .id(client.getId())
@@ -113,6 +155,54 @@ public class ClientController {
                 .notes(client.getNotes())
                 .vehicleCount(client.getVehicles() != null ? client.getVehicles().size() : 0)
                 .createdAt(client.getCreatedAt())
+                .build();
+    }
+
+    private RepairOrderResponse mapToRepairOrderResponse(RepairOrder ro) {
+        return RepairOrderResponse.builder()
+                .id(ro.getId())
+                .orderNumber(ro.getOrderNumber())
+                .status(ro.getStatus().name())
+                .description(ro.getDescription())
+                .laborHours(ro.getLaborHours())
+                .hourlyRate(ro.getHourlyRate())
+                .totalParts(ro.getTotalParts())
+                .totalLabor(ro.getTotalLabor())
+                .totalAmount(ro.getTotalAmount())
+                .clientFullName(ro.getClient() != null ? ro.getClient().getFirstName() + " " + ro.getClient().getLastName() : null)
+                .vehicleInfo(ro.getVehicle() != null ? ro.getVehicle().getBrand() + " " + ro.getVehicle().getModel() + " - " + ro.getVehicle().getRegistrationNumber() : null)
+                .createdAt(ro.getCreatedAt())
+                .build();
+    }
+
+    private QuoteResponse mapToQuoteResponse(Quote q) {
+        return QuoteResponse.builder()
+                .id(q.getId())
+                .quoteNumber(q.getQuoteNumber())
+                .status(q.getStatus().name())
+                .validUntil(q.getValidUntil())
+                .totalHt(q.getTotalHt())
+                .totalTva(q.getTotalTva())
+                .totalTtc(q.getTotalTtc())
+                .clientFullName(q.getClient() != null ? q.getClient().getFirstName() + " " + q.getClient().getLastName() : null)
+                .vehicleInfo(q.getVehicle() != null ? q.getVehicle().getBrand() + " " + q.getVehicle().getModel() + " - " + q.getVehicle().getRegistrationNumber() : null)
+                .createdAt(q.getCreatedAt())
+                .build();
+    }
+
+    private InvoiceResponse mapToInvoiceResponse(Invoice inv) {
+        return InvoiceResponse.builder()
+                .id(inv.getId())
+                .invoiceNumber(inv.getInvoiceNumber())
+                .status(inv.getStatus().name())
+                .issueDate(inv.getIssueDate())
+                .dueDate(inv.getDueDate())
+                .totalHt(inv.getTotalHt())
+                .totalTva(inv.getTotalTva())
+                .totalTtc(inv.getTotalTtc())
+                .clientFullName(inv.getClient() != null ? inv.getClient().getFirstName() + " " + inv.getClient().getLastName() : null)
+                .repairOrderNumber(inv.getRepairOrder() != null ? inv.getRepairOrder().getOrderNumber() : null)
+                .quoteNumber(inv.getQuote() != null ? inv.getQuote().getQuoteNumber() : null)
                 .build();
     }
 }

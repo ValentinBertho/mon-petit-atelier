@@ -38,6 +38,9 @@
           <td>{{ apt.serviceName }}</td>
           <td><span [class]="getStatusBadgeClass(apt.status)">{{ apt.status }}</span></td>
           <td class="actions-cell">
+            <a [routerLink]="['/appointments', apt.id]" class="btn btn-sm btn-info" title="Voir les détails">
+              <i class="fas fa-eye"></i>
+            </a>
             <button *ngIf="apt.status === 'PENDING'" class="btn btn-sm btn-success" (click)="confirmAppointment(apt.id)">Confirmer</button>
             <button *ngIf="apt.status === 'CONFIRMED'" class="btn btn-sm btn-primary" (click)="startAppointment(apt.id)">Demarrer</button>
             <button *ngIf="apt.status === 'IN_PROGRESS'" class="btn btn-sm btn-success" (click)="completeAppointment(apt.id)">Terminer</button>

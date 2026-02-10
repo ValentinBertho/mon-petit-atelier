@@ -1,0 +1,203 @@
+<!-- Loading -->
+@if (loading) {
+  <div class="loading">
+    <div class="spinner"></div>
+    Chargement du véhicule...
+  </div>
+}
+
+<!-- Error -->
+@if (error && !loading) {
+  <div class="card error-card">
+    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <p>{{ error }}</p>
+    <a routerLink="/vehicles" class="btn btn-secondary">Retour à la liste</a>
+  </div>
+}
+
+<!-- Content -->
+@if (!loading && vehicle) {
+  <!-- Back link -->
+  <a routerLink="/vehicles" class="back-link">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    Retour aux véhicules
+  </a>
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1>{{ vehicle.brand }} {{ vehicle.model }}</h1>
+      <p class="text-muted text-sm">{{ vehicle.registrationNumber }}</p>
+    </div>
+    <div class="actions">
+      <a [routerLink]="['/vehicles', vehicle.id, 'edit']" class="btn btn-primary">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        Modifier
+      </a>
+      <button class="btn btn-danger" (click)="deleteVehicle()">Supprimer</button>
+    </div>
+  </div>
+
+  <div class="detail-grid">
+    <!-- Vehicle Info Card -->
+    <div class="card">
+      <div class="card-header">
+        <h3>
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          Informations du véhicule
+        </h3>
+      </div>
+
+      <div class="detail-rows">
+        <div class="detail-row">
+          <span class="detail-label">Propriétaire</span>
+          <span class="detail-value">
+            @if (vehicle.clientFullName) {
+              <a [routerLink]="['/clients', vehicle.clientId]">{{ vehicle.clientFullName }}</a>
+            } @else {
+              <span class="text-muted">Non renseigné</span>
+            }
+          </span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Immatriculation</span>
+          <span class="detail-value vehicle-reg">{{ vehicle.registrationNumber }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Marque / Modèle</span>
+          <span class="detail-value">{{ vehicle.brand }} {{ vehicle.model }}</span>
+        </div>
+        @if (vehicle.year) {
+          <div class="detail-row">
+            <span class="detail-label">Année</span>
+            <span class="detail-value">{{ vehicle.year }}</span>
+          </div>
+        }
+        @if (vehicle.vin) {
+          <div class="detail-row">
+            <span class="detail-label">N° VIN</span>
+            <span class="detail-value vehicle-vin">{{ vehicle.vin }}</span>
+          </div>
+        }
+        @if (vehicle.fuelType) {
+          <div class="detail-row">
+            <span class="detail-label">Carburant</span>
+            <span class="detail-value">{{ vehicle.fuelType }}</span>
+          </div>
+        }
+        @if (vehicle.mileage) {
+          <div class="detail-row">
+            <span class="detail-label">Kilométrage</span>
+            <span class="detail-value">{{ vehicle.mileage | number }} km</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Maintenance Card -->
+    <div class="card">
+      <div class="card-header">
+        <h3>
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Entretien
+        </h3>
+      </div>
+
+      <div class="detail-rows">
+        <div class="detail-row">
+          <span class="detail-label">Prochain contrôle technique</span>
+          <span class="detail-value">
+            @if (vehicle.nextMotDate) {
+              <span [class.overdue]="isOverdue(vehicle.nextMotDate)">
+                {{ formatShortDate(vehicle.nextMotDate) }}
+                @if (isOverdue(vehicle.nextMotDate)) {
+                  <span class="badge badge-danger">En retard</span>
+                }
+              </span>
+            } @else {
+              <span class="text-muted">Non renseigné</span>
+            }
+          </span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Prochaine révision</span>
+          <span class="detail-value">
+            @if (vehicle.nextServiceDate) {
+              <span [class.overdue]="isOverdue(vehicle.nextServiceDate)">
+                {{ formatShortDate(vehicle.nextServiceDate) }}
+                @if (isOverdue(vehicle.nextServiceDate)) {
+                  <span class="badge badge-danger">En retard</span>
+                }
+              </span>
+            } @else {
+              <span class="text-muted">Non renseigné</span>
+            }
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Repair Orders History -->
+  <div class="card history-card">
+    <div class="card-header">
+      <h3>
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        Historique des réparations ({{ repairOrders.length }})
+      </h3>
+    </div>
+
+    @if (loadingHistory) {
+      <div class="loading" style="padding: 24px;">
+        <div class="spinner"></div>
+        Chargement...
+      </div>
+    }
+
+    @if (!loadingHistory) {
+      @if (repairOrders.length > 0) {
+        <div class="history-list">
+          @for (ro of repairOrders; track ro.id) {
+            <div class="history-item">
+              <div class="history-item-header">
+                <div>
+                  <a [routerLink]="['/repair-orders', ro.id]" class="history-item-title">OR {{ ro.orderNumber }}</a>
+                  <p class="history-item-date">{{ formatDate(ro.createdAt) }}</p>
+                </div>
+                <span class="status-badge" [ngClass]="getStatusClass(ro.status)">{{ getStatusLabel(ro.status) }}</span>
+              </div>
+              @if (ro.description) {
+                <p class="history-item-description">{{ ro.description }}</p>
+              }
+              <div class="history-item-footer">
+                <span class="history-item-info">
+                  @if (ro.laborHours) {
+                    {{ ro.laborHours }}h de main d'œuvre
+                  }
+                </span>
+                <span class="history-item-amount">{{ ro.totalAmount | number:'1.2-2' }} €</span>
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="empty-state">
+          <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          <h3>Aucune réparation</h3>
+          <p>Ce véhicule n'a pas encore d'ordre de réparation.</p>
+        </div>
+      }
+    }
+  </div>
+}
+
+<!-- Not found -->
+@if (!loading && !vehicle && !error) {
+  <div class="card">
+    <div class="empty-state">
+      <h3>Véhicule introuvable</h3>
+      <p>Le véhicule demandé n'existe pas ou a été supprimé.</p>
+      <a routerLink="/vehicles" class="btn btn-primary">Retour à la liste</a>
+    </div>
+  </div>
+}

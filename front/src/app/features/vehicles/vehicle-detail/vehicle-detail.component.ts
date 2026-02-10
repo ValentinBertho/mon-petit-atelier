@@ -1,0 +1,138 @@
+import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { VehicleService } from '../../../core/services/vehicle.service';
+import { RepairOrderService } from '../../../core/services/repair-order.service';
+import { AuthService } from '../../../core/services/auth.service';
+import { Vehicle } from '../../../core/models/vehicle.model';
+import { RepairOrder } from '../../../core/models/repair-order.model';
+
+@Component({
+  selector: 'app-vehicle-detail',
+  standalone: true,
+  imports: [CommonModule, RouterLink],
+  templateUrl: './vehicle-detail.component.html',
+  styleUrls: ['./vehicle-detail.component.scss']
+})
+export class VehicleDetailComponent implements OnInit {
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private vehicleService = inject(VehicleService);
+  private repairOrderService = inject(RepairOrderService);
+  private authService = inject(AuthService);
+
+  vehicle: Vehicle | null = null;
+  repairOrders: RepairOrder[] = [];
+
+  loading = true;
+  loadingHistory = false;
+  error = '';
+
+  private garageId = '';
+  private vehicleId = '';
+
+  ngOnInit(): void {
+    this.vehicleId = this.route.snapshot.paramMap.get('id') || '';
+    this.garageId = this.authService.getGarageId() || '';
+
+    if (!this.vehicleId || !this.garageId) {
+      this.error = 'Véhicule introuvable.';
+      this.loading = false;
+      return;
+    }
+
+    this.loadVehicle();
+  }
+
+  private loadVehicle(): void {
+    this.loading = true;
+    this.error = '';
+
+    this.vehicleService.getVehicle(this.garageId, this.vehicleId).subscribe({
+      next: (vehicle) => {
+        this.vehicle = vehicle;
+        this.loading = false;
+        this.loadHistory();
+      },
+      error: () => {
+        this.error = 'Impossible de charger les informations du véhicule.';
+        this.loading = false;
+      }
+    });
+  }
+
+  private loadHistory(): void {
+    this.loadingHistory = true;
+
+    this.repairOrderService.getByVehicle(this.garageId, this.vehicleId).subscribe({
+      next: (repairOrders) => {
+        this.repairOrders = repairOrders.sort((a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        );
+        this.loadingHistory = false;
+      },
+      error: (err) => {
+        console.error('Error loading repair orders:', err);
+        this.loadingHistory = false;
+      }
+    });
+  }
+
+  deleteVehicle(): void {
+    if (!this.vehicle) return;
+    const vehicleInfo = `${this.vehicle.brand} ${this.vehicle.model} (${this.vehicle.registrationNumber})`;
+    if (!confirm(`Supprimer le véhicule "${vehicleInfo}" ? Cette action est irréversible.`)) return;
+
+    this.vehicleService.deleteVehicle(this.garageId, this.vehicleId).subscribe({
+      next: () => {
+        this.router.navigate(['/vehicles']);
+      },
+      error: () => {
+        this.error = 'Impossible de supprimer ce véhicule.';
+      }
+    });
+  }
+
+  formatDate(dateStr: string): string {
+    if (!dateStr) return '-';
+    return new Date(dateStr).toLocaleDateString('fr-FR', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric'
+    });
+  }
+
+  formatShortDate(dateStr: string): string {
+    if (!dateStr) return '-';
+    return new Date(dateStr).toLocaleDateString('fr-FR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    });
+  }
+
+  isOverdue(dateStr: string): boolean {
+    if (!dateStr) return false;
+    return new Date(dateStr) < new Date();
+  }
+
+  getStatusClass(status: string): string {
+    const statusMap: { [key: string]: string } = {
+      'DRAFT': 'status-draft',
+      'IN_PROGRESS': 'status-in-progress',
+      'COMPLETED': 'status-completed',
+      'CANCELLED': 'status-cancelled'
+    };
+    return statusMap[status] || 'status-default';
+  }
+
+  getStatusLabel(status: string): string {
+    const statusLabels: { [key: string]: string } = {
+      'DRAFT': 'Brouillon',
+      'IN_PROGRESS': 'En cours',
+      'COMPLETED': 'Terminé',
+      'CANCELLED': 'Annulé'
+    };
+    return statusLabels[status] || status;
+  }
+}

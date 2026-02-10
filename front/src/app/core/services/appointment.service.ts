@@ -62,4 +62,27 @@ export class AppointmentService {
     const params = new HttpParams().set('mechanicId', mechanicId);
     return this.http.patch<Appointment>(`${this.apiUrl}/garages/${garageId}/appointments/${appointmentId}/assign-mechanic`, null, { params });
   }
+
+  getAppointment(garageId: string, id: string): Observable<Appointment> {
+    return this.http.get<Appointment>(`${this.apiUrl}/garages/${garageId}/appointments/${id}`);
+  }
+
+  updateAppointmentStatus(garageId: string, id: string, status: string): Observable<Appointment> {
+    switch (status) {
+      case 'CONFIRMED':
+        return this.confirmAppointment(garageId, id);
+      case 'IN_PROGRESS':
+        return this.startAppointment(garageId, id);
+      case 'COMPLETED':
+        return this.completeAppointment(garageId, id);
+      case 'CANCELLED':
+        return this.cancelAppointment(garageId, id);
+      default:
+        return this.http.patch<Appointment>(`${this.apiUrl}/garages/${garageId}/appointments/${id}/status`, { status });
+    }
+  }
+
+  deleteAppointment(garageId: string, id: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/garages/${garageId}/appointments/${id}`);
+  }
 }

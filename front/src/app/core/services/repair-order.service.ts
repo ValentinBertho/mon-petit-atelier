@@ -37,4 +37,12 @@ export class RepairOrderService {
   createFromAppointment(garageId: string, appointmentId: string): Observable<RepairOrder> {
     return this.http.post<RepairOrder>(`${this.apiUrl}/garages/${garageId}/repair-orders/from-appointment/${appointmentId}`, null);
   }
+
+  getByClient(garageId: string, clientId: string): Observable<RepairOrder[]> {
+    return this.http.get<RepairOrder[]>(`${this.apiUrl}/garages/${garageId}/clients/${clientId}/repair-orders`);
+  }
+
+  getByVehicle(garageId: string, vehicleId: string): Observable<RepairOrder[]> {
+    return this.http.get<RepairOrder[]>(`${this.apiUrl}/garages/${garageId}/vehicles/${vehicleId}/repair-orders`);
+  }
 }

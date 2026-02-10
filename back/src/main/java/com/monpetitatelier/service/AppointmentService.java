@@ -161,6 +161,13 @@ public class AppointmentService {
         return appointmentRepository.findByClientId(clientId);
     }
 
+    @Transactional
+    public void deleteAppointment(UUID id) {
+        Appointment appointment = appointmentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", id));
+        appointmentRepository.delete(appointment);
+    }
+
     private DayOfWeekFlag mapDayOfWeek(DayOfWeek dayOfWeek) {
         return switch (dayOfWeek) {
             case MONDAY -> DayOfWeekFlag.MONDAY;

@@ -2,7 +2,10 @@ package com.monpetitatelier.controller;
 
 import com.monpetitatelier.dto.request.VehicleRequest;
 import com.monpetitatelier.dto.response.VehicleResponse;
+import com.monpetitatelier.dto.response.RepairOrderResponse;
 import com.monpetitatelier.entity.Vehicle;
+import com.monpetitatelier.entity.RepairOrder;
+import com.monpetitatelier.repository.RepairOrderRepository;
 import com.monpetitatelier.service.VehicleService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +25,7 @@ import java.util.stream.Collectors;
 public class VehicleController {
 
     private final VehicleService vehicleService;
+    private final RepairOrderRepository repairOrderRepository;
 
     @GetMapping
     public ResponseEntity<List<VehicleResponse>> listVehicles(@PathVariable UUID garageId) {
@@ -100,6 +104,16 @@ public class VehicleController {
         return ResponseEntity.ok(responses);
     }
 
+    @GetMapping("/{vehicleId}/repair-orders")
+    public ResponseEntity<List<RepairOrderResponse>> getVehicleRepairOrders(@PathVariable UUID garageId,
+                                                                             @PathVariable UUID vehicleId) {
+        List<RepairOrder> repairOrders = repairOrderRepository.findByVehicleIdAndGarageIdOrderByCreatedAtDesc(vehicleId, garageId);
+        List<RepairOrderResponse> responses = repairOrders.stream()
+                .map(this::mapToRepairOrderResponse)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(responses);
+    }
+
     private VehicleResponse mapToResponse(Vehicle vehicle) {
         return VehicleResponse.builder()
                 .id(vehicle.getId())
@@ -118,6 +132,23 @@ public class VehicleController {
                         ? vehicle.getClient().getFirstName() + " " + vehicle.getClient().getLastName()
                         : null)
                 .createdAt(vehicle.getCreatedAt())
+                .build();
+    }
+
+    private RepairOrderResponse mapToRepairOrderResponse(RepairOrder ro) {
+        return RepairOrderResponse.builder()
+                .id(ro.getId())
+                .orderNumber(ro.getOrderNumber())
+                .status(ro.getStatus().name())
+                .description(ro.getDescription())
+                .laborHours(ro.getLaborHours())
+                .hourlyRate(ro.getHourlyRate())
+                .totalParts(ro.getTotalParts())
+                .totalLabor(ro.getTotalLabor())
+                .totalAmount(ro.getTotalAmount())
+                .clientFullName(ro.getClient() != null ? ro.getClient().getFirstName() + " " + ro.getClient().getLastName() : null)
+                .vehicleInfo(ro.getVehicle() != null ? ro.getVehicle().getBrand() + " " + ro.getVehicle().getModel() + " - " + ro.getVehicle().getRegistrationNumber() : null)
+                .createdAt(ro.getCreatedAt())
                 .build();
     }
 }

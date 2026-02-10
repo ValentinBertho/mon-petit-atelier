@@ -21,5 +21,7 @@ public interface QuoteRepository extends JpaRepository<Quote, UUID> {
 
     List<Quote> findByClientId(UUID clientId);
 
+    List<Quote> findByClientIdAndGarageIdOrderByCreatedAtDesc(UUID clientId, UUID garageId);
+
     Optional<Quote> findByRepairOrderId(UUID repairOrderId);
 }

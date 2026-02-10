@@ -28,6 +28,7 @@ export const routes: Routes = [
     children: [
       { path: '', loadComponent: () => import('./features/vehicles/vehicle-list/vehicle-list.component').then(m => m.VehicleListComponent) },
       { path: 'new', loadComponent: () => import('./features/vehicles/vehicle-form/vehicle-form.component').then(m => m.VehicleFormComponent) },
+      { path: ':id', loadComponent: () => import('./features/vehicles/vehicle-detail/vehicle-detail.component').then(m => m.VehicleDetailComponent) },
       { path: ':id/edit', loadComponent: () => import('./features/vehicles/vehicle-form/vehicle-form.component').then(m => m.VehicleFormComponent) }
     ]
   },
@@ -37,7 +38,9 @@ export const routes: Routes = [
     children: [
       { path: '', loadComponent: () => import('./features/appointments/appointment-calendar/appointment-calendar.component').then(m => m.AppointmentCalendarComponent) },
       { path: 'new', loadComponent: () => import('./features/appointments/appointment-form/appointment-form.component').then(m => m.AppointmentFormComponent) },
-      { path: 'list', loadComponent: () => import('./features/appointments/appointment-list/appointment-list.component').then(m => m.AppointmentListComponent) }
+      { path: 'list', loadComponent: () => import('./features/appointments/appointment-list/appointment-list.component').then(m => m.AppointmentListComponent) },
+      { path: ':id', loadComponent: () => import('./features/appointments/appointment-detail/appointment-detail.component').then(m => m.AppointmentDetailComponent) },
+      { path: ':id/edit', loadComponent: () => import('./features/appointments/appointment-form/appointment-form.component').then(m => m.AppointmentFormComponent) }
     ]
   },
   {

@@ -114,3 +114,192 @@
   opacity: 0.4;
   margin-bottom: 8px;
 }
+
+.tabs-header {
+  display: flex;
+  border-bottom: 2px solid var(--border);
+  gap: 0;
+  overflow-x: auto;
+
+  .tab-button {
+    flex: 1;
+    min-width: fit-content;
+    padding: 12px 16px;
+    border: none;
+    background: transparent;
+    color: var(--text-light);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-bottom: 3px solid transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    svg {
+      flex-shrink: 0;
+    }
+
+    &:hover {
+      background-color: var(--bg-hover, #f5f5f5);
+      color: var(--text);
+    }
+
+    &.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background-color: transparent;
+    }
+  }
+}
+
+.tab-content {
+  padding: 16px;
+}
+
+.tab-actions {
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.history-item {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background-color: var(--bg, white);
+  transition: box-shadow 0.2s;
+
+  &:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+}
+
+.history-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+
+.history-item-title {
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--primary);
+  text-decoration: none;
+  margin-bottom: 4px;
+  display: block;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.history-item-date {
+  font-size: 0.85rem;
+  color: var(--text-light);
+  margin: 0;
+}
+
+.history-item-info {
+  font-size: 0.9rem;
+  color: var(--text);
+  margin: 4px 0;
+}
+
+.history-item-amount {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 8px 0 0 0;
+}
+
+.status-badge {
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  white-space: nowrap;
+
+  &.status-draft {
+    background-color: #e0e0e0;
+    color: #666;
+  }
+
+  &.status-pending {
+    background-color: #fff3cd;
+    color: #856404;
+  }
+
+  &.status-sent {
+    background-color: #cfe2ff;
+    color: #084298;
+  }
+
+  &.status-accepted {
+    background-color: #d1e7dd;
+    color: #0f5132;
+  }
+
+  &.status-rejected {
+    background-color: #f8d7da;
+    color: #842029;
+  }
+
+  &.status-in-progress {
+    background-color: #cff4fc;
+    color: #055160;
+  }
+
+  &.status-completed {
+    background-color: #d1e7dd;
+    color: #0f5132;
+  }
+
+  &.status-paid {
+    background-color: #d1e7dd;
+    color: #0f5132;
+  }
+
+  &.status-cancelled {
+    background-color: #f8d7da;
+    color: #842029;
+  }
+
+  &.status-overdue {
+    background-color: #f8d7da;
+    color: #842029;
+  }
+
+  &.status-default {
+    background-color: #e0e0e0;
+    color: #666;
+  }
+}
+
+@media (max-width: 768px) {
+  .tabs-header {
+    .tab-button {
+      font-size: 0.8rem;
+      padding: 10px 12px;
+
+      span {
+        display: none;
+      }
+    }
+  }
+
+  .history-item-header {
+    flex-direction: column;
+    gap: 8px;
+  }
+}

@@ -41,4 +41,8 @@ export class InvoiceService {
   createFromQuote(garageId: string, quoteId: string): Observable<Invoice> {
     return this.http.post<Invoice>(`${this.apiUrl}/garages/${garageId}/invoices/from-quote/${quoteId}`, null);
   }
+
+  getByClient(garageId: string, clientId: string): Observable<Invoice[]> {
+    return this.http.get<Invoice[]>(`${this.apiUrl}/garages/${garageId}/clients/${clientId}/invoices`);
+  }
 }
