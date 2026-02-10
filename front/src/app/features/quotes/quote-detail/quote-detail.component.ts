@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { QuoteService } from '../../../core/services/quote.service';
 import { InvoiceService } from '../../../core/services/invoice.service';
+import { RepairOrderService } from '../../../core/services/repair-order.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Quote } from '../../../core/models/quote.model';
 
@@ -18,6 +19,7 @@ export class QuoteDetailComponent implements OnInit {
   private router = inject(Router);
   private quoteService = inject(QuoteService);
   private invoiceService = inject(InvoiceService);
+  private repairOrderService = inject(RepairOrderService);
   private authService = inject(AuthService);
 
   quote: Quote | null = null;
@@ -25,6 +27,7 @@ export class QuoteDetailComponent implements OnInit {
   updatingStatus = false;
   sendingEmail = false;
   creatingInvoice = false;
+  creatingRepairOrder = false;
 
   readonly statusLabels: Record<string, string> = {
     DRAFT: 'Brouillon',
@@ -103,6 +106,21 @@ export class QuoteDetailComponent implements OnInit {
       },
       error: () => {
         this.creatingInvoice = false;
+      }
+    });
+  }
+
+  createRepairOrder(): void {
+    if (!this.quote) return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.creatingRepairOrder = true;
+    this.repairOrderService.createFromQuote(garageId, this.quote.id).subscribe({
+      next: (repairOrder) => {
+        this.router.navigate(['/repair-orders', repairOrder.id]);
+      },
+      error: () => {
+        this.creatingRepairOrder = false;
       }
     });
   }

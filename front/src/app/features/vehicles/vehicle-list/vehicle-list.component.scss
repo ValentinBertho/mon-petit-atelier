@@ -11,6 +11,18 @@
   color: var(--text);
 }
 
+.vehicle-reg-link {
+  font-weight: 700;
+  font-family: monospace;
+  letter-spacing: 0.5px;
+  color: var(--primary);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
 .brand-model {
   font-weight: 500;
 }

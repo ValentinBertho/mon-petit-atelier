@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, forkJoin, of } from 'rxjs';
 import { Availability } from '../models/appointment.model';
 import { environment } from '../../../environments/environment';
 
@@ -15,7 +15,15 @@ export class AvailabilityService {
   }
 
   saveAvailabilities(garageId: string, availabilities: Availability[]): Observable<Availability[]> {
-    return this.http.put<Availability[]>(`${this.apiUrl}/garages/${garageId}/availabilities`, availabilities);
+    if (availabilities.length === 0) {
+      return of([]);
+    }
+
+    const updateObservables = availabilities.map(availability =>
+      this.updateAvailability(garageId, availability.id, availability)
+    );
+
+    return forkJoin(updateObservables);
   }
 
   createAvailability(garageId: string, availability: Partial<Availability>): Observable<Availability> {

@@ -21,14 +21,15 @@
       </thead>
       <tbody>
         <tr *ngFor="let inv of invoices">
-          <td><strong>{{ inv.invoiceNumber }}</strong></td>
+          <td><a [routerLink]="['/invoices', inv.id]" class="invoice-number-link">{{ inv.invoiceNumber }}</a></td>
           <td>{{ inv.clientFullName }}</td>
           <td>{{ inv.issueDate | date:'dd/MM/yyyy' }}</td>
           <td>{{ inv.dueDate | date:'dd/MM/yyyy' }}</td>
           <td><span [class]="getStatusBadgeClass(inv.status)">{{ inv.status }}</span></td>
-          <td>{{ inv.totalHt | number:'1.2-2' }} EUR</td>
-          <td><strong>{{ inv.totalTtc | number:'1.2-2' }} EUR</strong></td>
+          <td>{{ inv.totalHt | number:'1.2-2' }} €</td>
+          <td><strong>{{ inv.totalTtc | number:'1.2-2' }} €</strong></td>
           <td class="actions-cell">
+            <a [routerLink]="['/invoices', inv.id]" class="btn btn-sm btn-info"><i class="fas fa-eye"></i></a>
             <button *ngIf="inv.status === 'ISSUED'" class="btn btn-sm btn-success" (click)="updateStatus(inv.id, 'PAID')">Payee</button>
           </td>
         </tr>

@@ -38,6 +38,10 @@ export class RepairOrderService {
     return this.http.post<RepairOrder>(`${this.apiUrl}/garages/${garageId}/repair-orders/from-appointment/${appointmentId}`, null);
   }
 
+  createFromQuote(garageId: string, quoteId: string): Observable<RepairOrder> {
+    return this.http.post<RepairOrder>(`${this.apiUrl}/garages/${garageId}/repair-orders/from-quote/${quoteId}`, null);
+  }
+
   getByClient(garageId: string, clientId: string): Observable<RepairOrder[]> {
     return this.http.get<RepairOrder[]>(`${this.apiUrl}/garages/${garageId}/clients/${clientId}/repair-orders`);
   }

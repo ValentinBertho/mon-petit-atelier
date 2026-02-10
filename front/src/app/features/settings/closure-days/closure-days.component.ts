@@ -8,7 +8,7 @@ import { environment } from '../../../../environments/environment';
 
 interface ClosureDay {
   id?: string;
-  date: string;
+  closureDate: string;
   reason: string;
 }
 
@@ -65,7 +65,7 @@ export class ClosureDaysComponent implements OnInit {
     this.error = '';
     this.success = '';
 
-    const data = { date: this.newDate, reason: this.newReason };
+    const data = { closureDate: this.newDate, reason: this.newReason };
 
     this.http.post(`${this.apiUrl}/garages/${garageId}/closure-days`, data).subscribe({
       next: () => {

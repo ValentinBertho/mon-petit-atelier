@@ -43,7 +43,7 @@
         </thead>
         <tbody>
           <tr *ngFor="let cd of closureDays">
-            <td><strong>{{ cd.date | date:'EEEE dd MMMM yyyy':'':'fr-FR' }}</strong></td>
+            <td><strong>{{ cd.closureDate | date:'EEEE dd MMMM yyyy':'':'fr' }}</strong></td>
             <td>{{ cd.reason || '-' }}</td>
             <td>
               <button class="btn btn-sm btn-danger" (click)="deleteClosureDay(cd.id!)">Supprimer</button>

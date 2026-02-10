@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { AppointmentService } from '../../../core/services/appointment.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { Appointment } from '../../../core/models/appointment.model';
 
 @Component({
@@ -19,12 +20,13 @@ export class AppointmentDetailComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private appointmentService: AppointmentService
+    private appointmentService: AppointmentService,
+    private authService: AuthService
   ) {}
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
-    const garageId = localStorage.getItem('garageId');
+    const garageId = this.authService.getGarageId();
 
     if (id && garageId) {
       this.loadAppointment(garageId, id);
@@ -76,7 +78,7 @@ export class AppointmentDetailComponent implements OnInit {
   updateStatus(newStatus: string): void {
     if (!this.appointment) return;
 
-    const garageId = localStorage.getItem('garageId');
+    const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
     this.appointmentService.updateAppointmentStatus(garageId, this.appointment.id, newStatus).subscribe({
@@ -100,7 +102,7 @@ export class AppointmentDetailComponent implements OnInit {
     if (!this.appointment) return;
 
     if (confirm('Êtes-vous sûr de vouloir supprimer ce rendez-vous ?')) {
-      const garageId = localStorage.getItem('garageId');
+      const garageId = this.authService.getGarageId();
       if (!garageId) return;
 
       this.appointmentService.deleteAppointment(garageId, this.appointment.id).subscribe({

@@ -24,14 +24,15 @@
       </thead>
       <tbody>
         <tr *ngFor="let q of quotes">
-          <td><strong>{{ q.quoteNumber }}</strong></td>
+          <td><a [routerLink]="['/quotes', q.id]" class="quote-number-link">{{ q.quoteNumber }}</a></td>
           <td>{{ q.clientFullName }}</td>
           <td>{{ q.vehicleInfo || '-' }}</td>
           <td><span [class]="getStatusBadgeClass(q.status)">{{ q.status }}</span></td>
           <td>{{ q.validUntil | date:'dd/MM/yyyy' }}</td>
-          <td>{{ q.totalHt | number:'1.2-2' }} EUR</td>
-          <td><strong>{{ q.totalTtc | number:'1.2-2' }} EUR</strong></td>
+          <td>{{ q.totalHt | number:'1.2-2' }} €</td>
+          <td><strong>{{ q.totalTtc | number:'1.2-2' }} €</strong></td>
           <td class="actions-cell">
+            <a [routerLink]="['/quotes', q.id]" class="btn btn-sm btn-info"><i class="fas fa-eye"></i></a>
             <button *ngIf="q.status === 'DRAFT'" class="btn btn-sm btn-success" (click)="updateStatus(q.id, 'SENT')">Envoyer</button>
             <button *ngIf="q.status === 'SENT'" class="btn btn-sm btn-success" (click)="updateStatus(q.id, 'ACCEPTED')">Accepte</button>
             <button *ngIf="q.status === 'SENT'" class="btn btn-sm btn-danger" (click)="updateStatus(q.id, 'REFUSED')">Refuse</button>

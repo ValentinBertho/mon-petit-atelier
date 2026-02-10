@@ -154,6 +154,41 @@ public class RepairOrderController {
         return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(saved));
     }
 
+    @PostMapping("/from-quote/{quoteId}")
+    @Transactional
+    public ResponseEntity<RepairOrderResponse> createFromQuote(@PathVariable UUID garageId,
+                                                                @PathVariable UUID quoteId) {
+        Quote quote = quoteRepository.findByIdAndGarageId(quoteId, garageId)
+                .orElseThrow(() -> new com.monpetitatelier.exception.ResourceNotFoundException("Quote", "id", quoteId));
+
+        RepairOrder order = RepairOrder.builder()
+                .description("Basé sur le devis " + quote.getQuoteNumber())
+                .notes(quote.getNotes())
+                .garage(quote.getGarage())
+                .client(quote.getClient())
+                .vehicle(quote.getVehicle())
+                .status(RepairOrderStatus.DRAFT)
+                .build();
+
+        // Copy quote lines to repair order lines
+        if (quote.getLines() != null && !quote.getLines().isEmpty()) {
+            List<RepairOrderLine> lines = quote.getLines().stream()
+                    .map(quoteLine -> RepairOrderLine.builder()
+                            .description(quoteLine.getDescription())
+                            .quantity(quoteLine.getQuantity())
+                            .unitPrice(quoteLine.getUnitPrice())
+                            .totalPrice(quoteLine.getTotalPrice())
+                            .lineType(quoteLine.getLineType())
+                            .repairOrder(order)
+                            .build())
+                    .collect(Collectors.toList());
+            order.setLines(lines);
+        }
+
+        RepairOrder saved = repairOrderService.createRepairOrder(garageId, order);
+        return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(saved));
+    }
+
     private RepairOrderResponse mapToResponse(RepairOrder order) {
         List<RepairOrderLineResponse> lineResponses = order.getLines() != null
                 ? order.getLines().stream()

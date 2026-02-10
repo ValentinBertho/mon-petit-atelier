@@ -37,6 +37,11 @@
           Refuser
         </button>
       }
+      @if (quote.status === 'ACCEPTED' && !quote.repairOrderId && !quote.linkedInvoiceId) {
+        <button class="btn btn-primary" (click)="createRepairOrder()" [disabled]="creatingRepairOrder">
+          {{ creatingRepairOrder ? 'Creation...' : 'Creer un OR' }}
+        </button>
+      }
       @if (quote.status === 'ACCEPTED' && !quote.linkedInvoiceId) {
         <button class="btn btn-success" (click)="createInvoice()" [disabled]="creatingInvoice">
           {{ creatingInvoice ? 'Creation...' : 'Creer une facture' }}

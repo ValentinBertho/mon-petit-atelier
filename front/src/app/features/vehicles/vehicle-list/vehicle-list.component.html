@@ -53,7 +53,7 @@
         <tbody>
           <tr *ngFor="let v of filteredVehicles">
             <td>
-              <span class="vehicle-reg">{{ v.registrationNumber }}</span>
+              <a [routerLink]="['/vehicles', v.id]" class="vehicle-reg-link">{{ v.registrationNumber }}</a>
             </td>
             <td>
               <span class="brand-model" *ngIf="v.brand || v.model">{{ v.brand }} {{ v.model }}</span>
