@@ -42,11 +42,6 @@
           Annuler
         </button>
       }
-      @if (!repairOrder.linkedQuoteId && (repairOrder.status === 'DRAFT' || repairOrder.status === 'IN_PROGRESS' || repairOrder.status === 'COMPLETED')) {
-        <button class="btn btn-secondary" (click)="createQuote()" [disabled]="creatingQuote">
-          {{ creatingQuote ? 'Creation...' : 'Creer un devis' }}
-        </button>
-      }
       @if (!repairOrder.linkedInvoiceId && (repairOrder.status === 'COMPLETED')) {
         <button class="btn btn-success" (click)="createInvoice()" [disabled]="creatingInvoice">
           {{ creatingInvoice ? 'Creation...' : 'Creer une facture' }}

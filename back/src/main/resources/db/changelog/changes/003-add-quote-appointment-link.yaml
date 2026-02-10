@@ -1,0 +1,24 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-add-quote-appointment-link
+      author: mon-petit-atelier
+      changes:
+        - addColumn:
+            tableName: quotes
+            columns:
+              - column:
+                  name: appointment_id
+                  type: uuid
+        - addForeignKeyConstraint:
+            baseTableName: quotes
+            baseColumnNames: appointment_id
+            referencedTableName: appointments
+            referencedColumnNames: id
+            constraintName: fk_quotes_appointment
+      rollback:
+        - dropForeignKeyConstraint:
+            baseTableName: quotes
+            constraintName: fk_quotes_appointment
+        - dropColumn:
+            tableName: quotes
+            columnName: appointment_id

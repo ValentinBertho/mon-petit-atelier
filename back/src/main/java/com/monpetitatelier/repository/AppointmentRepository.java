@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
@@ -24,4 +25,7 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID> 
 
     @Query("SELECT a FROM Appointment a WHERE a.garage.id = :garageId AND a.status NOT IN ('CANCELLED') AND a.startTime < :end AND a.endTime > :start")
     List<Appointment> findOverlapping(@Param("garageId") UUID garageId, @Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
+
+    Optional<Appointment> findByIdAndGarageId(UUID id, UUID garageId);
+
 }
