@@ -2,12 +2,12 @@ spring:
   datasource:
     url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/mon_petit_atelier}
     username: ${DATABASE_USERNAME:postgres}
-    password: ${DATABASE_PASSWORD:postgres}
+    password: ${DATABASE_PASSWORD:password}
     hikari:
       maximum-pool-size: 10
 
   jpa:
-    show-sql: true
+    show-sql: false
 
   mail:
     host: ${MAIL_HOST:localhost}
