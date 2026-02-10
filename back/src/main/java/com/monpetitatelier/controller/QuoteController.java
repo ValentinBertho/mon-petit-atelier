@@ -3,11 +3,14 @@ package com.monpetitatelier.controller;
 import com.monpetitatelier.dto.request.QuoteRequest;
 import com.monpetitatelier.dto.response.QuoteLineResponse;
 import com.monpetitatelier.dto.response.QuoteResponse;
+import com.monpetitatelier.entity.Appointment;
 import com.monpetitatelier.entity.Invoice;
 import com.monpetitatelier.entity.Quote;
 import com.monpetitatelier.entity.QuoteLine;
 import com.monpetitatelier.entity.RepairOrder;
 import com.monpetitatelier.entity.enums.QuoteStatus;
+import com.monpetitatelier.exception.ResourceNotFoundException;
+import com.monpetitatelier.repository.AppointmentRepository;
 import com.monpetitatelier.repository.InvoiceRepository;
 import com.monpetitatelier.service.ClientService;
 import com.monpetitatelier.service.QuoteService;
@@ -41,6 +44,7 @@ public class QuoteController {
     private final VehicleService vehicleService;
     private final RepairOrderService repairOrderService;
     private final InvoiceRepository invoiceRepository;
+    private final AppointmentRepository appointmentRepository;
 
     @GetMapping
     public ResponseEntity<Page<QuoteResponse>> listQuotes(@PathVariable UUID garageId,
@@ -153,6 +157,27 @@ public class QuoteController {
                     .collect(Collectors.toList());
             quote.setLines(quoteLines);
         }
+
+        Quote saved = quoteService.createQuote(garageId, quote);
+        return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(saved));
+    }
+
+    @PostMapping("/from-appointment/{appointmentId}")
+    @Transactional
+    public ResponseEntity<QuoteResponse> createFromAppointment(@PathVariable UUID garageId,
+                                                               @PathVariable UUID appointmentId) {
+        Appointment appointment = appointmentRepository.findByIdAndGarageId(appointmentId, garageId)
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", appointmentId));
+
+        Quote quote = Quote.builder()
+                .status(QuoteStatus.DRAFT)
+                .garage(appointment.getGarage())
+                .client(appointment.getClient())
+                .vehicle(appointment.getVehicle())
+                .appointment(appointment)
+                .validUntil(LocalDate.now().plusDays(30))
+                .notes("Devis suite au rendez-vous du " + appointment.getStartTime().toLocalDate())
+                .build();
 
         Quote saved = quoteService.createQuote(garageId, quote);
         return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(saved));

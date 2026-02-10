@@ -153,12 +153,14 @@
     </div>
 
     <!-- Actions disponibles -->
-    <div class="section no-actions" *ngIf="!appointment.linkedRepairOrderId && appointment.status === 'CONFIRMED'">
+    <div class="section no-actions" *ngIf="!appointment.linkedRepairOrderId && (appointment.status === 'CONFIRMED' || appointment.status === 'IN_PROGRESS' || appointment.status === 'COMPLETED')">
       <h2>Actions disponibles</h2>
       <div class="action-buttons">
-        <button class="btn btn-primary" routerLink="/repair-orders/new"
-                [queryParams]="{appointmentId: appointment.id}">
-          <i class="fas fa-plus"></i> Créer un ordre de réparation
+        <button class="btn btn-secondary" (click)="createQuote()" [disabled]="creatingQuote">
+          <i class="fas fa-file-invoice"></i> {{ creatingQuote ? 'Création...' : 'Créer un devis' }}
+        </button>
+        <button class="btn btn-primary" (click)="createRepairOrder()" [disabled]="creatingRO">
+          <i class="fas fa-plus"></i> {{ creatingRO ? 'Création...' : 'Créer un ordre de réparation' }}
         </button>
       </div>
     </div>

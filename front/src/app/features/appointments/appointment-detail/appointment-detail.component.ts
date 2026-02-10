@@ -2,6 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { AppointmentService } from '../../../core/services/appointment.service';
+import { QuoteService } from '../../../core/services/quote.service';
+import { RepairOrderService } from '../../../core/services/repair-order.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Appointment } from '../../../core/models/appointment.model';
 
@@ -16,11 +18,15 @@ export class AppointmentDetailComponent implements OnInit {
   appointment: Appointment | null = null;
   loading = true;
   error = '';
+  creatingQuote = false;
+  creatingRO = false;
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private appointmentService: AppointmentService,
+    private quoteService: QuoteService,
+    private repairOrderService: RepairOrderService,
     private authService: AuthService
   ) {}
 
@@ -126,5 +132,47 @@ export class AppointmentDetailComponent implements OnInit {
     if (this.appointment?.linkedRepairOrderId) {
       this.router.navigate(['/repair-orders', this.appointment.linkedRepairOrderId]);
     }
+  }
+
+  createQuote(): void {
+    if (!this.appointment) return;
+
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+
+    this.creatingQuote = true;
+    this.quoteService.createFromAppointment(garageId, this.appointment.id).subscribe({
+      next: (quote) => {
+        this.creatingQuote = false;
+        this.router.navigate(['/quotes', quote.id]);
+      },
+      error: (err) => {
+        this.creatingQuote = false;
+        console.error('Error creating quote:', err);
+        alert('Erreur lors de la création du devis');
+      }
+    });
+  }
+
+  createRepairOrder(): void {
+    if (!this.appointment) return;
+
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+
+    this.creatingRO = true;
+    this.repairOrderService.createFromAppointment(garageId, this.appointment.id).subscribe({
+      next: (order) => {
+        this.creatingRO = false;
+        this.appointment!.linkedRepairOrderId = order.id;
+        this.appointment!.linkedRepairOrderNumber = order.orderNumber;
+        this.router.navigate(['/repair-orders', order.id]);
+      },
+      error: (err) => {
+        this.creatingRO = false;
+        console.error('Error creating repair order:', err);
+        alert('Erreur lors de la création de l\'ordre de réparation');
+      }
+    });
   }
 }

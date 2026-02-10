@@ -167,8 +167,12 @@ public class RepairOrderController {
                 .garage(quote.getGarage())
                 .client(quote.getClient())
                 .vehicle(quote.getVehicle())
+                .appointment(quote.getAppointment())
                 .status(RepairOrderStatus.DRAFT)
                 .build();
+
+        // Link the quote to this repair order
+        quote.setRepairOrder(order);
 
         // Copy quote lines to repair order lines
         if (quote.getLines() != null && !quote.getLines().isEmpty()) {

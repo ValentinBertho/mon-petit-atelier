@@ -53,6 +53,10 @@ public class Quote extends BaseEntity {
     private Vehicle vehicle;
 
     @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "appointment_id")
+    private Appointment appointment;
+
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "repair_order_id")
     private RepairOrder repairOrder;
 

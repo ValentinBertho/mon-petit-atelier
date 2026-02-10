@@ -38,6 +38,10 @@ export class QuoteService {
     return this.http.post<Quote>(`${this.apiUrl}/garages/${garageId}/quotes/from-repair-order/${repairOrderId}`, null);
   }
 
+  createFromAppointment(garageId: string, appointmentId: string): Observable<Quote> {
+    return this.http.post<Quote>(`${this.apiUrl}/garages/${garageId}/quotes/from-appointment/${appointmentId}`, null);
+  }
+
   getByClient(garageId: string, clientId: string): Observable<Quote[]> {
     return this.http.get<Quote[]>(`${this.apiUrl}/garages/${garageId}/clients/${clientId}/quotes`);
   }

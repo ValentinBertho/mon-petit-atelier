@@ -4,6 +4,17 @@
   margin-bottom: 12px;
 }
 
+table {
+  td, th {
+    vertical-align: middle;
+    padding: 12px 8px;
+  }
+
+  th {
+    white-space: nowrap;
+  }
+}
+
 .vehicle-reg {
   font-weight: 700;
   font-family: monospace;

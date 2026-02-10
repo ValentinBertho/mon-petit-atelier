@@ -28,4 +28,6 @@ public class GarageRequest {
     private String logoUrl;
 
     private String subscriptionPlan;
+
+    private String garageType;
 }

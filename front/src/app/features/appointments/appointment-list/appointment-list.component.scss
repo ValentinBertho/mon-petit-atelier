@@ -8,8 +8,20 @@
   }
 }
 
+table {
+  td, th {
+    vertical-align: middle;
+    padding: 12px 8px;
+  }
+
+  th {
+    white-space: nowrap;
+  }
+}
+
 .actions-cell {
   display: flex;
   gap: 4px;
   flex-wrap: nowrap;
+  align-items: center;
 }

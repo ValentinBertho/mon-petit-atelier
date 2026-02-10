@@ -18,4 +18,6 @@ public class GarageServiceRequest {
     private Integer durationMinutes;
 
     private BigDecimal estimatedPrice;
+
+    private Boolean active;
 }

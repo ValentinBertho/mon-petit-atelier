@@ -4,6 +4,17 @@
   margin-bottom: 12px;
 }
 
+table {
+  td, th {
+    vertical-align: middle;
+    padding: 12px 8px;
+  }
+
+  th {
+    white-space: nowrap;
+  }
+}
+
 .search-input-wrapper {
   position: relative;
   flex: 1;

@@ -9,6 +9,7 @@ import com.monpetitatelier.entity.Quote;
 import com.monpetitatelier.entity.RepairOrder;
 import com.monpetitatelier.entity.enums.InvoiceStatus;
 import com.monpetitatelier.entity.enums.RepairOrderStatus;
+import com.monpetitatelier.repository.QuoteRepository;
 import com.monpetitatelier.service.ClientService;
 import com.monpetitatelier.service.InvoiceService;
 import com.monpetitatelier.service.RepairOrderService;
@@ -42,6 +43,7 @@ public class InvoiceController {
     private final VehicleService vehicleService;
     private final RepairOrderService repairOrderService;
     private final QuoteService quoteService;
+    private final QuoteRepository quoteRepository;
 
     @GetMapping
     public ResponseEntity<Page<InvoiceResponse>> listInvoices(@PathVariable UUID garageId,
@@ -140,12 +142,16 @@ public class InvoiceController {
                                                                   @PathVariable UUID repairOrderId) {
         RepairOrder order = repairOrderService.getRepairOrderById(repairOrderId, garageId);
 
+        // Find linked quote if exists
+        Quote linkedQuote = quoteRepository.findByRepairOrderId(order.getId()).orElse(null);
+
         Invoice invoice = Invoice.builder()
                 .dueDate(LocalDate.now().plusDays(30))
                 .notes("Facture creee a partir de l'OR " + order.getOrderNumber())
                 .status(InvoiceStatus.DRAFT)
                 .client(order.getClient())
                 .repairOrder(order)
+                .quote(linkedQuote)
                 .build();
 
         if (order.getLines() != null) {
