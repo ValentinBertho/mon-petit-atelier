@@ -1,3 +1,74 @@
+// Status filter tabs
+.status-tabs {
+  display: flex;
+  gap: var(--sp-1);
+  margin-bottom: var(--sp-4);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.status-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-4);
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition:
+    color var(--duration-fast) var(--ease),
+    border-color var(--duration-fast) var(--ease);
+
+  &:hover {
+    color: var(--text);
+  }
+
+  &.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+  }
+
+  .tab-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: var(--radius-full);
+    background: var(--bg-sunken);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  &.active .tab-count {
+    background: var(--primary-light);
+    color: var(--primary);
+  }
+}
+
+// Search
+.search-bar {
+  margin-bottom: var(--sp-4);
+
+  .search-input {
+    max-width: 400px;
+  }
+}
+
 table {
   td, th {
     vertical-align: middle;
@@ -19,9 +90,24 @@ table {
   }
 }
 
+.text-right {
+  text-align: right !important;
+}
+
 .actions-cell {
   display: flex;
-  gap: 4px;
+  gap: var(--sp-1);
   flex-wrap: nowrap;
   align-items: center;
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .status-tabs {
+    padding-bottom: 0;
+  }
+
+  .search-bar .search-input {
+    max-width: 100%;
+  }
 }

@@ -6,75 +6,112 @@
   </div>
 </div>
 
-<div class="filter-bar">
-  <div class="form-group">
-    <label for="date">Date</label>
-    <input id="date" type="date" class="form-control" [(ngModel)]="selectedDate" (change)="onDateChange()" />
-  </div>
-  <div class="form-group">
-    <label for="status">Statut</label>
-    <select id="status" class="form-control" [(ngModel)]="selectedStatus" (change)="onStatusChange()">
-      <option *ngFor="let opt of statusOptions" [value]="opt.value">{{ opt.label }}</option>
-    </select>
-  </div>
+<!-- Date selector -->
+<div class="date-selector">
+  <label for="date">Date :</label>
+  <input id="date" type="date" class="form-control" [(ngModel)]="selectedDate" (change)="onDateChange()" />
 </div>
 
-<div class="loading" *ngIf="loading">Chargement...</div>
-
-<div class="card" *ngIf="!loading">
-  <div class="table-container" *ngIf="filteredAppointments.length > 0">
-    <table>
-      <thead>
-        <tr>
-          <th>Heure</th>
-          <th>Client</th>
-          <th>Telephone</th>
-          <th>Vehicule</th>
-          <th>Service</th>
-          <th>Statut</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let apt of filteredAppointments">
-          <td>{{ apt.startTime | date:'HH:mm' }} - {{ apt.endTime | date:'HH:mm' }}</td>
-          <td><strong>{{ apt.clientFullName }}</strong></td>
-          <td>{{ apt.clientPhone || '-' }}</td>
-          <td>{{ apt.vehicleInfo || '-' }}</td>
-          <td>{{ apt.serviceName }}</td>
-          <td><span [class]="getStatusBadgeClass(apt.status)">{{ apt.status }}</span></td>
-          <td class="actions-cell">
-            <a [routerLink]="['/appointments', apt.id]" class="btn btn-sm btn-info" title="Voir les détails">
-              <i class="fas fa-eye"></i>
-            </a>
-            <button *ngIf="apt.status === 'PENDING'" class="btn btn-sm btn-success" (click)="confirmAppointment(apt.id)">Confirmer</button>
-            <button *ngIf="apt.status === 'CONFIRMED'" class="btn btn-sm btn-primary" (click)="startAppointment(apt.id)">Demarrer</button>
-            <button *ngIf="apt.status === 'IN_PROGRESS'" class="btn btn-sm btn-success" (click)="completeAppointment(apt.id)">Terminer</button>
-            <button *ngIf="apt.status !== 'CANCELLED' && apt.status !== 'COMPLETED'" class="btn btn-sm btn-danger" (click)="cancelAppointment(apt.id)">Annuler</button>
-            <button *ngIf="(apt.status === 'CONFIRMED' || apt.status === 'IN_PROGRESS' || apt.status === 'COMPLETED') && !apt.linkedRepairOrderId"
-                    class="btn btn-sm btn-secondary"
-                    (click)="createRepairOrder(apt.id)"
-                    [disabled]="creatingRO[apt.id]">
-              {{ creatingRO[apt.id] ? '...' : 'Creer OR' }}
-            </button>
-            <a *ngIf="apt.linkedRepairOrderId"
-               [routerLink]="['/repair-orders', apt.linkedRepairOrderId]"
-               class="btn btn-sm btn-ghost">
-              OR {{ apt.linkedRepairOrderNumber }}
-            </a>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
-  <div class="empty-state" *ngIf="filteredAppointments.length === 0 && appointments.length > 0">
-    <h3>Aucun résultat</h3>
-    <p>Aucun rendez-vous ne correspond aux filtres sélectionnés.</p>
-  </div>
-
-  <div class="empty-state" *ngIf="appointments.length === 0">
-    <h3>Aucun rendez-vous</h3>
-    <p>Pas de rendez-vous pour cette date.</p>
-  </div>
+<!-- Status tabs -->
+<div class="status-tabs">
+  @for (tab of statusTabs; track tab.value) {
+    <button
+      class="status-tab"
+      [class.active]="activeFilter === tab.value"
+      (click)="setFilter(tab.value)">
+      {{ tab.label }}
+      <span class="tab-count">{{ getFilterCount(tab.value) }}</span>
+    </button>
+  }
 </div>
+
+<!-- Search bar -->
+<div class="search-bar">
+  <input
+    type="text"
+    class="form-control search-input"
+    placeholder="Rechercher par client, téléphone, véhicule, service..."
+    [(ngModel)]="searchQuery" />
+</div>
+
+@if (loading) {
+  <div class="loading">Chargement...</div>
+}
+
+@if (!loading) {
+  <div class="card">
+    @if (filteredAppointments.length > 0) {
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Heure</th>
+              <th>Client</th>
+              <th>Telephone</th>
+              <th>Vehicule</th>
+              <th>Service</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (apt of filteredAppointments; track apt.id) {
+              <tr>
+                <td>{{ apt.startTime | date:'HH:mm' }} - {{ apt.endTime | date:'HH:mm' }}</td>
+                <td><strong>{{ apt.clientFullName }}</strong></td>
+                <td>{{ apt.clientPhone || '-' }}</td>
+                <td>{{ apt.vehicleInfo || '-' }}</td>
+                <td>{{ apt.serviceName }}</td>
+                <td><span [class]="getStatusBadgeClass(apt.status)">{{ apt.status }}</span></td>
+                <td class="actions-cell">
+                  <a [routerLink]="['/appointments', apt.id]" class="btn btn-sm btn-info" title="Voir les détails">
+                    <i class="fas fa-eye"></i>
+                  </a>
+                  @if (apt.status === 'PENDING') {
+                    <button class="btn btn-sm btn-success" (click)="confirmAppointment(apt.id)">Confirmer</button>
+                  }
+                  @if (apt.status === 'CONFIRMED') {
+                    <button class="btn btn-sm btn-primary" (click)="startAppointment(apt.id)">Demarrer</button>
+                  }
+                  @if (apt.status === 'IN_PROGRESS') {
+                    <button class="btn btn-sm btn-success" (click)="completeAppointment(apt.id)">Terminer</button>
+                  }
+                  @if (apt.status !== 'CANCELLED' && apt.status !== 'COMPLETED') {
+                    <button class="btn btn-sm btn-danger" (click)="cancelAppointment(apt.id)">Annuler</button>
+                  }
+                  @if ((apt.status === 'CONFIRMED' || apt.status === 'IN_PROGRESS' || apt.status === 'COMPLETED') && !apt.linkedRepairOrderId) {
+                    <button
+                      class="btn btn-sm btn-secondary"
+                      (click)="createRepairOrder(apt.id)"
+                      [disabled]="creatingRO[apt.id]">
+                      {{ creatingRO[apt.id] ? '...' : 'Creer OR' }}
+                    </button>
+                  }
+                  @if (apt.linkedRepairOrderId) {
+                    <a [routerLink]="['/repair-orders', apt.linkedRepairOrderId]" class="btn btn-sm btn-ghost">
+                      OR {{ apt.linkedRepairOrderNumber }}
+                    </a>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    @if (filteredAppointments.length === 0 && appointments.length > 0) {
+      <div class="empty-state">
+        <h3>Aucun résultat</h3>
+        <p>Aucun rendez-vous ne correspond aux filtres sélectionnés.</p>
+      </div>
+    }
+
+    @if (appointments.length === 0) {
+      <div class="empty-state">
+        <h3>Aucun rendez-vous</h3>
+        <p>Pas de rendez-vous pour cette date.</p>
+      </div>
+    }
+  </div>
+}

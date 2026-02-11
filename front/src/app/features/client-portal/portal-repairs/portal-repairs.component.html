@@ -1,46 +1,81 @@
 <div class="page-header">
-  <h1>Mes reparations</h1>
+  <h1>Mes réparations</h1>
+  <p class="subtitle">Suivez l'état de vos réparations en cours</p>
+</div>
+
+<!-- Status filter tabs -->
+<div class="status-tabs">
+  @for (tab of statusTabs; track tab.value) {
+    <button
+      class="status-tab"
+      [class.active]="activeFilter === tab.value"
+      (click)="setFilter(tab.value)">
+      {{ tab.label }}
+      <span class="tab-count">{{ getFilterCount(tab.value) }}</span>
+    </button>
+  }
+</div>
+
+<!-- Search bar -->
+<div class="search-bar">
+  <div class="search-input">
+    <input
+      type="text"
+      class="form-control"
+      placeholder="Rechercher par numéro, véhicule ou description..."
+      [(ngModel)]="searchQuery" />
+  </div>
 </div>
 
 @if (loading) {
-  <div class="loading"><div class="spinner"></div> Chargement...</div>
+  <div class="loading"><div class="spinner"></div> Chargement des réparations...</div>
 }
 
 @if (!loading) {
-  @if (orders.length > 0) {
-    <div class="card">
-      <div class="table-container">
-        <table>
-          <thead>
+  @if (filteredOrders.length > 0) {
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Numéro</th>
+            <th>Statut</th>
+            <th>Description</th>
+            <th>Véhicule</th>
+            <th class="text-right">Montant</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (ro of filteredOrders; track ro.id) {
             <tr>
-              <th>Numero</th>
-              <th>Description</th>
-              <th>Vehicule</th>
-              <th>Statut</th>
-              <th class="text-right">Montant</th>
-              <th>Date</th>
-              <th>Actions</th>
+              <td><a [routerLink]="['/mon-espace/reparations', ro.id]" class="order-link">{{ ro.orderNumber }}</a></td>
+              <td><span [class]="getStatusBadgeClass(ro.status)">{{ statusLabels[ro.status] || ro.status }}</span></td>
+              <td>{{ ro.description || '-' }}</td>
+              <td class="text-secondary">{{ ro.vehicleInfo }}</td>
+              <td class="text-right font-semibold">{{ ro.totalAmount | currency:'EUR':'symbol':'1.2-2' }}</td>
+              <td class="text-secondary">{{ ro.createdAt | date:'dd/MM/yyyy' }}</td>
+              <td>
+                <div class="actions-cell">
+                  <a [routerLink]="['/mon-espace/reparations', ro.id]" class="btn btn-sm btn-ghost">Voir</a>
+                </div>
+              </td>
             </tr>
-          </thead>
-          <tbody>
-            @for (ro of orders; track ro.id) {
-              <tr>
-                <td><a [routerLink]="['/mon-espace/reparations', ro.id]" class="order-link">{{ ro.orderNumber }}</a></td>
-                <td>{{ ro.description }}</td>
-                <td>{{ ro.vehicleInfo }}</td>
-                <td><span class="badge badge-{{ ro.status }}">{{ statusLabels[ro.status] || ro.status }}</span></td>
-                <td class="text-right">{{ ro.totalAmount | currency:'EUR':'symbol':'1.2-2' }}</td>
-                <td>{{ ro.createdAt | date:'dd/MM/yyyy' }}</td>
-                <td class="actions-cell">
-                  <a [routerLink]="['/mon-espace/reparations', ro.id]" class="btn btn-sm btn-info"><i class="fas fa-eye"></i></a>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
+          }
+        </tbody>
+      </table>
     </div>
   } @else {
-    <div class="card"><div class="empty-state"><p>Aucune reparation</p></div></div>
+    <div class="card">
+      <div class="empty-state">
+        <h3>Aucune réparation</h3>
+        @if (activeFilter !== 'ALL' || searchQuery) {
+          <p>Aucun résultat pour les filtres sélectionnés.</p>
+          <button class="btn btn-secondary" (click)="activeFilter = 'ALL'; searchQuery = ''">Réinitialiser les filtres</button>
+        } @else {
+          <p>Vos réparations apparaîtront ici.</p>
+        }
+      </div>
+    </div>
   }
 }

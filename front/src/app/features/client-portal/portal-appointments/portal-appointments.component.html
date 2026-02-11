@@ -1,48 +1,77 @@
 <div class="page-header">
   <h1>Mes rendez-vous</h1>
+  <p class="subtitle">Consultez vos rendez-vous passés et à venir</p>
+</div>
+
+<!-- Status filter tabs -->
+<div class="status-tabs">
+  @for (tab of statusTabs; track tab.value) {
+    <button
+      class="status-tab"
+      [class.active]="activeFilter === tab.value"
+      (click)="setFilter(tab.value)">
+      {{ tab.label }}
+      <span class="tab-count">{{ getFilterCount(tab.value) }}</span>
+    </button>
+  }
+</div>
+
+<!-- Search bar -->
+<div class="search-bar">
+  <div class="search-input">
+    <input
+      type="text"
+      class="form-control"
+      placeholder="Rechercher par service, véhicule ou notes..."
+      [(ngModel)]="searchQuery" />
+  </div>
 </div>
 
 @if (loading) {
-  <div class="loading"><div class="spinner"></div> Chargement...</div>
+  <div class="loading"><div class="spinner"></div> Chargement des rendez-vous...</div>
 }
 
 @if (!loading) {
-  @if (appointments.length > 0) {
-    <div class="card">
-      <div class="table-container">
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Service</th>
-              <th>Vehicule</th>
-              <th>Statut</th>
-              <th>Notes</th>
+  @if (filteredAppointments.length > 0) {
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Date & Heure</th>
+            <th>Statut</th>
+            <th>Service</th>
+            <th>Véhicule</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (a of filteredAppointments; track a.id) {
+            <tr class="clickable-row">
+              <td>
+                <div class="date-cell">
+                  <span class="date-main">{{ a.startTime | date:'dd/MM/yyyy' }}</span>
+                  <span class="date-time">{{ a.startTime | date:'HH:mm' }} - {{ a.endTime | date:'HH:mm' }}</span>
+                </div>
+              </td>
+              <td><span [class]="getStatusBadgeClass(a.status)">{{ statusLabels[a.status] || a.status }}</span></td>
+              <td class="font-semibold">{{ a.serviceName }}</td>
+              <td class="text-secondary">{{ a.vehicleInfo }}</td>
+              <td class="text-secondary">{{ a.clientNotes || '-' }}</td>
             </tr>
-          </thead>
-          <tbody>
-            @for (a of appointments; track a.id) {
-              <tr>
-                <td>
-                  <div class="date-cell">
-                    <span class="date-main">{{ a.startTime | date:'dd/MM/yyyy' }}</span>
-                    <span class="date-time">{{ a.startTime | date:'HH:mm' }} - {{ a.endTime | date:'HH:mm' }}</span>
-                  </div>
-                </td>
-                <td>{{ a.serviceName }}</td>
-                <td>{{ a.vehicleInfo }}</td>
-                <td><span class="badge badge-{{ a.status }}">{{ statusLabels[a.status] || a.status }}</span></td>
-                <td>{{ a.clientNotes || '-' }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
+          }
+        </tbody>
+      </table>
     </div>
   } @else {
     <div class="card">
       <div class="empty-state">
-        <p>Aucun rendez-vous</p>
+        <h3>Aucun rendez-vous</h3>
+        @if (activeFilter !== 'ALL' || searchQuery) {
+          <p>Aucun résultat pour les filtres sélectionnés.</p>
+          <button class="btn btn-secondary" (click)="activeFilter = 'ALL'; searchQuery = ''">Réinitialiser les filtres</button>
+        } @else {
+          <p>Vous n'avez pas encore de rendez-vous.</p>
+        }
       </div>
     </div>
   }
