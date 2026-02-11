@@ -179,8 +179,9 @@ public class AppointmentController {
                                                                      @PathVariable UUID appointmentId,
                                                                      @Valid @RequestBody AppointmentMessageRequest request,
                                                                      @RequestAttribute("userId") String userIdStr) {
-        User user = userRepository.findById(userIdStr)
-                .orElseThrow(() -> new ResourceNotFoundException("User", "id", userIdStr));
+        UUID userId = UUID.fromString(userIdStr);
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
 
         AppointmentMessageResponse message = messageService.createMessage(
                 appointmentId, request, MessageSender.GARAGE, user);
