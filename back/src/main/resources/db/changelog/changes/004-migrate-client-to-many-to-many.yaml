@@ -1,0 +1,75 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-create-client-garages-table
+      author: mon-petit-atelier
+      changes:
+        - createTable:
+            tableName: client_garages
+            columns:
+              - column:
+                  name: client_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: garage_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: client_garages
+            columnNames: client_id, garage_id
+            constraintName: pk_client_garages
+        - addForeignKeyConstraint:
+            baseTableName: client_garages
+            baseColumnNames: client_id
+            referencedTableName: clients
+            referencedColumnNames: id
+            constraintName: fk_client_garages_client
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            baseTableName: client_garages
+            baseColumnNames: garage_id
+            referencedTableName: garages
+            referencedColumnNames: id
+            constraintName: fk_client_garages_garage
+            onDelete: CASCADE
+      rollback:
+        - dropTable:
+            tableName: client_garages
+
+  - changeSet:
+      id: 004-migrate-existing-client-garage-relations
+      author: mon-petit-atelier
+      changes:
+        - sql:
+            sql: >
+              INSERT INTO client_garages (client_id, garage_id)
+              SELECT id, garage_id FROM clients WHERE garage_id IS NOT NULL;
+      rollback:
+        - sql:
+            sql: DELETE FROM client_garages;
+
+  - changeSet:
+      id: 004-remove-garage-id-from-clients
+      author: mon-petit-atelier
+      changes:
+        - dropForeignKeyConstraint:
+            baseTableName: clients
+            constraintName: fk_clients_garage
+        - dropColumn:
+            tableName: clients
+            columnName: garage_id
+      rollback:
+        - addColumn:
+            tableName: clients
+            columns:
+              - column:
+                  name: garage_id
+                  type: uuid
+        - addForeignKeyConstraint:
+            baseTableName: clients
+            baseColumnNames: garage_id
+            referencedTableName: garages
+            referencedColumnNames: id
+            constraintName: fk_clients_garage

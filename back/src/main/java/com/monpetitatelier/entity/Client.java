@@ -4,7 +4,9 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Entity
 @Table(name = "clients")
@@ -42,9 +44,15 @@ public class Client extends BaseEntity {
     @Column(name = "consent_given")
     private boolean consentGiven;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "garage_id", nullable = false)
-    private Garage garage;
+    // New many-to-many relationship with Garage
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "client_garages",
+            joinColumns = @JoinColumn(name = "client_id"),
+            inverseJoinColumns = @JoinColumn(name = "garage_id")
+    )
+    @Builder.Default
+    private Set<Garage> garages = new HashSet<>();
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")

@@ -14,7 +14,8 @@ export class ClientPortalLayoutComponent {
   private authService = inject(AuthService);
   private router = inject(Router);
 
-  mobileMenuOpen = false;
+  mobileSidebarOpen = false;
+  userDropdownOpen = false;
 
   get currentUser() {
     return this.authService.getCurrentUser();
@@ -26,8 +27,16 @@ export class ClientPortalLayoutComponent {
     return ((user.firstName?.charAt(0) ?? '') + (user.lastName?.charAt(0) ?? '')).toUpperCase();
   }
 
-  toggleMobileMenu(): void {
-    this.mobileMenuOpen = !this.mobileMenuOpen;
+  toggleMobileSidebar(): void {
+    this.mobileSidebarOpen = !this.mobileSidebarOpen;
+  }
+
+  closeMobileSidebar(): void {
+    this.mobileSidebarOpen = false;
+  }
+
+  toggleUserDropdown(): void {
+    this.userDropdownOpen = !this.userDropdownOpen;
   }
 
   logout(): void {

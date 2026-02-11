@@ -5,6 +5,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -14,13 +16,17 @@ import java.util.UUID;
 @Repository
 public interface ClientRepository extends JpaRepository<Client, UUID>, JpaSpecificationExecutor<Client> {
 
-    List<Client> findByGarageId(UUID garageId);
+    @Query("SELECT c FROM Client c JOIN c.garages g WHERE g.id = :garageId")
+    List<Client> findByGarageId(@Param("garageId") UUID garageId);
 
-    Optional<Client> findByIdAndGarageId(UUID id, UUID garageId);
+    @Query("SELECT c FROM Client c JOIN c.garages g WHERE c.id = :clientId AND g.id = :garageId")
+    Optional<Client> findByIdAndGarageId(@Param("clientId") UUID id, @Param("garageId") UUID garageId);
 
-    Page<Client> findByGarageId(UUID garageId, Pageable pageable);
+    @Query("SELECT c FROM Client c JOIN c.garages g WHERE g.id = :garageId")
+    Page<Client> findByGarageId(@Param("garageId") UUID garageId, Pageable pageable);
 
-    List<Client> findByGarageIdAndLastNameContainingIgnoreCase(UUID garageId, String lastName);
+    @Query("SELECT c FROM Client c JOIN c.garages g WHERE g.id = :garageId AND LOWER(c.lastName) LIKE LOWER(CONCAT('%', :lastName, '%'))")
+    List<Client> findByGarageIdAndLastNameContainingIgnoreCase(@Param("garageId") UUID garageId, @Param("lastName") String lastName);
 
     Optional<Client> findByUserId(UUID userId);
 }

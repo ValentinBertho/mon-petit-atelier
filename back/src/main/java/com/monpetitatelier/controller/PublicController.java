@@ -84,27 +84,31 @@ public class PublicController {
                                                                @Valid @RequestBody AppointmentRequest request) {
         Garage garage = garageManagementService.getGarageBySlug(slug);
 
-        // Find or create client
+        // Find or create client (multi-garage support)
         Client client;
         if (request.getEmail() != null && !request.getEmail().isBlank()) {
-            client = clientService.findByEmailAndGarageId(request.getEmail(), garage.getId())
-                    .orElseGet(() -> {
-                        Client newClient = Client.builder()
-                                .firstName(request.getFirstName())
-                                .lastName(request.getLastName())
-                                .email(request.getEmail())
-                                .phone(request.getPhone())
-                                .garage(garage)
-                                .build();
-                        return clientService.createClient(garage.getId(), newClient);
-                    });
+            // Try to find existing client by email
+            java.util.Optional<Client> existingClient = clientService.findByEmail(request.getEmail());
+            if (existingClient.isPresent()) {
+                // Client exists, ensure garage is associated
+                client = clientService.associateGarageToClient(existingClient.get().getId(), garage.getId());
+            } else {
+                // Create new client
+                Client newClient = Client.builder()
+                        .firstName(request.getFirstName())
+                        .lastName(request.getLastName())
+                        .email(request.getEmail())
+                        .phone(request.getPhone())
+                        .build();
+                client = clientService.createClient(garage.getId(), newClient);
+            }
         } else {
+            // No email, create new client
             Client newClient = Client.builder()
                     .firstName(request.getFirstName())
                     .lastName(request.getLastName())
                     .email(request.getEmail())
                     .phone(request.getPhone())
-                    .garage(garage)
                     .build();
             client = clientService.createClient(garage.getId(), newClient);
         }

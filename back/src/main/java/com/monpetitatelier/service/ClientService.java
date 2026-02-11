@@ -25,7 +25,7 @@ public class ClientService {
     public Client createClient(UUID garageId, Client client) {
         Garage garage = garageRepository.findById(garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
-        client.setGarage(garage);
+        client.getGarages().add(garage);
         return clientRepository.save(client);
     }
 
@@ -78,6 +78,27 @@ public class ClientService {
         return clientRepository.findByGarageId(garageId).stream()
                 .filter(c -> email.equalsIgnoreCase(c.getEmail()))
                 .findFirst();
+    }
+
+    public java.util.Optional<Client> findByEmail(String email) {
+        return clientRepository.findAll().stream()
+                .filter(c -> email != null && email.equalsIgnoreCase(c.getEmail()))
+                .findFirst();
+    }
+
+    @Transactional
+    public Client associateGarageToClient(UUID clientId, UUID garageId) {
+        Client client = clientRepository.findById(clientId)
+                .orElseThrow(() -> new ResourceNotFoundException("Client", "id", clientId));
+        Garage garage = garageRepository.findById(garageId)
+                .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
+
+        // Add garage if not already associated
+        if (!client.getGarages().contains(garage)) {
+            client.getGarages().add(garage);
+            client = clientRepository.save(client);
+        }
+        return client;
     }
 
     @Transactional

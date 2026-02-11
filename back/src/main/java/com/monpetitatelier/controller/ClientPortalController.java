@@ -29,6 +29,7 @@ public class ClientPortalController {
     private final RepairOrderRepository repairOrderRepository;
     private final QuoteRepository quoteRepository;
     private final InvoiceRepository invoiceRepository;
+    private final GarageRepository garageRepository;
 
     // GET /client-portal/profile - Get client profile
     @GetMapping("/profile")
@@ -44,17 +45,19 @@ public class ClientPortalController {
         profile.put("zipCode", client.getZipCode());
         profile.put("city", client.getCity());
 
-        // Include garage info
-        if (client.getGarage() != null) {
+        // Include garages info (multi-garage support)
+        List<Map<String, Object>> garages = client.getGarages().stream().map(g -> {
             Map<String, Object> garage = new LinkedHashMap<>();
-            garage.put("id", client.getGarage().getId());
-            garage.put("name", client.getGarage().getName());
-            garage.put("phone", client.getGarage().getPhone());
-            garage.put("email", client.getGarage().getEmail());
-            garage.put("address", client.getGarage().getAddressLine1());
-            garage.put("city", client.getGarage().getCity());
-            profile.put("garage", garage);
-        }
+            garage.put("id", g.getId());
+            garage.put("name", g.getName());
+            garage.put("phone", g.getPhone());
+            garage.put("email", g.getEmail());
+            garage.put("address", g.getAddressLine1());
+            garage.put("city", g.getCity());
+            garage.put("garageType", g.getGarageType().name());
+            return garage;
+        }).collect(Collectors.toList());
+        profile.put("garages", garages);
         return ResponseEntity.ok(profile);
     }
 
@@ -254,14 +257,17 @@ public class ClientPortalController {
         dashboard.put("activeRepairOrders", activeOrders);
         dashboard.put("unpaidInvoices", unpaidInvoices);
 
-        // Garage info
-        if (client.getGarage() != null) {
+        // Garages info (multi-garage support)
+        List<Map<String, Object>> garages = client.getGarages().stream().map(g -> {
             Map<String, Object> garage = new LinkedHashMap<>();
-            garage.put("name", client.getGarage().getName());
-            garage.put("slug", client.getGarage().getSlug());
-            garage.put("phone", client.getGarage().getPhone());
-            dashboard.put("garage", garage);
-        }
+            garage.put("id", g.getId());
+            garage.put("name", g.getName());
+            garage.put("slug", g.getSlug());
+            garage.put("phone", g.getPhone());
+            garage.put("garageType", g.getGarageType().name());
+            return garage;
+        }).collect(Collectors.toList());
+        dashboard.put("garages", garages);
 
         return ResponseEntity.ok(dashboard);
     }
@@ -433,6 +439,43 @@ public class ClientPortalController {
         quoteRepository.save(quote);
 
         return getQuote(principal, id);
+    }
+
+    // GET /client-portal/garages/search - Search for garages
+    @GetMapping("/garages/search")
+    public ResponseEntity<List<Map<String, Object>>> searchGarages(
+            @RequestParam(required = false) String query,
+            @RequestParam(required = false) String city,
+            @RequestParam(required = false) String garageType) {
+
+        List<Garage> garages = garageRepository.findAll().stream()
+                .filter(g -> g.isActive())
+                .filter(g -> query == null || query.isEmpty() ||
+                        g.getName().toLowerCase().contains(query.toLowerCase()) ||
+                        (g.getCity() != null && g.getCity().toLowerCase().contains(query.toLowerCase())))
+                .filter(g -> city == null || city.isEmpty() ||
+                        (g.getCity() != null && g.getCity().equalsIgnoreCase(city)))
+                .filter(g -> garageType == null || garageType.isEmpty() ||
+                        g.getGarageType().name().equals(garageType))
+                .collect(Collectors.toList());
+
+        List<Map<String, Object>> result = garages.stream().map(g -> {
+            Map<String, Object> map = new LinkedHashMap<>();
+            map.put("id", g.getId());
+            map.put("name", g.getName());
+            map.put("slug", g.getSlug());
+            map.put("phone", g.getPhone());
+            map.put("email", g.getEmail());
+            map.put("addressLine1", g.getAddressLine1());
+            map.put("city", g.getCity());
+            map.put("zipCode", g.getZipCode());
+            map.put("description", g.getDescription());
+            map.put("garageType", g.getGarageType().name());
+            map.put("logoUrl", g.getLogoUrl());
+            return map;
+        }).collect(Collectors.toList());
+
+        return ResponseEntity.ok(result);
     }
 
     private Client getClientByUser(UserPrincipal principal) {

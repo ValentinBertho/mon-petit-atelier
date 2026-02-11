@@ -58,4 +58,12 @@ export class ClientPortalService {
       params: { status }
     });
   }
+
+  searchGarages(query?: string, city?: string, garageType?: string): Observable<any[]> {
+    let params: any = {};
+    if (query) params.query = query;
+    if (city) params.city = city;
+    if (garageType) params.garageType = garageType;
+    return this.http.get<any[]>(`${this.apiUrl}/garages/search`, { params });
+  }
 }
