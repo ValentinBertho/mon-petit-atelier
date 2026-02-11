@@ -1,14 +1,20 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { QuoteService } from '../../../core/services/quote.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Quote } from '../../../core/models/quote.model';
 
+interface StatusTab {
+  label: string;
+  value: string;
+}
+
 @Component({
   selector: 'app-quote-list',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, FormsModule],
   templateUrl: './quote-list.component.html',
   styleUrl: './quote-list.component.scss'
 })
@@ -21,6 +27,26 @@ export class QuoteListComponent implements OnInit {
   page = 0;
   size = 20;
   totalPages = 0;
+  totalElements = 0;
+  activeFilter = 'ALL';
+  searchQuery = '';
+
+  statusTabs: StatusTab[] = [
+    { label: 'Tous', value: 'ALL' },
+    { label: 'Brouillon', value: 'DRAFT' },
+    { label: 'Envoyé', value: 'SENT' },
+    { label: 'Accepté', value: 'ACCEPTED' },
+    { label: 'Refusé', value: 'REFUSED' },
+    { label: 'Expiré', value: 'EXPIRED' }
+  ];
+
+  readonly statusLabels: Record<string, string> = {
+    DRAFT: 'Brouillon',
+    SENT: 'Envoyé',
+    ACCEPTED: 'Accepté',
+    REFUSED: 'Refusé',
+    EXPIRED: 'Expiré'
+  };
 
   ngOnInit(): void {
     this.loadQuotes();
@@ -35,6 +61,7 @@ export class QuoteListComponent implements OnInit {
       next: (data) => {
         this.quotes = data.content || [];
         this.totalPages = data.totalPages || 0;
+        this.totalElements = data.totalElements || 0;
         this.loading = false;
       },
       error: () => {
@@ -43,13 +70,53 @@ export class QuoteListComponent implements OnInit {
     });
   }
 
+  get filteredQuotes(): Quote[] {
+    let result = this.quotes;
+    if (this.activeFilter !== 'ALL') {
+      result = result.filter(q => q.status === this.activeFilter);
+    }
+    if (this.searchQuery.trim()) {
+      const query = this.searchQuery.toLowerCase().trim();
+      result = result.filter(q =>
+        q.quoteNumber?.toLowerCase().includes(query) ||
+        q.clientFullName?.toLowerCase().includes(query) ||
+        q.vehicleInfo?.toLowerCase().includes(query)
+      );
+    }
+    return result;
+  }
+
+  setFilter(status: string): void {
+    this.activeFilter = status;
+  }
+
+  getFilterCount(status: string): number {
+    if (status === 'ALL') return this.quotes.length;
+    return this.quotes.filter(q => q.status === status).length;
+  }
+
   goToPage(p: number): void {
+    if (p < 0 || p >= this.totalPages) return;
     this.page = p;
     this.loadQuotes();
   }
 
+  get pages(): number[] {
+    const result: number[] = [];
+    const start = Math.max(0, this.page - 2);
+    const end = Math.min(this.totalPages - 1, this.page + 2);
+    for (let i = start; i <= end; i++) {
+      result.push(i);
+    }
+    return result;
+  }
+
   getStatusBadgeClass(status: string): string {
     return 'badge badge-' + status.toLowerCase().replace('_', '-');
+  }
+
+  getStatusLabel(status: string): string {
+    return this.statusLabels[status] || status;
   }
 
   updateStatus(id: string, status: string): void {

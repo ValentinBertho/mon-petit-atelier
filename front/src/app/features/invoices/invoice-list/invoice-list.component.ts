@@ -1,14 +1,20 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { InvoiceService } from '../../../core/services/invoice.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Invoice } from '../../../core/models/invoice.model';
 
+interface StatusTab {
+  label: string;
+  value: string;
+}
+
 @Component({
   selector: 'app-invoice-list',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, FormsModule],
   templateUrl: './invoice-list.component.html',
   styleUrl: './invoice-list.component.scss'
 })
@@ -21,6 +27,26 @@ export class InvoiceListComponent implements OnInit {
   page = 0;
   size = 20;
   totalPages = 0;
+  totalElements = 0;
+  activeFilter = 'ALL';
+  searchQuery = '';
+
+  statusTabs: StatusTab[] = [
+    { label: 'Toutes', value: 'ALL' },
+    { label: 'Brouillon', value: 'DRAFT' },
+    { label: 'Émise', value: 'ISSUED' },
+    { label: 'Payée', value: 'PAID' },
+    { label: 'En retard', value: 'OVERDUE' },
+    { label: 'Annulée', value: 'CANCELLED' }
+  ];
+
+  readonly statusLabels: Record<string, string> = {
+    DRAFT: 'Brouillon',
+    ISSUED: 'Émise',
+    PAID: 'Payée',
+    OVERDUE: 'En retard',
+    CANCELLED: 'Annulée'
+  };
 
   ngOnInit(): void {
     this.loadInvoices();
@@ -35,6 +61,7 @@ export class InvoiceListComponent implements OnInit {
       next: (data) => {
         this.invoices = data.content || [];
         this.totalPages = data.totalPages || 0;
+        this.totalElements = data.totalElements || 0;
         this.loading = false;
       },
       error: () => {
@@ -43,13 +70,52 @@ export class InvoiceListComponent implements OnInit {
     });
   }
 
+  get filteredInvoices(): Invoice[] {
+    let result = this.invoices;
+    if (this.activeFilter !== 'ALL') {
+      result = result.filter(inv => inv.status === this.activeFilter);
+    }
+    if (this.searchQuery.trim()) {
+      const query = this.searchQuery.toLowerCase().trim();
+      result = result.filter(inv =>
+        inv.invoiceNumber?.toLowerCase().includes(query) ||
+        inv.clientFullName?.toLowerCase().includes(query)
+      );
+    }
+    return result;
+  }
+
+  setFilter(status: string): void {
+    this.activeFilter = status;
+  }
+
+  getFilterCount(status: string): number {
+    if (status === 'ALL') return this.invoices.length;
+    return this.invoices.filter(inv => inv.status === status).length;
+  }
+
   goToPage(p: number): void {
+    if (p < 0 || p >= this.totalPages) return;
     this.page = p;
     this.loadInvoices();
   }
 
+  get pages(): number[] {
+    const result: number[] = [];
+    const start = Math.max(0, this.page - 2);
+    const end = Math.min(this.totalPages - 1, this.page + 2);
+    for (let i = start; i <= end; i++) {
+      result.push(i);
+    }
+    return result;
+  }
+
   getStatusBadgeClass(status: string): string {
     return 'badge badge-' + status.toLowerCase().replace('_', '-');
+  }
+
+  getStatusLabel(status: string): string {
+    return this.statusLabels[status] || status;
   }
 
   updateStatus(id: string, status: string): void {

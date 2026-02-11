@@ -1,12 +1,18 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { ClientPortalService } from '../../../core/services/client-portal.service';
+
+interface StatusTab {
+  label: string;
+  value: string;
+}
 
 @Component({
   selector: 'app-portal-quotes',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, FormsModule],
   templateUrl: './portal-quotes.component.html',
   styleUrl: './portal-quotes.component.scss'
 })
@@ -15,6 +21,16 @@ export class PortalQuotesComponent implements OnInit {
   quotes: any[] = [];
   loading = true;
   updating: Record<string, boolean> = {};
+  activeFilter = 'ALL';
+  searchQuery = '';
+
+  statusTabs: StatusTab[] = [
+    { label: 'Tous', value: 'ALL' },
+    { label: 'Envoyé', value: 'SENT' },
+    { label: 'Accepté', value: 'ACCEPTED' },
+    { label: 'Refusé', value: 'REFUSED' },
+    { label: 'Expiré', value: 'EXPIRED' }
+  ];
 
   readonly statusLabels: Record<string, string> = {
     DRAFT: 'Brouillon', SENT: 'Envoye', ACCEPTED: 'Accepte', REFUSED: 'Refuse', EXPIRED: 'Expire'
@@ -30,6 +46,34 @@ export class PortalQuotesComponent implements OnInit {
       next: (q) => { this.quotes = q; this.loading = false; },
       error: () => { this.loading = false; }
     });
+  }
+
+  get filteredQuotes(): any[] {
+    let result = this.quotes;
+    if (this.activeFilter !== 'ALL') {
+      result = result.filter(q => q.status === this.activeFilter);
+    }
+    if (this.searchQuery.trim()) {
+      const query = this.searchQuery.toLowerCase().trim();
+      result = result.filter(q =>
+        q.quoteNumber?.toLowerCase().includes(query) ||
+        q.vehicleInfo?.toLowerCase().includes(query)
+      );
+    }
+    return result;
+  }
+
+  setFilter(status: string): void {
+    this.activeFilter = status;
+  }
+
+  getFilterCount(status: string): number {
+    if (status === 'ALL') return this.quotes.length;
+    return this.quotes.filter(q => q.status === status).length;
+  }
+
+  getStatusBadgeClass(status: string): string {
+    return 'badge badge-' + status.toLowerCase().replace('_', '-');
   }
 
   acceptQuote(id: string): void {

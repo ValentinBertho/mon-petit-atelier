@@ -1,46 +1,81 @@
 <div class="page-header">
   <h1>Mes factures</h1>
+  <p class="subtitle">Consultez vos factures et suivez les paiements</p>
+</div>
+
+<!-- Status filter tabs -->
+<div class="status-tabs">
+  @for (tab of statusTabs; track tab.value) {
+    <button
+      class="status-tab"
+      [class.active]="activeFilter === tab.value"
+      (click)="setFilter(tab.value)">
+      {{ tab.label }}
+      <span class="tab-count">{{ getFilterCount(tab.value) }}</span>
+    </button>
+  }
+</div>
+
+<!-- Search bar -->
+<div class="search-bar">
+  <div class="search-input">
+    <input
+      type="text"
+      class="form-control"
+      placeholder="Rechercher par numero..."
+      [(ngModel)]="searchQuery" />
+  </div>
 </div>
 
 @if (loading) {
-  <div class="loading"><div class="spinner"></div> Chargement...</div>
+  <div class="loading"><div class="spinner"></div> Chargement des factures...</div>
 }
 
 @if (!loading) {
-  @if (invoices.length > 0) {
-    <div class="card">
-      <div class="table-container">
-        <table>
-          <thead>
+  @if (filteredInvoices.length > 0) {
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Numero</th>
+            <th>Statut</th>
+            <th>Date emission</th>
+            <th>Echeance</th>
+            <th class="text-right">Total HT</th>
+            <th class="text-right">Total TTC</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (inv of filteredInvoices; track inv.id) {
             <tr>
-              <th>Numero</th>
-              <th>Statut</th>
-              <th>Date emission</th>
-              <th>Echeance</th>
-              <th class="text-right">Total HT</th>
-              <th class="text-right">Total TTC</th>
-              <th>Actions</th>
+              <td><a [routerLink]="['/mon-espace/factures', inv.id]" class="invoice-link">{{ inv.invoiceNumber }}</a></td>
+              <td><span [class]="getStatusBadgeClass(inv.status)">{{ statusLabels[inv.status] || inv.status }}</span></td>
+              <td class="text-secondary">{{ inv.issueDate | date:'dd/MM/yyyy' }}</td>
+              <td class="text-secondary">{{ inv.dueDate | date:'dd/MM/yyyy' }}</td>
+              <td class="text-right">{{ inv.totalHt | currency:'EUR':'symbol':'1.2-2' }}</td>
+              <td class="text-right font-semibold">{{ inv.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</td>
+              <td>
+                <div class="actions-cell">
+                  <a [routerLink]="['/mon-espace/factures', inv.id]" class="btn btn-sm btn-ghost">Voir</a>
+                </div>
+              </td>
             </tr>
-          </thead>
-          <tbody>
-            @for (inv of invoices; track inv.id) {
-              <tr>
-                <td><a [routerLink]="['/mon-espace/factures', inv.id]" class="invoice-link">{{ inv.invoiceNumber }}</a></td>
-                <td><span class="badge badge-{{ inv.status }}">{{ statusLabels[inv.status] || inv.status }}</span></td>
-                <td>{{ inv.issueDate | date:'dd/MM/yyyy' }}</td>
-                <td>{{ inv.dueDate | date:'dd/MM/yyyy' }}</td>
-                <td class="text-right">{{ inv.totalHt | currency:'EUR':'symbol':'1.2-2' }}</td>
-                <td class="text-right font-semibold">{{ inv.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</td>
-                <td class="actions-cell">
-                  <a [routerLink]="['/mon-espace/factures', inv.id]" class="btn btn-sm btn-info"><i class="fas fa-eye"></i></a>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
+          }
+        </tbody>
+      </table>
     </div>
   } @else {
-    <div class="card"><div class="empty-state"><p>Aucune facture</p></div></div>
+    <div class="card">
+      <div class="empty-state">
+        <h3>Aucune facture</h3>
+        @if (activeFilter !== 'ALL' || searchQuery) {
+          <p>Aucun resultat pour les filtres selectionnes.</p>
+          <button class="btn btn-secondary" (click)="activeFilter = 'ALL'; searchQuery = ''">Reinitialiser les filtres</button>
+        } @else {
+          <p>Vous n'avez pas encore de factures.</p>
+        }
+      </div>
+    </div>
   }
 }
