@@ -101,7 +101,7 @@ export class RepairOrderDetailComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
-    window.open(`/api/garages/${garageId}/repair-orders/${this.repairOrder.id}/pdf`, '_blank');
+    window.open(`/api/v1/garages/${garageId}/repair-orders/${this.repairOrder.id}/pdf`, '_blank');
   }
 
   printOrder(): void {

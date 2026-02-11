@@ -1,0 +1,326 @@
+<div class="landing">
+  <!-- Header / Navigation -->
+  <header class="header">
+    <div class="container">
+      <div class="header-content">
+        <div class="logo">
+          <span class="logo-icon">🔧</span>
+          <span class="logo-text">Mon Petit Atelier</span>
+        </div>
+        <nav class="nav">
+          <a (click)="scrollToSection('features')" class="nav-link">Fonctionnalités</a>
+          <a (click)="scrollToSection('benefits')" class="nav-link">Avantages</a>
+          <a (click)="scrollToSection('pricing')" class="nav-link">Tarifs</a>
+          <a (click)="scrollToSection('testimonials')" class="nav-link">Témoignages</a>
+          <a routerLink="/login" class="nav-link nav-link-login">Connexion</a>
+          <a routerLink="/register" class="btn btn-primary">Essai gratuit</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-left">
+          <h1 class="hero-title">
+            Transformez votre garage en
+            <span class="highlight">atelier digital</span>
+          </h1>
+          <p class="hero-subtitle">
+            La plateforme tout-en-un pour moderniser votre garage : réservation en ligne 24/7,
+            gestion clients, documents automatisés et bien plus.
+          </p>
+          <div class="hero-stats">
+            <div class="stat">
+              <div class="stat-value">+35%</div>
+              <div class="stat-label">de rendez-vous</div>
+            </div>
+            <div class="stat">
+              <div class="stat-value">-60%</div>
+              <div class="stat-label">d'appels téléphoniques</div>
+            </div>
+            <div class="stat">
+              <div class="stat-value">2 min</div>
+              <div class="stat-label">pour générer une facture</div>
+            </div>
+          </div>
+          <div class="hero-cta">
+            <a routerLink="/register" class="btn btn-primary btn-lg">
+              Démarrer gratuitement
+              <span class="btn-arrow">→</span>
+            </a>
+            <a (click)="scrollToSection('demo')" class="btn btn-secondary btn-lg">
+              Voir une démo
+            </a>
+          </div>
+          <p class="hero-note">
+            ✓ Essai gratuit 30 jours &nbsp;&nbsp; ✓ Sans carte bancaire &nbsp;&nbsp; ✓ Formation incluse
+          </p>
+        </div>
+        <div class="hero-right">
+          <div class="hero-image">
+            <div class="mockup">
+              <div class="mockup-window">
+                <div class="mockup-bar">
+                  <span></span><span></span><span></span>
+                </div>
+                <div class="mockup-content">
+                  <div class="mockup-card">
+                    <div class="mockup-header">
+                      <div class="mockup-avatar">📅</div>
+                      <div>
+                        <div class="mockup-title">Nouveau rendez-vous</div>
+                        <div class="mockup-subtitle">Jean Dupont • Peugeot 208</div>
+                      </div>
+                    </div>
+                    <div class="mockup-body">
+                      <div class="mockup-info">
+                        <span class="mockup-label">Service:</span>
+                        <span>Révision complète</span>
+                      </div>
+                      <div class="mockup-info">
+                        <span class="mockup-label">Horaire:</span>
+                        <span>Demain 14h00</span>
+                      </div>
+                    </div>
+                    <div class="mockup-badge">Confirmé</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section id="features" class="features">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Toutes les fonctionnalités dont vous avez besoin</h2>
+        <p class="section-subtitle">
+          Une solution complète pour gérer votre garage du rendez-vous à la facture
+        </p>
+      </div>
+      <div class="features-grid">
+        <div *ngFor="let feature of features" class="feature-card">
+          <div class="feature-icon">{{ feature.icon }}</div>
+          <h3 class="feature-title">{{ feature.title }}</h3>
+          <p class="feature-description">{{ feature.description }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Benefits Section -->
+  <section id="benefits" class="benefits">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Des résultats mesurables</h2>
+        <p class="section-subtitle">
+          Rejoignez les centaines de garages qui ont déjà transformé leur activité
+        </p>
+      </div>
+      <div class="benefits-grid">
+        <div *ngFor="let benefit of benefits" class="benefit-card">
+          <div class="benefit-icon">{{ benefit.icon }}</div>
+          <div class="benefit-stat">{{ benefit.stat }}</div>
+          <h3 class="benefit-title">{{ benefit.title }}</h3>
+          <p class="benefit-description">{{ benefit.description }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="how-it-works">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Démarrez en 3 étapes</h2>
+        <p class="section-subtitle">Soyez opérationnel en moins de 30 minutes</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-number">1</div>
+          <h3 class="step-title">Inscription (5 min)</h3>
+          <p class="step-description">
+            Créez votre compte et renseignez les informations de votre garage
+          </p>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step">
+          <div class="step-number">2</div>
+          <h3 class="step-title">Configuration (20 min)</h3>
+          <p class="step-description">
+            Ajoutez vos services, définissez vos horaires et créez votre équipe
+          </p>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step">
+          <div class="step-number">3</div>
+          <h3 class="step-title">Lancement (5 min)</h3>
+          <p class="step-description">
+            Partagez votre lien de réservation et recevez vos premiers RDV !
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing Section -->
+  <section id="pricing" class="pricing">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Tarifs simples et transparents</h2>
+        <p class="section-subtitle">
+          Choisissez le plan adapté à la taille de votre activité
+        </p>
+      </div>
+      <div class="pricing-grid">
+        <div *ngFor="let plan of plans"
+             class="pricing-card"
+             [class.highlighted]="plan.highlighted">
+          <div class="pricing-badge" *ngIf="plan.highlighted">Le plus populaire</div>
+          <div class="pricing-header">
+            <h3 class="pricing-name">{{ plan.name }}</h3>
+            <p class="pricing-description">{{ plan.description }}</p>
+            <div class="pricing-price">
+              <span class="price-amount">{{ plan.price }}€</span>
+              <span class="price-period">/{{ plan.period }}</span>
+            </div>
+          </div>
+          <ul class="pricing-features">
+            <li *ngFor="let feature of plan.features" class="pricing-feature">
+              <span class="feature-check">✓</span>
+              {{ feature }}
+            </li>
+          </ul>
+          <a [routerLink]="plan.cta === 'Nous contacter' ? '/contact' : '/register'"
+             class="btn"
+             [class.btn-primary]="plan.highlighted"
+             [class.btn-secondary]="!plan.highlighted">
+            {{ plan.cta }}
+          </a>
+        </div>
+      </div>
+      <p class="pricing-note">
+        🎁 <strong>Offre de lancement :</strong> 2 mois offerts pour toute souscription annuelle
+      </p>
+    </div>
+  </section>
+
+  <!-- Testimonials Section -->
+  <section id="testimonials" class="testimonials">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Ils nous font confiance</h2>
+        <p class="section-subtitle">
+          Découvrez les témoignages de nos clients satisfaits
+        </p>
+      </div>
+      <div class="testimonials-grid">
+        <div *ngFor="let testimonial of testimonials" class="testimonial-card">
+          <div class="testimonial-rating">
+            <span *ngFor="let star of [1,2,3,4,5]" class="star">⭐</span>
+          </div>
+          <p class="testimonial-quote">"{{ testimonial.quote }}"</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">{{ testimonial.avatar }}</div>
+            <div class="author-info">
+              <div class="author-name">{{ testimonial.name }}</div>
+              <div class="author-role">{{ testimonial.role }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="cta">
+    <div class="container">
+      <div class="cta-content">
+        <h2 class="cta-title">Prêt à moderniser votre garage ?</h2>
+        <p class="cta-subtitle">
+          Rejoignez les centaines de garages qui ont déjà choisi Mon Petit Atelier
+        </p>
+        <div class="cta-buttons">
+          <a routerLink="/register" class="btn btn-primary btn-lg">
+            Démarrer gratuitement
+            <span class="btn-arrow">→</span>
+          </a>
+          <a href="mailto:contact@monpetitatelier.fr" class="btn btn-secondary btn-lg">
+            Nous contacter
+          </a>
+        </div>
+        <p class="cta-note">
+          Essai gratuit 30 jours • Sans carte bancaire • Résiliation à tout moment
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-column">
+          <div class="footer-logo">
+            <span class="logo-icon">🔧</span>
+            <span class="logo-text">Mon Petit Atelier</span>
+          </div>
+          <p class="footer-description">
+            La solution digitale pour garages automobiles modernes
+          </p>
+        </div>
+        <div class="footer-column">
+          <h4 class="footer-title">Produit</h4>
+          <ul class="footer-links">
+            <li><a (click)="scrollToSection('features')">Fonctionnalités</a></li>
+            <li><a (click)="scrollToSection('pricing')">Tarifs</a></li>
+            <li><a routerLink="/register">Essai gratuit</a></li>
+            <li><a href="#">Documentation</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h4 class="footer-title">Entreprise</h4>
+          <ul class="footer-links">
+            <li><a href="#">À propos</a></li>
+            <li><a href="#">Blog</a></li>
+            <li><a href="mailto:contact@monpetitatelier.fr">Contact</a></li>
+            <li><a href="#">Carrières</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h4 class="footer-title">Support</h4>
+          <ul class="footer-links">
+            <li><a href="#">Centre d'aide</a></li>
+            <li><a href="#">Guides</a></li>
+            <li><a href="#">Tutoriels vidéo</a></li>
+            <li><a href="mailto:support@monpetitatelier.fr">Support technique</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h4 class="footer-title">Légal</h4>
+          <ul class="footer-links">
+            <li><a href="#">Mentions légales</a></li>
+            <li><a href="#">CGU / CGV</a></li>
+            <li><a href="#">Politique de confidentialité</a></li>
+            <li><a href="#">RGPD</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 Mon Petit Atelier. Tous droits réservés.</p>
+        <div class="footer-social">
+          <a href="#" class="social-link">LinkedIn</a>
+          <a href="#" class="social-link">Twitter</a>
+          <a href="#" class="social-link">Facebook</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>

@@ -15,6 +15,7 @@ import com.monpetitatelier.repository.UserRepository;
 import com.monpetitatelier.dto.request.AppointmentMessageRequest;
 import com.monpetitatelier.dto.response.AppointmentMessageResponse;
 import com.monpetitatelier.entity.enums.MessageSender;
+import com.monpetitatelier.security.UserPrincipal;
 import com.monpetitatelier.service.AppointmentMessageService;
 import com.monpetitatelier.service.AppointmentService;
 import com.monpetitatelier.service.GarageManagementService;
@@ -23,6 +24,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
@@ -178,10 +180,10 @@ public class AppointmentController {
     public ResponseEntity<AppointmentMessageResponse> createMessage(@PathVariable UUID garageId,
                                                                      @PathVariable UUID appointmentId,
                                                                      @Valid @RequestBody AppointmentMessageRequest request,
-                                                                     @RequestAttribute("userId") String userIdStr) {
-        UUID userId = UUID.fromString(userIdStr);
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
+                                                                     Authentication authentication) {
+        UserPrincipal userPrincipal = (UserPrincipal) authentication.getPrincipal();
+        User user = userRepository.findById(userPrincipal.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("User", "id", userPrincipal.getId()));
 
         AppointmentMessageResponse message = messageService.createMessage(
                 appointmentId, request, MessageSender.GARAGE, user);

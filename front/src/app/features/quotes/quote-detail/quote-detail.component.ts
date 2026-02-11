@@ -139,7 +139,7 @@ export class QuoteDetailComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
-    window.open(`/api/garages/${garageId}/quotes/${this.quote.id}/pdf`, '_blank');
+    window.open(`/api/v1/garages/${garageId}/quotes/${this.quote.id}/pdf`, '_blank');
   }
 
   printQuote(): void {
