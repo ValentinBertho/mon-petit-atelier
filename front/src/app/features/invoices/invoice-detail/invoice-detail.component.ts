@@ -99,6 +99,14 @@ export class InvoiceDetailComponent implements OnInit {
     return (transitions[this.invoice.status] || []).includes(status);
   }
 
+  downloadPdf(): void {
+    if (!this.invoice) return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+
+    window.open(`/api/garages/${garageId}/invoices/${this.invoice.id}/pdf`, '_blank');
+  }
+
   printInvoice(): void {
     window.print();
   }

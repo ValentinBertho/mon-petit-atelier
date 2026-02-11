@@ -134,6 +134,14 @@ export class QuoteDetailComponent implements OnInit {
     return (transitions[this.quote.status] || []).includes(status);
   }
 
+  downloadPdf(): void {
+    if (!this.quote) return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+
+    window.open(`/api/garages/${garageId}/quotes/${this.quote.id}/pdf`, '_blank');
+  }
+
   printQuote(): void {
     window.print();
   }

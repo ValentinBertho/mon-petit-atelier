@@ -42,6 +42,9 @@
           Annuler
         </button>
       }
+      <button class="btn btn-primary hide-print" (click)="downloadPdf()">
+        <i class="fas fa-file-pdf"></i> Télécharger PDF
+      </button>
       <button class="btn btn-secondary hide-print" (click)="printInvoice()">Imprimer</button>
       <a routerLink="/invoices" class="btn btn-ghost hide-print">Retour a la liste</a>
     </div>

@@ -96,6 +96,14 @@ export class RepairOrderDetailComponent implements OnInit {
     });
   }
 
+  downloadPdf(): void {
+    if (!this.repairOrder) return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+
+    window.open(`/api/garages/${garageId}/repair-orders/${this.repairOrder.id}/pdf`, '_blank');
+  }
+
   printOrder(): void {
     window.print();
   }

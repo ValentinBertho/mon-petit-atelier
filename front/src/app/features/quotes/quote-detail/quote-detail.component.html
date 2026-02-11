@@ -47,6 +47,9 @@
           {{ creatingInvoice ? 'Creation...' : 'Creer une facture' }}
         </button>
       }
+      <button class="btn btn-primary hide-print" (click)="downloadPdf()">
+        <i class="fas fa-file-pdf"></i> Télécharger PDF
+      </button>
       <button class="btn btn-secondary hide-print" (click)="printQuote()">Imprimer</button>
       <a routerLink="/quotes" class="btn btn-ghost hide-print">Retour a la liste</a>
     </div>
