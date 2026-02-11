@@ -1,6 +1,13 @@
 <div class="page-header">
-  <h1>Mes véhicules</h1>
-  <p class="subtitle">Gérez vos véhicules et cycles</p>
+  <div>
+    <h1>Mes véhicules</h1>
+    <p class="subtitle">Gérez vos véhicules et cycles</p>
+  </div>
+  <div class="actions">
+    <button class="btn btn-primary" (click)="openCreateModal()">
+      + Ajouter un véhicule
+    </button>
+  </div>
 </div>
 
 @if (loading) {
@@ -55,6 +62,10 @@
               </div>
             }
           </div>
+          <div class="vehicle-actions">
+            <button class="btn btn-sm btn-ghost" (click)="openEditModal(v)">Modifier</button>
+            <button class="btn btn-sm btn-danger" (click)="deleteVehicle(v)">Supprimer</button>
+          </div>
         </div>
       }
     </div>
@@ -65,8 +76,96 @@
           <path d="M5 17h14M5 17a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1l2-3h8l2 3h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2M5 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm14 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/>
         </svg>
         <h3>Aucun véhicule enregistré</h3>
-        <p>Vos véhicules seront créés automatiquement lors de votre premier rendez-vous</p>
+        <p>Ajoutez votre premier véhicule pour commencer</p>
+        <button class="btn btn-primary" (click)="openCreateModal()">Ajouter un véhicule</button>
       </div>
     </div>
   }
+}
+
+<!-- Modal -->
+@if (showModal) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ editingVehicle ? 'Modifier le véhicule' : 'Ajouter un véhicule' }}</h2>
+        <button class="modal-close" (click)="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form (ngSubmit)="saveVehicle()">
+          <div class="form-group">
+            <label for="vehicleType">Type</label>
+            <select id="vehicleType" class="form-control" [(ngModel)]="form.vehicleType" name="vehicleType">
+              <option value="AUTO">Véhicule automobile</option>
+              <option value="CYCLE">Cycle / Vélo</option>
+            </select>
+          </div>
+
+          @if (form.vehicleType === 'AUTO') {
+            <div class="form-group">
+              <label for="registrationNumber">Immatriculation</label>
+              <input type="text" id="registrationNumber" class="form-control" [(ngModel)]="form.registrationNumber" name="registrationNumber" placeholder="AB-123-CD">
+            </div>
+          }
+
+          @if (form.vehicleType === 'CYCLE') {
+            <div class="form-group">
+              <label for="serialNumber">Numéro de série</label>
+              <input type="text" id="serialNumber" class="form-control" [(ngModel)]="form.serialNumber" name="serialNumber" placeholder="12345678">
+            </div>
+          }
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="brand">Marque</label>
+              <input type="text" id="brand" class="form-control" [(ngModel)]="form.brand" name="brand" placeholder="Renault, Peugeot...">
+            </div>
+            <div class="form-group">
+              <label for="model">Modèle</label>
+              <input type="text" id="model" class="form-control" [(ngModel)]="form.model" name="model" placeholder="Clio, 208...">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="year">Année</label>
+              <input type="number" id="year" class="form-control" [(ngModel)]="form.year" name="year" placeholder="2020" min="1900" [max]="new Date().getFullYear() + 1">
+            </div>
+            @if (form.vehicleType === 'AUTO') {
+              <div class="form-group">
+                <label for="fuelType">Carburant</label>
+                <select id="fuelType" class="form-control" [(ngModel)]="form.fuelType" name="fuelType">
+                  <option value="">-- Sélectionner --</option>
+                  <option value="Essence">Essence</option>
+                  <option value="Diesel">Diesel</option>
+                  <option value="Hybride">Hybride</option>
+                  <option value="Électrique">Électrique</option>
+                  <option value="GPL">GPL</option>
+                </select>
+              </div>
+            }
+          </div>
+
+          @if (form.vehicleType === 'AUTO') {
+            <div class="form-group">
+              <label for="mileage">Kilométrage</label>
+              <input type="number" id="mileage" class="form-control" [(ngModel)]="form.mileage" name="mileage" placeholder="50000" min="0">
+            </div>
+          }
+
+          <div class="form-group">
+            <label for="notes">Notes</label>
+            <textarea id="notes" class="form-control" [(ngModel)]="form.notes" name="notes" rows="3" placeholder="Informations complémentaires..."></textarea>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn btn-ghost" (click)="closeModal()">Annuler</button>
+            <button type="submit" class="btn btn-primary" [disabled]="saving">
+              {{ saving ? 'Enregistrement...' : (editingVehicle ? 'Mettre à jour' : 'Ajouter') }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
 }

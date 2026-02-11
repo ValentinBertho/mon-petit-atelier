@@ -25,6 +25,18 @@ export class ClientPortalService {
     return this.http.get<any[]>(`${this.apiUrl}/vehicles`);
   }
 
+  createVehicle(vehicle: any): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/vehicles`, vehicle);
+  }
+
+  updateVehicle(id: string, vehicle: any): Observable<any> {
+    return this.http.put<any>(`${this.apiUrl}/vehicles/${id}`, vehicle);
+  }
+
+  deleteVehicle(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/vehicles/${id}`);
+  }
+
   getAppointments(): Observable<any[]> {
     return this.http.get<any[]>(`${this.apiUrl}/appointments`);
   }
