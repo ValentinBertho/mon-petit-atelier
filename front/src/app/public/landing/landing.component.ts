@@ -43,27 +43,6 @@ export class LandingComponent {
     }
   ];
 
-  benefits = [
-    {
-      icon: '⏱️',
-      stat: '-60%',
-      title: 'de temps au téléphone',
-      description: 'Plus besoin de gérer les appels pour les prises de rendez-vous'
-    },
-    {
-      icon: '📈',
-      stat: '+35%',
-      title: 'de rendez-vous',
-      description: 'Grâce à la réservation en ligne disponible 24/7'
-    },
-    {
-      icon: '⚡',
-      stat: '-50%',
-      title: 'de temps administratif',
-      description: 'Génération automatique des documents et pré-remplissage intelligent'
-    }
-  ];
-
   plans = [
     {
       name: 'Starter',
@@ -114,30 +93,6 @@ export class LandingComponent {
       ],
       cta: 'Nous contacter',
       highlighted: false
-    }
-  ];
-
-  testimonials = [
-    {
-      name: 'Pierre D.',
-      role: 'Garage Auto Services, Lyon',
-      avatar: '👨‍🔧',
-      quote: 'Avant Mon Petit Atelier, je passais 2h/jour au téléphone pour les RDV. Aujourd\'hui, 80% se font en ligne. Je me concentre enfin sur la mécanique !',
-      rating: 5
-    },
-    {
-      name: 'Sophie M.',
-      role: 'Atelier Moto Passion, Bordeaux',
-      avatar: '👩‍🔧',
-      quote: 'Le portail client est un vrai plus. Mes clients adorent suivre l\'avancement en temps réel et recevoir les documents par email.',
-      rating: 5
-    },
-    {
-      name: 'Marc L.',
-      role: 'Réseau Entretien Auto, Île-de-France',
-      avatar: '👨‍💼',
-      quote: 'Avec 3 garages, c\'était l\'enfer de tout gérer. Mon Petit Atelier centralise tout. Je vois en un coup d\'œil l\'activité de chaque site.',
-      rating: 5
     }
   ];
 
