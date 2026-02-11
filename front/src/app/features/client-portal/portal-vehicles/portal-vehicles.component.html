@@ -1,5 +1,6 @@
 <div class="page-header">
-  <h1>Mes vehicules</h1>
+  <h1>Mes véhicules</h1>
+  <p class="subtitle">Gérez vos véhicules et cycles</p>
 </div>
 
 @if (loading) {
@@ -10,25 +11,38 @@
   @if (vehicles.length > 0) {
     <div class="vehicles-grid">
       @for (v of vehicles; track v.id) {
-        <div class="card vehicle-card">
+        <div class="card vehicle-card" [class.cycle]="v.vehicleType === 'CYCLE'">
+          <div class="vehicle-icon">
+            <svg viewBox="0 0 24 24">
+              <path [attr.d]="getVehicleIcon(v.vehicleType)"/>
+            </svg>
+          </div>
           <div class="vehicle-header">
             <h3>{{ v.brand }} {{ v.model }}</h3>
-            <span class="vehicle-reg">{{ v.registrationNumber }}</span>
+            <span class="vehicle-type-badge">{{ v.vehicleType === 'CYCLE' ? 'Cycle' : 'Auto' }}</span>
+          </div>
+          <div class="vehicle-reg-section">
+            <span class="reg-label">{{ getRegistrationLabel(v.vehicleType) }}</span>
+            <span class="vehicle-reg">{{ v.vehicleType === 'CYCLE' ? (v.serialNumber || '-') : (v.registrationNumber || '-') }}</span>
           </div>
           <div class="vehicle-details">
             <div class="vehicle-detail">
-              <span class="label">Annee</span>
-              <span class="value">{{ v.year }}</span>
+              <span class="label">Année</span>
+              <span class="value">{{ v.year || '-' }}</span>
             </div>
-            <div class="vehicle-detail">
-              <span class="label">Carburant</span>
-              <span class="value">{{ v.fuelType }}</span>
-            </div>
-            <div class="vehicle-detail">
-              <span class="label">Kilometrage</span>
-              <span class="value">{{ v.mileage | number }} km</span>
-            </div>
-            @if (v.nextMotDate) {
+            @if (v.vehicleType !== 'CYCLE' && v.fuelType) {
+              <div class="vehicle-detail">
+                <span class="label">Carburant</span>
+                <span class="value">{{ v.fuelType }}</span>
+              </div>
+            }
+            @if (v.mileage) {
+              <div class="vehicle-detail">
+                <span class="label">Kilométrage</span>
+                <span class="value">{{ v.mileage | number }} km</span>
+              </div>
+            }
+            @if (v.nextMotDate && v.vehicleType !== 'CYCLE') {
               <div class="vehicle-detail">
                 <span class="label">Prochain CT</span>
                 <span class="value">{{ v.nextMotDate | date:'dd/MM/yyyy' }}</span>
@@ -47,7 +61,11 @@
   } @else {
     <div class="card">
       <div class="empty-state">
-        <p>Aucun vehicule enregistre</p>
+        <svg viewBox="0 0 24 24" width="64" height="64">
+          <path d="M5 17h14M5 17a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1l2-3h8l2 3h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2M5 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm14 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/>
+        </svg>
+        <h3>Aucun véhicule enregistré</h3>
+        <p>Vos véhicules seront créés automatiquement lors de votre premier rendez-vous</p>
       </div>
     </div>
   }

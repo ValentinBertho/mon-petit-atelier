@@ -96,6 +96,7 @@ export const routes: Routes = [
     canActivate: [clientGuard],
     children: [
       { path: '', loadComponent: () => import('./features/client-portal/portal-dashboard/portal-dashboard.component').then(m => m.PortalDashboardComponent) },
+      { path: 'garages', loadComponent: () => import('./features/client-portal/portal-garages/portal-garages.component').then(m => m.PortalGaragesComponent) },
       { path: 'vehicules', loadComponent: () => import('./features/client-portal/portal-vehicles/portal-vehicles.component').then(m => m.PortalVehiclesComponent) },
       { path: 'rendez-vous', loadComponent: () => import('./features/client-portal/portal-appointments/portal-appointments.component').then(m => m.PortalAppointmentsComponent) },
       { path: 'reparations', loadComponent: () => import('./features/client-portal/portal-repairs/portal-repairs.component').then(m => m.PortalRepairsComponent) },

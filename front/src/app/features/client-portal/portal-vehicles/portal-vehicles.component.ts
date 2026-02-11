@@ -1,6 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ClientPortalService } from '../../../core/services/client-portal.service';
+import { VehicleLabelService, VehicleType } from '../../../core/services/vehicle-label.service';
 
 @Component({
   selector: 'app-portal-vehicles',
@@ -11,6 +12,7 @@ import { ClientPortalService } from '../../../core/services/client-portal.servic
 })
 export class PortalVehiclesComponent implements OnInit {
   private portalService = inject(ClientPortalService);
+  labelService = inject(VehicleLabelService);
   vehicles: any[] = [];
   loading = true;
 
@@ -19,5 +21,13 @@ export class PortalVehiclesComponent implements OnInit {
       next: (v) => { this.vehicles = v; this.loading = false; },
       error: () => { this.loading = false; }
     });
+  }
+
+  getVehicleIcon(type: string): string {
+    return this.labelService.getIcon((type || 'AUTO') as VehicleType);
+  }
+
+  getRegistrationLabel(type: string): string {
+    return this.labelService.getRegistrationLabel((type || 'AUTO') as VehicleType);
   }
 }
