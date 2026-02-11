@@ -52,6 +52,7 @@ public class Garage extends BaseEntity {
     private String logoUrl;
 
     @Column(nullable = false)
+    @Builder.Default
     private boolean active = true;
 
     @Enumerated(EnumType.STRING)

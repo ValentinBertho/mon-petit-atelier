@@ -287,48 +287,62 @@ public class DataSeeder implements CommandLineRunner {
         log.info("  Services créés : {} pour garage 1, {} pour garage 2, {} pour cycle shop", 8, 5, 2);
 
         // ── Clients Garage 1 ─────────────────────────────────────
-        Client cMarie = clientRepository.save(Client.builder()
+        Client cMarie = Client.builder()
                 .firstName("Marie").lastName("Dupont")
                 .email("marie.dupont@email.fr").phone("06 55 66 77 88")
                 .addressLine1("8 Rue Victor Hugo").zipCode("69002").city("Lyon")
-                .notes("Cliente fidèle depuis 2019").consentGiven(true).garage(garage1).user(clientUser1).build());
+                .notes("Cliente fidèle depuis 2019").consentGiven(true).user(clientUser1).build();
+        cMarie.getGarages().add(garage1);
+        cMarie = clientRepository.save(cMarie);
 
-        Client cJeanPaul = clientRepository.save(Client.builder()
+        Client cJeanPaul = Client.builder()
                 .firstName("Jean-Paul").lastName("Lefebvre")
                 .email("jp.lefebvre@email.fr").phone("06 66 77 88 99")
                 .addressLine1("22 Boulevard Gambetta").zipCode("69003").city("Lyon")
-                .consentGiven(true).garage(garage1).build());
+                .consentGiven(true).build();
+        cJeanPaul.getGarages().add(garage1);
+        cJeanPaul = clientRepository.save(cJeanPaul);
 
-        Client cSophie = clientRepository.save(Client.builder()
+        Client cSophie = Client.builder()
                 .firstName("Sophie").lastName("Moreau")
                 .email("sophie.moreau@email.fr").phone("06 77 88 99 00")
                 .addressLine1("5 Place Bellecour").zipCode("69002").city("Lyon")
-                .notes("Préfère être contactée par SMS").consentGiven(true).garage(garage1).user(clientUser2).build());
+                .notes("Préfère être contactée par SMS").consentGiven(true).user(clientUser2).build();
+        cSophie.getGarages().add(garage1);
+        cSophie = clientRepository.save(cSophie);
 
-        Client cThomas = clientRepository.save(Client.builder()
+        Client cThomas = Client.builder()
                 .firstName("Thomas").lastName("Petit")
                 .email("thomas.petit@email.fr").phone("06 88 99 00 11")
                 .addressLine1("17 Rue de la Barre").zipCode("69001").city("Lyon")
-                .consentGiven(false).garage(garage1).build());
+                .consentGiven(false).build();
+        cThomas.getGarages().add(garage1);
+        cThomas = clientRepository.save(cThomas);
 
         // ── Clients Garage 2 ─────────────────────────────────────
-        Client cIsabelle = clientRepository.save(Client.builder()
+        Client cIsabelle = Client.builder()
                 .firstName("Isabelle").lastName("Garcia")
                 .email("isabelle.garcia@email.fr").phone("06 99 00 11 22")
                 .addressLine1("10 Rue du Faubourg Saint-Honoré").zipCode("75008").city("Paris")
-                .consentGiven(true).garage(garage2).user(clientUser3).build());
+                .consentGiven(true).user(clientUser3).build();
+        cIsabelle.getGarages().add(garage2);
+        cIsabelle = clientRepository.save(cIsabelle);
 
-        Client cNicolas = clientRepository.save(Client.builder()
+        Client cNicolas = Client.builder()
                 .firstName("Nicolas").lastName("Robert")
                 .email("nicolas.robert@email.fr").phone("07 00 11 22 33")
                 .addressLine1("33 Avenue Montaigne").zipCode("75008").city("Paris")
-                .notes("Flotte de 3 véhicules professionnels").consentGiven(true).garage(garage2).build());
+                .notes("Flotte de 3 véhicules professionnels").consentGiven(true).build();
+        cNicolas.getGarages().add(garage2);
+        cNicolas = clientRepository.save(cNicolas);
 
-        Client cCamille = clientRepository.save(Client.builder()
+        Client cCamille = Client.builder()
                 .firstName("Camille").lastName("Fournier")
                 .email("camille.fournier@email.fr").phone("07 11 22 33 44")
                 .addressLine1("56 Rue de Rivoli").zipCode("75004").city("Paris")
-                .consentGiven(true).garage(garage2).build());
+                .consentGiven(true).build();
+        cCamille.getGarages().add(garage2);
+        cCamille = clientRepository.save(cCamille);
 
         // ── Client Cycle Shop ────────────────────────────────────
         Client cycleClient = Client.builder()
@@ -336,8 +350,8 @@ public class DataSeeder implements CommandLineRunner {
                 .lastName("Velo")
                 .email("marie.velo@email.com")
                 .phone("06 99 88 77 66")
-                .garage(cycleGarage)
                 .build();
+        cycleClient.getGarages().add(cycleGarage);
         cycleClient = clientRepository.save(cycleClient);
 
         log.info("  Clients créés : 4 pour garage 1, 3 pour garage 2, 1 pour cycle shop");
