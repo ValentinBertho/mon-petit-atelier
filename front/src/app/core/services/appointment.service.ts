@@ -85,4 +85,16 @@ export class AppointmentService {
   deleteAppointment(garageId: string, id: string): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/garages/${garageId}/appointments/${id}`);
   }
+
+  getAppointmentMessages(garageId: string, appointmentId: string): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/garages/${garageId}/appointments/${appointmentId}/messages`);
+  }
+
+  sendAppointmentMessage(garageId: string, appointmentId: string, message: { message: string }): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/garages/${garageId}/appointments/${appointmentId}/messages`, message);
+  }
+
+  markAppointmentMessagesAsRead(garageId: string, appointmentId: string): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/garages/${garageId}/appointments/${appointmentId}/messages/mark-read`, {});
+  }
 }

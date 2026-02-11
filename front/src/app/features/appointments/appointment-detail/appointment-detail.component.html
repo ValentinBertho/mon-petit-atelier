@@ -152,6 +152,45 @@
       </div>
     </div>
 
+    <!-- Discussion -->
+    <div class="section">
+      <h2>Discussion avec le client</h2>
+      <div *ngIf="loadingMessages" class="loading-messages">
+        <i class="fas fa-spinner fa-spin"></i> Chargement des messages...
+      </div>
+      <div *ngIf="!loadingMessages">
+        <div class="messages-container">
+          <div *ngIf="messages.length === 0" class="no-messages">
+            Aucun message pour le moment.
+          </div>
+          <div *ngFor="let msg of messages" class="message"
+               [class.message-client]="msg.sender === 'CLIENT'"
+               [class.message-garage]="msg.sender === 'GARAGE'">
+            <div class="message-header">
+              <strong>{{ msg.senderName }}</strong>
+              <span class="message-time">{{ msg.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+            </div>
+            <div class="message-content">{{ msg.message }}</div>
+          </div>
+        </div>
+        <div class="message-form">
+          <textarea
+            class="form-control"
+            placeholder="Votre message au client..."
+            [(ngModel)]="newMessage"
+            rows="3"
+            [disabled]="sendingMessage"></textarea>
+          <button
+            class="btn btn-primary"
+            (click)="sendMessage()"
+            [disabled]="!newMessage.trim() || sendingMessage">
+            <i class="fas fa-paper-plane"></i>
+            {{ sendingMessage ? 'Envoi...' : 'Envoyer' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- Actions disponibles -->
     <div class="section no-actions" *ngIf="!appointment.linkedRepairOrderId && (appointment.status === 'CONFIRMED' || appointment.status === 'IN_PROGRESS' || appointment.status === 'COMPLETED')">
       <h2>Actions disponibles</h2>

@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { AppointmentService } from '../../../core/services/appointment.service';
 import { QuoteService } from '../../../core/services/quote.service';
@@ -10,13 +11,17 @@ import { Appointment } from '../../../core/models/appointment.model';
 @Component({
   selector: 'app-appointment-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, FormsModule],
   templateUrl: './appointment-detail.component.html',
   styleUrls: ['./appointment-detail.component.scss']
 })
 export class AppointmentDetailComponent implements OnInit {
   appointment: Appointment | null = null;
+  messages: any[] = [];
+  newMessage = '';
   loading = true;
+  loadingMessages = false;
+  sendingMessage = false;
   error = '';
   creatingQuote = false;
   creatingRO = false;
@@ -50,12 +55,56 @@ export class AppointmentDetailComponent implements OnInit {
       next: (data) => {
         this.appointment = data;
         this.loading = false;
+        this.loadMessages(garageId, id);
       },
       error: (err) => {
         this.error = 'Erreur lors du chargement du rendez-vous';
         this.loading = false;
         console.error('Error loading appointment:', err);
       }
+    });
+  }
+
+  loadMessages(garageId: string, appointmentId: string): void {
+    this.loadingMessages = true;
+    this.appointmentService.getAppointmentMessages(garageId, appointmentId).subscribe({
+      next: (messages) => {
+        this.messages = messages;
+        this.loadingMessages = false;
+        this.markMessagesAsRead(garageId, appointmentId);
+      },
+      error: (err) => {
+        console.error('Error loading messages:', err);
+        this.loadingMessages = false;
+      }
+    });
+  }
+
+  sendMessage(): void {
+    if (!this.newMessage.trim() || !this.appointment) return;
+
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+
+    this.sendingMessage = true;
+    this.appointmentService.sendAppointmentMessage(garageId, this.appointment.id, { message: this.newMessage }).subscribe({
+      next: (message) => {
+        this.messages.push(message);
+        this.newMessage = '';
+        this.sendingMessage = false;
+      },
+      error: (err) => {
+        console.error('Error sending message:', err);
+        alert('Erreur lors de l\'envoi du message');
+        this.sendingMessage = false;
+      }
+    });
+  }
+
+  markMessagesAsRead(garageId: string, appointmentId: string): void {
+    this.appointmentService.markAppointmentMessagesAsRead(garageId, appointmentId).subscribe({
+      next: () => {},
+      error: (err) => console.error('Error marking messages as read:', err)
     });
   }
 
