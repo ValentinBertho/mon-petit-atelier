@@ -46,7 +46,7 @@
         </thead>
         <tbody>
           @for (a of filteredAppointments; track a.id) {
-            <tr class="clickable-row">
+            <tr class="clickable-row" (click)="viewAppointment(a.id)">
               <td>
                 <div class="date-cell">
                   <span class="date-main">{{ a.startTime | date:'dd/MM/yyyy' }}</span>

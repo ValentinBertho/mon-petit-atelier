@@ -1,0 +1,136 @@
+.page-header {
+  margin-bottom: var(--sp-6);
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+
+    h1 {
+      margin: 0;
+    }
+  }
+}
+
+.appointment-detail-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--sp-4);
+  border-bottom: 1px solid var(--border);
+
+  h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+}
+
+.card-body {
+  padding: var(--sp-4);
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: var(--sp-4);
+
+  .info-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+
+    &.full-width {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    p {
+      margin: 0;
+      color: var(--text);
+
+      &.notes {
+        padding: var(--sp-3);
+        background: var(--bg-sunken);
+        border-radius: var(--radius);
+        white-space: pre-wrap;
+      }
+    }
+  }
+}
+
+.status-badge {
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--radius-full);
+  font-size: 0.875rem;
+  font-weight: 500;
+
+  &.status-confirmed {
+    background: var(--success-light);
+    color: var(--success);
+  }
+
+  &.status-pending {
+    background: var(--warning-light);
+    color: var(--warning);
+  }
+
+  &.status-cancelled {
+    background: var(--error-light);
+    color: var(--error);
+  }
+
+  &.status-completed {
+    background: var(--primary-light);
+    color: var(--primary);
+  }
+
+  &.status-in-progress {
+    background: var(--info-light);
+    color: var(--info);
+  }
+
+  &.status-default {
+    background: var(--bg-sunken);
+    color: var(--text-secondary);
+  }
+}
+
+.error-card {
+  text-align: center;
+  padding: var(--sp-6);
+
+  p {
+    color: var(--error);
+    margin-bottom: var(--sp-4);
+  }
+}
+
+.loading {
+  text-align: center;
+  padding: var(--sp-8);
+  color: var(--text-secondary);
+}
+
+@media (max-width: 768px) {
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .page-header .header-left {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sp-2);
+  }
+}

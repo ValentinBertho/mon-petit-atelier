@@ -99,6 +99,7 @@ export const routes: Routes = [
       { path: 'garages', loadComponent: () => import('./features/client-portal/portal-garages/portal-garages.component').then(m => m.PortalGaragesComponent) },
       { path: 'vehicules', loadComponent: () => import('./features/client-portal/portal-vehicles/portal-vehicles.component').then(m => m.PortalVehiclesComponent) },
       { path: 'rendez-vous', loadComponent: () => import('./features/client-portal/portal-appointments/portal-appointments.component').then(m => m.PortalAppointmentsComponent) },
+      { path: 'rendez-vous/:id', loadComponent: () => import('./features/client-portal/portal-appointment-detail/portal-appointment-detail.component').then(m => m.PortalAppointmentDetailComponent) },
       { path: 'reparations', loadComponent: () => import('./features/client-portal/portal-repairs/portal-repairs.component').then(m => m.PortalRepairsComponent) },
       { path: 'reparations/:id', loadComponent: () => import('./features/client-portal/portal-repair-order-detail/portal-repair-order-detail.component').then(m => m.PortalRepairOrderDetailComponent) },
       { path: 'devis', loadComponent: () => import('./features/client-portal/portal-quotes/portal-quotes.component').then(m => m.PortalQuotesComponent) },

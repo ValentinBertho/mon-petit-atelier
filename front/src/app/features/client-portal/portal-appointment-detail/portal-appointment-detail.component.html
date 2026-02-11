@@ -1,0 +1,92 @@
+<div class="page-header">
+  <div class="header-left">
+    <button class="btn btn-ghost" (click)="backToList()">
+      <i class="fas fa-arrow-left"></i>
+      Retour
+    </button>
+    <h1>Détail du rendez-vous</h1>
+  </div>
+</div>
+
+@if (loading) {
+  <div class="loading">Chargement...</div>
+}
+
+@if (error) {
+  <div class="card error-card">
+    <p>{{ error }}</p>
+    <button class="btn btn-primary" (click)="backToList()">Retour à la liste</button>
+  </div>
+}
+
+@if (!loading && !error && appointment) {
+  <div class="appointment-detail-container">
+    <div class="card">
+      <div class="card-header">
+        <h2>Informations générales</h2>
+        <span [class]="'status-badge ' + getStatusClass(appointment.status)">
+          {{ getStatusLabel(appointment.status) }}
+        </span>
+      </div>
+
+      <div class="card-body">
+        <div class="info-grid">
+          <div class="info-item">
+            <label>Date</label>
+            <p><strong>{{ appointment.appointmentDate | date:'fullDate':'':'fr' }}</strong></p>
+          </div>
+
+          <div class="info-item">
+            <label>Heure</label>
+            <p><strong>{{ appointment.startTime | date:'HH:mm' }} - {{ appointment.endTime | date:'HH:mm' }}</strong></p>
+          </div>
+
+          <div class="info-item">
+            <label>Garage</label>
+            <p><strong>{{ appointment.garageName }}</strong></p>
+          </div>
+
+          <div class="info-item">
+            <label>Service</label>
+            <p><strong>{{ appointment.serviceName }}</strong></p>
+          </div>
+
+          @if (appointment.vehicleInfo) {
+            <div class="info-item full-width">
+              <label>Véhicule</label>
+              <p><strong>{{ appointment.vehicleInfo }}</strong></p>
+            </div>
+          }
+
+          @if (appointment.description) {
+            <div class="info-item full-width">
+              <label>Description</label>
+              <p>{{ appointment.description }}</p>
+            </div>
+          }
+
+          @if (appointment.notes) {
+            <div class="info-item full-width">
+              <label>Notes du garage</label>
+              <p class="notes">{{ appointment.notes }}</p>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    @if (appointment.linkedRepairOrderId) {
+      <div class="card">
+        <div class="card-header">
+          <h2>Ordre de réparation associé</h2>
+        </div>
+        <div class="card-body">
+          <p>Ce rendez-vous est lié à l'ordre de réparation <strong>{{ appointment.linkedRepairOrderNumber }}</strong></p>
+          <a [routerLink]="['/mon-espace/reparations', appointment.linkedRepairOrderId]" class="btn btn-primary">
+            Voir l'ordre de réparation
+          </a>
+        </div>
+      </div>
+    }
+  </div>
+}

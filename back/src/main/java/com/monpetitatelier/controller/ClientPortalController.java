@@ -1,10 +1,14 @@
 package com.monpetitatelier.controller;
 
+import com.monpetitatelier.dto.request.AppointmentMessageRequest;
+import com.monpetitatelier.dto.response.AppointmentMessageResponse;
 import com.monpetitatelier.entity.*;
 import com.monpetitatelier.entity.enums.*;
 import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.*;
 import com.monpetitatelier.security.UserPrincipal;
+import com.monpetitatelier.service.AppointmentMessageService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -30,6 +34,7 @@ public class ClientPortalController {
     private final QuoteRepository quoteRepository;
     private final InvoiceRepository invoiceRepository;
     private final GarageRepository garageRepository;
+    private final AppointmentMessageService messageService;
 
     // GET /client-portal/profile - Get client profile
     @GetMapping("/profile")
@@ -476,6 +481,103 @@ public class ClientPortalController {
         }).collect(Collectors.toList());
 
         return ResponseEntity.ok(result);
+    }
+
+    // Message endpoints for appointments
+    @GetMapping("/appointments/{appointmentId}")
+    public ResponseEntity<Map<String, Object>> getAppointment(@AuthenticationPrincipal UserPrincipal principal,
+                                                               @PathVariable String appointmentId) {
+        Client client = getClientByUser(principal);
+        Appointment appointment = appointmentRepository.findById(appointmentId)
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment not found"));
+
+        // Verify this appointment belongs to the client
+        if (!appointment.getClient().getId().equals(client.getId())) {
+            throw new ResourceNotFoundException("Appointment not found");
+        }
+
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("id", appointment.getId());
+        map.put("startTime", appointment.getStartTime());
+        map.put("endTime", appointment.getEndTime());
+        map.put("status", appointment.getStatus().name());
+        map.put("notes", appointment.getNotes());
+        map.put("clientNotes", appointment.getClientNotes());
+        map.put("appointmentDate", appointment.getStartTime().toLocalDate());
+        if (appointment.getService() != null) {
+            map.put("serviceName", appointment.getService().getName());
+            map.put("servicePrice", appointment.getService().getEstimatedPrice());
+        }
+        if (appointment.getVehicle() != null) {
+            map.put("vehicleInfo", appointment.getVehicle().getBrand() + " " +
+                                   appointment.getVehicle().getModel() + " - " +
+                                   appointment.getVehicle().getRegistrationNumber());
+        }
+        map.put("garageName", appointment.getGarage() != null ? appointment.getGarage().getName() : null);
+
+        // Include linked repair order if exists
+        Optional<RepairOrder> linkedRO = repairOrderRepository.findByAppointmentId(appointment.getId());
+        linkedRO.ifPresent(ro -> {
+            map.put("linkedRepairOrderId", ro.getId());
+            map.put("linkedRepairOrderNumber", ro.getOrderNumber());
+        });
+
+        return ResponseEntity.ok(map);
+    }
+
+    @GetMapping("/appointments/{appointmentId}/messages")
+    public ResponseEntity<List<AppointmentMessageResponse>> getAppointmentMessages(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable String appointmentId) {
+        Client client = getClientByUser(principal);
+        Appointment appointment = appointmentRepository.findById(appointmentId)
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment not found"));
+
+        // Verify this appointment belongs to the client
+        if (!appointment.getClient().getId().equals(client.getId())) {
+            throw new ResourceNotFoundException("Appointment not found");
+        }
+
+        List<AppointmentMessageResponse> messages = messageService.getMessages(UUID.fromString(appointmentId));
+        return ResponseEntity.ok(messages);
+    }
+
+    @PostMapping("/appointments/{appointmentId}/messages")
+    @Transactional
+    public ResponseEntity<AppointmentMessageResponse> createAppointmentMessage(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable String appointmentId,
+            @Valid @RequestBody AppointmentMessageRequest request) {
+        Client client = getClientByUser(principal);
+        Appointment appointment = appointmentRepository.findById(appointmentId)
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment not found"));
+
+        // Verify this appointment belongs to the client
+        if (!appointment.getClient().getId().equals(client.getId())) {
+            throw new ResourceNotFoundException("Appointment not found");
+        }
+
+        AppointmentMessageResponse message = messageService.createMessage(
+                UUID.fromString(appointmentId), request, MessageSender.CLIENT, null);
+        return ResponseEntity.status(201).body(message);
+    }
+
+    @PostMapping("/appointments/{appointmentId}/messages/mark-read")
+    @Transactional
+    public ResponseEntity<Void> markAppointmentMessagesAsRead(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable String appointmentId) {
+        Client client = getClientByUser(principal);
+        Appointment appointment = appointmentRepository.findById(appointmentId)
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment not found"));
+
+        // Verify this appointment belongs to the client
+        if (!appointment.getClient().getId().equals(client.getId())) {
+            throw new ResourceNotFoundException("Appointment not found");
+        }
+
+        messageService.markAsReadByClient(UUID.fromString(appointmentId));
+        return ResponseEntity.ok().build();
     }
 
     private Client getClientByUser(UserPrincipal principal) {

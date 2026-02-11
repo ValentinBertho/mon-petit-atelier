@@ -12,6 +12,10 @@ import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.AppointmentRepository;
 import com.monpetitatelier.repository.RepairOrderRepository;
 import com.monpetitatelier.repository.UserRepository;
+import com.monpetitatelier.dto.request.AppointmentMessageRequest;
+import com.monpetitatelier.dto.response.AppointmentMessageResponse;
+import com.monpetitatelier.entity.enums.MessageSender;
+import com.monpetitatelier.service.AppointmentMessageService;
 import com.monpetitatelier.service.AppointmentService;
 import com.monpetitatelier.service.GarageManagementService;
 import com.monpetitatelier.service.VehicleService;
@@ -35,6 +39,7 @@ import java.util.stream.Collectors;
 public class AppointmentController {
 
     private final AppointmentService appointmentService;
+    private final AppointmentMessageService messageService;
     private final GarageManagementService garageManagementService;
     private final VehicleService vehicleService;
     private final RepairOrderRepository repairOrderRepository;
@@ -158,6 +163,36 @@ public class AppointmentController {
                                                    @PathVariable UUID id) {
         appointmentService.deleteAppointment(id);
         return ResponseEntity.noContent().build();
+    }
+
+    // Message endpoints
+    @GetMapping("/{appointmentId}/messages")
+    public ResponseEntity<List<AppointmentMessageResponse>> getMessages(@PathVariable UUID garageId,
+                                                                         @PathVariable UUID appointmentId) {
+        List<AppointmentMessageResponse> messages = messageService.getMessages(appointmentId);
+        return ResponseEntity.ok(messages);
+    }
+
+    @PostMapping("/{appointmentId}/messages")
+    @Transactional
+    public ResponseEntity<AppointmentMessageResponse> createMessage(@PathVariable UUID garageId,
+                                                                     @PathVariable UUID appointmentId,
+                                                                     @Valid @RequestBody AppointmentMessageRequest request,
+                                                                     @RequestAttribute("userId") String userIdStr) {
+        User user = userRepository.findById(userIdStr)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        AppointmentMessageResponse message = messageService.createMessage(
+                appointmentId, request, MessageSender.GARAGE, user);
+        return ResponseEntity.status(HttpStatus.CREATED).body(message);
+    }
+
+    @PostMapping("/{appointmentId}/messages/mark-read")
+    @Transactional
+    public ResponseEntity<Void> markMessagesAsRead(@PathVariable UUID garageId,
+                                                    @PathVariable UUID appointmentId) {
+        messageService.markAsReadByGarage(appointmentId);
+        return ResponseEntity.ok().build();
     }
 
     private AppointmentResponse mapToResponse(Appointment appointment) {

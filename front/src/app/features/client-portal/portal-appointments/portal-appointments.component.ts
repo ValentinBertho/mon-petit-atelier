@@ -1,6 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ClientPortalService } from '../../../core/services/client-portal.service';
 
@@ -18,6 +18,7 @@ interface StatusTab {
 })
 export class PortalAppointmentsComponent implements OnInit {
   private portalService = inject(ClientPortalService);
+  private router = inject(Router);
   appointments: any[] = [];
   loading = true;
   activeFilter = 'ALL';
@@ -72,5 +73,9 @@ export class PortalAppointmentsComponent implements OnInit {
 
   getStatusBadgeClass(status: string): string {
     return 'badge badge-' + status.toLowerCase().replace('_', '-');
+  }
+
+  viewAppointment(id: string): void {
+    this.router.navigate(['/mon-espace/rendez-vous', id]);
   }
 }

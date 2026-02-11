@@ -41,6 +41,10 @@ export class ClientPortalService {
     return this.http.get<any[]>(`${this.apiUrl}/appointments`);
   }
 
+  getAppointment(id: string): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/appointments/${id}`);
+  }
+
   getRepairOrders(): Observable<any[]> {
     return this.http.get<any[]>(`${this.apiUrl}/repair-orders`);
   }
