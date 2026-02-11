@@ -27,10 +27,10 @@ public class AppointmentMessageService {
 
     @Transactional(readOnly = true)
     public List<AppointmentMessageResponse> getMessages(UUID appointmentId) {
-        Appointment appointment = appointmentRepository.findById(appointmentId.toString())
-                .orElseThrow(() -> new ResourceNotFoundException("Appointment not found"));
+        Appointment appointment = appointmentRepository.findById(appointmentId)
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", appointmentId));
 
-        return messageRepository.findByAppointmentIdOrderByCreatedAtAsc(appointmentId.toString())
+        return messageRepository.findByAppointmentIdOrderByCreatedAtAsc(appointmentId)
                 .stream()
                 .map(this::toResponse)
                 .collect(Collectors.toList());
@@ -39,8 +39,8 @@ public class AppointmentMessageService {
     @Transactional
     public AppointmentMessageResponse createMessage(UUID appointmentId, AppointmentMessageRequest request,
                                                      MessageSender sender, User user) {
-        Appointment appointment = appointmentRepository.findById(appointmentId.toString())
-                .orElseThrow(() -> new ResourceNotFoundException("Appointment not found"));
+        Appointment appointment = appointmentRepository.findById(appointmentId)
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", appointmentId));
 
         AppointmentMessage message = AppointmentMessage.builder()
                 .appointment(appointment)
@@ -58,7 +58,7 @@ public class AppointmentMessageService {
 
     @Transactional
     public void markAsReadByClient(UUID appointmentId) {
-        List<AppointmentMessage> messages = messageRepository.findByAppointmentIdOrderByCreatedAtAsc(appointmentId.toString());
+        List<AppointmentMessage> messages = messageRepository.findByAppointmentIdOrderByCreatedAtAsc(appointmentId);
         messages.forEach(msg -> {
             if (!msg.getReadByClient()) {
                 msg.setReadByClient(true);
@@ -69,7 +69,7 @@ public class AppointmentMessageService {
 
     @Transactional
     public void markAsReadByGarage(UUID appointmentId) {
-        List<AppointmentMessage> messages = messageRepository.findByAppointmentIdOrderByCreatedAtAsc(appointmentId.toString());
+        List<AppointmentMessage> messages = messageRepository.findByAppointmentIdOrderByCreatedAtAsc(appointmentId);
         messages.forEach(msg -> {
             if (!msg.getReadByGarage()) {
                 msg.setReadByGarage(true);

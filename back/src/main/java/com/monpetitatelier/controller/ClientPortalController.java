@@ -486,14 +486,14 @@ public class ClientPortalController {
     // Message endpoints for appointments
     @GetMapping("/appointments/{appointmentId}")
     public ResponseEntity<Map<String, Object>> getAppointment(@AuthenticationPrincipal UserPrincipal principal,
-                                                               @PathVariable String appointmentId) {
+                                                               @PathVariable UUID appointmentId) {
         Client client = getClientByUser(principal);
         Appointment appointment = appointmentRepository.findById(appointmentId)
-                .orElseThrow(() -> new ResourceNotFoundException("Appointment not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", appointmentId));
 
         // Verify this appointment belongs to the client
         if (!appointment.getClient().getId().equals(client.getId())) {
-            throw new ResourceNotFoundException("Appointment not found");
+            throw new ResourceNotFoundException("Appointment", "id", appointmentId);
         }
 
         Map<String, Object> map = new LinkedHashMap<>();
@@ -528,17 +528,17 @@ public class ClientPortalController {
     @GetMapping("/appointments/{appointmentId}/messages")
     public ResponseEntity<List<AppointmentMessageResponse>> getAppointmentMessages(
             @AuthenticationPrincipal UserPrincipal principal,
-            @PathVariable String appointmentId) {
+            @PathVariable UUID appointmentId) {
         Client client = getClientByUser(principal);
         Appointment appointment = appointmentRepository.findById(appointmentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment not found"));
 
         // Verify this appointment belongs to the client
         if (!appointment.getClient().getId().equals(client.getId())) {
-            throw new ResourceNotFoundException("Appointment not found");
+            throw new ResourceNotFoundException("Appointment", "id", appointmentId);
         }
 
-        List<AppointmentMessageResponse> messages = messageService.getMessages(UUID.fromString(appointmentId));
+        List<AppointmentMessageResponse> messages = messageService.getMessages(appointmentId);
         return ResponseEntity.ok(messages);
     }
 
@@ -546,7 +546,7 @@ public class ClientPortalController {
     @Transactional
     public ResponseEntity<AppointmentMessageResponse> createAppointmentMessage(
             @AuthenticationPrincipal UserPrincipal principal,
-            @PathVariable String appointmentId,
+            @PathVariable UUID appointmentId,
             @Valid @RequestBody AppointmentMessageRequest request) {
         Client client = getClientByUser(principal);
         Appointment appointment = appointmentRepository.findById(appointmentId)
@@ -554,11 +554,11 @@ public class ClientPortalController {
 
         // Verify this appointment belongs to the client
         if (!appointment.getClient().getId().equals(client.getId())) {
-            throw new ResourceNotFoundException("Appointment not found");
+            throw new ResourceNotFoundException("Appointment", "id", appointmentId);
         }
 
         AppointmentMessageResponse message = messageService.createMessage(
-                UUID.fromString(appointmentId), request, MessageSender.CLIENT, null);
+                appointmentId, request, MessageSender.CLIENT, null);
         return ResponseEntity.status(201).body(message);
     }
 
@@ -566,17 +566,17 @@ public class ClientPortalController {
     @Transactional
     public ResponseEntity<Void> markAppointmentMessagesAsRead(
             @AuthenticationPrincipal UserPrincipal principal,
-            @PathVariable String appointmentId) {
+            @PathVariable UUID appointmentId) {
         Client client = getClientByUser(principal);
         Appointment appointment = appointmentRepository.findById(appointmentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment not found"));
 
         // Verify this appointment belongs to the client
         if (!appointment.getClient().getId().equals(client.getId())) {
-            throw new ResourceNotFoundException("Appointment not found");
+            throw new ResourceNotFoundException("Appointment", "id", appointmentId);
         }
 
-        messageService.markAsReadByClient(UUID.fromString(appointmentId));
+        messageService.markAsReadByClient(appointmentId);
         return ResponseEntity.ok().build();
     }
 

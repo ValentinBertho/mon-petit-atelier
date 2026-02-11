@@ -180,7 +180,7 @@ public class AppointmentController {
                                                                      @Valid @RequestBody AppointmentMessageRequest request,
                                                                      @RequestAttribute("userId") String userIdStr) {
         User user = userRepository.findById(userIdStr)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User", "id", userIdStr));
 
         AppointmentMessageResponse message = messageService.createMessage(
                 appointmentId, request, MessageSender.GARAGE, user);

@@ -5,13 +5,14 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.UUID;
 
 @Repository
-public interface AppointmentMessageRepository extends JpaRepository<AppointmentMessage, String> {
+public interface AppointmentMessageRepository extends JpaRepository<AppointmentMessage, UUID> {
 
-    List<AppointmentMessage> findByAppointmentIdOrderByCreatedAtAsc(String appointmentId);
+    List<AppointmentMessage> findByAppointmentIdOrderByCreatedAtAsc(UUID appointmentId);
 
-    long countByAppointmentIdAndReadByClientFalse(String appointmentId);
+    long countByAppointmentIdAndReadByClientFalse(UUID appointmentId);
 
-    long countByAppointmentIdAndReadByGarageFalse(String appointmentId);
+    long countByAppointmentIdAndReadByGarageFalse(UUID appointmentId);
 }
