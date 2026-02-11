@@ -531,7 +531,7 @@ public class ClientPortalController {
             @PathVariable UUID appointmentId) {
         Client client = getClientByUser(principal);
         Appointment appointment = appointmentRepository.findById(appointmentId)
-                .orElseThrow(() -> new ResourceNotFoundException("Appointment not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", appointmentId));
 
         // Verify this appointment belongs to the client
         if (!appointment.getClient().getId().equals(client.getId())) {
@@ -550,7 +550,7 @@ public class ClientPortalController {
             @Valid @RequestBody AppointmentMessageRequest request) {
         Client client = getClientByUser(principal);
         Appointment appointment = appointmentRepository.findById(appointmentId)
-                .orElseThrow(() -> new ResourceNotFoundException("Appointment not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", appointmentId));
 
         // Verify this appointment belongs to the client
         if (!appointment.getClient().getId().equals(client.getId())) {
@@ -569,7 +569,7 @@ public class ClientPortalController {
             @PathVariable UUID appointmentId) {
         Client client = getClientByUser(principal);
         Appointment appointment = appointmentRepository.findById(appointmentId)
-                .orElseThrow(() -> new ResourceNotFoundException("Appointment not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", appointmentId));
 
         // Verify this appointment belongs to the client
         if (!appointment.getClient().getId().equals(client.getId())) {

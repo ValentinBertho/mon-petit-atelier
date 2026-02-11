@@ -1,0 +1,76 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-create-appointment-messages-table
+      author: claude
+      changes:
+        - createTable:
+            tableName: appointment_messages
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: appointment_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_appointment_messages_appointment
+                    references: appointments(id)
+              - column:
+                  name: message
+                  type: varchar(2000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sender
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: varchar(255)
+                  constraints:
+                    nullable: true
+                    foreignKeyName: fk_appointment_messages_user
+                    references: users(id)
+              - column:
+                  name: read_by_client
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: read_by_garage
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+
+        - createIndex:
+            indexName: idx_appointment_messages_appointment
+            tableName: appointment_messages
+            columns:
+              - column:
+                  name: appointment_id
+
+        - createIndex:
+            indexName: idx_appointment_messages_created_at
+            tableName: appointment_messages
+            columns:
+              - column:
+                  name: created_at

@@ -194,11 +194,11 @@ public class PdfGeneratorService {
             }
 
             // Description
-            if (quote.getDescription() != null) {
+            if (quote.getNotes() != null) {
                 document.add(new Paragraph("Description:")
                         .setFontSize(12)
                         .setBold());
-                document.add(new Paragraph(quote.getDescription()));
+                document.add(new Paragraph(quote.getNotes()));
                 document.add(new Paragraph("\n"));
             }
 
@@ -221,8 +221,8 @@ public class PdfGeneratorService {
                 for (QuoteLine line : quote.getLines()) {
                     table.addCell(new Cell().add(new Paragraph(line.getDescription())));
                     table.addCell(new Cell().add(new Paragraph(String.valueOf(line.getQuantity()))).setTextAlignment(TextAlignment.CENTER));
-                    table.addCell(new Cell().add(new Paragraph(formatAmount(line.getUnitPrice()))).setTextAlignment(TextAlignment.RIGHT));
-                    table.addCell(new Cell().add(new Paragraph(formatAmount(line.getTotalPrice()))).setTextAlignment(TextAlignment.RIGHT));
+                    table.addCell(new Cell().add(new Paragraph(formatAmount(line.getUnitPriceHt()))).setTextAlignment(TextAlignment.RIGHT));
+                    table.addCell(new Cell().add(new Paragraph(formatAmount(line.getTotalTtc()))).setTextAlignment(TextAlignment.RIGHT));
                 }
 
                 document.add(table);
@@ -230,7 +230,7 @@ public class PdfGeneratorService {
             }
 
             // Total
-            document.add(new Paragraph("Total: " + formatAmount(quote.getTotalAmount()) + " €")
+            document.add(new Paragraph("Total: " + formatAmount(quote.getTotalTtc()) + " €")
                     .setFontSize(14)
                     .setBold()
                     .setTextAlignment(TextAlignment.RIGHT));
@@ -322,8 +322,8 @@ public class PdfGeneratorService {
                 for (InvoiceLine line : invoice.getLines()) {
                     table.addCell(new Cell().add(new Paragraph(line.getDescription())));
                     table.addCell(new Cell().add(new Paragraph(String.valueOf(line.getQuantity()))).setTextAlignment(TextAlignment.CENTER));
-                    table.addCell(new Cell().add(new Paragraph(formatAmount(line.getUnitPrice()))).setTextAlignment(TextAlignment.RIGHT));
-                    table.addCell(new Cell().add(new Paragraph(formatAmount(line.getTotalPrice()))).setTextAlignment(TextAlignment.RIGHT));
+                    table.addCell(new Cell().add(new Paragraph(formatAmount(line.getUnitPriceHt()))).setTextAlignment(TextAlignment.RIGHT));
+                    table.addCell(new Cell().add(new Paragraph(formatAmount(line.getTotalTtc()))).setTextAlignment(TextAlignment.RIGHT));
                 }
 
                 document.add(table);
@@ -331,7 +331,7 @@ public class PdfGeneratorService {
             }
 
             // Total
-            document.add(new Paragraph("Total: " + formatAmount(invoice.getTotalAmount()) + " €")
+            document.add(new Paragraph("Total: " + formatAmount(invoice.getTotalTtc()) + " €")
                     .setFontSize(14)
                     .setBold()
                     .setTextAlignment(TextAlignment.RIGHT));
@@ -339,10 +339,6 @@ public class PdfGeneratorService {
             // Status
             document.add(new Paragraph("\n"));
             document.add(new Paragraph("Statut: " + invoice.getStatus().name()));
-
-            if (invoice.getPaidDate() != null) {
-                document.add(new Paragraph("Payée le: " + invoice.getPaidDate().format(DATE_FORMATTER)));
-            }
 
             document.close();
             return baos.toByteArray();
