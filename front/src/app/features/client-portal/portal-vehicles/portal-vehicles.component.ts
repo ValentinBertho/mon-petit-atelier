@@ -19,6 +19,7 @@ export class PortalVehiclesComponent implements OnInit {
   showModal = false;
   editingVehicle: any = null;
   saving = false;
+  maxYear = new Date().getFullYear() + 1;
 
   form: any = {
     vehicleType: 'AUTO',
