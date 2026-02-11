@@ -45,6 +45,18 @@ export class ClientPortalService {
     return this.http.get<any>(`${this.apiUrl}/appointments/${id}`);
   }
 
+  getAppointmentMessages(appointmentId: string): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/appointments/${appointmentId}/messages`);
+  }
+
+  sendAppointmentMessage(appointmentId: string, message: { message: string }): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/appointments/${appointmentId}/messages`, message);
+  }
+
+  markAppointmentMessagesAsRead(appointmentId: string): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/appointments/${appointmentId}/messages/mark-read`, {});
+  }
+
   getRepairOrders(): Observable<any[]> {
     return this.http.get<any[]>(`${this.apiUrl}/repair-orders`);
   }

@@ -1,18 +1,23 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ClientPortalService } from '../../../core/services/client-portal.service';
 
 @Component({
   selector: 'app-portal-appointment-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, FormsModule],
   templateUrl: './portal-appointment-detail.component.html',
   styleUrls: ['./portal-appointment-detail.component.scss']
 })
 export class PortalAppointmentDetailComponent implements OnInit {
   appointment: any = null;
+  messages: any[] = [];
+  newMessage = '';
   loading = true;
+  loadingMessages = false;
+  sendingMessage = false;
   error = '';
 
   constructor(
@@ -39,12 +44,53 @@ export class PortalAppointmentDetailComponent implements OnInit {
       next: (data) => {
         this.appointment = data;
         this.loading = false;
+        this.loadMessages(id);
       },
       error: (err) => {
         this.error = 'Erreur lors du chargement du rendez-vous';
         this.loading = false;
         console.error('Error loading appointment:', err);
       }
+    });
+  }
+
+  loadMessages(appointmentId: string): void {
+    this.loadingMessages = true;
+    this.portalService.getAppointmentMessages(appointmentId).subscribe({
+      next: (messages) => {
+        this.messages = messages;
+        this.loadingMessages = false;
+        this.markMessagesAsRead(appointmentId);
+      },
+      error: (err) => {
+        console.error('Error loading messages:', err);
+        this.loadingMessages = false;
+      }
+    });
+  }
+
+  sendMessage(): void {
+    if (!this.newMessage.trim() || !this.appointment) return;
+
+    this.sendingMessage = true;
+    this.portalService.sendAppointmentMessage(this.appointment.id, { message: this.newMessage }).subscribe({
+      next: (message) => {
+        this.messages.push(message);
+        this.newMessage = '';
+        this.sendingMessage = false;
+      },
+      error: (err) => {
+        console.error('Error sending message:', err);
+        alert('Erreur lors de l\'envoi du message');
+        this.sendingMessage = false;
+      }
+    });
+  }
+
+  markMessagesAsRead(appointmentId: string): void {
+    this.portalService.markAppointmentMessagesAsRead(appointmentId).subscribe({
+      next: () => {},
+      error: (err) => console.error('Error marking messages as read:', err)
     });
   }
 

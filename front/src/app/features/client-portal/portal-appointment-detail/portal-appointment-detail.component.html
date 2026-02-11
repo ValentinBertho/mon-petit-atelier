@@ -88,5 +88,48 @@
         </div>
       </div>
     }
+
+    <!-- Discussion section -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Discussion</h2>
+      </div>
+      <div class="card-body">
+        @if (loadingMessages) {
+          <div class="loading-messages">Chargement des messages...</div>
+        } @else {
+          <div class="messages-container">
+            @if (messages.length === 0) {
+              <p class="no-messages">Aucun message pour le moment. Posez vos questions au garage !</p>
+            } @else {
+              @for (msg of messages; track msg.id) {
+                <div class="message" [class.message-client]="msg.sender === 'CLIENT'" [class.message-garage]="msg.sender === 'GARAGE'">
+                  <div class="message-header">
+                    <strong>{{ msg.senderName }}</strong>
+                    <span class="message-time">{{ msg.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+                  </div>
+                  <div class="message-content">{{ msg.message }}</div>
+                </div>
+              }
+            }
+          </div>
+
+          <div class="message-form">
+            <textarea
+              class="form-control"
+              placeholder="Votre message..."
+              [(ngModel)]="newMessage"
+              rows="3"
+              [disabled]="sendingMessage"></textarea>
+            <button
+              class="btn btn-primary"
+              (click)="sendMessage()"
+              [disabled]="!newMessage.trim() || sendingMessage">
+              {{ sendingMessage ? 'Envoi...' : 'Envoyer' }}
+            </button>
+          </div>
+        }
+      </div>
+    </div>
   </div>
 }
