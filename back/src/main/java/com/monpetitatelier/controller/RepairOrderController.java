@@ -13,8 +13,11 @@ import com.monpetitatelier.repository.InvoiceRepository;
 import com.monpetitatelier.repository.QuoteRepository;
 import com.monpetitatelier.service.AppointmentService;
 import com.monpetitatelier.service.ClientService;
+import com.monpetitatelier.service.PdfGeneratorService;
 import com.monpetitatelier.service.RepairOrderService;
 import com.monpetitatelier.service.VehicleService;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -37,6 +40,7 @@ import java.util.stream.Collectors;
 public class RepairOrderController {
 
     private final RepairOrderService repairOrderService;
+    private final PdfGeneratorService pdfGeneratorService;
     private final ClientService clientService;
     private final VehicleService vehicleService;
     private final AppointmentService appointmentService;
@@ -191,6 +195,21 @@ public class RepairOrderController {
 
         RepairOrder saved = repairOrderService.createRepairOrder(garageId, order);
         return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(saved));
+    }
+
+    @GetMapping("/{id}/pdf")
+    public ResponseEntity<byte[]> downloadPdf(@PathVariable UUID garageId,
+                                              @PathVariable UUID id) {
+        RepairOrder order = repairOrderService.getRepairOrderById(id, garageId);
+        byte[] pdfBytes = pdfGeneratorService.generateRepairOrderPdf(order);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_PDF);
+        headers.setContentDispositionFormData("attachment", "OR-" + order.getOrderNumber() + ".pdf");
+
+        return ResponseEntity.ok()
+                .headers(headers)
+                .body(pdfBytes);
     }
 
     private RepairOrderResponse mapToResponse(RepairOrder order) {

@@ -13,9 +13,12 @@ import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.AppointmentRepository;
 import com.monpetitatelier.repository.InvoiceRepository;
 import com.monpetitatelier.service.ClientService;
+import com.monpetitatelier.service.PdfGeneratorService;
 import com.monpetitatelier.service.QuoteService;
 import com.monpetitatelier.service.RepairOrderService;
 import com.monpetitatelier.service.VehicleService;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -40,6 +43,7 @@ import java.util.stream.Collectors;
 public class QuoteController {
 
     private final QuoteService quoteService;
+    private final PdfGeneratorService pdfGeneratorService;
     private final ClientService clientService;
     private final VehicleService vehicleService;
     private final RepairOrderService repairOrderService;
@@ -216,6 +220,21 @@ public class QuoteController {
                 .lines(lineResponses)
                 .createdAt(quote.getCreatedAt())
                 .build();
+    }
+
+    @GetMapping("/{id}/pdf")
+    public ResponseEntity<byte[]> downloadPdf(@PathVariable UUID garageId,
+                                              @PathVariable UUID id) {
+        Quote quote = quoteService.getQuoteById(id, garageId);
+        byte[] pdfBytes = pdfGeneratorService.generateQuotePdf(quote);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_PDF);
+        headers.setContentDispositionFormData("attachment", "Devis-" + quote.getQuoteNumber() + ".pdf");
+
+        return ResponseEntity.ok()
+                .headers(headers)
+                .body(pdfBytes);
     }
 
     private QuoteLineResponse mapToLineResponse(QuoteLine line) {

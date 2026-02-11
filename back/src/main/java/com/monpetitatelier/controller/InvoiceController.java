@@ -12,9 +12,12 @@ import com.monpetitatelier.entity.enums.RepairOrderStatus;
 import com.monpetitatelier.repository.QuoteRepository;
 import com.monpetitatelier.service.ClientService;
 import com.monpetitatelier.service.InvoiceService;
+import com.monpetitatelier.service.PdfGeneratorService;
 import com.monpetitatelier.service.RepairOrderService;
 import com.monpetitatelier.service.QuoteService;
 import com.monpetitatelier.service.VehicleService;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -39,6 +42,7 @@ import java.util.stream.Collectors;
 public class InvoiceController {
 
     private final InvoiceService invoiceService;
+    private final PdfGeneratorService pdfGeneratorService;
     private final ClientService clientService;
     private final VehicleService vehicleService;
     private final RepairOrderService repairOrderService;
@@ -254,6 +258,21 @@ public class InvoiceController {
                 .lines(lineResponses)
                 .createdAt(invoice.getCreatedAt())
                 .build();
+    }
+
+    @GetMapping("/{id}/pdf")
+    public ResponseEntity<byte[]> downloadPdf(@PathVariable UUID garageId,
+                                              @PathVariable UUID id) {
+        Invoice invoice = invoiceService.getInvoiceById(id, garageId);
+        byte[] pdfBytes = pdfGeneratorService.generateInvoicePdf(invoice);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_PDF);
+        headers.setContentDispositionFormData("attachment", "Facture-" + invoice.getInvoiceNumber() + ".pdf");
+
+        return ResponseEntity.ok()
+                .headers(headers)
+                .body(pdfBytes);
     }
 
     private InvoiceLineResponse mapToLineResponse(InvoiceLine line) {
