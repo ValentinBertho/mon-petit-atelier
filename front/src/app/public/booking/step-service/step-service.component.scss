@@ -1,102 +1,154 @@
 @import '../booking-shared';
 
-.services-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--sp-4);
+  margin-top: var(--sp-4);
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
 }
 
 .service-card {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-  padding: 20px;
-  background: $bg-white;
-  border: 2px solid $border-color;
-  border-radius: $radius-md;
   cursor: pointer;
   transition: all 0.2s ease;
-  text-align: left;
-  font-family: inherit;
 
   &:hover {
-    border-color: $primary;
-    box-shadow: $shadow-md;
-    transform: translateY(-1px);
+    transform: translateY(-2px);
   }
 
   &:active {
     transform: translateY(0);
   }
+
+  .service-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+  }
+
+  .service-header {
+    display: flex;
+    gap: var(--sp-3);
+    align-items: flex-start;
+  }
+
+  .service-icon {
+    font-size: 2rem;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .service-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .service-name {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--text);
+    margin: 0 0 var(--sp-1) 0;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  .service-description {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .service-details {
+    display: flex;
+    gap: var(--sp-4);
+    padding: var(--sp-3);
+    background: var(--bg-sunken);
+    border-radius: var(--radius);
+
+    .detail-item {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-2);
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+
+      svg {
+        flex-shrink: 0;
+        color: var(--text-muted);
+      }
+
+      &.price {
+        margin-left: auto;
+
+        .price-value {
+          font-size: 1.125rem;
+          font-weight: 700;
+          color: var(--primary);
+        }
+      }
+    }
+  }
+
+  .service-action {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: var(--sp-3);
+    border-top: 1px solid var(--border);
+    color: var(--primary);
+    font-weight: 600;
+    font-size: 0.9375rem;
+
+    svg {
+      transition: transform 0.2s ease;
+    }
+  }
+
+  &:hover .service-action svg {
+    transform: translateX(4px);
+  }
 }
 
-.service-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.service-name {
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: $text-dark;
-  margin: 0 0 4px 0;
-}
-
-.service-description {
-  font-size: 0.875rem;
-  color: $text-medium;
-  margin: 0 0 8px 0;
-  line-height: 1.4;
-}
-
-.service-duration {
-  font-size: 0.8rem;
-  color: $text-light;
-  font-weight: 500;
-  background: $bg-light;
-  padding: 2px 8px;
-  border-radius: 4px;
-}
-
-.service-right {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-shrink: 0;
-  margin-left: 16px;
-}
-
-.service-price {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: $primary;
-  white-space: nowrap;
-}
-
-.service-arrow {
-  color: $text-light;
-  display: flex;
-  align-items: center;
-}
-
+.booking-error,
 .empty-state {
   text-align: center;
-  padding: 48px 20px;
-  color: $text-medium;
-  font-size: 1rem;
+  padding: var(--sp-8);
+
+  .error-icon,
+  .empty-icon {
+    font-size: 3rem;
+    margin-bottom: var(--sp-4);
+  }
+
+  h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text);
+    margin: 0 0 var(--sp-2) 0;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  p {
+    font-size: 1rem;
+    color: var(--text-secondary);
+    margin: 0;
+  }
 }
 
 @media (max-width: 640px) {
-  .service-card {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
+  .services-grid {
+    gap: var(--sp-3);
   }
 
-  .service-right {
-    margin-left: 0;
-    width: 100%;
-    justify-content: space-between;
+  .service-details {
+    flex-direction: column;
+    gap: var(--sp-2);
+
+    .detail-item.price {
+      margin-left: 0;
+    }
   }
 }

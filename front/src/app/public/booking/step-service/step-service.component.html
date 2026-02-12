@@ -1,58 +1,110 @@
 <div class="booking-layout">
-
   <!-- Header -->
   <div class="booking-header">
-    <h1 class="garage-name" *ngIf="garage">{{ garage.name }}</h1>
+    @if (garage) {
+      <h1 class="garage-name">🏭 {{ garage.name }}</h1>
+    }
     <div class="booking-progress">
-      <div class="step active">1. Prestation</div>
-      <div class="step">2. Creneau</div>
-      <div class="step">3. Vehicule</div>
-      <div class="step">4. Coordonnees</div>
-      <div class="step">5. Confirmation</div>
-    </div>
-  </div>
-
-  <!-- Content -->
-  <div class="booking-content" *ngIf="!loading && !error">
-    <h2 class="step-title">Choisissez une prestation</h2>
-
-    <div class="services-list">
-      <button
-        class="service-card"
-        *ngFor="let service of activeServices"
-        (click)="selectService(service)"
-        type="button"
-      >
-        <div class="service-info">
-          <h3 class="service-name">{{ service.name }}</h3>
-          <p class="service-description" *ngIf="service.description">{{ service.description }}</p>
-          <span class="service-duration">{{ formatDuration(service.durationMinutes) }}</span>
-        </div>
-        <div class="service-right">
-          <span class="service-price">{{ formatPrice(service.estimatedPrice) }}</span>
-          <span class="service-arrow">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
-          </span>
-        </div>
-      </button>
-    </div>
-
-    <div class="empty-state" *ngIf="activeServices.length === 0">
-      <p>Aucune prestation disponible pour le moment.</p>
+      <div class="step active completed">
+        <span class="step-number">1</span>
+        <span class="step-label">Prestation</span>
+      </div>
+      <div class="step-divider"></div>
+      <div class="step">
+        <span class="step-number">2</span>
+        <span class="step-label">Créneau</span>
+      </div>
+      <div class="step-divider"></div>
+      <div class="step">
+        <span class="step-number">3</span>
+        <span class="step-label">Véhicule</span>
+      </div>
+      <div class="step-divider"></div>
+      <div class="step">
+        <span class="step-number">4</span>
+        <span class="step-label">Coordonnées</span>
+      </div>
+      <div class="step-divider"></div>
+      <div class="step">
+        <span class="step-number">5</span>
+        <span class="step-label">Confirmation</span>
+      </div>
     </div>
   </div>
 
   <!-- Loading -->
-  <div class="booking-loading" *ngIf="loading">
-    <div class="spinner"></div>
-    <p>Chargement des prestations...</p>
-  </div>
+  @if (loading) {
+    <app-spinner [center]="true" message="Chargement des prestations..."></app-spinner>
+  }
 
   <!-- Error -->
-  <div class="booking-error" *ngIf="error">
-    <p>Impossible de charger les prestations. Veuillez reessayer.</p>
-  </div>
+  @if (error && !loading) {
+    <app-card>
+      <div class="booking-error">
+        <div class="error-icon">❌</div>
+        <h3>Erreur de chargement</h3>
+        <p>Impossible de charger les prestations. Veuillez réessayer.</p>
+      </div>
+    </app-card>
+  }
 
+  <!-- Content -->
+  @if (!loading && !error) {
+    <div class="booking-content">
+      <h2 class="step-title">🛠️ Choisissez une prestation</h2>
+      <p class="step-subtitle">Sélectionnez le service dont vous avez besoin</p>
+
+      @if (activeServices.length > 0) {
+        <div class="services-grid">
+          @for (service of activeServices; track service.id) {
+            <app-card [hover]="true" class="service-card" (click)="selectService(service)">
+              <div class="service-content">
+                <div class="service-header">
+                  <div class="service-icon">🔧</div>
+                  <div class="service-info">
+                    <h3 class="service-name">{{ service.name }}</h3>
+                    @if (service.description) {
+                      <p class="service-description">{{ service.description }}</p>
+                    }
+                  </div>
+                </div>
+
+                <div class="service-details">
+                  <div class="detail-item">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="10"/>
+                      <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    <span>{{ formatDuration(service.durationMinutes) }}</span>
+                  </div>
+                  <div class="detail-item price">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                      <line x1="12" y1="1" x2="12" y2="23"/>
+                      <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                    </svg>
+                    <span class="price-value">{{ formatPrice(service.estimatedPrice) }}</span>
+                  </div>
+                </div>
+
+                <div class="service-action">
+                  <span class="action-text">Sélectionner</span>
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="9 18 15 12 9 6"/>
+                  </svg>
+                </div>
+              </div>
+            </app-card>
+          }
+        </div>
+      } @else {
+        <app-card>
+          <div class="empty-state">
+            <div class="empty-icon"><span>🔧</span></div>
+            <h3>Aucune prestation disponible</h3>
+            <p>Ce garage n'a pas encore configuré ses prestations.</p>
+          </div>
+        </app-card>
+      }
+    </div>
+  }
 </div>

@@ -4,11 +4,12 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { GarageService } from '../../../core/services/garage.service';
 import { GaragePublic, GarageServiceModel } from '../../../core/models/garage.model';
 import { BookingStateService } from '../booking-state.service';
+import { SpinnerComponent, CardComponent } from '../../../shared/components';
 
 @Component({
   selector: 'app-step-service',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, SpinnerComponent, CardComponent],
   templateUrl: './step-service.component.html',
   styleUrl: './step-service.component.scss'
 })
