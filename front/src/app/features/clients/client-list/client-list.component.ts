@@ -6,17 +6,20 @@ import { Subject, debounceTime, distinctUntilChanged, switchMap, of } from 'rxjs
 import { ClientService } from '../../../core/services/client.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Client } from '../../../core/models/client.model';
+import { CardComponent, SpinnerComponent } from '../../../shared/components';
+import { ToastService } from '../../../shared/components/toast/toast.service';
 
 @Component({
   selector: 'app-client-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, CardComponent, SpinnerComponent],
   templateUrl: './client-list.component.html',
   styleUrl: './client-list.component.scss'
 })
 export class ClientListComponent implements OnInit, OnDestroy {
   private clientService = inject(ClientService);
   private authService = inject(AuthService);
+  private toastService = inject(ToastService);
 
   clients: Client[] = [];
   loading = true;
@@ -119,17 +122,26 @@ export class ClientListComponent implements OnInit, OnDestroy {
 
   deleteClient(client: Client): void {
     const fullName = `${client.firstName} ${client.lastName}`;
-    if (!confirm(`Supprimer le client "${fullName}" ? Cette action est irreversible.`)) return;
+    if (!confirm(`Supprimer le client "${fullName}" ? Cette action est irréversible.`)) return;
 
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
     this.clientService.deleteClient(garageId, client.id).subscribe({
-      next: () => this.loadClients(),
+      next: () => {
+        this.toastService.success('Client supprimé');
+        this.loadClients();
+      },
       error: () => {
-        this.error = 'Impossible de supprimer ce client. Il a peut-etre des rendez-vous ou vehicules associes.';
+        this.toastService.error('Impossible de supprimer ce client. Il a peut-être des rendez-vous ou véhicules associés.');
       }
     });
+  }
+
+  getClientInitials(client: Client): string {
+    const first = client.firstName?.charAt(0) || '';
+    const last = client.lastName?.charAt(0) || '';
+    return (first + last).toUpperCase() || '?';
   }
 
   getPageNumbers(): number[] {

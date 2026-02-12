@@ -1,16 +1,24 @@
 <div class="page-header">
-  <h1>Liste des rendez-vous</h1>
+  <h1>📅 Liste des rendez-vous</h1>
   <div class="actions">
     <a routerLink="/appointments" class="btn btn-secondary">Vue planning</a>
-    <a routerLink="/appointments/new" class="btn btn-primary">Nouveau RDV</a>
+    <a routerLink="/appointments/new" class="btn btn-primary">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      Nouveau RDV
+    </a>
   </div>
 </div>
 
 <!-- Date selector -->
-<div class="date-selector">
-  <label for="date">Date :</label>
-  <input id="date" type="date" class="form-control" [(ngModel)]="selectedDate" (change)="onDateChange()" />
-</div>
+<app-card [padding]="'sm'" class="mb-4">
+  <div class="flex items-center gap-4">
+    <label for="date" class="font-medium">Date :</label>
+    <input id="date" type="date" class="form-control" style="flex: 0 1 200px;" [(ngModel)]="selectedDate" (change)="onDateChange()" />
+  </div>
+</app-card>
 
 <!-- Status tabs -->
 <div class="status-tabs">
@@ -35,11 +43,11 @@
 </div>
 
 @if (loading) {
-  <div class="loading">Chargement...</div>
+  <app-spinner [center]="true" message="Chargement des rendez-vous..."></app-spinner>
 }
 
 @if (!loading) {
-  <div class="card">
+  <app-card>
     @if (filteredAppointments.length > 0) {
       <div class="table-container">
         <table>
@@ -47,9 +55,9 @@
             <tr>
               <th>Heure</th>
               <th>Client</th>
-              <th>Telephone</th>
-              <th>Vehicule</th>
-              <th>Service</th>
+              <th class="hide-mobile">Téléphone</th>
+              <th class="hide-mobile">Véhicule</th>
+              <th class="hide-mobile">Service</th>
               <th>Statut</th>
               <th>Actions</th>
             </tr>
@@ -57,21 +65,26 @@
           <tbody>
             @for (apt of filteredAppointments; track apt.id) {
               <tr>
-                <td>{{ apt.startTime | date:'HH:mm' }} - {{ apt.endTime | date:'HH:mm' }}</td>
+                <td class="font-medium">{{ apt.startTime | date:'HH:mm' }} - {{ apt.endTime | date:'HH:mm' }}</td>
                 <td><strong>{{ apt.clientFullName }}</strong></td>
-                <td>{{ apt.clientPhone || '-' }}</td>
-                <td>{{ apt.vehicleInfo || '-' }}</td>
-                <td>{{ apt.serviceName }}</td>
-                <td><span [class]="getStatusBadgeClass(apt.status)">{{ apt.status }}</span></td>
+                <td class="hide-mobile text-secondary">{{ apt.clientPhone || '-' }}</td>
+                <td class="hide-mobile text-secondary">{{ apt.vehicleInfo || '-' }}</td>
+                <td class="hide-mobile">{{ apt.serviceName }}</td>
+                <td>
+                  <app-badge [status]="apt.status">{{ getStatusLabel(apt.status) }}</app-badge>
+                </td>
                 <td class="actions-cell">
-                  <a [routerLink]="['/appointments', apt.id]" class="btn btn-sm btn-info" title="Voir les détails">
-                    <i class="fas fa-eye"></i>
+                  <a [routerLink]="['/appointments', apt.id]" class="btn btn-sm btn-ghost btn-icon" title="Voir les détails">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                      <circle cx="12" cy="12" r="3"/>
+                    </svg>
                   </a>
                   @if (apt.status === 'PENDING') {
                     <button class="btn btn-sm btn-success" (click)="confirmAppointment(apt.id)">Confirmer</button>
                   }
                   @if (apt.status === 'CONFIRMED') {
-                    <button class="btn btn-sm btn-primary" (click)="startAppointment(apt.id)">Demarrer</button>
+                    <button class="btn btn-sm btn-primary" (click)="startAppointment(apt.id)">Démarrer</button>
                   }
                   @if (apt.status === 'IN_PROGRESS') {
                     <button class="btn btn-sm btn-success" (click)="completeAppointment(apt.id)">Terminer</button>
@@ -84,7 +97,11 @@
                       class="btn btn-sm btn-secondary"
                       (click)="createRepairOrder(apt.id)"
                       [disabled]="creatingRO[apt.id]">
-                      {{ creatingRO[apt.id] ? '...' : 'Creer OR' }}
+                      @if (creatingRO[apt.id]) {
+                        <span class="spinner spinner-sm"></span>
+                      } @else {
+                        🔧 Créer OR
+                      }
                     </button>
                   }
                   @if (apt.linkedRepairOrderId) {
@@ -102,6 +119,7 @@
 
     @if (filteredAppointments.length === 0 && appointments.length > 0) {
       <div class="empty-state">
+        <div class="empty-icon"><span>🔍</span></div>
         <h3>Aucun résultat</h3>
         <p>Aucun rendez-vous ne correspond aux filtres sélectionnés.</p>
       </div>
@@ -109,9 +127,11 @@
 
     @if (appointments.length === 0) {
       <div class="empty-state">
+        <div class="empty-icon"><span>📅</span></div>
         <h3>Aucun rendez-vous</h3>
         <p>Pas de rendez-vous pour cette date.</p>
+        <a routerLink="/appointments/new" class="btn btn-primary">Planifier un rendez-vous</a>
       </div>
     }
-  </div>
+  </app-card>
 }

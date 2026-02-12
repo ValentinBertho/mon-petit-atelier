@@ -6,6 +6,8 @@ import { AppointmentService } from '../../../core/services/appointment.service';
 import { RepairOrderService } from '../../../core/services/repair-order.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Appointment } from '../../../core/models/appointment.model';
+import { BadgeComponent, SpinnerComponent, CardComponent } from '../../../shared/components';
+import { ToastService } from '../../../shared/components/toast/toast.service';
 
 interface StatusTab {
   label: string;
@@ -15,7 +17,7 @@ interface StatusTab {
 @Component({
   selector: 'app-appointment-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, BadgeComponent, SpinnerComponent, CardComponent],
   templateUrl: './appointment-list.component.html',
   styleUrl: './appointment-list.component.scss'
 })
@@ -23,6 +25,7 @@ export class AppointmentListComponent implements OnInit {
   private appointmentService = inject(AppointmentService);
   private repairOrderService = inject(RepairOrderService);
   private authService = inject(AuthService);
+  private toastService = inject(ToastService);
 
   appointments: Appointment[] = [];
   loading = true;
@@ -107,7 +110,11 @@ export class AppointmentListComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
     this.appointmentService.confirmAppointment(garageId, id).subscribe({
-      next: () => this.loadAppointments()
+      next: () => {
+        this.toastService.success('Rendez-vous confirmé !');
+        this.loadAppointments();
+      },
+      error: () => this.toastService.error('Erreur lors de la confirmation')
     });
   }
 
@@ -115,7 +122,11 @@ export class AppointmentListComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
     this.appointmentService.startAppointment(garageId, id).subscribe({
-      next: () => this.loadAppointments()
+      next: () => {
+        this.toastService.success('Rendez-vous démarré !');
+        this.loadAppointments();
+      },
+      error: () => this.toastService.error('Erreur lors du démarrage')
     });
   }
 
@@ -123,7 +134,11 @@ export class AppointmentListComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
     this.appointmentService.completeAppointment(garageId, id).subscribe({
-      next: () => this.loadAppointments()
+      next: () => {
+        this.toastService.success('Rendez-vous terminé ! 🎉');
+        this.loadAppointments();
+      },
+      error: () => this.toastService.error('Erreur lors de la complétion')
     });
   }
 
@@ -132,7 +147,11 @@ export class AppointmentListComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
     this.appointmentService.cancelAppointment(garageId, id).subscribe({
-      next: () => this.loadAppointments()
+      next: () => {
+        this.toastService.info('Rendez-vous annulé');
+        this.loadAppointments();
+      },
+      error: () => this.toastService.error('Erreur lors de l\'annulation')
     });
   }
 
@@ -142,12 +161,25 @@ export class AppointmentListComponent implements OnInit {
     this.creatingRO[appointmentId] = true;
     this.repairOrderService.createFromAppointment(garageId, appointmentId).subscribe({
       next: (ro) => {
+        this.toastService.success('Ordre de réparation créé ! 🔧');
         // Navigate to the new repair order
         window.location.href = '/repair-orders/' + ro.id;
       },
       error: () => {
         this.creatingRO[appointmentId] = false;
+        this.toastService.error('Erreur lors de la création de l\'OR');
       }
     });
+  }
+
+  getStatusLabel(status: string): string {
+    const labels: Record<string, string> = {
+      'PENDING': 'En attente',
+      'CONFIRMED': 'Confirmé',
+      'IN_PROGRESS': 'En cours',
+      'COMPLETED': 'Terminé',
+      'CANCELLED': 'Annulé'
+    };
+    return labels[status] || status;
   }
 }
