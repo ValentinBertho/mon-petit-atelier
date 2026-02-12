@@ -29,6 +29,6 @@ public interface InvoiceRepository extends JpaRepository<Invoice, UUID> {
 
     Optional<Invoice> findByQuoteId(UUID quoteId);
 
-    @Query("SELECT i.invoiceNumber FROM Invoice i WHERE i.garageId = :garageId AND i.invoiceNumber LIKE :pattern ORDER BY i.invoiceNumber DESC")
+    @Query("SELECT i.invoiceNumber FROM Invoice i WHERE i.garage.id = :garageId AND i.invoiceNumber LIKE :pattern ORDER BY i.invoiceNumber DESC")
     List<String> findInvoiceNumbersByGarageIdAndPattern(@Param("garageId") UUID garageId, @Param("pattern") String pattern);
 }
