@@ -1,20 +1,24 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 import { AppointmentService } from '../../../core/services/appointment.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Appointment } from '../../../core/models/appointment.model';
+import { BadgeComponent, SpinnerComponent, CardComponent } from '../../../shared/components';
+import { ToastService } from '../../../shared/components/toast/toast.service';
 
 @Component({
   selector: 'app-appointment-calendar',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, DragDropModule, BadgeComponent, SpinnerComponent, CardComponent],
   templateUrl: './appointment-calendar.component.html',
   styleUrl: './appointment-calendar.component.scss'
 })
 export class AppointmentCalendarComponent implements OnInit {
   private appointmentService = inject(AppointmentService);
   private authService = inject(AuthService);
+  private toastService = inject(ToastService);
 
   currentWeekStart = this.getMonday(new Date());
   appointments: Appointment[] = [];
@@ -91,21 +95,76 @@ export class AppointmentCalendarComponent implements OnInit {
     this.selectedAppointment = null;
   }
 
+  onAppointmentDrop(event: CdkDragDrop<Date>): void {
+    const appointment = event.item.data as Appointment;
+    const newDate = event.container.data;
+
+    if (this.formatDate(new Date(appointment.startTime)) === this.formatDate(newDate)) {
+      return; // No change in date
+    }
+
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+
+    // Calculate new start and end times
+    const oldStart = new Date(appointment.startTime);
+    const oldEnd = new Date(appointment.endTime);
+    const duration = oldEnd.getTime() - oldStart.getTime();
+
+    const newStart = new Date(newDate);
+    newStart.setHours(oldStart.getHours(), oldStart.getMinutes(), 0, 0);
+
+    const newEnd = new Date(newStart.getTime() + duration);
+
+    // Update appointment via service
+    this.appointmentService.updateAppointment(garageId, appointment.id, {
+      startTime: newStart.toISOString(),
+      endTime: newEnd.toISOString()
+    }).subscribe({
+      next: () => {
+        this.toastService.success('Rendez-vous déplacé 📅');
+        this.loadAppointments();
+      },
+      error: () => {
+        this.toastService.error('Impossible de déplacer le rendez-vous');
+      }
+    });
+  }
+
   updateStatus(id: string, action: string): void {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
     let obs;
+    let successMessage = '';
+
     switch (action) {
-      case 'confirm': obs = this.appointmentService.confirmAppointment(garageId, id); break;
-      case 'start': obs = this.appointmentService.startAppointment(garageId, id); break;
-      case 'complete': obs = this.appointmentService.completeAppointment(garageId, id); break;
-      case 'cancel': obs = this.appointmentService.cancelAppointment(garageId, id); break;
+      case 'confirm':
+        obs = this.appointmentService.confirmAppointment(garageId, id);
+        successMessage = 'Rendez-vous confirmé !';
+        break;
+      case 'start':
+        obs = this.appointmentService.startAppointment(garageId, id);
+        successMessage = 'Rendez-vous démarré !';
+        break;
+      case 'complete':
+        obs = this.appointmentService.completeAppointment(garageId, id);
+        successMessage = 'Rendez-vous terminé ! 🎉';
+        break;
+      case 'cancel':
+        obs = this.appointmentService.cancelAppointment(garageId, id);
+        successMessage = 'Rendez-vous annulé';
+        break;
       default: return;
     }
+
     obs.subscribe({
       next: () => {
+        this.toastService.success(successMessage);
         this.selectedAppointment = null;
         this.loadAppointments();
+      },
+      error: () => {
+        this.toastService.error('Erreur lors de la mise à jour du statut');
       }
     });
   }

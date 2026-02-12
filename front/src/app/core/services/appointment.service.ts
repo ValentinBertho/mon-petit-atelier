@@ -82,6 +82,10 @@ export class AppointmentService {
     }
   }
 
+  updateAppointment(garageId: string, id: string, data: Partial<AppointmentRequest>): Observable<Appointment> {
+    return this.http.patch<Appointment>(`${this.apiUrl}/garages/${garageId}/appointments/${id}`, data);
+  }
+
   deleteAppointment(garageId: string, id: string): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/garages/${garageId}/appointments/${id}`);
   }
