@@ -68,14 +68,32 @@ export class RepairOrderFormComponent implements OnInit {
   private loadRepairOrderData(garageId: string, repairOrderId: string): void {
     this.repairOrderService.getRepairOrder(garageId, repairOrderId).subscribe({
       next: (ro) => {
+        // Extract labor line if exists (new format)
+        let laborHours = ro.laborHours || 0;
+        let hourlyRate = ro.hourlyRate || 45;
+        const nonLaborLines = [];
+
+        if (ro.lines && ro.lines.length > 0) {
+          for (const line of ro.lines) {
+            if (line.lineType === 'LABOR') {
+              // Extract labor info from LABOR line
+              laborHours = line.quantity || 0;
+              hourlyRate = line.unitPrice || 45;
+            } else {
+              // Keep non-LABOR lines
+              nonLaborLines.push(line);
+            }
+          }
+        }
+
         // Patch form with repair order data
         this.form.patchValue({
           clientId: ro.clientId,
           vehicleId: ro.vehicleId || '',
           description: ro.description || '',
           notes: ro.notes || '',
-          laborHours: ro.laborHours || 0,
-          hourlyRate: ro.hourlyRate || 45,
+          laborHours: laborHours,
+          hourlyRate: hourlyRate,
           mechanicId: ro.mechanicId || ''
         });
 
@@ -86,17 +104,15 @@ export class RepairOrderFormComponent implements OnInit {
           });
         }
 
-        // Load existing lines
-        if (ro.lines && ro.lines.length > 0) {
-          ro.lines.forEach(line => {
-            this.lines.push(this.fb.group({
-              description: [line.description || '', Validators.required],
-              quantity: [line.quantity || 1, [Validators.required, Validators.min(1)]],
-              unitPrice: [line.unitPrice || 0, [Validators.required, Validators.min(0)]],
-              lineType: [line.lineType || 'PART', Validators.required]
-            }));
-          });
-        }
+        // Load existing non-LABOR lines
+        nonLaborLines.forEach(line => {
+          this.lines.push(this.fb.group({
+            description: [line.description || '', Validators.required],
+            quantity: [line.quantity || 1, [Validators.required, Validators.min(1)]],
+            unitPrice: [line.unitPrice || 0, [Validators.required, Validators.min(0)]],
+            lineType: [line.lineType || 'PART', Validators.required]
+          }));
+        });
       },
       error: (err) => {
         this.error = 'Erreur lors du chargement de l\'ordre de réparation';
@@ -167,9 +183,29 @@ export class RepairOrderFormComponent implements OnInit {
     this.saving = true;
     this.error = '';
 
+    // Prepare the data with labor converted to a line
+    const formValue = { ...this.form.value };
+    const laborHours = formValue.laborHours || 0;
+    const hourlyRate = formValue.hourlyRate || 0;
+
+    // If there's labor, add it as a LABOR line
+    if (laborHours > 0 && hourlyRate > 0) {
+      const laborLine = {
+        description: 'Main d\'œuvre',
+        quantity: laborHours,
+        unitPrice: hourlyRate,
+        lineType: 'LABOR'
+      };
+      formValue.lines = [...(formValue.lines || []), laborLine];
+    }
+
+    // Remove laborHours and hourlyRate from the request as they're now in lines
+    delete formValue.laborHours;
+    delete formValue.hourlyRate;
+
     if (this.isEditMode && this.repairOrderId) {
       // Update existing repair order
-      this.repairOrderService.updateRepairOrder(garageId, this.repairOrderId, this.form.value).subscribe({
+      this.repairOrderService.updateRepairOrder(garageId, this.repairOrderId, formValue).subscribe({
         next: (ro) => {
           this.router.navigate(['/repair-orders', ro.id]);
         },
@@ -180,7 +216,7 @@ export class RepairOrderFormComponent implements OnInit {
       });
     } else {
       // Create new repair order
-      this.repairOrderService.createRepairOrder(garageId, this.form.value).subscribe({
+      this.repairOrderService.createRepairOrder(garageId, formValue).subscribe({
         next: (ro) => {
           this.router.navigate(['/repair-orders', ro.id]);
         },
