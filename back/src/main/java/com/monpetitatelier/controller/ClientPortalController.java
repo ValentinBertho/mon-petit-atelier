@@ -189,7 +189,7 @@ public class ClientPortalController {
 
         user.setEmail("deleted_" + user.getId() + "@deleted.local");
         user.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));
-        user.setActive(false);
+        user.setEnabled(false);
 
         return ResponseEntity.ok(Map.of("message", "Compte supprimé avec succès"));
     }
