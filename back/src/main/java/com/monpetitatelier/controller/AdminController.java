@@ -187,7 +187,6 @@ public class AdminController {
         if (request.getCity() != null) garage.setCity(request.getCity());
         if (request.getPhone() != null) garage.setPhone(request.getPhone());
         if (request.getEmail() != null) garage.setEmail(request.getEmail());
-        if (request.getWebsite() != null) garage.setWebsite(request.getWebsite());
         if (request.getSiret() != null) garage.setSiret(request.getSiret());
         if (request.getGarageType() != null) garage.setGarageType(request.getGarageType());
         if (request.getSubscriptionPlan() != null) garage.setSubscriptionPlan(request.getSubscriptionPlan());
