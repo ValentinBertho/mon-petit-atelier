@@ -67,4 +67,43 @@ public class AuthService {
         return userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("User", "email", email));
     }
+
+    @Transactional
+    public void changePassword(String email, String currentPassword, String newPassword) {
+        User user = getCurrentUser(email);
+
+        // Verify current password
+        if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
+            throw new IllegalArgumentException("Current password is incorrect");
+        }
+
+        // Update password
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+    }
+
+    @Transactional
+    public User updateProfile(String email, String firstName, String lastName, String newEmail, String phone) {
+        User user = getCurrentUser(email);
+
+        // Check if new email is different and not already in use
+        if (newEmail != null && !newEmail.equals(email)) {
+            if (userRepository.existsByEmail(newEmail)) {
+                throw new ConflictException("Email already in use: " + newEmail);
+            }
+            user.setEmail(newEmail);
+        }
+
+        if (firstName != null) {
+            user.setFirstName(firstName);
+        }
+        if (lastName != null) {
+            user.setLastName(lastName);
+        }
+        if (phone != null) {
+            user.setPhone(phone);
+        }
+
+        return userRepository.save(user);
+    }
 }

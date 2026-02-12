@@ -1,7 +1,9 @@
 package com.monpetitatelier.controller;
 
+import com.monpetitatelier.dto.request.ChangePasswordRequest;
 import com.monpetitatelier.dto.request.LoginRequest;
 import com.monpetitatelier.dto.request.RegisterRequest;
+import com.monpetitatelier.dto.request.UpdateProfileRequest;
 import com.monpetitatelier.dto.response.AuthResponse;
 import com.monpetitatelier.entity.User;
 import com.monpetitatelier.entity.enums.UserRole;
@@ -77,6 +79,40 @@ public class AuthController {
     @GetMapping("/me")
     public ResponseEntity<AuthResponse> me(@AuthenticationPrincipal UserDetails userDetails) {
         User user = authService.getCurrentUser(userDetails.getUsername());
+
+        AuthResponse response = AuthResponse.builder()
+                .email(user.getEmail())
+                .firstName(user.getFirstName())
+                .lastName(user.getLastName())
+                .role(user.getRole().name())
+                .garageId(user.getGarage() != null ? user.getGarage().getId() : null)
+                .clientId(resolveClientId(user))
+                .build();
+
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/change-password")
+    public ResponseEntity<?> changePassword(@Valid @RequestBody ChangePasswordRequest request,
+                                           @AuthenticationPrincipal UserDetails userDetails) {
+        authService.changePassword(
+                userDetails.getUsername(),
+                request.getCurrentPassword(),
+                request.getNewPassword()
+        );
+        return ResponseEntity.ok(Map.of("message", "Password changed successfully"));
+    }
+
+    @PutMapping("/profile")
+    public ResponseEntity<AuthResponse> updateProfile(@Valid @RequestBody UpdateProfileRequest request,
+                                                       @AuthenticationPrincipal UserDetails userDetails) {
+        User user = authService.updateProfile(
+                userDetails.getUsername(),
+                request.getFirstName(),
+                request.getLastName(),
+                request.getEmail(),
+                request.getPhone()
+        );
 
         AuthResponse response = AuthResponse.builder()
                 .email(user.getEmail())
