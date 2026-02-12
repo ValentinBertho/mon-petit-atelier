@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: 006-add-line-type-to-quote-lines
+      author: mon-petit-atelier
+      changes:
+        - addColumn:
+            tableName: quote_lines
+            columns:
+              - column:
+                  name: line_type
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: true

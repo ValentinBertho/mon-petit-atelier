@@ -11,3 +11,5 @@ databaseChangeLog:
       file: db/changelog/changes/005-add-appointment-messages.yaml
   - include:
       file: db/changelog/changes/006-add-tva-to-repair-order-lines.yaml
+  - include:
+      file: db/changelog/changes/006-add-line-type-to-quote-lines.yaml
