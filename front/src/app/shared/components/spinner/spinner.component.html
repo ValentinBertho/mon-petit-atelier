@@ -1,0 +1,10 @@
+@if (center) {
+  <div [class]="containerClass">
+    <div [class]="spinnerClass"></div>
+    @if (message) {
+      <span>{{ message }}</span>
+    }
+  </div>
+} @else {
+  <div [class]="spinnerClass"></div>
+}

@@ -1,0 +1,28 @@
+<div class="stat-card">
+  <div class="stat-card-content">
+    <div class="stat-label">{{ label }}</div>
+
+    @if (loading) {
+      <div class="stat-value">
+        <div class="spinner spinner-sm"></div>
+      </div>
+    } @else {
+      <div class="stat-value">{{ value }}</div>
+    }
+
+    @if (change !== undefined && !loading) {
+      <div class="stat-change" [class]="changeClass">
+        <span class="trend-icon">{{ trendIcon }}</span>
+        {{ change > 0 ? '+' : '' }}{{ change }}%
+      </div>
+    }
+  </div>
+
+  @if (icon && iconColor) {
+    <div class="stat-icon">
+      <div class="icon-box" [class]="'icon-' + iconColor">
+        {{ icon }}
+      </div>
+    </div>
+  }
+</div>

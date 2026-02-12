@@ -1,0 +1,17 @@
+.card {
+  &.padding-sm {
+    padding: var(--sp-3);
+  }
+
+  &.padding-md {
+    padding: var(--sp-6);
+  }
+
+  &.padding-lg {
+    padding: var(--sp-8);
+  }
+
+  &.no-padding {
+    padding: 0;
+  }
+}
