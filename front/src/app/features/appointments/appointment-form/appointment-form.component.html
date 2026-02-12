@@ -43,7 +43,7 @@
     <!-- Date Selection -->
     <div class="form-group">
       <label for="date">Date *</label>
-      <input id="date" type="date" class="form-control" [(ngModel)]="selectedDate" [ngModelOptions]="{standalone: true}" (change)="onServiceOrDateChange()" />
+      <input id="date" type="date" class="form-control" [(ngModel)]="selectedDate" [ngModelOptions]="{standalone: true}" [min]="minDate" (change)="onServiceOrDateChange()" />
     </div>
 
     <!-- Available Slots -->
