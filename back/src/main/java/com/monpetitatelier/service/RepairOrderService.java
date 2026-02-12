@@ -10,6 +10,7 @@ import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.repository.RepairOrderRepository;
 import com.monpetitatelier.repository.VehicleRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -19,6 +20,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 @Service
@@ -38,11 +40,22 @@ public class RepairOrderService {
                 .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
 
         order.setGarage(garage);
-        order.setOrderNumber(generateOrderNumber(garageId));
         order.setStatus(RepairOrderStatus.DRAFT);
         calculateTotals(order);
 
-        return repairOrderRepository.save(order);
+        final int maxRetries = 5;
+        for (int attempt = 0; attempt < maxRetries; attempt++) {
+            order.setOrderNumber(generateOrderNumber(garageId));
+            try {
+                return repairOrderRepository.saveAndFlush(order);
+            } catch (DataIntegrityViolationException ex) {
+                if (!isOrderNumberUniqueViolation(ex) || attempt == maxRetries - 1) {
+                    throw ex;
+                }
+            }
+        }
+
+        throw new IllegalStateException("Unable to generate a unique repair order number");
     }
 
     public RepairOrder getRepairOrderById(UUID id, UUID garageId) {
@@ -116,6 +129,11 @@ public class RepairOrderService {
         order.setTotalParts(totalParts);
         order.setTotalLabor(totalLabor);
         order.setTotalAmount(totalParts.add(totalLabor));
+    }
+
+    private boolean isOrderNumberUniqueViolation(DataIntegrityViolationException ex) {
+        String message = ex.getMessage();
+        return message != null && message.toLowerCase(Locale.ROOT).contains("repair_orders_order_number_key");
     }
 
     private String generateOrderNumber(UUID garageId) {
