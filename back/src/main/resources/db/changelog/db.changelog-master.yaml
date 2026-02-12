@@ -6,5 +6,6 @@ databaseChangeLog:
   - include:
       file: db/changelog/changes/003-add-quote-appointment-link.yaml
   - include:
-      file: db/changelog/changes/004-migrate-client-to-many-to-many.yaml  - include:
+      file: db/changelog/changes/004-migrate-client-to-many-to-many.yaml
+  - include:
       file: db/changelog/changes/005-add-appointment-messages.yaml

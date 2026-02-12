@@ -35,11 +35,6 @@ export class LandingComponent {
       icon: '🏢',
       title: 'Multi-ateliers',
       description: 'Gérez plusieurs garages depuis une seule plateforme'
-    },
-    {
-      icon: '📊',
-      title: 'Statistiques temps réel',
-      description: 'Dashboard avec KPIs essentiels pour piloter votre activité'
     }
   ];
 

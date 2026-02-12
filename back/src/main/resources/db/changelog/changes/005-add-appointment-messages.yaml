@@ -31,7 +31,7 @@ databaseChangeLog:
                     nullable: false
               - column:
                   name: user_id
-                  type: varchar(255)
+                  type: UUID
                   constraints:
                     nullable: true
                     foreignKeyName: fk_appointment_messages_user

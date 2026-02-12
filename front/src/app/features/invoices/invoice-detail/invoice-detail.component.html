@@ -18,13 +18,7 @@
     <div class="actions">
       @if (invoice.status === 'DRAFT') {
         <button class="btn btn-primary" (click)="sendByEmail()" [disabled]="sendingEmail">
-          <svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
           {{ sendingEmail ? 'Envoi...' : 'Envoyer par email' }}
-        </button>
-      }
-      @if (canTransitionTo('ISSUED')) {
-        <button class="btn btn-primary" (click)="updateStatus('ISSUED')" [disabled]="updatingStatus">
-          Emettre
         </button>
       }
       @if (canTransitionTo('PAID')) {
@@ -45,7 +39,6 @@
       <button class="btn btn-primary hide-print" (click)="downloadPdf()">
         <i class="fas fa-file-pdf"></i> Télécharger PDF
       </button>
-      <button class="btn btn-secondary hide-print" (click)="printInvoice()">Imprimer</button>
       <a routerLink="/invoices" class="btn btn-ghost hide-print">Retour a la liste</a>
     </div>
   </div>

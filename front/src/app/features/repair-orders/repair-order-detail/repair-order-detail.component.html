@@ -32,26 +32,20 @@
           Attente pieces
         </button>
       }
-      @if (canTransitionTo('INVOICED')) {
-        <button class="btn btn-success" (click)="updateStatus('INVOICED')" [disabled]="updatingStatus">
-          Facturer
-        </button>
-      }
       @if (canTransitionTo('CANCELLED')) {
-        <button class="btn btn-ghost" (click)="updateStatus('CANCELLED')" [disabled]="updatingStatus">
+        <button class="btn btn-danger btn-ghost" (click)="updateStatus('CANCELLED')" [disabled]="updatingStatus">
           Annuler
         </button>
       }
       @if (!repairOrder.linkedInvoiceId && (repairOrder.status === 'COMPLETED')) {
         <button class="btn btn-success" (click)="createInvoice()" [disabled]="creatingInvoice">
-          {{ creatingInvoice ? 'Creation...' : 'Creer une facture' }}
+          {{ creatingInvoice ? 'Creation...' : 'Facturer' }}
         </button>
       }
       <button class="btn btn-primary hide-print" (click)="downloadPdf()">
         <i class="fas fa-file-pdf"></i> Télécharger PDF
       </button>
-      <button class="btn btn-secondary hide-print" (click)="printOrder()">Imprimer</button>
-      <a routerLink="/repair-orders" class="btn btn-ghost hide-print">Retour a la liste</a>
+      <a routerLink="/repair-orders" class="btn btn-secondary hide-print">Retour a la liste</a>
     </div>
   </div>
 
