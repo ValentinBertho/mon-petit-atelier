@@ -166,8 +166,9 @@
               <th>Type</th>
               <th>Description</th>
               <th class="text-right">Quantite</th>
-              <th class="text-right">Prix unitaire</th>
-              <th class="text-right">Total</th>
+              <th class="text-right">Prix unitaire HT</th>
+              <th class="text-right">TVA</th>
+              <th class="text-right">Total TTC</th>
             </tr>
           </thead>
           <tbody>
@@ -179,13 +180,14 @@
                 <td>{{ line.description }}</td>
                 <td class="text-right">{{ line.quantity }}</td>
                 <td class="text-right">{{ line.unitPrice | currency:'EUR':'symbol':'1.2-2' }}</td>
-                <td class="text-right font-semibold">{{ line.totalPrice | currency:'EUR':'symbol':'1.2-2' }}</td>
+                <td class="text-right">{{ line.tvaRate }}%</td>
+                <td class="text-right font-semibold">{{ (line.totalTtc || line.totalPrice) | currency:'EUR':'symbol':'1.2-2' }}</td>
               </tr>
             }
           </tbody>
           <tfoot>
             <tr>
-              <td colspan="4" class="text-right font-semibold">Total des lignes</td>
+              <td colspan="5" class="text-right font-semibold">Total des lignes</td>
               <td class="text-right font-bold">{{ repairOrder.totalParts | currency:'EUR':'symbol':'1.2-2' }}</td>
             </tr>
           </tfoot>

@@ -23,6 +23,15 @@ public class RepairOrderLine extends BaseEntity {
     @Column(name = "unit_price", precision = 10, scale = 2, nullable = false)
     private BigDecimal unitPrice;
 
+    @Column(name = "tva_rate", precision = 5, scale = 2, nullable = false)
+    private BigDecimal tvaRate;
+
+    @Column(name = "total_ht", precision = 10, scale = 2, nullable = false)
+    private BigDecimal totalHt;
+
+    @Column(name = "total_ttc", precision = 10, scale = 2, nullable = false)
+    private BigDecimal totalTtc;
+
     @Column(name = "total_price", precision = 10, scale = 2, nullable = false)
     private BigDecimal totalPrice;
 

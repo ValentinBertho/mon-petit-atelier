@@ -188,16 +188,24 @@ public class QuoteController {
         // Convert OR lines to quote lines
         if (order.getLines() != null) {
             List<QuoteLine> quoteLines = order.getLines().stream()
-                    .map(roLine -> QuoteLine.builder()
-                            .description(roLine.getDescription())
-                            .quantity(roLine.getQuantity())
-                            .unitPriceHt(roLine.getUnitPrice())
-                            .tvaRate(new BigDecimal("20.00"))
-                            .totalHt(roLine.getTotalPrice())
-                            .totalTtc(roLine.getTotalPrice().multiply(new BigDecimal("1.20")))
-                            .lineType(roLine.getLineType())
-                            .quote(quote)
-                            .build())
+                    .map(roLine -> {
+                        BigDecimal tvaRate = roLine.getTvaRate() != null ? roLine.getTvaRate() : new BigDecimal("20.00");
+                        BigDecimal totalHt = roLine.getTotalHt() != null ? roLine.getTotalHt() : roLine.getTotalPrice();
+                        BigDecimal totalTtc = roLine.getTotalTtc() != null
+                                ? roLine.getTotalTtc()
+                                : totalHt.add(totalHt.multiply(tvaRate).divide(BigDecimal.valueOf(100)));
+
+                        return QuoteLine.builder()
+                                .description(roLine.getDescription())
+                                .quantity(roLine.getQuantity())
+                                .unitPriceHt(roLine.getUnitPrice())
+                                .tvaRate(tvaRate)
+                                .totalHt(totalHt)
+                                .totalTtc(totalTtc)
+                                .lineType(roLine.getLineType())
+                                .quote(quote)
+                                .build();
+                    })
                     .collect(Collectors.toList());
             quote.setLines(quoteLines);
         }

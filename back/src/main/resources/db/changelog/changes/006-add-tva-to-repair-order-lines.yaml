@@ -1,0 +1,34 @@
+databaseChangeLog:
+  - changeSet:
+      id: 006-add-tva-to-repair-order-lines
+      author: mon-petit-atelier
+      changes:
+        - addColumn:
+            tableName: repair_order_lines
+            columns:
+              - column:
+                  name: tva_rate
+                  type: DECIMAL(5,2)
+                  defaultValueNumeric: 20.00
+                  constraints:
+                    nullable: false
+              - column:
+                  name: total_ht
+                  type: DECIMAL(10,2)
+              - column:
+                  name: total_ttc
+                  type: DECIMAL(10,2)
+        - sql:
+            sql: |
+              UPDATE repair_order_lines
+              SET total_ht = total_price,
+                  total_ttc = total_price
+              WHERE total_ht IS NULL OR total_ttc IS NULL;
+        - addNotNullConstraint:
+            tableName: repair_order_lines
+            columnName: total_ht
+            columnDataType: DECIMAL(10,2)
+        - addNotNullConstraint:
+            tableName: repair_order_lines
+            columnName: total_ttc
+            columnDataType: DECIMAL(10,2)

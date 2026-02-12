@@ -22,6 +22,12 @@ public class RepairOrderLineResponse {
 
     private BigDecimal unitPrice;
 
+    private BigDecimal tvaRate;
+
+    private BigDecimal totalHt;
+
+    private BigDecimal totalTtc;
+
     private BigDecimal totalPrice;
 
     private String lineType;

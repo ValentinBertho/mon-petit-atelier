@@ -110,6 +110,7 @@ export class RepairOrderFormComponent implements OnInit {
             description: [line.description || '', Validators.required],
             quantity: [line.quantity || 1, [Validators.required, Validators.min(1)]],
             unitPrice: [line.unitPrice || 0, [Validators.required, Validators.min(0)]],
+            tvaRate: [line.tvaRate ?? 20, Validators.required],
             lineType: [line.lineType || 'PART', Validators.required]
           }));
         });
@@ -142,6 +143,7 @@ export class RepairOrderFormComponent implements OnInit {
       description: ['', Validators.required],
       quantity: [1, [Validators.required, Validators.min(1)]],
       unitPrice: [0, [Validators.required, Validators.min(0)]],
+      tvaRate: [20, Validators.required],
       lineType: ['PART', Validators.required]
     }));
   }
@@ -150,15 +152,33 @@ export class RepairOrderFormComponent implements OnInit {
     this.lines.removeAt(index);
   }
 
-  getLineTotal(index: number): number {
+  getLineHt(index: number): number {
     const line = this.lines.at(index);
     return (line.get('quantity')?.value || 0) * (line.get('unitPrice')?.value || 0);
   }
 
-  getTotalLines(): number {
+  getLineTtc(index: number): number {
+    const ht = this.getLineHt(index);
+    const tvaRate = this.lines.at(index).get('tvaRate')?.value || 0;
+    return ht * (1 + tvaRate / 100);
+  }
+
+  getTotalLinesHt(): number {
     let total = 0;
     for (let i = 0; i < this.lines.length; i++) {
-      total += this.getLineTotal(i);
+      total += this.getLineHt(i);
+    }
+    return total;
+  }
+
+  getTotalLinesTva(): number {
+    return this.getTotalLinesTtc() - this.getTotalLinesHt();
+  }
+
+  getTotalLinesTtc(): number {
+    let total = 0;
+    for (let i = 0; i < this.lines.length; i++) {
+      total += this.getLineTtc(i);
     }
     return total;
   }
@@ -168,7 +188,7 @@ export class RepairOrderFormComponent implements OnInit {
   }
 
   getGrandTotal(): number {
-    return this.getTotalLines() + this.getTotalLabor();
+    return this.getTotalLinesTtc() + this.getTotalLabor();
   }
 
   onSubmit(): void {
@@ -194,6 +214,7 @@ export class RepairOrderFormComponent implements OnInit {
         description: 'Main d\'œuvre',
         quantity: laborHours,
         unitPrice: hourlyRate,
+        tvaRate: 20,
         lineType: 'LABOR'
       };
       formValue.lines = [...(formValue.lines || []), laborLine];

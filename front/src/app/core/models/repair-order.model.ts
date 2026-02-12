@@ -29,6 +29,9 @@ export interface RepairOrderLine {
   description: string;
   quantity: number;
   unitPrice: number;
+  tvaRate: number;
+  totalHt: number;
+  totalTtc: number;
   totalPrice: number;
   lineType: string;
 }
@@ -49,5 +52,6 @@ export interface RepairOrderLineRequest {
   description: string;
   quantity: number;
   unitPrice: number;
+  tvaRate: number;
   lineType: string;
 }

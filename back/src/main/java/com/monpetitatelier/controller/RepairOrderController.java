@@ -27,6 +27,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -84,14 +85,22 @@ public class RepairOrderController {
 
         if (request.getLines() != null) {
             List<RepairOrderLine> lines = request.getLines().stream()
-                    .map(lineReq -> RepairOrderLine.builder()
-                            .description(lineReq.getDescription())
-                            .quantity(lineReq.getQuantity())
-                            .unitPrice(lineReq.getUnitPrice())
-                            .totalPrice(lineReq.getUnitPrice().multiply(java.math.BigDecimal.valueOf(lineReq.getQuantity())))
-                            .lineType(lineReq.getLineType())
-                            .repairOrder(order)
-                            .build())
+                    .map(lineReq -> {
+                        BigDecimal totalHt = lineReq.getUnitPrice().multiply(BigDecimal.valueOf(lineReq.getQuantity()));
+                        BigDecimal totalTtc = totalHt.add(totalHt.multiply(lineReq.getTvaRate()).divide(BigDecimal.valueOf(100)));
+
+                        return RepairOrderLine.builder()
+                                .description(lineReq.getDescription())
+                                .quantity(lineReq.getQuantity())
+                                .unitPrice(lineReq.getUnitPrice())
+                                .tvaRate(lineReq.getTvaRate())
+                                .totalHt(totalHt)
+                                .totalTtc(totalTtc)
+                                .totalPrice(totalTtc)
+                                .lineType(lineReq.getLineType())
+                                .repairOrder(order)
+                                .build();
+                    })
                     .collect(Collectors.toList());
             order.setLines(lines);
         }
@@ -114,13 +123,21 @@ public class RepairOrderController {
 
         if (request.getLines() != null) {
             List<RepairOrderLine> lines = request.getLines().stream()
-                    .map(lineReq -> RepairOrderLine.builder()
-                            .description(lineReq.getDescription())
-                            .quantity(lineReq.getQuantity())
-                            .unitPrice(lineReq.getUnitPrice())
-                            .totalPrice(lineReq.getUnitPrice().multiply(java.math.BigDecimal.valueOf(lineReq.getQuantity())))
-                            .lineType(lineReq.getLineType())
-                            .build())
+                    .map(lineReq -> {
+                        BigDecimal totalHt = lineReq.getUnitPrice().multiply(BigDecimal.valueOf(lineReq.getQuantity()));
+                        BigDecimal totalTtc = totalHt.add(totalHt.multiply(lineReq.getTvaRate()).divide(BigDecimal.valueOf(100)));
+
+                        return RepairOrderLine.builder()
+                                .description(lineReq.getDescription())
+                                .quantity(lineReq.getQuantity())
+                                .unitPrice(lineReq.getUnitPrice())
+                                .tvaRate(lineReq.getTvaRate())
+                                .totalHt(totalHt)
+                                .totalTtc(totalTtc)
+                                .totalPrice(totalTtc)
+                                .lineType(lineReq.getLineType())
+                                .build();
+                    })
                     .collect(Collectors.toList());
             order.setLines(lines);
         }
@@ -185,8 +202,11 @@ public class RepairOrderController {
                             .description(quoteLine.getDescription())
                             .quantity(quoteLine.getQuantity())
                             .unitPrice(quoteLine.getUnitPriceHt())
-                            .totalPrice(quoteLine.getTotalHt())
-                            .lineType("OTHER")
+                            .tvaRate(quoteLine.getTvaRate())
+                            .totalHt(quoteLine.getTotalHt())
+                            .totalTtc(quoteLine.getTotalTtc())
+                            .totalPrice(quoteLine.getTotalTtc())
+                            .lineType(quoteLine.getLineType() != null ? quoteLine.getLineType() : "OTHER")
                             .repairOrder(order)
                             .build())
                     .collect(Collectors.toList());
@@ -260,6 +280,9 @@ public class RepairOrderController {
                 .description(line.getDescription())
                 .quantity(line.getQuantity())
                 .unitPrice(line.getUnitPrice())
+                .tvaRate(line.getTvaRate())
+                .totalHt(line.getTotalHt())
+                .totalTtc(line.getTotalTtc())
                 .totalPrice(line.getTotalPrice())
                 .lineType(line.getLineType())
                 .build();

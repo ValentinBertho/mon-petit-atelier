@@ -84,8 +84,16 @@
           <div class="form-group line-price">
             <input type="number" class="form-control" formControlName="unitPrice" step="0.01" min="0" placeholder="Prix" />
           </div>
+          <div class="form-group line-tva">
+            <select class="form-control" formControlName="tvaRate">
+              <option [value]="20">20%</option>
+              <option [value]="10">10%</option>
+              <option [value]="5.5">5.5%</option>
+              <option [value]="0">0%</option>
+            </select>
+          </div>
           <div class="line-total">
-            {{ getLineTotal(i) | number:'1.2-2' }} EUR
+            {{ getLineTtc(i) | number:'1.2-2' }} EUR
           </div>
           <button type="button" class="btn btn-sm btn-danger" (click)="removeLine(i)">X</button>
         </div>
@@ -97,7 +105,9 @@
     </div>
 
     <div class="lines-total" *ngIf="lines.length > 0">
-      Total pieces : <strong>{{ getTotalLines() | number:'1.2-2' }} EUR</strong>
+      <div>Total pieces HT : <strong>{{ getTotalLinesHt() | number:'1.2-2' }} EUR</strong></div>
+      <div>TVA pieces : <strong>{{ getTotalLinesTva() | number:'1.2-2' }} EUR</strong></div>
+      <div>Total pieces TTC : <strong>{{ getTotalLinesTtc() | number:'1.2-2' }} EUR</strong></div>
     </div>
   </div>
 

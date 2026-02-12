@@ -18,6 +18,9 @@ public class RepairOrderLineRequest {
     @NotNull
     private BigDecimal unitPrice;
 
+    @NotNull
+    private BigDecimal tvaRate;
+
     @NotBlank
     private String lineType;
 }

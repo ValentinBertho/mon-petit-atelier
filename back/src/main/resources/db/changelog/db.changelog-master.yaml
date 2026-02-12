@@ -9,3 +9,5 @@ databaseChangeLog:
       file: db/changelog/changes/004-migrate-client-to-many-to-many.yaml
   - include:
       file: db/changelog/changes/005-add-appointment-messages.yaml
+  - include:
+      file: db/changelog/changes/006-add-tva-to-repair-order-lines.yaml

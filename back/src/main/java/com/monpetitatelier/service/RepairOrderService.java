@@ -95,13 +95,14 @@ public class RepairOrderService {
 
         if (order.getLines() != null) {
             for (RepairOrderLine line : order.getLines()) {
-                if (line.getTotalPrice() != null) {
+                BigDecimal lineTotal = line.getTotalTtc() != null ? line.getTotalTtc() : line.getTotalPrice();
+                if (lineTotal != null) {
                     if ("PART".equalsIgnoreCase(line.getLineType())) {
-                        totalParts = totalParts.add(line.getTotalPrice());
+                        totalParts = totalParts.add(lineTotal);
                     } else if ("LABOR".equalsIgnoreCase(line.getLineType())) {
-                        totalLabor = totalLabor.add(line.getTotalPrice());
+                        totalLabor = totalLabor.add(lineTotal);
                     } else {
-                        totalParts = totalParts.add(line.getTotalPrice());
+                        totalParts = totalParts.add(lineTotal);
                     }
                 }
             }

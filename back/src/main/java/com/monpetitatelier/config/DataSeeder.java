@@ -780,10 +780,21 @@ public class DataSeeder implements CommandLineRunner {
 
     private void saveRepairOrderLine(RepairOrder order, String desc, int qty, String unitPrice, String lineType) {
         BigDecimal up = new BigDecimal(unitPrice);
+        BigDecimal tvaRate = new BigDecimal("20.00");
+        BigDecimal totalHt = up.multiply(BigDecimal.valueOf(qty));
+        BigDecimal totalTtc = totalHt.add(totalHt.multiply(tvaRate).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP));
+
         RepairOrderLine line = RepairOrderLine.builder()
-                .description(desc).quantity(qty).unitPrice(up)
-                .totalPrice(up.multiply(BigDecimal.valueOf(qty)))
-                .lineType(lineType).repairOrder(order).build();
+                .description(desc)
+                .quantity(qty)
+                .unitPrice(up)
+                .tvaRate(tvaRate)
+                .totalHt(totalHt)
+                .totalTtc(totalTtc)
+                .totalPrice(totalTtc)
+                .lineType(lineType)
+                .repairOrder(order)
+                .build();
         order.getLines().add(line);
         repairOrderRepository.save(order);
     }
