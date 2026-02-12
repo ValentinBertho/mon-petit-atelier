@@ -52,6 +52,11 @@
     <div class="lines-container" formArrayName="lines">
       <div class="line-item" *ngFor="let line of lines.controls; let i = index" [formGroupName]="i">
         <div class="line-fields">
+          <div class="form-group line-type">
+            <select class="form-control" formControlName="lineType">
+              <option *ngFor="let lt of lineTypes" [value]="lt">{{ lt }}</option>
+            </select>
+          </div>
           <div class="form-group line-description">
             <input type="text" class="form-control" formControlName="description" placeholder="Description" />
           </div>
