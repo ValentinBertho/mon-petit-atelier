@@ -1,11 +1,14 @@
 package com.monpetitatelier.controller;
 
+import com.monpetitatelier.dto.request.CreateGarageRequest;
 import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.User;
+import com.monpetitatelier.entity.enums.GarageType;
 import com.monpetitatelier.entity.enums.UserRole;
 import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.repository.UserRepository;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,6 +17,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
+import java.text.Normalizer;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -110,17 +114,155 @@ public class AdminController {
     @GetMapping("/garages")
     public ResponseEntity<List<Map<String, Object>>> listGarages() {
         List<Garage> garages = garageRepository.findAll();
-        return ResponseEntity.ok(garages.stream().map(g -> {
-            Map<String, Object> map = new LinkedHashMap<>();
-            map.put("id", g.getId());
-            map.put("name", g.getName());
-            map.put("slug", g.getSlug());
-            map.put("city", g.getCity());
-            map.put("active", g.isActive());
-            map.put("garageType", g.getGarageType() != null ? g.getGarageType().name() : "AUTO");
-            map.put("subscriptionPlan", g.getSubscriptionPlan());
-            return map;
-        }).collect(Collectors.toList()));
+        return ResponseEntity.ok(garages.stream().map(this::mapGarage).collect(Collectors.toList()));
+    }
+
+    @GetMapping("/garages/{id}")
+    public ResponseEntity<Map<String, Object>> getGarage(@PathVariable UUID id) {
+        Garage garage = garageRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", id));
+        return ResponseEntity.ok(mapGarageDetailed(garage));
+    }
+
+    @PostMapping("/garages")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> createGarage(@Valid @RequestBody CreateGarageRequest request) {
+        // Generate slug from name
+        String slug = generateSlug(request.getName());
+
+        // Check if slug already exists and make it unique if needed
+        String finalSlug = slug;
+        int counter = 1;
+        while (garageRepository.findBySlug(finalSlug).isPresent()) {
+            finalSlug = slug + "-" + counter;
+            counter++;
+        }
+
+        Garage garage = Garage.builder()
+                .name(request.getName())
+                .slug(finalSlug)
+                .addressLine1(request.getAddressLine1())
+                .addressLine2(request.getAddressLine2())
+                .zipCode(request.getZipCode())
+                .city(request.getCity())
+                .phone(request.getPhone())
+                .email(request.getEmail())
+                .website(request.getWebsite())
+                .siret(request.getSiret())
+                .garageType(request.getGarageType() != null ? request.getGarageType() : GarageType.AUTO)
+                .subscriptionPlan(request.getSubscriptionPlan())
+                .description(request.getDescription())
+                .logoUrl(request.getLogoUrl())
+                .active(true)
+                .build();
+
+        Garage saved = garageRepository.save(garage);
+        return ResponseEntity.status(HttpStatus.CREATED).body(mapGarageDetailed(saved));
+    }
+
+    @PutMapping("/garages/{id}")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> updateGarage(@PathVariable UUID id,
+                                                             @Valid @RequestBody CreateGarageRequest request) {
+        Garage garage = garageRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", id));
+
+        if (request.getName() != null) {
+            garage.setName(request.getName());
+            // Regenerate slug if name changed
+            String newSlug = generateSlug(request.getName());
+            if (!newSlug.equals(garage.getSlug())) {
+                String finalSlug = newSlug;
+                int counter = 1;
+                while (garageRepository.findBySlug(finalSlug).isPresent() && !finalSlug.equals(garage.getSlug())) {
+                    finalSlug = newSlug + "-" + counter;
+                    counter++;
+                }
+                garage.setSlug(finalSlug);
+            }
+        }
+
+        if (request.getAddressLine1() != null) garage.setAddressLine1(request.getAddressLine1());
+        if (request.getAddressLine2() != null) garage.setAddressLine2(request.getAddressLine2());
+        if (request.getZipCode() != null) garage.setZipCode(request.getZipCode());
+        if (request.getCity() != null) garage.setCity(request.getCity());
+        if (request.getPhone() != null) garage.setPhone(request.getPhone());
+        if (request.getEmail() != null) garage.setEmail(request.getEmail());
+        if (request.getWebsite() != null) garage.setWebsite(request.getWebsite());
+        if (request.getSiret() != null) garage.setSiret(request.getSiret());
+        if (request.getGarageType() != null) garage.setGarageType(request.getGarageType());
+        if (request.getSubscriptionPlan() != null) garage.setSubscriptionPlan(request.getSubscriptionPlan());
+        if (request.getDescription() != null) garage.setDescription(request.getDescription());
+        if (request.getLogoUrl() != null) garage.setLogoUrl(request.getLogoUrl());
+
+        Garage saved = garageRepository.save(garage);
+        return ResponseEntity.ok(mapGarageDetailed(saved));
+    }
+
+    @PatchMapping("/garages/{id}/toggle-active")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> toggleGarageStatus(@PathVariable UUID id) {
+        Garage garage = garageRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", id));
+        garage.setActive(!garage.isActive());
+        Garage saved = garageRepository.save(garage);
+        return ResponseEntity.ok(mapGarage(saved));
+    }
+
+    @DeleteMapping("/garages/{id}")
+    @Transactional
+    public ResponseEntity<Void> deleteGarage(@PathVariable UUID id) {
+        Garage garage = garageRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", id));
+        garageRepository.delete(garage);
+        return ResponseEntity.noContent().build();
+    }
+
+    private String generateSlug(String name) {
+        String normalized = Normalizer.normalize(name, Normalizer.Form.NFD);
+        String slug = normalized.replaceAll("\\p{M}", ""); // Remove accents
+        slug = slug.toLowerCase()
+                .replaceAll("[^a-z0-9\\s-]", "") // Remove special characters
+                .replaceAll("\\s+", "-") // Replace spaces with hyphens
+                .replaceAll("-+", "-") // Replace multiple hyphens with single
+                .replaceAll("^-|-$", ""); // Remove leading/trailing hyphens
+        return slug;
+    }
+
+    private Map<String, Object> mapGarage(Garage g) {
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("id", g.getId());
+        map.put("name", g.getName());
+        map.put("slug", g.getSlug());
+        map.put("city", g.getCity());
+        map.put("active", g.isActive());
+        map.put("garageType", g.getGarageType() != null ? g.getGarageType().name() : "AUTO");
+        map.put("subscriptionPlan", g.getSubscriptionPlan());
+        map.put("createdAt", g.getCreatedAt());
+        return map;
+    }
+
+    private Map<String, Object> mapGarageDetailed(Garage g) {
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("id", g.getId());
+        map.put("name", g.getName());
+        map.put("slug", g.getSlug());
+        map.put("addressLine1", g.getAddressLine1());
+        map.put("addressLine2", g.getAddressLine2());
+        map.put("zipCode", g.getZipCode());
+        map.put("city", g.getCity());
+        map.put("phone", g.getPhone());
+        map.put("email", g.getEmail());
+        map.put("website", g.getWebsite());
+        map.put("siret", g.getSiret());
+        map.put("garageType", g.getGarageType() != null ? g.getGarageType().name() : "AUTO");
+        map.put("subscriptionPlan", g.getSubscriptionPlan());
+        map.put("description", g.getDescription());
+        map.put("logoUrl", g.getLogoUrl());
+        map.put("active", g.isActive());
+        map.put("createdAt", g.getCreatedAt());
+        map.put("updatedAt", g.getUpdatedAt());
+        return map;
     }
 
     private Map<String, Object> mapUser(User user) {
