@@ -1,8 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BookingStateService } from '../booking-state.service';
+import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-step-client',
@@ -12,6 +13,8 @@ import { BookingStateService } from '../booking-state.service';
   styleUrl: './step-client.component.scss'
 })
 export class StepClientComponent implements OnInit {
+  private authService = inject(AuthService);
+
   currentStep = 4;
   slug = '';
 
@@ -40,11 +43,22 @@ export class StepClientComponent implements OnInit {
 
     // Restore values if already filled
     const state = this.bookingState.state;
-    this.firstName = state.firstName;
-    this.lastName = state.lastName;
-    this.email = state.email;
-    this.phone = state.phone;
-    this.clientNotes = state.clientNotes;
+    if (state.firstName) {
+      this.firstName = state.firstName;
+      this.lastName = state.lastName;
+      this.email = state.email;
+      this.phone = state.phone;
+      this.clientNotes = state.clientNotes;
+    } else {
+      // Pre-fill with logged-in user data if available
+      const currentUser = this.authService.getCurrentUser();
+      if (currentUser && currentUser.role === 'CLIENT') {
+        this.firstName = currentUser.firstName || '';
+        this.lastName = currentUser.lastName || '';
+        this.email = currentUser.email || '';
+        // Phone is not available in AuthResponse, user will need to fill it
+      }
+    }
   }
 
   get isValid(): boolean {

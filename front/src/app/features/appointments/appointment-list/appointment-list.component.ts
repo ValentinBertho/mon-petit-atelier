@@ -44,7 +44,7 @@ export class AppointmentListComponent implements OnInit {
   ];
 
   constructor() {
-    this.selectedDate = new Date().toISOString().split('T')[0];
+    this.selectedDate = '';
   }
 
   ngOnInit(): void {

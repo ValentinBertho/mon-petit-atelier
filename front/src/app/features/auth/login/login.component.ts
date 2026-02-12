@@ -32,6 +32,8 @@ export class LoginComponent {
         const user = this.authService.getCurrentUser();
         if (user?.role === 'CLIENT') {
           this.router.navigate(['/mon-espace']);
+        } else if (user?.role === 'ADMIN') {
+          this.router.navigate(['/admin/dashboard']);
         } else {
           this.router.navigate(['/dashboard']);
         }

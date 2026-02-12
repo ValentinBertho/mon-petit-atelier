@@ -1,7 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, FormArray, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { QuoteService } from '../../../core/services/quote.service';
 import { ClientService } from '../../../core/services/client.service';
 import { VehicleService } from '../../../core/services/vehicle.service';
@@ -23,14 +23,21 @@ export class QuoteFormComponent implements OnInit {
   private vehicleService = inject(VehicleService);
   private authService = inject(AuthService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
   form!: FormGroup;
   clients: Client[] = [];
   vehicles: Vehicle[] = [];
   saving = false;
   error = '';
+  quoteId: string | null = null;
+  isEditMode = false;
 
   ngOnInit(): void {
+    // Check if we're in edit mode
+    this.quoteId = this.route.snapshot.paramMap.get('id');
+    this.isEditMode = !!this.quoteId;
+
     // Default valid until 30 days from now
     const defaultValidUntil = new Date();
     defaultValidUntil.setDate(defaultValidUntil.getDate() + 30);
@@ -47,7 +54,50 @@ export class QuoteFormComponent implements OnInit {
     if (!garageId) return;
 
     this.clientService.getClients(garageId, 0, 1000).subscribe({
-      next: (data) => this.clients = data.content || []
+      next: (data) => {
+        this.clients = data.content || [];
+
+        // Load quote data if editing
+        if (this.isEditMode && this.quoteId) {
+          this.loadQuoteData(garageId, this.quoteId);
+        }
+      }
+    });
+  }
+
+  private loadQuoteData(garageId: string, quoteId: string): void {
+    this.quoteService.getQuote(garageId, quoteId).subscribe({
+      next: (quote) => {
+        // Patch form with quote data
+        this.form.patchValue({
+          clientId: quote.clientId,
+          vehicleId: quote.vehicleId || '',
+          validUntil: quote.validUntil?.split('T')[0] || '',
+          notes: quote.notes || ''
+        });
+
+        // Load vehicles for the client
+        if (quote.clientId) {
+          this.vehicleService.getByClient(garageId, quote.clientId).subscribe({
+            next: (vehicles) => this.vehicles = vehicles
+          });
+        }
+
+        // Load existing lines
+        if (quote.lines && quote.lines.length > 0) {
+          quote.lines.forEach(line => {
+            this.lines.push(this.fb.group({
+              description: [line.description || '', Validators.required],
+              quantity: [line.quantity || 1, [Validators.required, Validators.min(1)]],
+              unitPriceHt: [line.unitPriceHt || 0, [Validators.required, Validators.min(0)]],
+              tvaRate: [line.tvaRate || 20, Validators.required]
+            }));
+          });
+        }
+      },
+      error: (err) => {
+        this.error = 'Erreur lors du chargement du devis';
+      }
     });
   }
 

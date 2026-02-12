@@ -1,7 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, FormArray, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { RepairOrderService } from '../../../core/services/repair-order.service';
 import { ClientService } from '../../../core/services/client.service';
 import { VehicleService } from '../../../core/services/vehicle.service';
@@ -23,6 +23,7 @@ export class RepairOrderFormComponent implements OnInit {
   private vehicleService = inject(VehicleService);
   private authService = inject(AuthService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
   form!: FormGroup;
   clients: Client[] = [];
@@ -30,8 +31,14 @@ export class RepairOrderFormComponent implements OnInit {
   saving = false;
   error = '';
   lineTypes = ['PART', 'LABOR', 'OTHER'];
+  repairOrderId: string | null = null;
+  isEditMode = false;
 
   ngOnInit(): void {
+    // Check if we're in edit mode
+    this.repairOrderId = this.route.snapshot.paramMap.get('id');
+    this.isEditMode = !!this.repairOrderId;
+
     this.form = this.fb.group({
       clientId: ['', Validators.required],
       vehicleId: ['', Validators.required],
@@ -47,7 +54,53 @@ export class RepairOrderFormComponent implements OnInit {
     if (!garageId) return;
 
     this.clientService.getClients(garageId, 0, 1000).subscribe({
-      next: (data) => this.clients = data.content || []
+      next: (data) => {
+        this.clients = data.content || [];
+
+        // Load repair order data if editing
+        if (this.isEditMode && this.repairOrderId) {
+          this.loadRepairOrderData(garageId, this.repairOrderId);
+        }
+      }
+    });
+  }
+
+  private loadRepairOrderData(garageId: string, repairOrderId: string): void {
+    this.repairOrderService.getRepairOrder(garageId, repairOrderId).subscribe({
+      next: (ro) => {
+        // Patch form with repair order data
+        this.form.patchValue({
+          clientId: ro.clientId,
+          vehicleId: ro.vehicleId || '',
+          description: ro.description || '',
+          notes: ro.notes || '',
+          laborHours: ro.laborHours || 0,
+          hourlyRate: ro.hourlyRate || 45,
+          mechanicId: ro.mechanicId || ''
+        });
+
+        // Load vehicles for the client
+        if (ro.clientId) {
+          this.vehicleService.getByClient(garageId, ro.clientId).subscribe({
+            next: (vehicles) => this.vehicles = vehicles
+          });
+        }
+
+        // Load existing lines
+        if (ro.lines && ro.lines.length > 0) {
+          ro.lines.forEach(line => {
+            this.lines.push(this.fb.group({
+              description: [line.description || '', Validators.required],
+              quantity: [line.quantity || 1, [Validators.required, Validators.min(1)]],
+              unitPrice: [line.unitPrice || 0, [Validators.required, Validators.min(0)]],
+              lineType: [line.lineType || 'PART', Validators.required]
+            }));
+          });
+        }
+      },
+      error: (err) => {
+        this.error = 'Erreur lors du chargement de l\'ordre de réparation';
+      }
     });
   }
 
@@ -114,14 +167,28 @@ export class RepairOrderFormComponent implements OnInit {
     this.saving = true;
     this.error = '';
 
-    this.repairOrderService.createRepairOrder(garageId, this.form.value).subscribe({
-      next: (ro) => {
-        this.router.navigate(['/repair-orders', ro.id]);
-      },
-      error: (err) => {
-        this.saving = false;
-        this.error = err.error?.message || 'Une erreur est survenue.';
-      }
-    });
+    if (this.isEditMode && this.repairOrderId) {
+      // Update existing repair order
+      this.repairOrderService.updateRepairOrder(garageId, this.repairOrderId, this.form.value).subscribe({
+        next: (ro) => {
+          this.router.navigate(['/repair-orders', ro.id]);
+        },
+        error: (err) => {
+          this.saving = false;
+          this.error = err.error?.message || 'Une erreur est survenue.';
+        }
+      });
+    } else {
+      // Create new repair order
+      this.repairOrderService.createRepairOrder(garageId, this.form.value).subscribe({
+        next: (ro) => {
+          this.router.navigate(['/repair-orders', ro.id]);
+        },
+        error: (err) => {
+          this.saving = false;
+          this.error = err.error?.message || 'Une erreur est survenue.';
+        }
+      });
+    }
   }
 }

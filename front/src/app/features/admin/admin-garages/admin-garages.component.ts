@@ -36,7 +36,6 @@ export class AdminGaragesComponent implements OnInit {
     phone: '',
     email: '',
     description: '',
-    slug: '',
     garageType: 'INDEPENDENT',
     subscriptionPlan: 'STARTER'
   };
@@ -88,7 +87,6 @@ export class AdminGaragesComponent implements OnInit {
         phone: garage.phone || '',
         email: garage.email || '',
         description: garage.description || '',
-        slug: garage.slug || '',
         garageType: garage.garageType || 'INDEPENDENT',
         subscriptionPlan: garage.subscriptionPlan || 'STARTER'
       };
@@ -104,7 +102,6 @@ export class AdminGaragesComponent implements OnInit {
         phone: '',
         email: '',
         description: '',
-        slug: '',
         garageType: 'INDEPENDENT',
         subscriptionPlan: 'STARTER'
       };
