@@ -72,4 +72,26 @@ export class PortalQuoteDetailComponent implements OnInit {
       }
     });
   }
+
+  downloadPdf(): void {
+    const id = this.route.snapshot.paramMap.get('id');
+    if (!id) return;
+
+    this.portalService.downloadQuotePdf(id).subscribe({
+      next: (blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Devis-${this.quote.quoteNumber}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+      },
+      error: (err) => {
+        console.error('Error downloading PDF:', err);
+        alert('Erreur lors du téléchargement du PDF');
+      }
+    });
+  }
 }

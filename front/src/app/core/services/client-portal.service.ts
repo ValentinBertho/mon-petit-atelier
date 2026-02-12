@@ -94,4 +94,22 @@ export class ClientPortalService {
     if (garageType) params.garageType = garageType;
     return this.http.get<any[]>(`${this.apiUrl}/garages/search`, { params });
   }
+
+  downloadQuotePdf(id: string): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/quotes/${id}/pdf`, {
+      responseType: 'blob'
+    });
+  }
+
+  downloadInvoicePdf(id: string): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/invoices/${id}/pdf`, {
+      responseType: 'blob'
+    });
+  }
+
+  downloadRepairOrderPdf(id: string): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/repair-orders/${id}/pdf`, {
+      responseType: 'blob'
+    });
+  }
 }

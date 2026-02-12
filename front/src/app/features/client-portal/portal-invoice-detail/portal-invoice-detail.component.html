@@ -3,6 +3,11 @@
     <a routerLink="/mon-espace/factures" class="back-link"><i class="fas fa-arrow-left"></i> Retour</a>
     <h1>Facture {{ invoice?.invoiceNumber }}</h1>
   </div>
+  @if (!loading && invoice) {
+    <button class="btn btn-primary" (click)="downloadPdf()">
+      <i class="fas fa-download"></i> Télécharger PDF
+    </button>
+  }
 </div>
 
 @if (loading) {

@@ -3,6 +3,11 @@
     <a routerLink="/mon-espace/reparations" class="back-link"><i class="fas fa-arrow-left"></i> Retour</a>
     <h1>Reparation {{ order?.orderNumber }}</h1>
   </div>
+  @if (!loading && order) {
+    <button class="btn btn-primary" (click)="downloadPdf()">
+      <i class="fas fa-download"></i> Télécharger PDF
+    </button>
+  }
 </div>
 
 @if (loading) {

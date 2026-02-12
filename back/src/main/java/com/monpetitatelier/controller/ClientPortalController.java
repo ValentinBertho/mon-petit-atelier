@@ -8,6 +8,7 @@ import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.*;
 import com.monpetitatelier.security.UserPrincipal;
 import com.monpetitatelier.service.AppointmentMessageService;
+import com.monpetitatelier.service.PdfGeneratorService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -35,6 +36,7 @@ public class ClientPortalController {
     private final InvoiceRepository invoiceRepository;
     private final GarageRepository garageRepository;
     private final AppointmentMessageService messageService;
+    private final PdfGeneratorService pdfGeneratorService;
 
     // GET /client-portal/profile - Get client profile
     @GetMapping("/profile")
@@ -578,6 +580,78 @@ public class ClientPortalController {
 
         messageService.markAsReadByClient(appointmentId);
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/quotes/{id}/pdf")
+    public ResponseEntity<byte[]> downloadQuotePdf(@AuthenticationPrincipal UserPrincipal principal,
+                                                    @PathVariable UUID id) {
+        Client client = getClientByUser(principal);
+        Quote quote = quoteRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Quote", "id", id));
+
+        // Verify this quote belongs to the client
+        if (!quote.getClient().getId().equals(client.getId())) {
+            throw new ResourceNotFoundException("Quote", "id", id);
+        }
+
+        // Use PdfGeneratorService to generate PDF
+        byte[] pdfBytes = pdfGeneratorService.generateQuotePdf(quote);
+        org.springframework.http.HttpHeaders headers = new org.springframework.http.HttpHeaders();
+        headers.setContentType(org.springframework.http.MediaType.APPLICATION_PDF);
+        headers.setContentDispositionFormData("attachment", "Devis-" + quote.getQuoteNumber() + ".pdf");
+        headers.setCacheControl("must-revalidate, post-check=0, pre-check=0");
+
+        return ResponseEntity.ok()
+                .headers(headers)
+                .body(pdfBytes);
+    }
+
+    @GetMapping("/invoices/{id}/pdf")
+    public ResponseEntity<byte[]> downloadInvoicePdf(@AuthenticationPrincipal UserPrincipal principal,
+                                                      @PathVariable UUID id) {
+        Client client = getClientByUser(principal);
+        Invoice invoice = invoiceRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Invoice", "id", id));
+
+        // Verify this invoice belongs to the client
+        if (!invoice.getClient().getId().equals(client.getId())) {
+            throw new ResourceNotFoundException("Invoice", "id", id);
+        }
+
+        // Use PdfGeneratorService to generate PDF
+        byte[] pdfBytes = pdfGeneratorService.generateInvoicePdf(invoice);
+        org.springframework.http.HttpHeaders headers = new org.springframework.http.HttpHeaders();
+        headers.setContentType(org.springframework.http.MediaType.APPLICATION_PDF);
+        headers.setContentDispositionFormData("attachment", "Facture-" + invoice.getInvoiceNumber() + ".pdf");
+        headers.setCacheControl("must-revalidate, post-check=0, pre-check=0");
+
+        return ResponseEntity.ok()
+                .headers(headers)
+                .body(pdfBytes);
+    }
+
+    @GetMapping("/repair-orders/{id}/pdf")
+    public ResponseEntity<byte[]> downloadRepairOrderPdf(@AuthenticationPrincipal UserPrincipal principal,
+                                                          @PathVariable UUID id) {
+        Client client = getClientByUser(principal);
+        RepairOrder order = repairOrderRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("RepairOrder", "id", id));
+
+        // Verify this order belongs to the client
+        if (!order.getClient().getId().equals(client.getId())) {
+            throw new ResourceNotFoundException("RepairOrder", "id", id);
+        }
+
+        // Use PdfGeneratorService to generate PDF
+        byte[] pdfBytes = pdfGeneratorService.generateRepairOrderPdf(order);
+        org.springframework.http.HttpHeaders headers = new org.springframework.http.HttpHeaders();
+        headers.setContentType(org.springframework.http.MediaType.APPLICATION_PDF);
+        headers.setContentDispositionFormData("attachment", "OR-" + order.getOrderNumber() + ".pdf");
+        headers.setCacheControl("must-revalidate, post-check=0, pre-check=0");
+
+        return ResponseEntity.ok()
+                .headers(headers)
+                .body(pdfBytes);
     }
 
     private Client getClientByUser(UserPrincipal principal) {
