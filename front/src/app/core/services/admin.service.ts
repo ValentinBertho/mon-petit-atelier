@@ -36,4 +36,24 @@ export class AdminService {
   getGarages(): Observable<any[]> {
     return this.http.get<any[]>(`${this.apiUrl}/admin/garages`);
   }
+
+  getGarage(id: string): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/admin/garages/${id}`);
+  }
+
+  createGarage(data: any): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/admin/garages`, data);
+  }
+
+  updateGarage(id: string, data: any): Observable<any> {
+    return this.http.put<any>(`${this.apiUrl}/admin/garages/${id}`, data);
+  }
+
+  deleteGarage(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/admin/garages/${id}`);
+  }
+
+  toggleGarageStatus(id: string): Observable<any> {
+    return this.http.patch<any>(`${this.apiUrl}/admin/garages/${id}/toggle-status`, null);
+  }
 }
