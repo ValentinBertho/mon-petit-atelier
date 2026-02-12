@@ -147,7 +147,6 @@ public class AdminController {
                 .city(request.getCity())
                 .phone(request.getPhone())
                 .email(request.getEmail())
-                .website(request.getWebsite())
                 .siret(request.getSiret())
                 .garageType(request.getGarageType() != null ? request.getGarageType() : GarageType.AUTO)
                 .subscriptionPlan(request.getSubscriptionPlan())
@@ -253,7 +252,6 @@ public class AdminController {
         map.put("city", g.getCity());
         map.put("phone", g.getPhone());
         map.put("email", g.getEmail());
-        map.put("website", g.getWebsite());
         map.put("siret", g.getSiret());
         map.put("garageType", g.getGarageType() != null ? g.getGarageType().name() : "AUTO");
         map.put("subscriptionPlan", g.getSubscriptionPlan());

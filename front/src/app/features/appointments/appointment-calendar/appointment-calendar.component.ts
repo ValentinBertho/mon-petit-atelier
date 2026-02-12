@@ -25,6 +25,7 @@ export class AppointmentCalendarComponent implements OnInit {
   loading = true;
   selectedAppointment: Appointment | null = null;
   weekDays: Date[] = [];
+  dayIds: string[] = [];
 
   ngOnInit(): void {
     this.buildWeekDays();
@@ -42,10 +43,12 @@ export class AppointmentCalendarComponent implements OnInit {
 
   buildWeekDays(): void {
     this.weekDays = [];
+    this.dayIds = [];
     for (let i = 0; i < 7; i++) {
       const d = new Date(this.currentWeekStart);
       d.setDate(d.getDate() + i);
       this.weekDays.push(d);
+      this.dayIds.push('day-' + i);
     }
   }
 
@@ -106,20 +109,14 @@ export class AppointmentCalendarComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
-    // Calculate new start and end times
+    // Calculate new start time (backend will calculate end time based on service duration)
     const oldStart = new Date(appointment.startTime);
-    const oldEnd = new Date(appointment.endTime);
-    const duration = oldEnd.getTime() - oldStart.getTime();
-
     const newStart = new Date(newDate);
     newStart.setHours(oldStart.getHours(), oldStart.getMinutes(), 0, 0);
 
-    const newEnd = new Date(newStart.getTime() + duration);
-
-    // Update appointment via service
+    // Update appointment via service (only startTime, backend handles endTime)
     this.appointmentService.updateAppointment(garageId, appointment.id, {
-      startTime: newStart.toISOString(),
-      endTime: newEnd.toISOString()
+      startTime: newStart.toISOString()
     }).subscribe({
       next: () => {
         this.toastService.success('Rendez-vous déplacé 📅');

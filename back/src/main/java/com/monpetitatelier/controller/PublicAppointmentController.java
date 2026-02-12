@@ -36,7 +36,6 @@ public class PublicAppointmentController {
                 .status(appointment.getStatus().name())
                 .clientNotes(appointment.getClientNotes())
                 .serviceName(appointment.getService() != null ? appointment.getService().getName() : null)
-                .serviceId(appointment.getService() != null ? appointment.getService().getId() : null)
                 .clientFullName(appointment.getClient() != null
                         ? appointment.getClient().getFirstName() + " " + appointment.getClient().getLastName()
                         : null)

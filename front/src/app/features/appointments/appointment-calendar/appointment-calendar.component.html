@@ -37,15 +37,15 @@
 <!-- Week grid -->
 @if (!loading) {
   <div class="week-grid">
-    @for (day of weekDays; track formatDate(day)) {
+    @for (day of weekDays; track formatDate(day); let i = $index) {
       <div
         class="day-column"
         [class.today]="isToday(day)"
         cdkDropList
         [cdkDropListData]="day"
         (cdkDropListDropped)="onAppointmentDrop($event)"
-        [cdkDropListConnectedTo]="weekDays.map((d, i) => 'day-' + i)"
-        [id]="'day-' + weekDays.indexOf(day)"
+        [cdkDropListConnectedTo]="dayIds"
+        [id]="dayIds[i]"
       >
         <div class="day-header" [class.today]="isToday(day)">
           <span class="day-name">{{ formatDayName(day) }}</span>
