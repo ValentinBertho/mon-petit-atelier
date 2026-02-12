@@ -1,14 +1,22 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
 
 // ---------------------------------------------------------------------------
-// Design tokens
+// Design tokens - Warm & Joyful Color Palette
 // ---------------------------------------------------------------------------
 :root {
-  // Brand
-  --primary:       #4f46e5;
-  --primary-hover: #4338ca;
-  --primary-light: #eef2ff;
-  --primary-ring:  rgba(79, 70, 229, 0.25);
+  // Brand - Warm & Joyful
+  --primary:       #FF6B35;  // Warm orange
+  --primary-hover: #E85A2A;
+  --primary-light: #FFF4F0;
+  --primary-ring:  rgba(255, 107, 53, 0.25);
+
+  --secondary:     #1E3A8A;  // Professional blue
+  --secondary-hover: #1E40AF;
+  --secondary-light: #EFF6FF;
+
+  --accent:        #FFB700;  // Joyful yellow
+  --accent-hover:  #F59E0B;
+  --accent-light:  #FFFBEB;
 
   // Surfaces
   --bg:            #f8fafc;
@@ -99,6 +107,10 @@ html, body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Poppins', sans-serif;
+}
+
 // ---------------------------------------------------------------------------
 // Scrollbar
 // ---------------------------------------------------------------------------
@@ -150,6 +162,7 @@ a {
   min-height: 40px;
 
   h1 {
+    font-family: 'Poppins', sans-serif;
     font-size: 1.5rem;
     font-weight: 700;
     color: var(--text);
@@ -179,7 +192,28 @@ a {
   border-radius: var(--radius-lg);
   padding: var(--sp-6);
   margin-bottom: var(--sp-4);
-  transition: box-shadow var(--duration) var(--ease);
+  transition: box-shadow var(--duration) var(--ease), transform var(--duration) var(--ease);
+
+  &.card-hover {
+    &:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+      cursor: pointer;
+    }
+  }
+
+  &.card-interactive {
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    &:active {
+      transform: scale(0.99);
+    }
+  }
 }
 
 .card-header {
@@ -336,6 +370,17 @@ a {
   &:hover:not(:disabled) {
     background: var(--bg-sunken);
     color: var(--text);
+  }
+}
+
+.btn-accent {
+  background: var(--accent);
+  color: var(--text);
+  font-weight: 600;
+
+  &:hover:not(:disabled) {
+    background: var(--accent-hover);
+    box-shadow: 0 1px 3px rgba(251, 191, 36, 0.3);
   }
 }
 
@@ -878,6 +923,50 @@ table {
 .slide-in-up   { animation: slideInUp var(--duration-slow) var(--ease); }
 .slide-in-left { animation: slideInLeft var(--duration-slow) var(--ease); }
 
+@keyframes bounceIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+  70% {
+    transform: scale(0.9);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  10%, 30%, 50%, 70%, 90% {
+    transform: translateX(-4px);
+  }
+  20%, 40%, 60%, 80% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.05);
+  }
+}
+
+.bounce-in     { animation: bounceIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55); }
+.shake         { animation: shake 0.5s ease-in-out; }
+.pulse         { animation: pulse 2s ease-in-out infinite; }
+
 // ---------------------------------------------------------------------------
 // Utility classes
 // ---------------------------------------------------------------------------
@@ -906,8 +995,219 @@ table {
 .flex-col      { flex-direction: column; }
 .items-center  { align-items: center; }
 .justify-between { justify-content: space-between; }
+.justify-center { justify-content: center; }
+.gap-1         { gap: var(--sp-1); }
 .gap-2         { gap: var(--sp-2); }
+.gap-3         { gap: var(--sp-3); }
 .gap-4         { gap: var(--sp-4); }
+.gap-6         { gap: var(--sp-6); }
+
+// ---------------------------------------------------------------------------
+// Success celebration state
+// ---------------------------------------------------------------------------
+.celebration {
+  position: relative;
+
+  &::after {
+    content: '🎉';
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    font-size: 1.5rem;
+    animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Gradient backgrounds for special cards
+// ---------------------------------------------------------------------------
+.gradient-warm {
+  background: linear-gradient(135deg, var(--primary-light) 0%, var(--accent-light) 100%);
+  border: 1px solid rgba(255, 107, 53, 0.1);
+}
+
+.gradient-cool {
+  background: linear-gradient(135deg, var(--secondary-light) 0%, var(--primary-light) 100%);
+  border: 1px solid rgba(30, 58, 138, 0.1);
+}
+
+.gradient-success {
+  background: linear-gradient(135deg, var(--success-bg) 0%, #d1fae5 100%);
+  border: 1px solid rgba(5, 150, 105, 0.1);
+}
+
+// ---------------------------------------------------------------------------
+// Avatar / Icon containers
+// ---------------------------------------------------------------------------
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 0.875rem;
+  flex-shrink: 0;
+
+  &.avatar-sm {
+    width: 32px;
+    height: 32px;
+    font-size: 0.75rem;
+  }
+
+  &.avatar-lg {
+    width: 56px;
+    height: 56px;
+    font-size: 1.125rem;
+  }
+}
+
+.icon-box {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  &.icon-primary {
+    background: var(--primary-light);
+    color: var(--primary);
+  }
+
+  &.icon-secondary {
+    background: var(--secondary-light);
+    color: var(--secondary);
+  }
+
+  &.icon-accent {
+    background: var(--accent-light);
+    color: var(--accent-hover);
+  }
+
+  &.icon-success {
+    background: var(--success-bg);
+    color: var(--success);
+  }
+
+  &.icon-warning {
+    background: var(--warning-bg);
+    color: var(--warning);
+  }
+
+  &.icon-danger {
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Quick action buttons (for dashboard)
+// ---------------------------------------------------------------------------
+.quick-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-4);
+  border-radius: var(--radius-lg);
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all var(--duration) var(--ease);
+  text-align: center;
+  gap: var(--sp-2);
+  min-height: 100px;
+
+  &:hover {
+    border-color: var(--primary);
+    box-shadow: var(--shadow-sm);
+    transform: translateY(-2px);
+  }
+
+  .quick-action-icon {
+    font-size: 1.5rem;
+  }
+
+  .quick-action-label {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .quick-action-subtitle {
+    font-size: 0.6875rem;
+    color: var(--text-muted);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Timeline component
+// ---------------------------------------------------------------------------
+.timeline {
+  position: relative;
+  padding-left: var(--sp-8);
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    background: var(--border);
+  }
+}
+
+.timeline-item {
+  position: relative;
+  padding-bottom: var(--sp-4);
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: -26px;
+    top: 4px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--bg-raised);
+    border: 2px solid var(--primary);
+    z-index: 1;
+  }
+
+  &.timeline-success::before {
+    border-color: var(--success);
+  }
+
+  &.timeline-warning::before {
+    border-color: var(--warning);
+  }
+
+  &.timeline-danger::before {
+    border-color: var(--danger);
+  }
+
+  .timeline-time {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-bottom: var(--sp-1);
+  }
+
+  .timeline-content {
+    font-size: 0.875rem;
+    color: var(--text);
+
+    strong {
+      font-weight: 600;
+      color: var(--text);
+    }
+  }
+}
 
 // ---------------------------------------------------------------------------
 // Responsive
