@@ -58,7 +58,10 @@ export class AvailabilitySettingsComponent implements OnInit {
     this.loading = true;
     this.availabilityService.getAvailabilities(garageId).subscribe({
       next: (data) => {
-        this.availabilities = data;
+        this.availabilities = this.daysOfWeek.map(day => {
+          const existing = data.find(availability => availability.dayOfWeek === day);
+          return existing ?? this.createDefaultAvailability(day);
+        });
         this.loading = false;
       },
       error: () => {
@@ -73,10 +76,30 @@ export class AvailabilitySettingsComponent implements OnInit {
   }
 
   toggleDay(day: string): void {
-    const avail = this.getAvailabilityForDay(day);
-    if (avail) {
-      avail.active = !avail.active;
+    const avail = this.ensureAvailabilityForDay(day);
+    avail.active = !avail.active;
+  }
+
+  private ensureAvailabilityForDay(day: string): Availability {
+    const existing = this.getAvailabilityForDay(day);
+    if (existing) {
+      return existing;
     }
+
+    const availability = this.createDefaultAvailability(day);
+    this.availabilities.push(availability);
+    return availability;
+  }
+
+  private createDefaultAvailability(day: string): Availability {
+    return {
+      id: '',
+      dayOfWeek: day,
+      startTime: '08:00',
+      endTime: '18:00',
+      slotDurationMinutes: 30,
+      active: false
+    };
   }
 
   isActive(day: string): boolean {
