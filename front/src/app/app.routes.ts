@@ -122,5 +122,8 @@ export const routes: Routes = [
   { path: 'garage/:slug/book/vehicle', loadComponent: () => import('./public/booking/step-vehicle/step-vehicle.component').then(m => m.StepVehicleComponent) },
   { path: 'garage/:slug/book/client', loadComponent: () => import('./public/booking/step-client/step-client.component').then(m => m.StepClientComponent) },
   { path: 'garage/:slug/book/confirmation', loadComponent: () => import('./public/booking/step-confirmation/step-confirmation.component').then(m => m.StepConfirmationComponent) },
+  // Legal pages
+  { path: 'legal/privacy-policy', loadComponent: () => import('./public/legal/privacy-policy.component').then(m => m.PrivacyPolicyComponent) },
+  { path: 'legal/terms', loadComponent: () => import('./public/legal/terms.component').then(m => m.TermsComponent) },
   { path: '**', redirectTo: '/dashboard' }
 ];

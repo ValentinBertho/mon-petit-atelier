@@ -119,4 +119,14 @@ export class ClientPortalService {
       responseType: 'blob'
     });
   }
+
+  exportPersonalData(): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/profile/export`);
+  }
+
+  deleteAccount(password: string): Observable<any> {
+    return this.http.delete<any>(`${this.apiUrl}/profile`, {
+      body: { password }
+    });
+  }
 }
