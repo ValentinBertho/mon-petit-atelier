@@ -16,8 +16,13 @@ export class PortalProfileComponent implements OnInit {
   loading = true;
   editing = false;
   saving = false;
+  changingPassword = false;
+  savingPassword = false;
 
   editData = { phone: '', addressLine1: '', zipCode: '', city: '' };
+  passwordData = { currentPassword: '', newPassword: '', confirmPassword: '' };
+  passwordError = '';
+  passwordSuccess = '';
 
   ngOnInit(): void {
     this.portalService.getProfile().subscribe({
@@ -47,6 +52,55 @@ export class PortalProfileComponent implements OnInit {
         this.saving = false;
       },
       error: () => { this.saving = false; }
+    });
+  }
+
+  startPasswordChange(): void {
+    this.changingPassword = true;
+    this.passwordError = '';
+    this.passwordSuccess = '';
+    this.passwordData = { currentPassword: '', newPassword: '', confirmPassword: '' };
+  }
+
+  cancelPasswordChange(): void {
+    this.changingPassword = false;
+    this.passwordError = '';
+    this.passwordSuccess = '';
+  }
+
+  changePassword(): void {
+    this.passwordError = '';
+    this.passwordSuccess = '';
+
+    // Validation
+    if (!this.passwordData.currentPassword || !this.passwordData.newPassword || !this.passwordData.confirmPassword) {
+      this.passwordError = 'Tous les champs sont requis';
+      return;
+    }
+
+    if (this.passwordData.newPassword.length < 6) {
+      this.passwordError = 'Le nouveau mot de passe doit contenir au moins 6 caractères';
+      return;
+    }
+
+    if (this.passwordData.newPassword !== this.passwordData.confirmPassword) {
+      this.passwordError = 'Les mots de passe ne correspondent pas';
+      return;
+    }
+
+    this.savingPassword = true;
+    this.portalService.changePassword(this.passwordData.currentPassword, this.passwordData.newPassword).subscribe({
+      next: () => {
+        this.passwordSuccess = 'Mot de passe modifié avec succès';
+        this.savingPassword = false;
+        setTimeout(() => {
+          this.cancelPasswordChange();
+        }, 2000);
+      },
+      error: (err) => {
+        this.passwordError = err.error?.error || 'Erreur lors de la modification du mot de passe';
+        this.savingPassword = false;
+      }
     });
   }
 }

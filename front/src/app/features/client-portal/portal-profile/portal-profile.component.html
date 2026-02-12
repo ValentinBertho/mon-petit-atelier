@@ -72,29 +72,72 @@
     }
   </div>
 
-  @if (profile.garage) {
+  <div class="card" style="margin-top: 16px;">
+    <div class="card-header">
+      <h3>Sécurité</h3>
+      @if (!changingPassword) {
+        <button class="btn btn-primary" (click)="startPasswordChange()">Changer le mot de passe</button>
+      }
+    </div>
+    @if (!changingPassword) {
+      <p style="padding: 16px; color: #666;">Cliquez sur le bouton pour modifier votre mot de passe</p>
+    } @else {
+      <form (ngSubmit)="changePassword()" style="padding: 16px;">
+        <div class="form-group">
+          <label>Mot de passe actuel</label>
+          <input type="password" [(ngModel)]="passwordData.currentPassword" name="currentPassword" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>Nouveau mot de passe (min. 6 caractères)</label>
+          <input type="password" [(ngModel)]="passwordData.newPassword" name="newPassword" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>Confirmer le nouveau mot de passe</label>
+          <input type="password" [(ngModel)]="passwordData.confirmPassword" name="confirmPassword" class="form-control" required>
+        </div>
+
+        @if (passwordError) {
+          <div class="alert alert-danger">{{ passwordError }}</div>
+        }
+        @if (passwordSuccess) {
+          <div class="alert alert-success">{{ passwordSuccess }}</div>
+        }
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="savingPassword">
+            {{ savingPassword ? 'Modification...' : 'Modifier le mot de passe' }}
+          </button>
+          <button type="button" class="btn btn-ghost" (click)="cancelPasswordChange()">Annuler</button>
+        </div>
+      </form>
+    }
+  </div>
+
+  @if (profile.garages && profile.garages.length > 0) {
     <div class="card" style="margin-top: 16px;">
       <div class="card-header">
-        <h3>Mon garage</h3>
+        <h3>Mes garages</h3>
       </div>
-      <div class="profile-grid">
-        <div class="profile-field">
-          <span class="label">Nom</span>
-          <span class="value">{{ profile.garage.name }}</span>
+      @for (garage of profile.garages; track garage.id) {
+        <div class="profile-grid" style="padding: 16px; border-bottom: 1px solid #eee;">
+          <div class="profile-field">
+            <span class="label">Nom</span>
+            <span class="value">{{ garage.name }}</span>
+          </div>
+          <div class="profile-field">
+            <span class="label">Telephone</span>
+            <span class="value">{{ garage.phone }}</span>
+          </div>
+          <div class="profile-field">
+            <span class="label">Email</span>
+            <span class="value">{{ garage.email }}</span>
+          </div>
+          <div class="profile-field">
+            <span class="label">Adresse</span>
+            <span class="value">{{ garage.address }}, {{ garage.city }}</span>
+          </div>
         </div>
-        <div class="profile-field">
-          <span class="label">Telephone</span>
-          <span class="value">{{ profile.garage.phone }}</span>
-        </div>
-        <div class="profile-field">
-          <span class="label">Email</span>
-          <span class="value">{{ profile.garage.email }}</span>
-        </div>
-        <div class="profile-field">
-          <span class="label">Adresse</span>
-          <span class="value">{{ profile.garage.address }}, {{ profile.garage.city }}</span>
-        </div>
-      </div>
+      }
     </div>
   }
 }

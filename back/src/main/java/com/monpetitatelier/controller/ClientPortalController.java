@@ -11,7 +11,9 @@ import com.monpetitatelier.service.AppointmentMessageService;
 import com.monpetitatelier.service.PdfGeneratorService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,6 +39,7 @@ public class ClientPortalController {
     private final GarageRepository garageRepository;
     private final AppointmentMessageService messageService;
     private final PdfGeneratorService pdfGeneratorService;
+    private final PasswordEncoder passwordEncoder;
 
     // GET /client-portal/profile - Get client profile
     @GetMapping("/profile")
@@ -81,6 +84,39 @@ public class ClientPortalController {
         clientRepository.save(client);
         // Return same format as getProfile
         return getProfile(principal);
+    }
+
+    // POST /client-portal/profile/change-password - Change password
+    @PostMapping("/profile/change-password")
+    @Transactional
+    public ResponseEntity<Map<String, String>> changePassword(@AuthenticationPrincipal UserPrincipal principal,
+                                                               @RequestBody Map<String, String> request) {
+        Client client = getClientByUser(principal);
+        User user = client.getUser();
+
+        String currentPassword = request.get("currentPassword");
+        String newPassword = request.get("newPassword");
+
+        if (currentPassword == null || newPassword == null) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("error", "Mot de passe actuel et nouveau mot de passe requis"));
+        }
+
+        // Verify current password
+        if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("error", "Mot de passe actuel incorrect"));
+        }
+
+        // Validate new password
+        if (newPassword.length() < 6) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("error", "Le nouveau mot de passe doit contenir au moins 6 caractères"));
+        }
+
+        // Update password
+        user.setPassword(passwordEncoder.encode(newPassword));
+        return ResponseEntity.ok(Map.of("message", "Mot de passe modifié avec succès"));
     }
 
     // GET /client-portal/vehicles

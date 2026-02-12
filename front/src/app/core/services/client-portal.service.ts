@@ -21,6 +21,13 @@ export class ClientPortalService {
     return this.http.put<any>(`${this.apiUrl}/profile`, data);
   }
 
+  changePassword(currentPassword: string, newPassword: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/profile/change-password`, {
+      currentPassword,
+      newPassword
+    });
+  }
+
   getVehicles(): Observable<any[]> {
     return this.http.get<any[]>(`${this.apiUrl}/vehicles`);
   }
