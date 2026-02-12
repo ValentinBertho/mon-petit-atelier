@@ -10,8 +10,11 @@ export interface RepairOrder {
   totalLabor: number;
   totalAmount: number;
   clientFullName: string;
+  clientId: string;
   vehicleInfo: string;
+  vehicleId: string;
   mechanicFullName: string;
+  mechanicId?: string;
   appointmentId: string;
   linkedQuoteNumber: string;
   linkedQuoteId: string;

@@ -12,7 +12,9 @@ export interface Quote {
   linkedInvoiceNumber: string;
   linkedInvoiceId: string;
   clientFullName: string;
+  clientId: string;
   vehicleInfo: string;
+  vehicleId?: string;
   lines: QuoteLine[];
   createdAt: string;
 }
