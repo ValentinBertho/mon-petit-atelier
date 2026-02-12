@@ -47,7 +47,13 @@ export class AuthService {
 
   getGarageId(): string | null {
     const user = this.getCurrentUser();
-    return user ? user.garageId : null;
+    if (!user?.garageId || user.garageId === 'undefined') {
+      return null;
+    }
+
+    const uuidRegex =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    return uuidRegex.test(user.garageId) ? user.garageId : null;
   }
 
   private storeAuth(response: AuthResponse): void {

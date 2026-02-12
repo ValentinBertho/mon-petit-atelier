@@ -49,7 +49,11 @@ export class AvailabilitySettingsComponent implements OnInit {
 
   private loadAvailabilities(): void {
     const garageId = this.authService.getGarageId();
-    if (!garageId) return;
+    if (!garageId) {
+      this.error = 'Garage introuvable. Reconnectez-vous puis reessayez.';
+      this.loading = false;
+      return;
+    }
 
     this.loading = true;
     this.availabilityService.getAvailabilities(garageId).subscribe({
@@ -98,7 +102,10 @@ export class AvailabilitySettingsComponent implements OnInit {
 
   saveAvailabilities(): void {
     const garageId = this.authService.getGarageId();
-    if (!garageId) return;
+    if (!garageId) {
+      this.error = 'Garage introuvable. Reconnectez-vous puis reessayez.';
+      return;
+    }
 
     this.saving = true;
     this.error = '';

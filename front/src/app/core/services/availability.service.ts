@@ -19,9 +19,13 @@ export class AvailabilityService {
       return of([]);
     }
 
-    const updateObservables = availabilities.map(availability =>
-      this.updateAvailability(garageId, availability.id, availability)
-    );
+    const updateObservables = availabilities.map(availability => {
+      if (!availability.id || availability.id === 'undefined') {
+        return this.createAvailability(garageId, availability);
+      }
+
+      return this.updateAvailability(garageId, availability.id, availability);
+    });
 
     return forkJoin(updateObservables);
   }
