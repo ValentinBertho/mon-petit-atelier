@@ -28,4 +28,8 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID> 
 
     Optional<Appointment> findByIdAndGarageId(UUID id, UUID garageId);
 
+    List<Appointment> findByGarageIdAndStartTimeGreaterThanEqualOrderByStartTimeAsc(UUID garageId, LocalDateTime startTime);
+
+    long countByGarageId(UUID garageId);
+
 }

@@ -46,35 +46,37 @@ public class DashboardService {
         // Today's appointments
         List<Appointment> todayAppointments = appointmentRepository
                 .findByGarageIdAndStartTimeBetween(garageId, todayStart, todayEnd);
-        long todayCount = todayAppointments.size();
+        long todayCount = todayAppointments.stream()
+                .filter(a -> a.getStatus() != AppointmentStatus.CANCELLED)
+                .count();
 
-        // Week's appointments (from today to 7 days)
-        LocalDateTime weekEnd = today.plusDays(7).atStartOfDay().minusNanos(1);
+        // Week's appointments (from today to 7 days, excluding cancelled)
+        LocalDateTime weekEnd = today.plusDays(7).atStartOfDay();
         List<Appointment> weekAppointments = appointmentRepository
                 .findByGarageIdAndStartTimeBetween(garageId, todayStart, weekEnd);
-        long weekCount = weekAppointments.size();
-
-        // Total clients
-        long totalClients = clientRepository.findByGarageId(garageId).size();
-
-        // Total vehicles
-        long totalVehicles = vehicleRepository.findByGarageId(garageId).size();
-
-        // Pending repair orders
-        long pendingRepairOrders = repairOrderRepository.findByGarageId(garageId).stream()
-                .filter(ro -> ro.getStatus() == RepairOrderStatus.PENDING)
+        long weekCount = weekAppointments.stream()
+                .filter(a -> a.getStatus() != AppointmentStatus.CANCELLED)
                 .count();
 
-        // Pending quotes
-        long pendingQuotes = quoteRepository.findByGarageId(garageId).stream()
-                .filter(q -> q.getStatus() == QuoteStatus.DRAFT || q.getStatus() == QuoteStatus.SENT)
-                .count();
+        // Total clients (optimized with count query)
+        long totalClients = clientRepository.countByGarageId(garageId);
 
-        // Upcoming appointments (today and future, non-cancelled)
+        // Total vehicles (optimized with count query)
+        long totalVehicles = vehicleRepository.countByGarageId(garageId);
+
+        // Pending repair orders (optimized with count query)
+        long pendingRepairOrders = repairOrderRepository.countByGarageIdAndStatus(garageId, RepairOrderStatus.PENDING);
+
+        // Pending quotes (optimized with count query)
+        long pendingQuotes = quoteRepository.countPendingByGarageId(garageId);
+
+        // Upcoming appointments (today and future, non-cancelled, limited to 10)
         List<Appointment> upcomingAppointments = appointmentRepository
                 .findByGarageIdAndStartTimeBetween(garageId, todayStart, weekEnd)
                 .stream()
                 .filter(a -> a.getStatus() != AppointmentStatus.CANCELLED)
+                .sorted((a1, a2) -> a1.getStartTime().compareTo(a2.getStartTime()))
+                .limit(10)
                 .toList();
 
         return new DashboardStats(

@@ -29,4 +29,7 @@ public interface ClientRepository extends JpaRepository<Client, UUID>, JpaSpecif
     List<Client> findByGarageIdAndLastNameContainingIgnoreCase(@Param("garageId") UUID garageId, @Param("lastName") String lastName);
 
     Optional<Client> findByUserId(UUID userId);
+
+    @Query("SELECT COUNT(c) FROM Client c JOIN c.garages g WHERE g.id = :garageId")
+    long countByGarageId(@Param("garageId") UUID garageId);
 }

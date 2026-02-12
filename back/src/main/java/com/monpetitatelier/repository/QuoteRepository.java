@@ -4,6 +4,8 @@ import com.monpetitatelier.entity.Quote;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -24,4 +26,10 @@ public interface QuoteRepository extends JpaRepository<Quote, UUID> {
     List<Quote> findByClientIdAndGarageIdOrderByCreatedAtDesc(UUID clientId, UUID garageId);
 
     Optional<Quote> findByRepairOrderId(UUID repairOrderId);
+
+    @Query("SELECT q.quoteNumber FROM Quote q WHERE q.garageId = :garageId AND q.quoteNumber LIKE :pattern ORDER BY q.quoteNumber DESC")
+    List<String> findQuoteNumbersByGarageIdAndPattern(@Param("garageId") UUID garageId, @Param("pattern") String pattern);
+
+    @Query("SELECT COUNT(q) FROM Quote q WHERE q.garage.id = :garageId AND q.status IN ('DRAFT', 'SENT')")
+    long countPendingByGarageId(@Param("garageId") UUID garageId);
 }

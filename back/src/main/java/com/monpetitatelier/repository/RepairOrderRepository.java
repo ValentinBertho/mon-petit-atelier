@@ -4,6 +4,8 @@ import com.monpetitatelier.entity.RepairOrder;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -28,4 +30,10 @@ public interface RepairOrderRepository extends JpaRepository<RepairOrder, UUID> 
     List<RepairOrder> findByVehicleIdAndGarageIdOrderByCreatedAtDesc(UUID vehicleId, UUID garageId);
 
     Optional<RepairOrder> findByAppointmentId(UUID appointmentId);
+
+    @Query("SELECT r.orderNumber FROM RepairOrder r WHERE r.garageId = :garageId AND r.orderNumber LIKE :pattern ORDER BY r.orderNumber DESC")
+    List<String> findOrderNumbersByGarageIdAndPattern(@Param("garageId") UUID garageId, @Param("pattern") String pattern);
+
+    @Query("SELECT COUNT(r) FROM RepairOrder r WHERE r.garage.id = :garageId AND r.status = :status")
+    long countByGarageIdAndStatus(@Param("garageId") UUID garageId, @Param("status") com.monpetitatelier.entity.enums.RepairOrderStatus status);
 }

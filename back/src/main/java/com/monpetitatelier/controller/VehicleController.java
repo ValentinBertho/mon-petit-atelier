@@ -49,6 +49,7 @@ public class VehicleController {
                                                          @Valid @RequestBody VehicleRequest request) {
         Vehicle vehicle = Vehicle.builder()
                 .registrationNumber(request.getRegistrationNumber())
+                .vehicleType(request.getVehicleType())
                 .brand(request.getBrand())
                 .model(request.getModel())
                 .year(request.getYear())
@@ -71,6 +72,7 @@ public class VehicleController {
                                                          @Valid @RequestBody VehicleRequest request) {
         Vehicle vehicle = Vehicle.builder()
                 .registrationNumber(request.getRegistrationNumber())
+                .vehicleType(request.getVehicleType())
                 .brand(request.getBrand())
                 .model(request.getModel())
                 .year(request.getYear())
@@ -118,6 +120,7 @@ public class VehicleController {
         return VehicleResponse.builder()
                 .id(vehicle.getId())
                 .registrationNumber(vehicle.getRegistrationNumber())
+                .vehicleType(vehicle.getVehicleType())
                 .brand(vehicle.getBrand())
                 .model(vehicle.getModel())
                 .year(vehicle.getYear())

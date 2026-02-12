@@ -16,8 +16,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicInteger;
 
 @Service
 @RequiredArgsConstructor
@@ -27,7 +27,6 @@ public class QuoteService {
     private final GarageRepository garageRepository;
 
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd");
-    private static final AtomicInteger SEQUENCE = new AtomicInteger(1);
 
     @Transactional
     public Quote createQuote(UUID garageId, Quote quote) {
@@ -35,7 +34,7 @@ public class QuoteService {
                 .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
 
         quote.setGarage(garage);
-        quote.setQuoteNumber(generateQuoteNumber());
+        quote.setQuoteNumber(generateQuoteNumber(garageId));
         quote.setStatus(QuoteStatus.DRAFT);
         calculateQuoteTotals(quote);
 
@@ -49,6 +48,28 @@ public class QuoteService {
 
     public Page<Quote> getQuotes(UUID garageId, Pageable pageable) {
         return quoteRepository.findByGarageId(garageId, pageable);
+    }
+
+    @Transactional
+    public Quote updateQuote(UUID id, UUID garageId, Quote updates) {
+        Quote quote = getQuoteById(id, garageId);
+
+        if (updates.getValidUntil() != null) {
+            quote.setValidUntil(updates.getValidUntil());
+        }
+        if (updates.getNotes() != null) {
+            quote.setNotes(updates.getNotes());
+        }
+        if (updates.getLines() != null && !updates.getLines().isEmpty()) {
+            quote.getLines().clear();
+            for (QuoteLine line : updates.getLines()) {
+                line.setQuote(quote);
+                quote.getLines().add(line);
+            }
+        }
+
+        calculateQuoteTotals(quote);
+        return quoteRepository.save(quote);
     }
 
     @Transactional
@@ -81,9 +102,24 @@ public class QuoteService {
         quote.setTotalTtc(totalTtc);
     }
 
-    private String generateQuoteNumber() {
+    private String generateQuoteNumber(UUID garageId) {
         String datePart = LocalDate.now().format(DATE_FORMAT);
-        int seq = SEQUENCE.getAndIncrement();
-        return String.format("DEV-%s-%04d", datePart, seq);
+        String pattern = "DEV-" + datePart + "%";
+
+        List<String> existingNumbers = quoteRepository.findQuoteNumbersByGarageIdAndPattern(garageId, pattern);
+
+        int maxSequence = 0;
+        for (String number : existingNumbers) {
+            try {
+                String sequencePart = number.substring(number.lastIndexOf('-') + 1);
+                int sequence = Integer.parseInt(sequencePart);
+                maxSequence = Math.max(maxSequence, sequence);
+            } catch (Exception e) {
+                // Ignore malformed numbers
+            }
+        }
+
+        int nextSequence = maxSequence + 1;
+        return String.format("DEV-%s-%04d", datePart, nextSequence);
     }
 }

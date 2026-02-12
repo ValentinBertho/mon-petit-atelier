@@ -93,6 +93,11 @@ public class AppointmentService {
 
     @Transactional
     public Appointment createAppointment(UUID garageId, Appointment appointment) {
+        // Validate appointment is not in the past
+        if (appointment.getStartTime().isBefore(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Cannot create appointment in the past");
+        }
+
         // Validate slot is available (no overlap with existing non-cancelled appointments)
         List<Appointment> overlapping = appointmentRepository.findOverlapping(
                 garageId,

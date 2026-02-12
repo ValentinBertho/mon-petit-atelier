@@ -1,5 +1,6 @@
 package com.monpetitatelier.dto.request;
 
+import com.monpetitatelier.entity.enums.VehicleType;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -12,6 +13,8 @@ public class VehicleRequest {
 
     @NotBlank
     private String registrationNumber;
+
+    private VehicleType vehicleType;
 
     private String brand;
 

@@ -16,7 +16,6 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicInteger;
 
 @Service
 @RequiredArgsConstructor
@@ -26,7 +25,6 @@ public class InvoiceService {
     private final GarageRepository garageRepository;
 
     private static final DateTimeFormatter MONTH_FORMAT = DateTimeFormatter.ofPattern("yyyyMM");
-    private static final AtomicInteger SEQUENCE = new AtomicInteger(1);
 
     @Transactional
     public Invoice createInvoice(UUID garageId, Invoice invoice) {
@@ -34,7 +32,7 @@ public class InvoiceService {
                 .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
 
         invoice.setGarage(garage);
-        invoice.setInvoiceNumber(generateInvoiceNumber());
+        invoice.setInvoiceNumber(generateInvoiceNumber(garageId));
         invoice.setStatus(InvoiceStatus.DRAFT);
         invoice.setIssueDate(LocalDate.now());
 
@@ -61,9 +59,24 @@ public class InvoiceService {
         return invoiceRepository.findByClientId(clientId);
     }
 
-    private String generateInvoiceNumber() {
+    private String generateInvoiceNumber(UUID garageId) {
         String monthPart = LocalDate.now().format(MONTH_FORMAT);
-        int seq = SEQUENCE.getAndIncrement();
-        return String.format("FA-%s-%04d", monthPart, seq);
+        String pattern = "FA-" + monthPart + "%";
+
+        List<String> existingNumbers = invoiceRepository.findInvoiceNumbersByGarageIdAndPattern(garageId, pattern);
+
+        int maxSequence = 0;
+        for (String number : existingNumbers) {
+            try {
+                String sequencePart = number.substring(number.lastIndexOf('-') + 1);
+                int sequence = Integer.parseInt(sequencePart);
+                maxSequence = Math.max(maxSequence, sequence);
+            } catch (Exception e) {
+                // Ignore malformed numbers
+            }
+        }
+
+        int nextSequence = maxSequence + 1;
+        return String.format("FA-%s-%04d", monthPart, nextSequence);
     }
 }

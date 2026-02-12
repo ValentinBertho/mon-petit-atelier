@@ -54,6 +54,9 @@ public class VehicleService {
         if (updates.getRegistrationNumber() != null) {
             vehicle.setRegistrationNumber(updates.getRegistrationNumber());
         }
+        if (updates.getVehicleType() != null) {
+            vehicle.setVehicleType(updates.getVehicleType());
+        }
         if (updates.getBrand() != null) {
             vehicle.setBrand(updates.getBrand());
         }

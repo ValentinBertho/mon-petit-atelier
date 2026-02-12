@@ -18,8 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicInteger;
 
 @Service
 @RequiredArgsConstructor
@@ -31,7 +31,6 @@ public class RepairOrderService {
     private final VehicleRepository vehicleRepository;
 
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd");
-    private static final AtomicInteger SEQUENCE = new AtomicInteger(1);
 
     @Transactional
     public RepairOrder createRepairOrder(UUID garageId, RepairOrder order) {
@@ -39,7 +38,7 @@ public class RepairOrderService {
                 .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
 
         order.setGarage(garage);
-        order.setOrderNumber(generateOrderNumber());
+        order.setOrderNumber(generateOrderNumber(garageId));
         order.setStatus(RepairOrderStatus.DRAFT);
         calculateTotals(order);
 
@@ -118,9 +117,24 @@ public class RepairOrderService {
         order.setTotalAmount(totalParts.add(totalLabor));
     }
 
-    private String generateOrderNumber() {
+    private String generateOrderNumber(UUID garageId) {
         String datePart = LocalDate.now().format(DATE_FORMAT);
-        int seq = SEQUENCE.getAndIncrement();
-        return String.format("OR-%s-%04d", datePart, seq);
+        String pattern = "OR-" + datePart + "%";
+
+        List<String> existingNumbers = repairOrderRepository.findOrderNumbersByGarageIdAndPattern(garageId, pattern);
+
+        int maxSequence = 0;
+        for (String number : existingNumbers) {
+            try {
+                String sequencePart = number.substring(number.lastIndexOf('-') + 1);
+                int sequence = Integer.parseInt(sequencePart);
+                maxSequence = Math.max(maxSequence, sequence);
+            } catch (Exception e) {
+                // Ignore malformed numbers
+            }
+        }
+
+        int nextSequence = maxSequence + 1;
+        return String.format("OR-%s-%04d", datePart, nextSequence);
     }
 }

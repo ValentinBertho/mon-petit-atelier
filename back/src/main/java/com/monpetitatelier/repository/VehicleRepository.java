@@ -18,4 +18,6 @@ public interface VehicleRepository extends JpaRepository<Vehicle, UUID> {
     Optional<Vehicle> findByIdAndGarageId(UUID id, UUID garageId);
 
     Optional<Vehicle> findByRegistrationNumberAndGarageId(String registrationNumber, UUID garageId);
+
+    long countByGarageId(UUID garageId);
 }

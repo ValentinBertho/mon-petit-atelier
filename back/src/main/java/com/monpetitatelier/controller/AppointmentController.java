@@ -49,9 +49,15 @@ public class AppointmentController {
     private final UserRepository userRepository;
 
     @GetMapping
-    public ResponseEntity<List<AppointmentResponse>> listByDate(@PathVariable UUID garageId,
-                                                                @RequestParam LocalDate date) {
-        List<Appointment> appointments = appointmentService.getAppointmentsByGarage(garageId, date);
+    public ResponseEntity<List<AppointmentResponse>> listAppointments(@PathVariable UUID garageId,
+                                                                      @RequestParam(required = false) LocalDate date) {
+        List<Appointment> appointments;
+        if (date != null) {
+            appointments = appointmentService.getAppointmentsByGarage(garageId, date);
+        } else {
+            appointments = appointmentRepository.findByGarageIdAndStartTimeGreaterThanEqualOrderByStartTimeAsc(
+                    garageId, LocalDate.now().atStartOfDay());
+        }
         List<AppointmentResponse> responses = appointments.stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());

@@ -1,5 +1,6 @@
 package com.monpetitatelier.dto.response;
 
+import com.monpetitatelier.entity.enums.VehicleType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -18,6 +19,8 @@ public class VehicleResponse {
     private UUID id;
 
     private String registrationNumber;
+
+    private VehicleType vehicleType;
 
     private String brand;
 

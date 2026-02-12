@@ -110,6 +110,43 @@ public class QuoteController {
         return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(saved));
     }
 
+    @PutMapping("/{id}")
+    @Transactional
+    public ResponseEntity<QuoteResponse> updateQuote(@PathVariable UUID garageId,
+                                                      @PathVariable UUID id,
+                                                      @Valid @RequestBody QuoteRequest request) {
+        Quote quote = Quote.builder()
+                .validUntil(request.getValidUntil())
+                .notes(request.getNotes())
+                .build();
+
+        if (request.getLines() != null) {
+            List<QuoteLine> lines = request.getLines().stream()
+                    .map(lineReq -> {
+                        BigDecimal totalHt = lineReq.getUnitPriceHt()
+                                .multiply(BigDecimal.valueOf(lineReq.getQuantity()));
+                        BigDecimal tvaAmount = totalHt.multiply(lineReq.getTvaRate())
+                                .divide(BigDecimal.valueOf(100));
+                        BigDecimal totalTtc = totalHt.add(tvaAmount);
+
+                        return QuoteLine.builder()
+                                .description(lineReq.getDescription())
+                                .quantity(lineReq.getQuantity())
+                                .unitPriceHt(lineReq.getUnitPriceHt())
+                                .tvaRate(lineReq.getTvaRate())
+                                .totalHt(totalHt)
+                                .totalTtc(totalTtc)
+                                .quote(quote)
+                                .build();
+                    })
+                    .collect(Collectors.toList());
+            quote.setLines(lines);
+        }
+
+        Quote updated = quoteService.updateQuote(id, garageId, quote);
+        return ResponseEntity.ok(mapToResponse(updated));
+    }
+
     @PatchMapping("/{id}/status")
     @Transactional
     public ResponseEntity<QuoteResponse> updateStatus(@PathVariable UUID garageId,
