@@ -5,6 +5,8 @@ import { FormsModule } from '@angular/forms';
 import { RepairOrderService } from '../../../core/services/repair-order.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { RepairOrder } from '../../../core/models/repair-order.model';
+import { BadgeComponent, SpinnerComponent, CardComponent } from '../../../shared/components';
+import { ToastService } from '../../../shared/components/toast/toast.service';
 
 interface StatusTab {
   label: string;
@@ -14,13 +16,14 @@ interface StatusTab {
 @Component({
   selector: 'app-repair-order-list',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule],
+  imports: [CommonModule, RouterLink, FormsModule, BadgeComponent, SpinnerComponent, CardComponent],
   templateUrl: './repair-order-list.component.html',
   styleUrl: './repair-order-list.component.scss'
 })
 export class RepairOrderListComponent implements OnInit {
   private repairOrderService = inject(RepairOrderService);
   private authService = inject(AuthService);
+  private toastService = inject(ToastService);
 
   repairOrders: RepairOrder[] = [];
   loading = true;
@@ -126,8 +129,22 @@ export class RepairOrderListComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
+    const statusMessages: Record<string, string> = {
+      'IN_PROGRESS': 'OR démarré',
+      'COMPLETED': 'OR terminé 🎉',
+      'WAITING_PARTS': 'OR en attente de pièces',
+      'CANCELLED': 'OR annulé',
+      'INVOICED': 'OR facturé'
+    };
+
     this.repairOrderService.updateStatus(garageId, id, status).subscribe({
-      next: () => this.loadRepairOrders()
+      next: () => {
+        this.toastService.success(statusMessages[status] || 'Statut mis à jour');
+        this.loadRepairOrders();
+      },
+      error: () => {
+        this.toastService.error('Erreur lors de la mise à jour du statut');
+      }
     });
   }
 }

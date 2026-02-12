@@ -1,11 +1,15 @@
 <div class="page-header">
   <div>
-    <h1>Devis</h1>
-    <p class="subtitle">Gerez vos devis et suivez leur statut</p>
+    <h1>📋 Devis</h1>
+    <p class="subtitle">Gérez vos devis et suivez leur statut</p>
   </div>
   <div class="actions">
     <a routerLink="/quotes/new" class="btn btn-primary">
-      + Nouveau devis
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      Nouveau devis
     </a>
   </div>
 </div>
@@ -36,10 +40,7 @@
 
 <!-- Loading state -->
 @if (loading) {
-  <div class="loading">
-    <div class="spinner"></div>
-    Chargement des devis...
-  </div>
+  <app-spinner [center]="true" message="Chargement des devis..."></app-spinner>
 }
 
 <!-- Content -->
@@ -68,7 +69,7 @@
                 </a>
               </td>
               <td>
-                <span [class]="getStatusBadgeClass(q.status)">{{ getStatusLabel(q.status) }}</span>
+                <app-badge [status]="q.status">{{ getStatusLabel(q.status) }}</app-badge>
               </td>
               <td class="client-cell">{{ q.clientFullName }}</td>
               <td class="text-secondary">{{ q.vehicleInfo || '-' }}</td>
@@ -121,18 +122,18 @@
       </div>
     }
   } @else {
-    <div class="card">
+    <app-card>
       <div class="empty-state">
-        <div class="empty-icon"></div>
+        <div class="empty-icon"><span>📋</span></div>
         <h3>Aucun devis</h3>
         @if (activeFilter !== 'ALL' || searchQuery) {
-          <p>Aucun resultat pour les filtres selectionnes.</p>
-          <button class="btn btn-secondary" (click)="activeFilter = 'ALL'; searchQuery = ''">Reinitialiser les filtres</button>
+          <p>Aucun résultat pour les filtres sélectionnés.</p>
+          <button class="btn btn-secondary" (click)="activeFilter = 'ALL'; searchQuery = ''">Réinitialiser les filtres</button>
         } @else {
-          <p>Creez votre premier devis.</p>
-          <a routerLink="/quotes/new" class="btn btn-primary">Creer un devis</a>
+          <p>Créez votre premier devis.</p>
+          <a routerLink="/quotes/new" class="btn btn-primary">Créer un devis</a>
         }
       </div>
-    </div>
+    </app-card>
   }
 }

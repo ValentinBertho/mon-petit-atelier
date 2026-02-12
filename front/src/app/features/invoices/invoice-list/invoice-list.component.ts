@@ -5,6 +5,8 @@ import { FormsModule } from '@angular/forms';
 import { InvoiceService } from '../../../core/services/invoice.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Invoice } from '../../../core/models/invoice.model';
+import { BadgeComponent, SpinnerComponent, CardComponent } from '../../../shared/components';
+import { ToastService } from '../../../shared/components/toast/toast.service';
 
 interface StatusTab {
   label: string;
@@ -14,13 +16,14 @@ interface StatusTab {
 @Component({
   selector: 'app-invoice-list',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule],
+  imports: [CommonModule, RouterLink, FormsModule, BadgeComponent, SpinnerComponent, CardComponent],
   templateUrl: './invoice-list.component.html',
   styleUrl: './invoice-list.component.scss'
 })
 export class InvoiceListComponent implements OnInit {
   private invoiceService = inject(InvoiceService);
   private authService = inject(AuthService);
+  private toastService = inject(ToastService);
 
   invoices: Invoice[] = [];
   loading = true;
@@ -122,8 +125,20 @@ export class InvoiceListComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
+    const statusMessages: Record<string, string> = {
+      'ISSUED': 'Facture émise 📄',
+      'PAID': 'Facture payée 💰',
+      'CANCELLED': 'Facture annulée'
+    };
+
     this.invoiceService.updateStatus(garageId, id, status).subscribe({
-      next: () => this.loadInvoices()
+      next: () => {
+        this.toastService.success(statusMessages[status] || 'Statut mis à jour');
+        this.loadInvoices();
+      },
+      error: () => {
+        this.toastService.error('Erreur lors de la mise à jour du statut');
+      }
     });
   }
 }

@@ -1,7 +1,7 @@
 <div class="page-header">
   <div>
-    <h1>Factures</h1>
-    <p class="subtitle">Gerez vos factures et suivez les paiements</p>
+    <h1>💰 Factures</h1>
+    <p class="subtitle">Gérez vos factures et suivez les paiements</p>
   </div>
 </div>
 
@@ -31,10 +31,7 @@
 
 <!-- Loading state -->
 @if (loading) {
-  <div class="loading">
-    <div class="spinner"></div>
-    Chargement des factures...
-  </div>
+  <app-spinner [center]="true" message="Chargement des factures..."></app-spinner>
 }
 
 <!-- Content -->
@@ -63,7 +60,7 @@
                 </a>
               </td>
               <td>
-                <span [class]="getStatusBadgeClass(inv.status)">{{ getStatusLabel(inv.status) }}</span>
+                <app-badge [status]="inv.status">{{ getStatusLabel(inv.status) }}</app-badge>
               </td>
               <td class="client-cell">{{ inv.clientFullName }}</td>
               <td class="text-secondary">{{ inv.issueDate | date:'dd/MM/yyyy' }}</td>
@@ -110,17 +107,17 @@
       </div>
     }
   } @else {
-    <div class="card">
+    <app-card>
       <div class="empty-state">
-        <div class="empty-icon"></div>
+        <div class="empty-icon"><span>💰</span></div>
         <h3>Aucune facture</h3>
         @if (activeFilter !== 'ALL' || searchQuery) {
-          <p>Aucun resultat pour les filtres selectionnes.</p>
-          <button class="btn btn-secondary" (click)="activeFilter = 'ALL'; searchQuery = ''">Reinitialiser les filtres</button>
+          <p>Aucun résultat pour les filtres sélectionnés.</p>
+          <button class="btn btn-secondary" (click)="activeFilter = 'ALL'; searchQuery = ''">Réinitialiser les filtres</button>
         } @else {
-          <p>Les factures apparaitront ici une fois generees.</p>
+          <p>Les factures apparaîtront ici une fois générées.</p>
         }
       </div>
-    </div>
+    </app-card>
   }
 }

@@ -5,6 +5,8 @@ import { FormsModule } from '@angular/forms';
 import { QuoteService } from '../../../core/services/quote.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Quote } from '../../../core/models/quote.model';
+import { BadgeComponent, SpinnerComponent, CardComponent } from '../../../shared/components';
+import { ToastService } from '../../../shared/components/toast/toast.service';
 
 interface StatusTab {
   label: string;
@@ -14,13 +16,14 @@ interface StatusTab {
 @Component({
   selector: 'app-quote-list',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule],
+  imports: [CommonModule, RouterLink, FormsModule, BadgeComponent, SpinnerComponent, CardComponent],
   templateUrl: './quote-list.component.html',
   styleUrl: './quote-list.component.scss'
 })
 export class QuoteListComponent implements OnInit {
   private quoteService = inject(QuoteService);
   private authService = inject(AuthService);
+  private toastService = inject(ToastService);
 
   quotes: Quote[] = [];
   loading = true;
@@ -123,8 +126,21 @@ export class QuoteListComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
+    const statusMessages: Record<string, string> = {
+      'SENT': 'Devis envoyé 📧',
+      'ACCEPTED': 'Devis accepté 🎉',
+      'REFUSED': 'Devis refusé',
+      'EXPIRED': 'Devis expiré'
+    };
+
     this.quoteService.updateStatus(garageId, id, status).subscribe({
-      next: () => this.loadQuotes()
+      next: () => {
+        this.toastService.success(statusMessages[status] || 'Statut mis à jour');
+        this.loadQuotes();
+      },
+      error: () => {
+        this.toastService.error('Erreur lors de la mise à jour du statut');
+      }
     });
   }
 
