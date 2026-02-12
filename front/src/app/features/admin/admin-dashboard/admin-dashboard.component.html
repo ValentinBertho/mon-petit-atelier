@@ -1,0 +1,148 @@
+<div class="page-header">
+  <div>
+    <h1>🎛️ Tableau de bord administrateur</h1>
+    <p class="subtitle">Vue d'ensemble de la plateforme</p>
+  </div>
+</div>
+
+@if (loading) {
+  <app-spinner [center]="true" message="Chargement des statistiques..."></app-spinner>
+}
+
+@if (!loading) {
+  <!-- Stats Cards -->
+  <div class="stats-grid">
+    <app-card class="stat-card">
+      <div class="stat-content">
+        <div class="stat-icon garage">🏭</div>
+        <div class="stat-details">
+          <div class="stat-value">{{ stats.totalGarages }}</div>
+          <div class="stat-label">Garages</div>
+          <div class="stat-sublabel">{{ stats.activeGarages }} actifs</div>
+        </div>
+      </div>
+    </app-card>
+
+    <app-card class="stat-card">
+      <div class="stat-content">
+        <div class="stat-icon users">👥</div>
+        <div class="stat-details">
+          <div class="stat-value">{{ stats.totalUsers }}</div>
+          <div class="stat-label">Utilisateurs</div>
+          <div class="stat-sublabel">Tous rôles confondus</div>
+        </div>
+      </div>
+    </app-card>
+
+    <app-card class="stat-card clickable" routerLink="/admin/garages">
+      <div class="stat-content">
+        <div class="stat-icon action">➕</div>
+        <div class="stat-details">
+          <div class="stat-label">Nouveau garage</div>
+          <div class="stat-sublabel">Créer un garage</div>
+        </div>
+      </div>
+    </app-card>
+
+    <app-card class="stat-card clickable" routerLink="/admin/users">
+      <div class="stat-content">
+        <div class="stat-icon action">👤</div>
+        <div class="stat-details">
+          <div class="stat-label">Nouvel utilisateur</div>
+          <div class="stat-sublabel">Créer un utilisateur</div>
+        </div>
+      </div>
+    </app-card>
+  </div>
+
+  <!-- Recent Activity -->
+  <div class="activity-grid">
+    <!-- Recent Garages -->
+    <app-card>
+      <div class="card-header">
+        <h3>🏭 Garages récents</h3>
+        <a routerLink="/admin/garages" class="btn btn-sm btn-ghost">Voir tout</a>
+      </div>
+      <div class="activity-list">
+        @if (stats.recentGarages.length > 0) {
+          @for (garage of stats.recentGarages; track garage.id) {
+            <div class="activity-item">
+              <div class="activity-icon">🏭</div>
+              <div class="activity-details">
+                <div class="activity-title">{{ garage.name }}</div>
+                <div class="activity-meta">
+                  <span class="activity-location">{{ garage.city }}</span>
+                  <span class="activity-dot">•</span>
+                  <span class="activity-date">{{ formatDate(garage.createdAt) }}</span>
+                </div>
+              </div>
+              <div class="activity-status">
+                <span [class]="'badge badge-' + (garage.active ? 'success' : 'danger')">
+                  {{ garage.active ? 'Actif' : 'Inactif' }}
+                </span>
+              </div>
+            </div>
+          }
+        } @else {
+          <div class="empty-state-small">
+            <p>Aucun garage enregistré</p>
+          </div>
+        }
+      </div>
+    </app-card>
+
+    <!-- Recent Users -->
+    <app-card>
+      <div class="card-header">
+        <h3>👥 Utilisateurs récents</h3>
+        <a routerLink="/admin/users" class="btn btn-sm btn-ghost">Voir tout</a>
+      </div>
+      <div class="activity-list">
+        @if (stats.recentUsers.length > 0) {
+          @for (user of stats.recentUsers; track user.id) {
+            <div class="activity-item">
+              <div class="activity-icon user">{{ user.firstName?.charAt(0) }}{{ user.lastName?.charAt(0) }}</div>
+              <div class="activity-details">
+                <div class="activity-title">{{ user.firstName }} {{ user.lastName }}</div>
+                <div class="activity-meta">
+                  <span class="activity-role">{{ getRoleLabel(user.role) }}</span>
+                  <span class="activity-dot">•</span>
+                  <span class="activity-date">{{ formatDate(user.createdAt) }}</span>
+                </div>
+              </div>
+            </div>
+          }
+        } @else {
+          <div class="empty-state-small">
+            <p>Aucun utilisateur enregistré</p>
+          </div>
+        }
+      </div>
+    </app-card>
+  </div>
+
+  <!-- Quick Actions -->
+  <app-card>
+    <div class="card-header">
+      <h3>⚡ Actions rapides</h3>
+    </div>
+    <div class="quick-actions">
+      <a routerLink="/admin/garages" class="quick-action-btn">
+        <div class="quick-action-icon">🏭</div>
+        <div class="quick-action-label">Gérer les garages</div>
+      </a>
+      <a routerLink="/admin/users" class="quick-action-btn">
+        <div class="quick-action-icon">👥</div>
+        <div class="quick-action-label">Gérer les utilisateurs</div>
+      </a>
+      <a routerLink="/admin/garages" class="quick-action-btn" (click)="$event.preventDefault()">
+        <div class="quick-action-icon">📊</div>
+        <div class="quick-action-label">Statistiques</div>
+      </a>
+      <a routerLink="/settings/garage" class="quick-action-btn">
+        <div class="quick-action-icon">⚙️</div>
+        <div class="quick-action-label">Paramètres</div>
+      </a>
+    </div>
+  </app-card>
+}

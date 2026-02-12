@@ -77,7 +77,8 @@ export const routes: Routes = [
     path: 'admin',
     canActivate: [adminGuard],
     children: [
-      { path: '', redirectTo: 'users', pathMatch: 'full' },
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      { path: 'dashboard', loadComponent: () => import('./features/admin/admin-dashboard/admin-dashboard.component').then(m => m.AdminDashboardComponent) },
       { path: 'users', loadComponent: () => import('./features/admin/admin-users/admin-users.component').then(m => m.AdminUsersComponent) },
       { path: 'users/new', loadComponent: () => import('./features/admin/admin-user-form/admin-user-form.component').then(m => m.AdminUserFormComponent) },
       { path: 'users/:id/edit', loadComponent: () => import('./features/admin/admin-user-form/admin-user-form.component').then(m => m.AdminUserFormComponent) },
