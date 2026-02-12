@@ -4,11 +4,26 @@ import { RouterLink } from '@angular/router';
 import { DashboardService } from '../../core/services/dashboard.service';
 import { AuthService } from '../../core/services/auth.service';
 import { DashboardStats } from '../../core/models/dashboard.model';
+import {
+  CardComponent,
+  StatCardComponent,
+  SpinnerComponent,
+  EmptyStateComponent,
+  BadgeComponent
+} from '../../shared/components';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [
+    CommonModule,
+    RouterLink,
+    CardComponent,
+    StatCardComponent,
+    SpinnerComponent,
+    EmptyStateComponent,
+    BadgeComponent
+  ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss'
 })
