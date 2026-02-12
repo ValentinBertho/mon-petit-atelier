@@ -31,7 +31,7 @@ public interface RepairOrderRepository extends JpaRepository<RepairOrder, UUID> 
 
     Optional<RepairOrder> findByAppointmentId(UUID appointmentId);
 
-    @Query("SELECT r.orderNumber FROM RepairOrder r WHERE r.garageId = :garageId AND r.orderNumber LIKE :pattern ORDER BY r.orderNumber DESC")
+    @Query("SELECT r.orderNumber FROM RepairOrder r WHERE r.garage.id = :garageId AND r.orderNumber LIKE :pattern ORDER BY r.orderNumber DESC")
     List<String> findOrderNumbersByGarageIdAndPattern(@Param("garageId") UUID garageId, @Param("pattern") String pattern);
 
     @Query("SELECT COUNT(r) FROM RepairOrder r WHERE r.garage.id = :garageId AND r.status = :status")
