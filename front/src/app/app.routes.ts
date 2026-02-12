@@ -50,7 +50,8 @@ export const routes: Routes = [
     children: [
       { path: '', loadComponent: () => import('./features/repair-orders/repair-order-list/repair-order-list.component').then(m => m.RepairOrderListComponent) },
       { path: 'new', loadComponent: () => import('./features/repair-orders/repair-order-form/repair-order-form.component').then(m => m.RepairOrderFormComponent) },
-      { path: ':id', loadComponent: () => import('./features/repair-orders/repair-order-detail/repair-order-detail.component').then(m => m.RepairOrderDetailComponent) }
+      { path: ':id', loadComponent: () => import('./features/repair-orders/repair-order-detail/repair-order-detail.component').then(m => m.RepairOrderDetailComponent) },
+      { path: ':id/edit', loadComponent: () => import('./features/repair-orders/repair-order-form/repair-order-form.component').then(m => m.RepairOrderFormComponent) }
     ]
   },
   {
@@ -59,7 +60,8 @@ export const routes: Routes = [
     children: [
       { path: '', loadComponent: () => import('./features/quotes/quote-list/quote-list.component').then(m => m.QuoteListComponent) },
       { path: 'new', loadComponent: () => import('./features/quotes/quote-form/quote-form.component').then(m => m.QuoteFormComponent) },
-      { path: ':id', loadComponent: () => import('./features/quotes/quote-detail/quote-detail.component').then(m => m.QuoteDetailComponent) }
+      { path: ':id', loadComponent: () => import('./features/quotes/quote-detail/quote-detail.component').then(m => m.QuoteDetailComponent) },
+      { path: ':id/edit', loadComponent: () => import('./features/quotes/quote-form/quote-form.component').then(m => m.QuoteFormComponent) }
     ]
   },
   {

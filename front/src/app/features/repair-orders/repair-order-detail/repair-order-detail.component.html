@@ -16,6 +16,12 @@
       <p class="subtitle">Cree le {{ repairOrder.createdAt | date:'dd/MM/yyyy' }} a {{ repairOrder.createdAt | date:'HH:mm' }}</p>
     </div>
     <div class="actions">
+      <!-- Edit button -->
+      @if (repairOrder.status === 'DRAFT' || repairOrder.status === 'IN_PROGRESS') {
+        <a [routerLink]="['/repair-orders', repairOrder.id, 'edit']" class="btn btn-secondary">
+          <i class="fas fa-edit"></i> Modifier
+        </a>
+      }
       <!-- Status transition buttons -->
       @if (canTransitionTo('IN_PROGRESS')) {
         <button class="btn btn-primary" (click)="updateStatus('IN_PROGRESS')" [disabled]="updatingStatus">

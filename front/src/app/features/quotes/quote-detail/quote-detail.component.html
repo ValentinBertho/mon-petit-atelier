@@ -16,6 +16,12 @@
       <p class="subtitle">Cree le {{ quote.createdAt | date:'dd/MM/yyyy' }} a {{ quote.createdAt | date:'HH:mm' }}</p>
     </div>
     <div class="actions">
+      <!-- Edit button -->
+      @if (quote.status === 'DRAFT') {
+        <a [routerLink]="['/quotes', quote.id, 'edit']" class="btn btn-secondary">
+          <i class="fas fa-edit"></i> Modifier
+        </a>
+      }
       @if (quote.status === 'DRAFT') {
         <button class="btn btn-primary" (click)="sendByEmail()" [disabled]="sendingEmail">
           {{ sendingEmail ? 'Envoi...' : 'Envoyer par email' }}
