@@ -1,8 +1,14 @@
 <!-- Header -->
 <div class="page-header">
-  <h1>Vehicules</h1>
+  <h1>🚗 Véhicules</h1>
   <div class="actions">
-    <a routerLink="/vehicles/new" class="btn btn-primary">Ajouter un vehicule</a>
+    <a routerLink="/vehicles/new" class="btn btn-primary">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      Ajouter un véhicule
+    </a>
   </div>
 </div>
 
@@ -10,93 +16,163 @@
 <div class="search-bar">
   <input
     type="text"
-    class="form-control"
+    class="form-control search-input"
     [(ngModel)]="searchQuery"
     (input)="onSearchInput()"
-    placeholder="Rechercher par immatriculation, marque, modele, client ou VIN..."
+    placeholder="Rechercher par immatriculation, marque, modèle, client ou VIN..."
   />
-  <button class="btn btn-secondary" *ngIf="searchQuery" (click)="clearSearch()">Effacer</button>
+  @if (searchQuery) {
+    <button class="btn btn-ghost" (click)="clearSearch()">Effacer</button>
+  }
 </div>
 
 <!-- Loading -->
-<div class="loading" *ngIf="loading">Chargement des vehicules...</div>
+@if (loading) {
+  <app-spinner [center]="true" message="Chargement des véhicules..."></app-spinner>
+}
 
 <!-- Error -->
-<div class="card error-banner" *ngIf="error && !loading">
-  <p>{{ error }}</p>
-</div>
+@if (error && !loading) {
+  <div class="alert alert-danger">{{ error }}</div>
+}
 
 <!-- Results -->
-<div *ngIf="!loading">
+@if (!loading) {
   <!-- Result count -->
-  <div class="result-count" *ngIf="filteredVehicles.length > 0">
-    <span *ngIf="!searchQuery">{{ allVehicles.length }} vehicule{{ allVehicles.length > 1 ? 's' : '' }} au total</span>
-    <span *ngIf="searchQuery">{{ filteredVehicles.length }} resultat{{ filteredVehicles.length > 1 ? 's' : '' }} pour "{{ searchQuery }}"</span>
-  </div>
-
-  <!-- Table -->
-  <div class="card" *ngIf="filteredVehicles.length > 0">
-    <div class="table-container">
-      <table>
-        <thead>
-          <tr>
-            <th>Immatriculation</th>
-            <th>Marque / Modele</th>
-            <th>Annee</th>
-            <th>Carburant</th>
-            <th>Kilometrage</th>
-            <th>Client</th>
-            <th>Prochain CT</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let v of filteredVehicles">
-            <td>
-              <a [routerLink]="['/vehicles', v.id]" class="vehicle-reg-link">{{ v.registrationNumber }}</a>
-            </td>
-            <td>
-              <span class="brand-model" *ngIf="v.brand || v.model">{{ v.brand }} {{ v.model }}</span>
-              <span *ngIf="!v.brand && !v.model">-</span>
-            </td>
-            <td>{{ v.year || '-' }}</td>
-            <td>
-              <span class="fuel-badge" *ngIf="v.fuelType">{{ v.fuelType }}</span>
-              <span *ngIf="!v.fuelType">-</span>
-            </td>
-            <td>{{ formatMileage(v.mileage) }}</td>
-            <td>
-              <a *ngIf="v.clientId" [routerLink]="['/clients', v.clientId]" class="client-link">{{ v.clientFullName }}</a>
-              <span *ngIf="!v.clientId">-</span>
-            </td>
-            <td>
-              <span *ngIf="v.nextMotDate" [class.overdue]="isMotOverdue(v.nextMotDate)">
-                {{ formatDate(v.nextMotDate) }}
-              </span>
-              <span *ngIf="!v.nextMotDate">-</span>
-            </td>
-            <td>
-              <div class="actions-cell">
-                <a [routerLink]="['/vehicles', v.id, 'edit']" class="btn btn-sm btn-secondary">Modifier</a>
-                <button class="btn btn-sm btn-danger" (click)="deleteVehicle(v)">Supprimer</button>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+  @if (filteredVehicles.length > 0) {
+    <div class="mb-4">
+      <p class="text-secondary">
+        @if (!searchQuery) {
+          {{ allVehicles.length }} véhicule{{ allVehicles.length > 1 ? 's' : '' }} au total
+        } @else {
+          {{ filteredVehicles.length }} résultat{{ filteredVehicles.length > 1 ? 's' : '' }} pour "{{ searchQuery }}"
+        }
+      </p>
     </div>
-  </div>
+  }
+
+  <!-- Vehicle Cards Grid -->
+  @if (filteredVehicles.length > 0) {
+    <div class="vehicle-grid">
+      @for (v of filteredVehicles; track v.id) {
+        <app-card [hover]="true" class="vehicle-card">
+          <div class="vehicle-card-content">
+            <div class="vehicle-card-header">
+              <div class="vehicle-icon">{{ getVehicleIcon(v.vehicleType) }}</div>
+              <div class="vehicle-info">
+                <h3 class="vehicle-registration">{{ v.registrationNumber }}</h3>
+                <p class="vehicle-brand-model">
+                  @if (v.brand || v.model) {
+                    {{ v.brand }} {{ v.model }}
+                  } @else {
+                    <span class="text-muted">Non renseigné</span>
+                  }
+                </p>
+              </div>
+            </div>
+
+            <div class="vehicle-details">
+              @if (v.year) {
+                <div class="detail-item">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                  </svg>
+                  <span>{{ v.year }}</span>
+                </div>
+              }
+              @if (v.fuelType) {
+                <div class="detail-item">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 2h13a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/>
+                    <path d="M18 8h3a2 2 0 0 1 2 2v3a1 1 0 0 1-1 1h-1"/>
+                    <path d="M18 15v3"/>
+                  </svg>
+                  <span>{{ v.fuelType }}</span>
+                </div>
+              }
+              @if (v.mileage) {
+                <div class="detail-item">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M12 6v6l4 2"/>
+                  </svg>
+                  <span>{{ formatMileage(v.mileage) }}</span>
+                </div>
+              }
+            </div>
+
+            @if (v.clientFullName) {
+              <div class="vehicle-client">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                  <circle cx="12" cy="7" r="4"/>
+                </svg>
+                <a [routerLink]="['/clients', v.clientId]" class="client-link">{{ v.clientFullName }}</a>
+              </div>
+            }
+
+            @if (v.nextMotDate) {
+              <div class="vehicle-mot" [class.mot-overdue]="isMotOverdue(v.nextMotDate)">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="4" width="18" height="18" rx="2"/>
+                  <line x1="16" y1="2" x2="16" y2="6"/>
+                  <line x1="8" y1="2" x2="8" y2="6"/>
+                  <line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+                <span>
+                  Prochain CT : {{ formatDate(v.nextMotDate) }}
+                  @if (isMotOverdue(v.nextMotDate)) {
+                    <strong class="text-danger">⚠️ Expiré</strong>
+                  }
+                </span>
+              </div>
+            }
+
+            <div class="vehicle-card-actions">
+              <a [routerLink]="['/vehicles', v.id]" class="btn btn-sm btn-secondary">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+                Voir
+              </a>
+              <a [routerLink]="['/vehicles', v.id, 'edit']" class="btn btn-sm btn-ghost">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                </svg>
+                Modifier
+              </a>
+              <button class="btn btn-sm btn-ghost text-danger" (click)="deleteVehicle(v)">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="3 6 5 6 21 6"/>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                </svg>
+                Supprimer
+              </button>
+            </div>
+          </div>
+        </app-card>
+      }
+    </div>
+  }
 
   <!-- Empty state -->
-  <div class="card" *ngIf="filteredVehicles.length === 0 && !error">
-    <div class="empty-state">
-      <div class="empty-icon">--</div>
-      <h3 *ngIf="!searchQuery">Aucun vehicule enregistre</h3>
-      <h3 *ngIf="searchQuery">Aucun resultat</h3>
-      <p *ngIf="!searchQuery">Commencez par ajouter votre premier vehicule.</p>
-      <p *ngIf="searchQuery">Aucun vehicule ne correspond a "{{ searchQuery }}".</p>
-      <a routerLink="/vehicles/new" class="btn btn-primary" *ngIf="!searchQuery">Ajouter un vehicule</a>
-      <button class="btn btn-secondary" *ngIf="searchQuery" (click)="clearSearch()">Effacer la recherche</button>
-    </div>
-  </div>
-</div>
+  @if (filteredVehicles.length === 0 && !error) {
+    <app-card>
+      <div class="empty-state">
+        <div class="empty-icon"><span>🚗</span></div>
+        @if (!searchQuery) {
+          <h3>Aucun véhicule enregistré</h3>
+          <p>Commencez par ajouter votre premier véhicule.</p>
+          <a routerLink="/vehicles/new" class="btn btn-primary">Ajouter un véhicule</a>
+        } @else {
+          <h3>Aucun résultat</h3>
+          <p>Aucun véhicule ne correspond à "{{ searchQuery }}".</p>
+          <button class="btn btn-secondary" (click)="clearSearch()">Effacer la recherche</button>
+        }
+      </div>
+    </app-card>
+  }
+}

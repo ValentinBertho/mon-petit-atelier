@@ -5,17 +5,20 @@ import { RouterLink } from '@angular/router';
 import { VehicleService } from '../../../core/services/vehicle.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Vehicle } from '../../../core/models/vehicle.model';
+import { CardComponent, SpinnerComponent } from '../../../shared/components';
+import { ToastService } from '../../../shared/components/toast/toast.service';
 
 @Component({
   selector: 'app-vehicle-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, CardComponent, SpinnerComponent],
   templateUrl: './vehicle-list.component.html',
   styleUrl: './vehicle-list.component.scss'
 })
 export class VehicleListComponent implements OnInit {
   private vehicleService = inject(VehicleService);
   private authService = inject(AuthService);
+  private toastService = inject(ToastService);
 
   allVehicles: Vehicle[] = [];
   filteredVehicles: Vehicle[] = [];
@@ -75,17 +78,30 @@ export class VehicleListComponent implements OnInit {
     );
   }
 
+  getVehicleIcon(vehicleType?: string): string {
+    const icons: Record<string, string> = {
+      'AUTO': '🚗',
+      'MOTO': '🏍️',
+      'TRUCK': '🚚',
+      'VAN': '🚐'
+    };
+    return icons[vehicleType || 'AUTO'] || '🚗';
+  }
+
   deleteVehicle(vehicle: Vehicle): void {
     const label = `${vehicle.registrationNumber} (${vehicle.brand || ''} ${vehicle.model || ''})`.trim();
-    if (!confirm(`Supprimer le vehicule "${label}" ? Cette action est irreversible.`)) return;
+    if (!confirm(`Supprimer le véhicule "${label}" ? Cette action est irréversible.`)) return;
 
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
     this.vehicleService.deleteVehicle(garageId, vehicle.id).subscribe({
-      next: () => this.loadVehicles(),
+      next: () => {
+        this.toastService.success('Véhicule supprimé');
+        this.loadVehicles();
+      },
       error: () => {
-        this.error = 'Impossible de supprimer ce vehicule. Il a peut-etre des rendez-vous associes.';
+        this.toastService.error('Impossible de supprimer ce véhicule. Il a peut-être des rendez-vous associés.');
       }
     });
   }
