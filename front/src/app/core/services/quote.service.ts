@@ -45,4 +45,10 @@ export class QuoteService {
   getByClient(garageId: string, clientId: string): Observable<Quote[]> {
     return this.http.get<Quote[]>(`${this.apiUrl}/garages/${garageId}/clients/${clientId}/quotes`);
   }
+
+  downloadPdf(garageId: string, id: string): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/garages/${garageId}/quotes/${id}/pdf`, {
+      responseType: 'blob'
+    });
+  }
 }

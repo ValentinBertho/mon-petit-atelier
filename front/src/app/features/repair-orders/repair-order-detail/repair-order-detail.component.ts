@@ -101,7 +101,22 @@ export class RepairOrderDetailComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
-    window.open(`/api/v1/garages/${garageId}/repair-orders/${this.repairOrder.id}/pdf`, '_blank');
+    this.repairOrderService.downloadPdf(garageId, this.repairOrder.id).subscribe({
+      next: (blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `OR-${this.repairOrder!.orderNumber}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+      },
+      error: (err) => {
+        console.error('Error downloading PDF:', err);
+        alert('Erreur lors du téléchargement du PDF');
+      }
+    });
   }
 
   printOrder(): void {

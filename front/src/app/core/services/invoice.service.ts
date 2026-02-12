@@ -45,4 +45,10 @@ export class InvoiceService {
   getByClient(garageId: string, clientId: string): Observable<Invoice[]> {
     return this.http.get<Invoice[]>(`${this.apiUrl}/garages/${garageId}/clients/${clientId}/invoices`);
   }
+
+  downloadPdf(garageId: string, id: string): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/garages/${garageId}/invoices/${id}/pdf`, {
+      responseType: 'blob'
+    });
+  }
 }

@@ -139,7 +139,22 @@ export class QuoteDetailComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
-    window.open(`/api/v1/garages/${garageId}/quotes/${this.quote.id}/pdf`, '_blank');
+    this.quoteService.downloadPdf(garageId, this.quote.id).subscribe({
+      next: (blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Devis-${this.quote!.quoteNumber}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+      },
+      error: (err) => {
+        console.error('Error downloading PDF:', err);
+        alert('Erreur lors du téléchargement du PDF');
+      }
+    });
   }
 
   printQuote(): void {

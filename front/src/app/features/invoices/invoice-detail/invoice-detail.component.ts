@@ -104,7 +104,22 @@ export class InvoiceDetailComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
-    window.open(`/api/v1/garages/${garageId}/invoices/${this.invoice.id}/pdf`, '_blank');
+    this.invoiceService.downloadPdf(garageId, this.invoice.id).subscribe({
+      next: (blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Facture-${this.invoice!.invoiceNumber}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+      },
+      error: (err) => {
+        console.error('Error downloading PDF:', err);
+        alert('Erreur lors du téléchargement du PDF');
+      }
+    });
   }
 
   printInvoice(): void {
