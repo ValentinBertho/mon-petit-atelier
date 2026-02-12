@@ -20,4 +20,6 @@ public class QuoteLineRequest {
 
     @NotNull
     private BigDecimal tvaRate;
+
+    private String lineType; // PART, LABOR, OTHER
 }

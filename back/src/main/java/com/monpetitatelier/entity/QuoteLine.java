@@ -32,6 +32,9 @@ public class QuoteLine extends BaseEntity {
     @Column(name = "total_ttc", precision = 10, scale = 2, nullable = false)
     private BigDecimal totalTtc;
 
+    @Column(name = "line_type")
+    private String lineType; // PART, LABOR, OTHER
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "quote_id", nullable = false)
     private Quote quote;

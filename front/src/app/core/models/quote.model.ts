@@ -25,6 +25,7 @@ export interface QuoteLine {
   tvaRate: number;
   totalHt: number;
   totalTtc: number;
+  lineType?: string;
 }
 
 export interface QuoteRequest {
@@ -40,4 +41,5 @@ export interface QuoteLineRequest {
   quantity: number;
   unitPriceHt: number;
   tvaRate: number;
+  lineType?: string;
 }

@@ -27,4 +27,6 @@ public class QuoteLineResponse {
     private BigDecimal totalHt;
 
     private BigDecimal totalTtc;
+
+    private String lineType;
 }

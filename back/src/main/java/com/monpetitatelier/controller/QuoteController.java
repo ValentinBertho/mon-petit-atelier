@@ -99,6 +99,7 @@ public class QuoteController {
                                 .tvaRate(lineReq.getTvaRate())
                                 .totalHt(totalHt)
                                 .totalTtc(totalTtc)
+                                .lineType(lineReq.getLineType() != null ? lineReq.getLineType() : "PART")
                                 .quote(quote)
                                 .build();
                     })
@@ -136,6 +137,7 @@ public class QuoteController {
                                 .tvaRate(lineReq.getTvaRate())
                                 .totalHt(totalHt)
                                 .totalTtc(totalTtc)
+                                .lineType(lineReq.getLineType() != null ? lineReq.getLineType() : "PART")
                                 .quote(quote)
                                 .build();
                     })
@@ -193,6 +195,7 @@ public class QuoteController {
                             .tvaRate(new BigDecimal("20.00"))
                             .totalHt(roLine.getTotalPrice())
                             .totalTtc(roLine.getTotalPrice().multiply(new BigDecimal("1.20")))
+                            .lineType(roLine.getLineType())
                             .quote(quote)
                             .build())
                     .collect(Collectors.toList());
@@ -283,6 +286,7 @@ public class QuoteController {
                 .tvaRate(line.getTvaRate())
                 .totalHt(line.getTotalHt())
                 .totalTtc(line.getTotalTtc())
+                .lineType(line.getLineType())
                 .build();
     }
 }

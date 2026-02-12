@@ -32,6 +32,7 @@ export class QuoteFormComponent implements OnInit {
   error = '';
   quoteId: string | null = null;
   isEditMode = false;
+  lineTypes = ['PART', 'LABOR', 'OTHER'];
 
   ngOnInit(): void {
     // Check if we're in edit mode
@@ -90,7 +91,8 @@ export class QuoteFormComponent implements OnInit {
               description: [line.description || '', Validators.required],
               quantity: [line.quantity || 1, [Validators.required, Validators.min(1)]],
               unitPriceHt: [line.unitPriceHt || 0, [Validators.required, Validators.min(0)]],
-              tvaRate: [line.tvaRate || 20, Validators.required]
+              tvaRate: [line.tvaRate || 20, Validators.required],
+              lineType: [line.lineType || 'PART', Validators.required]
             }));
           });
         }
@@ -123,7 +125,8 @@ export class QuoteFormComponent implements OnInit {
       description: ['', Validators.required],
       quantity: [1, [Validators.required, Validators.min(1)]],
       unitPriceHt: [0, [Validators.required, Validators.min(0)]],
-      tvaRate: [20, Validators.required]
+      tvaRate: [20, Validators.required],
+      lineType: ['PART', Validators.required]
     }));
   }
 
