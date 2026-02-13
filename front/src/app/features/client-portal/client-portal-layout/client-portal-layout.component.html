@@ -78,6 +78,13 @@
         <span class="nav-label">Profil</span>
       </a>
 
+      <a class="nav-item" routerLink="/mon-espace/preferences" routerLinkActive="active" (click)="closeMobileSidebar()">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </span>
+        <span class="nav-label">Préférences & RGPD</span>
+      </a>
+
     </nav>
 
     <!-- Footer / user -->
@@ -124,6 +131,10 @@
             <button class="dropdown-item" routerLink="/mon-espace/profil" (click)="userDropdownOpen = false">
               <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
               Profil
+            </button>
+            <button class="dropdown-item" routerLink="/mon-espace/preferences" (click)="userDropdownOpen = false">
+              <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              Préférences & RGPD
             </button>
             <div class="dropdown-divider"></div>
             <button class="dropdown-item danger" (click)="logout()">

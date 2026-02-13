@@ -175,13 +175,18 @@ public class PublicController {
         }
 
         // GDPR: Track consent date if not already set
+        boolean consentUpdated = false;
         if (client.getConsentDate() == null) {
             client.setConsentDate(java.time.LocalDateTime.now());
+            consentUpdated = true;
         }
 
         // Check if client already has a user account
         if (client.getUser() != null) {
-            // Client already has account, nothing to do
+            // Client already has account, save consent if updated
+            if (consentUpdated) {
+                clientRepository.save(client);
+            }
             return;
         }
 
@@ -190,6 +195,7 @@ public class PublicController {
         if (existingUser.isPresent()) {
             // Link existing user to client
             client.setUser(existingUser.get());
+            clientRepository.save(client);
             return;
         }
 
@@ -206,6 +212,7 @@ public class PublicController {
 
         User savedUser = userRepository.save(newUser);
         client.setUser(savedUser);
+        clientRepository.save(client);
 
         // Send first connection email
         try {
