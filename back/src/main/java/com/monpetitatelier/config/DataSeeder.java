@@ -170,7 +170,7 @@ public class DataSeeder implements CommandLineRunner {
         // Cycle shop owner
         User cycleOwner = userRepository.save(User.builder()
                 .email("cycle@test.com")
-                .password(passwordEncoder.encode("password"))
+                .password(encodedPassword)
                 .firstName("Pierre")
                 .lastName("Cycliste")
                 .phone("06 11 22 33 44")
@@ -182,7 +182,7 @@ public class DataSeeder implements CommandLineRunner {
         // Cycle shop mechanic
         User cycleMechanic = userRepository.save(User.builder()
                 .email("meca-cycle@test.com")
-                .password(passwordEncoder.encode("password"))
+                .password(encodedPassword)
                 .firstName("Louis")
                 .lastName("Pedaleur")
                 .phone("06 55 66 77 88")
@@ -194,7 +194,7 @@ public class DataSeeder implements CommandLineRunner {
         // Additional admin user
         User adminTest = userRepository.save(User.builder()
                 .email("admin@test.com")
-                .password(passwordEncoder.encode("password"))
+                .password(encodedPassword)
                 .firstName("Admin")
                 .lastName("System")
                 .role(UserRole.ADMIN)
@@ -204,7 +204,7 @@ public class DataSeeder implements CommandLineRunner {
         // Additional mechanic for garage 1
         User mechanic = userRepository.save(User.builder()
                 .email("meca@test.com")
-                .password(passwordEncoder.encode("password"))
+                .password(encodedPassword)
                 .firstName("Jean")
                 .lastName("Mecanicien")
                 .phone("06 77 88 99 00")
@@ -344,6 +344,33 @@ public class DataSeeder implements CommandLineRunner {
         cCamille.getGarages().add(garage2);
         cCamille = clientRepository.save(cCamille);
 
+        Client cLaura = Client.builder()
+                .firstName("Laura").lastName("Chevalier")
+                .email("laura.chevalier@email.fr").phone("07 22 33 44 55")
+                .addressLine1("2 Rue des Marronniers").zipCode("69100").city("Villeurbanne")
+                .notes("Véhicule de société, a besoin de factures détaillées")
+                .consentGiven(true).build();
+        cLaura.getGarages().add(garage1);
+        cLaura = clientRepository.save(cLaura);
+
+        Client cYanis = Client.builder()
+                .firstName("Yanis").lastName("Benali")
+                .email("yanis.benali@email.fr").phone("07 33 44 55 66")
+                .addressLine1("18 Rue de Rennes").zipCode("75006").city("Paris")
+                .consentGiven(true).build();
+        cYanis.getGarages().add(garage2);
+        cYanis = clientRepository.save(cYanis);
+
+        Client cEntreprise = Client.builder()
+                .firstName("Claire").lastName("Monfort")
+                .email("fleet@monfort-logistique.fr").phone("01 84 23 45 67")
+                .addressLine1("120 Boulevard Ney").zipCode("75018").city("Paris")
+                .notes("Compte flotte multi-garages (4 véhicules utilitaires)")
+                .consentGiven(true).build();
+        cEntreprise.getGarages().add(garage1);
+        cEntreprise.getGarages().add(garage2);
+        cEntreprise = clientRepository.save(cEntreprise);
+
         // ── Client Cycle Shop ────────────────────────────────────
         Client cycleClient = Client.builder()
                 .firstName("Marie")
@@ -422,6 +449,44 @@ public class DataSeeder implements CommandLineRunner {
                 .garage(cycleGarage)
                 .build();
         vehicleRepository.save(bike);
+
+        Vehicle vFiesta = vehicleRepository.save(Vehicle.builder()
+                .registrationNumber("FG-556-RL").brand("Ford").model("Fiesta")
+                .year(2017).fuelType("Essence").mileage(119500)
+                .nextMotDate(LocalDate.now().plusMonths(1))
+                .nextServiceDate(LocalDate.now().minusDays(10))
+                .notes("Priorité entretien: usage intensif urbain")
+                .client(cLaura).garage(garage1).build());
+
+        Vehicle vSprinter = vehicleRepository.save(Vehicle.builder()
+                .registrationNumber("FL-902-MT").brand("Mercedes").model("Sprinter")
+                .year(2022).fuelType("Diesel").mileage(84500)
+                .nextServiceDate(LocalDate.now().plusWeeks(2))
+                .client(cEntreprise).garage(garage1).build());
+
+        Vehicle vMini = vehicleRepository.save(Vehicle.builder()
+                .registrationNumber("HJ-778-QL").brand("Mini").model("Cooper")
+                .year(2018).fuelType("Essence").mileage(74000)
+                .nextMotDate(LocalDate.now().plusMonths(2))
+                .client(cYanis).garage(garage2).build());
+
+        Vehicle vPartner = vehicleRepository.save(Vehicle.builder()
+                .registrationNumber("LK-431-ZN").brand("Peugeot").model("Partner")
+                .year(2021).fuelType("Diesel").mileage(98500)
+                .nextServiceDate(LocalDate.now().plusMonths(1))
+                .notes("Véhicule flotte - intervention rapide demandée")
+                .client(cEntreprise).garage(garage2).build());
+
+        vehicleRepository.save(Vehicle.builder()
+                .brand("B'Twin")
+                .model("Riverside 500")
+                .year(2022)
+                .serialNumber("BTW2022RIV5002")
+                .vehicleType(VehicleType.CYCLE)
+                .notes("VTC utilisé quotidiennement")
+                .client(cycleClient)
+                .garage(cycleGarage)
+                .build());
 
         log.info("  Véhicules créés : 5 pour garage 1, 3 pour garage 2, 1 pour cycle shop");
 
@@ -519,6 +584,30 @@ public class DataSeeder implements CommandLineRunner {
                 today.plusDays(4), LocalTime.of(14, 30), AppointmentStatus.PENDING,
                 null, null);
 
+        saveAppointment(garage1, cLaura, vFiesta, sDiag1, mechanic,
+                today.minusDays(12), LocalTime.of(8, 30), AppointmentStatus.COMPLETED,
+                "Batterie changée après diagnostic défaut alternateur", "Le voyant batterie s'allume de façon intermittente");
+
+        saveAppointment(garage1, cEntreprise, vSprinter, sFreins1, mechanic,
+                today.plusDays(2), LocalTime.of(15, 0), AppointmentStatus.CONFIRMED,
+                null, "Le véhicule est immobilisé la nuit, intervention souhaitée l'après-midi");
+
+        saveAppointment(garage2, cYanis, vMini, sEmbray2, mechanic2,
+                today.plusDays(7), LocalTime.of(10, 30), AppointmentStatus.PENDING,
+                null, "Pédale d'embrayage dure et vibration en 2e");
+
+        saveAppointment(garage2, cEntreprise, vPartner, sSusp2, mechanic2,
+                today.minusDays(2), LocalTime.of(16, 0), AppointmentStatus.CANCELLED,
+                "Pièces non disponibles, reprogrammation nécessaire", "Je préfère reporter après réception des pièces");
+
+        saveAppointment(cycleGarage, cycleClient, bike, cycleRevision, cycleMechanic,
+                today.plusDays(1), LocalTime.of(11, 0), AppointmentStatus.CONFIRMED,
+                null, "Préparer le vélo pour un trajet longue distance");
+
+        saveAppointment(cycleGarage, cycleClient, bike, cycleRepair, cycleMechanic,
+                today.minusDays(6), LocalTime.of(9, 30), AppointmentStatus.COMPLETED,
+                "Chambre à air remplacée + contrôle pression", null);
+
         log.info("  Rendez-vous créés : 9 pour garage 1, 3 pour garage 2");
 
         // ── Ordres de réparation Garage 1 ────────────────────────
@@ -590,6 +679,25 @@ public class DataSeeder implements CommandLineRunner {
         saveRepairOrderLine(ro5, "Filtre à huile", 1, "3.00", "PART");
         saveRepairOrderLine(ro5, "Main d'oeuvre", 1, "30.00", "LABOR");
 
+        RepairOrder ro6 = RepairOrder.builder()
+                .orderNumber("OR-20260210-0006").status(RepairOrderStatus.PENDING)
+                .description("Préparation remplacement embrayage Mini Cooper")
+                .notes("Attente validation client + acompte")
+                .laborHours(new BigDecimal("0.00")).hourlyRate(new BigDecimal("60.00"))
+                .totalParts(new BigDecimal("0.00")).totalLabor(new BigDecimal("0.00"))
+                .totalAmount(new BigDecimal("0.00"))
+                .garage(garage2).client(cYanis).vehicle(vMini).mechanic(mechanic2)
+                .build();
+        repairOrderRepository.save(ro6);
+
+        RepairOrder ro7 = RepairOrder.builder()
+                .orderNumber("OR-20260211-0007").status(RepairOrderStatus.CANCELLED)
+                .description("Carrosserie utilitaire - intervention annulée")
+                .notes("Client indisponible sur la période")
+                .garage(garage2).client(cEntreprise).vehicle(vPartner).mechanic(mechanic2)
+                .build();
+        repairOrderRepository.save(ro7);
+
         log.info("  Ordres de réparation créés : 4 pour garage 1, 1 pour garage 2");
 
         // ── Devis Garage 1 ───────────────────────────────────────
@@ -645,6 +753,18 @@ public class DataSeeder implements CommandLineRunner {
         saveQuoteLine(q4, "Volant moteur LUK", 1, "220.00", "20.00");
         saveQuoteLine(q4, "Main d'oeuvre (5h)", 1, "300.00", "20.00");
 
+        Quote q5 = Quote.builder()
+                .quoteNumber("DEV-20251210-0005").status(QuoteStatus.EXPIRED)
+                .validUntil(LocalDate.now().minusDays(20))
+                .totalHt(new BigDecimal("140.83")).totalTva(new BigDecimal("28.17"))
+                .totalTtc(new BigDecimal("169.00"))
+                .notes("Devis expiré sans retour client")
+                .garage(garage2).client(cYanis).vehicle(vMini)
+                .build();
+        q5 = quoteRepository.save(q5);
+        saveQuoteLine(q5, "Révision intermédiaire", 1, "69.00", "20.00");
+        saveQuoteLine(q5, "Remplacement bougies", 1, "100.00", "20.00");
+
         log.info("  Devis créés : 3 pour garage 1, 1 pour garage 2");
 
         // ── Factures Garage 1 ────────────────────────────────────
@@ -699,6 +819,31 @@ public class DataSeeder implements CommandLineRunner {
         saveInvoiceLine(inv4, "Huile + filtre", 1, "35.90", "20.00");
         saveInvoiceLine(inv4, "Main d'oeuvre (0.5h)", 1, "30.00", "20.00");
 
+        Invoice inv5 = Invoice.builder()
+                .invoiceNumber("FA-202602-0005").status(InvoiceStatus.DRAFT)
+                .issueDate(LocalDate.now())
+                .dueDate(LocalDate.now().plusDays(30))
+                .totalHt(new BigDecimal("320.83")).totalTva(new BigDecimal("64.17"))
+                .totalTtc(new BigDecimal("385.00"))
+                .notes("Brouillon avant envoi au client flotte")
+                .garage(garage1).client(cEntreprise)
+                .build();
+        inv5 = invoiceRepository.save(inv5);
+        saveInvoiceLine(inv5, "Préparation intervention flotte", 1, "185.00", "20.00");
+        saveInvoiceLine(inv5, "Pièces de freinage", 1, "200.00", "20.00");
+
+        Invoice inv6 = Invoice.builder()
+                .invoiceNumber("FA-202511-0006").status(InvoiceStatus.CANCELLED)
+                .issueDate(LocalDate.now().minusDays(90))
+                .dueDate(LocalDate.now().minusDays(60))
+                .totalHt(new BigDecimal("191.67")).totalTva(new BigDecimal("38.33"))
+                .totalTtc(new BigDecimal("230.00"))
+                .notes("Facture annulée suite à avoir")
+                .garage(garage2).client(cYanis)
+                .build();
+        inv6 = invoiceRepository.save(inv6);
+        saveInvoiceLine(inv6, "Intervention annulée", 1, "230.00", "20.00");
+
         log.info("  Factures créées : 3 pour garage 1, 1 pour garage 2");
 
         // ── Notifications ────────────────────────────────────────
@@ -742,7 +887,12 @@ public class DataSeeder implements CommandLineRunner {
                 .title("RDV annulé").message("Thomas Petit a annulé son RDV carrosserie du " + today.minusDays(1) + ".")
                 .read(true).garage(garage1).user(owner1).build());
 
-        log.info("  Notifications créées : 8");
+        notificationRepository.save(Notification.builder()
+                .type(NotificationType.REPAIR_STARTED)
+                .title("Réparation démarrée").message("L'ordre OR-20260202-0002 est passé en cours d'exécution.")
+                .read(false).garage(garage1).user(owner1).build());
+
+        log.info("  Notifications créées : 9");
         log.info("=== Données de test insérées avec succès ===");
         log.info("  Connexion : admin@monpetitatelier.fr / {}", DEFAULT_PASSWORD);
         log.info("  Connexion : pierre.martin@monpetitatelier.fr / {}", DEFAULT_PASSWORD);
