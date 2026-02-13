@@ -62,6 +62,22 @@ export class AuthService {
     this.currentUserSubject.next(response);
   }
 
+  forgotPassword(email: string): Observable<any> {
+    return this.http.post(`${this.apiUrl}/auth/forgot-password`, { email });
+  }
+
+  resetPassword(token: string, newPassword: string): Observable<any> {
+    return this.http.post(`${this.apiUrl}/auth/reset-password`, { token, newPassword });
+  }
+
+  setPassword(token: string, password: string): Observable<any> {
+    return this.http.post(`${this.apiUrl}/auth/set-password`, { token, password });
+  }
+
+  validateToken(token: string): Observable<any> {
+    return this.http.get(`${this.apiUrl}/auth/validate-token/${token}`);
+  }
+
   private loadUserFromStorage(): void {
     const userJson = localStorage.getItem(this.USER_KEY);
     if (userJson) {

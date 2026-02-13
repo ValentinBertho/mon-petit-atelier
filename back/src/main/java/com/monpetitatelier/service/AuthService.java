@@ -1,6 +1,8 @@
 package com.monpetitatelier.service;
 
 import com.monpetitatelier.entity.User;
+import com.monpetitatelier.entity.VerificationToken;
+import com.monpetitatelier.entity.enums.TokenType;
 import com.monpetitatelier.entity.enums.UserRole;
 import com.monpetitatelier.exception.ConflictException;
 import com.monpetitatelier.exception.ResourceNotFoundException;
@@ -26,6 +28,8 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtTokenProvider jwtTokenProvider;
+    private final VerificationTokenService verificationTokenService;
+    private final EmailService emailService;
 
     @Transactional
     public User register(String email, String password, String firstName, String lastName, String phone, UserRole role) {
@@ -105,5 +109,69 @@ public class AuthService {
         }
 
         return userRepository.save(user);
+    }
+
+    @Transactional
+    public void sendFirstConnectionEmail(String email) {
+        User user = getCurrentUser(email);
+
+        // Create verification token (valid for 24 hours)
+        VerificationToken token = verificationTokenService.createToken(user, TokenType.FIRST_CONNECTION, 24);
+
+        // Send email
+        emailService.sendFirstConnectionEmail(user.getEmail(), user.getFirstName(), token.getToken());
+    }
+
+    @Transactional
+    public void requestPasswordReset(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User", "email", email));
+
+        // Create verification token (valid for 1 hour)
+        VerificationToken token = verificationTokenService.createToken(user, TokenType.PASSWORD_RESET, 1);
+
+        // Send email
+        emailService.sendPasswordResetEmail(user.getEmail(), user.getFirstName(), token.getToken());
+    }
+
+    @Transactional
+    public void resetPassword(String tokenString, String newPassword) {
+        // Validate token
+        VerificationToken token = verificationTokenService.validateToken(tokenString);
+
+        if (token.getType() != TokenType.PASSWORD_RESET) {
+            throw new IllegalStateException("Invalid token type for password reset");
+        }
+
+        // Update password
+        User user = token.getUser();
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+
+        // Mark token as used
+        verificationTokenService.markTokenAsUsed(token);
+    }
+
+    @Transactional
+    public void setPasswordFirstConnection(String tokenString, String newPassword) {
+        // Validate token
+        VerificationToken token = verificationTokenService.validateToken(tokenString);
+
+        if (token.getType() != TokenType.FIRST_CONNECTION) {
+            throw new IllegalStateException("Invalid token type for first connection");
+        }
+
+        // Set password
+        User user = token.getUser();
+        user.setPassword(passwordEncoder.encode(newPassword));
+        user.setEnabled(true);
+        userRepository.save(user);
+
+        // Mark token as used
+        verificationTokenService.markTokenAsUsed(token);
+    }
+
+    public VerificationToken validateTokenAndGetUser(String tokenString) {
+        return verificationTokenService.validateToken(tokenString);
     }
 }
