@@ -1,0 +1,71 @@
+databaseChangeLog:
+  - changeSet:
+      id: 007-create-verification-tokens-table
+      author: claude
+      changes:
+        - createTable:
+            tableName: verification_tokens
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: token
+                  type: varchar(64)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: user_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_verification_token_user
+                    references: users(id)
+              - column:
+                  name: type
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: expiry_date
+                  type: timestamp
+                  constraints:
+                    nullable: false
+              - column:
+                  name: used
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+        - createIndex:
+            tableName: verification_tokens
+            indexName: idx_verification_token_token
+            columns:
+              - column:
+                  name: token
+        - createIndex:
+            tableName: verification_tokens
+            indexName: idx_verification_token_user_id
+            columns:
+              - column:
+                  name: user_id
+        - createIndex:
+            tableName: verification_tokens
+            indexName: idx_verification_token_expiry_date
+            columns:
+              - column:
+                  name: expiry_date
