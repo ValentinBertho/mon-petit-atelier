@@ -51,12 +51,12 @@ databaseChangeLog:
         # Add comment for GDPR compliance
         - sql:
             comment: "GDPR compliance fields for client data management"
-            sql: COMMENT ON COLUMN clients.consent_date IS 'Date when client gave initial consent for data processing'
+            sql: "COMMENT ON COLUMN clients.consent_date IS 'Date when client gave initial consent for data processing'"
         - sql:
-            sql: COMMENT ON COLUMN clients.consent_withdrawn_date IS 'Date when client withdrew consent (GDPR Article 7)'
+            sql: "COMMENT ON COLUMN clients.consent_withdrawn_date IS 'Date when client withdrew consent (GDPR Article 7)'"
         - sql:
-            sql: COMMENT ON COLUMN clients.marketing_consent IS 'Client consent for marketing communications'
+            sql: "COMMENT ON COLUMN clients.marketing_consent IS 'Client consent for marketing communications'"
         - sql:
-            sql: COMMENT ON COLUMN clients.anonymized IS 'Flag indicating if client data has been anonymized (right to be forgotten)'
+            sql: "COMMENT ON COLUMN clients.anonymized IS 'Flag indicating if client data has been anonymized (right to be forgotten)'"
         - sql:
-            sql: COMMENT ON COLUMN clients.preferred_communication_channel IS 'Preferred channel for communications: EMAIL, SMS, PHONE, NONE'
+            sql: "COMMENT ON COLUMN clients.preferred_communication_channel IS 'Preferred channel for communications - EMAIL, SMS, PHONE, NONE'"
