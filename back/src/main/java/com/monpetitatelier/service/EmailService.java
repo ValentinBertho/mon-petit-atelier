@@ -14,7 +14,6 @@ import org.springframework.stereotype.Service;
 import java.util.Map;
 
 @Service
-@RequiredArgsConstructor
 @Slf4j
 public class EmailService {
 
@@ -22,8 +21,25 @@ public class EmailService {
     private final MailProperties mailProperties;
     private final AppProperties appProperties;
 
+    public EmailService(
+            @org.springframework.beans.factory.annotation.Autowired(required = false) JavaMailSender mailSender,
+            MailProperties mailProperties,
+            AppProperties appProperties
+    ) {
+        this.mailSender = mailSender;
+        this.mailProperties = mailProperties;
+        this.appProperties = appProperties;
+    }
+
     @Async
     public void sendEmail(String to, String subject, String htmlContent) {
+        // Dev mode: log emails instead of sending them
+        if (!mailProperties.isEnabled() || mailSender == null) {
+            logEmail(to, subject, htmlContent);
+            return;
+        }
+
+        // Production mode: send actual email
         try {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
@@ -34,14 +50,27 @@ public class EmailService {
             helper.setText(htmlContent, true);
 
             mailSender.send(message);
-            log.info("Email sent successfully to: {}", to);
+            log.info("✅ Email sent successfully to: {}", to);
         } catch (MessagingException e) {
-            log.error("Failed to send email to: {}", to, e);
+            log.error("❌ Failed to send email to: {}", to, e);
             throw new RuntimeException("Failed to send email", e);
         } catch (Exception e) {
-            log.error("Unexpected error sending email to: {}", to, e);
+            log.error("❌ Unexpected error sending email to: {}", to, e);
             throw new RuntimeException("Unexpected error sending email", e);
         }
+    }
+
+    private void logEmail(String to, String subject, String htmlContent) {
+        log.info("\n" +
+                "════════════════════════════════════════════════════════════════════════\n" +
+                "📧 EMAIL (DEV MODE - Not actually sent)\n" +
+                "════════════════════════════════════════════════════════════════════════\n" +
+                "To: {}\n" +
+                "Subject: {}\n" +
+                "════════════════════════════════════════════════════════════════════════\n" +
+                "Content:\n{}\n" +
+                "════════════════════════════════════════════════════════════════════════",
+                to, subject, htmlContent);
     }
 
     public void sendFirstConnectionEmail(String to, String firstName, String token) {

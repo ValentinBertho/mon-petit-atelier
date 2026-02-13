@@ -10,6 +10,7 @@ import org.springframework.context.annotation.Configuration;
 @Getter
 @Setter
 public class MailProperties {
+    private boolean enabled = false;  // Default to false (dev mode)
     private String from;
     private String fromName;
 }

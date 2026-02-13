@@ -36,7 +36,24 @@ app:
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:4200}
   mail:
+    enabled: ${MAIL_ENABLED:false}  # Set to false in dev to log emails instead of sending
     from: ${MAIL_FROM:noreply@monpetitatelier.com}
     from-name: ${MAIL_FROM_NAME:Mon Petit Atelier}
   frontend:
     url: ${FRONTEND_URL:http://localhost:4200}
+
+# Spring Mail Configuration (only needed when app.mail.enabled=true)
+spring.mail:
+  host: ${MAIL_HOST:smtp.example.com}
+  port: ${MAIL_PORT:587}
+  username: ${MAIL_USERNAME:}
+  password: ${MAIL_PASSWORD:}
+  properties:
+    mail:
+      smtp:
+        auth: true
+        starttls:
+          enable: true
+        connectiontimeout: 5000
+        timeout: 5000
+        writetimeout: 5000
