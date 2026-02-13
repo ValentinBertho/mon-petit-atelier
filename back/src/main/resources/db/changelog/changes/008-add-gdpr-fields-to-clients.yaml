@@ -1,0 +1,62 @@
+databaseChangeLog:
+  - changeSet:
+      id: 008-add-gdpr-fields-to-clients
+      author: claude
+      changes:
+        # Add GDPR consent tracking fields
+        - addColumn:
+            tableName: clients
+            columns:
+              - column:
+                  name: consent_date
+                  type: timestamp
+              - column:
+                  name: consent_withdrawn_date
+                  type: timestamp
+              - column:
+                  name: marketing_consent
+                  type: boolean
+                  defaultValueBoolean: false
+              - column:
+                  name: marketing_consent_date
+                  type: timestamp
+              - column:
+                  name: preferred_communication_channel
+                  type: varchar(20)
+                  defaultValue: 'EMAIL'
+              - column:
+                  name: data_retention_until
+                  type: timestamp
+              - column:
+                  name: anonymized
+                  type: boolean
+                  defaultValueBoolean: false
+
+        # Create index for anonymized clients (for cleanup queries)
+        - createIndex:
+            tableName: clients
+            indexName: idx_clients_anonymized
+            columns:
+              - column:
+                  name: anonymized
+
+        # Create index for marketing consent (for filtering)
+        - createIndex:
+            tableName: clients
+            indexName: idx_clients_marketing_consent
+            columns:
+              - column:
+                  name: marketing_consent
+
+        # Add comment for GDPR compliance
+        - sql:
+            comment: "GDPR compliance fields for client data management"
+            sql: COMMENT ON COLUMN clients.consent_date IS 'Date when client gave initial consent for data processing'
+        - sql:
+            sql: COMMENT ON COLUMN clients.consent_withdrawn_date IS 'Date when client withdrew consent (GDPR Article 7)'
+        - sql:
+            sql: COMMENT ON COLUMN clients.marketing_consent IS 'Client consent for marketing communications'
+        - sql:
+            sql: COMMENT ON COLUMN clients.anonymized IS 'Flag indicating if client data has been anonymized (right to be forgotten)'
+        - sql:
+            sql: COMMENT ON COLUMN clients.preferred_communication_channel IS 'Preferred channel for communications: EMAIL, SMS, PHONE, NONE'

@@ -174,6 +174,11 @@ public class PublicController {
             return;
         }
 
+        // GDPR: Track consent date if not already set
+        if (client.getConsentDate() == null) {
+            client.setConsentDate(java.time.LocalDateTime.now());
+        }
+
         // Check if client already has a user account
         if (client.getUser() != null) {
             // Client already has account, nothing to do
