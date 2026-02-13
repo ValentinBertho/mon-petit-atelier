@@ -14,9 +14,7 @@ Notre solution permet aux professionnels de l'automobile de digitaliser l'ensemb
 - **Perte de clientèle** : Difficulté pour les clients de prendre rendez-vous en dehors des heures d'ouverture
 - **Suivi administratif complexe** : Gestion des devis, ordres de réparation, factures dispersés
 - **Communication inefficace** : Échanges par téléphone, manque de traçabilité
-- **Impossibilité de gérer plusieurs ateliers** : Absence d'outils multi-sites
-
-### Pour les clients :
+- ### Pour les clients :
 
 - **Prise de rendez-vous laborieuse** : Obligation d'appeler pendant les heures ouvrées
 - **Manque de transparence** : Difficulté à suivre l'avancement des réparations
@@ -64,13 +62,6 @@ Mon Petit Atelier est une **plateforme tout-en-un** qui centralise :
 - Notifications automatiques par email/SMS
 - Historique des échanges sauvegardé
 - Transparence totale pour le client
-
-### 🏢 Multi-ateliers
-
-- Gestion de plusieurs garages depuis une seule plateforme
-- Catalogue de services indépendant par atelier
-- Équipes et disponibilités spécifiques
-- Vision consolidée ou par établissement
 
 ### 📊 Tableau de bord temps réel
 
@@ -122,36 +113,29 @@ Portail self-service pour les clients :
 - Mises à jour automatiques sans interruption
 - Haute disponibilité garantie
 
-### ## Public cible
+### Public cible
 
 ### Garages automobiles
 
-- Garages indépendants de toutes tailles (1 à 50+ employés)
-- Réseaux de garages avec plusieurs établissements
-- Ateliers spécialisés (carrosserie, pneumatiques, révision, etc.)
-
-### Ateliers cycle
+- Garages indépendants de toutes tailles (1 à 5 employés)
+  
+  
+  
+  ### Ateliers cycle
 
 - Ateliers indépendants
   
   
-  
-  ### Caractéristiques communes
-
-- Besoin de moderniser leur gestion
-- Volonté d'améliorer l'expérience client
-- Recherche d'efficacité opérationnelle
-- Ambition de croissance
 
 ## Avantages concurrentiels
 
 ### ✅ Solution complète
 
-Contrairement aux solutions partielles, Mon Petit Atelier couvre **100% du cycle de vie** d'une intervention, de la prise de rendez-vous à la facturation.### 
+Contrairement aux solutions partielles, Mon Petit Atelier couvre **100% du cycle de vie** d'une intervention, de la prise de rendez-vous à la facturation.
 
 ### ✅ Expérience client supérieure
 
-Portail client dédié offrant autonomie et transparence, rare dans le secteur automobile.
+Portail client dédié offrant autonomie et transparence.
 
 ### ✅ Documents professionnels
 
@@ -169,31 +153,7 @@ Stack technique récent garantissant évolutivité, sécurité et performance.
 
 Interface intuitive ne nécessitant aucune formation technique approfondie.
 
-## 
-
 ## Conformité et sécurité
 
 - **RGPD** : Conforme aux réglementations européennes sur la protection des données
-- **Hébergement** : Données hébergées en France (option EU)
-- **Sécurité** : Chiffrement SSL/TLS, authentification forte, sauvegardes quotidiennes
-- **Certifications** : ISO 27001 (en cours)
-
-## Évolutivité
-
-Mon Petit Atelier est conçu pour grandir avec votre entreprise :
-
-- Support de 1 à 100+ ateliers
-- De 10 à 100 000+ clients
-- Extensibilité des fonctionnalités via API
-- Intégrations possibles avec logiciels métier (ERP, comptabilité)
-
-## Support et accompagnement
-
-- **Onboarding** : Formation personnalisée de 2h pour démarrer rapidement
-- **Support technique** : Par email, chat et téléphone (horaires ouvrés)
-- **Documentation** : Guides utilisateurs et vidéos tutoriels
-- **Mises à jour** : Nouvelles fonctionnalités régulières sans surcoût
-
----
-
-**Mon Petit Atelier transforme la gestion de votre activité automobile en expérience digitale moderne, pour vous concentrer sur votre cœur de métier : la mécanique.**
+- 
