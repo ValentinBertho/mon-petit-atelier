@@ -72,7 +72,10 @@
         </div>
 
         <div class="form-group">
-          <label for="password">Mot de passe</label>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <label for="password">Mot de passe</label>
+            <a routerLink="/auth/forgot-password" style="font-size: 0.875rem; color: #007bff; text-decoration: none;">Mot de passe oublié ?</a>
+          </div>
           <input
             id="password"
             type="password"
@@ -93,6 +96,7 @@
 
       <div class="auth-footer">
         <p>Pas encore de compte ? <a routerLink="/register">Creer un compte</a></p>
+        <!-- <p>Interessé ? <a routerLink="/register-mechanic">Créer mon garage</a></p> -->
       </div>
     </div>
   </div>

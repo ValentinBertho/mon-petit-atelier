@@ -1,21 +1,24 @@
 package com.monpetitatelier.controller;
 
 import com.monpetitatelier.dto.request.AppointmentRequest;
+import com.monpetitatelier.dto.request.CheckClientRequest;
 import com.monpetitatelier.dto.response.*;
 import com.monpetitatelier.entity.*;
 import com.monpetitatelier.entity.enums.AppointmentStatus;
-import com.monpetitatelier.service.AppointmentService;
-import com.monpetitatelier.service.ClientService;
-import com.monpetitatelier.service.GarageManagementService;
-import com.monpetitatelier.service.VehicleService;
+import com.monpetitatelier.entity.enums.UserRole;
+import com.monpetitatelier.repository.ClientRepository;
+import com.monpetitatelier.repository.UserRepository;
+import com.monpetitatelier.service.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -30,6 +33,21 @@ public class PublicController {
     private final AppointmentService appointmentService;
     private final ClientService clientService;
     private final VehicleService vehicleService;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final AuthService authService;
+    private final EmailService emailService;
+    private final ClientRepository clientRepository;
+
+    @PostMapping("/check")
+    public ResponseEntity<CheckClientResponse> checkClientExists(@Valid @RequestBody CheckClientRequest request) {
+        CheckClientResponse response = clientService.checkClientExists(
+                request.getEmail(),
+                request.getPhone(),
+                request.getRegistrationNumber()
+        );
+        return ResponseEntity.ok(response);
+    }
 
     @GetMapping("/garages/{slug}")
     public ResponseEntity<GaragePublicResponse> getGaragePublicPage(@PathVariable String slug) {
@@ -116,8 +134,8 @@ public class PublicController {
         // Find or create vehicle
         Vehicle vehicle = null;
         if (request.getRegistrationNumber() != null && !request.getRegistrationNumber().isBlank()) {
-            vehicle = vehicleService.findByRegistrationNumberAndGarageId(
-                    request.getRegistrationNumber(), garage.getId())
+            vehicle = vehicleService.findByRegistrationNumber(
+                    request.getRegistrationNumber())
                     .orElseGet(() -> {
                         Vehicle newVehicle = Vehicle.builder()
                                 .registrationNumber(request.getRegistrationNumber())
@@ -145,7 +163,81 @@ public class PublicController {
                 .build();
 
         Appointment saved = appointmentService.createAppointment(garage.getId(), appointment);
+
+        // Handle client authentication scenarios
+        handleClientAuthentication(client, saved, garage);
+
         return ResponseEntity.status(HttpStatus.CREATED).body(mapToAppointmentResponse(saved));
+    }
+
+    private void handleClientAuthentication(Client client, Appointment appointment, Garage garage) {
+        // Only handle if client has email
+        if (client.getEmail() == null || client.getEmail().isBlank()) {
+            return;
+        }
+
+        // GDPR: Track consent date if not already set
+        boolean consentUpdated = false;
+        if (client.getConsentDate() == null) {
+            client.setConsentDate(java.time.LocalDateTime.now());
+            consentUpdated = true;
+        }
+
+        // Check if client already has a user account
+        if (client.getUser() != null) {
+            // Client already has account, save consent if updated
+            if (consentUpdated) {
+                clientRepository.save(client);
+            }
+            return;
+        }
+
+        // Check if a user with this email already exists
+        java.util.Optional<User> existingUser = userRepository.findByEmail(client.getEmail());
+        if (existingUser.isPresent()) {
+            // Link existing user to client
+            client.setUser(existingUser.get());
+            clientRepository.save(client);
+            return;
+        }
+
+        // Create new user account for client
+        User newUser = User.builder()
+                .email(client.getEmail())
+                .password(passwordEncoder.encode(UUID.randomUUID().toString())) // Temporary password
+                .firstName(client.getFirstName())
+                .lastName(client.getLastName())
+                .phone(client.getPhone())
+                .role(UserRole.CLIENT)
+                .enabled(true)
+                .build();
+
+        User savedUser = userRepository.save(newUser);
+        client.setUser(savedUser);
+        clientRepository.save(client);
+
+        // Send first connection email
+        try {
+            authService.sendFirstConnectionEmail(client.getEmail());
+        } catch (Exception e) {
+            // Log error but don't fail the appointment creation
+            // The user can still use password reset flow
+        }
+
+        // Send appointment confirmation email
+        try {
+            String formattedDate = appointment.getStartTime()
+                    .format(DateTimeFormatter.ofPattern("dd/MM/yyyy à HH:mm"));
+            emailService.sendAppointmentConfirmationEmail(
+                    client.getEmail(),
+                    client.getFirstName(),
+                    garage.getName(),
+                    formattedDate,
+                    appointment.getService() != null ? appointment.getService().getName() : "Service"
+            );
+        } catch (Exception e) {
+            // Log error but don't fail
+        }
     }
 
     private AppointmentResponse mapToAppointmentResponse(Appointment appointment) {

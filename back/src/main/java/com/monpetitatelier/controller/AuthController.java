@@ -1,12 +1,11 @@
 package com.monpetitatelier.controller;
 
-import com.monpetitatelier.dto.request.ChangePasswordRequest;
-import com.monpetitatelier.dto.request.LoginRequest;
-import com.monpetitatelier.dto.request.RegisterRequest;
-import com.monpetitatelier.dto.request.UpdateProfileRequest;
+import com.monpetitatelier.dto.request.*;
 import com.monpetitatelier.dto.response.AuthResponse;
+import com.monpetitatelier.dto.response.TokenValidationResponse;
 import com.monpetitatelier.entity.Client;
 import com.monpetitatelier.entity.User;
+import com.monpetitatelier.entity.VerificationToken;
 import com.monpetitatelier.entity.enums.UserRole;
 import com.monpetitatelier.repository.ClientRepository;
 import com.monpetitatelier.service.AuthService;
@@ -176,6 +175,53 @@ public class AuthController {
                 .build();
 
         return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<?> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        try {
+            authService.requestPasswordReset(request.getEmail());
+            return ResponseEntity.ok(Map.of(
+                    "message", "Si un compte existe avec cet email, un lien de réinitialisation a été envoyé"
+            ));
+        } catch (Exception e) {
+            // Return success even if user doesn't exist (security best practice)
+            return ResponseEntity.ok(Map.of(
+                    "message", "Si un compte existe avec cet email, un lien de réinitialisation a été envoyé"
+            ));
+        }
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<?> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        authService.resetPassword(request.getToken(), request.getNewPassword());
+        return ResponseEntity.ok(Map.of("message", "Mot de passe réinitialisé avec succès"));
+    }
+
+    @PostMapping("/set-password")
+    public ResponseEntity<?> setPassword(@Valid @RequestBody SetPasswordRequest request) {
+        authService.setPasswordFirstConnection(request.getToken(), request.getPassword());
+        return ResponseEntity.ok(Map.of("message", "Mot de passe défini avec succès"));
+    }
+
+    @GetMapping("/validate-token/{token}")
+    public ResponseEntity<TokenValidationResponse> validateToken(@PathVariable String token) {
+        try {
+            VerificationToken verificationToken = authService.validateTokenAndGetUser(token);
+            User user = verificationToken.getUser();
+
+            return ResponseEntity.ok(TokenValidationResponse.builder()
+                    .valid(true)
+                    .message("Token valide")
+                    .userEmail(user.getEmail())
+                    .userFirstName(user.getFirstName())
+                    .build());
+        } catch (Exception e) {
+            return ResponseEntity.ok(TokenValidationResponse.builder()
+                    .valid(false)
+                    .message(e.getMessage())
+                    .build());
+        }
     }
 
     private UUID resolveClientId(User user) {

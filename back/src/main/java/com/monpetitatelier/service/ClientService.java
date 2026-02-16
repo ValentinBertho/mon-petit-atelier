@@ -1,5 +1,6 @@
 package com.monpetitatelier.service;
 
+import com.monpetitatelier.dto.response.CheckClientResponse;
 import com.monpetitatelier.entity.Client;
 import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.exception.ResourceNotFoundException;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -105,5 +107,65 @@ public class ClientService {
     public void deleteClient(UUID id, UUID garageId) {
         Client client = getClientById(id, garageId);
         clientRepository.delete(client);
+    }
+
+    public CheckClientResponse checkClientExists(String email, String phone, String registrationNumber) {
+        Client client = null;
+
+        // Try to find client by email first
+        if (email != null && !email.isBlank()) {
+            Optional<Client> byEmail = clientRepository.findByEmail(email);
+            if (byEmail.isPresent()) {
+                client = byEmail.get();
+            }
+        }
+
+        // If not found by email, try by phone
+        if (client == null && phone != null && !phone.isBlank()) {
+            Optional<Client> byPhone = clientRepository.findByPhone(phone);
+            if (byPhone.isPresent()) {
+                client = byPhone.get();
+            }
+        }
+
+        // If still not found, try by vehicle registration number
+        if (client == null && registrationNumber != null && !registrationNumber.isBlank()) {
+            Optional<Client> byPlate = clientRepository.findByVehicleRegistrationNumber(registrationNumber);
+            if (byPlate.isPresent()) {
+                client = byPlate.get();
+            }
+        }
+
+        // Client not found
+        if (client == null) {
+            return CheckClientResponse.builder()
+                    .exists(false)
+                    .hasUserAccount(false)
+                    .hasPassword(false)
+                    .message("Nouveau client - un compte sera créé lors de la réservation")
+                    .build();
+        }
+
+        // Client found, check if has user account
+        boolean hasUserAccount = client.getUser() != null;
+        boolean hasPassword = hasUserAccount && client.getUser().getPassword() != null
+                && !client.getUser().getPassword().isEmpty();
+
+        String message;
+        if (!hasUserAccount) {
+            message = "Client trouvé - un email de première connexion sera envoyé";
+        } else if (hasPassword) {
+            message = "Compte existant - veuillez vous connecter pour prendre rendez-vous";
+        } else {
+            message = "Compte créé mais mot de passe non défini - un email de configuration sera envoyé";
+        }
+
+        return CheckClientResponse.builder()
+                .exists(true)
+                .clientId(client.getId())
+                .hasUserAccount(hasUserAccount)
+                .hasPassword(hasPassword)
+                .message(message)
+                .build();
     }
 }

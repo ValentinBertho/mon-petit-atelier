@@ -2,6 +2,8 @@ package com.monpetitatelier.repository;
 
 import com.monpetitatelier.entity.Vehicle;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -17,7 +19,11 @@ public interface VehicleRepository extends JpaRepository<Vehicle, UUID> {
 
     Optional<Vehicle> findByIdAndGarageId(UUID id, UUID garageId);
 
-    Optional<Vehicle> findByRegistrationNumberAndGarageId(String registrationNumber, UUID garageId);
+    Optional<Vehicle> findByRegistrationNumber(String registrationNumber);
+
+    @Query("SELECT v FROM Vehicle v WHERE " +
+            "REPLACE(REPLACE(v.registrationNumber, '-', ''), '.', '') = :cleanedNumber")
+    Optional<Vehicle> findByCleanedRegistrationNumber(@Param("cleanedNumber") String cleanedNumber);
 
     long countByGarageId(UUID garageId);
 }

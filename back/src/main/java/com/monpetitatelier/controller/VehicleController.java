@@ -3,8 +3,12 @@ package com.monpetitatelier.controller;
 import com.monpetitatelier.dto.request.VehicleRequest;
 import com.monpetitatelier.dto.response.VehicleResponse;
 import com.monpetitatelier.dto.response.RepairOrderResponse;
+import com.monpetitatelier.entity.Garage;
+import com.monpetitatelier.entity.GarageService;
 import com.monpetitatelier.entity.Vehicle;
 import com.monpetitatelier.entity.RepairOrder;
+import com.monpetitatelier.entity.enums.VehicleType;
+import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.repository.RepairOrderRepository;
 import com.monpetitatelier.service.VehicleService;
 import jakarta.validation.Valid;
@@ -15,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -26,6 +31,7 @@ public class VehicleController {
 
     private final VehicleService vehicleService;
     private final RepairOrderRepository repairOrderRepository;
+    private final GarageRepository garageRepository;
 
     @GetMapping
     public ResponseEntity<List<VehicleResponse>> listVehicles(@PathVariable UUID garageId) {
@@ -47,6 +53,20 @@ public class VehicleController {
     @Transactional
     public ResponseEntity<VehicleResponse> createVehicle(@PathVariable UUID garageId,
                                                          @Valid @RequestBody VehicleRequest request) {
+
+        Optional<Garage> garage = garageRepository.findByid(garageId);
+
+        if(garage.isPresent()){
+            switch (garage.get().getGarageType()) {
+                case CYCLE -> {
+                    request.setVehicleType(VehicleType.CYCLE);
+                }
+                default -> {
+                    request.setVehicleType(VehicleType.AUTO);
+                }
+            }
+        }
+
         Vehicle vehicle = Vehicle.builder()
                 .registrationNumber(request.getRegistrationNumber())
                 .vehicleType(request.getVehicleType())
@@ -70,6 +90,20 @@ public class VehicleController {
     public ResponseEntity<VehicleResponse> updateVehicle(@PathVariable UUID garageId,
                                                          @PathVariable UUID id,
                                                          @Valid @RequestBody VehicleRequest request) {
+
+        Optional<Garage> garage = garageRepository.findByid(garageId);
+
+        if(garage.isPresent()){
+            switch (garage.get().getGarageType()) {
+                case CYCLE -> {
+                    request.setVehicleType(VehicleType.CYCLE);
+                }
+                default -> {
+                    request.setVehicleType(VehicleType.AUTO);
+                }
+            }
+        }
+
         Vehicle vehicle = Vehicle.builder()
                 .registrationNumber(request.getRegistrationNumber())
                 .vehicleType(request.getVehicleType())

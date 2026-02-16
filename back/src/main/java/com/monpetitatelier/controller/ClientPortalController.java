@@ -40,6 +40,7 @@ public class ClientPortalController {
     private final AppointmentMessageService messageService;
     private final PdfGeneratorService pdfGeneratorService;
     private final PasswordEncoder passwordEncoder;
+    private final com.monpetitatelier.service.GdprService gdprService;
 
     // GET /client-portal/profile - Get client profile
     @GetMapping("/profile")
@@ -117,81 +118,6 @@ public class ClientPortalController {
         // Update password
         user.setPassword(passwordEncoder.encode(newPassword));
         return ResponseEntity.ok(Map.of("message", "Mot de passe modifié avec succès"));
-    }
-
-    // GET /client-portal/profile/export - Export personal data (RGPD)
-    @GetMapping("/profile/export")
-    public ResponseEntity<Map<String, Object>> exportPersonalData(@AuthenticationPrincipal UserPrincipal principal) {
-        Client client = getClientByUser(principal);
-
-        Map<String, Object> exportData = new LinkedHashMap<>();
-
-        // Personal information
-        Map<String, Object> personalInfo = new LinkedHashMap<>();
-        personalInfo.put("firstName", client.getFirstName());
-        personalInfo.put("lastName", client.getLastName());
-        personalInfo.put("email", client.getEmail());
-        personalInfo.put("phone", client.getPhone());
-        personalInfo.put("addressLine1", client.getAddressLine1());
-        personalInfo.put("zipCode", client.getZipCode());
-        personalInfo.put("city", client.getCity());
-        personalInfo.put("createdAt", client.getCreatedAt());
-        exportData.put("personalInfo", personalInfo);
-
-        // Vehicles
-        List<Vehicle> vehicles = vehicleRepository.findByClientId(client.getId());
-        exportData.put("vehicles", vehicles.stream().map(v -> {
-            Map<String, Object> vehicleData = new LinkedHashMap<>();
-            vehicleData.put("registrationNumber", v.getRegistrationNumber());
-            vehicleData.put("brand", v.getBrand());
-            vehicleData.put("model", v.getModel());
-            vehicleData.put("year", v.getYear());
-            return vehicleData;
-        }).collect(Collectors.toList()));
-
-        // Appointments
-        List<Appointment> appointments = appointmentRepository.findByClientId(client.getId());
-        exportData.put("appointments", appointments.stream().map(a -> {
-            Map<String, Object> aptData = new LinkedHashMap<>();
-            aptData.put("startTime", a.getStartTime());
-            aptData.put("status", a.getStatus().name());
-            aptData.put("garageName", a.getGarage() != null ? a.getGarage().getName() : null);
-            return aptData;
-        }).collect(Collectors.toList()));
-
-        exportData.put("exportDate", LocalDateTime.now());
-
-        return ResponseEntity.ok(exportData);
-    }
-
-    // DELETE /client-portal/profile - Delete account (RGPD)
-    @DeleteMapping("/profile")
-    @Transactional
-    public ResponseEntity<Map<String, String>> deleteAccount(@AuthenticationPrincipal UserPrincipal principal,
-                                                               @RequestBody Map<String, String> request) {
-        Client client = getClientByUser(principal);
-        User user = client.getUser();
-
-        String password = request.get("password");
-        if (password == null || !passwordEncoder.matches(password, user.getPassword())) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("error", "Mot de passe incorrect"));
-        }
-
-        // Anonymize data instead of complete deletion (for legal/audit reasons)
-        client.setFirstName("Utilisateur");
-        client.setLastName("Supprimé");
-        client.setEmail("deleted_" + client.getId() + "@deleted.local");
-        client.setPhone(null);
-        client.setAddressLine1(null);
-        client.setZipCode(null);
-        client.setCity(null);
-
-        user.setEmail("deleted_" + user.getId() + "@deleted.local");
-        user.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));
-        user.setEnabled(false);
-
-        return ResponseEntity.ok(Map.of("message", "Compte supprimé avec succès"));
     }
 
     // GET /client-portal/vehicles
@@ -763,6 +689,92 @@ public class ClientPortalController {
         return ResponseEntity.ok()
                 .headers(headers)
                 .body(pdfBytes);
+    }
+
+    // ========== GDPR ENDPOINTS ==========
+
+    // GET /client-portal/gdpr/export - Export all personal data (GDPR Article 20)
+    @GetMapping("/gdpr/export")
+    public ResponseEntity<Map<String, Object>> exportPersonalData(@AuthenticationPrincipal UserPrincipal principal) {
+        Client client = getClientByUser(principal);
+        Map<String, Object> data = gdprService.exportClientData(client.getId());
+        return ResponseEntity.ok(data);
+    }
+
+    // POST /client-portal/gdpr/withdraw-consent - Withdraw consent (GDPR Article 7)
+    @PostMapping("/gdpr/withdraw-consent")
+    @Transactional
+    public ResponseEntity<Map<String, String>> withdrawConsent(@AuthenticationPrincipal UserPrincipal principal) {
+        Client client = getClientByUser(principal);
+        gdprService.withdrawConsent(client.getId());
+        return ResponseEntity.ok(Map.of("message", "Consentement retiré avec succès"));
+    }
+
+    // DELETE /client-portal/gdpr/delete-account - Right to be forgotten (GDPR Article 17)
+    @DeleteMapping("/gdpr/delete-account")
+    @Transactional
+    public ResponseEntity<Map<String, String>> deleteAccount(@AuthenticationPrincipal UserPrincipal principal) {
+        Client client = getClientByUser(principal);
+        try {
+            gdprService.deleteClientAccount(client.getId());
+            return ResponseEntity.ok(Map.of("message", "Compte supprimé définitivement"));
+        } catch (IllegalStateException e) {
+            // If cannot delete (has appointments), anonymize instead
+            gdprService.anonymizeClient(client.getId());
+            return ResponseEntity.ok(Map.of(
+                    "message", "Compte anonymisé conformément au RGPD",
+                    "reason", "Des données doivent être conservées pour des raisons légales"
+            ));
+        }
+    }
+
+    // PUT /client-portal/preferences - Update communication preferences
+    @PutMapping("/preferences")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> updatePreferences(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @Valid @RequestBody com.monpetitatelier.dto.request.ClientPreferencesRequest request) {
+        Client client = getClientByUser(principal);
+
+        // Update communication channel
+        if (request.getPreferredCommunicationChannel() != null) {
+            client.setPreferredCommunicationChannel(
+                    com.monpetitatelier.entity.enums.CommunicationChannel.valueOf(
+                            request.getPreferredCommunicationChannel()
+                    )
+            );
+        }
+
+        // Update marketing consent
+        if (request.getMarketingConsent() != null) {
+            gdprService.updateMarketingConsent(client.getId(), request.getMarketingConsent());
+        }
+
+        clientRepository.save(client);
+
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("message", "Préférences mises à jour");
+        response.put("preferredCommunicationChannel", client.getPreferredCommunicationChannel().name());
+        response.put("marketingConsent", client.isMarketingConsent());
+        response.put("marketingConsentDate", client.getMarketingConsentDate());
+
+        return ResponseEntity.ok(response);
+    }
+
+    // GET /client-portal/preferences - Get current preferences
+    @GetMapping("/preferences")
+    public ResponseEntity<Map<String, Object>> getPreferences(@AuthenticationPrincipal UserPrincipal principal) {
+        Client client = getClientByUser(principal);
+
+        Map<String, Object> prefs = new LinkedHashMap<>();
+        prefs.put("preferredCommunicationChannel", client.getPreferredCommunicationChannel() != null
+                ? client.getPreferredCommunicationChannel().name() : "EMAIL");
+        prefs.put("marketingConsent", client.isMarketingConsent());
+        prefs.put("marketingConsentDate", client.getMarketingConsentDate());
+        prefs.put("consentDate", client.getConsentDate());
+        prefs.put("consentWithdrawnDate", client.getConsentWithdrawnDate());
+
+        return ResponseEntity.ok(prefs);
     }
 
     private Client getClientByUser(UserPrincipal principal) {

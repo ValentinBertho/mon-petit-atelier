@@ -175,6 +175,14 @@ public class RepairOrderController {
         return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(saved));
     }
 
+    @DeleteMapping("/{id}")
+    @Transactional
+    public ResponseEntity<Void> deleteRepairOrder(@PathVariable UUID garageId,
+                                            @PathVariable UUID id) {
+        repairOrderService.deleteRepairOrder(id, garageId);
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("/from-quote/{quoteId}")
     @Transactional
     public ResponseEntity<RepairOrderResponse> createFromQuote(@PathVariable UUID garageId,

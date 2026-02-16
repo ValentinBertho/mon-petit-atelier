@@ -13,3 +13,7 @@ databaseChangeLog:
       file: db/changelog/changes/006-add-tva-to-repair-order-lines.yaml
   - include:
       file: db/changelog/changes/006-add-line-type-to-quote-lines.yaml
+  - include:
+      file: db/changelog/changes/007-create-verification-tokens-table.yaml
+  - include:
+      file: db/changelog/changes/008-add-gdpr-fields-to-clients.yaml

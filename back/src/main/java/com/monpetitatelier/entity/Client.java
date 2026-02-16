@@ -1,8 +1,10 @@
 package com.monpetitatelier.entity;
 
+import com.monpetitatelier.entity.enums.CommunicationChannel;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -41,8 +43,37 @@ public class Client extends BaseEntity {
     @Column(length = 1000)
     private String notes;
 
+    // GDPR - Consent Management
     @Column(name = "consent_given")
     private boolean consentGiven;
+
+    @Column(name = "consent_date")
+    private LocalDateTime consentDate;
+
+    @Column(name = "consent_withdrawn_date")
+    private LocalDateTime consentWithdrawnDate;
+
+    // GDPR - Marketing Preferences
+    @Column(name = "marketing_consent")
+    @Builder.Default
+    private boolean marketingConsent = false;
+
+    @Column(name = "marketing_consent_date")
+    private LocalDateTime marketingConsentDate;
+
+    // Communication Preferences
+    @Enumerated(EnumType.STRING)
+    @Column(name = "preferred_communication_channel", length = 20)
+    @Builder.Default
+    private CommunicationChannel preferredCommunicationChannel = CommunicationChannel.EMAIL;
+
+    // GDPR - Data Retention
+    @Column(name = "data_retention_until")
+    private LocalDateTime dataRetentionUntil;
+
+    @Column(name = "anonymized")
+    @Builder.Default
+    private boolean anonymized = false;
 
     // New many-to-many relationship with Garage
     @ManyToMany(fetch = FetchType.LAZY)

@@ -27,6 +27,7 @@ export class RepairOrderDetailComponent implements OnInit {
   updatingStatus = false;
   creatingQuote = false;
   creatingInvoice = false;
+  error = '';
 
   readonly statusLabels: Record<string, string> = {
     DRAFT: 'Brouillon',
@@ -43,12 +44,16 @@ export class RepairOrderDetailComponent implements OnInit {
     OTHER: 'Autre'
   };
 
-  ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id');
-    const garageId = this.authService.getGarageId();
-    if (!id || !garageId) return;
+  private garageId = '';
+  private id = '';
 
-    this.repairOrderService.getRepairOrder(garageId, id).subscribe({
+  ngOnInit(): void {
+    this.id = this.route.snapshot.paramMap.get('id') || '';
+    this.garageId = this.authService.getGarageId() || '';
+
+    if (!this.id || !this.garageId) return;
+
+    this.repairOrderService.getRepairOrder(this.garageId, this.id).subscribe({
       next: (ro) => {
         this.repairOrder = ro;
         this.loading = false;
@@ -134,6 +139,24 @@ export class RepairOrderDetailComponent implements OnInit {
       },
       error: () => {
         this.creatingQuote = false;
+      }
+    });
+  }
+
+  deleteRepairOrder(): void{
+    if (!this.repairOrder) return;
+    
+    const garageId = this.authService.getGarageId();
+
+    const idORder = `${this.repairOrder.id}`;
+    if (!confirm(`Supprimer l'OR "${idORder}" ? Cette action est irreversible.`)) return;
+
+    this.repairOrderService.deleteRepairOrder(this.garageId, this.repairOrder.id).subscribe({
+      next: () => {
+        this.router.navigate(['/repair-orders']);
+      },
+      error: () => {
+        this.error = 'Impossible de supprimer cet OR.';
       }
     });
   }

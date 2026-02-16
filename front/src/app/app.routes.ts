@@ -8,6 +8,15 @@ export const routes: Routes = [
   { path: 'home', loadComponent: () => import('./public/landing/landing.component').then(m => m.LandingComponent) },
   { path: 'login', loadComponent: () => import('./features/auth/login/login.component').then(m => m.LoginComponent) },
   { path: 'register', loadComponent: () => import('./features/auth/register/register.component').then(m => m.RegisterComponent) },
+  { path: 'register-mechanic', loadComponent: () => import('./features/auth/register-mechanic/register-mechanic.component').then(m => m.RegisterMechanicComponent) },
+  {
+    path: 'auth',
+    children: [
+      { path: 'forgot-password', loadComponent: () => import('./features/auth/forgot-password/forgot-password.component').then(m => m.ForgotPasswordComponent) },
+      { path: 'reset-password', loadComponent: () => import('./features/auth/reset-password/reset-password.component').then(m => m.ResetPasswordComponent) },
+      { path: 'first-connection', loadComponent: () => import('./features/auth/first-connection/first-connection.component').then(m => m.FirstConnectionComponent) }
+    ]
+  },
   {
     path: 'dashboard',
     loadComponent: () => import('./features/dashboard/dashboard.component').then(m => m.DashboardComponent),
@@ -112,7 +121,8 @@ export const routes: Routes = [
       { path: 'devis/:id', loadComponent: () => import('./features/client-portal/portal-quote-detail/portal-quote-detail.component').then(m => m.PortalQuoteDetailComponent) },
       { path: 'factures', loadComponent: () => import('./features/client-portal/portal-invoices/portal-invoices.component').then(m => m.PortalInvoicesComponent) },
       { path: 'factures/:id', loadComponent: () => import('./features/client-portal/portal-invoice-detail/portal-invoice-detail.component').then(m => m.PortalInvoiceDetailComponent) },
-      { path: 'profil', loadComponent: () => import('./features/client-portal/portal-profile/portal-profile.component').then(m => m.PortalProfileComponent) }
+      { path: 'profil', loadComponent: () => import('./features/client-portal/portal-profile/portal-profile.component').then(m => m.PortalProfileComponent) },
+      { path: 'preferences', loadComponent: () => import('./features/client-portal/portal-preferences/portal-preferences.component').then(m => m.PortalPreferencesComponent) }
     ]
   },
   // Public routes (no auth)

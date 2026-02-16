@@ -32,4 +32,11 @@ public interface ClientRepository extends JpaRepository<Client, UUID>, JpaSpecif
 
     @Query("SELECT COUNT(c) FROM Client c JOIN c.garages g WHERE g.id = :garageId")
     long countByGarageId(@Param("garageId") UUID garageId);
+
+    Optional<Client> findByEmail(String email);
+
+    Optional<Client> findByPhone(String phone);
+
+    @Query("SELECT DISTINCT c FROM Client c JOIN c.vehicles v WHERE v.registrationNumber = :registrationNumber")
+    Optional<Client> findByVehicleRegistrationNumber(@Param("registrationNumber") String registrationNumber);
 }

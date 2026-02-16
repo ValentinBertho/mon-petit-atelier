@@ -10,6 +10,8 @@ import java.util.UUID;
 @Repository
 public interface GarageRepository extends JpaRepository<Garage, UUID> {
 
+    Optional<Garage> findByid(UUID id);
+
     Optional<Garage> findBySlug(String slug);
 
     boolean existsBySlug(String slug);
