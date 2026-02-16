@@ -1,5 +1,6 @@
 package com.monpetitatelier.service;
 
+import com.monpetitatelier.entity.Client;
 import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.Quote;
 import com.monpetitatelier.entity.QuoteLine;
@@ -39,6 +40,12 @@ public class QuoteService {
         calculateQuoteTotals(quote);
 
         return quoteRepository.save(quote);
+    }
+
+    @Transactional
+    public void deleteQuote(UUID id, UUID garageId) {
+        Quote quote = getQuoteById(id, garageId);
+        quoteRepository.delete(quote);
     }
 
     public Quote getQuoteById(UUID id, UUID garageId) {

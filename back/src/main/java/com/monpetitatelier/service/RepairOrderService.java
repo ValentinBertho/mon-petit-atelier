@@ -1,6 +1,7 @@
 package com.monpetitatelier.service;
 
 import com.monpetitatelier.entity.Garage;
+import com.monpetitatelier.entity.Quote;
 import com.monpetitatelier.entity.RepairOrder;
 import com.monpetitatelier.entity.RepairOrderLine;
 import com.monpetitatelier.entity.enums.RepairOrderStatus;
@@ -56,6 +57,12 @@ public class RepairOrderService {
         }
 
         throw new IllegalStateException("Unable to generate a unique repair order number");
+    }
+
+    @Transactional
+    public void deleteRepairOrder(UUID id, UUID garageId) {
+        RepairOrder order = getRepairOrderById(id, garageId);
+        repairOrderRepository.delete(order);
     }
 
     public RepairOrder getRepairOrderById(UUID id, UUID garageId) {

@@ -88,8 +88,8 @@ public class VehicleService {
         return vehicleRepository.save(vehicle);
     }
 
-    public java.util.Optional<Vehicle> findByRegistrationNumberAndGarageId(String registrationNumber, UUID garageId) {
-        return vehicleRepository.findByRegistrationNumberAndGarageId(registrationNumber, garageId);
+    public java.util.Optional<Vehicle> findByRegistrationNumber(String registrationNumber) {
+        return vehicleRepository.findByCleanedRegistrationNumber(registrationNumber);
     }
 
     @Transactional

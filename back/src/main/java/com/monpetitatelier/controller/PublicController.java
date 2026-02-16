@@ -6,6 +6,7 @@ import com.monpetitatelier.dto.response.*;
 import com.monpetitatelier.entity.*;
 import com.monpetitatelier.entity.enums.AppointmentStatus;
 import com.monpetitatelier.entity.enums.UserRole;
+import com.monpetitatelier.repository.ClientRepository;
 import com.monpetitatelier.repository.UserRepository;
 import com.monpetitatelier.service.*;
 import jakarta.validation.Valid;
@@ -36,6 +37,7 @@ public class PublicController {
     private final PasswordEncoder passwordEncoder;
     private final AuthService authService;
     private final EmailService emailService;
+    private final ClientRepository clientRepository;
 
     @PostMapping("/check")
     public ResponseEntity<CheckClientResponse> checkClientExists(@Valid @RequestBody CheckClientRequest request) {
@@ -132,8 +134,8 @@ public class PublicController {
         // Find or create vehicle
         Vehicle vehicle = null;
         if (request.getRegistrationNumber() != null && !request.getRegistrationNumber().isBlank()) {
-            vehicle = vehicleService.findByRegistrationNumberAndGarageId(
-                    request.getRegistrationNumber(), garage.getId())
+            vehicle = vehicleService.findByRegistrationNumber(
+                    request.getRegistrationNumber())
                     .orElseGet(() -> {
                         Vehicle newVehicle = Vehicle.builder()
                                 .registrationNumber(request.getRegistrationNumber())

@@ -59,6 +59,14 @@ public class QuoteController {
         return ResponseEntity.ok(responses);
     }
 
+    @DeleteMapping("/{id}")
+    @Transactional
+    public ResponseEntity<Void> deleteQuote(@PathVariable UUID garageId,
+                                             @PathVariable UUID id) {
+        quoteService.deleteQuote(id, garageId);
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<QuoteResponse> getQuote(@PathVariable UUID garageId,
                                                   @PathVariable UUID id) {

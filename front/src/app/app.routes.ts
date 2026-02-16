@@ -8,6 +8,7 @@ export const routes: Routes = [
   { path: 'home', loadComponent: () => import('./public/landing/landing.component').then(m => m.LandingComponent) },
   { path: 'login', loadComponent: () => import('./features/auth/login/login.component').then(m => m.LoginComponent) },
   { path: 'register', loadComponent: () => import('./features/auth/register/register.component').then(m => m.RegisterComponent) },
+  { path: 'register-mechanic', loadComponent: () => import('./features/auth/register-mechanic/register-mechanic.component').then(m => m.RegisterMechanicComponent) },
   {
     path: 'auth',
     children: [

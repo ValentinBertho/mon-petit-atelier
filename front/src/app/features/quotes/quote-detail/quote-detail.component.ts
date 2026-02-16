@@ -110,6 +110,10 @@ export class QuoteDetailComponent implements OnInit {
     });
   }
 
+  deleteQuote(): void{
+    
+  }
+
   createRepairOrder(): void {
     if (!this.quote) return;
     const garageId = this.authService.getGarageId();
