@@ -14,298 +14,445 @@
             font-family: 'Helvetica', 'Arial', sans-serif;
             font-size: 10pt;
             line-height: 1.5;
-            color: #000;
+            color: #1a1a1a;
         }
 
         .container {
-            padding: 30px;
+            padding: 25px;
         }
 
+        /* Header avec bordure élégante */
         .header {
-            margin-bottom: 40px;
-            padding-bottom: 15px;
-            border-bottom: 2px solid #000;
+            margin-bottom: 35px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #c53030;
+            position: relative;
         }
 
-        .header-content {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .header-table td {
+            vertical-align: top;
         }
 
         .logo-section {
-            font-size: 16pt;
+            width: 50%;
+            font-size: 18pt;
             font-weight: bold;
-            color: #000;
+            color: #c53030;
+            letter-spacing: -0.5px;
         }
 
-        .company-details {
+        .company-info {
             font-size: 8pt;
-            color: #333;
-            margin-top: 5px;
-            line-height: 1.4;
+            color: #4a5568;
+            margin-top: 8px;
+            line-height: 1.5;
         }
 
         .document-info {
+            width: 50%;
             text-align: right;
         }
 
         .document-title {
-            font-size: 22pt;
+            font-size: 24pt;
             font-weight: bold;
-            color: #000;
-            margin-bottom: 5px;
+            color: #c53030;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
         }
 
         .document-number {
             font-size: 11pt;
-            color: #666;
-            margin-bottom: 3px;
+            color: #2d3748;
+            margin-bottom: 4px;
+            font-weight: 600;
         }
 
         .document-date {
             font-size: 9pt;
-            color: #666;
+            color: #718096;
         }
 
         .status-info {
-            margin-top: 8px;
-            font-size: 9pt;
-            color: #666;
+            margin-top: 10px;
+            font-size: 8pt;
+            color: #4a5568;
+            font-style: italic;
         }
 
-        .parties {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 25px;
-            gap: 40px;
+        /* Sections garage et client avec fond */
+        .parties-container {
+            margin-bottom: 30px;
         }
 
-        .party {
-            flex: 1;
+        .parties-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 15px 0;
+        }
+
+        .party-cell {
+            width: 50%;
+            vertical-align: top;
+        }
+
+        .party-box {
+            background: #fff5f5;
+            border: 1px solid #feb2b2;
+            border-left: 4px solid #c53030;
+            padding: 15px;
         }
 
         .party-title {
-            font-size: 9pt;
+            font-size: 8pt;
             font-weight: bold;
-            color: #000;
+            color: #c53030;
             text-transform: uppercase;
-            margin-bottom: 8px;
-            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
         }
 
         .party-name {
             font-size: 11pt;
             font-weight: bold;
-            margin-bottom: 5px;
-            color: #000;
+            margin-bottom: 6px;
+            color: #1a202c;
         }
 
         .party-details {
             font-size: 9pt;
-            color: #333;
-            line-height: 1.6;
+            color: #4a5568;
+            line-height: 1.7;
         }
 
+        /* Section véhicule */
         .vehicle-section {
-            background: #f5f5f5;
+            background: #fffaf0;
+            border: 1px solid #fbd38d;
+            border-left: 4px solid #ed8936;
             padding: 15px;
             margin-bottom: 25px;
-            border: 1px solid #ccc;
         }
 
         .vehicle-title {
-            font-size: 9pt;
+            font-size: 8pt;
             font-weight: bold;
-            color: #000;
+            color: #c05621;
             text-transform: uppercase;
             margin-bottom: 10px;
-            letter-spacing: 0.5px;
+            letter-spacing: 1px;
         }
 
-        .vehicle-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 15px;
+        .vehicle-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .vehicle-table td {
+            padding: 4px 10px 4px 0;
             font-size: 9pt;
+            vertical-align: top;
+            width: 33%;
         }
 
-        .vehicle-detail strong {
-            color: #000;
+        .vehicle-table strong {
+            color: #9c4221;
+            font-weight: 600;
             display: block;
             margin-bottom: 2px;
         }
 
-        .section {
+        /* Section mécanicien */
+        .mechanic-section {
+            background: #f7fafc;
+            border: 1px solid #cbd5e0;
+            padding: 12px 15px;
             margin-bottom: 25px;
         }
 
-        .section-title {
-            font-size: 9pt;
+        .mechanic-title {
+            font-size: 8pt;
             font-weight: bold;
-            color: #000;
+            color: #2d3748;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+        }
+
+        .mechanic-name {
+            font-size: 10pt;
+            color: #1a202c;
+            font-weight: 600;
+        }
+
+        /* Section description */
+        .description-section {
+            background: #f0fff4;
+            border: 1px solid #9ae6b4;
+            border-left: 4px solid #38a169;
+            padding: 12px 15px;
+            margin-bottom: 25px;
+        }
+
+        .description-title {
+            font-size: 8pt;
+            font-weight: bold;
+            color: #276749;
             text-transform: uppercase;
             margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .description-content {
+            font-size: 9pt;
+            color: #2d3748;
+            line-height: 1.7;
+        }
+
+        /* Section notes */
+        .notes-section {
+            background: #fffff0;
+            border: 1px solid #fbd38d;
+            padding: 12px 15px;
+            margin-bottom: 25px;
+        }
+
+        .notes-title {
+            font-size: 8pt;
+            font-weight: bold;
+            color: #744210;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .notes-content {
+            font-size: 9pt;
+            color: #4a5568;
+            line-height: 1.7;
+        }
+
+        /* Résumé main d'oeuvre */
+        .labor-summary {
+            background: #edf2f7;
+            border: 1px solid #cbd5e0;
+            padding: 15px;
+            margin-bottom: 25px;
+        }
+
+        .labor-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .labor-table td {
+            padding: 8px 15px;
+            font-size: 9pt;
+            text-align: center;
+            width: 33%;
+        }
+
+        .labor-table strong {
+            display: block;
+            color: #2d3748;
+            font-weight: 600;
+            margin-bottom: 4px;
+            font-size: 8pt;
+            text-transform: uppercase;
+        }
+
+        .labor-value {
+            font-size: 11pt;
+            color: #1a202c;
+            font-weight: 600;
+        }
+
+        /* Tableau des lignes */
+        table.items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 9pt;
+        }
+
+        table.items-table thead {
+            background: #c53030;
+            color: white;
+        }
+
+        table.items-table thead th {
+            padding: 10px 8px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 8pt;
+            text-transform: uppercase;
             letter-spacing: 0.5px;
         }
 
-        .section-content {
-            font-size: 9pt;
-            color: #333;
-            line-height: 1.6;
-            padding: 10px;
-            border: 1px solid #ddd;
-            background: #fafafa;
-        }
-
-        .labor-summary {
-            background: #f5f5f5;
-            padding: 12px;
-            border: 1px solid #ccc;
-            margin-bottom: 20px;
-            display: flex;
-            justify-content: space-around;
-            font-size: 9pt;
-        }
-
-        .labor-item strong {
-            display: block;
-            color: #000;
-            margin-bottom: 3px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 25px 0;
-            font-size: 9pt;
-        }
-
-        thead {
-            background: #f5f5f5;
-            border-top: 1px solid #000;
-            border-bottom: 1px solid #000;
-        }
-
-        thead th {
-            padding: 8px;
-            text-align: left;
-            font-weight: bold;
-            font-size: 9pt;
-            color: #000;
-        }
-
-        thead th:nth-child(2),
-        thead th:nth-child(3),
-        thead th:nth-child(4),
-        thead th:nth-child(5),
-        thead th:nth-child(6) {
+        table.items-table thead th.right {
             text-align: right;
         }
 
-        tbody tr {
-            border-bottom: 1px solid #ddd;
+        table.items-table tbody tr {
+            border-bottom: 1px solid #e2e8f0;
         }
 
-        tbody td {
-            padding: 8px;
-            color: #000;
+        table.items-table tbody tr:nth-child(even) {
+            background: #fff5f5;
         }
 
-        tbody td:nth-child(2),
-        tbody td:nth-child(3),
-        tbody td:nth-child(4),
-        tbody td:nth-child(5),
-        tbody td:nth-child(6) {
+        table.items-table tbody td {
+            padding: 10px 8px;
+            color: #2d3748;
+            vertical-align: top;
+        }
+
+        table.items-table tbody td.right {
             text-align: right;
         }
 
         .line-type {
-            font-size: 8pt;
-            color: #666;
+            font-size: 7pt;
+            color: #718096;
             font-style: italic;
+            display: block;
+            margin-top: 2px;
         }
 
-        .totals {
-            margin-top: 20px;
-            margin-left: auto;
-            width: 300px;
+        /* Totaux */
+        .totals-section {
+            margin-top: 25px;
         }
 
-        .total-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 6px 0;
+        .totals-table {
+            width: 280px;
+            float: right;
+            border-collapse: collapse;
+        }
+
+        .totals-table td {
+            padding: 8px 12px;
             font-size: 10pt;
-            border-bottom: 1px solid #eee;
         }
 
-        .total-row.final {
-            border-top: 2px solid #000;
-            border-bottom: 2px solid #000;
-            font-weight: bold;
+        .totals-table td.label {
+            text-align: left;
+            color: #4a5568;
+        }
+
+        .totals-table td.amount {
+            text-align: right;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .totals-table tr.subtotal {
+            background: #fff5f5;
+        }
+
+        .totals-table tr.total {
+            background: #c53030;
+            color: white;
             font-size: 12pt;
-            padding: 10px 0;
-            margin-top: 8px;
+            font-weight: bold;
         }
 
+        .totals-table tr.total td {
+            color: white;
+            padding: 12px;
+        }
+
+        .clear {
+            clear: both;
+        }
+
+        /* Conditions */
+        .conditions-section {
+            margin: 25px 0;
+            padding: 12px 15px;
+            background: #f7fafc;
+            border: 1px solid #cbd5e0;
+        }
+
+        .conditions-title {
+            font-size: 8pt;
+            font-weight: bold;
+            color: #2d3748;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .conditions-content {
+            font-size: 8pt;
+            color: #4a5568;
+            line-height: 1.6;
+        }
+
+        .conditions-content div {
+            margin-bottom: 3px;
+        }
+
+        /* Section signatures */
         .signature-section {
             margin-top: 40px;
-            display: flex;
-            justify-content: space-between;
-            gap: 40px;
+        }
+
+        .signature-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 20px 0;
+        }
+
+        .signature-cell {
+            width: 50%;
+            vertical-align: top;
         }
 
         .signature-box {
-            flex: 1;
-            border: 1px solid #ccc;
+            border: 1px solid #cbd5e0;
             padding: 15px;
             min-height: 100px;
+            background: #fafafa;
         }
 
         .signature-title {
             font-size: 9pt;
             font-weight: bold;
-            color: #000;
+            color: #2d3748;
             margin-bottom: 40px;
+        }
+
+        .signature-status {
+            font-size: 8pt;
+            color: #38a169;
+            font-style: italic;
+            margin-top: 10px;
         }
 
         .signature-line {
             margin-top: 50px;
-            border-top: 1px solid #000;
+            border-top: 1px solid #2d3748;
             padding-top: 5px;
-            font-size: 8pt;
-            color: #666;
+            font-size: 7pt;
+            color: #718096;
+            text-align: center;
         }
 
-        .signature-status {
-            font-size: 9pt;
-            color: #666;
-            margin-top: 10px;
-        }
-
+        /* Footer */
         .footer {
             margin-top: 40px;
             padding-top: 15px;
-            border-top: 1px solid #ccc;
-            font-size: 8pt;
-            color: #666;
+            border-top: 2px solid #e2e8f0;
+            font-size: 7pt;
+            color: #718096;
             text-align: center;
-            line-height: 1.6;
-        }
-
-        .legal-mentions {
-            font-size: 8pt;
-            color: #333;
-            line-height: 1.5;
-            margin-top: 25px;
-            padding: 12px;
-            border: 1px solid #ccc;
-            background: #fafafa;
-        }
-
-        .legal-mentions div {
-            margin-bottom: 4px;
+            line-height: 1.7;
         }
 
         @page {
@@ -317,215 +464,213 @@
 <div class="container">
     <!-- Header -->
     <div class="header">
-        <div class="header-content">
-            <div>
-                <div class="logo-section" th:text="${garage.name}">Garage Name</div>
-                <div class="company-details">
-                    <div th:text="${garage.addressLine1}">Address</div>
-                    <div th:if="${garage.addressLine2}" th:text="${garage.addressLine2}"></div>
-                    <div>
-                        <span th:text="${garage.zipCode}">12345</span>
-                        <span th:text="${garage.city}">City</span>
+        <table class="header-table">
+            <tr>
+                <td class="logo-section">
+                    <div th:text="${garage.name}">Nom du Garage</div>
+                    <div class="company-info">
+                        <div th:if="${garage.siret}">SIRET: <span th:text="${garage.siret}"></span></div>
+                        <div th:if="${garage.phone}">Tél: <span th:text="${garage.phone}"></span></div>
                     </div>
-                    <div th:if="${garage.phone}">Tél : <span th:text="${garage.phone}"></span></div>
-                    <div th:if="${garage.siret}">SIRET : <span th:text="${garage.siret}"></span></div>
-                </div>
-            </div>
-            <div class="document-info">
-                <div class="document-title">ORDRE DE RÉPARATION</div>
-                <div class="document-number" th:text="${'N° ' + orderNumber}">N° OR-20240101-001</div>
-                <div class="document-date" th:text="${'Date : ' + #temporals.format(createdAt, 'dd/MM/yyyy HH:mm')}">Date : 01/01/2024 10:00</div>
-                <div class="status-info" th:text="${'Statut : ' + status}">Statut : DRAFT</div>
-            </div>
-        </div>
+                </td>
+                <td class="document-info">
+                    <div class="document-title">ORDRE DE RÉPARATION</div>
+                    <div class="document-number" th:text="${'N° ' + orderNumber}">N° OR-20240101-001</div>
+                    <div class="document-date" th:text="${'Du ' + #temporals.format(createdAt, 'dd/MM/yyyy HH:mm')}">Du 01/01/2024 10:00</div>
+                    <div class="status-info" th:text="${'Statut: ' + status}">Statut: DRAFT</div>
+                </td>
+            </tr>
+        </table>
     </div>
 
-    <!-- Parties -->
-    <div class="parties">
-        <div class="party">
-            <div class="party-title">Professionnel</div>
-            <div class="party-name" th:text="${garage.name}">Garage Name</div>
-            <div class="party-details">
-                <div th:text="${garage.addressLine1}">Address</div>
-                <div th:if="${garage.addressLine2}" th:text="${garage.addressLine2}"></div>
-                <div>
-                    <span th:text="${garage.zipCode}">12345</span>
-                    <span th:text="${garage.city}">City</span>
-                </div>
-                <div th:if="${garage.phone}">Tél : <span th:text="${garage.phone}"></span></div>
-                <div th:if="${garage.siret}">SIRET : <span th:text="${garage.siret}"></span></div>
-            </div>
-        </div>
-
-        <div class="party">
-            <div class="party-title">Client</div>
-            <div class="party-name" th:text="${client.firstName + ' ' + client.lastName}">Client Name</div>
-            <div class="party-details">
-                <div th:if="${client.addressLine1}" th:text="${client.addressLine1}">Address Line 1</div>
-                <div th:if="${client.zipCode != null and client.city != null}">
-                    <span th:text="${client.zipCode}">12345</span>
-                    <span th:text="${client.city}">City</span>
-                </div>
-                <div th:if="${client.phone}">Tél : <span th:text="${client.phone}">+33 1 23 45 67 89</span></div>
-                <div th:if="${client.email}">Email : <span th:text="${client.email}">client@email.fr</span></div>
-            </div>
-        </div>
+    <!-- Parties (Garage & Client) -->
+    <div class="parties-container">
+        <table class="parties-table">
+            <tr>
+                <td class="party-cell">
+                    <div class="party-box">
+                        <div class="party-title">Professionnel</div>
+                        <div class="party-name" th:text="${garage.name}">Garage Name</div>
+                        <div class="party-details">
+                            <div th:text="${garage.addressLine1}">Adresse</div>
+                            <div th:if="${garage.addressLine2}" th:text="${garage.addressLine2}"></div>
+                            <div>
+                                <span th:text="${garage.zipCode}"></span>
+                                <span th:text="${garage.city}"></span>
+                            </div>
+                            <div th:if="${garage.email}"><span th:text="${garage.email}"></span></div>
+                        </div>
+                    </div>
+                </td>
+                <td class="party-cell">
+                    <div class="party-box">
+                        <div class="party-title">Client</div>
+                        <div class="party-name" th:text="${client.firstName + ' ' + client.lastName}">Client</div>
+                        <div class="party-details">
+                            <div th:if="${client.addressLine1}" th:text="${client.addressLine1}"></div>
+                            <div th:if="${client.zipCode != null and client.city != null}">
+                                <span th:text="${client.zipCode}"></span>
+                                <span th:text="${client.city}"></span>
+                            </div>
+                            <div th:if="${client.phone}">Tél: <span th:text="${client.phone}"></span></div>
+                            <div th:if="${client.email}"><span th:text="${client.email}"></span></div>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        </table>
     </div>
 
-    <!-- Vehicle Section -->
+    <!-- Véhicule -->
     <div class="vehicle-section" th:if="${vehicle != null}">
         <div class="vehicle-title">Identification du véhicule</div>
-        <div class="vehicle-grid">
-            <div class="vehicle-detail">
-                <strong>Marque</strong>
-                <span th:text="${vehicle.brand}">Renault</span>
-            </div>
-            <div class="vehicle-detail">
-                <strong>Modèle</strong>
-                <span th:text="${vehicle.model}">Clio</span>
-            </div>
-            <div class="vehicle-detail">
-                <strong>Immatriculation</strong>
-                <span th:text="${vehicle.registrationNumber}">AB-123-CD</span>
-            </div>
-            <div class="vehicle-detail" th:if="${vehicle.mileage != null}">
-                <strong>Kilométrage à l'entrée</strong>
-                <span th:text="${vehicle.mileage + ' km'}">50,000 km</span>
-            </div>
-            <div class="vehicle-detail" th:if="${vehicle.vin != null}">
-                <strong>N° de série (VIN)</strong>
-                <span th:text="${vehicle.vin}">VF1XXXXX</span>
-            </div>
-            <div class="vehicle-detail" th:if="${vehicle.vehicleType != null}">
-                <strong>Type</strong>
-                <span th:text="${vehicle.vehicleType}">Berline</span>
-            </div>
-        </div>
+        <table class="vehicle-table">
+            <tr>
+                <td><strong>Marque</strong> <span th:text="${vehicle.brand}">Renault</span></td>
+                <td><strong>Modèle</strong> <span th:text="${vehicle.model}">Clio</span></td>
+                <td><strong>Immatriculation</strong> <span th:text="${vehicle.registrationNumber}">AB-123-CD</span></td>
+            </tr>
+            <tr>
+                <td th:if="${vehicle.mileage != null}"><strong>Kilométrage à l'entrée</strong> <span th:text="${vehicle.mileage + ' km'}"></span></td>
+                <td th:if="${vehicle.vin != null}"><strong>N° de série (VIN)</strong> <span th:text="${vehicle.vin}"></span></td>
+                <td th:if="${vehicle.vehicleType != null}"><strong>Type</strong> <span th:text="${vehicle.vehicleType}"></span></td>
+            </tr>
+        </table>
     </div>
 
-    <!-- Mechanic -->
-    <div class="section" th:if="${mechanic != null}">
-        <div class="section-title">Technicien assigné</div>
-        <div style="font-size: 9pt;">
-            <span th:text="${mechanic.firstName + ' ' + mechanic.lastName}">John Doe</span>
-        </div>
+    <!-- Mécanicien -->
+    <div class="mechanic-section" th:if="${mechanic != null}">
+        <div class="mechanic-title">Technicien assigné</div>
+        <div class="mechanic-name" th:text="${mechanic.firstName + ' ' + mechanic.lastName}">John Doe</div>
     </div>
 
     <!-- Description -->
-    <div class="section" th:if="${description != null and !#strings.isEmpty(description)}">
-        <div class="section-title">Description des travaux à effectuer</div>
-        <div class="section-content" th:text="${description}">Description of the repair work</div>
+    <div class="description-section" th:if="${description != null and !#strings.isEmpty(description)}">
+        <div class="description-title">Description des travaux à effectuer</div>
+        <div class="description-content" th:text="${description}">Description of the repair work</div>
     </div>
 
     <!-- Notes -->
-    <div class="section" th:if="${notes != null and !#strings.isEmpty(notes)}">
-        <div class="section-title">Observations</div>
-        <div class="section-content" th:text="${notes}">Additional notes</div>
+    <div class="notes-section" th:if="${notes != null and !#strings.isEmpty(notes)}">
+        <div class="notes-title">Observations</div>
+        <div class="notes-content" th:text="${notes}">Additional notes</div>
     </div>
 
     <!-- Labor Summary -->
     <div class="labor-summary" th:if="${laborHours != null and hourlyRate != null}">
-        <div class="labor-item">
-            <strong>Temps de main d'œuvre</strong>
-            <span th:text="${#numbers.formatDecimal(laborHours, 1, 2) + ' h'}">0.00 h</span>
-        </div>
-        <div class="labor-item">
-            <strong>Taux horaire</strong>
-            <span th:text="${#numbers.formatDecimal(hourlyRate, 1, 2) + ' € HT/h'}">0.00 € HT/h</span>
-        </div>
-        <div class="labor-item">
-            <strong>Total main d'œuvre</strong>
-            <span th:text="${#numbers.formatDecimal(totalLabor, 1, 2) + ' €'}">0.00 €</span>
-        </div>
+        <table class="labor-table">
+            <tr>
+                <td>
+                    <strong>Temps de main d'œuvre</strong>
+                    <div class="labor-value" th:text="${#numbers.formatDecimal(laborHours, 1, 2) + ' h'}">0.00 h</div>
+                </td>
+                <td>
+                    <strong>Taux horaire</strong>
+                    <div class="labor-value" th:text="${#numbers.formatDecimal(hourlyRate, 1, 2) + ' € HT/h'}">0.00 € HT/h</div>
+                </td>
+                <td>
+                    <strong>Total main d'œuvre</strong>
+                    <div class="labor-value" th:text="${#numbers.formatDecimal(totalLabor, 1, 2) + ' €'}">0.00 €</div>
+                </td>
+            </tr>
+        </table>
     </div>
 
-    <!-- Lines Table -->
-    <div class="section-title" th:if="${lines != null and !lines.isEmpty()}">Détail de la prestation</div>
-    <table th:if="${lines != null and !lines.isEmpty()}">
+    <!-- Lignes -->
+    <table class="items-table" th:if="${lines != null and !lines.isEmpty()}">
         <thead>
         <tr>
-            <th>Désignation</th>
-            <th>Qté</th>
-            <th>P.U.</th>
-            <th>TVA</th>
-            <th>Total HT</th>
-            <th>Total TTC</th>
+            <th style="width: 40%;">Désignation</th>
+            <th class="right" style="width: 10%;">Qté</th>
+            <th class="right" style="width: 12%;">P.U.</th>
+            <th class="right" style="width: 10%;">TVA</th>
+            <th class="right" style="width: 14%;">Total HT</th>
+            <th class="right" style="width: 14%;">Total TTC</th>
         </tr>
         </thead>
         <tbody>
         <tr th:each="line : ${lines}">
             <td>
-                <span th:text="${line.description}">Service description</span>
+                <span th:text="${line.description}">Description</span>
                 <span class="line-type" th:if="${line.lineType != null}"
-                      th:text="${' (' + (line.lineType == 'PART' ? 'Pièce' : (line.lineType == 'LABOR' ? 'Main d\'œuvre' : 'Divers')) + ')'}">
+                      th:text="${(line.lineType == 'PART' ? 'Pièce' : (line.lineType == 'LABOR' ? 'Main d&amp;#39;œuvre' : 'Divers'))}">
                 </span>
             </td>
-            <td th:text="${line.quantity}">1</td>
-            <td th:text="${#numbers.formatDecimal(line.unitPrice, 1, 2) + ' €'}">0.00 €</td>
-            <td th:text="${#numbers.formatDecimal(line.tvaRate, 1, 2) + ' %'}">20.00 %</td>
-            <td th:text="${#numbers.formatDecimal(line.totalHt, 1, 2) + ' €'}">0.00 €</td>
-            <td th:text="${#numbers.formatDecimal(line.totalTtc, 1, 2) + ' €'}">0.00 €</td>
+            <td class="right" th:text="${line.quantity}">1</td>
+            <td class="right" th:text="${#numbers.formatDecimal(line.unitPrice, 1, 2) + ' €'}">0.00 €</td>
+            <td class="right" th:text="${#numbers.formatDecimal(line.tvaRate, 1, 2) + ' %'}">20 %</td>
+            <td class="right" th:text="${#numbers.formatDecimal(line.totalHt, 1, 2) + ' €'}">0.00 €</td>
+            <td class="right" th:text="${#numbers.formatDecimal(line.totalTtc, 1, 2) + ' €'}">0.00 €</td>
         </tr>
         </tbody>
     </table>
 
-    <!-- Totals -->
-    <div class="totals">
-        <div class="total-row" th:if="${totalParts != null}">
-            <span>Total pièces</span>
-            <span th:text="${#numbers.formatDecimal(totalParts, 1, 2) + ' €'}">0.00 €</span>
-        </div>
-        <div class="total-row" th:if="${totalLabor != null}">
-            <span>Total main d'œuvre</span>
-            <span th:text="${#numbers.formatDecimal(totalLabor, 1, 2) + ' €'}">0.00 €</span>
-        </div>
-        <div class="total-row final">
-            <span>MONTANT TOTAL</span>
-            <span th:text="${#numbers.formatDecimal(totalAmount, 1, 2) + ' €'}">0.00 €</span>
-        </div>
+    <!-- Totaux -->
+    <div class="totals-section">
+        <table class="totals-table">
+            <tr class="subtotal" th:if="${totalParts != null}">
+                <td class="label">Total pièces</td>
+                <td class="amount" th:text="${#numbers.formatDecimal(totalParts, 1, 2) + ' €'}">0.00 €</td>
+            </tr>
+            <tr class="subtotal" th:if="${totalLabor != null}">
+                <td class="label">Total main d'œuvre</td>
+                <td class="amount" th:text="${#numbers.formatDecimal(totalLabor, 1, 2) + ' €'}">0.00 €</td>
+            </tr>
+            <tr class="total">
+                <td class="label">MONTANT TOTAL</td>
+                <td class="amount" th:text="${#numbers.formatDecimal(totalAmount, 1, 2) + ' €'}">0.00 €</td>
+            </tr>
+        </table>
+        <div class="clear"></div>
     </div>
 
-    <!-- Legal Mentions -->
-    <div class="legal-mentions">
-        <div><strong>Conditions générales :</strong></div>
-        <div>Le client reconnaît avoir été informé que le professionnel peut sous-traiter tout ou partie des prestations à un tiers.</div>
-        <div>Les pièces de rechange d'origine ou de qualité équivalente seront utilisées sauf demande contraire du client.</div>
-        <div>Le client autorise le professionnel à effectuer les essais nécessaires du véhicule.</div>
-        <div>Les objets, accessoires et documents laissés dans le véhicule sont sous la responsabilité du client.</div>
+    <!-- Conditions -->
+    <div class="conditions-section">
+        <div class="conditions-title">Conditions générales</div>
+        <div class="conditions-content">
+            <div>• Le client reconnaît avoir été informé que le professionnel peut sous-traiter tout ou partie des prestations à un tiers</div>
+            <div>• Les pièces de rechange d'origine ou de qualité équivalente seront utilisées sauf demande contraire du client</div>
+            <div>• Le client autorise le professionnel à effectuer les essais nécessaires du véhicule</div>
+            <div>• Les objets, accessoires et documents laissés dans le véhicule sont sous la responsabilité du client</div>
+        </div>
     </div>
 
     <!-- Signature Section -->
     <div class="signature-section">
-        <div class="signature-box">
-            <div class="signature-title">Signature du client</div>
-            <div class="signature-status" th:if="${clientSignatureUrl != null}">
-                Document signé électroniquement
-            </div>
-            <div class="signature-line">
-                Bon pour accord - Lu et approuvé
-            </div>
-        </div>
-        <div class="signature-box">
-            <div class="signature-title">Cachet et signature du professionnel</div>
-            <div class="signature-line">
-                Le responsable
-            </div>
-        </div>
+        <table class="signature-table">
+            <tr>
+                <td class="signature-cell">
+                    <div class="signature-box">
+                        <div class="signature-title">Signature du client</div>
+                        <div class="signature-status" th:if="${clientSignatureUrl != null}">
+                            Document signé électroniquement
+                        </div>
+                        <div class="signature-line">
+                            Bon pour accord - Lu et approuvé
+                        </div>
+                    </div>
+                </td>
+                <td class="signature-cell">
+                    <div class="signature-box">
+                        <div class="signature-title">Cachet et signature du professionnel</div>
+                        <div class="signature-line">
+                            Le responsable
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        </table>
     </div>
 
     <!-- Footer -->
     <div class="footer">
         <div th:if="${garage.siret}">
-            <span th:text="${garage.name}">Garage</span> - SIRET : <span th:text="${garage.siret}">123 456 789 00012</span>
+            <strong th:text="${garage.name}"></strong> - SIRET: <span th:text="${garage.siret}"></span>
         </div>
         <div th:if="${garage.addressLine1}">
             <span th:text="${garage.addressLine1}"></span>
             <span th:if="${garage.addressLine2}" th:text="${' - ' + garage.addressLine2}"></span>
             - <span th:text="${garage.zipCode + ' ' + garage.city}"></span>
-        </div>
-        <div th:if="${garage.phone}">
-            Tél : <span th:text="${garage.phone}"></span>
-            <span th:if="${garage.email}" th:text="${' - ' + garage.email}"></span>
         </div>
     </div>
 </div>
