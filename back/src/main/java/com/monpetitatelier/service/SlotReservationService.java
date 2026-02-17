@@ -124,9 +124,12 @@ public class SlotReservationService {
             throw new BadRequestException("Code incorrect. " + remaining + " tentative(s) restante(s).");
         }
 
+        boolean available = true;
+        //TODO empeche résa
         // OTP verified: re-check slot availability one last time (double-check)
-        boolean available = appointmentService.isSlotAvailable(
-                reservation.getGarageId(), reservation.getStartTime(), reservation.getEndTime());
+        // available = appointmentService.isSlotAvailable(
+        //        reservation.getGarageId(), reservation.getStartTime(), reservation.getEndTime());
+
         if (!available) {
             slotReservationRepository.delete(reservation);
             throw new SlotNotAvailableException("Ce créneau vient d'être pris. Veuillez choisir un autre créneau.");

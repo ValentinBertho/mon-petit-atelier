@@ -149,6 +149,14 @@
             {{ garage.email }}
           </div>
         </div>
+                  <div class="garage-actions">
+            <button class="btn btn-outline" (click)="viewGarage(garage.slug)">
+              Voir la page
+            </button>
+            <button class="btn btn-primary" (click)="bookAppointment(garage.slug)">
+              Prendre RDV
+            </button>
+          </div>
       </div>
     </div>
 

@@ -95,8 +95,7 @@ public class NotificationScheduler {
             LocalDate targetDate = today.plusDays(days);
 
             List<Quote> expiringQuotes = quoteRepository.findAll().stream()
-                    .filter(q -> q.getStatus() == QuoteStatus.PENDING
-                              || q.getStatus() == QuoteStatus.SENT)
+                    .filter(q -> q.getStatus() == QuoteStatus.SENT)
                     .filter(q -> q.getValidUntil() != null
                               && q.getValidUntil().equals(targetDate))
                     .filter(q -> q.getClient() != null

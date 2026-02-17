@@ -6,27 +6,27 @@
     }
     <div class="booking-progress">
       <div class="step active completed">
-        <span class="step-number">1</span>
+        <span class="step-number">1 - </span>
         <span class="step-label">Prestation</span>
       </div>
       <div class="step-divider"></div>
       <div class="step">
-        <span class="step-number">2</span>
+        <span class="step-number">2 - </span>
         <span class="step-label">Créneau</span>
       </div>
       <div class="step-divider"></div>
       <div class="step">
-        <span class="step-number">3</span>
+        <span class="step-number">3 - </span>
         <span class="step-label">Véhicule</span>
       </div>
       <div class="step-divider"></div>
       <div class="step">
-        <span class="step-number">4</span>
+        <span class="step-number">4 - </span>
         <span class="step-label">Coordonnées</span>
       </div>
       <div class="step-divider"></div>
       <div class="step">
-        <span class="step-number">5</span>
+        <span class="step-number">5 - </span>
         <span class="step-label">Confirmation</span>
       </div>
     </div>
@@ -78,10 +78,7 @@
                     <span>{{ formatDuration(service.durationMinutes) }}</span>
                   </div>
                   <div class="detail-item price">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                      <line x1="12" y1="1" x2="12" y2="23"/>
-                      <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
-                    </svg>
+
                     <span class="price-value">{{ formatPrice(service.estimatedPrice) }}</span>
                   </div>
                 </div>

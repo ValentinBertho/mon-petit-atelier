@@ -231,6 +231,13 @@ public class AdminController {
         Map<String, Object> map = new LinkedHashMap<>();
         map.put("id", g.getId());
         map.put("name", g.getName());
+        map.put("siret", g.getSiret());
+        map.put("zipCode", g.getZipCode());
+        map.put("email", g.getEmail());
+        map.put("phone", g.getPhone());
+        map.put("addressLine1", g.getAddressLine1());
+        map.put("addressLine2", g.getAddressLine2());
+        map.put("description", g.getDescription());
         map.put("slug", g.getSlug());
         map.put("city", g.getCity());
         map.put("active", g.isActive());

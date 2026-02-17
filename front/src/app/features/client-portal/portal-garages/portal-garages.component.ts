@@ -85,11 +85,11 @@ export class PortalGaragesComponent implements OnInit {
   }
 
   viewGarage(slug: string): void {
-    this.router.navigate(['/garage', slug]);
+    window.open(`/garage/${slug}`, '_blank');
   }
 
   bookAppointment(slug: string): void {
-    this.router.navigate(['/garage', slug, 'book']);
+    window.open(`/garage/${slug}/book`, '_blank');
   }
 
   getGarageTypeLabel(type: string): string {

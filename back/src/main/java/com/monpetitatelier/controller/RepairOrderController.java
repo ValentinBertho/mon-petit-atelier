@@ -3,11 +3,7 @@ package com.monpetitatelier.controller;
 import com.monpetitatelier.dto.request.RepairOrderRequest;
 import com.monpetitatelier.dto.response.RepairOrderLineResponse;
 import com.monpetitatelier.dto.response.RepairOrderResponse;
-import com.monpetitatelier.entity.Appointment;
-import com.monpetitatelier.entity.Invoice;
-import com.monpetitatelier.entity.Quote;
-import com.monpetitatelier.entity.RepairOrder;
-import com.monpetitatelier.entity.RepairOrderLine;
+import com.monpetitatelier.entity.*;
 import com.monpetitatelier.entity.enums.RepairOrderStatus;
 import com.monpetitatelier.repository.InvoiceRepository;
 import com.monpetitatelier.repository.QuoteRepository;
@@ -200,28 +196,36 @@ public class RepairOrderController {
                 .status(RepairOrderStatus.DRAFT)
                 .build();
 
-        // Link the quote to this repair order
-        quote.setRepairOrder(order);
+        RepairOrder saved = repairOrderService.createRepairOrder(garageId, order);
 
-        // Copy quote lines to repair order lines
+// Link the quote
+        quote.setRepairOrder(saved);
+
+// Copy quote lines
         if (quote.getLines() != null && !quote.getLines().isEmpty()) {
-            List<RepairOrderLine> lines = quote.getLines().stream()
-                    .map(quoteLine -> RepairOrderLine.builder()
-                            .description(quoteLine.getDescription())
-                            .quantity(quoteLine.getQuantity())
-                            .unitPrice(quoteLine.getUnitPriceHt())
-                            .tvaRate(quoteLine.getTvaRate())
-                            .totalHt(quoteLine.getTotalHt())
-                            .totalTtc(quoteLine.getTotalTtc())
-                            .totalPrice(quoteLine.getTotalTtc())
-                            .lineType(quoteLine.getLineType() != null ? quoteLine.getLineType() : "OTHER")
-                            .repairOrder(order)
-                            .build())
-                    .collect(Collectors.toList());
-            order.setLines(lines);
+
+            saved.getLines().clear();
+
+            for (QuoteLine quoteLine : quote.getLines()) {
+                RepairOrderLine line = RepairOrderLine.builder()
+                        .description(quoteLine.getDescription())
+                        .quantity(quoteLine.getQuantity())
+                        .unitPrice(quoteLine.getUnitPriceHt())
+                        .tvaRate(quoteLine.getTvaRate())
+                        .totalHt(quoteLine.getTotalHt())
+                        .totalTtc(quoteLine.getTotalTtc())
+                        .totalPrice(quoteLine.getTotalTtc())
+                        .lineType(quoteLine.getLineType() != null ? quoteLine.getLineType() : "OTHER")
+                        .repairOrder(saved)
+                        .build();
+
+                saved.getLines().add(line);
+            }
         }
 
-        RepairOrder saved = repairOrderService.createRepairOrder(garageId, order);
+        quoteRepository.save(quote);
+
+
         return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(saved));
     }
 

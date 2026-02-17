@@ -17,15 +17,7 @@ import java.util.Deque;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Sliding-window rate limiter.
- *
- * Limits per IP:
- *  - /auth/login, /auth/forgot-password  → 5 req / 60 s  (brute-force protection)
- *  - /auth/**                             → 20 req / 60 s
- *  - /public/**/hold, /public/**/confirm → 10 req / 60 s  (OTP abuse protection)
- *  - /public/**                           → 30 req / 60 s
- */
+
 @Component
 @Order(1)
 @Slf4j

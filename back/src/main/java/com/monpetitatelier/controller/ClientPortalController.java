@@ -72,6 +72,7 @@ public class ClientPortalController {
             garage.put("address", g.getAddressLine1());
             garage.put("city", g.getCity());
             garage.put("garageType", g.getGarageType().name());
+            garage.put("slug", g.getSlug());
             return garage;
         }).collect(Collectors.toList());
         profile.put("garages", garages);
