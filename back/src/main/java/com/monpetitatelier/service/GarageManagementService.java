@@ -27,6 +27,12 @@ public class GarageManagementService {
     public Garage createGarage(Garage garage) {
         String slug = generateSlug(garage.getName());
         garage.setSlug(slug);
+        if (garage.getDefaultTvaRate() == null) {
+            garage.setDefaultTvaRate(new java.math.BigDecimal("20.00"));
+        }
+        if (garage.getAllowedTvaRates() == null || garage.getAllowedTvaRates().isBlank()) {
+            garage.setAllowedTvaRates("20.00,10.00,5.50,0.00");
+        }
         return garageRepository.save(garage);
     }
 
@@ -76,6 +82,12 @@ public class GarageManagementService {
         }
         if (updates.getSubscriptionPlan() != null) {
             garage.setSubscriptionPlan(updates.getSubscriptionPlan());
+        }
+        if (updates.getDefaultTvaRate() != null) {
+            garage.setDefaultTvaRate(updates.getDefaultTvaRate());
+        }
+        if (updates.getAllowedTvaRates() != null) {
+            garage.setAllowedTvaRates(updates.getAllowedTvaRates());
         }
 
         return garageRepository.save(garage);

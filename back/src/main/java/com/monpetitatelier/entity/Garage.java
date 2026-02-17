@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -63,6 +64,14 @@ public class Garage extends BaseEntity {
     @Column(name = "subscription_plan")
     private String subscriptionPlan;
 
+    @Column(name = "default_tva_rate", precision = 5, scale = 2, nullable = false)
+    @Builder.Default
+    private java.math.BigDecimal defaultTvaRate = new java.math.BigDecimal("20.00");
+
+    @Column(name = "allowed_tva_rates", nullable = false)
+    @Builder.Default
+    private String allowedTvaRates = "20.00,10.00,5.50,0.00";
+
     @OneToMany(mappedBy = "garage", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<User> users = new ArrayList<>();
@@ -79,7 +88,35 @@ public class Garage extends BaseEntity {
     @Builder.Default
     private List<ClosureDay> closureDays = new ArrayList<>();
 
+    @OneToMany(mappedBy = "garage", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<WorkshopCatalogItem> workshopCatalogItems = new ArrayList<>();
+
     @ManyToMany(mappedBy = "garages", fetch = FetchType.LAZY)
     @Builder.Default
     private Set<Client> clients = new HashSet<>();
+
+    public List<java.math.BigDecimal> getAllowedTvaRatesList() {
+        if (allowedTvaRates == null || allowedTvaRates.isBlank()) {
+            return List.of();
+        }
+        return Arrays.stream(allowedTvaRates.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .map(java.math.BigDecimal::new)
+                .toList();
+    }
+
+    public void setAllowedTvaRatesList(List<java.math.BigDecimal> rates) {
+        if (rates == null || rates.isEmpty()) {
+            this.allowedTvaRates = "20.00,10.00,5.50,0.00";
+            return;
+        }
+        this.allowedTvaRates = rates.stream()
+                .map(rate -> rate.setScale(2, java.math.RoundingMode.HALF_UP).toPlainString())
+                .distinct()
+                .sorted()
+                .reduce((a, b) -> a + "," + b)
+                .orElse("20.00,10.00,5.50,0.00");
+    }
 }

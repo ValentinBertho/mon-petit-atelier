@@ -14,6 +14,7 @@ import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.AppointmentRepository;
 import com.monpetitatelier.repository.InvoiceRepository;
 import com.monpetitatelier.service.ClientService;
+import com.monpetitatelier.service.GarageManagementService;
 import com.monpetitatelier.service.PdfGeneratorService;
 import com.monpetitatelier.service.QuoteService;
 import com.monpetitatelier.service.RepairOrderService;
@@ -50,6 +51,7 @@ public class QuoteController {
     private final RepairOrderService repairOrderService;
     private final InvoiceRepository invoiceRepository;
     private final AppointmentRepository appointmentRepository;
+    private final GarageManagementService garageManagementService;
 
     @GetMapping
     public ResponseEntity<Page<QuoteResponse>> listQuotes(@PathVariable UUID garageId,
@@ -95,9 +97,12 @@ public class QuoteController {
         if (request.getLines() != null) {
             List<QuoteLine> lines = request.getLines().stream()
                     .map(lineReq -> {
+                        BigDecimal resolvedTvaRate = lineReq.getTvaRate() != null
+                                ? lineReq.getTvaRate()
+                                : garageManagementService.getGarageById(garageId).getDefaultTvaRate();
                         BigDecimal totalHt = lineReq.getUnitPriceHt()
                                 .multiply(BigDecimal.valueOf(lineReq.getQuantity()));
-                        BigDecimal tvaAmount = totalHt.multiply(lineReq.getTvaRate())
+                        BigDecimal tvaAmount = totalHt.multiply(resolvedTvaRate)
                                 .divide(BigDecimal.valueOf(100));
                         BigDecimal totalTtc = totalHt.add(tvaAmount);
 
@@ -105,7 +110,7 @@ public class QuoteController {
                                 .description(lineReq.getDescription())
                                 .quantity(lineReq.getQuantity())
                                 .unitPriceHt(lineReq.getUnitPriceHt())
-                                .tvaRate(lineReq.getTvaRate())
+                                .tvaRate(resolvedTvaRate)
                                 .totalHt(totalHt)
                                 .totalTtc(totalTtc)
                                 .lineType(lineReq.getLineType() != null ? lineReq.getLineType() : "PART")
@@ -133,9 +138,12 @@ public class QuoteController {
         if (request.getLines() != null) {
             List<QuoteLine> lines = request.getLines().stream()
                     .map(lineReq -> {
+                        BigDecimal resolvedTvaRate = lineReq.getTvaRate() != null
+                                ? lineReq.getTvaRate()
+                                : garageManagementService.getGarageById(garageId).getDefaultTvaRate();
                         BigDecimal totalHt = lineReq.getUnitPriceHt()
                                 .multiply(BigDecimal.valueOf(lineReq.getQuantity()));
-                        BigDecimal tvaAmount = totalHt.multiply(lineReq.getTvaRate())
+                        BigDecimal tvaAmount = totalHt.multiply(resolvedTvaRate)
                                 .divide(BigDecimal.valueOf(100));
                         BigDecimal totalTtc = totalHt.add(tvaAmount);
 
@@ -143,7 +151,7 @@ public class QuoteController {
                                 .description(lineReq.getDescription())
                                 .quantity(lineReq.getQuantity())
                                 .unitPriceHt(lineReq.getUnitPriceHt())
-                                .tvaRate(lineReq.getTvaRate())
+                                .tvaRate(resolvedTvaRate)
                                 .totalHt(totalHt)
                                 .totalTtc(totalTtc)
                                 .lineType(lineReq.getLineType() != null ? lineReq.getLineType() : "PART")
@@ -199,7 +207,9 @@ public class QuoteController {
         if (order.getLines() != null) {
             List<QuoteLine> quoteLines = order.getLines().stream()
                     .map(roLine -> {
-                        BigDecimal tvaRate = roLine.getTvaRate() != null ? roLine.getTvaRate() : new BigDecimal("20.00");
+                        BigDecimal tvaRate = roLine.getTvaRate() != null
+                                ? roLine.getTvaRate()
+                                : (order.getGarage() != null ? order.getGarage().getDefaultTvaRate() : new BigDecimal("20.00"));
                         BigDecimal totalHt = roLine.getTotalHt() != null ? roLine.getTotalHt() : roLine.getTotalPrice();
                         BigDecimal totalTtc = roLine.getTotalTtc() != null
                                 ? roLine.getTotalTtc()

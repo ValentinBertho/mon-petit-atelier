@@ -1,6 +1,7 @@
 package com.monpetitatelier.service;
 
 import com.monpetitatelier.config.AppProperties;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.monpetitatelier.config.MailProperties;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
@@ -11,6 +12,12 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 @Service
@@ -20,26 +27,39 @@ public class EmailService {
     private final JavaMailSender mailSender;
     private final MailProperties mailProperties;
     private final AppProperties appProperties;
+    private final ObjectMapper objectMapper;
+    private final HttpClient httpClient = HttpClient.newHttpClient();
 
     public EmailService(
             @org.springframework.beans.factory.annotation.Autowired(required = false) JavaMailSender mailSender,
             MailProperties mailProperties,
-            AppProperties appProperties
+            AppProperties appProperties,
+            ObjectMapper objectMapper
     ) {
         this.mailSender = mailSender;
         this.mailProperties = mailProperties;
         this.appProperties = appProperties;
+        this.objectMapper = objectMapper;
     }
 
     @Async
     public void sendEmail(String to, String subject, String htmlContent) {
-        // Dev mode: log emails instead of sending them
-        if (!mailProperties.isEnabled() || mailSender == null) {
+        if (!mailProperties.isEnabled()) {
             logEmail(to, subject, htmlContent);
             return;
         }
 
-        // Production mode: send actual email
+        String provider = mailProperties.getProvider() != null ? mailProperties.getProvider().toLowerCase() : "smtp";
+        if ("resend".equals(provider)) {
+            sendWithResend(to, subject, htmlContent);
+            return;
+        }
+
+        if (mailSender == null) {
+            logEmail(to, subject, htmlContent);
+            return;
+        }
+
         try {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
@@ -50,12 +70,12 @@ public class EmailService {
             helper.setText(htmlContent, true);
 
             mailSender.send(message);
-            log.info("✅ Email sent successfully to: {}", to);
+            log.info("✅ Email sent successfully to: {} via SMTP", to);
         } catch (MessagingException e) {
-            log.error("❌ Failed to send email to: {}", to, e);
+            log.error("❌ Failed to send SMTP email to: {}", to, e);
             throw new RuntimeException("Failed to send email", e);
         } catch (Exception e) {
-            log.error("❌ Unexpected error sending email to: {}", to, e);
+            log.error("❌ Unexpected error sending SMTP email to: {}", to, e);
             throw new RuntimeException("Unexpected error sending email", e);
         }
     }
@@ -71,6 +91,52 @@ public class EmailService {
                 "Content:\n{}\n" +
                 "════════════════════════════════════════════════════════════════════════",
                 to, subject, htmlContent);
+    }
+
+    private void sendWithResend(String to, String subject, String htmlContent) {
+        try {
+            if (mailProperties.getResendApiKey() == null || mailProperties.getResendApiKey().isBlank()) {
+                log.warn("Resend provider configured but RESEND_API_KEY is missing. Falling back to log-only mode.");
+                logEmail(to, subject, htmlContent);
+                return;
+            }
+
+            Map<String, Object> payload = new LinkedHashMap<>();
+            payload.put("from", buildFromAddress());
+            payload.put("to", java.util.List.of(to));
+            payload.put("subject", subject);
+            payload.put("html", htmlContent);
+
+            String body = objectMapper.writeValueAsString(payload);
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(mailProperties.getResendBaseUrl() + "/emails"))
+                    .header("Authorization", "Bearer " + mailProperties.getResendApiKey())
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))
+                    .build();
+
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            int status = response.statusCode();
+            if (status >= 200 && status < 300) {
+                log.info("✅ Email sent successfully to: {} via Resend", to);
+                return;
+            }
+
+            log.error("❌ Resend email failed (status={}): {}", status, response.body());
+            throw new RuntimeException("Failed to send email via Resend");
+        } catch (Exception e) {
+            log.error("❌ Unexpected error sending Resend email to: {}", to, e);
+            throw new RuntimeException("Unexpected error sending Resend email", e);
+        }
+    }
+
+    private String buildFromAddress() {
+        String from = mailProperties.getFrom() != null ? mailProperties.getFrom().trim() : "";
+        String fromName = mailProperties.getFromName() != null ? mailProperties.getFromName().trim() : "";
+        if (fromName.isBlank()) {
+            return from;
+        }
+        return fromName + " <" + from + ">";
     }
 
     public void sendFirstConnectionEmail(String to, String firstName, String token) {

@@ -38,7 +38,10 @@ public class GarageController {
                 .description(request.getDescription())
                 .logoUrl(request.getLogoUrl())
                 .subscriptionPlan(request.getSubscriptionPlan())
+                .defaultTvaRate(request.getDefaultTvaRate())
                 .build();
+
+        garage.setAllowedTvaRatesList(request.getAllowedTvaRates());
 
         Garage saved = garageManagementService.createGarage(garage);
         return ResponseEntity.status(HttpStatus.CREATED).body(mapToGarageResponse(saved));
@@ -65,7 +68,10 @@ public class GarageController {
                 .description(request.getDescription())
                 .logoUrl(request.getLogoUrl())
                 .subscriptionPlan(request.getSubscriptionPlan())
+                .defaultTvaRate(request.getDefaultTvaRate())
                 .build();
+
+        garage.setAllowedTvaRatesList(request.getAllowedTvaRates());
 
         Garage updated = garageManagementService.updateGarage(id, garage);
         return ResponseEntity.ok(mapToGarageResponse(updated));
@@ -133,6 +139,8 @@ public class GarageController {
                 .logoUrl(garage.getLogoUrl())
                 .active(garage.isActive())
                 .subscriptionPlan(garage.getSubscriptionPlan())
+                .defaultTvaRate(garage.getDefaultTvaRate())
+                .allowedTvaRates(garage.getAllowedTvaRatesList())
                 .createdAt(garage.getCreatedAt())
                 .build();
     }

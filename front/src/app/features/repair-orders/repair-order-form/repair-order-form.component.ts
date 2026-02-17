@@ -1,18 +1,20 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, FormArray, Validators } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormGroup, FormArray, Validators, FormsModule } from '@angular/forms';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { RepairOrderService } from '../../../core/services/repair-order.service';
 import { ClientService } from '../../../core/services/client.service';
 import { VehicleService } from '../../../core/services/vehicle.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { GarageService } from '../../../core/services/garage.service';
 import { Client } from '../../../core/models/client.model';
 import { Vehicle } from '../../../core/models/vehicle.model';
+import { WorkshopCatalogItem } from '../../../core/models/garage.model';
 
 @Component({
   selector: 'app-repair-order-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterLink],
   templateUrl: './repair-order-form.component.html',
   styleUrl: './repair-order-form.component.scss'
 })
@@ -21,6 +23,7 @@ export class RepairOrderFormComponent implements OnInit {
   private repairOrderService = inject(RepairOrderService);
   private clientService = inject(ClientService);
   private vehicleService = inject(VehicleService);
+  private garageService = inject(GarageService);
   private authService = inject(AuthService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
@@ -28,236 +31,64 @@ export class RepairOrderFormComponent implements OnInit {
   form!: FormGroup;
   clients: Client[] = [];
   vehicles: Vehicle[] = [];
+  catalogItems: WorkshopCatalogItem[] = [];
+  tvaOptions: number[] = [20, 10, 5.5, 0];
+  defaultTvaRate = 20;
   saving = false;
   error = '';
   lineTypes = ['PART', 'LABOR', 'OTHER'];
   repairOrderId: string | null = null;
   isEditMode = false;
+  selectedCatalogItemId = "";
 
   ngOnInit(): void {
-    // Check if we're in edit mode
     this.repairOrderId = this.route.snapshot.paramMap.get('id');
     this.isEditMode = !!this.repairOrderId;
+    this.form = this.fb.group({ clientId: ['', Validators.required], vehicleId: ['', Validators.required], description: [''], notes: [''], laborHours: [0], hourlyRate: [45], mechanicId: [''], lines: this.fb.array([]) });
 
-    this.form = this.fb.group({
-      clientId: ['', Validators.required],
-      vehicleId: ['', Validators.required],
-      description: [''],
-      notes: [''],
-      laborHours: [0],
-      hourlyRate: [45],
-      mechanicId: [''],
-      lines: this.fb.array([])
-    });
+    const garageId = this.authService.getGarageId(); if (!garageId) return;
+    this.garageService.getGarage(garageId).subscribe({ next: (garage) => { this.defaultTvaRate = garage.defaultTvaRate ?? 20; this.tvaOptions = garage.allowedTvaRates?.length ? garage.allowedTvaRates : this.tvaOptions; } });
+    this.garageService.getCatalogItems(garageId).subscribe({ next: (items) => this.catalogItems = items });
 
-    const garageId = this.authService.getGarageId();
-    if (!garageId) return;
-
-    this.clientService.getClients(garageId, 0, 1000).subscribe({
-      next: (data) => {
-        this.clients = data.content || [];
-
-        // Load repair order data if editing
-        if (this.isEditMode && this.repairOrderId) {
-          this.loadRepairOrderData(garageId, this.repairOrderId);
-        }
-      }
-    });
+    this.clientService.getClients(garageId, 0, 1000).subscribe({ next: (data) => { this.clients = data.content || []; if (this.isEditMode && this.repairOrderId) this.loadRepairOrderData(garageId, this.repairOrderId); } });
   }
 
   private loadRepairOrderData(garageId: string, repairOrderId: string): void {
     this.repairOrderService.getRepairOrder(garageId, repairOrderId).subscribe({
       next: (ro) => {
-        // Extract labor line if exists (new format)
-        let laborHours = ro.laborHours || 0;
-        let hourlyRate = ro.hourlyRate || 45;
-        const nonLaborLines = [];
-
-        if (ro.lines && ro.lines.length > 0) {
-          for (const line of ro.lines) {
-            if (line.lineType === 'LABOR') {
-              // Extract labor info from LABOR line
-              laborHours = line.quantity || 0;
-              hourlyRate = line.unitPrice || 45;
-            } else {
-              // Keep non-LABOR lines
-              nonLaborLines.push(line);
-            }
-          }
-        }
-
-        // Patch form with repair order data
-        this.form.patchValue({
-          clientId: ro.clientId,
-          vehicleId: ro.vehicleId || '',
-          description: ro.description || '',
-          notes: ro.notes || '',
-          laborHours: laborHours,
-          hourlyRate: hourlyRate,
-          mechanicId: ro.mechanicId || ''
-        });
-
-        // Load vehicles for the client
-        if (ro.clientId) {
-          this.vehicleService.getByClient(garageId, ro.clientId).subscribe({
-            next: (vehicles) => this.vehicles = vehicles
-          });
-        }
-
-        // Load existing non-LABOR lines
-        nonLaborLines.forEach(line => {
-          this.lines.push(this.fb.group({
-            description: [line.description || '', Validators.required],
-            quantity: [line.quantity || 1, [Validators.required, Validators.min(1)]],
-            unitPrice: [line.unitPrice || 0, [Validators.required, Validators.min(0)]],
-            tvaRate: [line.tvaRate ?? 20, Validators.required],
-            lineType: [line.lineType || 'PART', Validators.required]
-          }));
-        });
+        let laborHours = ro.laborHours || 0; let hourlyRate = ro.hourlyRate || 45; const nonLaborLines = [] as any[];
+        ro.lines?.forEach((line) => { if (line.lineType === 'LABOR') { laborHours = line.quantity || 0; hourlyRate = line.unitPrice || 45; } else nonLaborLines.push(line); });
+        this.form.patchValue({ clientId: ro.clientId, vehicleId: ro.vehicleId || '', description: ro.description || '', notes: ro.notes || '', laborHours, hourlyRate, mechanicId: ro.mechanicId || '' });
+        if (ro.clientId) this.vehicleService.getByClient(garageId, ro.clientId).subscribe({ next: (vehicles) => this.vehicles = vehicles });
+        nonLaborLines.forEach(line => this.lines.push(this.fb.group({ description: [line.description || '', Validators.required], quantity: [line.quantity || 1, [Validators.required, Validators.min(1)]], unitPrice: [line.unitPrice || 0, [Validators.required, Validators.min(0)]], tvaRate: [line.tvaRate ?? this.defaultTvaRate, Validators.required], lineType: [line.lineType || 'PART', Validators.required] })));
       },
-      error: (err) => {
-        this.error = 'Erreur lors du chargement de l\'ordre de réparation';
-      }
+      error: () => this.error = 'Erreur lors du chargement de l\'ordre de réparation'
     });
   }
 
-  get lines(): FormArray {
-    return this.form.get('lines') as FormArray;
-  }
-
-  getSelectedClientName(): string {
-    const clientId = this.form.get('clientId')?.value;
-    const c = this.clients.find(x => x.id === clientId);
-    return c ? `${c.firstName} ${c.lastName}` : '-';
-  }
-
-  getSelectedVehicleName(): string {
-    const vehicleId = this.form.get('vehicleId')?.value;
-    const v = this.vehicles.find(x => x.id === vehicleId);
-    return v ? `${v.registrationNumber} - ${v.brand} ${v.model}` : '-';
-  }
-
-  onClientChange(): void {
-    const clientId = this.form.get('clientId')?.value;
-    const garageId = this.authService.getGarageId();
-    if (!garageId || !clientId) {
-      this.vehicles = [];
-      return;
-    }
-
-    this.vehicleService.getByClient(garageId, clientId).subscribe({
-      next: (vehicles) => this.vehicles = vehicles
-    });
-  }
-
-  addLine(): void {
-    this.lines.push(this.fb.group({
-      description: ['', Validators.required],
-      quantity: [1, [Validators.required, Validators.min(1)]],
-      unitPrice: [0, [Validators.required, Validators.min(0)]],
-      tvaRate: [20, Validators.required],
-      lineType: ['PART', Validators.required]
-    }));
-  }
-
-  removeLine(index: number): void {
-    this.lines.removeAt(index);
-  }
-
-  getLineHt(index: number): number {
-    const line = this.lines.at(index);
-    return (line.get('quantity')?.value || 0) * (line.get('unitPrice')?.value || 0);
-  }
-
-  getLineTtc(index: number): number {
-    const ht = this.getLineHt(index);
-    const tvaRate = this.lines.at(index).get('tvaRate')?.value || 0;
-    return ht * (1 + tvaRate / 100);
-  }
-
-  getTotalLinesHt(): number {
-    let total = 0;
-    for (let i = 0; i < this.lines.length; i++) {
-      total += this.getLineHt(i);
-    }
-    return total;
-  }
-
-  getTotalLinesTva(): number {
-    return this.getTotalLinesTtc() - this.getTotalLinesHt();
-  }
-
-  getTotalLinesTtc(): number {
-    let total = 0;
-    for (let i = 0; i < this.lines.length; i++) {
-      total += this.getLineTtc(i);
-    }
-    return total;
-  }
-
-  getTotalLabor(): number {
-    return (this.form.get('laborHours')?.value || 0) * (this.form.get('hourlyRate')?.value || 0);
-  }
-
-  getGrandTotal(): number {
-    return this.getTotalLinesTtc() + this.getTotalLabor();
-  }
+  get lines(): FormArray { return this.form.get('lines') as FormArray; }
+  getSelectedClientName(): string { const id=this.form.get('clientId')?.value; const c=this.clients.find(x=>x.id===id); return c ? `${c.firstName} ${c.lastName}` : "-"; }
+  getSelectedVehicleName(): string { const id=this.form.get('vehicleId')?.value; const v=this.vehicles.find(x=>x.id===id); return v ? `${v.registrationNumber} - ${v.brand} ${v.model}` : "-"; }
+  onClientChange(): void { const clientId = this.form.get('clientId')?.value; const garageId = this.authService.getGarageId(); if (!garageId || !clientId) { this.vehicles = []; return; } this.vehicleService.getByClient(garageId, clientId).subscribe({ next: (vehicles) => this.vehicles = vehicles }); }
+  addLine(): void { this.lines.push(this.fb.group({ description: ['', Validators.required], quantity: [1, [Validators.required, Validators.min(1)]], unitPrice: [0, [Validators.required, Validators.min(0)]], tvaRate: [this.defaultTvaRate, Validators.required], lineType: ['PART', Validators.required] })); }
+  addFromCatalog(item: WorkshopCatalogItem): void { this.lines.push(this.fb.group({ description: [item.name, Validators.required], quantity: [1, [Validators.required, Validators.min(1)]], unitPrice: [item.defaultPriceHt, [Validators.required, Validators.min(0)]], tvaRate: [item.tvaRate ?? this.defaultTvaRate, Validators.required], lineType: [item.lineType || 'PART', Validators.required] })); }
+  addSelectedCatalog(): void { const item = this.catalogItems.find(x => x.id === this.selectedCatalogItemId); if (!item) return; this.addFromCatalog(item); this.selectedCatalogItemId = ""; }
+  removeLine(index: number): void { this.lines.removeAt(index); }
+  getLineHt(index: number): number { const l = this.lines.at(index); return (l.get('quantity')?.value || 0) * (l.get('unitPrice')?.value || 0); }
+  getLineTtc(index: number): number { const ht = this.getLineHt(index); const rate = this.lines.at(index).get('tvaRate')?.value || 0; return ht * (1 + rate / 100); }
+  getTotalLabor(): number { return (this.form.get('laborHours')?.value || 0) * (this.form.get('hourlyRate')?.value || 0); }
+  getTotalLinesHt(): number { return this.lines.controls.reduce((s,_,i)=>s+this.getLineHt(i),0); }
+  getTotalLinesTtc(): number { return this.lines.controls.reduce((s,_,i)=>s+this.getLineTtc(i),0); }
+  getTotalLinesTva(): number { return this.getTotalLinesTtc()-this.getTotalLinesHt(); }
+  getGrandTotal(): number { return this.getTotalLabor()+this.getTotalLinesTtc(); }
 
   onSubmit(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-
-    const garageId = this.authService.getGarageId();
-    if (!garageId) return;
-
-    this.saving = true;
-    this.error = '';
-
-    // Prepare the data with labor converted to a line
+    if (this.form.invalid) { this.form.markAllAsTouched(); return; }
+    const garageId = this.authService.getGarageId(); if (!garageId) return;
+    this.saving = true; this.error = '';
     const formValue = { ...this.form.value };
-    const laborHours = formValue.laborHours || 0;
-    const hourlyRate = formValue.hourlyRate || 0;
-
-    // If there's labor, add it as a LABOR line
-    if (laborHours > 0 && hourlyRate > 0) {
-      const laborLine = {
-        description: 'Main d\'œuvre',
-        quantity: laborHours,
-        unitPrice: hourlyRate,
-        tvaRate: 20,
-        lineType: 'LABOR'
-      };
-      formValue.lines = [...(formValue.lines || []), laborLine];
-    }
-
-    // Remove laborHours and hourlyRate from the request as they're now in lines
-    delete formValue.laborHours;
-    delete formValue.hourlyRate;
-
-    if (this.isEditMode && this.repairOrderId) {
-      // Update existing repair order
-      this.repairOrderService.updateRepairOrder(garageId, this.repairOrderId, formValue).subscribe({
-        next: (ro) => {
-          this.router.navigate(['/repair-orders', ro.id]);
-        },
-        error: (err) => {
-          this.saving = false;
-          this.error = err.error?.message || 'Une erreur est survenue.';
-        }
-      });
-    } else {
-      // Create new repair order
-      this.repairOrderService.createRepairOrder(garageId, formValue).subscribe({
-        next: (ro) => {
-          this.router.navigate(['/repair-orders', ro.id]);
-        },
-        error: (err) => {
-          this.saving = false;
-          this.error = err.error?.message || 'Une erreur est survenue.';
-        }
-      });
-    }
+    if ((formValue.laborHours || 0) > 0) formValue.lines = [...(formValue.lines || []), { description: 'Main d\'oeuvre', quantity: formValue.laborHours, unitPrice: formValue.hourlyRate || 0, tvaRate: this.defaultTvaRate, lineType: 'LABOR' }];
+    const obs = this.isEditMode && this.repairOrderId ? this.repairOrderService.updateRepairOrder(garageId, this.repairOrderId, formValue) : this.repairOrderService.createRepairOrder(garageId, formValue);
+    obs.subscribe({ next: (ro) => this.router.navigate(['/repair-orders', ro.id]), error: (err) => { this.saving = false; this.error = err.error?.message || 'Une erreur est survenue.'; } });
   }
 }

@@ -6,7 +6,9 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
+import java.math.BigDecimal;
 
 @Data
 @Builder
@@ -41,6 +43,10 @@ public class GarageResponse {
     private boolean active;
 
     private String subscriptionPlan;
+
+    private BigDecimal defaultTvaRate;
+
+    private List<BigDecimal> allowedTvaRates;
 
     private LocalDateTime createdAt;
 }

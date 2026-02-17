@@ -9,6 +9,7 @@ spring:
   jpa:
     show-sql: false
 
+<<<<<<< HEAD
   mail:
     enabled: false   # ⬅️ désactivation complète
     host: ${MAIL_HOST}
@@ -22,7 +23,16 @@ spring:
           starttls:
             enable: true
 
+=======
+>>>>>>> dev
 logging:
   level:
     com.monpetitatelier: INFO
     org.springframework.security: WARN
+
+app:
+  mail:
+    enabled: ${MAIL_ENABLED:true}
+    provider: ${MAIL_PROVIDER:resend}
+    resend-api-key: ${RESEND_API_KEY:}
+    resend-base-url: ${RESEND_BASE_URL:https://api.resend.com}
