@@ -6,11 +6,12 @@ import { QuoteService } from '../../../core/services/quote.service';
 import { InvoiceService } from '../../../core/services/invoice.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { RepairOrder } from '../../../core/models/repair-order.model';
+import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
 
 @Component({
   selector: 'app-repair-order-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, SpinnerComponent],
   templateUrl: './repair-order-detail.component.html',
   styleUrl: './repair-order-detail.component.scss'
 })

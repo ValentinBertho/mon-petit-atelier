@@ -25,10 +25,10 @@
       }
     </div>
     @if (invoice.repairOrderNumber) {
-      <a [routerLink]="['/repair-orders', invoice.repairOrderId]" class="linked-pill">🔧 OR {{ invoice.repairOrderNumber }}</a>
+      <span class="linked-pill">🔧 OR {{ invoice.repairOrderNumber }}</span>
     }
     @if (invoice.quoteNumber) {
-      <a [routerLink]="['/quotes', invoice.quoteId]" class="linked-pill">📋 {{ invoice.quoteNumber }}</a>
+      <span class="linked-pill">📋 {{ invoice.quoteNumber }}</span>
     }
   </div>
 
@@ -117,7 +117,6 @@
       @if (canTransitionTo('CANCELLED')) {
         <button class="btn btn-ghost btn-sm" style="color:var(--danger)" (click)="updateStatus('CANCELLED')" [disabled]="updatingStatus">Annuler</button>
       }
-      <button class="btn btn-danger btn-sm" (click)="deleteInvoice()">Supprimer</button>
     </div>
   </div>
 }
