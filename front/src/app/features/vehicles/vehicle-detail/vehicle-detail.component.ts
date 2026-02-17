@@ -23,6 +23,7 @@ export class VehicleDetailComponent implements OnInit {
 
   vehicle: Vehicle | null = null;
   repairOrders: RepairOrder[] = [];
+  history: any = { appointments: [], repairOrders: [], invoices: [] };
 
   loading = true;
   loadingHistory = false;
@@ -70,6 +71,7 @@ export class VehicleDetailComponent implements OnInit {
           new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
         );
         this.loadingHistory = false;
+        this.vehicleService.getVehicleHistory(this.garageId, this.vehicleId).subscribe({ next: (h) => this.history = h });
       },
       error: (err) => {
         console.error('Error loading repair orders:', err);

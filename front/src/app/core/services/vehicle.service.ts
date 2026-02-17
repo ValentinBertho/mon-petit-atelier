@@ -18,6 +18,10 @@ export class VehicleService {
     return this.http.get<Vehicle>(`${this.apiUrl}/garages/${garageId}/vehicles/${id}`);
   }
 
+  getVehicleHistory(garageId: string, id: string): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/garages/${garageId}/vehicles/${id}/history`);
+  }
+
   getByClient(garageId: string, clientId: string): Observable<Vehicle[]> {
     return this.http.get<Vehicle[]>(`${this.apiUrl}/garages/${garageId}/vehicles/client/${clientId}`);
   }

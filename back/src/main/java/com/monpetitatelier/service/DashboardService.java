@@ -3,15 +3,16 @@ package com.monpetitatelier.service;
 import com.monpetitatelier.entity.Appointment;
 import com.monpetitatelier.entity.enums.AppointmentStatus;
 import com.monpetitatelier.entity.enums.RepairOrderStatus;
-import com.monpetitatelier.entity.enums.QuoteStatus;
 import com.monpetitatelier.repository.AppointmentRepository;
 import com.monpetitatelier.repository.ClientRepository;
+import com.monpetitatelier.repository.InvoiceRepository;
 import com.monpetitatelier.repository.QuoteRepository;
 import com.monpetitatelier.repository.RepairOrderRepository;
 import com.monpetitatelier.repository.VehicleRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -27,6 +28,7 @@ public class DashboardService {
     private final VehicleRepository vehicleRepository;
     private final RepairOrderRepository repairOrderRepository;
     private final QuoteRepository quoteRepository;
+    private final InvoiceRepository invoiceRepository;
 
     public record DashboardStats(
             long todayAppointments,
@@ -35,7 +37,15 @@ public class DashboardService {
             long totalVehicles,
             long pendingRepairOrders,
             long pendingQuotes,
-            List<Appointment> upcomingAppointments
+            List<Appointment> upcomingAppointments,
+            BigDecimal currentMonthRevenue,
+            BigDecimal previousMonthRevenue,
+            BigDecimal totalInvoiced,
+            BigDecimal totalCollected,
+            BigDecimal overdueAmount,
+            BigDecimal repairOrderRevenue,
+            BigDecimal quoteRevenue,
+            BigDecimal miscRevenue
     ) {}
 
     public DashboardStats getDashboardStats(UUID garageId) {
@@ -43,14 +53,12 @@ public class DashboardService {
         LocalDateTime todayStart = today.atStartOfDay();
         LocalDateTime todayEnd = today.atTime(LocalTime.MAX);
 
-        // Today's appointments
         List<Appointment> todayAppointments = appointmentRepository
                 .findByGarageIdAndStartTimeBetween(garageId, todayStart, todayEnd);
         long todayCount = todayAppointments.stream()
                 .filter(a -> a.getStatus() != AppointmentStatus.CANCELLED)
                 .count();
 
-        // Week's appointments (from today to 7 days, excluding cancelled)
         LocalDateTime weekEnd = today.plusDays(7).atStartOfDay();
         List<Appointment> weekAppointments = appointmentRepository
                 .findByGarageIdAndStartTimeBetween(garageId, todayStart, weekEnd);
@@ -58,19 +66,11 @@ public class DashboardService {
                 .filter(a -> a.getStatus() != AppointmentStatus.CANCELLED)
                 .count();
 
-        // Total clients (optimized with count query)
         long totalClients = clientRepository.countByGarageId(garageId);
-
-        // Total vehicles (optimized with count query)
         long totalVehicles = vehicleRepository.countByGarageId(garageId);
-
-        // Pending repair orders (optimized with count query)
         long pendingRepairOrders = repairOrderRepository.countByGarageIdAndStatus(garageId, RepairOrderStatus.PENDING);
-
-        // Pending quotes (optimized with count query)
         long pendingQuotes = quoteRepository.countPendingByGarageId(garageId);
 
-        // Upcoming appointments (today and future, non-cancelled, limited to 10)
         List<Appointment> upcomingAppointments = appointmentRepository
                 .findByGarageIdAndStartTimeBetween(garageId, todayStart, weekEnd)
                 .stream()
@@ -79,6 +79,20 @@ public class DashboardService {
                 .limit(10)
                 .toList();
 
+        LocalDate monthStart = today.withDayOfMonth(1);
+        LocalDate monthEnd = monthStart.plusMonths(1).minusDays(1);
+        LocalDate previousMonthStart = monthStart.minusMonths(1);
+        LocalDate previousMonthEnd = monthStart.minusDays(1);
+
+        BigDecimal currentMonthRevenue = invoiceRepository.sumTurnoverByGarageAndPeriod(garageId, monthStart, monthEnd);
+        BigDecimal previousMonthRevenue = invoiceRepository.sumTurnoverByGarageAndPeriod(garageId, previousMonthStart, previousMonthEnd);
+        BigDecimal totalInvoiced = invoiceRepository.sumTotalInvoiced(garageId);
+        BigDecimal totalCollected = invoiceRepository.sumTotalCollected(garageId);
+        BigDecimal overdueAmount = invoiceRepository.sumOverdue(garageId);
+        BigDecimal repairOrderRevenue = invoiceRepository.sumRepairOrderRevenue(garageId);
+        BigDecimal quoteRevenue = invoiceRepository.sumQuoteRevenue(garageId);
+        BigDecimal miscRevenue = totalInvoiced.subtract(repairOrderRevenue).subtract(quoteRevenue);
+
         return new DashboardStats(
                 todayCount,
                 weekCount,
@@ -86,7 +100,15 @@ public class DashboardService {
                 totalVehicles,
                 pendingRepairOrders,
                 pendingQuotes,
-                upcomingAppointments
+                upcomingAppointments,
+                currentMonthRevenue,
+                previousMonthRevenue,
+                totalInvoiced,
+                totalCollected,
+                overdueAmount,
+                repairOrderRevenue,
+                quoteRevenue,
+                miscRevenue.max(BigDecimal.ZERO)
         );
     }
 }

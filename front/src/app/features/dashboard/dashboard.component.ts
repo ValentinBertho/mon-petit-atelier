@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { DashboardService } from '../../core/services/dashboard.service';
 import { AuthService } from '../../core/services/auth.service';
 import { DashboardStats } from '../../core/models/dashboard.model';
+import { ReminderItem, ReminderService } from '../../core/services/reminder.service';
 import {
   CardComponent,
   StatCardComponent,
@@ -30,10 +31,13 @@ import {
 export class DashboardComponent implements OnInit {
   private dashboardService = inject(DashboardService);
   private authService = inject(AuthService);
+  private reminderService = inject(ReminderService);
 
   stats: DashboardStats | null = null;
   loading = true;
   error = '';
+  reminders: ReminderItem[] = [];
+  sendingReminders = false;
 
   ngOnInit(): void {
     this.loadDashboard();
@@ -47,6 +51,7 @@ export class DashboardComponent implements OnInit {
       next: (data) => {
         this.stats = data;
         this.loading = false;
+        this.loadReminderPreview();
       },
       error: () => {
         this.error = 'Impossible de charger le tableau de bord';
@@ -63,6 +68,30 @@ export class DashboardComponent implements OnInit {
   formatDate(dateStr: string): string {
     const d = new Date(dateStr);
     return d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+  }
+
+
+
+  loadReminderPreview(): void {
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.reminderService.preview(garageId).subscribe({
+      next: (items) => this.reminders = items.slice(0, 6),
+      error: () => this.reminders = []
+    });
+  }
+
+  dispatchReminders(): void {
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.sendingReminders = true;
+    this.reminderService.dispatch(garageId).subscribe({
+      next: () => {
+        this.sendingReminders = false;
+        this.loadReminderPreview();
+      },
+      error: () => this.sendingReminders = false
+    });
   }
 
   getTodayFormatted(): string {

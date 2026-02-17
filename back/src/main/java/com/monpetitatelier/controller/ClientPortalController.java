@@ -19,6 +19,8 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -881,6 +883,40 @@ public class ClientPortalController {
                     });
         }
         return null;
+    }
+
+
+    // POST /client-portal/quote-requests - Request a quote from client portal
+    @PostMapping("/quote-requests")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> requestQuote(@AuthenticationPrincipal UserPrincipal principal,
+                                                            @RequestBody Map<String, String> request) {
+        Client client = getClientByUser(principal);
+
+        String garageIdRaw = request.get("garageId");
+        UUID garageId = garageIdRaw != null ? UUID.fromString(garageIdRaw) : client.getGarages().stream().findFirst().map(Garage::getId).orElse(null);
+        if (garageId == null) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Garage introuvable"));
+        }
+
+        Quote quote = Quote.builder()
+                .client(client)
+                .vehicle(request.get("vehicleId") != null ? vehicleRepository.findById(UUID.fromString(request.get("vehicleId"))).orElse(null) : null)
+                .validUntil(LocalDate.now().plusDays(30))
+                .notes("Demande client: " + request.getOrDefault("message", ""))
+                .totalHt(BigDecimal.ZERO)
+                .totalTva(BigDecimal.ZERO)
+                .totalTtc(BigDecimal.ZERO)
+                .status(QuoteStatus.DRAFT)
+                .build();
+
+        Quote saved = quoteService.createQuote(garageId, quote);
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
+                "id", saved.getId(),
+                "quoteNumber", saved.getQuoteNumber(),
+                "status", saved.getStatus().name(),
+                "message", "Demande de devis envoyée au garage"
+        ));
     }
 
     private Client getClientByUser(UserPrincipal principal) {

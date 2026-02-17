@@ -8,4 +8,12 @@ export interface DashboardStats {
   pendingRepairOrders: number;
   pendingQuotes: number;
   upcomingAppointments: Appointment[];
+  currentMonthRevenue: number;
+  previousMonthRevenue: number;
+  totalInvoiced: number;
+  totalCollected: number;
+  overdueAmount: number;
+  repairOrderRevenue: number;
+  quoteRevenue: number;
+  miscRevenue: number;
 }

@@ -26,6 +26,8 @@ export class AppointmentDetailComponent implements OnInit {
   assigningMechanic = false;
   mechanics: any[] = [];
   selectedMechanicId = '';
+  messages: any[] = [];
+  newMessage = '';
 
   constructor(
     private route: ActivatedRoute,
@@ -49,6 +51,7 @@ export class AppointmentDetailComponent implements OnInit {
 
     this.loadAppointment(garageId, id);
     this.loadMechanics(garageId);
+    this.loadMessages(garageId, id);
   }
 
   loadAppointment(garageId: string, id: string): void {
@@ -72,6 +75,28 @@ export class AppointmentDetailComponent implements OnInit {
     this.mechanicService.getMechanics(garageId).subscribe({
       next: (mechanics) => this.mechanics = mechanics || [],
       error: () => this.mechanics = []
+    });
+  }
+
+
+
+  loadMessages(garageId: string, appointmentId: string): void {
+    this.appointmentService.getAppointmentMessages(garageId, appointmentId).subscribe({
+      next: (messages) => this.messages = messages || [],
+      error: () => this.messages = []
+    });
+  }
+
+  sendMessage(): void {
+    if (!this.appointment || !this.newMessage.trim()) return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+
+    this.appointmentService.sendAppointmentMessage(garageId, this.appointment.id, { message: this.newMessage.trim() }).subscribe({
+      next: (message) => {
+        this.messages.push(message);
+        this.newMessage = '';
+      }
     });
   }
 

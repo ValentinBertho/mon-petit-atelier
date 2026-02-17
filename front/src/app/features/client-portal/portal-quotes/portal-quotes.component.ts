@@ -23,6 +23,8 @@ export class PortalQuotesComponent implements OnInit {
   updating: Record<string, boolean> = {};
   activeFilter = 'ALL';
   searchQuery = '';
+  quoteRequestMessage = '';
+  requestingQuote = false;
 
   statusTabs: StatusTab[] = [
     { label: 'Tous', value: 'ALL' },
@@ -74,6 +76,21 @@ export class PortalQuotesComponent implements OnInit {
 
   getStatusBadgeClass(status: string): string {
     return 'badge badge-' + status.toLowerCase().replace('_', '-');
+  }
+
+
+
+  requestQuote(): void {
+    if (!this.quoteRequestMessage.trim()) return;
+    this.requestingQuote = true;
+    this.portalService.requestQuote({ message: this.quoteRequestMessage.trim() }).subscribe({
+      next: () => {
+        this.quoteRequestMessage = '';
+        this.requestingQuote = false;
+        this.loadQuotes();
+      },
+      error: () => this.requestingQuote = false
+    });
   }
 
   acceptQuote(id: string): void {

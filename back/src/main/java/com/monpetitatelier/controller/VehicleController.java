@@ -1,14 +1,13 @@
 package com.monpetitatelier.controller;
 
 import com.monpetitatelier.dto.request.VehicleRequest;
-import com.monpetitatelier.dto.response.VehicleResponse;
 import com.monpetitatelier.dto.response.RepairOrderResponse;
-import com.monpetitatelier.entity.Garage;
-import com.monpetitatelier.entity.GarageService;
-import com.monpetitatelier.entity.Vehicle;
-import com.monpetitatelier.entity.RepairOrder;
+import com.monpetitatelier.dto.response.VehicleResponse;
+import com.monpetitatelier.entity.*;
 import com.monpetitatelier.entity.enums.VehicleType;
+import com.monpetitatelier.repository.AppointmentRepository;
 import com.monpetitatelier.repository.GarageRepository;
+import com.monpetitatelier.repository.InvoiceRepository;
 import com.monpetitatelier.repository.RepairOrderRepository;
 import com.monpetitatelier.service.VehicleService;
 import jakarta.validation.Valid;
@@ -18,7 +17,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -31,39 +32,67 @@ public class VehicleController {
 
     private final VehicleService vehicleService;
     private final RepairOrderRepository repairOrderRepository;
+    private final AppointmentRepository appointmentRepository;
+    private final InvoiceRepository invoiceRepository;
     private final GarageRepository garageRepository;
 
     @GetMapping
     public ResponseEntity<List<VehicleResponse>> listVehicles(@PathVariable UUID garageId) {
         List<Vehicle> vehicles = vehicleService.getVehiclesByGarage(garageId);
-        List<VehicleResponse> responses = vehicles.stream()
-                .map(this::mapToResponse)
-                .collect(Collectors.toList());
+        List<VehicleResponse> responses = vehicles.stream().map(this::mapToResponse).collect(Collectors.toList());
         return ResponseEntity.ok(responses);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<VehicleResponse> getVehicle(@PathVariable UUID garageId,
-                                                      @PathVariable UUID id) {
+    public ResponseEntity<VehicleResponse> getVehicle(@PathVariable UUID garageId, @PathVariable UUID id) {
         Vehicle vehicle = vehicleService.getVehicleById(id, garageId);
         return ResponseEntity.ok(mapToResponse(vehicle));
     }
 
+    @GetMapping("/{vehicleId}/history")
+    public ResponseEntity<Map<String, Object>> getVehicleHistory(@PathVariable UUID garageId, @PathVariable UUID vehicleId) {
+        List<Appointment> appointments = appointmentRepository.findByGarageIdAndVehicleIdOrderByStartTimeDesc(garageId, vehicleId);
+        List<RepairOrder> repairOrders = repairOrderRepository.findByVehicleIdAndGarageIdOrderByCreatedAtDesc(vehicleId, garageId);
+        List<Invoice> invoices = invoiceRepository.findByGarageIdAndRepairOrderVehicleIdOrderByIssueDateDesc(garageId, vehicleId);
+
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("appointments", appointments.stream().map(a -> Map.of(
+                "id", a.getId(),
+                "date", a.getStartTime(),
+                "status", a.getStatus().name(),
+                "notes", a.getNotes() == null ? "" : a.getNotes(),
+                "clientNotes", a.getClientNotes() == null ? "" : a.getClientNotes(),
+                "service", a.getService() != null ? a.getService().getName() : ""
+        )).toList());
+        response.put("repairOrders", repairOrders.stream().map(ro -> Map.of(
+                "id", ro.getId(),
+                "orderNumber", ro.getOrderNumber(),
+                "createdAt", ro.getCreatedAt(),
+                "status", ro.getStatus().name(),
+                "description", ro.getDescription() == null ? "" : ro.getDescription(),
+                "notes", ro.getNotes() == null ? "" : ro.getNotes(),
+                "totalAmount", ro.getTotalAmount() == null ? 0 : ro.getTotalAmount()
+        )).toList());
+        response.put("invoices", invoices.stream().map(inv -> Map.of(
+                "id", inv.getId(),
+                "invoiceNumber", inv.getInvoiceNumber(),
+                "issueDate", inv.getIssueDate(),
+                "status", inv.getStatus().name(),
+                "totalTtc", inv.getTotalTtc() == null ? 0 : inv.getTotalTtc(),
+                "notes", inv.getNotes() == null ? "" : inv.getNotes()
+        )).toList());
+
+        return ResponseEntity.ok(response);
+    }
+
     @PostMapping
     @Transactional
-    public ResponseEntity<VehicleResponse> createVehicle(@PathVariable UUID garageId,
-                                                         @Valid @RequestBody VehicleRequest request) {
-
+    public ResponseEntity<VehicleResponse> createVehicle(@PathVariable UUID garageId, @Valid @RequestBody VehicleRequest request) {
         Optional<Garage> garage = garageRepository.findByid(garageId);
-
-        if(garage.isPresent()){
+        if (garage.isPresent()) {
             switch (garage.get().getGarageType()) {
-                case CYCLE -> {
-                    request.setVehicleType(VehicleType.CYCLE);
-                }
-                default -> {
-                    request.setVehicleType(VehicleType.AUTO);
-                }
+                case CYCLE -> request.setVehicleType(VehicleType.CYCLE);
+                default -> request.setVehicleType(VehicleType.AUTO);
             }
         }
 
@@ -87,20 +116,13 @@ public class VehicleController {
 
     @PutMapping("/{id}")
     @Transactional
-    public ResponseEntity<VehicleResponse> updateVehicle(@PathVariable UUID garageId,
-                                                         @PathVariable UUID id,
+    public ResponseEntity<VehicleResponse> updateVehicle(@PathVariable UUID garageId, @PathVariable UUID id,
                                                          @Valid @RequestBody VehicleRequest request) {
-
         Optional<Garage> garage = garageRepository.findByid(garageId);
-
-        if(garage.isPresent()){
+        if (garage.isPresent()) {
             switch (garage.get().getGarageType()) {
-                case CYCLE -> {
-                    request.setVehicleType(VehicleType.CYCLE);
-                }
-                default -> {
-                    request.setVehicleType(VehicleType.AUTO);
-                }
+                case CYCLE -> request.setVehicleType(VehicleType.CYCLE);
+                default -> request.setVehicleType(VehicleType.AUTO);
             }
         }
 
@@ -124,68 +146,41 @@ public class VehicleController {
 
     @DeleteMapping("/{id}")
     @Transactional
-    public ResponseEntity<Void> deleteVehicle(@PathVariable UUID garageId,
-                                              @PathVariable UUID id) {
+    public ResponseEntity<Void> deleteVehicle(@PathVariable UUID garageId, @PathVariable UUID id) {
         vehicleService.deleteVehicle(id, garageId);
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/client/{clientId}")
-    public ResponseEntity<List<VehicleResponse>> getVehiclesByClient(@PathVariable UUID garageId,
-                                                                     @PathVariable UUID clientId) {
+    public ResponseEntity<List<VehicleResponse>> getVehiclesByClient(@PathVariable UUID garageId, @PathVariable UUID clientId) {
         List<Vehicle> vehicles = vehicleService.getVehiclesByClient(clientId);
-        List<VehicleResponse> responses = vehicles.stream()
-                .map(this::mapToResponse)
-                .collect(Collectors.toList());
+        List<VehicleResponse> responses = vehicles.stream().map(this::mapToResponse).collect(Collectors.toList());
         return ResponseEntity.ok(responses);
     }
 
     @GetMapping("/{vehicleId}/repair-orders")
-    public ResponseEntity<List<RepairOrderResponse>> getVehicleRepairOrders(@PathVariable UUID garageId,
-                                                                             @PathVariable UUID vehicleId) {
+    public ResponseEntity<List<RepairOrderResponse>> getVehicleRepairOrders(@PathVariable UUID garageId, @PathVariable UUID vehicleId) {
         List<RepairOrder> repairOrders = repairOrderRepository.findByVehicleIdAndGarageIdOrderByCreatedAtDesc(vehicleId, garageId);
-        List<RepairOrderResponse> responses = repairOrders.stream()
-                .map(this::mapToRepairOrderResponse)
-                .collect(Collectors.toList());
+        List<RepairOrderResponse> responses = repairOrders.stream().map(this::mapToRepairOrderResponse).collect(Collectors.toList());
         return ResponseEntity.ok(responses);
     }
 
-    private VehicleResponse mapToResponse(Vehicle vehicle) {
-        return VehicleResponse.builder()
-                .id(vehicle.getId())
-                .registrationNumber(vehicle.getRegistrationNumber())
-                .vehicleType(vehicle.getVehicleType())
-                .brand(vehicle.getBrand())
-                .model(vehicle.getModel())
-                .year(vehicle.getYear())
-                .vin(vehicle.getVin())
-                .fuelType(vehicle.getFuelType())
-                .mileage(vehicle.getMileage())
-                .nextMotDate(vehicle.getNextMotDate())
-                .nextServiceDate(vehicle.getNextServiceDate())
-                .notes(vehicle.getNotes())
+    private VehicleResponse mapToResponse(Vehicle vehicle) { /* unchanged mapping */
+        return VehicleResponse.builder().id(vehicle.getId()).registrationNumber(vehicle.getRegistrationNumber())
+                .vehicleType(vehicle.getVehicleType()).brand(vehicle.getBrand()).model(vehicle.getModel())
+                .year(vehicle.getYear()).vin(vehicle.getVin()).fuelType(vehicle.getFuelType()).mileage(vehicle.getMileage())
+                .nextMotDate(vehicle.getNextMotDate()).nextServiceDate(vehicle.getNextServiceDate()).notes(vehicle.getNotes())
                 .clientId(vehicle.getClient() != null ? vehicle.getClient().getId() : null)
-                .clientFullName(vehicle.getClient() != null
-                        ? vehicle.getClient().getFirstName() + " " + vehicle.getClient().getLastName()
-                        : null)
-                .createdAt(vehicle.getCreatedAt())
-                .build();
+                .clientFullName(vehicle.getClient() != null ? vehicle.getClient().getFirstName() + " " + vehicle.getClient().getLastName() : null)
+                .createdAt(vehicle.getCreatedAt()).build();
     }
 
     private RepairOrderResponse mapToRepairOrderResponse(RepairOrder ro) {
-        return RepairOrderResponse.builder()
-                .id(ro.getId())
-                .orderNumber(ro.getOrderNumber())
-                .status(ro.getStatus().name())
-                .description(ro.getDescription())
-                .laborHours(ro.getLaborHours())
-                .hourlyRate(ro.getHourlyRate())
-                .totalParts(ro.getTotalParts())
-                .totalLabor(ro.getTotalLabor())
-                .totalAmount(ro.getTotalAmount())
+        return RepairOrderResponse.builder().id(ro.getId()).orderNumber(ro.getOrderNumber()).status(ro.getStatus().name())
+                .description(ro.getDescription()).laborHours(ro.getLaborHours()).hourlyRate(ro.getHourlyRate())
+                .totalParts(ro.getTotalParts()).totalLabor(ro.getTotalLabor()).totalAmount(ro.getTotalAmount())
                 .clientFullName(ro.getClient() != null ? ro.getClient().getFirstName() + " " + ro.getClient().getLastName() : null)
                 .vehicleInfo(ro.getVehicle() != null ? ro.getVehicle().getBrand() + " " + ro.getVehicle().getModel() + " - " + ro.getVehicle().getRegistrationNumber() : null)
-                .createdAt(ro.getCreatedAt())
-                .build();
+                .createdAt(ro.getCreatedAt()).build();
     }
 }

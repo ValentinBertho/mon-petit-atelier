@@ -46,6 +46,10 @@ export class InvoiceService {
     return this.http.get<Invoice[]>(`${this.apiUrl}/garages/${garageId}/clients/${clientId}/invoices`);
   }
 
+  exportSalesJournal(garageId: string): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/garages/${garageId}/invoices/export`, { responseType: 'blob' });
+  }
+
   downloadPdf(garageId: string, id: string): Observable<Blob> {
     return this.http.get(`${this.apiUrl}/garages/${garageId}/invoices/${id}/pdf`, {
       responseType: 'blob'

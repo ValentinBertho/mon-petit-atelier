@@ -37,6 +37,14 @@ public class DashboardController {
                 .pendingRepairOrders(stats.pendingRepairOrders())
                 .pendingQuotes(stats.pendingQuotes())
                 .upcomingAppointments(upcomingResponses)
+                .currentMonthRevenue(stats.currentMonthRevenue())
+                .previousMonthRevenue(stats.previousMonthRevenue())
+                .totalInvoiced(stats.totalInvoiced())
+                .totalCollected(stats.totalCollected())
+                .overdueAmount(stats.overdueAmount())
+                .repairOrderRevenue(stats.repairOrderRevenue())
+                .quoteRevenue(stats.quoteRevenue())
+                .miscRevenue(stats.miscRevenue())
                 .build();
 
         return ResponseEntity.ok(response);

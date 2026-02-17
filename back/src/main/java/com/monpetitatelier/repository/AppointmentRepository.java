@@ -23,7 +23,11 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID> 
 
     List<Appointment> findByClientId(UUID clientId);
 
+    List<Appointment> findByGarageIdAndVehicleIdOrderByStartTimeDesc(UUID garageId, UUID vehicleId);
+
     List<Appointment> findByGarageIdAndStatusAndStartTimeBetween(UUID garageId, AppointmentStatus status, LocalDateTime start, LocalDateTime end);
+
+    List<Appointment> findByGarageIdAndStatusInAndStartTimeBetween(UUID garageId, List<AppointmentStatus> statuses, LocalDateTime start, LocalDateTime end);
 
     @Query("SELECT a FROM Appointment a WHERE a.garage.id = :garageId AND a.status NOT IN ('CANCELLED') AND a.startTime < :end AND a.endTime > :start")
     List<Appointment> findOverlapping(@Param("garageId") UUID garageId, @Param("start") LocalDateTime start, @Param("end") LocalDateTime end);

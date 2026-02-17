@@ -121,6 +121,26 @@ export class InvoiceListComponent implements OnInit {
     return this.statusLabels[status] || status;
   }
 
+
+
+  exportJournal(): void {
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+
+    this.invoiceService.exportSalesJournal(garageId).subscribe({
+      next: (blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'journal-ventes.csv';
+        a.click();
+        window.URL.revokeObjectURL(url);
+        this.toastService.success('Export comptable généré');
+      },
+      error: () => this.toastService.error('Erreur export comptable')
+    });
+  }
+
   updateStatus(id: string, status: string): void {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;

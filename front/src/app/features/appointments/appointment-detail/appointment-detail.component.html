@@ -56,3 +56,25 @@
     }
   </div>
 }
+
+
+@if (!loading && appointment) {
+  <div class="card">
+    <h3>Messagerie client</h3>
+    <div class="history-list">
+      @for (m of messages; track m.id) {
+        <div class="history-item">
+          <div class="history-item-header">
+            <strong>{{ m.senderName || m.sender }}</strong>
+            <span class="text-sm text-secondary">{{ m.createdAt | date:'dd/MM HH:mm' }}</span>
+          </div>
+          <p>{{ m.message }}</p>
+        </div>
+      }
+    </div>
+    <div class="assign-row" style="margin-top:12px;">
+      <input class="form-control" [(ngModel)]="newMessage" placeholder="Écrire au client..." />
+      <button class="btn btn-primary" (click)="sendMessage()">Envoyer</button>
+    </div>
+  </div>
+}

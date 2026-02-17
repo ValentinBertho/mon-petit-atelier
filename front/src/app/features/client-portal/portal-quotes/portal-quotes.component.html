@@ -27,6 +27,16 @@
   </div>
 </div>
 
+
+<div class="card" style="margin-bottom:12px;">
+  <h3>Demander un devis</h3>
+  <p class="text-sm text-secondary">Décrivez votre besoin, votre garage vous répondra avec un devis.</p>
+  <div class="assign-row">
+    <input class="form-control" [(ngModel)]="quoteRequestMessage" placeholder="Ex: bruit à l'avant droit + besoin d'un devis complet" />
+    <button class="btn btn-primary" (click)="requestQuote()" [disabled]="requestingQuote">{{ requestingQuote ? 'Envoi...' : 'Envoyer' }}</button>
+  </div>
+</div>
+
 @if (loading) {
   <div class="loading"><div class="spinner"></div> Chargement des devis...</div>
 }

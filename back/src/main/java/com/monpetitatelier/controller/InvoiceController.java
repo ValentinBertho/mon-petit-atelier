@@ -18,6 +18,7 @@ import com.monpetitatelier.service.QuoteService;
 import com.monpetitatelier.service.VehicleService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.core.io.ByteArrayResource;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -56,6 +57,31 @@ public class InvoiceController {
         Page<Invoice> invoices = invoiceService.getInvoices(garageId, PageRequest.of(page, size));
         Page<InvoiceResponse> responses = invoices.map(this::mapToResponse);
         return ResponseEntity.ok(responses);
+    }
+
+
+    @GetMapping("/export")
+    public ResponseEntity<ByteArrayResource> exportCsv(@PathVariable UUID garageId) {
+        List<Invoice> invoices = invoiceService.getInvoices(garageId, PageRequest.of(0, 10000)).getContent();
+
+        StringBuilder csv = new StringBuilder();
+        csv.append("Numero;Date;Client;HT;TVA;TTC;Statut\n");
+        for (Invoice invoice : invoices) {
+            csv.append(invoice.getInvoiceNumber()).append(';')
+                    .append(invoice.getIssueDate()).append(';')
+                    .append(invoice.getClient() != null ? (invoice.getClient().getFirstName() + " " + invoice.getClient().getLastName()) : "").append(';')
+                    .append(invoice.getTotalHt() != null ? invoice.getTotalHt() : BigDecimal.ZERO).append(';')
+                    .append(invoice.getTotalTva() != null ? invoice.getTotalTva() : BigDecimal.ZERO).append(';')
+                    .append(invoice.getTotalTtc() != null ? invoice.getTotalTtc() : BigDecimal.ZERO).append(';')
+                    .append(invoice.getStatus().name()).append('\n');
+        }
+
+        byte[] bytes = csv.toString().getBytes();
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=journal-ventes.csv")
+                .contentType(MediaType.parseMediaType("text/csv"))
+                .contentLength(bytes.length)
+                .body(new ByteArrayResource(bytes));
     }
 
     @GetMapping("/{id}")

@@ -99,6 +99,49 @@
       </a>
     </div>
 
+
+
+    <app-card>
+      <div class="card-header">
+        <h3>📈 Tableau de bord financier</h3>
+      </div>
+      <div class="stats-grid">
+        <app-stat-card label="CA mois en cours" [value]="stats.currentMonthRevenue || 0" icon="💶" iconColor="success"></app-stat-card>
+        <app-stat-card label="CA mois précédent" [value]="stats.previousMonthRevenue || 0" icon="📊" iconColor="secondary"></app-stat-card>
+        <app-stat-card label="Total facturé" [value]="stats.totalInvoiced || 0" icon="🧾" iconColor="primary"></app-stat-card>
+        <app-stat-card label="Total encaissé" [value]="stats.totalCollected || 0" icon="💰" iconColor="accent"></app-stat-card>
+        <app-stat-card label="Factures en retard" [value]="stats.overdueAmount || 0" icon="⚠️" iconColor="danger"></app-stat-card>
+      </div>
+      <div class="text-sm text-secondary" style="margin-top: 12px;">
+        Répartition CA: OR {{ stats.repairOrderRevenue | currency:'EUR':'symbol':'1.0-0' }} · Devis {{ stats.quoteRevenue | currency:'EUR':'symbol':'1.0-0' }} · Divers {{ stats.miscRevenue | currency:'EUR':'symbol':'1.0-0' }}
+      </div>
+    </app-card>
+
+    <app-card>
+      <div class="card-header">
+        <h3>🔔 Rappels automatiques clients</h3>
+        <button class="btn btn-sm btn-primary" (click)="dispatchReminders()" [disabled]="sendingReminders">
+          {{ sendingReminders ? 'Envoi...' : 'Lancer les rappels' }}
+        </button>
+      </div>
+      @if (reminders.length > 0) {
+        <div class="dash-apt-mobile">
+          @for (item of reminders; track item.type + item.recipient + item.scheduledFor) {
+            <div class="dash-apt-card">
+              <div class="dash-apt-top">
+                <span class="dash-apt-date">{{ item.title }}</span>
+                <span class="text-xs">{{ item.channel }}</span>
+              </div>
+              <div class="dash-apt-client">{{ item.recipient }}</div>
+              <div class="dash-apt-time">{{ item.message }}</div>
+            </div>
+          }
+        </div>
+      } @else {
+        <p class="text-sm text-secondary">Aucun rappel à envoyer aujourd'hui.</p>
+      }
+    </app-card>
+
     <!-- Upcoming Appointments -->
     <app-card>
       <div class="card-header">

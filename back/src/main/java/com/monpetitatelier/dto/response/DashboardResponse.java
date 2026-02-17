@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Data
@@ -26,4 +27,20 @@ public class DashboardResponse {
     private long pendingQuotes;
 
     private List<AppointmentResponse> upcomingAppointments;
+
+    private BigDecimal currentMonthRevenue;
+
+    private BigDecimal previousMonthRevenue;
+
+    private BigDecimal totalInvoiced;
+
+    private BigDecimal totalCollected;
+
+    private BigDecimal overdueAmount;
+
+    private BigDecimal repairOrderRevenue;
+
+    private BigDecimal quoteRevenue;
+
+    private BigDecimal miscRevenue;
 }
