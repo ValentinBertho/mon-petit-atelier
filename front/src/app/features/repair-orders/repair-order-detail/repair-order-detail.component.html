@@ -3,152 +3,43 @@
 }
 
 @if (!loading && repairOrder) {
-  <!-- Header -->
   <div class="detail-header card">
-    <a routerLink="/repair-orders" class="back-link">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="15 18 9 12 15 6"/>
-      </svg>
-      Retour
-    </a>
-    <div class="detail-title-row">
-      <h1 class="detail-number">OR {{ repairOrder.orderNumber }}</h1>
-      <span [class]="getStatusBadgeClass(repairOrder.status)">{{ getStatusLabel(repairOrder.status) }}</span>
-    </div>
-    <div class="detail-meta">
-      <strong>{{ repairOrder.clientFullName }}</strong>
-      @if (repairOrder.vehicleInfo) {<span class="meta-sep">•</span><span>{{ repairOrder.vehicleInfo }}</span>}
-    </div>
-    @if (repairOrder.mechanicFullName) {
-      <div class="detail-sub">👨‍🔧 {{ repairOrder.mechanicFullName }}</div>
-    }
-    @if (repairOrder.linkedQuoteNumber) {
-      <a [routerLink]="['/quotes', repairOrder.linkedQuoteId]" class="linked-pill">📋 Devis {{ repairOrder.linkedQuoteNumber }}</a>
-    }
-    @if (repairOrder.linkedInvoiceNumber) {
-      <a [routerLink]="['/invoices', repairOrder.linkedInvoiceId]" class="linked-pill">💰 {{ repairOrder.linkedInvoiceNumber }}</a>
-    }
+    <a routerLink="/repair-orders" class="back-link">← OR</a>
+    <h1 class="detail-number">{{ repairOrder.orderNumber }}</h1>
+    <span [class]="getStatusBadgeClass(repairOrder.status)">{{ getStatusLabel(repairOrder.status) }}</span>
+    <div class="detail-meta"><strong>{{ repairOrder.clientFullName }}</strong></div>
+    <div class="journey-step">Étape 4/6 · Valider l'OR avec signature puis lancer les travaux</div>
   </div>
 
-  <!-- Description -->
-  @if (repairOrder.description || repairOrder.notes) {
-    <div class="card notes-card">
-      @if (repairOrder.description) {
-        <div class="note-block">
-          <span class="note-label">Description des travaux</span>
-          <p class="note-text">{{ repairOrder.description }}</p>
-        </div>
-      }
-      @if (repairOrder.notes) {
-        <div class="note-block">
-          <span class="note-label">Notes internes</span>
-          <p class="note-text">{{ repairOrder.notes }}</p>
-        </div>
-      }
-    </div>
-  }
-
-  <!-- Lignes -->
   <div class="card">
-    <div class="card-header">
-      <h3>Travaux et pièces</h3>
-    </div>
-    @if (repairOrder.lines && repairOrder.lines.length > 0) {
-      <div class="lines-mobile">
-        @for (line of repairOrder.lines; track line.id) {
-          <div class="line-item">
-            <div class="line-left">
-              <div class="line-desc">{{ line.description }}</div>
-              <div class="line-qty">
-                <span [class]="getLineTypeBadgeClass(line.lineType)">{{ getLineTypeLabel(line.lineType) }}</span>
-                {{ line.quantity }} × {{ line.unitPrice | currency:'EUR':'symbol':'1.2-2' }}
-              </div>
-            </div>
-            <div class="line-total">{{ (line.totalTtc || line.totalPrice) | currency:'EUR':'symbol':'1.2-2' }}</div>
-          </div>
-        }
+    <h3>Total OR : {{ repairOrder.totalAmount | currency:'EUR':'symbol':'1.2-2' }}</h3>
+    @for (line of repairOrder.lines; track line.id) {
+      <div class="line-item">
+        <span>{{ line.description }}</span>
+        <strong>{{ (line.totalTtc || line.totalPrice) | currency:'EUR':'symbol':'1.2-2' }}</strong>
       </div>
-      <div class="lines-desktop">
-        <div class="table-container">
-          <table>
-            <thead>
-              <tr>
-                <th>Type</th>
-                <th>Description</th>
-                <th class="text-right">Qté</th>
-                <th class="text-right">Prix unit. HT</th>
-                <th class="text-right">TVA</th>
-                <th class="text-right">Total TTC</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (line of repairOrder.lines; track line.id) {
-                <tr>
-                  <td><span [class]="getLineTypeBadgeClass(line.lineType)">{{ getLineTypeLabel(line.lineType) }}</span></td>
-                  <td>{{ line.description }}</td>
-                  <td class="text-right">{{ line.quantity }}</td>
-                  <td class="text-right">{{ line.unitPrice | currency:'EUR':'symbol':'1.2-2' }}</td>
-                  <td class="text-right">{{ line.tvaRate }}%</td>
-                  <td class="text-right font-semibold">{{ (line.totalTtc || line.totalPrice) | currency:'EUR':'symbol':'1.2-2' }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      </div>
-    } @else {
-      <div class="empty-state compact-empty"><p>Aucune ligne ajoutée.</p></div>
     }
-    <!-- Total -->
-    <div class="total-summary">
-      @if (repairOrder.laborHours) {
-        <div class="total-line"><span>Main d'œuvre ({{ repairOrder.laborHours }}h)</span><span>{{ repairOrder.totalLabor | currency:'EUR':'symbol':'1.2-2' }}</span></div>
-      }
-      <div class="total-line"><span>Pièces et fournitures</span><span>{{ repairOrder.totalParts | currency:'EUR':'symbol':'1.2-2' }}</span></div>
-      <div class="total-line grand-total"><span>Total OR</span><span>{{ repairOrder.totalAmount | currency:'EUR':'symbol':'1.2-2' }}</span></div>
-    </div>
   </div>
 
-  <!-- Action bar sticky -->
   <div class="detail-actions">
-    <!-- Action principale selon statut -->
-    @if (canTransitionTo('IN_PROGRESS')) {
-      <button class="btn btn-primary detail-action-primary" (click)="updateStatus('IN_PROGRESS')" [disabled]="updatingStatus">
-        ▶ Démarrer les travaux
-      </button>
+    @if (repairOrder.status === 'DRAFT' || repairOrder.status === 'WAITING_PARTS') {
+      <button class="btn btn-primary detail-action-primary" (click)="openSignatureModal()" [disabled]="updatingStatus">Signer et lancer les travaux</button>
     }
-    @if (canTransitionTo('COMPLETED')) {
-      <button class="btn btn-success detail-action-primary" (click)="updateStatus('COMPLETED')" [disabled]="updatingStatus">
-        ✓ Travaux terminés
-      </button>
+    @if (repairOrder.status === 'IN_PROGRESS') {
+      <button class="btn btn-success detail-action-primary" (click)="updateStatus('COMPLETED')" [disabled]="updatingStatus">Travaux terminés</button>
     }
     @if (!repairOrder.linkedInvoiceId && repairOrder.status === 'COMPLETED') {
-      <button class="btn btn-success detail-action-primary" (click)="createInvoice()" [disabled]="creatingInvoice">
-        💰 {{ creatingInvoice ? 'Création...' : 'Générer la facture' }}
-      </button>
+      <button class="btn btn-success detail-action-primary" (click)="createInvoice()" [disabled]="creatingInvoice">Générer la facture</button>
     }
-    <!-- Actions secondaires -->
-    <div class="detail-actions-secondary">
-      @if (repairOrder.status === 'DRAFT' || repairOrder.status === 'IN_PROGRESS') {
-        <a [routerLink]="['/repair-orders', repairOrder.id, 'edit']" class="btn btn-ghost btn-sm">Modifier</a>
-      }
-      @if (canTransitionTo('WAITING_PARTS')) {
-        <button class="btn btn-ghost btn-sm" (click)="updateStatus('WAITING_PARTS')" [disabled]="updatingStatus">Attente pièces</button>
-      }
-      <button class="btn btn-ghost btn-sm" (click)="downloadPdf()">PDF</button>
-      @if (canTransitionTo('CANCELLED')) {
-        <button class="btn btn-ghost btn-sm" style="color:var(--danger)" (click)="updateStatus('CANCELLED')" [disabled]="updatingStatus">Annuler</button>
-      }
-      <button class="btn btn-danger btn-sm" (click)="deleteRepairOrder()">Supprimer</button>
-    </div>
+    <button class="btn btn-ghost btn-sm" (click)="downloadPdf()">PDF</button>
   </div>
-}
 
-@if (!loading && !repairOrder) {
-  <div class="card">
-    <div class="empty-state">
-      <h3>Ordre de réparation introuvable</h3>
-      <a routerLink="/repair-orders" class="btn btn-primary">Retour à la liste</a>
+  <app-modal [isOpen]="showSignatureModal" title="Signature client" (close)="closeSignatureModal()" [size]="'md'">
+    <p>Signature obligatoire avant démarrage des travaux.</p>
+    <canvas #signatureCanvas class="signature-canvas" (pointerdown)="startDrawing($event)" (pointermove)="draw($event)" (pointerup)="stopDrawing()" (pointerleave)="stopDrawing()"></canvas>
+    <div modal-footer>
+      <button class="btn btn-ghost" (click)="clearSignature()">Effacer</button>
+      <button class="btn btn-success" (click)="startWorkWithSignature()">Valider l'OR</button>
     </div>
-  </div>
+  </app-modal>
 }

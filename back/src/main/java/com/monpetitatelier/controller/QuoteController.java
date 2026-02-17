@@ -1,6 +1,7 @@
 package com.monpetitatelier.controller;
 
 import com.monpetitatelier.dto.request.QuoteRequest;
+import com.monpetitatelier.dto.request.StatusUpdateRequest;
 import com.monpetitatelier.dto.response.QuoteLineResponse;
 import com.monpetitatelier.dto.response.QuoteResponse;
 import com.monpetitatelier.entity.Appointment;
@@ -161,8 +162,9 @@ public class QuoteController {
     @Transactional
     public ResponseEntity<QuoteResponse> updateStatus(@PathVariable UUID garageId,
                                                       @PathVariable UUID id,
-                                                      @RequestParam QuoteStatus status) {
-        Quote quote = quoteService.updateQuoteStatus(id, garageId, status);
+                                                      @RequestParam QuoteStatus status,
+                                                      @RequestBody(required = false) StatusUpdateRequest request) {
+        Quote quote = quoteService.updateQuoteStatus(id, garageId, status, request != null ? request.getClientSignatureDataUrl() : null);
         return ResponseEntity.ok(mapToResponse(quote));
     }
 
@@ -172,7 +174,7 @@ public class QuoteController {
                                                            @PathVariable UUID id) {
         Quote quote = quoteService.getQuoteById(id, garageId);
         if (quote.getStatus() == QuoteStatus.DRAFT) {
-            quote = quoteService.updateQuoteStatus(id, garageId, QuoteStatus.SENT);
+            quote = quoteService.updateQuoteStatus(id, garageId, QuoteStatus.SENT, null);
         }
         // In a real app, send email with PDF here
         return ResponseEntity.ok(mapToResponse(quote));
@@ -262,6 +264,7 @@ public class QuoteController {
                 .totalTva(quote.getTotalTva())
                 .totalTtc(quote.getTotalTtc())
                 .notes(quote.getNotes())
+                .clientSignatureUrl(quote.getClientSignatureUrl())
                 .clientFullName(quote.getClient() != null
                         ? quote.getClient().getFirstName() + " " + quote.getClient().getLastName()
                         : null)

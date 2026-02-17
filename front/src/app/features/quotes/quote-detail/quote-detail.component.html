@@ -3,126 +3,46 @@
 }
 
 @if (!loading && quote) {
-  <!-- Header -->
   <div class="detail-header card">
-    <a routerLink="/quotes" class="back-link">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="15 18 9 12 15 6"/>
-      </svg>
-      Retour
-    </a>
-    <div class="detail-title-row">
-      <h1 class="detail-number">{{ quote.quoteNumber }}</h1>
-      <span [class]="getStatusBadgeClass(quote.status)">{{ getStatusLabel(quote.status) }}</span>
-    </div>
-    <div class="detail-meta">
-      <strong>{{ quote.clientFullName }}</strong>
-      @if (quote.vehicleInfo) {<span class="meta-sep">•</span><span>{{ quote.vehicleInfo }}</span>}
-    </div>
-    @if (quote.validUntil) {
-      <div class="detail-sub">Valide jusqu'au {{ quote.validUntil | date:'dd/MM/yyyy' }}</div>
-    }
-    @if (quote.repairOrderNumber) {
-      <a [routerLink]="['/repair-orders', quote.repairOrderId]" class="linked-pill">🔧 OR {{ quote.repairOrderNumber }}</a>
-    }
-    @if (quote.linkedInvoiceNumber) {
-      <a [routerLink]="['/invoices', quote.linkedInvoiceId]" class="linked-pill">💰 {{ quote.linkedInvoiceNumber }}</a>
-    }
+    <a routerLink="/quotes" class="back-link">← Devis</a>
+    <h1 class="detail-number">{{ quote.quoteNumber }}</h1>
+    <span [class]="getStatusBadgeClass(quote.status)">{{ getStatusLabel(quote.status) }}</span>
+    <div class="detail-meta"><strong>{{ quote.clientFullName }}</strong></div>
+    <div class="journey-step">Étape 2/6 · Valider le devis avec signature client</div>
   </div>
 
-  <!-- Lignes -->
   <div class="card">
-    <div class="card-header">
-      <h3>Prestations</h3>
-    </div>
-    @if (quote.lines && quote.lines.length > 0) {
-      <div class="lines-mobile">
-        @for (line of quote.lines; track line.id) {
-          <div class="line-item">
-            <div class="line-left">
-              <div class="line-desc">{{ line.description }}</div>
-              <div class="line-qty">{{ line.quantity }} × {{ line.unitPriceHt | currency:'EUR':'symbol':'1.2-2' }} HT</div>
-            </div>
-            <div class="line-total">{{ line.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</div>
-          </div>
-        }
-      </div>
-      <div class="lines-desktop">
-        <div class="table-container">
-          <table>
-            <thead>
-              <tr>
-                <th>Description</th>
-                <th class="text-right">Qté</th>
-                <th class="text-right">Prix unit. HT</th>
-                <th class="text-right">TVA</th>
-                <th class="text-right">Total TTC</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (line of quote.lines; track line.id) {
-                <tr>
-                  <td>{{ line.description }}</td>
-                  <td class="text-right">{{ line.quantity }}</td>
-                  <td class="text-right">{{ line.unitPriceHt | currency:'EUR':'symbol':'1.2-2' }}</td>
-                  <td class="text-right">{{ line.tvaRate }}%</td>
-                  <td class="text-right font-semibold">{{ line.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
+    <h3>Total TTC : {{ quote.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</h3>
+    @if (quote.lines.length) {
+      @for (line of quote.lines; track line.id) {
+        <div class="line-item">
+          <span>{{ line.description }}</span>
+          <strong>{{ line.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</strong>
         </div>
-      </div>
-    } @else {
-      <div class="empty-state compact-empty"><p>Aucune ligne ajoutée.</p></div>
+      }
     }
-    <div class="total-summary">
-      <div class="total-line"><span>Total HT</span><span>{{ quote.totalHt | currency:'EUR':'symbol':'1.2-2' }}</span></div>
-      <div class="total-line"><span>TVA</span><span>{{ quote.totalTva | currency:'EUR':'symbol':'1.2-2' }}</span></div>
-      <div class="total-line grand-total"><span>Total TTC</span><span>{{ quote.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</span></div>
-    </div>
   </div>
 
-  @if (quote.notes) {
-    <div class="card notes-card">
-      <span class="note-label">Notes</span>
-      <p class="note-text">{{ quote.notes }}</p>
-    </div>
-  }
-
-  <!-- Action bar sticky -->
   <div class="detail-actions">
     @if (quote.status === 'DRAFT') {
-      <button class="btn btn-primary detail-action-primary" (click)="sendByEmail()" [disabled]="sendingEmail">
-        ✉ {{ sendingEmail ? 'Envoi...' : 'Envoyer au client' }}
-      </button>
+      <button class="btn btn-primary detail-action-primary" (click)="sendByEmail()" [disabled]="sendingEmail">{{ sendingEmail ? 'Envoi...' : 'Envoyer le devis' }}</button>
     }
     @if (quote.status === 'SENT') {
-      <div class="detail-actions-two">
-        <button class="btn btn-success detail-action-half" (click)="updateStatus('ACCEPTED')" [disabled]="updatingStatus">✓ Accepter</button>
-        <button class="btn btn-ghost detail-action-half" style="color:var(--danger)" (click)="updateStatus('REFUSED')" [disabled]="updatingStatus">✗ Refuser</button>
-      </div>
+      <button class="btn btn-success detail-action-primary" (click)="openSignatureModal()" [disabled]="updatingStatus">Signer et valider le devis</button>
+      <button class="btn btn-ghost detail-action-primary" (click)="updateStatus('REFUSED')" [disabled]="updatingStatus">Refuser</button>
     }
-    @if (quote.status === 'ACCEPTED' && !quote.repairOrderId && !quote.linkedInvoiceId) {
-      <button class="btn btn-success detail-action-primary" (click)="createRepairOrder()" [disabled]="creatingRepairOrder">
-        🔧 {{ creatingRepairOrder ? 'Création...' : 'Créer l\'ordre de réparation' }}
-      </button>
+    @if (quote.status === 'ACCEPTED' && !quote.repairOrderId) {
+      <button class="btn btn-success detail-action-primary" (click)="createRepairOrder()" [disabled]="creatingRepairOrder">Générer l'ordre de réparation</button>
     }
-    <div class="detail-actions-secondary">
-      @if (quote.status === 'DRAFT') {
-        <a [routerLink]="['/quotes', quote.id, 'edit']" class="btn btn-ghost btn-sm">Modifier</a>
-      }
-      <button class="btn btn-ghost btn-sm" (click)="downloadPdf()">PDF</button>
-      <button class="btn btn-danger btn-sm" (click)="deleteQuote()">Supprimer</button>
-    </div>
+    <button class="btn btn-ghost btn-sm" (click)="downloadPdf()">PDF</button>
   </div>
-}
 
-@if (!loading && !quote) {
-  <div class="card">
-    <div class="empty-state">
-      <h3>Devis introuvable</h3>
-      <a routerLink="/quotes" class="btn btn-primary">Retour à la liste</a>
+  <app-modal [isOpen]="showSignatureModal" title="Signature client" (close)="closeSignatureModal()" [size]="'md'">
+    <p>Faites signer le client sur smartphone puis validez.</p>
+    <canvas #signatureCanvas class="signature-canvas" (pointerdown)="startDrawing($event)" (pointermove)="draw($event)" (pointerup)="stopDrawing()" (pointerleave)="stopDrawing()"></canvas>
+    <div modal-footer>
+      <button class="btn btn-ghost" (click)="clearSignature()">Effacer</button>
+      <button class="btn btn-success" (click)="confirmQuoteWithSignature()">Valider le devis</button>
     </div>
-  </div>
+  </app-modal>
 }

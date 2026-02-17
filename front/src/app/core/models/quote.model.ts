@@ -7,6 +7,7 @@ export interface Quote {
   totalTva: number;
   totalTtc: number;
   notes: string;
+  clientSignatureUrl?: string;
   repairOrderNumber: string;
   repairOrderId: string;
   linkedInvoiceNumber: string;

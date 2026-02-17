@@ -33,9 +33,10 @@ export class RepairOrderService {
         return this.http.delete<void>(`${this.apiUrl}/garages/${garageId}/repair-orders/${id}`);
   }
 
-  updateStatus(garageId: string, id: string, status: string): Observable<RepairOrder> {
+  updateStatus(garageId: string, id: string, status: string, clientSignatureDataUrl?: string): Observable<RepairOrder> {
     const params = new HttpParams().set('status', status);
-    return this.http.patch<RepairOrder>(`${this.apiUrl}/garages/${garageId}/repair-orders/${id}/status`, null, { params });
+    const body = clientSignatureDataUrl ? { clientSignatureDataUrl } : null;
+    return this.http.patch<RepairOrder>(`${this.apiUrl}/garages/${garageId}/repair-orders/${id}/status`, body, { params });
   }
 
   createFromAppointment(garageId: string, appointmentId: string): Observable<RepairOrder> {

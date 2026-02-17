@@ -274,3 +274,5 @@
     padding-bottom: calc(var(--sp-4) + env(safe-area-inset-bottom, 0px));
   }
 }
+
+.journey-step { margin-top: .5rem; font-size: .85rem; color: var(--text-muted); }

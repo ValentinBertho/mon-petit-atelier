@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: 011-add-signature-fields-to-quote-and-repair-order
+      author: mon-petit-atelier
+      changes:
+        - addColumn:
+            tableName: quotes
+            columns:
+              - column:
+                  name: client_signature_url
+                  type: TEXT
+        - modifyDataType:
+            tableName: repair_orders
+            columnName: client_signature_url
+            newDataType: TEXT

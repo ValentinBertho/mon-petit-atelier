@@ -3,129 +3,31 @@
 }
 
 @if (!loading && invoice) {
-  <!-- Header -->
   <div class="detail-header card">
-    <a routerLink="/invoices" class="back-link">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="15 18 9 12 15 6"/>
-      </svg>
-      Retour
-    </a>
-    <div class="detail-title-row">
-      <h1 class="detail-number">{{ invoice.invoiceNumber }}</h1>
-      <span [class]="getStatusBadgeClass(invoice.status)">{{ getStatusLabel(invoice.status) }}</span>
-    </div>
-    <div class="detail-meta">
-      <strong>{{ invoice.clientFullName }}</strong>
-      @if (invoice.vehicleInfo) {<span class="meta-sep">•</span><span>{{ invoice.vehicleInfo }}</span>}
-    </div>
-    <div class="detail-sub">
-      Émise le {{ invoice.issueDate | date:'dd/MM/yyyy' }}
-      @if (invoice.dueDate) { · Échéance {{ invoice.dueDate | date:'dd/MM/yyyy' }}
-      }
-    </div>
-    @if (invoice.repairOrderNumber) {
-      <span class="linked-pill">🔧 OR {{ invoice.repairOrderNumber }}</span>
-    }
-    @if (invoice.quoteNumber) {
-      <span class="linked-pill">📋 {{ invoice.quoteNumber }}</span>
-    }
+    <a routerLink="/invoices" class="back-link">← Factures</a>
+    <h1 class="detail-number">{{ invoice.invoiceNumber }}</h1>
+    <span [class]="getStatusBadgeClass(invoice.status)">{{ getStatusLabel(invoice.status) }}</span>
+    <div class="detail-meta"><strong>{{ invoice.clientFullName }}</strong></div>
+    <div class="journey-step">Étape 6/6 · Encaisser et clôturer</div>
   </div>
 
-  <!-- Lignes -->
   <div class="card">
-    <div class="card-header">
-      <h3>Prestations facturées</h3>
-    </div>
-    @if (invoice.lines && invoice.lines.length > 0) {
-      <div class="lines-mobile">
-        @for (line of invoice.lines; track line.id) {
-          <div class="line-item">
-            <div class="line-left">
-              <div class="line-desc">{{ line.description }}</div>
-              <div class="line-qty">{{ line.quantity }} × {{ line.unitPriceHt | currency:'EUR':'symbol':'1.2-2' }} HT</div>
-            </div>
-            <div class="line-total">{{ line.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</div>
-          </div>
-        }
+    <h3>Total TTC : {{ invoice.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</h3>
+    @for (line of invoice.lines; track line.id) {
+      <div class="line-item">
+        <span>{{ line.description }}</span>
+        <strong>{{ line.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</strong>
       </div>
-      <div class="lines-desktop">
-        <div class="table-container">
-          <table>
-            <thead>
-              <tr>
-                <th>Description</th>
-                <th class="text-right">Qté</th>
-                <th class="text-right">Prix unit. HT</th>
-                <th class="text-right">TVA</th>
-                <th class="text-right">Total HT</th>
-                <th class="text-right">Total TTC</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (line of invoice.lines; track line.id) {
-                <tr>
-                  <td>{{ line.description }}</td>
-                  <td class="text-right">{{ line.quantity }}</td>
-                  <td class="text-right">{{ line.unitPriceHt | currency:'EUR':'symbol':'1.2-2' }}</td>
-                  <td class="text-right">{{ line.tvaRate }}%</td>
-                  <td class="text-right">{{ line.totalHt | currency:'EUR':'symbol':'1.2-2' }}</td>
-                  <td class="text-right font-semibold">{{ line.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      </div>
-    } @else {
-      <div class="empty-state compact-empty"><p>Aucune ligne ajoutée.</p></div>
     }
-    <!-- Total -->
-    <div class="total-summary">
-      <div class="total-line"><span>Total HT</span><span>{{ invoice.totalHt | currency:'EUR':'symbol':'1.2-2' }}</span></div>
-      <div class="total-line"><span>TVA</span><span>{{ invoice.totalTva | currency:'EUR':'symbol':'1.2-2' }}</span></div>
-      <div class="total-line grand-total"><span>Total TTC</span><span>{{ invoice.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</span></div>
-    </div>
   </div>
 
-  @if (invoice.notes) {
-    <div class="card notes-card">
-      <span class="note-label">Notes</span>
-      <p class="note-text">{{ invoice.notes }}</p>
-    </div>
-  }
-
-  <!-- Action bar sticky -->
   <div class="detail-actions">
-    <!-- Action principale selon statut -->
-    @if (canTransitionTo('PAID')) {
-      <button class="btn btn-success detail-action-primary" (click)="updateStatus('PAID')" [disabled]="updatingStatus">
-        ✓ Marquer comme payée
-      </button>
-    }
     @if (invoice.status === 'DRAFT') {
-      <button class="btn btn-primary detail-action-primary" (click)="sendByEmail()" [disabled]="sendingEmail">
-        ✉ {{ sendingEmail ? 'Envoi...' : 'Envoyer au client' }}
-      </button>
+      <button class="btn btn-primary detail-action-primary" (click)="sendByEmail()" [disabled]="sendingEmail">{{ sendingEmail ? 'Envoi...' : 'Envoyer la facture' }}</button>
     }
-    <!-- Actions secondaires -->
-    <div class="detail-actions-secondary">
-      <button class="btn btn-ghost btn-sm" (click)="downloadPdf()">PDF</button>
-      @if (canTransitionTo('OVERDUE')) {
-        <button class="btn btn-ghost btn-sm" (click)="updateStatus('OVERDUE')" [disabled]="updatingStatus">En retard</button>
-      }
-      @if (canTransitionTo('CANCELLED')) {
-        <button class="btn btn-ghost btn-sm" style="color:var(--danger)" (click)="updateStatus('CANCELLED')" [disabled]="updatingStatus">Annuler</button>
-      }
-    </div>
-  </div>
-}
-
-@if (!loading && !invoice) {
-  <div class="card">
-    <div class="empty-state">
-      <h3>Facture introuvable</h3>
-      <a routerLink="/invoices" class="btn btn-primary">Retour à la liste</a>
-    </div>
+    @if (canTransitionTo('PAID')) {
+      <button class="btn btn-success detail-action-primary" (click)="updateStatus('PAID')" [disabled]="updatingStatus">Marquer payée</button>
+    }
+    <button class="btn btn-ghost btn-sm" (click)="downloadPdf()">PDF</button>
   </div>
 }

@@ -21,3 +21,5 @@ databaseChangeLog:
       file: db/changelog/changes/009-add-slot-reservations-and-concurrent-capacity.yaml
   - include:
       file: db/changelog/changes/010-create-audit-logs.yaml
+  - include:
+      file: db/changelog/changes/011-add-signature-fields-to-quote-and-repair-order.yaml

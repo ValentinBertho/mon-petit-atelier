@@ -5,6 +5,7 @@ import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.Quote;
 import com.monpetitatelier.entity.QuoteLine;
 import com.monpetitatelier.entity.enums.QuoteStatus;
+import com.monpetitatelier.exception.BadRequestException;
 import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.repository.QuoteRepository;
@@ -80,8 +81,14 @@ public class QuoteService {
     }
 
     @Transactional
-    public Quote updateQuoteStatus(UUID id, UUID garageId, QuoteStatus status) {
+    public Quote updateQuoteStatus(UUID id, UUID garageId, QuoteStatus status, String clientSignatureDataUrl) {
         Quote quote = getQuoteById(id, garageId);
+        if (status == QuoteStatus.ACCEPTED && (clientSignatureDataUrl == null || clientSignatureDataUrl.isBlank())) {
+            throw new BadRequestException("La signature client est obligatoire pour valider le devis");
+        }
+        if (status == QuoteStatus.ACCEPTED) {
+            quote.setClientSignatureUrl(clientSignatureDataUrl);
+        }
         quote.setStatus(status);
         return quoteRepository.save(quote);
     }

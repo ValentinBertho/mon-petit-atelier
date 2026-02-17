@@ -40,6 +40,10 @@ public class Quote extends BaseEntity {
     @Column(length = 2000)
     private String notes;
 
+    @Lob
+    @Column(name = "client_signature_url")
+    private String clientSignatureUrl;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "garage_id", nullable = false)
     private Garage garage;

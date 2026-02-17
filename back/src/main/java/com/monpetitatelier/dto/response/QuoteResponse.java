@@ -33,6 +33,9 @@ public class QuoteResponse {
 
     private String notes;
 
+    private String clientSignatureUrl;
+
+
     private String clientFullName;
 
     private String vehicleInfo;

@@ -1,6 +1,7 @@
 package com.monpetitatelier.controller;
 
 import com.monpetitatelier.dto.request.RepairOrderRequest;
+import com.monpetitatelier.dto.request.StatusUpdateRequest;
 import com.monpetitatelier.dto.response.RepairOrderLineResponse;
 import com.monpetitatelier.dto.response.RepairOrderResponse;
 import com.monpetitatelier.entity.*;
@@ -146,8 +147,9 @@ public class RepairOrderController {
     @Transactional
     public ResponseEntity<RepairOrderResponse> updateStatus(@PathVariable UUID garageId,
                                                             @PathVariable UUID id,
-                                                            @RequestParam RepairOrderStatus status) {
-        RepairOrder order = repairOrderService.updateStatus(id, garageId, status);
+                                                            @RequestParam RepairOrderStatus status,
+                                                            @RequestBody(required = false) StatusUpdateRequest request) {
+        RepairOrder order = repairOrderService.updateStatus(id, garageId, status, request != null ? request.getClientSignatureDataUrl() : null);
         return ResponseEntity.ok(mapToResponse(order));
     }
 
@@ -266,6 +268,7 @@ public class RepairOrderController {
                 .totalParts(order.getTotalParts())
                 .totalLabor(order.getTotalLabor())
                 .totalAmount(order.getTotalAmount())
+                .clientSignatureUrl(order.getClientSignatureUrl())
                 .clientFullName(order.getClient() != null
                         ? order.getClient().getFirstName() + " " + order.getClient().getLastName()
                         : null)

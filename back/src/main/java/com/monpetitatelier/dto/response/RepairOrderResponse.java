@@ -36,6 +36,9 @@ public class RepairOrderResponse {
 
     private BigDecimal totalAmount;
 
+    private String clientSignatureUrl;
+
+
     private String clientFullName;
 
     private String vehicleInfo;

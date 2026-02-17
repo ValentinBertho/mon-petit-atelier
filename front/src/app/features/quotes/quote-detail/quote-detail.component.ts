@@ -1,25 +1,26 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { QuoteService } from '../../../core/services/quote.service';
-import { InvoiceService } from '../../../core/services/invoice.service';
 import { RepairOrderService } from '../../../core/services/repair-order.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Quote } from '../../../core/models/quote.model';
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
+import { ModalComponent } from '../../../shared/components/modal/modal.component';
 
 @Component({
   selector: 'app-quote-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, SpinnerComponent],
+  imports: [CommonModule, RouterLink, SpinnerComponent, ModalComponent],
   templateUrl: './quote-detail.component.html',
   styleUrl: './quote-detail.component.scss'
 })
 export class QuoteDetailComponent implements OnInit {
+  @ViewChild('signatureCanvas') signatureCanvas?: ElementRef<HTMLCanvasElement>;
+
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private quoteService = inject(QuoteService);
-  private invoiceService = inject(InvoiceService);
   private repairOrderService = inject(RepairOrderService);
   private authService = inject(AuthService);
 
@@ -27,55 +28,90 @@ export class QuoteDetailComponent implements OnInit {
   loading = true;
   updatingStatus = false;
   sendingEmail = false;
-  creatingInvoice = false;
   creatingRepairOrder = false;
 
-  readonly statusLabels: Record<string, string> = {
-    DRAFT: 'Brouillon',
-    SENT: 'Envoye',
-    ACCEPTED: 'Accepte',
-    REFUSED: 'Refuse',
-    EXPIRED: 'Expire'
-  };
+  showSignatureModal = false;
+  private drawing = false;
+
+  readonly statusLabels: Record<string, string> = { DRAFT: 'Brouillon', SENT: 'Envoyé', ACCEPTED: 'Accepté', REFUSED: 'Refusé', EXPIRED: 'Expiré' };
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
     const garageId = this.authService.getGarageId();
     if (!id || !garageId) return;
-
-    this.quoteService.getQuote(garageId, id).subscribe({
-      next: (q) => {
-        this.quote = q;
-        this.loading = false;
-      },
-      error: () => {
-        this.loading = false;
-      }
-    });
+    this.quoteService.getQuote(garageId, id).subscribe({ next: (q) => { this.quote = q; this.loading = false; }, error: () => this.loading = false });
   }
 
-  getStatusBadgeClass(status: string): string {
-    return 'badge badge-' + status;
+  getStatusBadgeClass(status: string): string { return 'badge badge-' + status; }
+  getStatusLabel(status: string): string { return this.statusLabels[status] || status; }
+
+  openSignatureModal(): void {
+    this.showSignatureModal = true;
+    setTimeout(() => this.initCanvas(), 0);
   }
 
-  getStatusLabel(status: string): string {
-    return this.statusLabels[status] || status;
+  closeSignatureModal(): void { this.showSignatureModal = false; }
+
+  private initCanvas(): void {
+    const canvas = this.signatureCanvas?.nativeElement;
+    if (!canvas) return;
+    const ratio = Math.max(window.devicePixelRatio || 1, 1);
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * ratio;
+    canvas.height = rect.height * ratio;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.scale(ratio, ratio);
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#111827';
   }
 
-  updateStatus(status: string): void {
+  startDrawing(event: PointerEvent): void {
+    const canvas = this.signatureCanvas?.nativeElement;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
+    const rect = canvas.getBoundingClientRect();
+    ctx.beginPath();
+    ctx.moveTo(event.clientX - rect.left, event.clientY - rect.top);
+    this.drawing = true;
+  }
+
+  draw(event: PointerEvent): void {
+    if (!this.drawing) return;
+    const canvas = this.signatureCanvas?.nativeElement;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
+    const rect = canvas.getBoundingClientRect();
+    ctx.lineTo(event.clientX - rect.left, event.clientY - rect.top);
+    ctx.stroke();
+  }
+
+  stopDrawing(): void { this.drawing = false; }
+
+  clearSignature(): void {
+    const canvas = this.signatureCanvas?.nativeElement;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    this.initCanvas();
+  }
+
+  confirmQuoteWithSignature(): void {
+    if (!this.quote || !this.signatureCanvas?.nativeElement) return;
+    const signature = this.signatureCanvas.nativeElement.toDataURL('image/png');
+    this.updateStatus('ACCEPTED', signature);
+    this.closeSignatureModal();
+  }
+
+  updateStatus(status: string, clientSignatureDataUrl?: string): void {
     if (!this.quote) return;
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
-
     this.updatingStatus = true;
-    this.quoteService.updateStatus(garageId, this.quote.id, status).subscribe({
-      next: (updated) => {
-        this.quote = updated;
-        this.updatingStatus = false;
-      },
-      error: () => {
-        this.updatingStatus = false;
-      }
+    this.quoteService.updateStatus(garageId, this.quote.id, status, clientSignatureDataUrl).subscribe({
+      next: (updated) => { this.quote = updated; this.updatingStatus = false; },
+      error: () => { this.updatingStatus = false; }
     });
   }
 
@@ -83,36 +119,8 @@ export class QuoteDetailComponent implements OnInit {
     if (!this.quote) return;
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
-
     this.sendingEmail = true;
-    this.quoteService.sendByEmail(garageId, this.quote.id).subscribe({
-      next: (updated) => {
-        this.quote = updated;
-        this.sendingEmail = false;
-      },
-      error: () => {
-        this.sendingEmail = false;
-      }
-    });
-  }
-
-  createInvoice(): void {
-    if (!this.quote) return;
-    const garageId = this.authService.getGarageId();
-    if (!garageId) return;
-    this.creatingInvoice = true;
-    this.invoiceService.createFromQuote(garageId, this.quote.id).subscribe({
-      next: (invoice) => {
-        this.router.navigate(['/invoices', invoice.id]);
-      },
-      error: () => {
-        this.creatingInvoice = false;
-      }
-    });
-  }
-
-  deleteQuote(): void{
-    
+    this.quoteService.sendByEmail(garageId, this.quote.id).subscribe({ next: (updated) => { this.quote = updated; this.sendingEmail = false; }, error: () => this.sendingEmail = false });
   }
 
   createRepairOrder(): void {
@@ -120,49 +128,18 @@ export class QuoteDetailComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
     this.creatingRepairOrder = true;
-    this.repairOrderService.createFromQuote(garageId, this.quote.id).subscribe({
-      next: (repairOrder) => {
-        this.router.navigate(['/repair-orders', repairOrder.id]);
-      },
-      error: () => {
-        this.creatingRepairOrder = false;
-      }
-    });
-  }
-
-  canTransitionTo(status: string): boolean {
-    if (!this.quote) return false;
-    const transitions: Record<string, string[]> = {
-      DRAFT: ['SENT'],
-      SENT: ['ACCEPTED', 'REFUSED']
-    };
-    return (transitions[this.quote.status] || []).includes(status);
+    this.repairOrderService.createFromQuote(garageId, this.quote.id).subscribe({ next: (repairOrder) => this.router.navigate(['/repair-orders', repairOrder.id]), error: () => this.creatingRepairOrder = false });
   }
 
   downloadPdf(): void {
     if (!this.quote) return;
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
-
-    this.quoteService.downloadPdf(garageId, this.quote.id).subscribe({
-      next: (blob) => {
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `Devis-${this.quote!.quoteNumber}.pdf`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        window.URL.revokeObjectURL(url);
-      },
-      error: (err) => {
-        console.error('Error downloading PDF:', err);
-        alert('Erreur lors du téléchargement du PDF');
-      }
+    this.quoteService.downloadPdf(garageId, this.quote.id).subscribe((blob) => {
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `Devis-${this.quote!.quoteNumber}.pdf`; a.click();
+      window.URL.revokeObjectURL(url);
     });
-  }
-
-  printQuote(): void {
-    window.print();
   }
 }

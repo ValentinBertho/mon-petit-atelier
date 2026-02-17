@@ -1,164 +1,81 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { RepairOrderService } from '../../../core/services/repair-order.service';
-import { QuoteService } from '../../../core/services/quote.service';
 import { InvoiceService } from '../../../core/services/invoice.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { RepairOrder } from '../../../core/models/repair-order.model';
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
+import { ModalComponent } from '../../../shared/components/modal/modal.component';
 
 @Component({
   selector: 'app-repair-order-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, SpinnerComponent],
+  imports: [CommonModule, RouterLink, SpinnerComponent, ModalComponent],
   templateUrl: './repair-order-detail.component.html',
   styleUrl: './repair-order-detail.component.scss'
 })
 export class RepairOrderDetailComponent implements OnInit {
+  @ViewChild('signatureCanvas') signatureCanvas?: ElementRef<HTMLCanvasElement>;
+
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private repairOrderService = inject(RepairOrderService);
-  private quoteService = inject(QuoteService);
   private invoiceService = inject(InvoiceService);
   private authService = inject(AuthService);
 
   repairOrder: RepairOrder | null = null;
   loading = true;
   updatingStatus = false;
-  creatingQuote = false;
   creatingInvoice = false;
-  error = '';
+  showSignatureModal = false;
+  private drawing = false;
 
-  readonly statusLabels: Record<string, string> = {
-    DRAFT: 'Brouillon',
-    IN_PROGRESS: 'En cours',
-    WAITING_PARTS: 'Attente pieces',
-    COMPLETED: 'Termine',
-    INVOICED: 'Facture',
-    CANCELLED: 'Annule'
-  };
-
-  readonly lineTypeLabels: Record<string, string> = {
-    PART: 'Piece',
-    LABOR: 'Main d\'oeuvre',
-    OTHER: 'Autre'
-  };
-
-  private garageId = '';
-  private id = '';
+  readonly statusLabels: Record<string, string> = { DRAFT: 'Brouillon', IN_PROGRESS: 'En cours', WAITING_PARTS: 'Attente pièces', COMPLETED: 'Terminé', INVOICED: 'Facturé', CANCELLED: 'Annulé' };
 
   ngOnInit(): void {
-    this.id = this.route.snapshot.paramMap.get('id') || '';
-    this.garageId = this.authService.getGarageId() || '';
-
-    if (!this.id || !this.garageId) return;
-
-    this.repairOrderService.getRepairOrder(this.garageId, this.id).subscribe({
-      next: (ro) => {
-        this.repairOrder = ro;
-        this.loading = false;
-      },
-      error: () => {
-        this.loading = false;
-      }
-    });
+    const id = this.route.snapshot.paramMap.get('id');
+    const garageId = this.authService.getGarageId();
+    if (!id || !garageId) return;
+    this.repairOrderService.getRepairOrder(garageId, id).subscribe({ next: (ro) => { this.repairOrder = ro; this.loading = false; }, error: () => this.loading = false });
   }
 
-  getStatusBadgeClass(status: string): string {
-    return 'badge badge-' + status;
+  getStatusBadgeClass(status: string): string { return 'badge badge-' + status; }
+  getStatusLabel(status: string): string { return this.statusLabels[status] || status; }
+
+  openSignatureModal(): void { this.showSignatureModal = true; setTimeout(() => this.initCanvas(), 0); }
+  closeSignatureModal(): void { this.showSignatureModal = false; }
+
+  private initCanvas(): void {
+    const canvas = this.signatureCanvas?.nativeElement;
+    if (!canvas) return;
+    const ratio = Math.max(window.devicePixelRatio || 1, 1);
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * ratio; canvas.height = rect.height * ratio;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.scale(ratio, ratio); ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.strokeStyle = '#111827';
+  }
+  startDrawing(event: PointerEvent): void { const c = this.signatureCanvas?.nativeElement; const ctx = c?.getContext('2d'); if (!c || !ctx) return; const r = c.getBoundingClientRect(); ctx.beginPath(); ctx.moveTo(event.clientX-r.left,event.clientY-r.top); this.drawing = true; }
+  draw(event: PointerEvent): void { if (!this.drawing) return; const c = this.signatureCanvas?.nativeElement; const ctx = c?.getContext('2d'); if (!c || !ctx) return; const r = c.getBoundingClientRect(); ctx.lineTo(event.clientX-r.left,event.clientY-r.top); ctx.stroke(); }
+  stopDrawing(): void { this.drawing = false; }
+  clearSignature(): void { const c = this.signatureCanvas?.nativeElement; const ctx = c?.getContext('2d'); if (!c || !ctx) return; ctx.clearRect(0,0,c.width,c.height); this.initCanvas(); }
+
+  startWorkWithSignature(): void {
+    if (!this.signatureCanvas?.nativeElement) return;
+    const signature = this.signatureCanvas.nativeElement.toDataURL('image/png');
+    this.updateStatus('IN_PROGRESS', signature);
+    this.closeSignatureModal();
   }
 
-  getStatusLabel(status: string): string {
-    return this.statusLabels[status] || status;
-  }
-
-  getLineTypeLabel(type: string): string {
-    return this.lineTypeLabels[type] || type;
-  }
-
-  getLineTypeBadgeClass(type: string): string {
-    switch (type) {
-      case 'PART': return 'line-badge line-badge-part';
-      case 'LABOR': return 'line-badge line-badge-labor';
-      default: return 'line-badge line-badge-other';
-    }
-  }
-
-  updateStatus(status: string): void {
+  updateStatus(status: string, clientSignatureDataUrl?: string): void {
     if (!this.repairOrder) return;
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
-
     this.updatingStatus = true;
-    this.repairOrderService.updateStatus(garageId, this.repairOrder.id, status).subscribe({
-      next: (updated) => {
-        this.repairOrder = updated;
-        this.updatingStatus = false;
-      },
-      error: () => {
-        this.updatingStatus = false;
-      }
-    });
-  }
-
-  downloadPdf(): void {
-    if (!this.repairOrder) return;
-    const garageId = this.authService.getGarageId();
-    if (!garageId) return;
-
-    this.repairOrderService.downloadPdf(garageId, this.repairOrder.id).subscribe({
-      next: (blob) => {
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `OR-${this.repairOrder!.orderNumber}.pdf`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        window.URL.revokeObjectURL(url);
-      },
-      error: (err) => {
-        console.error('Error downloading PDF:', err);
-        alert('Erreur lors du téléchargement du PDF');
-      }
-    });
-  }
-
-  printOrder(): void {
-    window.print();
-  }
-
-  createQuote(): void {
-    if (!this.repairOrder) return;
-    const garageId = this.authService.getGarageId();
-    if (!garageId) return;
-    this.creatingQuote = true;
-    this.quoteService.createFromRepairOrder(garageId, this.repairOrder.id).subscribe({
-      next: (quote) => {
-        this.router.navigate(['/quotes', quote.id]);
-      },
-      error: () => {
-        this.creatingQuote = false;
-      }
-    });
-  }
-
-  deleteRepairOrder(): void{
-    if (!this.repairOrder) return;
-    
-    const garageId = this.authService.getGarageId();
-
-    const idORder = `${this.repairOrder.id}`;
-    if (!confirm(`Supprimer l'OR "${idORder}" ? Cette action est irreversible.`)) return;
-
-    this.repairOrderService.deleteRepairOrder(this.garageId, this.repairOrder.id).subscribe({
-      next: () => {
-        this.router.navigate(['/repair-orders']);
-      },
-      error: () => {
-        this.error = 'Impossible de supprimer cet OR.';
-      }
+    this.repairOrderService.updateStatus(garageId, this.repairOrder.id, status, clientSignatureDataUrl).subscribe({
+      next: (updated) => { this.repairOrder = updated; this.updatingStatus = false; },
+      error: () => { this.updatingStatus = false; }
     });
   }
 
@@ -167,24 +84,18 @@ export class RepairOrderDetailComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
     this.creatingInvoice = true;
-    this.invoiceService.createFromRepairOrder(garageId, this.repairOrder.id).subscribe({
-      next: (invoice) => {
-        this.router.navigate(['/invoices', invoice.id]);
-      },
-      error: () => {
-        this.creatingInvoice = false;
-      }
-    });
+    this.invoiceService.createFromRepairOrder(garageId, this.repairOrder.id).subscribe({ next: (invoice) => this.router.navigate(['/invoices', invoice.id]), error: () => this.creatingInvoice = false });
   }
 
-  canTransitionTo(status: string): boolean {
-    if (!this.repairOrder) return false;
-    const transitions: Record<string, string[]> = {
-      DRAFT: ['IN_PROGRESS', 'CANCELLED'],
-      IN_PROGRESS: ['WAITING_PARTS', 'COMPLETED', 'CANCELLED'],
-      WAITING_PARTS: ['IN_PROGRESS', 'CANCELLED'],
-      COMPLETED: ['INVOICED']
-    };
-    return (transitions[this.repairOrder.status] || []).includes(status);
+  downloadPdf(): void {
+    if (!this.repairOrder) return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.repairOrderService.downloadPdf(garageId, this.repairOrder.id).subscribe((blob) => {
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `OR-${this.repairOrder!.orderNumber}.pdf`; a.click();
+      window.URL.revokeObjectURL(url);
+    });
   }
 }

@@ -3,146 +3,27 @@
 }
 
 @if (!loading && appointment) {
-  <!-- Header compact -->
   <div class="apt-detail-header card">
-    <a routerLink="/appointments" class="back-link">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="15 18 9 12 15 6"/>
-      </svg>
-      Retour
-    </a>
+    <a routerLink="/appointments" class="back-link">← RDV</a>
     <div class="apt-header-title-row">
-      <h1 class="apt-header-date">{{ appointment.startTime | date:'EEE d MMM' }}</h1>
+      <h1 class="apt-header-date">{{ appointment.startTime | date:'EEE d MMM HH:mm' }}</h1>
       <app-badge [status]="appointment.status">{{ getStatusLabel(appointment.status) }}</app-badge>
     </div>
-    <div class="apt-header-sub">
-      <span class="apt-time">{{ appointment.startTime | date:'HH:mm' }} – {{ appointment.endTime | date:'HH:mm' }}</span>
-      <span class="apt-sep">•</span>
-      <span>{{ appointment.serviceName }}</span>
-    </div>
-    <div class="apt-header-client">
-      <strong>{{ appointment.clientFullName }}</strong>
-      @if (appointment.clientPhone) {
-        <a href="tel:{{ appointment.clientPhone }}" class="apt-phone">{{ appointment.clientPhone }}</a>
-      }
-    </div>
-    @if (appointment.vehicleInfo) {
-      <div class="apt-vehicle">🚗 {{ appointment.vehicleInfo }}</div>
-    }
-    @if (appointment.mechanicFullName) {
-      <div class="apt-mech">👨‍🔧 {{ appointment.mechanicFullName }}</div>
-    }
+    <div><strong>{{ appointment.clientFullName }}</strong> · {{ appointment.vehicleInfo }}</div>
+    <div class="journey-step">Étape 1/6 · Confirmer le rendez-vous puis créer le devis</div>
   </div>
 
-  <!-- Étape suivante du workflow -->
-  @if (!appointment.linkedRepairOrderId && (appointment.status === 'CONFIRMED' || appointment.status === 'IN_PROGRESS' || appointment.status === 'COMPLETED')) {
-    <div class="workflow-next card">
-      <div class="workflow-label">Prochaine étape</div>
-      <button class="btn btn-primary workflow-btn" (click)="createQuote()" [disabled]="creatingQuote">
-        📋 {{ creatingQuote ? 'Création...' : 'Créer un devis' }}
-      </button>
-      <span class="workflow-or">ou directement</span>
-      <button class="btn btn-secondary workflow-btn" (click)="createRepairOrder()" [disabled]="creatingRO">
-        🔧 {{ creatingRO ? 'Création...' : 'Créer un OR sans devis' }}
-      </button>
-    </div>
-  }
-
-  @if (appointment.linkedRepairOrderId) {
-    <a [routerLink]="['/repair-orders', appointment.linkedRepairOrderId]" class="linked-doc-card card">
-      <span class="linked-doc-icon">🔧</span>
-      <div class="linked-doc-info">
-        <div class="linked-doc-label">Ordre de réparation</div>
-        <div class="linked-doc-number">{{ appointment.linkedRepairOrderNumber }}</div>
-      </div>
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="9 18 15 12 9 6"/>
-      </svg>
-    </a>
-  }
-
-  <!-- Notes -->
-  @if (appointment.clientNotes || appointment.notes) {
-    <div class="card notes-card">
-      @if (appointment.clientNotes) {
-        <div class="note-block">
-          <span class="note-label">Note client</span>
-          <p class="note-text">{{ appointment.clientNotes }}</p>
-        </div>
-      }
-      @if (appointment.notes) {
-        <div class="note-block">
-          <span class="note-label">Note interne</span>
-          <p class="note-text">{{ appointment.notes }}</p>
-        </div>
-      }
-    </div>
-  }
-
-  <!-- Discussion -->
-  <div class="card">
-    <div class="card-header">
-      <h3>Discussion</h3>
-    </div>
-    @if (loadingMessages) {
-      <div class="loading-messages">Chargement des messages...</div>
-    }
-    @if (!loadingMessages) {
-      <div class="messages-container">
-        @if (messages.length === 0) {
-          <div class="no-messages">Aucun message.</div>
-        }
-        @for (msg of messages; track msg.id) {
-          <div class="message" [class.message-client]="msg.sender === 'CLIENT'" [class.message-garage]="msg.sender === 'GARAGE'">
-            <div class="message-header">
-              <strong>{{ msg.senderName }}</strong>
-              <span class="message-time">{{ msg.createdAt | date:'dd/MM HH:mm' }}</span>
-            </div>
-            <div class="message-content">{{ msg.message }}</div>
-          </div>
-        }
-      </div>
-      <div class="message-form">
-        <textarea class="form-control" placeholder="Message au client..." [(ngModel)]="newMessage" rows="2" [disabled]="sendingMessage"></textarea>
-        <button class="btn btn-primary" (click)="sendMessage()" [disabled]="!newMessage.trim() || sendingMessage">
-          {{ sendingMessage ? 'Envoi...' : 'Envoyer' }}
-        </button>
-      </div>
-    }
-  </div>
-
-  <!-- Action bar sticky -->
   <div class="detail-actions">
     @if (appointment.status === 'PENDING') {
-      <button class="btn btn-success detail-action-primary" (click)="updateStatus('CONFIRMED')">
-        ✓ Confirmer le rendez-vous
-      </button>
+      <button class="btn btn-success detail-action-primary" (click)="updateStatus('CONFIRMED')">Confirmer le rendez-vous</button>
     }
-    @if (appointment.status === 'CONFIRMED') {
-      <button class="btn btn-primary detail-action-primary" (click)="updateStatus('IN_PROGRESS')">
-        ▶ Démarrer
-      </button>
-    }
-    @if (appointment.status === 'IN_PROGRESS') {
-      <button class="btn btn-success detail-action-primary" (click)="updateStatus('COMPLETED')">
-        ✓ Terminer le rendez-vous
-      </button>
-    }
-    <div class="detail-actions-secondary">
-      <button class="btn btn-ghost btn-sm" (click)="editAppointment()">Modifier</button>
-      @if (appointment.status !== 'CANCELLED' && appointment.status !== 'COMPLETED') {
-        <button class="btn btn-ghost btn-sm danger-ghost" (click)="updateStatus('CANCELLED')">Annuler</button>
-      }
-      <button class="btn btn-danger btn-sm" (click)="deleteAppointment()">Supprimer</button>
-    </div>
-  </div>
-}
 
-@if (!loading && !appointment) {
-  <div class="card">
-    <div class="empty-state">
-      <h3>Rendez-vous introuvable</h3>
-      <a routerLink="/appointments" class="btn btn-primary">Retour à la liste</a>
-    </div>
+    @if (!appointment.linkedRepairOrderId && (appointment.status === 'CONFIRMED' || appointment.status === 'IN_PROGRESS' || appointment.status === 'COMPLETED')) {
+      <button class="btn btn-primary detail-action-primary" (click)="createQuote()" [disabled]="creatingQuote">Créer le devis</button>
+    }
+
+    @if (appointment.linkedRepairOrderId) {
+      <a [routerLink]="['/repair-orders', appointment.linkedRepairOrderId]" class="btn btn-ghost">Voir l'OR</a>
+    }
   </div>
 }

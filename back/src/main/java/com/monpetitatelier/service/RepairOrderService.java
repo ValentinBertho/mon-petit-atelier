@@ -5,6 +5,7 @@ import com.monpetitatelier.entity.Quote;
 import com.monpetitatelier.entity.RepairOrder;
 import com.monpetitatelier.entity.RepairOrderLine;
 import com.monpetitatelier.entity.enums.RepairOrderStatus;
+import com.monpetitatelier.exception.BadRequestException;
 import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.ClientRepository;
 import com.monpetitatelier.repository.GarageRepository;
@@ -103,8 +104,14 @@ public class RepairOrderService {
     }
 
     @Transactional
-    public RepairOrder updateStatus(UUID id, UUID garageId, RepairOrderStatus status) {
+    public RepairOrder updateStatus(UUID id, UUID garageId, RepairOrderStatus status, String clientSignatureDataUrl) {
         RepairOrder order = getRepairOrderById(id, garageId);
+        if (status == RepairOrderStatus.IN_PROGRESS && (clientSignatureDataUrl == null || clientSignatureDataUrl.isBlank())) {
+            throw new BadRequestException("La signature client est obligatoire pour valider l'ordre de réparation");
+        }
+        if (status == RepairOrderStatus.IN_PROGRESS) {
+            order.setClientSignatureUrl(clientSignatureDataUrl);
+        }
         order.setStatus(status);
         return repairOrderRepository.save(order);
     }
