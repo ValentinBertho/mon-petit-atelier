@@ -49,6 +49,7 @@ public class ClientPortalController {
     private final AppointmentService appointmentService;
     private final VehicleService vehicleService;
     private final EmailService emailService;
+    private final QuoteService quoteService;
 
     // GET /client-portal/profile - Get client profile
     @GetMapping("/profile")
