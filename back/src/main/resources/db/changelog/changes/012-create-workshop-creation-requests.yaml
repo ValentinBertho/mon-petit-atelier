@@ -1,0 +1,73 @@
+databaseChangeLog:
+  - changeSet:
+      id: 012-create-workshop-creation-requests
+      author: codex
+      changes:
+        - createTable:
+            tableName: workshop_creation_requests
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: workshop_name
+                  type: VARCHAR(180)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: contact_first_name
+                  type: VARCHAR(120)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: contact_last_name
+                  type: VARCHAR(120)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: email
+                  type: VARCHAR(180)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: phone
+                  type: VARCHAR(30)
+              - column:
+                  name: city
+                  type: VARCHAR(120)
+              - column:
+                  name: message
+                  type: VARCHAR(2500)
+              - column:
+                  name: status
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: admin_note
+                  type: VARCHAR(2000)
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+
+        - createIndex:
+            indexName: idx_workshop_request_status
+            tableName: workshop_creation_requests
+            columns:
+              - column:
+                  name: status
+
+        - createIndex:
+            indexName: idx_workshop_request_email
+            tableName: workshop_creation_requests
+            columns:
+              - column:
+                  name: email
