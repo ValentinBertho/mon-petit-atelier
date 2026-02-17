@@ -532,6 +532,107 @@ $sidebar-collapsed: 0px;
 }
 
 // ---------------------------------------------------------------------------
+// Brand name in mobile header
+// ---------------------------------------------------------------------------
+.header-brand-mobile {
+  display: none;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+
+// ---------------------------------------------------------------------------
+// Bottom Navigation Bar — hidden on desktop, shown on mobile
+// ---------------------------------------------------------------------------
+.bottom-nav {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc(60px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg-raised);
+  border-top: 1px solid var(--border);
+  z-index: 300;
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: space-around;
+  box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.06);
+}
+
+.bn-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 3px;
+  padding: 6px 4px;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font-family: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 150ms ease;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+
+  &:hover,
+  &.bn-active {
+    color: var(--primary);
+  }
+}
+
+.bn-icon {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+.bn-label {
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+// Floating Action Button (centre slot)
+.bn-fab {
+  flex: 0 0 54px;
+  width: 54px;
+  height: 54px;
+  margin-top: -18px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff !important;
+  box-shadow: 0 4px 12px rgba(255, 107, 53, 0.45);
+  padding: 0;
+  align-self: center;
+  justify-content: center;
+
+  .bn-icon {
+    width: 24px;
+    height: 24px;
+    stroke: #fff;
+    stroke-width: 2.5;
+  }
+
+  &:hover {
+    background: var(--primary-hover);
+    transform: scale(1.05);
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Responsive
 // ---------------------------------------------------------------------------
 @media (max-width: 768px) {
@@ -558,11 +659,32 @@ $sidebar-collapsed: 0px;
     display: flex;
   }
 
-  .main-content {
-    padding: 16px;
+  .header-brand-mobile {
+    display: inline;
   }
 
   .header-user-name {
     display: none;
+  }
+
+  .top-header {
+    height: 52px;
+    min-height: 52px;
+    padding: 0 16px;
+  }
+
+  .main-content {
+    padding: 14px;
+    // Reserve space so content isn't hidden behind the bottom nav
+    padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px) + 16px);
+  }
+
+  .bottom-nav {
+    display: flex;
+  }
+
+  .notification-btn {
+    width: 44px;
+    height: 44px;
   }
 }

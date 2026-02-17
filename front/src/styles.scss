@@ -1213,15 +1213,118 @@ table {
 // ---------------------------------------------------------------------------
 // Responsive
 // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// Mobile-first responsive overrides
+// ---------------------------------------------------------------------------
 @media (max-width: 768px) {
+  // Page header: stack title + action button
   .page-header {
     flex-direction: column;
     align-items: flex-start;
     gap: var(--sp-3);
+    margin-bottom: var(--sp-4);
+
+    h1 {
+      font-size: 1.25rem;
+    }
+
+    .actions {
+      width: 100%;
+
+      .btn {
+        flex: 1;
+        justify-content: center;
+      }
+    }
   }
 
+  // Stats grid: 2 columns on tablet
   .stats-grid {
     grid-template-columns: repeat(2, 1fr);
+    gap: var(--sp-3);
+  }
+
+  // Bigger touch targets for all buttons
+  .btn:not(.btn-sm):not(.btn-icon) {
+    min-height: 44px;
+    padding: 10px 16px;
+  }
+
+  .btn-sm {
+    min-height: 36px;
+    padding: 6px 12px;
+  }
+
+  // Bigger form controls for fat-finger friendliness
+  .form-control {
+    min-height: 44px;
+    font-size: 1rem; // prevents iOS zoom on focus
+    padding: 10px 12px;
+  }
+
+  select.form-control {
+    min-height: 44px;
+  }
+
+  // Search bar full width
+  .search-bar {
+    flex-wrap: wrap;
+
+    .search-input {
+      width: 100%;
+    }
+
+    input {
+      font-size: 1rem;
+    }
+  }
+
+  // Pagination: bigger tap targets, fewer page numbers
+  .pagination {
+    gap: var(--sp-2);
+    flex-wrap: wrap;
+    justify-content: center;
+
+    button {
+      min-width: 40px;
+      height: 40px;
+    }
+
+    .pagination-info {
+      width: 100%;
+      text-align: center;
+      margin: 0;
+    }
+  }
+
+  // Toast: full width, bottom position on mobile
+  .toast-container {
+    top: auto;
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+    left: var(--sp-3);
+    right: var(--sp-3);
+  }
+
+  .toast {
+    min-width: unset;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  // Card padding reduced on mobile
+  .card {
+    padding: var(--sp-4);
+  }
+
+  // Empty state less vertical padding
+  .empty-state {
+    padding: var(--sp-10) var(--sp-4);
+  }
+
+  // Table container: horizontal scroll with snap
+  .table-container {
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
   }
 
   .hide-mobile {
@@ -1232,5 +1335,10 @@ table {
 @media (max-width: 480px) {
   .stats-grid {
     grid-template-columns: 1fr;
+  }
+
+  // Page header: action button full width on small phones
+  .page-header .actions {
+    width: 100%;
   }
 }

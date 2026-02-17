@@ -147,6 +147,7 @@
         <button class="mobile-menu-btn" (click)="toggleMobileSidebar()">
           <svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
+        <span class="header-brand-mobile">Mon Petit Atelier</span>
       </div>
 
       <div class="header-right">
@@ -189,6 +190,51 @@
       <router-outlet></router-outlet>
     </main>
   </div>
+
+  <!-- ===================================================================
+       Bottom Navigation Bar — mobile only (hidden on desktop via CSS)
+       Accueil · Planning · FAB (Nouvel OR) · OR · Clients · Menu
+  =================================================================== -->
+  @if (currentUser && currentUser.role !== 'ADMIN') {
+  <nav class="bottom-nav" aria-label="Navigation principale">
+
+    <a class="bn-item" routerLink="/dashboard" routerLinkActive="bn-active"
+       [routerLinkActiveOptions]="{exact: true}" (click)="closeMobileSidebar()">
+      <svg class="bn-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span class="bn-label">Accueil</span>
+    </a>
+
+    <a class="bn-item" routerLink="/appointments" routerLinkActive="bn-active"
+       (click)="closeMobileSidebar()">
+      <svg class="bn-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span class="bn-label">Planning</span>
+    </a>
+
+    <!-- FAB: Nouvel OR -->
+    <a class="bn-item bn-fab" routerLink="/repair-orders/new" title="Nouvel ordre de r&#233;paration">
+      <svg class="bn-icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </a>
+
+    <a class="bn-item" routerLink="/repair-orders" routerLinkActive="bn-active"
+       [routerLinkActiveOptions]="{exact: true}" (click)="closeMobileSidebar()">
+      <svg class="bn-icon" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+      <span class="bn-label">OR</span>
+    </a>
+
+    <a class="bn-item" routerLink="/clients" routerLinkActive="bn-active"
+       (click)="closeMobileSidebar()">
+      <svg class="bn-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      <span class="bn-label">Clients</span>
+    </a>
+
+    <button class="bn-item" (click)="toggleMobileSidebar()">
+      <svg class="bn-icon" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></svg>
+      <span class="bn-label">Menu</span>
+    </button>
+
+  </nav>
+  }
+
 </div>
 
 <ng-template #publicLayout>

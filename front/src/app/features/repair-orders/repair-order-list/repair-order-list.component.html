@@ -46,55 +46,90 @@
 <!-- Content -->
 @if (!loading) {
   @if (filteredOrders.length > 0) {
-    <div class="table-container">
-      <table>
-        <thead>
-          <tr>
-            <th>N. OR</th>
-            <th>Statut</th>
-            <th>Client</th>
-            <th>Vehicule</th>
-            <th class="text-right">Montant</th>
-            <th>Cree le</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (ro of filteredOrders; track ro.id) {
+
+    <!-- ── Mobile card list (< 768 px) ─────────────────────────────── -->
+    <div class="ro-list-mobile">
+      @for (ro of filteredOrders; track ro.id) {
+        <div class="ro-card">
+          <a [routerLink]="['/repair-orders', ro.id]" class="ro-card-main">
+            <div class="ro-card-top">
+              <span class="ro-number">{{ ro.orderNumber }}</span>
+              <app-badge [status]="ro.status">{{ getStatusLabel(ro.status) }}</app-badge>
+            </div>
+            <div class="ro-card-client">{{ ro.clientFullName }}</div>
+            <div class="ro-card-meta">
+              <span class="ro-vehicle">{{ ro.vehicleInfo || '—' }}</span>
+              <span class="ro-amount">{{ ro.totalAmount | currency:'EUR':'symbol':'1.2-2' }}</span>
+            </div>
+          </a>
+          <div class="ro-card-actions">
+            @if (ro.status === 'DRAFT') {
+              <button class="btn btn-sm btn-primary" (click)="updateStatus(ro.id, 'IN_PROGRESS', $event)">Démarrer</button>
+            }
+            @if (ro.status === 'IN_PROGRESS') {
+              <button class="btn btn-sm btn-success" (click)="updateStatus(ro.id, 'COMPLETED', $event)">Terminer</button>
+              <button class="btn btn-sm btn-secondary" (click)="updateStatus(ro.id, 'WAITING_PARTS', $event)">Attente pièces</button>
+            }
+            @if (ro.status === 'WAITING_PARTS') {
+              <button class="btn btn-sm btn-primary" (click)="updateStatus(ro.id, 'IN_PROGRESS', $event)">Reprendre</button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- ── Desktop table (≥ 768 px) ────────────────────────────────── -->
+    <div class="ro-list-desktop">
+      <div class="table-container">
+        <table>
+          <thead>
             <tr>
-              <td>
-                <a [routerLink]="['/repair-orders', ro.id]" class="order-link">
-                  {{ ro.orderNumber }}
-                </a>
-              </td>
-              <td>
-                <app-badge [status]="ro.status">{{ getStatusLabel(ro.status) }}</app-badge>
-              </td>
-              <td class="client-cell">{{ ro.clientFullName }}</td>
-              <td class="text-secondary">{{ ro.vehicleInfo || '-' }}</td>
-              <td class="text-right font-semibold">{{ ro.totalAmount | currency:'EUR':'symbol':'1.2-2' }}</td>
-              <td class="text-secondary">{{ ro.createdAt | date:'dd/MM/yyyy' }}</td>
-              <td>
-                <div class="actions-cell">
-                  <a [routerLink]="['/repair-orders', ro.id]" class="btn btn-sm btn-ghost">Voir</a>
-                  @if (ro.status === 'DRAFT') {
-                    <button class="btn btn-sm btn-primary" (click)="updateStatus(ro.id, 'IN_PROGRESS', $event)">Demarrer</button>
-                  }
-                  @if (ro.status === 'IN_PROGRESS') {
-                    <button class="btn btn-sm btn-success" (click)="updateStatus(ro.id, 'COMPLETED', $event)">Terminer</button>
-                  }
-                  @if (ro.status === 'IN_PROGRESS') {
-                    <button class="btn btn-sm btn-secondary" (click)="updateStatus(ro.id, 'WAITING_PARTS', $event)">Attente pieces</button>
-                  }
-                  @if (ro.status === 'WAITING_PARTS') {
-                    <button class="btn btn-sm btn-primary" (click)="updateStatus(ro.id, 'IN_PROGRESS', $event)">Reprendre</button>
-                  }
-                </div>
-              </td>
+              <th>N. OR</th>
+              <th>Statut</th>
+              <th>Client</th>
+              <th>Vehicule</th>
+              <th class="text-right">Montant</th>
+              <th>Cree le</th>
+              <th>Actions</th>
             </tr>
-          }
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            @for (ro of filteredOrders; track ro.id) {
+              <tr>
+                <td>
+                  <a [routerLink]="['/repair-orders', ro.id]" class="order-link">
+                    {{ ro.orderNumber }}
+                  </a>
+                </td>
+                <td>
+                  <app-badge [status]="ro.status">{{ getStatusLabel(ro.status) }}</app-badge>
+                </td>
+                <td class="client-cell">{{ ro.clientFullName }}</td>
+                <td class="text-secondary">{{ ro.vehicleInfo || '-' }}</td>
+                <td class="text-right font-semibold">{{ ro.totalAmount | currency:'EUR':'symbol':'1.2-2' }}</td>
+                <td class="text-secondary">{{ ro.createdAt | date:'dd/MM/yyyy' }}</td>
+                <td>
+                  <div class="actions-cell">
+                    <a [routerLink]="['/repair-orders', ro.id]" class="btn btn-sm btn-ghost">Voir</a>
+                    @if (ro.status === 'DRAFT') {
+                      <button class="btn btn-sm btn-primary" (click)="updateStatus(ro.id, 'IN_PROGRESS', $event)">Demarrer</button>
+                    }
+                    @if (ro.status === 'IN_PROGRESS') {
+                      <button class="btn btn-sm btn-success" (click)="updateStatus(ro.id, 'COMPLETED', $event)">Terminer</button>
+                    }
+                    @if (ro.status === 'IN_PROGRESS') {
+                      <button class="btn btn-sm btn-secondary" (click)="updateStatus(ro.id, 'WAITING_PARTS', $event)">Attente pieces</button>
+                    }
+                    @if (ro.status === 'WAITING_PARTS') {
+                      <button class="btn btn-sm btn-primary" (click)="updateStatus(ro.id, 'IN_PROGRESS', $event)">Reprendre</button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     </div>
 
     <!-- Pagination -->

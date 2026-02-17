@@ -105,8 +105,99 @@ table {
   align-items: center;
 }
 
+// ---------------------------------------------------------------------------
+// Mobile / Desktop visibility toggles
+// ---------------------------------------------------------------------------
+.ro-list-mobile  { display: none; }
+.ro-list-desktop { display: block; }
+
+// ---------------------------------------------------------------------------
+// Mobile OR card
+// ---------------------------------------------------------------------------
+.ro-card {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--sp-3);
+  overflow: hidden;
+
+  &:active {
+    box-shadow: var(--shadow-sm);
+  }
+}
+
+.ro-card-main {
+  display: block;
+  padding: var(--sp-4);
+  text-decoration: none;
+  color: inherit;
+
+  &:hover { background: var(--bg-sunken); }
+}
+
+.ro-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--sp-2);
+}
+
+.ro-number {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.ro-card-client {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: var(--sp-1);
+}
+
+.ro-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.ro-vehicle {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-right: var(--sp-2);
+}
+
+.ro-amount {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.ro-card-actions {
+  display: flex;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border-top: 1px solid var(--border);
+  background: var(--bg-sunken);
+
+  .btn {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Responsive
+// ---------------------------------------------------------------------------
 @media (max-width: 768px) {
+  .ro-list-mobile  { display: block; }
+  .ro-list-desktop { display: none; }
+
   .status-tabs {
     padding-bottom: 0;
   }
