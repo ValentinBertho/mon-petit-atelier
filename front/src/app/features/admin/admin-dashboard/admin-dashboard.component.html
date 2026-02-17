@@ -126,6 +126,7 @@
   <app-card>
     <div class="card-header">
       <h3>📥 Demandes de création atelier</h3>
+      <a routerLink="/admin/workshop-requests" class="btn btn-sm btn-ghost">Voir tout</a>
     </div>
     @if (workshopRequests.length > 0) {
       <div class="activity-list">
@@ -165,6 +166,10 @@
       <a routerLink="/admin/users" class="quick-action-btn">
         <div class="quick-action-icon">👥</div>
         <div class="quick-action-label">Gérer les utilisateurs</div>
+      </a>
+      <a routerLink="/admin/workshop-requests" class="quick-action-btn">
+        <div class="quick-action-icon">📥</div>
+        <div class="quick-action-label">Demandes atelier</div>
       </a>
       <a routerLink="/admin/garages" class="quick-action-btn" (click)="$event.preventDefault()">
         <div class="quick-action-icon">📊</div>

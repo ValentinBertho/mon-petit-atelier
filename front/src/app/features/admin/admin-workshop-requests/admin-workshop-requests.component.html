@@ -1,0 +1,70 @@
+<div class="page-header">
+  <div>
+    <h1>📥 Demandes de création atelier</h1>
+    <p class="subtitle">Validez les demandes pour finaliser l’onboarding des ateliers.</p>
+  </div>
+  <a routerLink="/admin/dashboard" class="btn btn-secondary">Retour dashboard</a>
+</div>
+
+<div class="status-tabs">
+  <button class="status-tab" [class.active]="statusFilter === 'ALL'" (click)="setStatusFilter('ALL')">Toutes</button>
+  <button class="status-tab" [class.active]="statusFilter === 'PENDING'" (click)="setStatusFilter('PENDING')">En attente</button>
+  <button class="status-tab" [class.active]="statusFilter === 'APPROVED'" (click)="setStatusFilter('APPROVED')">Validées</button>
+  <button class="status-tab" [class.active]="statusFilter === 'REJECTED'" (click)="setStatusFilter('REJECTED')">Refusées</button>
+</div>
+
+@if (loading) {
+  <app-spinner [center]="true" message="Chargement des demandes..."></app-spinner>
+}
+
+@if (!loading) {
+  <app-card>
+    @if (requests.length > 0) {
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Atelier</th>
+              <th>Contact</th>
+              <th>Ville</th>
+              <th>Date</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (req of requests; track req.id) {
+              <tr>
+                <td>
+                  <div class="font-semibold">{{ req.workshopName }}</div>
+                  <div class="text-xs text-secondary">{{ req.email }}</div>
+                </td>
+                <td>{{ req.contactFirstName }} {{ req.contactLastName }}</td>
+                <td>{{ req.city || '-' }}</td>
+                <td>{{ formatDate(req.createdAt) }}</td>
+                <td>
+                  <span [class]="'badge badge-' + (req.status === 'PENDING' ? 'warning' : (req.status === 'APPROVED' ? 'success' : 'danger'))">{{ req.status }}</span>
+                </td>
+                <td>
+                  <div class="actions-cell">
+                    @if (req.status === 'PENDING') {
+                      <button class="btn btn-sm btn-success" (click)="updateStatus(req.id, 'APPROVED')">Valider</button>
+                      <button class="btn btn-sm btn-danger" (click)="updateStatus(req.id, 'REJECTED')">Refuser</button>
+                    } @else {
+                      <span class="text-secondary text-xs">Traité</span>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty-state">
+        <h3>Aucune demande</h3>
+        <p>Aucune demande ne correspond à ce filtre.</p>
+      </div>
+    }
+  </app-card>
+}
