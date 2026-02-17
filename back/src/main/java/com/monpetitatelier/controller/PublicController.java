@@ -1,12 +1,15 @@
 package com.monpetitatelier.controller;
 
-import com.monpetitatelier.dto.request.AppointmentRequest;
 import com.monpetitatelier.dto.request.CheckClientRequest;
+import com.monpetitatelier.dto.request.ConfirmBookingRequest;
+import com.monpetitatelier.dto.request.HoldSlotRequest;
+import com.monpetitatelier.dto.request.ResendOtpRequest;
 import com.monpetitatelier.dto.response.*;
 import com.monpetitatelier.entity.*;
 import com.monpetitatelier.entity.enums.AppointmentStatus;
 import com.monpetitatelier.entity.enums.UserRole;
 import com.monpetitatelier.repository.ClientRepository;
+import com.monpetitatelier.repository.SlotReservationRepository;
 import com.monpetitatelier.repository.UserRepository;
 import com.monpetitatelier.service.*;
 import jakarta.validation.Valid;
@@ -38,6 +41,8 @@ public class PublicController {
     private final AuthService authService;
     private final EmailService emailService;
     private final ClientRepository clientRepository;
+    private final SlotReservationService slotReservationService;
+    private final SlotReservationRepository slotReservationRepository;
 
     @PostMapping("/check")
     public ResponseEntity<CheckClientResponse> checkClientExists(@Valid @RequestBody CheckClientRequest request) {
@@ -82,8 +87,8 @@ public class PublicController {
 
     @GetMapping("/garages/{slug}/slots")
     public ResponseEntity<List<TimeSlotResponse>> getAvailableSlots(@PathVariable String slug,
-                                                                    @RequestParam LocalDate date,
-                                                                    @RequestParam UUID serviceId) {
+                                                                     @RequestParam LocalDate date,
+                                                                     @RequestParam UUID serviceId) {
         Garage garage = garageManagementService.getGarageBySlug(slug);
         List<TimeSlotResponse> slots = appointmentService.getAvailableSlots(garage.getId(), date, serviceId)
                 .stream()
@@ -96,51 +101,69 @@ public class PublicController {
         return ResponseEntity.ok(slots);
     }
 
-    @PostMapping("/garages/{slug}/appointments")
+    /**
+     * Find the nearest available slots when the requested date has none.
+     */
+    @GetMapping("/garages/{slug}/nearest-slots")
+    public ResponseEntity<List<NearestSlotResponse>> getNearestSlots(
+            @PathVariable String slug,
+            @RequestParam LocalDate requestedDate,
+            @RequestParam UUID serviceId,
+            @RequestParam(defaultValue = "5") int maxResults) {
+
+        Garage garage = garageManagementService.getGarageBySlug(slug);
+        List<NearestSlotResponse> nearest = appointmentService
+                .getNearestAvailableSlots(garage.getId(), requestedDate, serviceId, maxResults, 30)
+                .stream()
+                .map(ns -> NearestSlotResponse.builder()
+                        .date(ns.date())
+                        .startTime(ns.startTime())
+                        .endTime(ns.endTime())
+                        .build())
+                .collect(Collectors.toList());
+
+        return ResponseEntity.ok(nearest);
+    }
+
+    /**
+     * Step 1 of the new booking flow: hold a slot and send OTP.
+     */
+    @PostMapping("/garages/{slug}/hold")
     @Transactional
-    public ResponseEntity<AppointmentResponse> bookAppointment(@PathVariable String slug,
-                                                               @Valid @RequestBody AppointmentRequest request) {
+    public ResponseEntity<HoldSlotResponse> holdSlot(@PathVariable String slug,
+                                                      @Valid @RequestBody HoldSlotRequest request) {
+        Garage garage = garageManagementService.getGarageBySlug(slug);
+        // Enrich the request with the garage name for the OTP email
+        request.setGarageName(garage.getName());
+        HoldSlotResponse response = slotReservationService.holdSlot(garage.getId(), request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    /**
+     * Step 2 of the new booking flow: verify OTP and create the appointment.
+     */
+    @PostMapping("/garages/{slug}/confirm")
+    @Transactional
+    public ResponseEntity<AppointmentResponse> confirmBooking(@PathVariable String slug,
+                                                               @Valid @RequestBody ConfirmBookingRequest request) {
         Garage garage = garageManagementService.getGarageBySlug(slug);
 
-        // Find or create client (multi-garage support)
-        Client client;
-        if (request.getEmail() != null && !request.getEmail().isBlank()) {
-            // Try to find existing client by email
-            java.util.Optional<Client> existingClient = clientService.findByEmail(request.getEmail());
-            if (existingClient.isPresent()) {
-                // Client exists, ensure garage is associated
-                client = clientService.associateGarageToClient(existingClient.get().getId(), garage.getId());
-            } else {
-                // Create new client
-                Client newClient = Client.builder()
-                        .firstName(request.getFirstName())
-                        .lastName(request.getLastName())
-                        .email(request.getEmail())
-                        .phone(request.getPhone())
-                        .build();
-                client = clientService.createClient(garage.getId(), newClient);
-            }
-        } else {
-            // No email, create new client
-            Client newClient = Client.builder()
-                    .firstName(request.getFirstName())
-                    .lastName(request.getLastName())
-                    .email(request.getEmail())
-                    .phone(request.getPhone())
-                    .build();
-            client = clientService.createClient(garage.getId(), newClient);
-        }
+        // Verify OTP and mark reservation as confirmed
+        SlotReservation reservation = slotReservationService.confirmReservation(
+                request.getSessionToken(), request.getOtpCode());
+
+        // Find or create client
+        Client client = findOrCreateClient(reservation, garage);
 
         // Find or create vehicle
         Vehicle vehicle = null;
-        if (request.getRegistrationNumber() != null && !request.getRegistrationNumber().isBlank()) {
-            vehicle = vehicleService.findByRegistrationNumber(
-                    request.getRegistrationNumber())
+        if (reservation.getRegistrationNumber() != null && !reservation.getRegistrationNumber().isBlank()) {
+            vehicle = vehicleService.findByRegistrationNumber(reservation.getRegistrationNumber())
                     .orElseGet(() -> {
                         Vehicle newVehicle = Vehicle.builder()
-                                .registrationNumber(request.getRegistrationNumber())
-                                .brand(request.getVehicleBrand())
-                                .model(request.getVehicleModel())
+                                .registrationNumber(reservation.getRegistrationNumber())
+                                .brand(reservation.getVehicleBrand())
+                                .model(reservation.getVehicleModel())
                                 .client(client)
                                 .garage(garage)
                                 .build();
@@ -148,14 +171,15 @@ public class PublicController {
                     });
         }
 
-        // Get service to compute endTime
-        GarageService garageService = garageManagementService.getServiceById(request.getServiceId());
+        // Get service
+        GarageService garageService = garageManagementService.getServiceById(reservation.getServiceId());
 
+        // Create the appointment
         Appointment appointment = Appointment.builder()
-                .startTime(request.getStartTime())
-                .endTime(request.getStartTime().plusMinutes(garageService.getDurationMinutes()))
+                .startTime(reservation.getStartTime())
+                .endTime(reservation.getEndTime())
                 .status(AppointmentStatus.PENDING)
-                .clientNotes(request.getClientNotes())
+                .clientNotes(reservation.getClientNotes())
                 .garage(garage)
                 .client(client)
                 .vehicle(vehicle)
@@ -164,47 +188,77 @@ public class PublicController {
 
         Appointment saved = appointmentService.createAppointment(garage.getId(), appointment);
 
-        // Handle client authentication scenarios
+        // Handle first-connection email + appointment confirmation
         handleClientAuthentication(client, saved, garage);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(mapToAppointmentResponse(saved));
     }
 
+    /**
+     * Resend OTP for an existing session.
+     */
+    @PostMapping("/garages/{slug}/resend-otp")
+    @Transactional
+    public ResponseEntity<Void> resendOtp(@PathVariable String slug,
+                                           @Valid @RequestBody ResendOtpRequest request) {
+        Garage garage = garageManagementService.getGarageBySlug(slug);
+        slotReservationService.resendOtp(request.getSessionToken(), garage.getName());
+        return ResponseEntity.noContent().build();
+    }
+
+    // ---- Private helpers ----
+
+    private Client findOrCreateClient(SlotReservation reservation, Garage garage) {
+        if (reservation.getEmail() != null && !reservation.getEmail().isBlank()) {
+            java.util.Optional<Client> existing = clientService.findByEmail(reservation.getEmail());
+            if (existing.isPresent()) {
+                return clientService.associateGarageToClient(existing.get().getId(), garage.getId());
+            }
+        }
+        Client newClient = Client.builder()
+                .firstName(reservation.getFirstName())
+                .lastName(reservation.getLastName())
+                .email(reservation.getEmail())
+                .phone(reservation.getPhone())
+                .build();
+        return clientService.createClient(garage.getId(), newClient);
+    }
+
     private void handleClientAuthentication(Client client, Appointment appointment, Garage garage) {
-        // Only handle if client has email
         if (client.getEmail() == null || client.getEmail().isBlank()) {
             return;
         }
 
-        // GDPR: Track consent date if not already set
         boolean consentUpdated = false;
         if (client.getConsentDate() == null) {
             client.setConsentDate(java.time.LocalDateTime.now());
             consentUpdated = true;
         }
 
-        // Check if client already has a user account
         if (client.getUser() != null) {
-            // Client already has account, save consent if updated
-            if (consentUpdated) {
-                clientRepository.save(client);
-            }
+            if (consentUpdated) clientRepository.save(client);
+            // Send confirmation to existing client
+            try {
+                String formattedDate = appointment.getStartTime()
+                        .format(DateTimeFormatter.ofPattern("dd/MM/yyyy à HH:mm"));
+                emailService.sendAppointmentConfirmationEmail(client.getEmail(), client.getFirstName(),
+                        garage.getName(), formattedDate,
+                        appointment.getService() != null ? appointment.getService().getName() : "Service");
+            } catch (Exception ignored) {}
             return;
         }
 
-        // Check if a user with this email already exists
         java.util.Optional<User> existingUser = userRepository.findByEmail(client.getEmail());
         if (existingUser.isPresent()) {
-            // Link existing user to client
             client.setUser(existingUser.get());
             clientRepository.save(client);
             return;
         }
 
-        // Create new user account for client
+        // Create new user account
         User newUser = User.builder()
                 .email(client.getEmail())
-                .password(passwordEncoder.encode(UUID.randomUUID().toString())) // Temporary password
+                .password(passwordEncoder.encode(UUID.randomUUID().toString()))
                 .firstName(client.getFirstName())
                 .lastName(client.getLastName())
                 .phone(client.getPhone())
@@ -216,28 +270,15 @@ public class PublicController {
         client.setUser(savedUser);
         clientRepository.save(client);
 
-        // Send first connection email
-        try {
-            authService.sendFirstConnectionEmail(client.getEmail());
-        } catch (Exception e) {
-            // Log error but don't fail the appointment creation
-            // The user can still use password reset flow
-        }
+        try { authService.sendFirstConnectionEmail(client.getEmail()); } catch (Exception ignored) {}
 
-        // Send appointment confirmation email
         try {
             String formattedDate = appointment.getStartTime()
                     .format(DateTimeFormatter.ofPattern("dd/MM/yyyy à HH:mm"));
-            emailService.sendAppointmentConfirmationEmail(
-                    client.getEmail(),
-                    client.getFirstName(),
-                    garage.getName(),
-                    formattedDate,
-                    appointment.getService() != null ? appointment.getService().getName() : "Service"
-            );
-        } catch (Exception e) {
-            // Log error but don't fail
-        }
+            emailService.sendAppointmentConfirmationEmail(client.getEmail(), client.getFirstName(),
+                    garage.getName(), formattedDate,
+                    appointment.getService() != null ? appointment.getService().getName() : "Service");
+        } catch (Exception ignored) {}
     }
 
     private AppointmentResponse mapToAppointmentResponse(Appointment appointment) {
@@ -251,19 +292,13 @@ public class PublicController {
                 .clientFullName(appointment.getClient() != null
                         ? appointment.getClient().getFirstName() + " " + appointment.getClient().getLastName()
                         : null)
-                .clientPhone(appointment.getClient() != null
-                        ? appointment.getClient().getPhone()
-                        : null)
+                .clientPhone(appointment.getClient() != null ? appointment.getClient().getPhone() : null)
                 .vehicleInfo(appointment.getVehicle() != null
                         ? appointment.getVehicle().getBrand() + " " + appointment.getVehicle().getModel()
                                 + " - " + appointment.getVehicle().getRegistrationNumber()
                         : null)
-                .serviceName(appointment.getService() != null
-                        ? appointment.getService().getName()
-                        : null)
-                .serviceDuration(appointment.getService() != null
-                        ? appointment.getService().getDurationMinutes()
-                        : null)
+                .serviceName(appointment.getService() != null ? appointment.getService().getName() : null)
+                .serviceDuration(appointment.getService() != null ? appointment.getService().getDurationMinutes() : null)
                 .mechanicFullName(appointment.getMechanic() != null
                         ? appointment.getMechanic().getFirstName() + " " + appointment.getMechanic().getLastName()
                         : null)

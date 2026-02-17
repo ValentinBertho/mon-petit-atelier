@@ -4,6 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BookingStateService } from '../booking-state.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { AppointmentService } from '../../../core/services/appointment.service';
+import { HoldSlotRequest } from '../../../core/models/appointment.model';
 
 @Component({
   selector: 'app-step-client',
@@ -24,10 +26,14 @@ export class StepClientComponent implements OnInit {
   phone = '';
   clientNotes = '';
 
+  loading = false;
+  errorMessage = '';
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    public bookingState: BookingStateService
+    public bookingState: BookingStateService,
+    private appointmentService: AppointmentService
   ) {}
 
   ngOnInit(): void {
@@ -35,13 +41,11 @@ export class StepClientComponent implements OnInit {
       || this.route.snapshot.paramMap.get('slug')
       || '';
 
-    // Redirect if previous steps not completed
     if (!this.bookingState.state.registrationNumber) {
       this.router.navigate(['/garage', this.slug, 'book']);
       return;
     }
 
-    // Restore values if already filled
     const state = this.bookingState.state;
     if (state.firstName) {
       this.firstName = state.firstName;
@@ -50,13 +54,11 @@ export class StepClientComponent implements OnInit {
       this.phone = state.phone;
       this.clientNotes = state.clientNotes;
     } else {
-      // Pre-fill with logged-in user data if available
       const currentUser = this.authService.getCurrentUser();
       if (currentUser && currentUser.role === 'CLIENT') {
         this.firstName = currentUser.firstName || '';
         this.lastName = currentUser.lastName || '';
         this.email = currentUser.email || '';
-        // Phone is not available in AuthResponse, user will need to fill it
       }
     }
   }
@@ -75,16 +77,47 @@ export class StepClientComponent implements OnInit {
   }
 
   goNext(): void {
-    if (this.isValid) {
-      this.bookingState.update({
-        firstName: this.firstName.trim(),
-        lastName: this.lastName.trim(),
-        email: this.email.trim(),
-        phone: this.phone.trim(),
-        clientNotes: this.clientNotes.trim()
-      });
-      this.router.navigate(['/garage', this.slug, 'book', 'confirmation']);
-    }
+    if (!this.isValid || this.loading) return;
+
+    this.loading = true;
+    this.errorMessage = '';
+
+    const state = this.bookingState.state;
+
+    const holdRequest: HoldSlotRequest = {
+      startTime: state.selectedSlot!.startTime,
+      serviceId: state.serviceId,
+      serviceDurationMinutes: state.serviceDuration,
+      email: this.email.trim(),
+      firstName: this.firstName.trim(),
+      lastName: this.lastName.trim(),
+      phone: this.phone.trim(),
+      registrationNumber: state.registrationNumber,
+      vehicleBrand: state.vehicleBrand,
+      vehicleModel: state.vehicleModel,
+      clientNotes: this.clientNotes.trim()
+    };
+
+    this.appointmentService.holdPublicSlot(this.slug, holdRequest).subscribe({
+      next: (response) => {
+        this.bookingState.update({
+          firstName: this.firstName.trim(),
+          lastName: this.lastName.trim(),
+          email: this.email.trim(),
+          phone: this.phone.trim(),
+          clientNotes: this.clientNotes.trim(),
+          sessionToken: response.sessionToken,
+          holdExpiresAt: response.expiresAt,
+          maskedEmail: response.email
+        });
+        this.router.navigate(['/garage', this.slug, 'book', 'otp']);
+      },
+      error: (err) => {
+        this.errorMessage = err.error?.message
+          || 'Ce créneau n\'est plus disponible. Veuillez en choisir un autre.';
+        this.loading = false;
+      }
+    });
   }
 
   goBack(): void {

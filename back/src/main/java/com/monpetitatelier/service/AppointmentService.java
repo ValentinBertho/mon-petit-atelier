@@ -12,6 +12,7 @@ import com.monpetitatelier.repository.AvailabilityRepository;
 import com.monpetitatelier.repository.ClosureDayRepository;
 import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.repository.GarageServiceRepository;
+import com.monpetitatelier.repository.SlotReservationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,9 +34,15 @@ public class AppointmentService {
     private final ClosureDayRepository closureDayRepository;
     private final GarageRepository garageRepository;
     private final GarageServiceRepository garageServiceRepository;
+    private final SlotReservationRepository slotReservationRepository;
 
     public record TimeSlot(LocalDateTime startTime, LocalDateTime endTime) {}
 
+    public record NearestSlot(LocalDate date, LocalDateTime startTime, LocalDateTime endTime) {}
+
+    /**
+     * Get available slots for a given date, respecting concurrent capacity and active holds.
+     */
     public List<TimeSlot> getAvailableSlots(UUID garageId, LocalDate date, UUID serviceId) {
         // 1. Check if date is a closure day
         if (closureDayRepository.existsByGarageIdAndClosureDate(garageId, date)) {
@@ -56,57 +63,110 @@ public class AppointmentService {
                 .orElseThrow(() -> new ResourceNotFoundException("GarageService", "id", serviceId));
         int durationMinutes = service.getDurationMinutes();
 
-        // 4. For each availability, generate slots from startTime to endTime with service duration
-        List<TimeSlot> allSlots = new ArrayList<>();
+        // 4. For each availability window, generate slots and filter by capacity
+        List<TimeSlot> availableSlots = new ArrayList<>();
+        LocalDateTime now = LocalDateTime.now();
+
         for (Availability availability : availabilities) {
             LocalTime slotStart = availability.getStartTime();
             LocalTime slotEnd = availability.getEndTime();
+            int maxConcurrent = availability.getMaxConcurrentAppointments();
 
             while (!slotStart.plusMinutes(durationMinutes).isAfter(slotEnd)) {
                 LocalDateTime start = LocalDateTime.of(date, slotStart);
                 LocalDateTime end = start.plusMinutes(durationMinutes);
-                allSlots.add(new TimeSlot(start, end));
+
+                // Skip past slots
+                if (end.isAfter(now)) {
+                    long confirmed = appointmentRepository.countOverlapping(garageId, start, end);
+                    long held = slotReservationRepository.countActiveHolds(garageId, start, end, now);
+                    if ((confirmed + held) < maxConcurrent) {
+                        availableSlots.add(new TimeSlot(start, end));
+                    }
+                }
+
                 slotStart = slotStart.plusMinutes(durationMinutes);
-            }
-        }
-
-        // 5. Get existing appointments for that date (non-cancelled)
-        LocalDateTime dayStart = date.atStartOfDay();
-        LocalDateTime dayEnd = date.atTime(LocalTime.MAX);
-        List<Appointment> existingAppointments = appointmentRepository
-                .findOverlapping(garageId, dayStart, dayEnd);
-
-        // 6. Filter out slots that overlap with existing appointments
-        List<TimeSlot> availableSlots = new ArrayList<>();
-        for (TimeSlot slot : allSlots) {
-            boolean overlaps = existingAppointments.stream().anyMatch(appointment ->
-                    slot.startTime().isBefore(appointment.getEndTime()) &&
-                    slot.endTime().isAfter(appointment.getStartTime())
-            );
-            if (!overlaps) {
-                availableSlots.add(slot);
             }
         }
 
         return availableSlots;
     }
 
-    @Transactional
-    public Appointment createAppointment(UUID garageId, Appointment appointment) {
-        // Validate appointment is not in the past
-        if (appointment.getStartTime().isBefore(LocalDateTime.now())) {
-            throw new IllegalArgumentException("Cannot create appointment in the past");
+    /**
+     * Check if a specific slot has remaining capacity (for hold validation).
+     */
+    public boolean isSlotAvailable(UUID garageId, LocalDateTime startTime, LocalDateTime endTime) {
+        LocalDate date = startTime.toLocalDate();
+        if (closureDayRepository.existsByGarageIdAndClosureDate(garageId, date)) {
+            return false;
         }
 
-        // Validate slot is available (no overlap with existing non-cancelled appointments)
-        List<Appointment> overlapping = appointmentRepository.findOverlapping(
-                garageId,
-                appointment.getStartTime(),
-                appointment.getEndTime()
-        );
+        DayOfWeekFlag dayFlag = mapDayOfWeek(date.getDayOfWeek());
+        List<Availability> availabilities = availabilityRepository
+                .findByGarageIdAndDayOfWeekAndActiveTrue(garageId, dayFlag);
 
-        if (!overlapping.isEmpty()) {
-            throw new SlotNotAvailableException("The selected time slot is not available");
+        // Find the availability window that contains this slot
+        int maxConcurrent = 1;
+        for (Availability availability : availabilities) {
+            LocalDateTime windowStart = LocalDateTime.of(date, availability.getStartTime());
+            LocalDateTime windowEnd = LocalDateTime.of(date, availability.getEndTime());
+            if (!startTime.isBefore(windowStart) && !endTime.isAfter(windowEnd)) {
+                maxConcurrent = availability.getMaxConcurrentAppointments();
+                break;
+            }
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        long confirmed = appointmentRepository.countOverlapping(garageId, startTime, endTime);
+        long held = slotReservationRepository.countActiveHolds(garageId, startTime, endTime, now);
+        return (confirmed + held) < maxConcurrent;
+    }
+
+    /**
+     * Find the nearest available slots around a requested date.
+     * Searches forward and backward up to searchWindowDays days.
+     */
+    public List<NearestSlot> getNearestAvailableSlots(UUID garageId, LocalDate requestedDate,
+                                                       UUID serviceId, int maxResults, int searchWindowDays) {
+        List<NearestSlot> results = new ArrayList<>();
+        LocalDate today = LocalDate.now();
+
+        for (int offset = 1; offset <= searchWindowDays && results.size() < maxResults; offset++) {
+            // Check forward
+            LocalDate forward = requestedDate.plusDays(offset);
+            List<TimeSlot> forwardSlots = getAvailableSlots(garageId, forward, serviceId);
+            for (TimeSlot slot : forwardSlots) {
+                if (results.size() >= maxResults) break;
+                results.add(new NearestSlot(forward, slot.startTime(), slot.endTime()));
+            }
+
+            // Check backward (only if in the future)
+            if (results.size() < maxResults) {
+                LocalDate backward = requestedDate.minusDays(offset);
+                if (!backward.isBefore(today)) {
+                    List<TimeSlot> backwardSlots = getAvailableSlots(garageId, backward, serviceId);
+                    for (TimeSlot slot : backwardSlots) {
+                        if (results.size() >= maxResults) break;
+                        results.add(new NearestSlot(backward, slot.startTime(), slot.endTime()));
+                    }
+                }
+            }
+        }
+
+        // Sort by date/time
+        results.sort((a, b) -> a.startTime().compareTo(b.startTime()));
+        return results.stream().limit(maxResults).toList();
+    }
+
+    @Transactional
+    public Appointment createAppointment(UUID garageId, Appointment appointment) {
+        if (appointment.getStartTime().isBefore(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Impossible de créer un rendez-vous dans le passé.");
+        }
+
+        // Validate using the same capacity check as isSlotAvailable
+        if (!isSlotAvailable(garageId, appointment.getStartTime(), appointment.getEndTime())) {
+            throw new SlotNotAvailableException("Ce créneau n'est plus disponible.");
         }
 
         appointment.setStatus(AppointmentStatus.PENDING);

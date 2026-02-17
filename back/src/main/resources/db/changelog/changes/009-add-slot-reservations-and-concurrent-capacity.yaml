@@ -1,0 +1,138 @@
+databaseChangeLog:
+  - changeSet:
+      id: 009-add-max-concurrent-to-availabilities
+      author: system
+      changes:
+        - addColumn:
+            tableName: availabilities
+            columns:
+              - column:
+                  name: max_concurrent_appointments
+                  type: integer
+                  defaultValueNumeric: 1
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 009-create-slot-reservations-table
+      author: system
+      changes:
+        - createTable:
+            tableName: slot_reservations
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: garage_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: service_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: start_time
+                  type: timestamp
+                  constraints:
+                    nullable: false
+              - column:
+                  name: end_time
+                  type: timestamp
+                  constraints:
+                    nullable: false
+              - column:
+                  name: session_token
+                  type: varchar(36)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: email
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: first_name
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: last_name
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: phone
+                  type: varchar(30)
+              - column:
+                  name: registration_number
+                  type: varchar(20)
+              - column:
+                  name: vehicle_brand
+                  type: varchar(100)
+              - column:
+                  name: vehicle_model
+                  type: varchar(100)
+              - column:
+                  name: client_notes
+                  type: text
+              - column:
+                  name: verification_code_hash
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: attempts
+                  type: integer
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: expires_at
+                  type: timestamp
+                  constraints:
+                    nullable: false
+              - column:
+                  name: confirmed
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: NOW()
+                  constraints:
+                    nullable: false
+
+        - createIndex:
+            tableName: slot_reservations
+            indexName: idx_slot_reservations_garage_time
+            columns:
+              - column:
+                  name: garage_id
+              - column:
+                  name: start_time
+              - column:
+                  name: end_time
+
+        - createIndex:
+            tableName: slot_reservations
+            indexName: idx_slot_reservations_expires_at
+            columns:
+              - column:
+                  name: expires_at
+
+        - addForeignKeyConstraint:
+            baseTableName: slot_reservations
+            baseColumnNames: garage_id
+            referencedTableName: garages
+            referencedColumnNames: id
+            constraintName: fk_slot_reservations_garage
+            onDelete: CASCADE

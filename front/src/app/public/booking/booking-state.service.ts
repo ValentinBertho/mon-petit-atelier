@@ -16,6 +16,10 @@ export interface BookingState {
   email: string;
   phone: string;
   clientNotes: string;
+  // OTP / slot hold
+  sessionToken: string;
+  holdExpiresAt: string;
+  maskedEmail: string;
   confirmed: boolean;
 }
 
@@ -36,6 +40,9 @@ export class BookingStateService {
     email: '',
     phone: '',
     clientNotes: '',
+    sessionToken: '',
+    holdExpiresAt: '',
+    maskedEmail: '',
     confirmed: false
   };
 

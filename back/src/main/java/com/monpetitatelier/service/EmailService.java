@@ -87,6 +87,15 @@ public class EmailService {
         sendEmail(to, subject, htmlContent);
     }
 
+    public void sendOtpEmail(String to, String firstName, String otpCode,
+                             String garageName, java.time.LocalDateTime appointmentTime) {
+        String formattedDate = appointmentTime.format(
+                java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy \u00e0 HH:mm"));
+        String subject = "Votre code de confirmation - " + garageName;
+        String htmlContent = buildOtpEmail(firstName, otpCode, garageName, formattedDate);
+        sendEmail(to, subject, htmlContent);
+    }
+
     public void sendAppointmentConfirmationEmail(String to, String firstName, String garageName,
                                                   String appointmentDate, String serviceName) {
         String subject = "Confirmation de votre rendez-vous";
@@ -167,6 +176,24 @@ public class EmailService {
                         </table>
                         <p>À bientôt !</p>
                         """, firstName, garageName, appointmentDate, serviceName, appProperties.getUrl()));
+    }
+
+    private String buildOtpEmail(String firstName, String otpCode, String garageName, String appointmentDate) {
+        return getEmailTemplate()
+                .replace("{{title}}", "Code de confirmation")
+                .replace("{{preheader}}", "Votre code pour confirmer votre rendez-vous")
+                .replace("{{content}}", String.format("""
+                        <p>Bonjour %s,</p>
+                        <p>Vous avez demand\u00e9 \u00e0 r\u00e9server un rendez-vous chez <strong>%s</strong> le <strong>%s</strong>.</p>
+                        <p>Veuillez saisir le code ci-dessous pour confirmer votre r\u00e9servation :</p>
+                        <div style="text-align:center; margin: 30px 0;">
+                            <div style="display:inline-block; background:#f4f4f4; border:2px solid #007bff; border-radius:8px; padding:20px 40px;">
+                                <span style="font-size:36px; font-weight:bold; letter-spacing:10px; color:#007bff;">%s</span>
+                            </div>
+                        </div>
+                        <p style="text-align:center; color:#6c757d; font-size:14px;">Ce code est valable pendant <strong>10 minutes</strong>.</p>
+                        <p>Si vous n\u2019avez pas effectu\u00e9 cette demande, ignorez simplement cet email.</p>
+                        """, firstName, garageName, appointmentDate, otpCode));
     }
 
     private String getEmailTemplate() {

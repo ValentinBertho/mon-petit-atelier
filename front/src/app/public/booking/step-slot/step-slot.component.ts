@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AppointmentService } from '../../../core/services/appointment.service';
-import { TimeSlot } from '../../../core/models/appointment.model';
+import { TimeSlot, NearestSlot } from '../../../core/models/appointment.model';
 import { BookingStateService } from '../booking-state.service';
 
 @Component({
@@ -22,7 +22,9 @@ export class StepSlotComponent implements OnInit {
   loading = false;
   slotsLoaded = false;
   minDate = '';
-  garageName = '';
+
+  nearestSlots: NearestSlot[] = [];
+  nearestLoading = false;
 
   constructor(
     private route: ActivatedRoute,
@@ -36,17 +38,14 @@ export class StepSlotComponent implements OnInit {
       || this.route.snapshot.paramMap.get('slug')
       || '';
 
-    // Set minimum date to today
     const today = new Date();
     this.minDate = today.toISOString().split('T')[0];
 
-    // Redirect if no service selected
     if (!this.bookingState.state.serviceId) {
       this.router.navigate(['/garage', this.slug, 'book']);
       return;
     }
 
-    // Restore date if already selected
     if (this.bookingState.state.selectedDate) {
       this.selectedDate = this.bookingState.state.selectedDate;
       this.loadSlots();
@@ -56,6 +55,7 @@ export class StepSlotComponent implements OnInit {
   onDateChange(): void {
     if (this.selectedDate) {
       this.selectedSlot = null;
+      this.nearestSlots = [];
       this.loadSlots();
     }
   }
@@ -63,6 +63,8 @@ export class StepSlotComponent implements OnInit {
   private loadSlots(): void {
     this.loading = true;
     this.slotsLoaded = false;
+    this.nearestSlots = [];
+
     this.appointmentService.getPublicSlots(
       this.slug,
       this.selectedDate,
@@ -72,22 +74,56 @@ export class StepSlotComponent implements OnInit {
         this.slots = slots.filter(s => s.available);
         this.loading = false;
         this.slotsLoaded = true;
+        if (this.slots.length === 0) {
+          this.loadNearestSlots();
+        }
       },
       error: () => {
         this.slots = [];
         this.loading = false;
         this.slotsLoaded = true;
+        this.loadNearestSlots();
       }
     });
   }
 
+  private loadNearestSlots(): void {
+    this.nearestLoading = true;
+    this.appointmentService.getNearestPublicSlots(
+      this.slug,
+      this.selectedDate,
+      this.bookingState.state.serviceId,
+      5
+    ).subscribe({
+      next: (nearest) => {
+        this.nearestSlots = nearest;
+        this.nearestLoading = false;
+      },
+      error: () => {
+        this.nearestSlots = [];
+        this.nearestLoading = false;
+      }
+    });
+  }
+
+  selectNearestSlot(nearest: NearestSlot): void {
+    this.selectedDate = nearest.date.substring(0, 10);
+    this.selectedSlot = { startTime: nearest.startTime, endTime: nearest.endTime, available: true };
+    this.nearestSlots = [];
+    this.loadSlots();
+  }
+
   formatSlotTime(time: string): string {
-    // Handles both "09:00" and "2025-01-01T09:00:00" formats
     if (time.includes('T')) {
       const date = new Date(time);
       return date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
     }
     return time.substring(0, 5);
+  }
+
+  formatNearestDate(dateStr: string): string {
+    const date = new Date(dateStr.substring(0, 10) + 'T00:00:00');
+    return date.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
   }
 
   selectSlot(slot: TimeSlot): void {

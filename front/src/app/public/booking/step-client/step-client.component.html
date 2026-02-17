@@ -8,7 +8,8 @@
       <div class="step completed">2. Creneau</div>
       <div class="step completed">3. Vehicule</div>
       <div class="step active">4. Coordonnees</div>
-      <div class="step">5. Confirmation</div>
+      <div class="step">5. Validation</div>
+      <div class="step">6. Confirmation</div>
     </div>
   </div>
 
@@ -101,6 +102,14 @@
         ></textarea>
       </div>
 
+      <!-- Error message -->
+      <div class="error-banner" *ngIf="errorMessage">
+        {{ errorMessage }}
+        <button class="btn-back" style="margin-top: 8px;" (click)="goBack()" type="button">
+          Choisir un autre creneau
+        </button>
+      </div>
+
       <div class="form-actions">
         <button class="btn-back" (click)="goBack()" type="button">
           Retour
@@ -108,9 +117,10 @@
         <button
           class="btn-primary"
           type="submit"
-          [disabled]="!isValid"
+          [disabled]="!isValid || loading"
         >
-          Confirmer le rendez-vous
+          <span *ngIf="loading">Reservation en cours...</span>
+          <span *ngIf="!loading">Recevoir le code de confirmation</span>
         </button>
       </div>
 

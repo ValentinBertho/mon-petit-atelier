@@ -102,3 +102,28 @@ export class AppointmentService {
     return this.http.post<void>(`${this.apiUrl}/garages/${garageId}/appointments/${appointmentId}/messages/mark-read`, {});
   }
 }
+
+  holdPublicSlot(slug: string, request: import('../models/appointment.model').HoldSlotRequest): import('rxjs').Observable<import('../models/appointment.model').HoldSlotResponse> {
+    return this.http.post<import('../models/appointment.model').HoldSlotResponse>(
+      `${this.apiUrl}/public/garages/${slug}/hold`, request);
+  }
+
+  confirmPublicBooking(slug: string, request: import('../models/appointment.model').ConfirmBookingRequest): import('rxjs').Observable<Appointment> {
+    return this.http.post<Appointment>(
+      `${this.apiUrl}/public/garages/${slug}/confirm`, request);
+  }
+
+  resendPublicOtp(slug: string, sessionToken: string): import('rxjs').Observable<void> {
+    return this.http.post<void>(
+      `${this.apiUrl}/public/garages/${slug}/resend-otp`, { sessionToken });
+  }
+
+  getNearestPublicSlots(slug: string, requestedDate: string, serviceId: string, maxResults = 5): import('rxjs').Observable<import('../models/appointment.model').NearestSlot[]> {
+    const params = new HttpParams()
+      .set('requestedDate', requestedDate)
+      .set('serviceId', serviceId)
+      .set('maxResults', maxResults.toString());
+    return this.http.get<import('../models/appointment.model').NearestSlot[]>(
+      `${this.apiUrl}/public/garages/${slug}/nearest-slots`, { params });
+  }
+}

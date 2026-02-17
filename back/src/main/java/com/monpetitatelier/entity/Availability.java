@@ -28,6 +28,10 @@ public class Availability extends BaseEntity {
     @Column(name = "slot_duration_minutes", nullable = false)
     private Integer slotDurationMinutes;
 
+    @Column(name = "max_concurrent_appointments", nullable = false)
+    @Builder.Default
+    private int maxConcurrentAppointments = 1;
+
     @Column(nullable = false)
     private boolean active = true;
 

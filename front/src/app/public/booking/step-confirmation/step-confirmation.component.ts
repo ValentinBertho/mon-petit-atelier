@@ -1,8 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
-import { AppointmentService } from '../../../core/services/appointment.service';
-import { AppointmentRequest, Appointment } from '../../../core/models/appointment.model';
 import { BookingStateService } from '../booking-state.service';
 
 @Component({
@@ -13,18 +11,12 @@ import { BookingStateService } from '../booking-state.service';
   styleUrl: './step-confirmation.component.scss'
 })
 export class StepConfirmationComponent implements OnInit {
-  currentStep = 5;
+  currentStep = 6;
   slug = '';
-
-  loading = true;
-  success = false;
-  errorMessage = '';
-  appointment: Appointment | null = null;
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private appointmentService: AppointmentService,
     public bookingState: BookingStateService
   ) {}
 
@@ -33,54 +25,10 @@ export class StepConfirmationComponent implements OnInit {
       || this.route.snapshot.paramMap.get('slug')
       || '';
 
-    const state = this.bookingState.state;
-
-    // Redirect if previous steps not completed
-    if (!state.email || !state.selectedSlot) {
+    // Only accessible after OTP confirmation
+    if (!this.bookingState.state.confirmed) {
       this.router.navigate(['/garage', this.slug, 'book']);
-      return;
     }
-
-    // If already confirmed, don't re-submit
-    if (state.confirmed) {
-      this.success = true;
-      this.loading = false;
-      return;
-    }
-
-    this.submitAppointment();
-  }
-
-  private submitAppointment(): void {
-    const state = this.bookingState.state;
-
-    const request: AppointmentRequest = {
-      startTime: state.selectedSlot!.startTime,
-      serviceId: state.serviceId,
-      firstName: state.firstName,
-      lastName: state.lastName,
-      email: state.email,
-      phone: state.phone,
-      registrationNumber: state.registrationNumber,
-      vehicleBrand: state.vehicleBrand,
-      vehicleModel: state.vehicleModel,
-      clientNotes: state.clientNotes || undefined
-    };
-
-    this.appointmentService.createPublicAppointment(this.slug, request).subscribe({
-      next: (appointment) => {
-        this.appointment = appointment;
-        this.success = true;
-        this.loading = false;
-        this.bookingState.update({ confirmed: true });
-      },
-      error: (err) => {
-        this.errorMessage = err.error?.message
-          || 'Une erreur est survenue lors de la creation du rendez-vous. Veuillez reessayer.';
-        this.success = false;
-        this.loading = false;
-      }
-    });
   }
 
   formatDate(date: string): string {
@@ -106,11 +54,5 @@ export class StepConfirmationComponent implements OnInit {
   goToGarage(): void {
     this.bookingState.reset();
     this.router.navigate(['/garage', this.slug]);
-  }
-
-  retry(): void {
-    this.loading = true;
-    this.errorMessage = '';
-    this.submitAppointment();
   }
 }

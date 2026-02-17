@@ -8,7 +8,8 @@
       <div class="step active">2. Creneau</div>
       <div class="step">3. Vehicule</div>
       <div class="step">4. Coordonnees</div>
-      <div class="step">5. Confirmation</div>
+      <div class="step">5. Validation</div>
+      <div class="step">6. Confirmation</div>
     </div>
   </div>
 
@@ -61,7 +62,32 @@
 
       <div class="no-slots" *ngIf="slots.length === 0">
         <p>Aucun creneau disponible pour cette date.</p>
-        <p class="no-slots-hint">Essayez une autre date.</p>
+
+        <!-- Nearest slots loading -->
+        <div class="nearest-loading" *ngIf="nearestLoading">
+          <div class="spinner"></div>
+          <p>Recherche des prochaines disponibilites...</p>
+        </div>
+
+        <!-- Nearest slots suggestions -->
+        <div class="nearest-slots" *ngIf="!nearestLoading && nearestSlots.length > 0">
+          <p class="nearest-title">Prochaines disponibilites :</p>
+          <div class="nearest-grid">
+            <button
+              *ngFor="let nearest of nearestSlots"
+              class="nearest-btn"
+              (click)="selectNearestSlot(nearest)"
+              type="button"
+            >
+              <span class="nearest-date">{{ formatNearestDate(nearest.date) }}</span>
+              <span class="nearest-time">{{ formatSlotTime(nearest.startTime) }}</span>
+            </button>
+          </div>
+        </div>
+
+        <p class="no-slots-hint" *ngIf="!nearestLoading && nearestSlots.length === 0">
+          Aucune disponibilite dans les 30 prochains jours.
+        </p>
       </div>
     </div>
 

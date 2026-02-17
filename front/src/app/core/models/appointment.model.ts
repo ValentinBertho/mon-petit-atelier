@@ -37,6 +37,37 @@ export interface TimeSlot {
   available: boolean;
 }
 
+export interface NearestSlot {
+  date: string;
+  startTime: string;
+  endTime: string;
+}
+
+export interface HoldSlotRequest {
+  startTime: string;
+  serviceId: string;
+  serviceDurationMinutes: number;
+  email: string;
+  firstName: string;
+  lastName: string;
+  phone?: string;
+  registrationNumber?: string;
+  vehicleBrand?: string;
+  vehicleModel?: string;
+  clientNotes?: string;
+}
+
+export interface HoldSlotResponse {
+  sessionToken: string;
+  expiresAt: string;
+  email: string;
+}
+
+export interface ConfirmBookingRequest {
+  sessionToken: string;
+  otpCode: string;
+}
+
 export interface Availability {
   id: string;
   dayOfWeek: string;

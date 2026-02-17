@@ -1,0 +1,93 @@
+<div class="booking-layout">
+
+  <!-- Header -->
+  <div class="booking-header">
+    <h1 class="garage-name">{{ bookingState.state.garageSlug }}</h1>
+    <div class="booking-progress">
+      <div class="step completed">1. Prestation</div>
+      <div class="step completed">2. Creneau</div>
+      <div class="step completed">3. Vehicule</div>
+      <div class="step completed">4. Coordonnees</div>
+      <div class="step active">5. Validation</div>
+      <div class="step">6. Confirmation</div>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="booking-content">
+
+    <!-- Session expired -->
+    <div class="error-card" *ngIf="isExpired">
+      <h2 class="error-title">Session expirée</h2>
+      <p class="error-message">
+        Le code de confirmation a expiré. Veuillez recommencer la réservation.
+      </p>
+      <button class="btn-primary" (click)="startOver()" type="button">
+        Recommencer
+      </button>
+    </div>
+
+    <!-- OTP form -->
+    <div *ngIf="!isExpired">
+      <h2 class="step-title">Confirmez votre identité</h2>
+
+      <div class="otp-info-box">
+        <p>Un code à 6 chiffres a été envoyé à</p>
+        <p class="otp-email">{{ bookingState.state.maskedEmail }}</p>
+        <p class="otp-hint">Vérifiez également vos spams.</p>
+      </div>
+
+      <!-- Countdown -->
+      <div class="otp-countdown" [class.otp-countdown-urgent]="secondsRemaining < 60">
+        <span>Code valable encore </span>
+        <strong>{{ formattedCountdown }}</strong>
+      </div>
+
+      <!-- Error -->
+      <div class="error-banner" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+      <!-- OTP inputs -->
+      <form (ngSubmit)="submitOtp()">
+        <div class="otp-input-group">
+          <input
+            type="text"
+            class="otp-input"
+            [(ngModel)]="otpCode"
+            name="otpCode"
+            placeholder="000000"
+            maxlength="6"
+            autocomplete="one-time-code"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            [disabled]="loading"
+          />
+        </div>
+
+        <div class="form-actions">
+          <button class="btn-primary btn-full" type="submit" [disabled]="!isOtpValid || loading">
+            <span *ngIf="loading">Vérification...</span>
+            <span *ngIf="!loading">Confirmer le rendez-vous</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Resend -->
+      <div class="otp-resend">
+        <button
+          class="btn-link"
+          type="button"
+          (click)="resendOtp()"
+          [disabled]="resendCooldown > 0 || resendLoading"
+        >
+          <span *ngIf="resendLoading">Envoi en cours...</span>
+          <span *ngIf="!resendLoading && resendCooldown > 0">Renvoyer le code ({{ resendCooldown }}s)</span>
+          <span *ngIf="!resendLoading && resendCooldown === 0">Renvoyer le code</span>
+        </button>
+        <button class="btn-link btn-link-muted" type="button" (click)="startOver()">
+          Changer de créneau
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>

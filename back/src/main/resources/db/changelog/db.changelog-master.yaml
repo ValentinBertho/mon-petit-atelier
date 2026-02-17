@@ -17,3 +17,5 @@ databaseChangeLog:
       file: db/changelog/changes/007-create-verification-tokens-table.yaml
   - include:
       file: db/changelog/changes/008-add-gdpr-fields-to-clients.yaml
+  - include:
+      file: db/changelog/changes/009-add-slot-reservations-and-concurrent-capacity.yaml
