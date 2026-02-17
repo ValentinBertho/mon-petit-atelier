@@ -1,1 +1,64 @@
-// Uses global styles
+// ---------------------------------------------------------------------------
+// Mobile / Desktop visibility toggles
+// ---------------------------------------------------------------------------
+.mec-list-mobile  { display: none; }
+.mec-list-desktop { display: block; }
+
+// ---------------------------------------------------------------------------
+// Mobile mechanic card
+// ---------------------------------------------------------------------------
+.mec-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--sp-3);
+  overflow: hidden;
+}
+
+.mec-card-main {
+  padding: var(--sp-4);
+}
+
+.mec-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--sp-2);
+}
+
+.mec-name {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.mec-email,
+.mec-phone {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  margin-bottom: 2px;
+}
+
+.mec-card-actions {
+  display: flex;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border-top: 1px solid var(--border);
+  background: var(--bg-sunken);
+
+  .btn { flex: 1; justify-content: center; }
+}
+
+.actions-cell {
+  display: flex;
+  gap: var(--sp-1);
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+// ---------------------------------------------------------------------------
+// Responsive
+// ---------------------------------------------------------------------------
+@media (max-width: 768px) {
+  .mec-list-mobile  { display: block; }
+  .mec-list-desktop { display: none; }
+}

@@ -54,39 +54,70 @@
 @if (!loading) {
   <div class="card">
     @if (mechanics.length > 0) {
-      <div class="table-container">
-        <table>
-          <thead>
-            <tr>
-              <th>Nom</th>
-              <th>Email</th>
-              <th>Telephone</th>
-              <th>Statut</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (m of mechanics; track m.id) {
-              <tr>
-                <td><span class="font-semibold">{{ m.firstName }} {{ m.lastName }}</span></td>
-                <td>{{ m.email }}</td>
-                <td>{{ m.phone || '-' }}</td>
-                <td>
-                  <span class="badge" [class.badge-COMPLETED]="m.enabled" [class.badge-CANCELLED]="!m.enabled">
-                    {{ m.enabled ? 'Actif' : 'Inactif' }}
-                  </span>
-                </td>
-                <td class="actions-cell">
-                  <button class="btn btn-sm btn-ghost" (click)="toggleStatus(m)">
-                    {{ m.enabled ? 'Desactiver' : 'Activer' }}
-                  </button>
-                  <button class="btn btn-sm btn-danger" (click)="deleteMechanic(m)">Supprimer</button>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+
+      <!-- ── Mobile card list (< 768 px) ─────────────────────────────── -->
+      <div class="mec-list-mobile">
+        @for (m of mechanics; track m.id) {
+          <div class="mec-card">
+            <div class="mec-card-main">
+              <div class="mec-card-top">
+                <span class="mec-name">{{ m.firstName }} {{ m.lastName }}</span>
+                <span class="badge" [class.badge-COMPLETED]="m.enabled" [class.badge-CANCELLED]="!m.enabled">
+                  {{ m.enabled ? 'Actif' : 'Inactif' }}
+                </span>
+              </div>
+              <div class="mec-email">{{ m.email }}</div>
+              @if (m.phone) {
+                <div class="mec-phone">{{ m.phone }}</div>
+              }
+            </div>
+            <div class="mec-card-actions">
+              <button class="btn btn-sm btn-ghost" (click)="toggleStatus(m)">
+                {{ m.enabled ? 'Désactiver' : 'Activer' }}
+              </button>
+              <button class="btn btn-sm btn-danger" (click)="deleteMechanic(m)">Supprimer</button>
+            </div>
+          </div>
+        }
       </div>
+
+      <!-- ── Desktop table (≥ 768 px) ────────────────────────────────── -->
+      <div class="mec-list-desktop">
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Nom</th>
+                <th>Email</th>
+                <th>Telephone</th>
+                <th>Statut</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (m of mechanics; track m.id) {
+                <tr>
+                  <td><span class="font-semibold">{{ m.firstName }} {{ m.lastName }}</span></td>
+                  <td>{{ m.email }}</td>
+                  <td>{{ m.phone || '-' }}</td>
+                  <td>
+                    <span class="badge" [class.badge-COMPLETED]="m.enabled" [class.badge-CANCELLED]="!m.enabled">
+                      {{ m.enabled ? 'Actif' : 'Inactif' }}
+                    </span>
+                  </td>
+                  <td class="actions-cell">
+                    <button class="btn btn-sm btn-ghost" (click)="toggleStatus(m)">
+                      {{ m.enabled ? 'Desactiver' : 'Activer' }}
+                    </button>
+                    <button class="btn btn-sm btn-danger" (click)="deleteMechanic(m)">Supprimer</button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
     } @else {
       <div class="empty-state">
         <p>Aucun mecanicien. Ajoutez des mecaniciens pour pouvoir leur assigner des rendez-vous.</p>

@@ -105,8 +105,88 @@ table {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Mobile / Desktop visibility toggles
+// ---------------------------------------------------------------------------
+.inv-list-mobile  { display: none; }
+.inv-list-desktop { display: block; }
+
+// ---------------------------------------------------------------------------
+// Mobile invoice card
+// ---------------------------------------------------------------------------
+.inv-card {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--sp-3);
+  overflow: hidden;
+}
+
+.inv-card-main {
+  display: block;
+  padding: var(--sp-4);
+  text-decoration: none;
+  color: inherit;
+
+  &:hover { background: var(--bg-sunken); }
+}
+
+.inv-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--sp-2);
+}
+
+.inv-number {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.inv-client {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: var(--sp-1);
+}
+
+.inv-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.inv-dates {
+  flex: 1;
+}
+
+.inv-amount {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.inv-card-actions {
+  display: flex;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border-top: 1px solid var(--border);
+  background: var(--bg-sunken);
+
+  .btn { flex: 1; justify-content: center; }
+}
+
+// ---------------------------------------------------------------------------
 // Responsive
+// ---------------------------------------------------------------------------
 @media (max-width: 768px) {
+  .inv-list-mobile  { display: block; }
+  .inv-list-desktop { display: none; }
+
   .status-tabs {
     padding-bottom: 0;
   }

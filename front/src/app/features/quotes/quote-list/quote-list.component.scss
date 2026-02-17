@@ -105,8 +105,92 @@ table {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Mobile / Desktop visibility toggles
+// ---------------------------------------------------------------------------
+.q-list-mobile  { display: none; }
+.q-list-desktop { display: block; }
+
+// ---------------------------------------------------------------------------
+// Mobile quote card
+// ---------------------------------------------------------------------------
+.q-card {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--sp-3);
+  overflow: hidden;
+}
+
+.q-card-main {
+  display: block;
+  padding: var(--sp-4);
+  text-decoration: none;
+  color: inherit;
+
+  &:hover { background: var(--bg-sunken); }
+}
+
+.q-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--sp-2);
+}
+
+.q-number {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.q-client {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: var(--sp-1);
+}
+
+.q-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.q-vehicle {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-right: var(--sp-2);
+}
+
+.q-amount {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.q-card-actions {
+  display: flex;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border-top: 1px solid var(--border);
+  background: var(--bg-sunken);
+
+  .btn { flex: 1; justify-content: center; }
+}
+
+// ---------------------------------------------------------------------------
 // Responsive
+// ---------------------------------------------------------------------------
 @media (max-width: 768px) {
+  .q-list-mobile  { display: block; }
+  .q-list-desktop { display: none; }
+
   .status-tabs {
     padding-bottom: 0;
   }

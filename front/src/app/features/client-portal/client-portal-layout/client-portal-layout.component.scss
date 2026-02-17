@@ -478,3 +478,77 @@ $sidebar-width: 248px;
     display: none;
   }
 }
+
+// ---------------------------------------------------------------------------
+// Portal Bottom Navigation Bar (mobile only)
+// ---------------------------------------------------------------------------
+.portal-bottom-nav {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc(60px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg-raised, #fff);
+  border-top: 1px solid var(--border, #e2e8f0);
+  z-index: 300;
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: space-around;
+  box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.06);
+}
+
+.pbn-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 3px;
+  padding: 6px 4px;
+  border: none;
+  background: none;
+  color: var(--text-muted, #94a3b8);
+  font-family: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 150ms ease;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+
+  &:hover,
+  &.pbn-active {
+    color: var(--primary, #4f46e5);
+  }
+}
+
+.pbn-icon {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+.pbn-label {
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+// Show on mobile, add bottom padding to content
+@media (max-width: 768px) {
+  .portal-bottom-nav {
+    display: flex;
+  }
+
+  .main-content {
+    padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px) + 16px);
+  }
+}

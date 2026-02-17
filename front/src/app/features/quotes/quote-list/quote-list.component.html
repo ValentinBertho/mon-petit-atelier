@@ -46,54 +46,87 @@
 <!-- Content -->
 @if (!loading) {
   @if (filteredQuotes.length > 0) {
-    <div class="table-container">
-      <table>
-        <thead>
-          <tr>
-            <th>N. Devis</th>
-            <th>Statut</th>
-            <th>Client</th>
-            <th>Vehicule</th>
-            <th>Valide jusqu'au</th>
-            <th class="text-right">Total HT</th>
-            <th class="text-right">Total TTC</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (q of filteredQuotes; track q.id) {
+
+    <!-- ── Mobile card list (< 768 px) ─────────────────────────────── -->
+    <div class="q-list-mobile">
+      @for (q of filteredQuotes; track q.id) {
+        <div class="q-card">
+          <a [routerLink]="['/quotes', q.id]" class="q-card-main">
+            <div class="q-card-top">
+              <span class="q-number">{{ q.quoteNumber }}</span>
+              <app-badge [status]="q.status">{{ getStatusLabel(q.status) }}</app-badge>
+            </div>
+            <div class="q-client">{{ q.clientFullName }}</div>
+            <div class="q-card-meta">
+              <span class="q-vehicle">{{ q.vehicleInfo || '—' }}</span>
+              <span class="q-amount">{{ q.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</span>
+            </div>
+          </a>
+          <div class="q-card-actions">
+            <a [routerLink]="['/quotes', q.id]" class="btn btn-sm btn-ghost">Voir</a>
+            @if (q.status === 'DRAFT') {
+              <button class="btn btn-sm btn-primary" (click)="updateStatus(q.id, 'SENT')">Envoyer</button>
+            }
+            @if (q.status === 'SENT') {
+              <button class="btn btn-sm btn-success" (click)="updateStatus(q.id, 'ACCEPTED')">Accepter</button>
+              <button class="btn btn-sm btn-danger" (click)="updateStatus(q.id, 'REFUSED')">Refuser</button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- ── Desktop table (≥ 768 px) ────────────────────────────────── -->
+    <div class="q-list-desktop">
+      <div class="table-container">
+        <table>
+          <thead>
             <tr>
-              <td>
-                <a [routerLink]="['/quotes', q.id]" class="quote-number-link">
-                  {{ q.quoteNumber }}
-                </a>
-              </td>
-              <td>
-                <app-badge [status]="q.status">{{ getStatusLabel(q.status) }}</app-badge>
-              </td>
-              <td class="client-cell">{{ q.clientFullName }}</td>
-              <td class="text-secondary">{{ q.vehicleInfo || '-' }}</td>
-              <td class="text-secondary">{{ q.validUntil | date:'dd/MM/yyyy' }}</td>
-              <td class="text-right">{{ q.totalHt | currency:'EUR':'symbol':'1.2-2' }}</td>
-              <td class="text-right font-semibold">{{ q.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</td>
-              <td>
-                <div class="actions-cell">
-                  <a [routerLink]="['/quotes', q.id]" class="btn btn-sm btn-ghost">Voir</a>
-                  @if (q.status === 'DRAFT') {
-                    <button class="btn btn-sm btn-primary" (click)="updateStatus(q.id, 'SENT')">Envoyer</button>
-                  }
-                  @if (q.status === 'SENT') {
-                    <button class="btn btn-sm btn-success" (click)="updateStatus(q.id, 'ACCEPTED')">Accepter</button>
-                  }
-                  @if (q.status === 'SENT') {
-                    <button class="btn btn-sm btn-danger" (click)="updateStatus(q.id, 'REFUSED')">Refuser</button>
-                  }
-                </div>
-              </td>
+              <th>N. Devis</th>
+              <th>Statut</th>
+              <th>Client</th>
+              <th>Vehicule</th>
+              <th>Valide jusqu'au</th>
+              <th class="text-right">Total HT</th>
+              <th class="text-right">Total TTC</th>
+              <th>Actions</th>
             </tr>
-          }
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            @for (q of filteredQuotes; track q.id) {
+              <tr>
+                <td>
+                  <a [routerLink]="['/quotes', q.id]" class="quote-number-link">
+                    {{ q.quoteNumber }}
+                  </a>
+                </td>
+                <td>
+                  <app-badge [status]="q.status">{{ getStatusLabel(q.status) }}</app-badge>
+                </td>
+                <td class="client-cell">{{ q.clientFullName }}</td>
+                <td class="text-secondary">{{ q.vehicleInfo || '-' }}</td>
+                <td class="text-secondary">{{ q.validUntil | date:'dd/MM/yyyy' }}</td>
+                <td class="text-right">{{ q.totalHt | currency:'EUR':'symbol':'1.2-2' }}</td>
+                <td class="text-right font-semibold">{{ q.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</td>
+                <td>
+                  <div class="actions-cell">
+                    <a [routerLink]="['/quotes', q.id]" class="btn btn-sm btn-ghost">Voir</a>
+                    @if (q.status === 'DRAFT') {
+                      <button class="btn btn-sm btn-primary" (click)="updateStatus(q.id, 'SENT')">Envoyer</button>
+                    }
+                    @if (q.status === 'SENT') {
+                      <button class="btn btn-sm btn-success" (click)="updateStatus(q.id, 'ACCEPTED')">Accepter</button>
+                    }
+                    @if (q.status === 'SENT') {
+                      <button class="btn btn-sm btn-danger" (click)="updateStatus(q.id, 'REFUSED')">Refuser</button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     </div>
 
     <!-- Pagination -->

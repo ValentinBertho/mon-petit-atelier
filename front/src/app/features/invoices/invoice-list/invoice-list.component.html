@@ -37,48 +37,77 @@
 <!-- Content -->
 @if (!loading) {
   @if (filteredInvoices.length > 0) {
-    <div class="table-container">
-      <table>
-        <thead>
-          <tr>
-            <th>N. Facture</th>
-            <th>Statut</th>
-            <th>Client</th>
-            <th>Date émission</th>
-            <th>Échéance</th>
-            <th class="text-right">Total HT</th>
-            <th class="text-right">Total TTC</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (inv of filteredInvoices; track inv.id) {
+
+    <!-- ── Mobile card list (< 768 px) ─────────────────────────────── -->
+    <div class="inv-list-mobile">
+      @for (inv of filteredInvoices; track inv.id) {
+        <div class="inv-card">
+          <a [routerLink]="['/invoices', inv.id]" class="inv-card-main">
+            <div class="inv-card-top">
+              <span class="inv-number">{{ inv.invoiceNumber }}</span>
+              <app-badge [status]="inv.status">{{ getStatusLabel(inv.status) }}</app-badge>
+            </div>
+            <div class="inv-client">{{ inv.clientFullName }}</div>
+            <div class="inv-card-meta">
+              <span class="inv-dates">Éch. {{ inv.dueDate | date:'dd/MM/yyyy' }}</span>
+              <span class="inv-amount">{{ inv.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</span>
+            </div>
+          </a>
+          <div class="inv-card-actions">
+            <a [routerLink]="['/invoices', inv.id]" class="btn btn-sm btn-ghost">Voir</a>
+            @if (inv.status === 'ISSUED' || inv.status === 'OVERDUE') {
+              <button class="btn btn-sm btn-success" (click)="updateStatus(inv.id, 'PAID')">Marquer payée</button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- ── Desktop table (≥ 768 px) ────────────────────────────────── -->
+    <div class="inv-list-desktop">
+      <div class="table-container">
+        <table>
+          <thead>
             <tr>
-              <td>
-                <a [routerLink]="['/invoices', inv.id]" class="invoice-number-link">
-                  {{ inv.invoiceNumber }}
-                </a>
-              </td>
-              <td>
-                <app-badge [status]="inv.status">{{ getStatusLabel(inv.status) }}</app-badge>
-              </td>
-              <td class="client-cell">{{ inv.clientFullName }}</td>
-              <td class="text-secondary">{{ inv.issueDate | date:'dd/MM/yyyy' }}</td>
-              <td class="text-secondary">{{ inv.dueDate | date:'dd/MM/yyyy' }}</td>
-              <td class="text-right">{{ inv.totalHt | currency:'EUR':'symbol':'1.2-2' }}</td>
-              <td class="text-right font-semibold">{{ inv.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</td>
-              <td>
-                <div class="actions-cell">
-                  <a [routerLink]="['/invoices', inv.id]" class="btn btn-sm btn-ghost">Voir</a>
-                  @if (inv.status === 'ISSUED' || inv.status === 'OVERDUE') {
-                    <button class="btn btn-sm btn-success" (click)="updateStatus(inv.id, 'PAID')">Marquer payée</button>
-                  }
-                </div>
-              </td>
+              <th>N. Facture</th>
+              <th>Statut</th>
+              <th>Client</th>
+              <th>Date émission</th>
+              <th>Échéance</th>
+              <th class="text-right">Total HT</th>
+              <th class="text-right">Total TTC</th>
+              <th>Actions</th>
             </tr>
-          }
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            @for (inv of filteredInvoices; track inv.id) {
+              <tr>
+                <td>
+                  <a [routerLink]="['/invoices', inv.id]" class="invoice-number-link">
+                    {{ inv.invoiceNumber }}
+                  </a>
+                </td>
+                <td>
+                  <app-badge [status]="inv.status">{{ getStatusLabel(inv.status) }}</app-badge>
+                </td>
+                <td class="client-cell">{{ inv.clientFullName }}</td>
+                <td class="text-secondary">{{ inv.issueDate | date:'dd/MM/yyyy' }}</td>
+                <td class="text-secondary">{{ inv.dueDate | date:'dd/MM/yyyy' }}</td>
+                <td class="text-right">{{ inv.totalHt | currency:'EUR':'symbol':'1.2-2' }}</td>
+                <td class="text-right font-semibold">{{ inv.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</td>
+                <td>
+                  <div class="actions-cell">
+                    <a [routerLink]="['/invoices', inv.id]" class="btn btn-sm btn-ghost">Voir</a>
+                    @if (inv.status === 'ISSUED' || inv.status === 'OVERDUE') {
+                      <button class="btn btn-sm btn-success" (click)="updateStatus(inv.id, 'PAID')">Marquer payée</button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     </div>
 
     <!-- Pagination -->

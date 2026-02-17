@@ -49,71 +49,117 @@
 @if (!loading) {
   <app-card>
     @if (filteredAppointments.length > 0) {
-      <div class="table-container">
-        <table>
-          <thead>
-            <tr>
-              <th>Heure</th>
-              <th>Client</th>
-              <th class="hide-mobile">Téléphone</th>
-              <th class="hide-mobile">Véhicule</th>
-              <th class="hide-mobile">Service</th>
-              <th>Statut</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (apt of filteredAppointments; track apt.id) {
+
+      <!-- ── Mobile card list (< 768 px) ─────────────────────────────── -->
+      <div class="apt-list-mobile">
+        @for (apt of filteredAppointments; track apt.id) {
+          <div class="apt-card">
+            <a [routerLink]="['/appointments', apt.id]" class="apt-card-main">
+              <div class="apt-card-top">
+                <span class="apt-time">{{ apt.startTime | date:'HH:mm' }} - {{ apt.endTime | date:'HH:mm' }}</span>
+                <app-badge [status]="apt.status">{{ getStatusLabel(apt.status) }}</app-badge>
+              </div>
+              <div class="apt-client">{{ apt.clientFullName }}</div>
+              <div class="apt-card-meta">
+                <span class="apt-vehicle">{{ apt.vehicleInfo || '' }}</span>
+                @if (apt.vehicleInfo && apt.serviceName) {<span class="apt-sep">•</span>}
+                <span class="apt-service">{{ apt.serviceName || '' }}</span>
+              </div>
+            </a>
+            <div class="apt-card-actions">
+              @if (apt.status === 'PENDING') {
+                <button class="btn btn-sm btn-success" (click)="confirmAppointment(apt.id)">Confirmer</button>
+              }
+              @if (apt.status === 'CONFIRMED') {
+                <button class="btn btn-sm btn-primary" (click)="startAppointment(apt.id)">Démarrer</button>
+              }
+              @if (apt.status === 'IN_PROGRESS') {
+                <button class="btn btn-sm btn-success" (click)="completeAppointment(apt.id)">Terminer</button>
+              }
+              @if (apt.status !== 'CANCELLED' && apt.status !== 'COMPLETED') {
+                <button class="btn btn-sm btn-danger" (click)="cancelAppointment(apt.id)">Annuler</button>
+              }
+              @if ((apt.status === 'CONFIRMED' || apt.status === 'IN_PROGRESS' || apt.status === 'COMPLETED') && !apt.linkedRepairOrderId) {
+                <button class="btn btn-sm btn-secondary" (click)="createRepairOrder(apt.id)" [disabled]="creatingRO[apt.id]">
+                  @if (creatingRO[apt.id]) { <span class="spinner spinner-sm"></span> } @else { 🔧 Créer OR }
+                </button>
+              }
+              @if (apt.linkedRepairOrderId) {
+                <a [routerLink]="['/repair-orders', apt.linkedRepairOrderId]" class="btn btn-sm btn-ghost">OR {{ apt.linkedRepairOrderNumber }}</a>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- ── Desktop table (≥ 768 px) ────────────────────────────────── -->
+      <div class="apt-list-desktop">
+        <div class="table-container">
+          <table>
+            <thead>
               <tr>
-                <td class="font-medium">{{ apt.startTime | date:'HH:mm' }} - {{ apt.endTime | date:'HH:mm' }}</td>
-                <td><strong>{{ apt.clientFullName }}</strong></td>
-                <td class="hide-mobile text-secondary">{{ apt.clientPhone || '-' }}</td>
-                <td class="hide-mobile text-secondary">{{ apt.vehicleInfo || '-' }}</td>
-                <td class="hide-mobile">{{ apt.serviceName }}</td>
-                <td>
-                  <app-badge [status]="apt.status">{{ getStatusLabel(apt.status) }}</app-badge>
-                </td>
-                <td class="actions-cell">
-                  <a [routerLink]="['/appointments', apt.id]" class="btn btn-sm btn-ghost btn-icon" title="Voir les détails">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                      <circle cx="12" cy="12" r="3"/>
-                    </svg>
-                  </a>
-                  @if (apt.status === 'PENDING') {
-                    <button class="btn btn-sm btn-success" (click)="confirmAppointment(apt.id)">Confirmer</button>
-                  }
-                  @if (apt.status === 'CONFIRMED') {
-                    <button class="btn btn-sm btn-primary" (click)="startAppointment(apt.id)">Démarrer</button>
-                  }
-                  @if (apt.status === 'IN_PROGRESS') {
-                    <button class="btn btn-sm btn-success" (click)="completeAppointment(apt.id)">Terminer</button>
-                  }
-                  @if (apt.status !== 'CANCELLED' && apt.status !== 'COMPLETED') {
-                    <button class="btn btn-sm btn-danger" (click)="cancelAppointment(apt.id)">Annuler</button>
-                  }
-                  @if ((apt.status === 'CONFIRMED' || apt.status === 'IN_PROGRESS' || apt.status === 'COMPLETED') && !apt.linkedRepairOrderId) {
-                    <button
-                      class="btn btn-sm btn-secondary"
-                      (click)="createRepairOrder(apt.id)"
-                      [disabled]="creatingRO[apt.id]">
-                      @if (creatingRO[apt.id]) {
-                        <span class="spinner spinner-sm"></span>
-                      } @else {
-                        🔧 Créer OR
-                      }
-                    </button>
-                  }
-                  @if (apt.linkedRepairOrderId) {
-                    <a [routerLink]="['/repair-orders', apt.linkedRepairOrderId]" class="btn btn-sm btn-ghost">
-                      OR {{ apt.linkedRepairOrderNumber }}
-                    </a>
-                  }
-                </td>
+                <th>Heure</th>
+                <th>Client</th>
+                <th>Téléphone</th>
+                <th>Véhicule</th>
+                <th>Service</th>
+                <th>Statut</th>
+                <th>Actions</th>
               </tr>
-            }
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              @for (apt of filteredAppointments; track apt.id) {
+                <tr>
+                  <td class="font-medium">{{ apt.startTime | date:'HH:mm' }} - {{ apt.endTime | date:'HH:mm' }}</td>
+                  <td><strong>{{ apt.clientFullName }}</strong></td>
+                  <td class="text-secondary">{{ apt.clientPhone || '-' }}</td>
+                  <td class="text-secondary">{{ apt.vehicleInfo || '-' }}</td>
+                  <td>{{ apt.serviceName }}</td>
+                  <td>
+                    <app-badge [status]="apt.status">{{ getStatusLabel(apt.status) }}</app-badge>
+                  </td>
+                  <td class="actions-cell">
+                    <a [routerLink]="['/appointments', apt.id]" class="btn btn-sm btn-ghost btn-icon" title="Voir les détails">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                      </svg>
+                    </a>
+                    @if (apt.status === 'PENDING') {
+                      <button class="btn btn-sm btn-success" (click)="confirmAppointment(apt.id)">Confirmer</button>
+                    }
+                    @if (apt.status === 'CONFIRMED') {
+                      <button class="btn btn-sm btn-primary" (click)="startAppointment(apt.id)">Démarrer</button>
+                    }
+                    @if (apt.status === 'IN_PROGRESS') {
+                      <button class="btn btn-sm btn-success" (click)="completeAppointment(apt.id)">Terminer</button>
+                    }
+                    @if (apt.status !== 'CANCELLED' && apt.status !== 'COMPLETED') {
+                      <button class="btn btn-sm btn-danger" (click)="cancelAppointment(apt.id)">Annuler</button>
+                    }
+                    @if ((apt.status === 'CONFIRMED' || apt.status === 'IN_PROGRESS' || apt.status === 'COMPLETED') && !apt.linkedRepairOrderId) {
+                      <button
+                        class="btn btn-sm btn-secondary"
+                        (click)="createRepairOrder(apt.id)"
+                        [disabled]="creatingRO[apt.id]">
+                        @if (creatingRO[apt.id]) {
+                          <span class="spinner spinner-sm"></span>
+                        } @else {
+                          🔧 Créer OR
+                        }
+                      </button>
+                    }
+                    @if (apt.linkedRepairOrderId) {
+                      <a [routerLink]="['/repair-orders', apt.linkedRepairOrderId]" class="btn btn-sm btn-ghost">
+                        OR {{ apt.linkedRepairOrderNumber }}
+                      </a>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </div>
     }
 

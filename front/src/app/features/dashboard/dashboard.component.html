@@ -112,47 +112,65 @@
         <a routerLink="/appointments" class="btn btn-sm btn-secondary">Voir le planning</a>
       </div>
 
-      <!-- Table -->
+      <!-- Table / Cards -->
       @if (stats.upcomingAppointments && stats.upcomingAppointments.length > 0) {
-        <div class="table-container" style="border: none; border-radius: 0;">
-          <table>
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Horaire</th>
-                <th>Client</th>
-                <th class="hide-mobile">Véhicule</th>
-                <th class="hide-mobile">Prestation</th>
-                <th>Statut</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (apt of stats.upcomingAppointments; track apt.id) {
+
+        <!-- ── Mobile card list (< 768 px) ──────────────────────────── -->
+        <div class="dash-apt-mobile">
+          @for (apt of stats.upcomingAppointments; track apt.id) {
+            <a [routerLink]="['/appointments', apt.id]" class="dash-apt-card">
+              <div class="dash-apt-top">
+                <span class="dash-apt-date">{{ formatDate(apt.startTime) }}</span>
+                <app-badge [status]="apt.status">{{ getStatusLabel(apt.status) }}</app-badge>
+              </div>
+              <div class="dash-apt-client">{{ apt.clientFullName }}</div>
+              <div class="dash-apt-time">{{ formatTime(apt.startTime) }} - {{ formatTime(apt.endTime) }}</div>
+            </a>
+          }
+        </div>
+
+        <!-- ── Desktop table (≥ 768 px) ─────────────────────────────── -->
+        <div class="dash-apt-desktop">
+          <div class="table-container" style="border: none; border-radius: 0;">
+            <table>
+              <thead>
                 <tr>
-                  <td class="cell-date">{{ formatDate(apt.startTime) }}</td>
-                  <td class="cell-time">
-                    {{ formatTime(apt.startTime) }} - {{ formatTime(apt.endTime) }}
-                  </td>
-                  <td>
-                    <span class="font-medium">{{ apt.clientFullName }}</span>
-                  </td>
-                  <td class="hide-mobile text-sm text-secondary">{{ apt.vehicleInfo || '-' }}</td>
-                  <td class="hide-mobile text-sm">{{ apt.serviceName || '-' }}</td>
-                  <td>
-                    <app-badge [status]="apt.status">{{ getStatusLabel(apt.status) }}</app-badge>
-                  </td>
-                  <td>
-                    <a [routerLink]="['/appointments', apt.id]" class="btn btn-ghost btn-sm btn-icon" title="Voir le détail">
-                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="9 18 15 12 9 6"/>
-                      </svg>
-                    </a>
-                  </td>
+                  <th>Date</th>
+                  <th>Horaire</th>
+                  <th>Client</th>
+                  <th>Véhicule</th>
+                  <th>Prestation</th>
+                  <th>Statut</th>
+                  <th></th>
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                @for (apt of stats.upcomingAppointments; track apt.id) {
+                  <tr>
+                    <td class="cell-date">{{ formatDate(apt.startTime) }}</td>
+                    <td class="cell-time">
+                      {{ formatTime(apt.startTime) }} - {{ formatTime(apt.endTime) }}
+                    </td>
+                    <td>
+                      <span class="font-medium">{{ apt.clientFullName }}</span>
+                    </td>
+                    <td class="text-sm text-secondary">{{ apt.vehicleInfo || '-' }}</td>
+                    <td class="text-sm">{{ apt.serviceName || '-' }}</td>
+                    <td>
+                      <app-badge [status]="apt.status">{{ getStatusLabel(apt.status) }}</app-badge>
+                    </td>
+                    <td>
+                      <a [routerLink]="['/appointments', apt.id]" class="btn btn-ghost btn-sm btn-icon" title="Voir le détail">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <polyline points="9 18 15 12 9 6"/>
+                        </svg>
+                      </a>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         </div>
       }
 

@@ -33,37 +33,58 @@
 
 @if (!loading) {
   @if (filteredOrders.length > 0) {
-    <div class="table-container">
-      <table>
-        <thead>
-          <tr>
-            <th>Numéro</th>
-            <th>Statut</th>
-            <th>Description</th>
-            <th>Véhicule</th>
-            <th class="text-right">Montant</th>
-            <th>Date</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (ro of filteredOrders; track ro.id) {
+
+    <!-- ── Mobile card list (< 768 px) ─────────────────────────────── -->
+    <div class="pro-list-mobile">
+      @for (ro of filteredOrders; track ro.id) {
+        <a [routerLink]="['/mon-espace/reparations', ro.id]" class="pro-card">
+          <div class="pro-card-top">
+            <span class="pro-number">{{ ro.orderNumber }}</span>
+            <span [class]="getStatusBadgeClass(ro.status)">{{ statusLabels[ro.status] || ro.status }}</span>
+          </div>
+          <div class="pro-vehicle">{{ ro.vehicleInfo || '—' }}</div>
+          <div class="pro-card-meta">
+            <span class="pro-date">{{ ro.createdAt | date:'dd/MM/yyyy' }}</span>
+            <span class="pro-amount">{{ ro.totalAmount | currency:'EUR':'symbol':'1.2-2' }}</span>
+          </div>
+        </a>
+      }
+    </div>
+
+    <!-- ── Desktop table (≥ 768 px) ────────────────────────────────── -->
+    <div class="pro-list-desktop">
+      <div class="table-container">
+        <table>
+          <thead>
             <tr>
-              <td><a [routerLink]="['/mon-espace/reparations', ro.id]" class="order-link">{{ ro.orderNumber }}</a></td>
-              <td><span [class]="getStatusBadgeClass(ro.status)">{{ statusLabels[ro.status] || ro.status }}</span></td>
-              <td>{{ ro.description || '-' }}</td>
-              <td class="text-secondary">{{ ro.vehicleInfo }}</td>
-              <td class="text-right font-semibold">{{ ro.totalAmount | currency:'EUR':'symbol':'1.2-2' }}</td>
-              <td class="text-secondary">{{ ro.createdAt | date:'dd/MM/yyyy' }}</td>
-              <td>
-                <div class="actions-cell">
-                  <a [routerLink]="['/mon-espace/reparations', ro.id]" class="btn btn-sm btn-ghost">Voir</a>
-                </div>
-              </td>
+              <th>Numéro</th>
+              <th>Statut</th>
+              <th>Description</th>
+              <th>Véhicule</th>
+              <th class="text-right">Montant</th>
+              <th>Date</th>
+              <th>Actions</th>
             </tr>
-          }
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            @for (ro of filteredOrders; track ro.id) {
+              <tr>
+                <td><a [routerLink]="['/mon-espace/reparations', ro.id]" class="order-link">{{ ro.orderNumber }}</a></td>
+                <td><span [class]="getStatusBadgeClass(ro.status)">{{ statusLabels[ro.status] || ro.status }}</span></td>
+                <td>{{ ro.description || '-' }}</td>
+                <td class="text-secondary">{{ ro.vehicleInfo }}</td>
+                <td class="text-right font-semibold">{{ ro.totalAmount | currency:'EUR':'symbol':'1.2-2' }}</td>
+                <td class="text-secondary">{{ ro.createdAt | date:'dd/MM/yyyy' }}</td>
+                <td>
+                  <div class="actions-cell">
+                    <a [routerLink]="['/mon-espace/reparations', ro.id]" class="btn btn-sm btn-ghost">Voir</a>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     </div>
   } @else {
     <div class="card">

@@ -93,8 +93,68 @@
   }
 }
 
+// ---------------------------------------------------------------------------
+// Mobile / Desktop visibility toggles
+// ---------------------------------------------------------------------------
+.papt-list-mobile  { display: none; }
+.papt-list-desktop { display: block; }
+
+// ---------------------------------------------------------------------------
+// Mobile portal appointment card
+// ---------------------------------------------------------------------------
+.papt-card {
+  display: block;
+  padding: var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--sp-3);
+  text-decoration: none;
+  color: inherit;
+  background: var(--bg-raised);
+  transition: background var(--duration-fast) var(--ease);
+
+  &:hover { background: var(--bg-sunken); }
+}
+
+.papt-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--sp-2);
+}
+
+.papt-date {
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--text);
+}
+
+.papt-service {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: var(--sp-1);
+}
+
+.papt-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.papt-time {
+  white-space: nowrap;
+}
+
+// ---------------------------------------------------------------------------
 // Responsive
+// ---------------------------------------------------------------------------
 @media (max-width: 768px) {
+  .papt-list-mobile  { display: block; }
+  .papt-list-desktop { display: none; }
+
   .status-tabs {
     padding-bottom: 0;
   }

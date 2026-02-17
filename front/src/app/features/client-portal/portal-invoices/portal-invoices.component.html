@@ -33,37 +33,57 @@
 
 @if (!loading) {
   @if (filteredInvoices.length > 0) {
-    <div class="table-container">
-      <table>
-        <thead>
-          <tr>
-            <th>Numero</th>
-            <th>Statut</th>
-            <th>Date emission</th>
-            <th>Echeance</th>
-            <th class="text-right">Total HT</th>
-            <th class="text-right">Total TTC</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (inv of filteredInvoices; track inv.id) {
+
+    <!-- ── Mobile card list (< 768 px) ─────────────────────────────── -->
+    <div class="pinv-list-mobile">
+      @for (inv of filteredInvoices; track inv.id) {
+        <a [routerLink]="['/mon-espace/factures', inv.id]" class="pinv-card">
+          <div class="pinv-card-top">
+            <span class="pinv-number">{{ inv.invoiceNumber }}</span>
+            <span [class]="getStatusBadgeClass(inv.status)">{{ statusLabels[inv.status] || inv.status }}</span>
+          </div>
+          <div class="pinv-card-meta">
+            <span class="pinv-dates">Éch. {{ inv.dueDate | date:'dd/MM/yyyy' }}</span>
+            <span class="pinv-amount">{{ inv.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</span>
+          </div>
+        </a>
+      }
+    </div>
+
+    <!-- ── Desktop table (≥ 768 px) ────────────────────────────────── -->
+    <div class="pinv-list-desktop">
+      <div class="table-container">
+        <table>
+          <thead>
             <tr>
-              <td><a [routerLink]="['/mon-espace/factures', inv.id]" class="invoice-link">{{ inv.invoiceNumber }}</a></td>
-              <td><span [class]="getStatusBadgeClass(inv.status)">{{ statusLabels[inv.status] || inv.status }}</span></td>
-              <td class="text-secondary">{{ inv.issueDate | date:'dd/MM/yyyy' }}</td>
-              <td class="text-secondary">{{ inv.dueDate | date:'dd/MM/yyyy' }}</td>
-              <td class="text-right">{{ inv.totalHt | currency:'EUR':'symbol':'1.2-2' }}</td>
-              <td class="text-right font-semibold">{{ inv.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</td>
-              <td>
-                <div class="actions-cell">
-                  <a [routerLink]="['/mon-espace/factures', inv.id]" class="btn btn-sm btn-ghost">Voir</a>
-                </div>
-              </td>
+              <th>Numero</th>
+              <th>Statut</th>
+              <th>Date emission</th>
+              <th>Echeance</th>
+              <th class="text-right">Total HT</th>
+              <th class="text-right">Total TTC</th>
+              <th>Actions</th>
             </tr>
-          }
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            @for (inv of filteredInvoices; track inv.id) {
+              <tr>
+                <td><a [routerLink]="['/mon-espace/factures', inv.id]" class="invoice-link">{{ inv.invoiceNumber }}</a></td>
+                <td><span [class]="getStatusBadgeClass(inv.status)">{{ statusLabels[inv.status] || inv.status }}</span></td>
+                <td class="text-secondary">{{ inv.issueDate | date:'dd/MM/yyyy' }}</td>
+                <td class="text-secondary">{{ inv.dueDate | date:'dd/MM/yyyy' }}</td>
+                <td class="text-right">{{ inv.totalHt | currency:'EUR':'symbol':'1.2-2' }}</td>
+                <td class="text-right font-semibold">{{ inv.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</td>
+                <td>
+                  <div class="actions-cell">
+                    <a [routerLink]="['/mon-espace/factures', inv.id]" class="btn btn-sm btn-ghost">Voir</a>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     </div>
   } @else {
     <div class="card">

@@ -33,43 +33,72 @@
 
 @if (!loading) {
   @if (filteredQuotes.length > 0) {
-    <div class="table-container">
-      <table>
-        <thead>
-          <tr>
-            <th>Numero</th>
-            <th>Statut</th>
-            <th>Vehicule</th>
-            <th>Valide jusqu'au</th>
-            <th class="text-right">Total HT</th>
-            <th class="text-right">Total TTC</th>
-            <th>Date</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (q of filteredQuotes; track q.id) {
-            <tr>
-              <td><a [routerLink]="['/mon-espace/devis', q.id]" class="quote-link">{{ q.quoteNumber }}</a></td>
-              <td><span [class]="getStatusBadgeClass(q.status)">{{ statusLabels[q.status] || q.status }}</span></td>
-              <td>{{ q.vehicleInfo || '-' }}</td>
-              <td class="text-secondary">{{ q.validUntil | date:'dd/MM/yyyy' }}</td>
-              <td class="text-right">{{ q.totalHt | currency:'EUR':'symbol':'1.2-2' }}</td>
-              <td class="text-right font-semibold">{{ q.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</td>
-              <td class="text-secondary">{{ q.createdAt | date:'dd/MM/yyyy' }}</td>
-              <td>
-                <div class="actions-cell">
-                  <a [routerLink]="['/mon-espace/devis', q.id]" class="btn btn-sm btn-ghost">Voir</a>
-                  @if (q.status === 'SENT') {
-                    <button class="btn btn-sm btn-success" (click)="acceptQuote(q.id)" [disabled]="updating[q.id]">Accepter</button>
-                    <button class="btn btn-sm btn-danger" (click)="refuseQuote(q.id)" [disabled]="updating[q.id]">Refuser</button>
-                  }
-                </div>
-              </td>
-            </tr>
+
+    <!-- ── Mobile card list (< 768 px) ─────────────────────────────── -->
+    <div class="pq-list-mobile">
+      @for (q of filteredQuotes; track q.id) {
+        <div class="pq-card">
+          <a [routerLink]="['/mon-espace/devis', q.id]" class="pq-card-main">
+            <div class="pq-card-top">
+              <span class="pq-number">{{ q.quoteNumber }}</span>
+              <span [class]="getStatusBadgeClass(q.status)">{{ statusLabels[q.status] || q.status }}</span>
+            </div>
+            <div class="pq-vehicle">{{ q.vehicleInfo || '—' }}</div>
+            <div class="pq-card-meta">
+              <span class="pq-expiry">Val. {{ q.validUntil | date:'dd/MM/yyyy' }}</span>
+              <span class="pq-amount">{{ q.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</span>
+            </div>
+          </a>
+          @if (q.status === 'SENT') {
+            <div class="pq-card-actions">
+              <button class="btn btn-sm btn-success" (click)="acceptQuote(q.id)" [disabled]="updating[q.id]">Accepter</button>
+              <button class="btn btn-sm btn-danger" (click)="refuseQuote(q.id)" [disabled]="updating[q.id]">Refuser</button>
+            </div>
           }
-        </tbody>
-      </table>
+        </div>
+      }
+    </div>
+
+    <!-- ── Desktop table (≥ 768 px) ────────────────────────────────── -->
+    <div class="pq-list-desktop">
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Numero</th>
+              <th>Statut</th>
+              <th>Vehicule</th>
+              <th>Valide jusqu'au</th>
+              <th class="text-right">Total HT</th>
+              <th class="text-right">Total TTC</th>
+              <th>Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (q of filteredQuotes; track q.id) {
+              <tr>
+                <td><a [routerLink]="['/mon-espace/devis', q.id]" class="quote-link">{{ q.quoteNumber }}</a></td>
+                <td><span [class]="getStatusBadgeClass(q.status)">{{ statusLabels[q.status] || q.status }}</span></td>
+                <td>{{ q.vehicleInfo || '-' }}</td>
+                <td class="text-secondary">{{ q.validUntil | date:'dd/MM/yyyy' }}</td>
+                <td class="text-right">{{ q.totalHt | currency:'EUR':'symbol':'1.2-2' }}</td>
+                <td class="text-right font-semibold">{{ q.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</td>
+                <td class="text-secondary">{{ q.createdAt | date:'dd/MM/yyyy' }}</td>
+                <td>
+                  <div class="actions-cell">
+                    <a [routerLink]="['/mon-espace/devis', q.id]" class="btn btn-sm btn-ghost">Voir</a>
+                    @if (q.status === 'SENT') {
+                      <button class="btn btn-sm btn-success" (click)="acceptQuote(q.id)" [disabled]="updating[q.id]">Accepter</button>
+                      <button class="btn btn-sm btn-danger" (click)="refuseQuote(q.id)" [disabled]="updating[q.id]">Refuser</button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     </div>
   } @else {
     <div class="card">

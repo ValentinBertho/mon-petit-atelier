@@ -101,8 +101,84 @@ table {
   align-items: center;
 }
 
+// ---------------------------------------------------------------------------
+// Mobile / Desktop visibility toggles
+// ---------------------------------------------------------------------------
+.pq-list-mobile  { display: none; }
+.pq-list-desktop { display: block; }
+
+// ---------------------------------------------------------------------------
+// Mobile portal quote card
+// ---------------------------------------------------------------------------
+.pq-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--sp-3);
+  overflow: hidden;
+  background: var(--bg-raised);
+}
+
+.pq-card-main {
+  display: block;
+  padding: var(--sp-4);
+  text-decoration: none;
+  color: inherit;
+
+  &:hover { background: var(--bg-sunken); }
+}
+
+.pq-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--sp-2);
+}
+
+.pq-number {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.pq-vehicle {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: var(--sp-1);
+}
+
+.pq-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.pq-amount {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.pq-card-actions {
+  display: flex;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border-top: 1px solid var(--border);
+  background: var(--bg-sunken);
+
+  .btn { flex: 1; justify-content: center; }
+}
+
+// ---------------------------------------------------------------------------
 // Responsive
+// ---------------------------------------------------------------------------
 @media (max-width: 768px) {
+  .pq-list-mobile  { display: block; }
+  .pq-list-desktop { display: none; }
+
   .status-tabs {
     padding-bottom: 0;
   }

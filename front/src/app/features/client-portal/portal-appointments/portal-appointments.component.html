@@ -33,34 +33,55 @@
 
 @if (!loading) {
   @if (filteredAppointments.length > 0) {
-    <div class="table-container">
-      <table>
-        <thead>
-          <tr>
-            <th>Date & Heure</th>
-            <th>Statut</th>
-            <th>Service</th>
-            <th>Véhicule</th>
-            <th>Notes</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (a of filteredAppointments; track a.id) {
-            <tr class="clickable-row" (click)="viewAppointment(a.id)">
-              <td>
-                <div class="date-cell">
-                  <span class="date-main">{{ a.startTime | date:'dd/MM/yyyy' }}</span>
-                  <span class="date-time">{{ a.startTime | date:'HH:mm' }} - {{ a.endTime | date:'HH:mm' }}</span>
-                </div>
-              </td>
-              <td><span [class]="getStatusBadgeClass(a.status)">{{ statusLabels[a.status] || a.status }}</span></td>
-              <td class="font-semibold">{{ a.serviceName }}</td>
-              <td class="text-secondary">{{ a.vehicleInfo }}</td>
-              <td class="text-secondary">{{ a.clientNotes || '-' }}</td>
+
+    <!-- ── Mobile card list (< 768 px) ─────────────────────────────── -->
+    <div class="papt-list-mobile">
+      @for (a of filteredAppointments; track a.id) {
+        <a class="papt-card" (click)="viewAppointment(a.id)" style="cursor:pointer;">
+          <div class="papt-card-top">
+            <span class="papt-date">{{ a.startTime | date:'dd/MM/yyyy' }}</span>
+            <span [class]="getStatusBadgeClass(a.status)">{{ statusLabels[a.status] || a.status }}</span>
+          </div>
+          <div class="papt-service">{{ a.serviceName }}</div>
+          <div class="papt-meta">
+            <span class="papt-vehicle">{{ a.vehicleInfo || '' }}</span>
+            <span class="papt-time">{{ a.startTime | date:'HH:mm' }} - {{ a.endTime | date:'HH:mm' }}</span>
+          </div>
+        </a>
+      }
+    </div>
+
+    <!-- ── Desktop table (≥ 768 px) ────────────────────────────────── -->
+    <div class="papt-list-desktop">
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Date & Heure</th>
+              <th>Statut</th>
+              <th>Service</th>
+              <th>Véhicule</th>
+              <th>Notes</th>
             </tr>
-          }
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            @for (a of filteredAppointments; track a.id) {
+              <tr class="clickable-row" (click)="viewAppointment(a.id)">
+                <td>
+                  <div class="date-cell">
+                    <span class="date-main">{{ a.startTime | date:'dd/MM/yyyy' }}</span>
+                    <span class="date-time">{{ a.startTime | date:'HH:mm' }} - {{ a.endTime | date:'HH:mm' }}</span>
+                  </div>
+                </td>
+                <td><span [class]="getStatusBadgeClass(a.status)">{{ statusLabels[a.status] || a.status }}</span></td>
+                <td class="font-semibold">{{ a.serviceName }}</td>
+                <td class="text-secondary">{{ a.vehicleInfo }}</td>
+                <td class="text-secondary">{{ a.clientNotes || '-' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     </div>
   } @else {
     <div class="card">
