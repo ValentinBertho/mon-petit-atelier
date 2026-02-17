@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AdminService } from '../../../core/services/admin.service';
 import { CardComponent, SpinnerComponent } from '../../../shared/components';
+import { WorkshopRequestService } from '../../../core/services/workshop-request.service';
 
 interface DashboardStats {
   totalGarages: number;
@@ -21,6 +22,9 @@ interface DashboardStats {
 })
 export class AdminDashboardComponent implements OnInit {
   private adminService = inject(AdminService);
+  private workshopRequestService = inject(WorkshopRequestService);
+
+  workshopRequests: any[] = [];
 
   stats: DashboardStats = {
     totalGarages: 0,
@@ -49,6 +53,11 @@ export class AdminDashboardComponent implements OnInit {
       }
     });
 
+    this.workshopRequestService.list().subscribe({
+      next: (requests) => this.workshopRequests = requests.slice(0, 8),
+      error: () => this.workshopRequests = []
+    });
+
     // Load users
     this.adminService.getUsers().subscribe({
       next: (users) => {
@@ -60,6 +69,16 @@ export class AdminDashboardComponent implements OnInit {
       },
       error: () => {
         this.loading = false;
+      }
+    });
+  }
+
+
+
+  updateRequestStatus(id: string, status: 'APPROVED' | 'REJECTED'): void {
+    this.workshopRequestService.updateStatus(id, status).subscribe({
+      next: () => {
+        this.workshopRequests = this.workshopRequests.map(r => r.id === id ? { ...r, status } : r);
       }
     });
   }

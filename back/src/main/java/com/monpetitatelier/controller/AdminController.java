@@ -8,6 +8,9 @@ import com.monpetitatelier.entity.enums.UserRole;
 import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.repository.UserRepository;
+import com.monpetitatelier.repository.WorkshopCreationRequestRepository;
+import com.monpetitatelier.entity.WorkshopCreationRequest;
+import com.monpetitatelier.entity.enums.WorkshopRequestStatus;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -31,6 +34,7 @@ public class AdminController {
     private final UserRepository userRepository;
     private final GarageRepository garageRepository;
     private final PasswordEncoder passwordEncoder;
+    private final WorkshopCreationRequestRepository workshopCreationRequestRepository;
 
     @GetMapping("/users")
     public ResponseEntity<List<Map<String, Object>>> listUsers() {
@@ -216,6 +220,33 @@ public class AdminController {
         return ResponseEntity.noContent().build();
     }
 
+
+
+    @GetMapping("/workshop-requests")
+    public ResponseEntity<List<Map<String, Object>>> listWorkshopRequests(
+            @RequestParam(required = false) WorkshopRequestStatus status) {
+        List<WorkshopCreationRequest> requests = status != null
+                ? workshopCreationRequestRepository.findByStatusOrderByCreatedAtDesc(status)
+                : workshopCreationRequestRepository.findAll().stream()
+                    .sorted(Comparator.comparing(WorkshopCreationRequest::getCreatedAt).reversed())
+                    .toList();
+        return ResponseEntity.ok(requests.stream().map(this::mapWorkshopRequest).toList());
+    }
+
+    @PatchMapping("/workshop-requests/{id}/status")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> updateWorkshopRequestStatus(@PathVariable UUID id,
+                                                                           @RequestBody Map<String, String> request) {
+        WorkshopCreationRequest workshopRequest = workshopCreationRequestRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("WorkshopCreationRequest", "id", id));
+
+        String statusRaw = request.getOrDefault("status", "PENDING");
+        workshopRequest.setStatus(WorkshopRequestStatus.valueOf(statusRaw));
+        workshopRequest.setAdminNote(request.getOrDefault("adminNote", workshopRequest.getAdminNote()));
+
+        WorkshopCreationRequest saved = workshopCreationRequestRepository.save(workshopRequest);
+        return ResponseEntity.ok(mapWorkshopRequest(saved));
+    }
     private String generateSlug(String name) {
         String normalized = Normalizer.normalize(name, Normalizer.Form.NFD);
         String slug = normalized.replaceAll("\\p{M}", ""); // Remove accents
@@ -269,6 +300,23 @@ public class AdminController {
         return map;
     }
 
+
+
+    private Map<String, Object> mapWorkshopRequest(WorkshopCreationRequest r) {
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("id", r.getId());
+        map.put("workshopName", r.getWorkshopName());
+        map.put("contactFirstName", r.getContactFirstName());
+        map.put("contactLastName", r.getContactLastName());
+        map.put("email", r.getEmail());
+        map.put("phone", r.getPhone());
+        map.put("city", r.getCity());
+        map.put("message", r.getMessage());
+        map.put("status", r.getStatus().name());
+        map.put("adminNote", r.getAdminNote());
+        map.put("createdAt", r.getCreatedAt());
+        return map;
+    }
     private Map<String, Object> mapUser(User user) {
         Map<String, Object> map = new LinkedHashMap<>();
         map.put("id", user.getId());

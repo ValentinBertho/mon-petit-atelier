@@ -1,0 +1,48 @@
+<div class="request-page">
+  <div class="container">
+    <a routerLink="/home" class="back-link">← Retour</a>
+    <div class="card request-card">
+      <h1>Demander la création de mon atelier</h1>
+      <p class="subtitle">Envoyez votre demande, un administrateur finalise la création et valide votre accès.</p>
+
+      @if (success) {
+        <div class="alert alert-success">{{ success }}</div>
+      }
+      @if (error) {
+        <div class="alert alert-danger">{{ error }}</div>
+      }
+
+      <form (ngSubmit)="submit()" class="grid">
+        <div class="form-group">
+          <label>Nom de l'atelier *</label>
+          <input class="form-control" [(ngModel)]="form.workshopName" name="workshopName" required />
+        </div>
+        <div class="form-group">
+          <label>Prénom *</label>
+          <input class="form-control" [(ngModel)]="form.contactFirstName" name="contactFirstName" required />
+        </div>
+        <div class="form-group">
+          <label>Nom *</label>
+          <input class="form-control" [(ngModel)]="form.contactLastName" name="contactLastName" required />
+        </div>
+        <div class="form-group">
+          <label>Email *</label>
+          <input type="email" class="form-control" [(ngModel)]="form.email" name="email" required />
+        </div>
+        <div class="form-group">
+          <label>Téléphone</label>
+          <input class="form-control" [(ngModel)]="form.phone" name="phone" />
+        </div>
+        <div class="form-group">
+          <label>Ville</label>
+          <input class="form-control" [(ngModel)]="form.city" name="city" />
+        </div>
+        <div class="form-group full">
+          <label>Message</label>
+          <textarea class="form-control" rows="4" [(ngModel)]="form.message" name="message"></textarea>
+        </div>
+        <button class="btn btn-primary" [disabled]="loading">{{ loading ? 'Envoi...' : 'Envoyer la demande' }}</button>
+      </form>
+    </div>
+  </div>
+</div>

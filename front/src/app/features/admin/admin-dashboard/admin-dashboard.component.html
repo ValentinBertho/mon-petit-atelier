@@ -121,6 +121,37 @@
     </app-card>
   </div>
 
+
+
+  <app-card>
+    <div class="card-header">
+      <h3>📥 Demandes de création atelier</h3>
+    </div>
+    @if (workshopRequests.length > 0) {
+      <div class="activity-list">
+        @for (req of workshopRequests; track req.id) {
+          <div class="activity-item">
+            <div class="activity-details">
+              <div class="activity-title">{{ req.workshopName }}</div>
+              <div class="activity-meta">
+                {{ req.contactFirstName }} {{ req.contactLastName }} · {{ req.email }} · {{ req.city || '-' }}
+              </div>
+            </div>
+            <div class="actions-cell">
+              <span [class]="'badge badge-' + (req.status === 'PENDING' ? 'warning' : (req.status === 'APPROVED' ? 'success' : 'danger'))">{{ req.status }}</span>
+              @if (req.status === 'PENDING') {
+                <button class="btn btn-sm btn-success" (click)="updateRequestStatus(req.id, 'APPROVED')">Valider</button>
+                <button class="btn btn-sm btn-danger" (click)="updateRequestStatus(req.id, 'REJECTED')">Refuser</button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    } @else {
+      <p class="text-secondary">Aucune demande en attente.</p>
+    }
+  </app-card>
+
   <!-- Quick Actions -->
   <app-card>
     <div class="card-header">

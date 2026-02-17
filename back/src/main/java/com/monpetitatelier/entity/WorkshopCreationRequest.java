@@ -1,0 +1,46 @@
+package com.monpetitatelier.entity;
+
+import com.monpetitatelier.entity.enums.WorkshopRequestStatus;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Entity
+@Table(name = "workshop_creation_requests", indexes = {
+        @Index(name = "idx_workshop_request_status", columnList = "status"),
+        @Index(name = "idx_workshop_request_email", columnList = "email")
+})
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class WorkshopCreationRequest extends BaseEntity {
+
+    @Column(nullable = false, length = 180)
+    private String workshopName;
+
+    @Column(nullable = false, length = 120)
+    private String contactFirstName;
+
+    @Column(nullable = false, length = 120)
+    private String contactLastName;
+
+    @Column(nullable = false, length = 180)
+    private String email;
+
+    @Column(length = 30)
+    private String phone;
+
+    @Column(length = 120)
+    private String city;
+
+    @Column(length = 2500)
+    private String message;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private WorkshopRequestStatus status;
+
+    @Column(length = 2000)
+    private String adminNote;
+}

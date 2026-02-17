@@ -8,9 +8,11 @@ import com.monpetitatelier.dto.response.*;
 import com.monpetitatelier.entity.*;
 import com.monpetitatelier.entity.enums.AppointmentStatus;
 import com.monpetitatelier.entity.enums.UserRole;
+import com.monpetitatelier.entity.enums.WorkshopRequestStatus;
 import com.monpetitatelier.repository.ClientRepository;
 import com.monpetitatelier.repository.SlotReservationRepository;
 import com.monpetitatelier.repository.UserRepository;
+import com.monpetitatelier.repository.WorkshopCreationRequestRepository;
 import com.monpetitatelier.service.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -43,7 +45,34 @@ public class PublicController {
     private final ClientRepository clientRepository;
     private final SlotReservationService slotReservationService;
     private final SlotReservationRepository slotReservationRepository;
+    private final WorkshopCreationRequestRepository workshopCreationRequestRepository;
 
+
+
+    @PostMapping("/workshop-requests")
+    @Transactional
+    public ResponseEntity<?> createWorkshopRequest(@RequestBody java.util.Map<String, String> request) {
+        if (request.get("workshopName") == null || request.get("email") == null || request.get("contactFirstName") == null || request.get("contactLastName") == null) {
+            return ResponseEntity.badRequest().body(java.util.Map.of("error", "Champs obligatoires manquants"));
+        }
+
+        WorkshopCreationRequest created = workshopCreationRequestRepository.save(WorkshopCreationRequest.builder()
+                .workshopName(request.get("workshopName"))
+                .contactFirstName(request.get("contactFirstName"))
+                .contactLastName(request.get("contactLastName"))
+                .email(request.get("email"))
+                .phone(request.get("phone"))
+                .city(request.get("city"))
+                .message(request.getOrDefault("message", ""))
+                .status(WorkshopRequestStatus.PENDING)
+                .build());
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(java.util.Map.of(
+                "id", created.getId(),
+                "status", created.getStatus().name(),
+                "message", "Demande envoyée, notre équipe reviendra vers vous rapidement."
+        ));
+    }
     @PostMapping("/check")
     public ResponseEntity<CheckClientResponse> checkClientExists(@Valid @RequestBody CheckClientRequest request) {
         CheckClientResponse response = clientService.checkClientExists(
