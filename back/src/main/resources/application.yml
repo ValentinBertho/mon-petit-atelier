@@ -63,19 +63,3 @@ info:
   app:
     name: Mon Petit Atelier
     version: 0.1.0
-
-# Spring Mail Configuration (only needed when app.mail.enabled=true)
-spring.mail:
-  host: ${MAIL_HOST:smtp.example.com}
-  port: ${MAIL_PORT:587}
-  username: ${MAIL_USERNAME:}
-  password: ${MAIL_PASSWORD:}
-  properties:
-    mail:
-      smtp:
-        auth: true
-        starttls:
-          enable: true
-        connectiontimeout: 5000
-        timeout: 5000
-        writetimeout: 5000
