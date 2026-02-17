@@ -1,13 +1,64 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="utf-8">
-  <title>Front</title>
+  <title>Mon Petit Atelier — Gestion de garage automobile</title>
   <base href="/">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Viewport -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <!-- SEO -->
+  <meta name="description" content="Mon Petit Atelier est la plateforme SaaS pour garages automobiles : prise de rendez-vous en ligne, gestion des clients, véhicules, ordres de réparation, devis et facturation.">
+  <meta name="keywords" content="garage automobile, prise de rendez-vous, gestion garage, ordre de réparation, devis auto, facturation garage">
+  <meta name="author" content="Mon Petit Atelier">
+  <meta name="robots" content="index, follow">
+
+  <!-- PWA -->
+  <meta name="theme-color" content="#FF6B35">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <!-- Apple (iOS) PWA -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Mon Atelier">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="assets/icons/icon-152x152.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="assets/icons/icon-192x192.png">
+
+  <!-- Open Graph (partage réseaux sociaux) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mon Petit Atelier">
+  <meta property="og:title" content="Mon Petit Atelier — Gestion de garage automobile">
+  <meta property="og:description" content="La plateforme SaaS pour garages automobiles : rendez-vous en ligne, réparations, devis et facturation.">
+  <meta property="og:image" content="assets/icons/icon-512x512.png">
+  <meta property="og:locale" content="fr_FR">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Mon Petit Atelier — Gestion de garage automobile">
+  <meta name="twitter:description" content="La plateforme SaaS pour garages automobiles : rendez-vous en ligne, réparations, devis et facturation.">
+  <meta name="twitter:image" content="assets/icons/icon-512x512.png">
+
+  <!-- Favicon -->
   <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192x192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="assets/icons/icon-512x512.png">
+
+  <!-- Sécurité -->
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta http-equiv="X-Frame-Options" content="DENY">
+  <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
 </head>
 <body>
   <app-root></app-root>
+
+  <!-- Noscript fallback -->
+  <noscript>
+    <p style="font-family:sans-serif;text-align:center;padding:2rem;">
+      Mon Petit Atelier nécessite JavaScript pour fonctionner. Veuillez activer JavaScript dans votre navigateur.
+    </p>
+  </noscript>
 </body>
 </html>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <!-- Fond -->
+  <rect width="512" height="512" rx="96" fill="#FF6B35"/>
+  <!-- Silhouette clé + voiture stylisée -->
+  <!-- Carrosserie voiture -->
+  <rect x="80" y="270" width="352" height="110" rx="18" fill="#fff" opacity="0.95"/>
+  <!-- Toit -->
+  <path d="M160 270 L190 190 L322 190 L352 270 Z" fill="#fff" opacity="0.95"/>
+  <!-- Roue gauche -->
+  <circle cx="158" cy="370" r="42" fill="#1E3A8A"/>
+  <circle cx="158" cy="370" r="22" fill="#fff"/>
+  <!-- Roue droite -->
+  <circle cx="354" cy="370" r="42" fill="#1E3A8A"/>
+  <circle cx="354" cy="370" r="22" fill="#fff"/>
+  <!-- Clé -->
+  <circle cx="390" cy="148" r="40" stroke="#fff" stroke-width="18" fill="none"/>
+  <rect x="350" y="175" width="18" height="80" rx="9" fill="#fff"/>
+  <rect x="340" y="225" width="30" height="12" rx="4" fill="#fff"/>
+  <rect x="340" y="245" width="22" height="12" rx="4" fill="#fff"/>
+</svg>

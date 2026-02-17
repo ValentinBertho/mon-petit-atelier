@@ -1,0 +1,112 @@
+.pwa-banner {
+  position: fixed;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  background: #1E3A8A;
+  color: #fff;
+  border-radius: 1rem;
+  padding: 0.75rem 1rem;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+
+  width: calc(100vw - 2rem);
+  max-width: 480px;
+
+  animation: slide-up 0.3s ease-out;
+
+  @media (max-width: 480px) {
+    bottom: 4.5rem; // Au-dessus de la bottom nav mobile
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+.pwa-banner__icon {
+  flex-shrink: 0;
+
+  img {
+    border-radius: 12px;
+    display: block;
+  }
+}
+
+.pwa-banner__content {
+  flex: 1;
+  min-width: 0;
+}
+
+.pwa-banner__title {
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin: 0 0 0.2rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pwa-banner__desc {
+  font-size: 0.8rem;
+  margin: 0;
+  opacity: 0.85;
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  flex-wrap: wrap;
+}
+
+.pwa-banner__ios-share {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+  flex-shrink: 0;
+}
+
+.pwa-banner__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.pwa-banner__btn {
+  border: none;
+  cursor: pointer;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  transition: opacity 0.15s;
+
+  &:hover {
+    opacity: 0.85;
+  }
+
+  &--install {
+    background: #FF6B35;
+    color: #fff;
+    padding: 0.45rem 0.9rem;
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+
+  &--dismiss {
+    background: transparent;
+    color: rgba(255, 255, 255, 0.7);
+    padding: 0.4rem;
+    font-size: 1rem;
+    line-height: 1;
+  }
+}

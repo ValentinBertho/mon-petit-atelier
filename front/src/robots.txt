@@ -1,0 +1,23 @@
+User-agent: *
+Allow: /
+Allow: /home
+Allow: /garage/
+Allow: /login
+Allow: /register
+Allow: /legal/
+
+# Pages privées (espace connecté)
+Disallow: /dashboard
+Disallow: /clients
+Disallow: /vehicles
+Disallow: /appointments
+Disallow: /repair-orders
+Disallow: /quotes
+Disallow: /invoices
+Disallow: /settings
+Disallow: /admin
+Disallow: /mon-espace
+Disallow: /api/
+
+# Sitemap
+Sitemap: https://monpetitelatelier.fr/sitemap.xml

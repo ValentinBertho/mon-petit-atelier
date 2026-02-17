@@ -49,12 +49,38 @@
             "inlineStyleLanguage": "scss",
             "assets": [
               "src/favicon.ico",
-              "src/assets"
+              "src/assets",
+              {
+                "glob": "manifest.webmanifest",
+                "input": "src",
+                "output": "/"
+              },
+              {
+                "glob": "robots.txt",
+                "input": "src",
+                "output": "/"
+              },
+              {
+                "glob": "ngsw-worker.js",
+                "input": "./node_modules/@angular/service-worker",
+                "output": "/"
+              },
+              {
+                "glob": "safety-worker.js",
+                "input": "./node_modules/@angular/service-worker",
+                "output": "/"
+              },
+              {
+                "glob": "worker-basic.min.js",
+                "input": "./node_modules/@angular/service-worker",
+                "output": "/"
+              }
             ],
             "styles": [
               "src/styles.scss"
             ],
-            "scripts": []
+            "scripts": [],
+            "serviceWorker": "ngsw-config.json"
           },
           "configurations": {
             "production": {

@@ -6,11 +6,12 @@ import { NotificationService } from './core/services/notification.service';
 import { AuthResponse } from './core/models/user.model';
 import { ToastContainerComponent } from './shared/components/toast/toast.component';
 import { CookieBannerComponent } from './shared/components/cookie-banner/cookie-banner.component';
+import { PwaInstallBannerComponent } from './shared/components/pwa-install-banner/pwa-install-banner.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, ToastContainerComponent, CookieBannerComponent],
+  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, ToastContainerComponent, CookieBannerComponent, PwaInstallBannerComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })

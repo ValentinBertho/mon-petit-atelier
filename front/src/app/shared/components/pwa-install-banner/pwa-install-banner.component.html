@@ -1,0 +1,33 @@
+@if (showBanner) {
+<div class="pwa-banner" role="banner" aria-live="polite">
+  <div class="pwa-banner__icon">
+    <img src="assets/icons/icon-96x96.png" alt="Mon Petit Atelier" width="48" height="48">
+  </div>
+
+  <div class="pwa-banner__content">
+    <p class="pwa-banner__title">Installer Mon Petit Atelier</p>
+    @if (isIos) {
+      <p class="pwa-banner__desc">
+        Appuyez sur
+        <svg class="pwa-banner__ios-share" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/>
+        </svg>
+        puis « Sur l'écran d'accueil »
+      </p>
+    } @else {
+      <p class="pwa-banner__desc">Accès rapide, mode hors-ligne</p>
+    }
+  </div>
+
+  <div class="pwa-banner__actions">
+    @if (!isIos) {
+      <button class="pwa-banner__btn pwa-banner__btn--install" (click)="install()" type="button">
+        Installer
+      </button>
+    }
+    <button class="pwa-banner__btn pwa-banner__btn--dismiss" (click)="dismiss()" type="button" aria-label="Fermer la bannière d'installation">
+      ✕
+    </button>
+  </div>
+</div>
+}
