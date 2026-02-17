@@ -1,7 +1,15 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Appointment, AppointmentRequest, TimeSlot } from '../models/appointment.model';
+import {
+  Appointment,
+  AppointmentRequest,
+  TimeSlot,
+  HoldSlotRequest,
+  HoldSlotResponse,
+  ConfirmBookingRequest,
+  NearestSlot
+} from '../models/appointment.model';
 import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
@@ -101,29 +109,28 @@ export class AppointmentService {
   markAppointmentMessagesAsRead(garageId: string, appointmentId: string): Observable<void> {
     return this.http.post<void>(`${this.apiUrl}/garages/${garageId}/appointments/${appointmentId}/messages/mark-read`, {});
   }
-}
 
-  holdPublicSlot(slug: string, request: import('../models/appointment.model').HoldSlotRequest): import('rxjs').Observable<import('../models/appointment.model').HoldSlotResponse> {
-    return this.http.post<import('../models/appointment.model').HoldSlotResponse>(
+  holdPublicSlot(slug: string, request: HoldSlotRequest): Observable<HoldSlotResponse> {
+    return this.http.post<HoldSlotResponse>(
       `${this.apiUrl}/public/garages/${slug}/hold`, request);
   }
 
-  confirmPublicBooking(slug: string, request: import('../models/appointment.model').ConfirmBookingRequest): import('rxjs').Observable<Appointment> {
+  confirmPublicBooking(slug: string, request: ConfirmBookingRequest): Observable<Appointment> {
     return this.http.post<Appointment>(
       `${this.apiUrl}/public/garages/${slug}/confirm`, request);
   }
 
-  resendPublicOtp(slug: string, sessionToken: string): import('rxjs').Observable<void> {
+  resendPublicOtp(slug: string, sessionToken: string): Observable<void> {
     return this.http.post<void>(
       `${this.apiUrl}/public/garages/${slug}/resend-otp`, { sessionToken });
   }
 
-  getNearestPublicSlots(slug: string, requestedDate: string, serviceId: string, maxResults = 5): import('rxjs').Observable<import('../models/appointment.model').NearestSlot[]> {
+  getNearestPublicSlots(slug: string, requestedDate: string, serviceId: string, maxResults = 5): Observable<NearestSlot[]> {
     const params = new HttpParams()
       .set('requestedDate', requestedDate)
       .set('serviceId', serviceId)
       .set('maxResults', maxResults.toString());
-    return this.http.get<import('../models/appointment.model').NearestSlot[]>(
+    return this.http.get<NearestSlot[]>(
       `${this.apiUrl}/public/garages/${slug}/nearest-slots`, { params });
   }
 }
