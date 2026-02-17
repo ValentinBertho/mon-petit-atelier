@@ -52,9 +52,9 @@
       <button class="btn btn-success detail-action-primary" (click)="createRepairOrder()" [disabled]="creatingRepairOrder">Générer l'ordre de réparation</button>
     }
     @if (canEditQuote()) {
-      <button class="btn btn-ghost btn-sm" (click)="goToEditQuote()">Modifier le devis</button>
+      <button class="btn btn-ghost" (click)="goToEditQuote()">Modifier le devis</button>
     }
-    <button class="btn btn-ghost btn-sm" (click)="downloadPdf()">PDF</button>
+    <button class="btn btn-ghost" (click)="downloadPdf()">PDF</button>
   </div>
 
   <app-modal [isOpen]="showSignatureModal" title="Signature client" (close)="closeSignatureModal()" [size]="'md'">

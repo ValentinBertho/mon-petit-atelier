@@ -45,7 +45,7 @@
   </div>
 
   <div class="detail-actions">
-    <button class="btn btn-ghost btn-sm" (click)="editAppointment()">Modifier le RDV</button>
+    <button class="btn btn-ghost" (click)="editAppointment()">Modifier le RDV</button>
 
     @if (appointment.status === 'PENDING') {
       <button class="btn btn-success detail-action-primary" (click)="updateStatus('CONFIRMED')">Confirmer le rendez-vous</button>

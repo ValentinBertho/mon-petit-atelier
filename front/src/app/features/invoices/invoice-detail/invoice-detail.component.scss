@@ -24,7 +24,8 @@
 
 .detail-title-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--sp-3);
   margin-bottom: var(--sp-2);
@@ -176,7 +177,7 @@
 
 .detail-action-primary {
   width: 100%;
-  min-height: 48px;
+  min-height: 52px;
   font-size: 1rem;
   font-weight: 600;
   justify-content: center;
@@ -204,7 +205,7 @@
 
   .detail-actions {
     position: fixed;
-    bottom: 0;
+    bottom: calc(60px + env(safe-area-inset-bottom, 0px));
     left: 0;
     right: 0;
     z-index: 200;
@@ -216,7 +217,7 @@
 
   .notes-card,
   .card:last-of-type {
-    margin-bottom: 140px;
+    margin-bottom: 170px;
   }
 }
 
@@ -224,3 +225,19 @@
 .doc-links { display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.5rem; }
 .doc-pill { padding:.35rem .6rem; border:1px solid #d1d5db; border-radius:999px; text-decoration:none; color:inherit; font-size:.82rem; }
 .doc-pill.active { background:#111827; border-color:#111827; color:#fff; }
+
+
+.detail-actions .btn {
+  min-height: 52px;
+}
+
+.detail-actions-secondary .btn,
+.detail-actions-two .btn {
+  flex: 1 1 0;
+}
+
+.detail-title-row .badge,
+.detail-title-row app-badge {
+  flex-shrink: 0;
+  max-width: 100%;
+}

@@ -45,6 +45,6 @@
     @if (canTransitionTo('PAID')) {
       <button class="btn btn-success detail-action-primary" (click)="updateStatus('PAID')" [disabled]="updatingStatus">Marquer payée</button>
     }
-    <button class="btn btn-ghost btn-sm" (click)="downloadPdf()">PDF</button>
+    <button class="btn btn-ghost" (click)="downloadPdf()">PDF</button>
   </div>
 }

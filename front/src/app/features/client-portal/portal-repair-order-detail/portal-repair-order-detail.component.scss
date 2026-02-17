@@ -24,7 +24,8 @@
 
 .pord-title-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--sp-3);
   margin-bottom: var(--sp-2);
@@ -158,12 +159,12 @@
 // ---------------------------------------------------------------------------
 .pord-actions {
   margin-top: var(--sp-4);
-  padding-bottom: var(--sp-6);
+  padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
 }
 
 .pord-pdf-btn {
   width: 100%;
-  min-height: 48px;
+  min-height: 52px;
   justify-content: center;
   font-size: 1rem;
   font-weight: 600;
@@ -175,4 +176,10 @@
 @media (max-width: 768px) {
   .lines-mobile  { display: block; }
   .lines-desktop { display: none; }
+}
+
+
+.pord-title-row .badge {
+  flex-shrink: 0;
+  max-width: 100%;
 }

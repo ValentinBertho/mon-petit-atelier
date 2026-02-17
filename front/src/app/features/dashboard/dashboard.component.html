@@ -44,7 +44,7 @@
 
     <!-- Stats Grid -->
     <div class="stats-grid">
-      <a routerLink="/appointments">
+      <a routerLink="/appointments" class="stat-card-link">
         <app-stat-card
           label="RDV aujourd'hui"
           [value]="stats.todayAppointments"
@@ -53,7 +53,7 @@
         </app-stat-card>
       </a>
 
-      <a routerLink="/appointments">
+      <a routerLink="/appointments" class="stat-card-link">
         <app-stat-card
           label="RDV cette semaine"
           [value]="stats.weekAppointments"
@@ -62,7 +62,7 @@
         </app-stat-card>
       </a>
 
-      <a routerLink="/clients">
+      <a routerLink="/clients" class="stat-card-link">
         <app-stat-card
           label="Clients"
           [value]="stats.totalClients"
@@ -71,7 +71,7 @@
         </app-stat-card>
       </a>
 
-      <a routerLink="/vehicles">
+      <a routerLink="/vehicles" class="stat-card-link">
         <app-stat-card
           label="Véhicules"
           [value]="stats.totalVehicles"
@@ -80,7 +80,7 @@
         </app-stat-card>
       </a>
 
-      <a routerLink="/repair-orders">
+      <a routerLink="/repair-orders" class="stat-card-link">
         <app-stat-card
           label="OR en cours"
           [value]="stats.pendingRepairOrders"
@@ -89,7 +89,7 @@
         </app-stat-card>
       </a>
 
-      <a routerLink="/quotes">
+      <a routerLink="/quotes" class="stat-card-link">
         <app-stat-card
           label="Devis en attente"
           [value]="stats.pendingQuotes"
@@ -131,7 +131,7 @@
 
         <!-- ── Desktop table (≥ 768 px) ─────────────────────────────── -->
         <div class="dash-apt-desktop">
-          <div class="table-container" style="border: none; border-radius: 0;">
+          <div class="table-container dashboard-table-container">
             <table>
               <thead>
                 <tr>

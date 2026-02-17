@@ -22,7 +22,8 @@
 
 .apt-header-title-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--sp-2);
   margin-bottom: var(--sp-2);
@@ -88,7 +89,7 @@
 
 .workflow-btn {
   width: 100%;
-  min-height: 48px;
+  min-height: 52px;
   font-size: 1rem;
   font-weight: 600;
   justify-content: center;
@@ -245,7 +246,7 @@
 
 .detail-action-primary {
   width: 100%;
-  min-height: 48px;
+  min-height: 52px;
   font-size: 1rem;
   font-weight: 600;
   justify-content: center;
@@ -265,7 +266,7 @@
 @media (max-width: 768px) {
   .detail-actions {
     position: fixed;
-    bottom: 0;
+    bottom: calc(60px + env(safe-area-inset-bottom, 0px));
     left: 0;
     right: 0;
     z-index: 200;
@@ -280,3 +281,18 @@
 .doc-pill { padding:.35rem .6rem; border-radius:999px; border:1px solid #d1d5db; text-decoration:none; color:inherit; font-size:.82rem; }
 .doc-pill.active { background:#111827; color:#fff; border-color:#111827; }
 .assign-row { display:flex; gap:.5rem; align-items:center; margin-top:.5rem; }
+
+
+.detail-actions .btn {
+  min-height: 52px;
+  width: 100%;
+}
+
+.detail-actions-secondary .btn {
+  flex: 1 1 0;
+}
+
+.apt-header-title-row app-badge {
+  flex-shrink: 0;
+  max-width: 100%;
+}
