@@ -1,68 +1,74 @@
-<div class="page-header">
-  <div>
-    <a routerLink="/mon-espace/reparations" class="back-link"><i class="fas fa-arrow-left"></i> Retour</a>
-    <h1>Reparation {{ order?.orderNumber }}</h1>
-  </div>
-  @if (!loading && order) {
-    <button class="btn btn-primary" (click)="downloadPdf()">
-      <i class="fas fa-download"></i> Télécharger PDF
-    </button>
-  }
-</div>
-
 @if (loading) {
-  <div class="loading"><div class="spinner"></div> Chargement...</div>
+  <app-spinner [center]="true" message="Chargement..."></app-spinner>
 }
 
 @if (!loading && order) {
-  <div class="card">
-    <div class="card-body">
-      <div class="detail-grid">
-        <div class="detail-item">
-          <span class="detail-label">Statut</span>
-          <span class="badge badge-{{ order.status }}">{{ statusLabels[order.status] || order.status }}</span>
-        </div>
-        @if (order.vehicleInfo) {
-          <div class="detail-item">
-            <span class="detail-label">Vehicule</span>
-            <span class="detail-value">{{ order.vehicleInfo }}</span>
-          </div>
-        }
-        @if (order.garageName) {
-          <div class="detail-item">
-            <span class="detail-label">Garage</span>
-            <span class="detail-value">{{ order.garageName }}</span>
-          </div>
-        }
-        <div class="detail-item">
-          <span class="detail-label">Date de creation</span>
-          <span class="detail-value">{{ order.createdAt | date:'dd/MM/yyyy' }}</span>
-        </div>
-      </div>
+  <!-- Header -->
+  <div class="pord-header card">
+    <a routerLink="/mon-espace/reparations" class="back-link">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      Mes réparations
+    </a>
+    <div class="pord-title-row">
+      <h1 class="pord-number">OR {{ order.orderNumber }}</h1>
+      <span class="badge badge-{{ order.status }}">{{ statusLabels[order.status] || order.status }}</span>
+    </div>
+    @if (order.vehicleInfo) {
+      <div class="pord-meta">🚗 {{ order.vehicleInfo }}</div>
+    }
+    @if (order.garageName) {
+      <div class="pord-meta pord-garage">🔧 {{ order.garageName }}</div>
+    }
+    <div class="pord-date">Créé le {{ order.createdAt | date:'dd/MM/yyyy' }}</div>
+  </div>
 
+  <!-- Description / Notes -->
+  @if (order.description || order.notes) {
+    <div class="card notes-card">
       @if (order.description) {
-        <div class="description-section">
-          <h3>Description</h3>
-          <p>{{ order.description }}</p>
+        <div class="note-block">
+          <span class="note-label">Description des travaux</span>
+          <p class="note-text">{{ order.description }}</p>
         </div>
       }
-
       @if (order.notes) {
-        <div class="notes-section">
-          <h3>Notes</h3>
-          <p>{{ order.notes }}</p>
+        <div class="note-block">
+          <span class="note-label">Notes</span>
+          <p class="note-text">{{ order.notes }}</p>
         </div>
       }
+    </div>
+  }
 
-      @if (order.lines && order.lines.length > 0) {
-        <div class="lines-section">
-          <h3>Details des travaux</h3>
+  <!-- Lignes -->
+  @if (order.lines && order.lines.length > 0) {
+    <div class="card">
+      <div class="card-header">
+        <h3>Détail des travaux</h3>
+      </div>
+      <!-- Mobile stacked -->
+      <div class="lines-mobile">
+        @for (line of order.lines; track line.id) {
+          <div class="line-item">
+            <div class="line-left">
+              <div class="line-desc">{{ line.description }}</div>
+              <div class="line-qty">{{ line.quantity }} × {{ line.unitPrice | currency:'EUR':'symbol':'1.2-2' }}</div>
+            </div>
+            <div class="line-total">{{ line.totalPrice | currency:'EUR':'symbol':'1.2-2' }}</div>
+          </div>
+        }
+      </div>
+      <!-- Desktop table -->
+      <div class="lines-desktop">
+        <div class="table-container">
           <table>
             <thead>
               <tr>
                 <th>Description</th>
-                <th class="text-center">Quantite</th>
-                <th class="text-right">Prix unitaire</th>
+                <th class="text-right">Qté</th>
+                <th class="text-right">Prix unit.</th>
                 <th class="text-right">Total</th>
               </tr>
             </thead>
@@ -70,21 +76,38 @@
               @for (line of order.lines; track line.id) {
                 <tr>
                   <td>{{ line.description }}</td>
-                  <td class="text-center">{{ line.quantity }}</td>
+                  <td class="text-right">{{ line.quantity }}</td>
                   <td class="text-right">{{ line.unitPrice | currency:'EUR':'symbol':'1.2-2' }}</td>
-                  <td class="text-right">{{ line.totalPrice | currency:'EUR':'symbol':'1.2-2' }}</td>
+                  <td class="text-right font-semibold">{{ line.totalPrice | currency:'EUR':'symbol':'1.2-2' }}</td>
                 </tr>
               }
             </tbody>
-            <tfoot>
-              <tr>
-                <td colspan="3" class="text-right"><strong>Montant total</strong></td>
-                <td class="text-right"><strong>{{ order.totalAmount | currency:'EUR':'symbol':'1.2-2' }}</strong></td>
-              </tr>
-            </tfoot>
           </table>
         </div>
-      }
+      </div>
+      <!-- Total -->
+      <div class="total-summary">
+        <div class="total-line grand-total">
+          <span>Montant total</span>
+          <span>{{ order.totalAmount | currency:'EUR':'symbol':'1.2-2' }}</span>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Action -->
+  <div class="pord-actions">
+    <button class="btn btn-primary pord-pdf-btn" (click)="downloadPdf()">
+      Télécharger le PDF
+    </button>
+  </div>
+}
+
+@if (!loading && !order) {
+  <div class="card">
+    <div class="empty-state">
+      <h3>Réparation introuvable</h3>
+      <a routerLink="/mon-espace/reparations" class="btn btn-primary">Retour</a>
     </div>
   </div>
 }

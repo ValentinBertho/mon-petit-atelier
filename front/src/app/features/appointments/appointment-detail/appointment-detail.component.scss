@@ -1,390 +1,276 @@
-.appointment-detail-container {
-  padding: 2rem;
-  max-width: 1200px;
-  margin: 0 auto;
+// ---------------------------------------------------------------------------
+// Appointment detail – mobile-first
+// ---------------------------------------------------------------------------
 
-  .header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 2rem;
-    padding-bottom: 1rem;
-    border-bottom: 2px solid #e0e0e0;
+// Header card
+.apt-detail-header {
+  padding: var(--sp-4);
+  margin-bottom: var(--sp-4);
+}
 
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  text-decoration: none;
+  margin-bottom: var(--sp-3);
 
-      h1 {
-        margin: 0;
-        font-size: 1.8rem;
-        color: #333;
-      }
-    }
+  &:hover { color: var(--primary); }
+}
 
-    .header-actions {
-      display: flex;
-      gap: 0.5rem;
-    }
+.apt-header-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+}
 
-    .back-button {
-      background: transparent;
-      border: none;
-      color: #007bff;
-      cursor: pointer;
-      font-size: 1rem;
-      padding: 0.5rem 1rem;
-      border-radius: 4px;
-      transition: background-color 0.2s;
+.apt-header-date {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0;
+  text-transform: capitalize;
+}
 
-      &:hover {
-        background-color: #f0f0f0;
-      }
-    }
+.apt-header-sub {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+  margin-bottom: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.apt-time { font-weight: 600; color: var(--primary); }
+.apt-sep  { opacity: 0.4; }
+
+.apt-header-client {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  font-size: 1rem;
+  margin-bottom: var(--sp-1);
+  flex-wrap: wrap;
+}
+
+.apt-phone {
+  color: var(--primary);
+  text-decoration: none;
+  font-size: 0.9375rem;
+}
+
+.apt-vehicle,
+.apt-mech {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+// Workflow next step card
+.workflow-next {
+  padding: var(--sp-5);
+  margin-bottom: var(--sp-4);
+  text-align: center;
+}
+
+.workflow-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: var(--sp-3);
+}
+
+.workflow-btn {
+  width: 100%;
+  min-height: 48px;
+  font-size: 1rem;
+  font-weight: 600;
+  justify-content: center;
+  margin-bottom: var(--sp-2);
+}
+
+.workflow-or {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  margin-bottom: var(--sp-2);
+  display: block;
+}
+
+// Linked document card
+.linked-doc-card {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  margin-bottom: var(--sp-4);
+  text-decoration: none;
+  color: inherit;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  transition: background var(--duration-fast) var(--ease);
+
+  &:hover { background: var(--bg-sunken); }
+}
+
+.linked-doc-icon { font-size: 1.5rem; }
+
+.linked-doc-info { flex: 1; }
+
+.linked-doc-label {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.linked-doc-number {
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--primary);
+}
+
+// Notes card
+.notes-card {
+  margin-bottom: var(--sp-4);
+  padding: var(--sp-4);
+}
+
+.note-block + .note-block {
+  margin-top: var(--sp-3);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border);
+}
+
+.note-label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: var(--sp-1);
+}
+
+.note-text {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+// Messages
+.loading-messages,
+.no-messages {
+  text-align: center;
+  padding: var(--sp-4);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.messages-container {
+  max-height: 320px;
+  overflow-y: auto;
+  padding: var(--sp-3);
+  background: var(--bg-sunken);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--sp-3);
+}
+
+.message {
+  margin-bottom: var(--sp-3);
+  padding: var(--sp-3);
+  border-radius: var(--radius-md);
+  max-width: 85%;
+
+  &.message-client {
+    background: #e0e7ff;
+    margin-left: auto;
   }
 
-  .loading {
-    text-align: center;
-    padding: 3rem;
-    font-size: 1.2rem;
-    color: #666;
-  }
-
-  .error-message {
-    background-color: #fee;
-    color: #c00;
-    padding: 1rem;
-    border-radius: 4px;
-    margin-bottom: 1rem;
-  }
-
-  .appointment-content {
-    .section {
-      background: white;
-      border-radius: 8px;
-      padding: 1.5rem;
-      margin-bottom: 1.5rem;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-
-      h2 {
-        margin: 0 0 1rem 0;
-        font-size: 1.3rem;
-        color: #333;
-        border-bottom: 2px solid #007bff;
-        padding-bottom: 0.5rem;
-      }
-
-      &.no-actions {
-        background-color: #f8f9fa;
-      }
-    }
-
-    .status-section {
-      display: flex;
-      align-items: center;
-      gap: 1.5rem;
-      flex-wrap: wrap;
-
-      .status-badge {
-        padding: 0.5rem 1rem;
-        border-radius: 20px;
-        font-weight: 600;
-        font-size: 1rem;
-
-        &.status-confirmed {
-          background-color: #28a745;
-          color: white;
-        }
-
-        &.status-pending {
-          background-color: #ffc107;
-          color: #333;
-        }
-
-        &.status-cancelled {
-          background-color: #dc3545;
-          color: white;
-        }
-
-        &.status-completed {
-          background-color: #6c757d;
-          color: white;
-        }
-
-        &.status-in-progress {
-          background-color: #17a2b8;
-          color: white;
-        }
-
-        &.status-default {
-          background-color: #e0e0e0;
-          color: #333;
-        }
-      }
-
-      .status-actions {
-        display: flex;
-        gap: 0.5rem;
-        flex-wrap: wrap;
-      }
-    }
-
-    .info-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 1.5rem;
-
-      .info-item {
-        label {
-          display: block;
-          font-weight: 600;
-          color: #666;
-          margin-bottom: 0.5rem;
-          font-size: 0.9rem;
-          text-transform: uppercase;
-        }
-
-        .info-value {
-          font-size: 1rem;
-          color: #333;
-          display: flex;
-          align-items: center;
-          gap: 0.5rem;
-
-          i {
-            color: #007bff;
-          }
-
-          a {
-            color: #007bff;
-            text-decoration: none;
-
-            &:hover {
-              text-decoration: underline;
-            }
-          }
-
-          .duration {
-            color: #666;
-            font-size: 0.9rem;
-          }
-
-          &.clickable {
-            cursor: pointer;
-            color: #007bff;
-            transition: opacity 0.2s;
-
-            &:hover {
-              opacity: 0.8;
-            }
-          }
-        }
-      }
-    }
-
-    .notes-section {
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-
-      .note-item {
-        label {
-          display: block;
-          font-weight: 600;
-          color: #666;
-          margin-bottom: 0.5rem;
-          font-size: 0.9rem;
-
-          i {
-            color: #007bff;
-            margin-right: 0.5rem;
-          }
-        }
-
-        .note-content {
-          background-color: #f8f9fa;
-          padding: 1rem;
-          border-radius: 4px;
-          border-left: 4px solid #007bff;
-          white-space: pre-wrap;
-          line-height: 1.6;
-        }
-      }
-    }
-
-    .linked-section,
-    .action-buttons {
-      display: flex;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-
-    // Messages section
-    .loading-messages {
-      text-align: center;
-      padding: 20px;
-      color: #666;
-    }
-
-    .messages-container {
-      max-height: 400px;
-      overflow-y: auto;
-      padding: 16px;
-      background: #f8f9fa;
-      border-radius: 4px;
-      margin-bottom: 16px;
-    }
-
-    .no-messages {
-      text-align: center;
-      color: #666;
-      padding: 20px;
-    }
-
-    .message {
-      margin-bottom: 12px;
-      padding: 12px;
-      border-radius: 8px;
-      max-width: 80%;
-
-      &.message-client {
-        background: #e3f2fd;
-        margin-left: auto;
-        border-bottom-right-radius: 4px;
-      }
-
-      &.message-garage {
-        background: white;
-        margin-right: auto;
-        border: 1px solid #dee2e6;
-        border-bottom-left-radius: 4px;
-      }
-
-      .message-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 8px;
-        font-size: 0.875rem;
-
-        strong {
-          color: #333;
-        }
-
-        .message-time {
-          color: #666;
-          font-size: 0.75rem;
-        }
-      }
-
-      .message-content {
-        color: #333;
-        white-space: pre-wrap;
-        word-break: break-word;
-        line-height: 1.5;
-      }
-    }
-
-    .message-form {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-
-      textarea {
-        resize: vertical;
-        min-height: 80px;
-        padding: 12px;
-        border: 1px solid #dee2e6;
-        border-radius: 4px;
-        font-family: inherit;
-
-        &:focus {
-          outline: none;
-          border-color: #007bff;
-        }
-      }
-
-      button {
-        align-self: flex-end;
-      }
-    }
-  }
-
-  .btn {
-    padding: 0.5rem 1rem;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 0.9rem;
-    transition: all 0.2s;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-
-    &:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    &.btn-primary {
-      background-color: #007bff;
-      color: white;
-
-      &:hover:not(:disabled) {
-        background-color: #0056b3;
-      }
-    }
-
-    &.btn-secondary {
-      background-color: #6c757d;
-      color: white;
-
-      &:hover:not(:disabled) {
-        background-color: #545b62;
-      }
-    }
-
-    &.btn-danger {
-      background-color: #dc3545;
-      color: white;
-
-      &:hover:not(:disabled) {
-        background-color: #c82333;
-      }
-    }
-
-    &.btn-sm {
-      padding: 0.25rem 0.75rem;
-      font-size: 0.85rem;
-      background-color: #f8f9fa;
-      color: #333;
-      border: 1px solid #dee2e6;
-
-      &:hover:not(:disabled) {
-        background-color: #e9ecef;
-      }
-    }
+  &.message-garage {
+    background: white;
+    border: 1px solid var(--border);
+    margin-right: auto;
   }
 }
 
+.message-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--sp-1);
+  font-size: 0.8125rem;
+
+  strong { color: var(--text); }
+}
+
+.message-time {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.message-content {
+  font-size: 0.875rem;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.5;
+}
+
+.message-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+
+  button { align-self: flex-end; }
+}
+
+// ---------------------------------------------------------------------------
+// Sticky action bar
+// ---------------------------------------------------------------------------
+.detail-actions {
+  background: white;
+  padding: var(--sp-4);
+  border-top: 1px solid var(--border);
+  margin-top: var(--sp-4);
+  border-radius: var(--radius-lg);
+}
+
+.detail-action-primary {
+  width: 100%;
+  min-height: 48px;
+  font-size: 1rem;
+  font-weight: 600;
+  justify-content: center;
+  margin-bottom: var(--sp-2);
+}
+
+.detail-actions-secondary {
+  display: flex;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+
+  .btn { flex: 1; min-width: 80px; justify-content: center; }
+}
+
+.danger-ghost { color: var(--danger) !important; }
+
 @media (max-width: 768px) {
-  .appointment-detail-container {
-    padding: 1rem;
-
-    .header {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 1rem;
-
-      .header-actions {
-        width: 100%;
-        justify-content: flex-start;
-      }
-    }
-
-    .info-grid {
-      grid-template-columns: 1fr !important;
-    }
+  .detail-actions {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 200;
+    border-radius: 0;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.1);
+    padding-bottom: calc(var(--sp-4) + env(safe-area-inset-bottom, 0px));
   }
 }
