@@ -25,3 +25,6 @@ databaseChangeLog:
       file: db/changelog/changes/011-add-signature-fields-to-quote-and-repair-order.yaml
   - include:
       file: db/changelog/changes/012-create-workshop-creation-requests.yaml
+
+  - include:
+      file: db/changelog/changes/013-garage-tva-and-workshop-catalog.yaml

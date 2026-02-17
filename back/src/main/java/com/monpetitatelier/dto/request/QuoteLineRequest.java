@@ -18,7 +18,6 @@ public class QuoteLineRequest {
     @NotNull
     private BigDecimal unitPriceHt;
 
-    @NotNull
     private BigDecimal tvaRate;
 
     private String lineType; // PART, LABOR, OTHER

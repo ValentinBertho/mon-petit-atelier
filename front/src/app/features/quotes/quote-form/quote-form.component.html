@@ -51,7 +51,7 @@
   <div class="card">
     <div class="card-header">
       <h3>Lignes du devis</h3>
-      <button type="button" class="btn btn-sm btn-primary" (click)="addLine()">Ajouter une ligne</button>
+      <div style="display:flex;gap:8px;align-items:center"><button type="button" class="btn btn-sm btn-primary" (click)="addLine()">Ajouter une ligne</button><select class="form-control" style="max-width:280px" [(ngModel)]="selectedCatalogItemId" [ngModelOptions]="{standalone: true}"><option value="">Ajouter depuis catalogue</option><option *ngFor="let item of catalogItems" [value]="item.id">{{ item.name }} · {{ item.defaultPriceHt | number:'1.2-2' }} EUR HT</option></select><button type="button" class="btn btn-sm btn-secondary" (click)="addSelectedCatalog()" [disabled]="!selectedCatalogItemId">Ajouter depuis catalogue</button></div>
     </div>
 
     <div class="lines-container" formArrayName="lines">
@@ -73,10 +73,7 @@
           </div>
           <div class="form-group line-tva">
             <select class="form-control" formControlName="tvaRate">
-              <option [value]="20">20%</option>
-              <option [value]="10">10%</option>
-              <option [value]="5.5">5.5%</option>
-              <option [value]="0">0%</option>
+              <option *ngFor="let rate of tvaOptions" [value]="rate">{{ rate }}%</option>
             </select>
           </div>
           <div class="line-total">

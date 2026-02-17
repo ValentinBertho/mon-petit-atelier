@@ -187,9 +187,13 @@ public class InvoiceController {
         if (order.getLines() != null) {
             List<InvoiceLine> invoiceLines = order.getLines().stream()
                     .map(roLine -> {
-                        BigDecimal totalHt = roLine.getTotalPrice();
-                        BigDecimal tvaRate = new BigDecimal("20.00");
-                        BigDecimal totalTtc = totalHt.add(totalHt.multiply(tvaRate).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP));
+                        BigDecimal totalHt = roLine.getTotalHt() != null ? roLine.getTotalHt() : roLine.getTotalPrice();
+                        BigDecimal tvaRate = roLine.getTvaRate() != null
+                                ? roLine.getTvaRate()
+                                : (order.getGarage() != null ? order.getGarage().getDefaultTvaRate() : new BigDecimal("20.00"));
+                        BigDecimal totalTtc = roLine.getTotalTtc() != null
+                                ? roLine.getTotalTtc()
+                                : totalHt.add(totalHt.multiply(tvaRate).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP));
                         return InvoiceLine.builder()
                                 .description(roLine.getDescription())
                                 .quantity(roLine.getQuantity())

@@ -3,6 +3,9 @@ package com.monpetitatelier.dto.request;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
+import java.math.BigDecimal;
+import java.util.List;
+
 @Data
 public class GarageRequest {
 
@@ -30,4 +33,8 @@ public class GarageRequest {
     private String subscriptionPlan;
 
     private String garageType;
+
+    private BigDecimal defaultTvaRate;
+
+    private List<BigDecimal> allowedTvaRates;
 }

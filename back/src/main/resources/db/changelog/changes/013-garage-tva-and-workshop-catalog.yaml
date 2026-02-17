@@ -1,0 +1,79 @@
+databaseChangeLog:
+  - changeSet:
+      id: 013-add-garage-tva-settings
+      author: mon-petit-atelier
+      changes:
+        - addColumn:
+            tableName: garages
+            columns:
+              - column:
+                  name: default_tva_rate
+                  type: DECIMAL(5,2)
+                  defaultValueNumeric: 20.00
+                  constraints:
+                    nullable: false
+              - column:
+                  name: allowed_tva_rates
+                  type: VARCHAR(255)
+                  defaultValue: "20.00,10.00,5.50,0.00"
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 013-create-workshop-catalog-items
+      author: mon-petit-atelier
+      changes:
+        - createTable:
+            tableName: workshop_catalog_items
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description
+                  type: VARCHAR(1000)
+              - column:
+                  name: default_price_ht
+                  type: DECIMAL(10,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: tva_rate
+                  type: DECIMAL(5,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: line_type
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: active
+                  type: BOOLEAN
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: garage_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_workshop_catalog_items_garage
+                    referencedTableName: garages
+                    referencedColumnNames: id
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
