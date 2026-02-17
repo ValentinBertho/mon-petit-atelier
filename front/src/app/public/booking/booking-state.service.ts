@@ -16,6 +16,8 @@ export interface BookingState {
   email: string;
   phone: string;
   clientNotes: string;
+  // Vehicle selection (logged-in flow)
+  vehicleId: string;
   // OTP / slot hold
   sessionToken: string;
   holdExpiresAt: string;
@@ -40,6 +42,7 @@ export class BookingStateService {
     email: '',
     phone: '',
     clientNotes: '',
+    vehicleId: '',
     sessionToken: '',
     holdExpiresAt: '',
     maskedEmail: '',

@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BookingStateService } from '../booking-state.service';
+import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-step-confirmation',
@@ -11,13 +12,14 @@ import { BookingStateService } from '../booking-state.service';
   styleUrl: './step-confirmation.component.scss'
 })
 export class StepConfirmationComponent implements OnInit {
-  currentStep = 6;
   slug = '';
+  isLoggedIn = false;
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    public bookingState: BookingStateService
+    public bookingState: BookingStateService,
+    private authService: AuthService
   ) {}
 
   ngOnInit(): void {
@@ -25,7 +27,8 @@ export class StepConfirmationComponent implements OnInit {
       || this.route.snapshot.paramMap.get('slug')
       || '';
 
-    // Only accessible after OTP confirmation
+    this.isLoggedIn = this.authService.isLoggedIn();
+
     if (!this.bookingState.state.confirmed) {
       this.router.navigate(['/garage', this.slug, 'book']);
     }

@@ -68,6 +68,24 @@ export interface ConfirmBookingRequest {
   otpCode: string;
 }
 
+export interface ClientBookingRequest {
+  startTime: string;
+  serviceId: string;
+  vehicleId?: string;
+  registrationNumber?: string;
+  vehicleBrand?: string;
+  vehicleModel?: string;
+  clientNotes?: string;
+}
+
+export interface ClientVehicle {
+  id: string;
+  registrationNumber: string;
+  brand: string;
+  model: string;
+  year?: number;
+}
+
 export interface Availability {
   id: string;
   dayOfWeek: string;

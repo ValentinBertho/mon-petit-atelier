@@ -1,14 +1,14 @@
 package com.monpetitatelier.controller;
 
 import com.monpetitatelier.dto.request.AppointmentMessageRequest;
+import com.monpetitatelier.dto.request.ClientBookingRequest;
 import com.monpetitatelier.dto.response.AppointmentMessageResponse;
 import com.monpetitatelier.entity.*;
 import com.monpetitatelier.entity.enums.*;
 import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.*;
 import com.monpetitatelier.security.UserPrincipal;
-import com.monpetitatelier.service.AppointmentMessageService;
-import com.monpetitatelier.service.PdfGeneratorService;
+import com.monpetitatelier.service.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -40,7 +41,12 @@ public class ClientPortalController {
     private final AppointmentMessageService messageService;
     private final PdfGeneratorService pdfGeneratorService;
     private final PasswordEncoder passwordEncoder;
-    private final com.monpetitatelier.service.GdprService gdprService;
+    private final GdprService gdprService;
+    // Booking dependencies
+    private final GarageManagementService garageManagementService;
+    private final AppointmentService appointmentService;
+    private final VehicleService vehicleService;
+    private final EmailService emailService;
 
     // GET /client-portal/profile - Get client profile
     @GetMapping("/profile")
@@ -775,6 +781,105 @@ public class ClientPortalController {
         prefs.put("consentWithdrawnDate", client.getConsentWithdrawnDate());
 
         return ResponseEntity.ok(prefs);
+    }
+
+    // ========== AUTHENTICATED BOOKING ==========
+
+    /**
+     * POST /client-portal/garages/{slug}/book
+     * Book an appointment directly for a logged-in client (no OTP required).
+     */
+    @PostMapping("/garages/{slug}/book")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> bookAppointment(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable String slug,
+            @Valid @RequestBody ClientBookingRequest request) {
+
+        Client client = getClientByUser(principal);
+
+        Garage garage = garageRepository.findBySlug(slug)
+                .orElseThrow(() -> new ResourceNotFoundException("Garage", "slug", slug));
+
+        // Ensure the client is associated with this garage
+        if (client.getGarages().stream().noneMatch(g -> g.getId().equals(garage.getId()))) {
+            client.getGarages().add(garage);
+            clientRepository.save(client);
+        }
+
+        // Resolve service and compute end time
+        GarageService garageService = garageManagementService.getServiceById(request.getServiceId());
+        LocalDateTime endTime = request.getStartTime().plusMinutes(garageService.getDurationMinutes());
+
+        // Check slot availability
+        if (!appointmentService.isSlotAvailable(garage.getId(), request.getStartTime(), endTime)) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("error", "Ce créneau n'est plus disponible, veuillez en choisir un autre."));
+        }
+
+        // Resolve vehicle
+        Vehicle vehicle = resolveVehicle(request, client, garage);
+
+        // Create appointment
+        Appointment appointment = Appointment.builder()
+                .startTime(request.getStartTime())
+                .endTime(endTime)
+                .status(AppointmentStatus.PENDING)
+                .clientNotes(request.getClientNotes())
+                .garage(garage)
+                .client(client)
+                .vehicle(vehicle)
+                .service(garageService)
+                .build();
+
+        Appointment saved = appointmentService.createAppointment(garage.getId(), appointment);
+
+        // Send confirmation email
+        if (client.getEmail() != null && !client.getEmail().isBlank()) {
+            try {
+                String formattedDate = saved.getStartTime()
+                        .format(DateTimeFormatter.ofPattern("dd/MM/yyyy à HH:mm"));
+                emailService.sendAppointmentConfirmationEmail(
+                        client.getEmail(), client.getFirstName(),
+                        garage.getName(), formattedDate, garageService.getName());
+            } catch (Exception ignored) {}
+        }
+
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("id", saved.getId());
+        response.put("startTime", saved.getStartTime());
+        response.put("endTime", saved.getEndTime());
+        response.put("status", saved.getStatus().name());
+        response.put("serviceName", garageService.getName());
+        response.put("garageName", garage.getName());
+        if (vehicle != null) {
+            response.put("registrationNumber", vehicle.getRegistrationNumber());
+            response.put("vehicleBrand", vehicle.getBrand());
+            response.put("vehicleModel", vehicle.getModel());
+        }
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    private Vehicle resolveVehicle(ClientBookingRequest request, Client client, Garage garage) {
+        if (request.getVehicleId() != null) {
+            return vehicleRepository.findById(request.getVehicleId())
+                    .filter(v -> v.getClient().getId().equals(client.getId()))
+                    .orElseThrow(() -> new ResourceNotFoundException("Vehicle", "id", request.getVehicleId()));
+        }
+        if (request.getRegistrationNumber() != null && !request.getRegistrationNumber().isBlank()) {
+            return vehicleService.findByRegistrationNumber(request.getRegistrationNumber())
+                    .orElseGet(() -> {
+                        Vehicle newVehicle = Vehicle.builder()
+                                .registrationNumber(request.getRegistrationNumber())
+                                .brand(request.getVehicleBrand())
+                                .model(request.getVehicleModel())
+                                .client(client)
+                                .garage(garage)
+                                .build();
+                        return vehicleService.createVehicle(garage.getId(), newVehicle);
+                    });
+        }
+        return null;
     }
 
     private Client getClientByUser(UserPrincipal principal) {

@@ -3,28 +3,32 @@
   <!-- Header -->
   <div class="booking-header">
     <h1 class="garage-name">{{ bookingState.state.garageSlug }}</h1>
-    <div class="booking-progress">
+
+    <!-- 4-step progress bar for logged-in users -->
+    <div class="booking-progress" *ngIf="isLoggedIn">
+      <div class="step completed">1. Prestation</div>
+      <div class="step completed">2. Creneau</div>
+      <div class="step completed">3. Vehicule</div>
+      <div class="step active">4. Confirmation</div>
+    </div>
+
+    <!-- 6-step progress bar for anonymous users -->
+    <div class="booking-progress" *ngIf="!isLoggedIn">
       <div class="step completed">1. Prestation</div>
       <div class="step completed">2. Creneau</div>
       <div class="step completed">3. Vehicule</div>
       <div class="step completed">4. Coordonnees</div>
-      <div class="step active">5. Confirmation</div>
+      <div class="step completed">5. Validation</div>
+      <div class="step active">6. Confirmation</div>
     </div>
   </div>
 
-  <!-- Loading -->
-  <div class="booking-content" *ngIf="loading">
-    <div class="booking-loading">
-      <div class="spinner"></div>
-      <p>Confirmation de votre rendez-vous en cours...</p>
-    </div>
-  </div>
-
-  <!-- Success -->
-  <div class="booking-content" *ngIf="!loading && success">
+  <!-- Success card -->
+  <div class="booking-content">
     <div class="confirmation-card">
       <div class="confirmation-icon">
-        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
           <polyline points="22 4 12 14.01 9 11.01"></polyline>
         </svg>
@@ -32,7 +36,7 @@
       <h2 class="confirmation-title">Rendez-vous confirme !</h2>
       <p class="confirmation-subtitle">Un email de confirmation vous a ete envoye.</p>
 
-      <!-- Summary -->
+      <!-- Recap -->
       <div class="summary">
 
         <div class="summary-section">
@@ -42,15 +46,14 @@
 
         <div class="summary-section">
           <h4 class="summary-label">Date et heure</h4>
-          <p class="summary-value">
-            <span class="capitalize">{{ formatDate(bookingState.state.selectedDate) }}</span>
-          </p>
+          <p class="summary-value capitalize">{{ formatDate(bookingState.state.selectedDate) }}</p>
           <p class="summary-value" *ngIf="bookingState.state.selectedSlot">
-            {{ formatSlotTime(bookingState.state.selectedSlot.startTime) }} - {{ formatSlotTime(bookingState.state.selectedSlot.endTime) }}
+            {{ formatSlotTime(bookingState.state.selectedSlot.startTime) }}
+            – {{ formatSlotTime(bookingState.state.selectedSlot.endTime) }}
           </p>
         </div>
 
-        <div class="summary-section">
+        <div class="summary-section" *ngIf="bookingState.state.registrationNumber">
           <h4 class="summary-label">Vehicule</h4>
           <p class="summary-value">
             {{ bookingState.state.registrationNumber }}
@@ -59,11 +62,12 @@
           </p>
         </div>
 
-        <div class="summary-section">
+        <!-- Contact info: shown only for anonymous flow -->
+        <div class="summary-section" *ngIf="!isLoggedIn && bookingState.state.firstName">
           <h4 class="summary-label">Contact</h4>
           <p class="summary-value">{{ bookingState.state.firstName }} {{ bookingState.state.lastName }}</p>
-          <p class="summary-value">{{ bookingState.state.email }}</p>
-          <p class="summary-value">{{ bookingState.state.phone }}</p>
+          <p class="summary-value" *ngIf="bookingState.state.email">{{ bookingState.state.email }}</p>
+          <p class="summary-value" *ngIf="bookingState.state.phone">{{ bookingState.state.phone }}</p>
         </div>
 
         <div class="summary-section" *ngIf="bookingState.state.clientNotes">
@@ -76,29 +80,6 @@
       <button class="btn-primary btn-full" (click)="goToGarage()" type="button">
         Retour a la page du garage
       </button>
-    </div>
-  </div>
-
-  <!-- Error -->
-  <div class="booking-content" *ngIf="!loading && !success">
-    <div class="error-card">
-      <div class="error-icon">
-        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"></circle>
-          <line x1="15" y1="9" x2="9" y2="15"></line>
-          <line x1="9" y1="9" x2="15" y2="15"></line>
-        </svg>
-      </div>
-      <h2 class="error-title">Erreur</h2>
-      <p class="error-message">{{ errorMessage }}</p>
-      <div class="error-actions">
-        <button class="btn-back" (click)="goToGarage()" type="button">
-          Retour au garage
-        </button>
-        <button class="btn-primary" (click)="retry()" type="button">
-          Reessayer
-        </button>
-      </div>
     </div>
   </div>
 

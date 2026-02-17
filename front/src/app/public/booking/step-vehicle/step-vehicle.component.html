@@ -3,76 +3,231 @@
   <!-- Header -->
   <div class="booking-header">
     <h1 class="garage-name">{{ bookingState.state.garageSlug }}</h1>
-    <div class="booking-progress">
+
+    <!-- Progress bar: 4 steps for logged-in, 6 steps for anonymous -->
+    <div class="booking-progress" *ngIf="isLoggedIn">
+      <div class="step completed">1. Prestation</div>
+      <div class="step completed">2. Creneau</div>
+      <div class="step active">3. Vehicule</div>
+      <div class="step">4. Confirmation</div>
+    </div>
+    <div class="booking-progress" *ngIf="!isLoggedIn">
       <div class="step completed">1. Prestation</div>
       <div class="step completed">2. Creneau</div>
       <div class="step active">3. Vehicule</div>
       <div class="step">4. Coordonnees</div>
-      <div class="step">5. Confirmation</div>
+      <div class="step">5. Validation</div>
+      <div class="step">6. Confirmation</div>
     </div>
   </div>
 
   <!-- Content -->
   <div class="booking-content">
-    <h2 class="step-title">Informations sur le vehicule</h2>
+    <h2 class="step-title">Votre vehicule</h2>
 
-    <form (ngSubmit)="goNext()" #vehicleForm="ngForm">
+    <!-- ======================= LOGGED-IN MODE ======================= -->
+    <ng-container *ngIf="isLoggedIn">
 
-      <div class="form-group">
-        <label class="form-label" for="registrationNumber">Immatriculation *</label>
-        <input
-          id="registrationNumber"
-          type="text"
-          class="form-input"
-          [(ngModel)]="registrationNumber"
-          name="registrationNumber"
-          placeholder="AA-123-BB"
-          required
-          #regInput="ngModel"
-        />
-        <p class="form-error" *ngIf="regInput.invalid && regInput.touched">
-          L'immatriculation est requise.
-        </p>
+      <!-- Loading spinner -->
+      <div class="booking-loading" *ngIf="loadingVehicles">
+        <div class="spinner"></div>
+        <p>Chargement de vos vehicules...</p>
       </div>
 
-      <div class="form-group">
-        <label class="form-label" for="vehicleBrand">Marque</label>
-        <input
-          id="vehicleBrand"
-          type="text"
-          class="form-input"
-          [(ngModel)]="vehicleBrand"
-          name="vehicleBrand"
-          placeholder="Ex: Renault, Peugeot, Volkswagen..."
-        />
-      </div>
+      <ng-container *ngIf="!loadingVehicles">
 
-      <div class="form-group">
-        <label class="form-label" for="vehicleModel">Modele</label>
-        <input
-          id="vehicleModel"
-          type="text"
-          class="form-input"
-          [(ngModel)]="vehicleModel"
-          name="vehicleModel"
-          placeholder="Ex: Clio, 308, Golf..."
-        />
-      </div>
+        <!-- Vehicle list -->
+        <div class="vehicle-list" *ngIf="vehicles.length > 0">
+          <p class="form-label">Selectionnez votre vehicule</p>
+          <div
+            *ngFor="let v of vehicles"
+            class="vehicle-card"
+            [class.selected]="selectedVehicleId === v.id"
+            (click)="selectVehicle(v)"
+            role="button"
+            tabindex="0"
+            (keydown.enter)="selectVehicle(v)"
+          >
+            <div class="vehicle-card-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="1" y="3" width="15" height="13" rx="2"></rect>
+                <path d="M16 8h4l3 3v5h-7V8z"></path>
+                <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                <circle cx="18.5" cy="18.5" r="2.5"></circle>
+              </svg>
+            </div>
+            <div class="vehicle-card-info">
+              <span class="vehicle-plate">{{ v.registrationNumber }}</span>
+              <span class="vehicle-desc" *ngIf="v.brand || v.model">
+                {{ v.brand }} {{ v.model }}
+              </span>
+            </div>
+            <div class="vehicle-card-check" *ngIf="selectedVehicleId === v.id">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+          </div>
+        </div>
 
-      <div class="form-actions">
-        <button class="btn-back" (click)="goBack()" type="button">
-          Retour
-        </button>
+        <!-- Add new vehicle toggle -->
         <button
-          class="btn-primary"
-          type="submit"
-          [disabled]="!isValid"
+          class="btn-add-vehicle"
+          type="button"
+          (click)="toggleNewVehicleForm()"
         >
-          Suivant
+          <span *ngIf="!showNewVehicleForm">+ Ajouter un nouveau vehicule</span>
+          <span *ngIf="showNewVehicleForm">− Annuler le nouveau vehicule</span>
         </button>
-      </div>
 
-    </form>
+        <!-- No vehicles and no form yet -->
+        <p class="hint-text" *ngIf="vehicles.length === 0 && !showNewVehicleForm">
+          Aucun vehicule enregistre. Cliquez ci-dessus pour en ajouter un.
+        </p>
+
+        <!-- New vehicle form (inline) -->
+        <div class="new-vehicle-form" *ngIf="showNewVehicleForm">
+          <div class="form-group">
+            <label class="form-label" for="newReg">Immatriculation *</label>
+            <input
+              id="newReg"
+              type="text"
+              class="form-input"
+              [(ngModel)]="registrationNumber"
+              name="registrationNumber"
+              placeholder="AA-123-BB"
+            />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="newBrand">Marque</label>
+              <input
+                id="newBrand"
+                type="text"
+                class="form-input"
+                [(ngModel)]="vehicleBrand"
+                name="vehicleBrand"
+                placeholder="Ex: Renault"
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="newModel">Modele</label>
+              <input
+                id="newModel"
+                type="text"
+                class="form-input"
+                [(ngModel)]="vehicleModel"
+                name="vehicleModel"
+                placeholder="Ex: Clio"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Notes (always visible for logged-in) -->
+        <div class="form-group" style="margin-top: 20px;">
+          <label class="form-label" for="notesLoggedIn">Notes (optionnel)</label>
+          <textarea
+            id="notesLoggedIn"
+            class="form-input"
+            [(ngModel)]="clientNotes"
+            name="clientNotes"
+            placeholder="Symptomes, informations complementaires..."
+            rows="3"
+          ></textarea>
+        </div>
+
+        <!-- Error message -->
+        <div class="error-banner" *ngIf="errorMessage">
+          {{ errorMessage }}
+          <button class="btn-back" style="margin-top: 8px;" (click)="goBack()" type="button">
+            Choisir un autre creneau
+          </button>
+        </div>
+
+        <!-- Actions -->
+        <div class="form-actions">
+          <button class="btn-back" (click)="goBack()" type="button">
+            Retour
+          </button>
+          <button
+            class="btn-primary"
+            type="button"
+            (click)="goNext()"
+            [disabled]="!isValid || bookingLoading"
+          >
+            <span *ngIf="bookingLoading">Reservation en cours...</span>
+            <span *ngIf="!bookingLoading">Confirmer le rendez-vous</span>
+          </button>
+        </div>
+
+      </ng-container>
+
+    </ng-container>
+
+    <!-- ======================= ANONYMOUS MODE ======================= -->
+    <ng-container *ngIf="!isLoggedIn">
+      <form (ngSubmit)="goNext()" #vehicleForm="ngForm">
+
+        <div class="form-group">
+          <label class="form-label" for="registrationNumber">Immatriculation *</label>
+          <input
+            id="registrationNumber"
+            type="text"
+            class="form-input"
+            [(ngModel)]="registrationNumber"
+            name="registrationNumber"
+            placeholder="AA-123-BB"
+            required
+            #regInput="ngModel"
+          />
+          <p class="form-error" *ngIf="regInput.invalid && regInput.touched">
+            L'immatriculation est requise.
+          </p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="vehicleBrand">Marque</label>
+          <input
+            id="vehicleBrand"
+            type="text"
+            class="form-input"
+            [(ngModel)]="vehicleBrand"
+            name="vehicleBrand"
+            placeholder="Ex: Renault, Peugeot, Volkswagen..."
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="vehicleModel">Modele</label>
+          <input
+            id="vehicleModel"
+            type="text"
+            class="form-input"
+            [(ngModel)]="vehicleModel"
+            name="vehicleModel"
+            placeholder="Ex: Clio, 308, Golf..."
+          />
+        </div>
+
+        <div class="form-actions">
+          <button class="btn-back" (click)="goBack()" type="button">
+            Retour
+          </button>
+          <button
+            class="btn-primary"
+            type="submit"
+            [disabled]="!isValid"
+          >
+            Suivant
+          </button>
+        </div>
+
+      </form>
+    </ng-container>
+
   </div>
 
 </div>

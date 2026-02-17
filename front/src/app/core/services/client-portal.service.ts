@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { ClientBookingRequest } from '../models/appointment.model';
 
 @Injectable({ providedIn: 'root' })
 export class ClientPortalService {
@@ -118,6 +119,10 @@ export class ClientPortalService {
     return this.http.get(`${this.apiUrl}/repair-orders/${id}/pdf`, {
       responseType: 'blob'
     });
+  }
+
+  bookAppointment(slug: string, request: ClientBookingRequest): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/garages/${slug}/book`, request);
   }
 
   exportPersonalData(): Observable<any> {
