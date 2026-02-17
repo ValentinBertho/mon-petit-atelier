@@ -19,3 +19,10 @@ logging:
   level:
     com.monpetitatelier: DEBUG
     org.springframework.security: DEBUG
+
+app:
+  mail:
+    enabled: ${MAIL_ENABLED:false}
+    provider: ${MAIL_PROVIDER:resend}
+    resend-api-key: ${RESEND_API_KEY:}
+    resend-base-url: ${RESEND_BASE_URL:https://api.resend.com}

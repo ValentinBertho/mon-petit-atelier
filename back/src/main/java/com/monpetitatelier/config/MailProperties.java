@@ -10,7 +10,10 @@ import org.springframework.context.annotation.Configuration;
 @Getter
 @Setter
 public class MailProperties {
-    private boolean enabled = false;  // Default to false (dev mode)
+    private boolean enabled = false;
+    private String provider = "smtp"; // smtp | resend
     private String from;
     private String fromName;
+    private String resendApiKey;
+    private String resendBaseUrl = "https://api.resend.com";
 }
