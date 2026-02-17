@@ -45,6 +45,15 @@ export class QuoteDetailComponent implements OnInit {
   getStatusBadgeClass(status: string): string { return 'badge badge-' + status; }
   getStatusLabel(status: string): string { return this.statusLabels[status] || status; }
 
+  canEditQuote(): boolean {
+    return !!this.quote && this.quote.status !== 'ACCEPTED';
+  }
+
+  goToEditQuote(): void {
+    if (!this.quote || !this.canEditQuote()) return;
+    this.router.navigate(['/quotes', this.quote.id, 'edit']);
+  }
+
   openSignatureModal(): void {
     this.showSignatureModal = true;
     setTimeout(() => this.initCanvas(), 0);

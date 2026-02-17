@@ -43,6 +43,17 @@ export class RepairOrderDetailComponent implements OnInit {
   getStatusBadgeClass(status: string): string { return 'badge badge-' + status; }
   getStatusLabel(status: string): string { return this.statusLabels[status] || status; }
 
+  canEditRepairOrder(): boolean {
+    if (!this.repairOrder) return false;
+    const fromAcceptedQuote = this.repairOrder.linkedQuoteStatus === 'ACCEPTED';
+    return this.repairOrder.status === 'DRAFT' && !fromAcceptedQuote;
+  }
+
+  goToEditRepairOrder(): void {
+    if (!this.repairOrder || !this.canEditRepairOrder()) return;
+    this.router.navigate(['/repair-orders', this.repairOrder.id, 'edit']);
+  }
+
   openSignatureModal(): void { this.showSignatureModal = true; setTimeout(() => this.initCanvas(), 0); }
   closeSignatureModal(): void { this.showSignatureModal = false; }
 

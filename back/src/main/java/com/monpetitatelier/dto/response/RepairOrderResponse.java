@@ -51,6 +51,8 @@ public class RepairOrderResponse {
 
     private UUID linkedQuoteId;
 
+    private String linkedQuoteStatus;
+
     private String linkedInvoiceNumber;
 
     private UUID linkedInvoiceId;

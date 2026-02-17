@@ -282,6 +282,7 @@ public class RepairOrderController {
                 .appointmentId(order.getAppointment() != null ? order.getAppointment().getId() : null)
                 .linkedQuoteNumber(linkedQuote.map(Quote::getQuoteNumber).orElse(null))
                 .linkedQuoteId(linkedQuote.map(Quote::getId).orElse(null))
+                .linkedQuoteStatus(linkedQuote.map(q -> q.getStatus().name()).orElse(null))
                 .linkedInvoiceNumber(linkedInvoice.map(Invoice::getInvoiceNumber).orElse(null))
                 .linkedInvoiceId(linkedInvoice.map(Invoice::getId).orElse(null))
                 .lines(lineResponses)

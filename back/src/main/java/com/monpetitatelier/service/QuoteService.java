@@ -62,6 +62,10 @@ public class QuoteService {
     public Quote updateQuote(UUID id, UUID garageId, Quote updates) {
         Quote quote = getQuoteById(id, garageId);
 
+        if (quote.getStatus() == QuoteStatus.ACCEPTED) {
+            throw new BadRequestException("Impossible de modifier un devis déjà validé");
+        }
+
         if (updates.getValidUntil() != null) {
             quote.setValidUntil(updates.getValidUntil());
         }

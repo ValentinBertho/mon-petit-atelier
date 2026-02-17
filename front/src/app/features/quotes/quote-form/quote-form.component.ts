@@ -177,6 +177,19 @@ export class QuoteFormComponent implements OnInit {
     this.saving = true;
     this.error = '';
 
+    if (this.isEditMode && this.quoteId) {
+      this.quoteService.updateQuote(garageId, this.quoteId, this.form.value).subscribe({
+        next: (quote) => {
+          this.router.navigate(['/quotes', quote.id]);
+        },
+        error: (err) => {
+          this.saving = false;
+          this.error = err.error?.message || 'Une erreur est survenue.';
+        }
+      });
+      return;
+    }
+
     this.quoteService.createQuote(garageId, this.form.value).subscribe({
       next: () => {
         this.router.navigate(['/quotes']);

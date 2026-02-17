@@ -19,6 +19,7 @@ export interface RepairOrder {
   appointmentId: string;
   linkedQuoteNumber: string;
   linkedQuoteId: string;
+  linkedQuoteStatus?: string;
   linkedInvoiceNumber: string;
   linkedInvoiceId: string;
   lines: RepairOrderLine[];

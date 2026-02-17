@@ -31,6 +31,9 @@
     @if (!repairOrder.linkedInvoiceId && repairOrder.status === 'COMPLETED') {
       <button class="btn btn-success detail-action-primary" (click)="createInvoice()" [disabled]="creatingInvoice">Générer la facture</button>
     }
+    @if (canEditRepairOrder()) {
+      <button class="btn btn-ghost btn-sm" (click)="goToEditRepairOrder()">Modifier l'OR</button>
+    }
     <button class="btn btn-ghost btn-sm" (click)="downloadPdf()">PDF</button>
   </div>
 

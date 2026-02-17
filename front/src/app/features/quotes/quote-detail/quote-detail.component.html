@@ -34,6 +34,9 @@
     @if (quote.status === 'ACCEPTED' && !quote.repairOrderId) {
       <button class="btn btn-success detail-action-primary" (click)="createRepairOrder()" [disabled]="creatingRepairOrder">Générer l'ordre de réparation</button>
     }
+    @if (canEditQuote()) {
+      <button class="btn btn-ghost btn-sm" (click)="goToEditQuote()">Modifier le devis</button>
+    }
     <button class="btn btn-ghost btn-sm" (click)="downloadPdf()">PDF</button>
   </div>
 

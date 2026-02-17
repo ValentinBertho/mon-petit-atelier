@@ -29,6 +29,10 @@ export class QuoteService {
         return this.http.delete<void>(`${this.apiUrl}/garages/${garageId}/quotes/${id}`);
   }
 
+  updateQuote(garageId: string, id: string, request: QuoteRequest): Observable<Quote> {
+    return this.http.put<Quote>(`${this.apiUrl}/garages/${garageId}/quotes/${id}`, request);
+  }
+
   updateStatus(garageId: string, id: string, status: string, clientSignatureDataUrl?: string): Observable<Quote> {
     const params = new HttpParams().set('status', status);
     const body = clientSignatureDataUrl ? { clientSignatureDataUrl } : null;

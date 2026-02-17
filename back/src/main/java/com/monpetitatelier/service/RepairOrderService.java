@@ -4,11 +4,13 @@ import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.Quote;
 import com.monpetitatelier.entity.RepairOrder;
 import com.monpetitatelier.entity.RepairOrderLine;
+import com.monpetitatelier.entity.enums.QuoteStatus;
 import com.monpetitatelier.entity.enums.RepairOrderStatus;
 import com.monpetitatelier.exception.BadRequestException;
 import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.ClientRepository;
 import com.monpetitatelier.repository.GarageRepository;
+import com.monpetitatelier.repository.QuoteRepository;
 import com.monpetitatelier.repository.RepairOrderRepository;
 import com.monpetitatelier.repository.VehicleRepository;
 import lombok.RequiredArgsConstructor;
@@ -33,6 +35,7 @@ public class RepairOrderService {
     private final GarageRepository garageRepository;
     private final ClientRepository clientRepository;
     private final VehicleRepository vehicleRepository;
+    private final QuoteRepository quoteRepository;
 
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd");
 
@@ -78,6 +81,16 @@ public class RepairOrderService {
     @Transactional
     public RepairOrder updateRepairOrder(UUID id, UUID garageId, RepairOrder updates) {
         RepairOrder order = getRepairOrderById(id, garageId);
+
+        quoteRepository.findByRepairOrderId(order.getId()).ifPresent(quote -> {
+            if (quote.getStatus() == QuoteStatus.ACCEPTED) {
+                throw new BadRequestException("Impossible de modifier un OR issu d'un devis validé");
+            }
+        });
+
+        if (order.getStatus() != RepairOrderStatus.DRAFT) {
+            throw new BadRequestException("Impossible de modifier cet OR après validation");
+        }
 
         if (updates.getDescription() != null) {
             order.setDescription(updates.getDescription());
