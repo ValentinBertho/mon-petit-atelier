@@ -50,6 +50,7 @@ public class DataSeeder implements CommandLineRunner {
     private final QuoteRepository quoteRepository;
     private final InvoiceRepository invoiceRepository;
     private final NotificationRepository notificationRepository;
+    private final WorkshopCatalogItemRepository workshopCatalogItemRepository;
 
     private static final String DEFAULT_PASSWORD = "Test1234!";
 
@@ -76,6 +77,8 @@ public class DataSeeder implements CommandLineRunner {
                 .description("Garage familial depuis 1985. Entretien, réparation et contrôle technique pour toutes marques.")
                 .active(true)
                 .subscriptionPlan("PRO")
+                .defaultTvaRate(new BigDecimal("20.00"))
+                .allowedTvaRates("0.00,5.50,10.00,20.00")
                 .build());
 
         Garage garage2 = garageRepository.save(Garage.builder()
@@ -91,6 +94,8 @@ public class DataSeeder implements CommandLineRunner {
                 .description("Spécialiste toutes marques. Diagnostic électronique, mécanique générale et carrosserie.")
                 .active(true)
                 .subscriptionPlan("STARTER")
+                .defaultTvaRate(new BigDecimal("20.00"))
+                .allowedTvaRates("0.00,10.00,20.00")
                 .build());
 
         // Cycle shop garage
@@ -107,6 +112,8 @@ public class DataSeeder implements CommandLineRunner {
                 .active(true)
                 .garageType(GarageType.CYCLE)
                 .subscriptionPlan("PRO")
+                .defaultTvaRate(new BigDecimal("5.50"))
+                .allowedTvaRates("0.00,5.50,10.00")
                 .build());
 
         log.info("  Garages créés : {}, {} et {}", garage1.getName(), garage2.getName(), cycleGarage.getName());
@@ -285,6 +292,26 @@ public class DataSeeder implements CommandLineRunner {
         garageServiceRepository.save(cycleRevision);
 
         log.info("  Services créés : {} pour garage 1, {} pour garage 2, {} pour cycle shop", 8, 5, 2);
+
+        // ── Catalogue atelier ───────────────────────────────────
+        saveCatalogItem(garage1, "Huile moteur 5W30 5L", "Bidon 5 litres huile moteur", "28.50", "20.00", "PART", true);
+        saveCatalogItem(garage1, "Filtre à huile", "Filtre compatible véhicules courants", "8.90", "20.00", "PART", true);
+        saveCatalogItem(garage1, "Filtre à air", "Filtre à air standard", "5.10", "20.00", "PART", true);
+        saveCatalogItem(garage1, "Main d'oeuvre standard (1h)", "Taux atelier mécanique", "55.00", "20.00", "LABOR", true);
+        saveCatalogItem(garage1, "Contrôle pollution", "Mesure des émissions et rapport", "39.00", "10.00", "OTHER", true);
+        saveCatalogItem(garage1, "Prêt véhicule de courtoisie", "Forfait journée", "0.00", "0.00", "OTHER", false);
+
+        saveCatalogItem(garage2, "Kit embrayage complet", "Kit embrayage complet toutes marques", "320.00", "20.00", "PART", true);
+        saveCatalogItem(garage2, "Volant moteur bimasse", "Remplacement volant moteur", "180.00", "20.00", "PART", true);
+        saveCatalogItem(garage2, "Main d'oeuvre intervention lourde", "Forfait 1h intervention lourde", "65.00", "20.00", "LABOR", true);
+        saveCatalogItem(garage2, "Diagnostic valise électronique", "Lecture et suppression défauts", "49.00", "10.00", "OTHER", true);
+
+        saveCatalogItem(cycleGarage, "Chambre à air 700x25", "Pièce vélo route", "8.00", "5.50", "PART", true);
+        saveCatalogItem(cycleGarage, "Patins de frein vélo", "Jeu de patins avant/arrière", "12.00", "5.50", "PART", true);
+        saveCatalogItem(cycleGarage, "Main d'oeuvre atelier vélo (30 min)", "Intervention atelier cycle", "22.00", "5.50", "LABOR", true);
+        saveCatalogItem(cycleGarage, "Réglage de sécurité offert", "Contrôle rapide offert", "0.00", "0.00", "OTHER", true);
+
+        log.info("  Articles catalogue créés : {}", 14);
 
         // ── Clients Garage 1 ─────────────────────────────────────
         Client cMarie = Client.builder()
@@ -737,7 +764,7 @@ public class DataSeeder implements CommandLineRunner {
                 .build();
         q3 = quoteRepository.save(q3);
         saveQuoteLine(q3, "Recharge gaz clim R1234yf", 1, "60.00", "20.00");
-        saveQuoteLine(q3, "Contrôle étanchéité circuit", 1, "35.00", "20.00");
+        saveQuoteLine(q3, "Contrôle étanchéité circuit", 1, "35.00", "10.00");
 
         // ── Devis Garage 2 ───────────────────────────────────────
         Quote q4 = Quote.builder()
@@ -842,7 +869,7 @@ public class DataSeeder implements CommandLineRunner {
                 .garage(garage2).client(cYanis)
                 .build();
         inv6 = invoiceRepository.save(inv6);
-        saveInvoiceLine(inv6, "Intervention annulée", 1, "230.00", "20.00");
+        saveInvoiceLine(inv6, "Intervention annulée", 1, "230.00", "10.00");
 
         log.info("  Factures créées : 3 pour garage 1, 1 pour garage 2");
 
@@ -907,6 +934,19 @@ public class DataSeeder implements CommandLineRunner {
                 .active(true).garage(garage).build());
     }
 
+    private void saveCatalogItem(Garage garage, String name, String description, String priceHt,
+                                 String tvaRate, String lineType, boolean active) {
+        workshopCatalogItemRepository.save(WorkshopCatalogItem.builder()
+                .garage(garage)
+                .name(name)
+                .description(description)
+                .defaultPriceHt(new BigDecimal(priceHt))
+                .tvaRate(new BigDecimal(tvaRate))
+                .lineType(lineType)
+                .active(active)
+                .build());
+    }
+
     private void saveAvailability(Garage garage, DayOfWeekFlag day, String start, String end, int slotMinutes) {
         availabilityRepository.save(Availability.builder()
                 .dayOfWeek(day)
@@ -929,8 +969,15 @@ public class DataSeeder implements CommandLineRunner {
     }
 
     private void saveRepairOrderLine(RepairOrder order, String desc, int qty, String unitPrice, String lineType) {
+        BigDecimal fallbackTva = order.getGarage() != null && order.getGarage().getDefaultTvaRate() != null
+                ? order.getGarage().getDefaultTvaRate()
+                : new BigDecimal("20.00");
+        saveRepairOrderLine(order, desc, qty, unitPrice, lineType, fallbackTva.toPlainString());
+    }
+
+    private void saveRepairOrderLine(RepairOrder order, String desc, int qty, String unitPrice, String lineType, String tvaRateValue) {
         BigDecimal up = new BigDecimal(unitPrice);
-        BigDecimal tvaRate = new BigDecimal("20.00");
+        BigDecimal tvaRate = new BigDecimal(tvaRateValue);
         BigDecimal totalHt = up.multiply(BigDecimal.valueOf(qty));
         BigDecimal totalTtc = totalHt.add(totalHt.multiply(tvaRate).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP));
 
@@ -954,9 +1001,10 @@ public class DataSeeder implements CommandLineRunner {
         BigDecimal tva = new BigDecimal(tvaRate);
         BigDecimal totalHt = ht.multiply(BigDecimal.valueOf(qty));
         BigDecimal totalTtc = totalHt.add(totalHt.multiply(tva).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP));
+        String computedLineType = desc.toLowerCase().contains("main d'oeuvre") ? "LABOR" : "PART";
         QuoteLine line = QuoteLine.builder()
                 .description(desc).quantity(qty).unitPriceHt(ht).tvaRate(tva)
-                .totalHt(totalHt).totalTtc(totalTtc).quote(quote).build();
+                .totalHt(totalHt).totalTtc(totalTtc).lineType(computedLineType).quote(quote).build();
         quote.getLines().add(line);
         quoteRepository.save(quote);
     }

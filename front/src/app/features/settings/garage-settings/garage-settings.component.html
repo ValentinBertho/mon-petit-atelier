@@ -1,7 +1,7 @@
 <div class="page-header">
-  <h1>Parametres du garage</h1>
+  <h1>Paramètres du garage</h1>
   <div class="actions">
-    <a routerLink="/settings/availabilities" class="btn btn-secondary">Disponibilites</a>
+    <a routerLink="/settings/availabilities" class="btn btn-secondary">Disponibilités</a>
     <a routerLink="/settings/closure-days" class="btn btn-secondary">Jours de fermeture</a>
   </div>
 </div>
@@ -12,208 +12,178 @@
 </div>
 
 <div *ngIf="!loading" class="fade-in">
-  <!-- Alerts -->
   <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
   <div class="alert alert-success" *ngIf="success">{{ success }}</div>
 
-  <!-- Tabs -->
   <div class="settings-tabs">
-    <button
-      class="tab-btn"
-      [class.active]="activeTab === 'info'"
-      (click)="setTab('info')"
-      type="button"
-    >
-      Informations
-    </button>
-    <button
-      class="tab-btn"
-      [class.active]="activeTab === 'services'"
-      (click)="setTab('services')"
-      type="button"
-    >
+    <button class="tab-btn" [class.active]="activeTab === 'info'" (click)="setTab('info')" type="button">Informations</button>
+    <button class="tab-btn" [class.active]="activeTab === 'services'" (click)="setTab('services')" type="button">
       Services
       <span class="tab-count" *ngIf="services.length > 0">{{ services.length }}</span>
     </button>
+    <button class="tab-btn" [class.active]="activeTab === 'catalog'" (click)="setTab('catalog')" type="button">
+      Catalogue atelier
+      <span class="tab-count" *ngIf="catalogItems.length > 0">{{ catalogItems.length }}</span>
+    </button>
   </div>
 
-  <!-- Tab: Info -->
-  <div *ngIf="activeTab === 'info'">
-    <div class="card">
-      <div class="card-header">
-        <h3>Informations generales</h3>
+  <div *ngIf="activeTab === 'info'" class="card">
+    <div class="card-header"><h3>Informations générales</h3></div>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nom du garage *</label>
+          <input class="form-control" formControlName="name" />
+        </div>
+        <div class="form-group">
+          <label>SIRET</label>
+          <input class="form-control" formControlName="siret" />
+        </div>
       </div>
 
-      <form [formGroup]="form" (ngSubmit)="onSubmit()">
-        <div class="form-row">
-          <div class="form-group">
-            <label for="name">Nom du garage *</label>
-            <input id="name" type="text" class="form-control" formControlName="name" placeholder="Mon Garage" />
-            <span class="error-message" *ngIf="form.get('name')?.invalid && form.get('name')?.touched">
-              Le nom est requis.
-            </span>
-          </div>
-          <div class="form-group">
-            <label for="siret">SIRET</label>
-            <input id="siret" type="text" class="form-control" formControlName="siret" placeholder="123 456 789 00012" />
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="garageType">Type d'activite</label>
-            <select id="garageType" class="form-control" formControlName="garageType">
-              <option value="AUTO">Garage automobile</option>
-              <option value="CYCLE">Atelier velo / cycle</option>
-              <option value="MULTI">Multi-activite</option>
-            </select>
-          </div>
-        </div>
-
+      <div class="form-row">
         <div class="form-group">
-          <label for="addressLine1">Adresse</label>
-          <input id="addressLine1" type="text" class="form-control" formControlName="addressLine1" placeholder="12 rue de la Paix" />
+          <label>Type d'activité</label>
+          <select class="form-control" formControlName="garageType">
+            <option value="AUTO">Garage automobile</option>
+            <option value="CYCLE">Atelier vélo / cycle</option>
+            <option value="MULTI">Multi-activité</option>
+          </select>
         </div>
+      </div>
 
+      <div class="form-group"><label>Adresse</label><input class="form-control" formControlName="addressLine1" /></div>
+      <div class="form-group"><label>Complément d'adresse</label><input class="form-control" formControlName="addressLine2" /></div>
+
+      <div class="form-row">
+        <div class="form-group"><label>Code postal</label><input class="form-control" formControlName="zipCode" /></div>
+        <div class="form-group"><label>Ville</label><input class="form-control" formControlName="city" /></div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group"><label>Téléphone</label><input class="form-control" formControlName="phone" /></div>
+        <div class="form-group"><label>Email</label><input class="form-control" formControlName="email" /></div>
+      </div>
+
+      <div class="form-group"><label>Description</label><textarea class="form-control" rows="3" formControlName="description"></textarea></div>
+
+      <div class="form-row">
         <div class="form-group">
-          <label for="addressLine2">Complement d'adresse</label>
-          <input id="addressLine2" type="text" class="form-control" formControlName="addressLine2" placeholder="Batiment B, Zone industrielle..." />
+          <label>TVA par défaut (%)</label>
+          <input type="number" step="0.01" class="form-control" formControlName="defaultTvaRate" />
         </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="zipCode">Code postal</label>
-            <input id="zipCode" type="text" class="form-control" formControlName="zipCode" placeholder="75001" />
-          </div>
-          <div class="form-group">
-            <label for="city">Ville</label>
-            <input id="city" type="text" class="form-control" formControlName="city" placeholder="Paris" />
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="phone">Telephone</label>
-            <input id="phone" type="tel" class="form-control" formControlName="phone" placeholder="01 23 45 67 89" />
-          </div>
-          <div class="form-group">
-            <label for="email">Email</label>
-            <input id="email" type="email" class="form-control" formControlName="email" placeholder="contact@mongarage.fr" />
-            <span class="error-message" *ngIf="form.get('email')?.invalid && form.get('email')?.touched">
-              Veuillez saisir un email valide.
-            </span>
-          </div>
-        </div>
-
         <div class="form-group">
-          <label for="description">Description</label>
-          <textarea id="description" class="form-control" formControlName="description" rows="3" placeholder="Decrivez votre garage, vos specialites..."></textarea>
+          <label>TVA autorisées (%)</label>
+          <input class="form-control" formControlName="allowedTvaRatesInput" placeholder="20,10,5.5,0" />
+          <small class="text-secondary">Format: valeurs séparées par des virgules.</small>
         </div>
+      </div>
 
-        <!-- Public URL -->
-        <div class="public-url-box" *ngIf="garage?.slug">
-          <div class="public-url-label">Page de reservation publique</div>
-          <div class="public-url-row">
-            <code class="public-url-value">{{ publicUrl }}</code>
-            <button type="button" class="btn btn-sm btn-secondary" (click)="copyPublicUrl()">Copier</button>
-          </div>
+      <div class="public-url-box" *ngIf="garage?.slug">
+        <div class="public-url-label">Page de réservation publique</div>
+        <div class="public-url-row">
+          <code class="public-url-value">{{ publicUrl }}</code>
+          <button type="button" class="btn btn-sm btn-secondary" (click)="copyPublicUrl()">Copier</button>
         </div>
+      </div>
 
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary" [disabled]="saving || form.invalid">
-            {{ saving ? 'Enregistrement...' : 'Enregistrer les modifications' }}
-          </button>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="saving || form.invalid">
+          {{ saving ? 'Enregistrement...' : 'Enregistrer les modifications' }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div *ngIf="activeTab === 'services'" class="card">
+    <div class="card-header">
+      <h3>Services proposés</h3>
+      <button class="btn btn-sm btn-primary" (click)="addService()" type="button">+ Ajouter un service</button>
+    </div>
+
+    <div class="service-form-panel" *ngIf="showServiceForm">
+      <form [formGroup]="serviceForm" (ngSubmit)="saveService()">
+        <div class="form-row">
+          <div class="form-group"><label>Nom *</label><input class="form-control" formControlName="name" /></div>
+          <div class="form-group"><label>Description</label><input class="form-control" formControlName="description" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Durée</label><input type="number" class="form-control" formControlName="durationMinutes" /></div>
+          <div class="form-group"><label>Prix estimé</label><input type="number" class="form-control" formControlName="estimatedPrice" /></div>
+        </div>
+        <div class="service-form-footer">
+          <button type="button" class="btn btn-secondary" (click)="cancelServiceEdit()">Annuler</button>
+          <button type="submit" class="btn btn-primary" [disabled]="savingService">{{ editingServiceId ? 'Modifier' : 'Ajouter' }}</button>
         </div>
       </form>
     </div>
+
+    <div class="services-list" *ngIf="services.length > 0 && !showServiceForm">
+      <div class="service-item" *ngFor="let s of services">
+        <div>{{ s.name }} - {{ s.estimatedPrice | number:'1.2-2' }} EUR</div>
+        <div class="service-item-actions">
+          <button class="btn btn-sm btn-ghost" (click)="toggleServiceActive(s)" type="button">{{ s.active ? 'Désactiver' : 'Activer' }}</button>
+          <button class="btn btn-sm btn-secondary" (click)="editService(s)" type="button">Modifier</button>
+          <button class="btn btn-sm btn-danger" (click)="deleteService(s.id)" type="button">Supprimer</button>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <!-- Tab: Services -->
-  <div *ngIf="activeTab === 'services'">
-    <div class="card">
-      <div class="card-header">
-        <h3>Services proposes</h3>
-        <button class="btn btn-sm btn-primary" (click)="addService()" type="button">
-          + Ajouter un service
-        </button>
-      </div>
+  <div *ngIf="activeTab === 'catalog'" class="card">
+    <div class="card-header">
+      <h3>Catalogue atelier</h3>
+      <button class="btn btn-sm btn-primary" type="button" (click)="addCatalogItem()">+ Ajouter un article</button>
+    </div>
 
-      <!-- Service Form (inline) -->
-      <div class="service-form-panel" *ngIf="showServiceForm">
-        <div class="service-form-title">
-          {{ editingServiceId ? 'Modifier le service' : 'Nouveau service' }}
+    <div class="service-form-panel" *ngIf="showCatalogForm">
+      <form [formGroup]="catalogForm" (ngSubmit)="saveCatalogItem()">
+        <div class="form-row">
+          <div class="form-group"><label>Nom *</label><input class="form-control" formControlName="name" /></div>
+          <div class="form-group"><label>Description</label><input class="form-control" formControlName="description" /></div>
         </div>
-        <form [formGroup]="serviceForm" (ngSubmit)="saveService()">
-          <div class="form-row">
-            <div class="form-group">
-              <label>Nom du service *</label>
-              <input type="text" class="form-control" formControlName="name" placeholder="Vidange, Freins, Revision..." />
-              <span class="error-message" *ngIf="serviceForm.get('name')?.invalid && serviceForm.get('name')?.touched">
-                Le nom est requis.
-              </span>
-            </div>
-            <div class="form-group">
-              <label>Description</label>
-              <input type="text" class="form-control" formControlName="description" placeholder="Description optionnelle" />
-            </div>
+        <div class="form-row">
+          <div class="form-group"><label>Prix HT</label><input type="number" step="0.01" class="form-control" formControlName="defaultPriceHt" /></div>
+          <div class="form-group">
+            <label>TVA (%)</label>
+            <select class="form-control" formControlName="tvaRate">
+              <option *ngFor="let rate of allowedTvaRates" [value]="rate">{{ rate }}%</option>
+            </select>
           </div>
-          <div class="form-row">
-            <div class="form-group">
-              <label>Duree (minutes) *</label>
-              <input type="number" class="form-control" formControlName="durationMinutes" min="15" step="15" />
-              <span class="error-message" *ngIf="serviceForm.get('durationMinutes')?.invalid && serviceForm.get('durationMinutes')?.touched">
-                Minimum 15 minutes.
-              </span>
-            </div>
-            <div class="form-group">
-              <label>Prix estime (EUR)</label>
-              <input type="number" class="form-control" formControlName="estimatedPrice" min="0" step="1" />
-            </div>
-          </div>
-          <div class="service-form-footer">
-            <button type="button" class="btn btn-secondary" (click)="cancelServiceEdit()">Annuler</button>
-            <button type="submit" class="btn btn-primary" [disabled]="savingService || serviceForm.invalid">
-              {{ savingService ? 'Enregistrement...' : (editingServiceId ? 'Modifier' : 'Ajouter') }}
-            </button>
-          </div>
-        </form>
-      </div>
-
-      <!-- Services List -->
-      <div class="services-list" *ngIf="services.length > 0 && !showServiceForm">
-        <div class="service-item" *ngFor="let s of services">
-          <div class="service-item-content">
-            <div class="service-item-header">
-              <span class="service-item-name">{{ s.name }}</span>
-              <span
-                class="badge"
-                [class.badge-COMPLETED]="s.active"
-                [class.badge-CANCELLED]="!s.active"
-              >
-                {{ s.active ? 'Actif' : 'Inactif' }}
-              </span>
-            </div>
-            <div class="service-item-desc" *ngIf="s.description">{{ s.description }}</div>
-            <div class="service-item-meta">
-              <span class="meta-tag">{{ s.durationMinutes }} min</span>
-              <span class="meta-tag">{{ s.estimatedPrice | number:'1.2-2' }} EUR</span>
-            </div>
-          </div>
-          <div class="service-item-actions">
-            <button class="btn btn-sm btn-ghost" (click)="toggleServiceActive(s)" type="button">
-              {{ s.active ? 'Desactiver' : 'Activer' }}
-            </button>
-            <button class="btn btn-sm btn-secondary" (click)="editService(s)" type="button">Modifier</button>
-            <button class="btn btn-sm btn-danger" (click)="deleteService(s.id)" type="button">Supprimer</button>
+          <div class="form-group">
+            <label>Type</label>
+            <select class="form-control" formControlName="lineType">
+              <option *ngFor="let lt of lineTypes" [value]="lt">{{ lt }}</option>
+            </select>
           </div>
         </div>
-      </div>
+        <div class="service-form-footer">
+          <button class="btn btn-secondary" type="button" (click)="cancelCatalogEdit()">Annuler</button>
+          <button class="btn btn-primary" type="submit" [disabled]="savingCatalog">{{ editingCatalogId ? 'Modifier' : 'Ajouter' }}</button>
+        </div>
+      </form>
+    </div>
 
-      <!-- Empty state -->
-      <div class="empty-state" *ngIf="services.length === 0 && !showServiceForm">
-        <p>Aucun service configure. Ajoutez vos services pour permettre la prise de rendez-vous en ligne.</p>
-        <button class="btn btn-primary" (click)="addService()" type="button">Ajouter un service</button>
+    <div class="services-list" *ngIf="catalogItems.length > 0 && !showCatalogForm">
+      <div class="service-item" *ngFor="let item of catalogItems">
+        <div>
+          {{ item.name }} · {{ item.lineType }} · {{ item.defaultPriceHt | number:'1.2-2' }} EUR HT · TVA {{ item.tvaRate }}%
+          <span class="badge" [class.badge-COMPLETED]="item.active" [class.badge-CANCELLED]="!item.active">
+            {{ item.active ? 'Actif' : 'Inactif' }}
+          </span>
+        </div>
+        <div class="service-item-actions">
+          <button class="btn btn-sm btn-ghost" type="button" (click)="toggleCatalogItemActive(item)">{{ item.active ? 'Désactiver' : 'Activer' }}</button>
+          <button class="btn btn-sm btn-secondary" type="button" (click)="editCatalogItem(item)">Modifier</button>
+          <button class="btn btn-sm btn-danger" type="button" (click)="deleteCatalogItem(item.id)">Supprimer</button>
+        </div>
       </div>
+    </div>
+
+    <div class="empty-state" *ngIf="catalogItems.length === 0 && !showCatalogForm">
+      <p>Aucun article dans le catalogue atelier.</p>
+      <button class="btn btn-primary" type="button" (click)="addCatalogItem()">Ajouter un article</button>
     </div>
   </div>
 </div>

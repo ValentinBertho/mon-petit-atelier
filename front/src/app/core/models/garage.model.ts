@@ -16,6 +16,8 @@ export interface Garage {
   active: boolean;
   garageType: string;
   subscriptionPlan: string;
+  defaultTvaRate: number;
+  allowedTvaRates: number[];
   createdAt: string;
 }
 
@@ -40,4 +42,25 @@ export interface GarageServiceModel {
   durationMinutes: number;
   estimatedPrice: number;
   active: boolean;
+}
+
+
+export interface WorkshopCatalogItem {
+  id: string;
+  name: string;
+  description?: string;
+  defaultPriceHt: number;
+  tvaRate: number;
+  lineType: "PART" | "LABOR" | "OTHER";
+  active: boolean;
+  createdAt: string;
+}
+
+export interface WorkshopCatalogItemRequest {
+  name: string;
+  description?: string;
+  defaultPriceHt: number;
+  tvaRate: number;
+  lineType: "PART" | "LABOR" | "OTHER";
+  active?: boolean;
 }

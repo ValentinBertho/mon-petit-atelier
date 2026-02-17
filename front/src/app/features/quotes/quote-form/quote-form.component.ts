@@ -1,18 +1,20 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, FormArray, Validators } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormGroup, FormArray, Validators, FormsModule } from '@angular/forms';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { QuoteService } from '../../../core/services/quote.service';
 import { ClientService } from '../../../core/services/client.service';
 import { VehicleService } from '../../../core/services/vehicle.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { GarageService } from '../../../core/services/garage.service';
 import { Client } from '../../../core/models/client.model';
 import { Vehicle } from '../../../core/models/vehicle.model';
+import { WorkshopCatalogItem } from '../../../core/models/garage.model';
 
 @Component({
   selector: 'app-quote-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterLink],
   templateUrl: './quote-form.component.html',
   styleUrl: './quote-form.component.scss'
 })
@@ -21,6 +23,7 @@ export class QuoteFormComponent implements OnInit {
   private quoteService = inject(QuoteService);
   private clientService = inject(ClientService);
   private vehicleService = inject(VehicleService);
+  private garageService = inject(GarageService);
   private authService = inject(AuthService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
@@ -28,40 +31,34 @@ export class QuoteFormComponent implements OnInit {
   form!: FormGroup;
   clients: Client[] = [];
   vehicles: Vehicle[] = [];
+  catalogItems: WorkshopCatalogItem[] = [];
+  tvaOptions: number[] = [20, 10, 5.5, 0];
+  defaultTvaRate = 20;
   saving = false;
   error = '';
   quoteId: string | null = null;
   isEditMode = false;
   lineTypes = ['PART', 'LABOR', 'OTHER'];
+  selectedCatalogItemId = "";
 
   ngOnInit(): void {
-    // Check if we're in edit mode
     this.quoteId = this.route.snapshot.paramMap.get('id');
     this.isEditMode = !!this.quoteId;
-
-    // Default valid until 30 days from now
     const defaultValidUntil = new Date();
     defaultValidUntil.setDate(defaultValidUntil.getDate() + 30);
 
-    this.form = this.fb.group({
-      clientId: ['', Validators.required],
-      vehicleId: [''],
-      validUntil: [defaultValidUntil.toISOString().split('T')[0]],
-      notes: [''],
-      lines: this.fb.array([])
-    });
+    this.form = this.fb.group({ clientId: ['', Validators.required], vehicleId: [''], validUntil: [defaultValidUntil.toISOString().split('T')[0]], notes: [''], lines: this.fb.array([]) });
 
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
+    this.garageService.getGarage(garageId).subscribe({ next: (garage) => { this.defaultTvaRate = garage.defaultTvaRate ?? 20; this.tvaOptions = garage.allowedTvaRates?.length ? garage.allowedTvaRates : this.tvaOptions; } });
+    this.garageService.getCatalogItems(garageId).subscribe({ next: (items) => this.catalogItems = items });
+
     this.clientService.getClients(garageId, 0, 1000).subscribe({
       next: (data) => {
         this.clients = data.content || [];
-
-        // Load quote data if editing
-        if (this.isEditMode && this.quoteId) {
-          this.loadQuoteData(garageId, this.quoteId);
-        }
+        if (this.isEditMode && this.quoteId) this.loadQuoteData(garageId, this.quoteId);
       }
     });
   }
@@ -69,147 +66,35 @@ export class QuoteFormComponent implements OnInit {
   private loadQuoteData(garageId: string, quoteId: string): void {
     this.quoteService.getQuote(garageId, quoteId).subscribe({
       next: (quote) => {
-        // Patch form with quote data
-        this.form.patchValue({
-          clientId: quote.clientId,
-          vehicleId: quote.vehicleId || '',
-          validUntil: quote.validUntil?.split('T')[0] || '',
-          notes: quote.notes || ''
-        });
-
-        // Load vehicles for the client
-        if (quote.clientId) {
-          this.vehicleService.getByClient(garageId, quote.clientId).subscribe({
-            next: (vehicles) => this.vehicles = vehicles
-          });
-        }
-
-        // Load existing lines
-        if (quote.lines && quote.lines.length > 0) {
-          quote.lines.forEach(line => {
-            this.lines.push(this.fb.group({
-              description: [line.description || '', Validators.required],
-              quantity: [line.quantity || 1, [Validators.required, Validators.min(1)]],
-              unitPriceHt: [line.unitPriceHt || 0, [Validators.required, Validators.min(0)]],
-              tvaRate: [line.tvaRate || 20, Validators.required],
-              lineType: [line.lineType || 'PART', Validators.required]
-            }));
-          });
-        }
+        this.form.patchValue({ clientId: quote.clientId, vehicleId: quote.vehicleId || '', validUntil: quote.validUntil?.split('T')[0] || '', notes: quote.notes || '' });
+        if (quote.clientId) this.vehicleService.getByClient(garageId, quote.clientId).subscribe({ next: (vehicles) => this.vehicles = vehicles });
+        if (quote.lines?.length) quote.lines.forEach(line => this.lines.push(this.fb.group({ description: [line.description || '', Validators.required], quantity: [line.quantity || 1, [Validators.required, Validators.min(1)]], unitPriceHt: [line.unitPriceHt || 0, [Validators.required, Validators.min(0)]], tvaRate: [line.tvaRate ?? this.defaultTvaRate, Validators.required], lineType: [line.lineType || 'PART', Validators.required] })));
       },
-      error: (err) => {
-        this.error = 'Erreur lors du chargement du devis';
-      }
+      error: () => this.error = 'Erreur lors du chargement du devis'
     });
   }
 
-  get lines(): FormArray {
-    return this.form.get('lines') as FormArray;
-  }
-
-  getSelectedClientName(): string {
-    const clientId = this.form.get('clientId')?.value;
-    const c = this.clients.find(x => x.id === clientId);
-    return c ? `${c.firstName} ${c.lastName}` : '-';
-  }
-
-  getSelectedVehicleName(): string {
-    const vehicleId = this.form.get('vehicleId')?.value;
-    const v = this.vehicles.find(x => x.id === vehicleId);
-    return v ? `${v.registrationNumber} - ${v.brand} ${v.model}` : '-';
-  }
-
-  onClientChange(): void {
-    const clientId = this.form.get('clientId')?.value;
-    const garageId = this.authService.getGarageId();
-    if (!garageId || !clientId) {
-      this.vehicles = [];
-      return;
-    }
-
-    this.vehicleService.getByClient(garageId, clientId).subscribe({
-      next: (vehicles) => this.vehicles = vehicles
-    });
-  }
-
-  addLine(): void {
-    this.lines.push(this.fb.group({
-      description: ['', Validators.required],
-      quantity: [1, [Validators.required, Validators.min(1)]],
-      unitPriceHt: [0, [Validators.required, Validators.min(0)]],
-      tvaRate: [20, Validators.required],
-      lineType: ['PART', Validators.required]
-    }));
-  }
-
-  removeLine(index: number): void {
-    this.lines.removeAt(index);
-  }
-
-  getLineHt(index: number): number {
-    const line = this.lines.at(index);
-    return (line.get('quantity')?.value || 0) * (line.get('unitPriceHt')?.value || 0);
-  }
-
-  getLineTtc(index: number): number {
-    const ht = this.getLineHt(index);
-    const tva = this.lines.at(index).get('tvaRate')?.value || 0;
-    return ht * (1 + tva / 100);
-  }
-
-  getTotalHt(): number {
-    let total = 0;
-    for (let i = 0; i < this.lines.length; i++) {
-      total += this.getLineHt(i);
-    }
-    return total;
-  }
-
-  getTotalTva(): number {
-    return this.getTotalTtc() - this.getTotalHt();
-  }
-
-  getTotalTtc(): number {
-    let total = 0;
-    for (let i = 0; i < this.lines.length; i++) {
-      total += this.getLineTtc(i);
-    }
-    return total;
-  }
+  get lines(): FormArray { return this.form.get('lines') as FormArray; }
+  getSelectedClientName(): string { const id=this.form.get('clientId')?.value; const c=this.clients.find(x=>x.id===id); return c ? `${c.firstName} ${c.lastName}` : "-"; }
+  getSelectedVehicleName(): string { const id=this.form.get('vehicleId')?.value; const v=this.vehicles.find(x=>x.id===id); return v ? `${v.registrationNumber} - ${v.brand} ${v.model}` : "-"; }
+  onClientChange(): void { const clientId = this.form.get('clientId')?.value; const garageId = this.authService.getGarageId(); if (!garageId || !clientId) { this.vehicles = []; return; } this.vehicleService.getByClient(garageId, clientId).subscribe({ next: (vehicles) => this.vehicles = vehicles }); }
+  addLine(): void { this.lines.push(this.fb.group({ description: ['', Validators.required], quantity: [1, [Validators.required, Validators.min(1)]], unitPriceHt: [0, [Validators.required, Validators.min(0)]], tvaRate: [this.defaultTvaRate, Validators.required], lineType: ['PART', Validators.required] })); }
+  addFromCatalog(item: WorkshopCatalogItem): void { this.lines.push(this.fb.group({ description: [item.name, Validators.required], quantity: [1, [Validators.required, Validators.min(1)]], unitPriceHt: [item.defaultPriceHt, [Validators.required, Validators.min(0)]], tvaRate: [item.tvaRate ?? this.defaultTvaRate, Validators.required], lineType: [item.lineType || 'PART', Validators.required] })); }
+  addSelectedCatalog(): void { const item = this.catalogItems.find(x => x.id === this.selectedCatalogItemId); if (!item) return; this.addFromCatalog(item); this.selectedCatalogItemId = ""; }
+  removeLine(index: number): void { this.lines.removeAt(index); }
+  getLineHt(index: number): number { const l = this.lines.at(index); return (l.get('quantity')?.value || 0) * (l.get('unitPriceHt')?.value || 0); }
+  getLineTtc(index: number): number { const ht = this.getLineHt(index); const tva = this.lines.at(index).get('tvaRate')?.value || 0; return ht * (1 + tva / 100); }
+  getTotalHt(): number { return this.lines.controls.reduce((sum, _, i) => sum + this.getLineHt(i), 0); }
+  getTotalTtc(): number { return this.lines.controls.reduce((sum, _, i) => sum + this.getLineTtc(i), 0); }
+  getTotalTva(): number { return this.getTotalTtc() - this.getTotalHt(); }
 
   onSubmit(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-
-    const garageId = this.authService.getGarageId();
-    if (!garageId) return;
-
-    this.saving = true;
-    this.error = '';
-
-    if (this.isEditMode && this.quoteId) {
-      this.quoteService.updateQuote(garageId, this.quoteId, this.form.value).subscribe({
-        next: (quote) => {
-          this.router.navigate(['/quotes', quote.id]);
-        },
-        error: (err) => {
-          this.saving = false;
-          this.error = err.error?.message || 'Une erreur est survenue.';
-        }
-      });
-      return;
-    }
-
-    this.quoteService.createQuote(garageId, this.form.value).subscribe({
-      next: () => {
-        this.router.navigate(['/quotes']);
-      },
-      error: (err) => {
-        this.saving = false;
-        this.error = err.error?.message || 'Une erreur est survenue.';
-      }
-    });
+    if (this.form.invalid) { this.form.markAllAsTouched(); return; }
+    const garageId = this.authService.getGarageId(); if (!garageId) return;
+    this.saving = true; this.error = '';
+    const obs = this.isEditMode && this.quoteId
+      ? this.quoteService.updateQuote(garageId, this.quoteId, this.form.value)
+      : this.quoteService.createQuote(garageId, this.form.value);
+    obs.subscribe({ next: (quote) => this.router.navigate([this.isEditMode ? '/quotes/' + quote.id : '/quotes']), error: (err) => { this.saving = false; this.error = err.error?.message || 'Une erreur est survenue.'; } });
   }
 }

@@ -9,6 +9,7 @@ import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.repository.UserRepository;
 import com.monpetitatelier.repository.WorkshopCreationRequestRepository;
+import com.monpetitatelier.service.AuthService;
 import com.monpetitatelier.entity.WorkshopCreationRequest;
 import com.monpetitatelier.entity.enums.WorkshopRequestStatus;
 import jakarta.validation.Valid;
@@ -35,6 +36,7 @@ public class AdminController {
     private final GarageRepository garageRepository;
     private final PasswordEncoder passwordEncoder;
     private final WorkshopCreationRequestRepository workshopCreationRequestRepository;
+    private final AuthService authService;
 
     @GetMapping("/users")
     public ResponseEntity<List<Map<String, Object>>> listUsers() {
@@ -240,13 +242,100 @@ public class AdminController {
         WorkshopCreationRequest workshopRequest = workshopCreationRequestRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("WorkshopCreationRequest", "id", id));
 
+        WorkshopRequestStatus previousStatus = workshopRequest.getStatus();
         String statusRaw = request.getOrDefault("status", "PENDING");
-        workshopRequest.setStatus(WorkshopRequestStatus.valueOf(statusRaw));
+        WorkshopRequestStatus newStatus = WorkshopRequestStatus.valueOf(statusRaw);
+
+        workshopRequest.setStatus(newStatus);
         workshopRequest.setAdminNote(request.getOrDefault("adminNote", workshopRequest.getAdminNote()));
 
+        UUID createdGarageId = null;
+        UUID createdUserId = null;
+        boolean firstConnectionEmailSent = false;
+
+        if (newStatus == WorkshopRequestStatus.APPROVED && previousStatus != WorkshopRequestStatus.APPROVED) {
+            Garage createdGarage = createGarageFromWorkshopRequest(workshopRequest);
+            createdGarageId = createdGarage.getId();
+
+            User ownerUser = createOrUpdateOwnerFromWorkshopRequest(workshopRequest, createdGarage);
+            createdUserId = ownerUser.getId();
+
+            try {
+                authService.sendFirstConnectionEmail(ownerUser.getEmail());
+                firstConnectionEmailSent = true;
+            } catch (Exception ignored) {
+                firstConnectionEmailSent = false;
+            }
+        }
+
         WorkshopCreationRequest saved = workshopCreationRequestRepository.save(workshopRequest);
-        return ResponseEntity.ok(mapWorkshopRequest(saved));
+        Map<String, Object> response = mapWorkshopRequest(saved);
+        response.put("createdGarageId", createdGarageId);
+        response.put("createdOwnerUserId", createdUserId);
+        response.put("firstConnectionEmailSent", firstConnectionEmailSent);
+        return ResponseEntity.ok(response);
     }
+
+
+    private Garage createGarageFromWorkshopRequest(WorkshopCreationRequest workshopRequest) {
+        Optional<Garage> existingGarage = garageRepository.findAll().stream()
+                .filter(g -> Objects.equals(g.getName(), workshopRequest.getWorkshopName()))
+                .filter(g -> Objects.equals(g.getEmail(), workshopRequest.getEmail()))
+                .findFirst();
+        if (existingGarage.isPresent()) {
+            return existingGarage.get();
+        }
+
+        String baseSlug = generateSlug(workshopRequest.getWorkshopName());
+        String finalSlug = baseSlug;
+        int counter = 1;
+        while (garageRepository.findBySlug(finalSlug).isPresent()) {
+            finalSlug = baseSlug + "-" + counter;
+            counter++;
+        }
+
+        Garage garage = Garage.builder()
+                .name(workshopRequest.getWorkshopName())
+                .slug(finalSlug)
+                .city(workshopRequest.getCity())
+                .phone(workshopRequest.getPhone())
+                .email(workshopRequest.getEmail())
+                .description(workshopRequest.getMessage())
+                .garageType(GarageType.AUTO)
+                .subscriptionPlan("STARTER")
+                .active(true)
+                .build();
+
+        return garageRepository.save(garage);
+    }
+
+    private User createOrUpdateOwnerFromWorkshopRequest(WorkshopCreationRequest workshopRequest, Garage garage) {
+        Optional<User> existingUser = userRepository.findByEmail(workshopRequest.getEmail());
+        if (existingUser.isPresent()) {
+            User user = existingUser.get();
+            user.setFirstName(workshopRequest.getContactFirstName());
+            user.setLastName(workshopRequest.getContactLastName());
+            user.setPhone(workshopRequest.getPhone());
+            user.setRole(UserRole.GARAGE_OWNER);
+            user.setGarage(garage);
+            user.setEnabled(true);
+            return userRepository.save(user);
+        }
+
+        User owner = User.builder()
+                .email(workshopRequest.getEmail())
+                .password(passwordEncoder.encode(UUID.randomUUID().toString()))
+                .firstName(workshopRequest.getContactFirstName())
+                .lastName(workshopRequest.getContactLastName())
+                .phone(workshopRequest.getPhone())
+                .role(UserRole.GARAGE_OWNER)
+                .garage(garage)
+                .enabled(true)
+                .build();
+
+        return userRepository.save(owner);
+    }
+
     private String generateSlug(String name) {
         String normalized = Normalizer.normalize(name, Normalizer.Form.NFD);
         String slug = normalized.replaceAll("\\p{M}", ""); // Remove accents

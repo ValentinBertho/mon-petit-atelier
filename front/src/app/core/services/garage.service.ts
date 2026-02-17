@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Garage, GaragePublic, GarageServiceModel } from '../models/garage.model';
+import { Garage, GaragePublic, GarageServiceModel, WorkshopCatalogItem, WorkshopCatalogItemRequest } from '../models/garage.model';
 import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
@@ -37,4 +37,21 @@ export class GarageService {
   deleteService(garageId: string, serviceId: string): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/garages/${garageId}/services/${serviceId}`);
   }
+
+  getCatalogItems(garageId: string, includeInactive = false): Observable<WorkshopCatalogItem[]> {
+    return this.http.get<WorkshopCatalogItem[]>(`${this.apiUrl}/garages/${garageId}/catalog-items?includeInactive=${includeInactive}`);
+  }
+
+  addCatalogItem(garageId: string, item: WorkshopCatalogItemRequest): Observable<WorkshopCatalogItem> {
+    return this.http.post<WorkshopCatalogItem>(`${this.apiUrl}/garages/${garageId}/catalog-items`, item);
+  }
+
+  updateCatalogItem(garageId: string, itemId: string, item: WorkshopCatalogItemRequest): Observable<WorkshopCatalogItem> {
+    return this.http.put<WorkshopCatalogItem>(`${this.apiUrl}/garages/${garageId}/catalog-items/${itemId}`, item);
+  }
+
+  deleteCatalogItem(garageId: string, itemId: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/garages/${garageId}/catalog-items/${itemId}`);
+  }
 }
+

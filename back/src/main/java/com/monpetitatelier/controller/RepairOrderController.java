@@ -10,6 +10,7 @@ import com.monpetitatelier.repository.InvoiceRepository;
 import com.monpetitatelier.repository.QuoteRepository;
 import com.monpetitatelier.service.AppointmentService;
 import com.monpetitatelier.service.ClientService;
+import com.monpetitatelier.service.GarageManagementService;
 import com.monpetitatelier.service.PdfGeneratorService;
 import com.monpetitatelier.service.RepairOrderService;
 import com.monpetitatelier.service.VehicleService;
@@ -43,6 +44,7 @@ public class RepairOrderController {
     private final VehicleService vehicleService;
     private final AppointmentService appointmentService;
     private final QuoteRepository quoteRepository;
+    private final GarageManagementService garageManagementService;
     private final InvoiceRepository invoiceRepository;
 
     @GetMapping
@@ -83,18 +85,21 @@ public class RepairOrderController {
         if (request.getLines() != null) {
             List<RepairOrderLine> lines = request.getLines().stream()
                     .map(lineReq -> {
+                        BigDecimal resolvedTvaRate = lineReq.getTvaRate() != null
+                                ? lineReq.getTvaRate()
+                                : garageManagementService.getGarageById(garageId).getDefaultTvaRate();
                         BigDecimal totalHt = lineReq.getUnitPrice().multiply(BigDecimal.valueOf(lineReq.getQuantity()));
-                        BigDecimal totalTtc = totalHt.add(totalHt.multiply(lineReq.getTvaRate()).divide(BigDecimal.valueOf(100)));
+                        BigDecimal totalTtc = totalHt.add(totalHt.multiply(resolvedTvaRate).divide(BigDecimal.valueOf(100)));
 
                         return RepairOrderLine.builder()
                                 .description(lineReq.getDescription())
                                 .quantity(lineReq.getQuantity())
                                 .unitPrice(lineReq.getUnitPrice())
-                                .tvaRate(lineReq.getTvaRate())
+                                .tvaRate(resolvedTvaRate)
                                 .totalHt(totalHt)
                                 .totalTtc(totalTtc)
                                 .totalPrice(totalTtc)
-                                .lineType(lineReq.getLineType())
+                                .lineType(lineReq.getLineType() != null ? lineReq.getLineType() : "PART")
                                 .repairOrder(order)
                                 .build();
                     })
@@ -121,18 +126,21 @@ public class RepairOrderController {
         if (request.getLines() != null) {
             List<RepairOrderLine> lines = request.getLines().stream()
                     .map(lineReq -> {
+                        BigDecimal resolvedTvaRate = lineReq.getTvaRate() != null
+                                ? lineReq.getTvaRate()
+                                : garageManagementService.getGarageById(garageId).getDefaultTvaRate();
                         BigDecimal totalHt = lineReq.getUnitPrice().multiply(BigDecimal.valueOf(lineReq.getQuantity()));
-                        BigDecimal totalTtc = totalHt.add(totalHt.multiply(lineReq.getTvaRate()).divide(BigDecimal.valueOf(100)));
+                        BigDecimal totalTtc = totalHt.add(totalHt.multiply(resolvedTvaRate).divide(BigDecimal.valueOf(100)));
 
                         return RepairOrderLine.builder()
                                 .description(lineReq.getDescription())
                                 .quantity(lineReq.getQuantity())
                                 .unitPrice(lineReq.getUnitPrice())
-                                .tvaRate(lineReq.getTvaRate())
+                                .tvaRate(resolvedTvaRate)
                                 .totalHt(totalHt)
                                 .totalTtc(totalTtc)
                                 .totalPrice(totalTtc)
-                                .lineType(lineReq.getLineType())
+                                .lineType(lineReq.getLineType() != null ? lineReq.getLineType() : "PART")
                                 .build();
                     })
                     .collect(Collectors.toList());
