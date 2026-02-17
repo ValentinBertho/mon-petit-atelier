@@ -107,6 +107,18 @@ export class QuoteFormComponent implements OnInit {
     return this.form.get('lines') as FormArray;
   }
 
+  getSelectedClientName(): string {
+    const clientId = this.form.get('clientId')?.value;
+    const c = this.clients.find(x => x.id === clientId);
+    return c ? `${c.firstName} ${c.lastName}` : '-';
+  }
+
+  getSelectedVehicleName(): string {
+    const vehicleId = this.form.get('vehicleId')?.value;
+    const v = this.vehicles.find(x => x.id === vehicleId);
+    return v ? `${v.registrationNumber} - ${v.brand} ${v.model}` : '-';
+  }
+
   onClientChange(): void {
     const clientId = this.form.get('clientId')?.value;
     const garageId = this.authService.getGarageId();

@@ -11,6 +11,23 @@
     <div class="journey-step">Étape 2/6 · Valider le devis avec signature client</div>
   </div>
 
+
+  <div class="card">
+    <h3>Navigation documents</h3>
+    <div class="doc-links">
+      @if (quote.appointmentId) {
+        <a [routerLink]="['/appointments', quote.appointmentId]" class="doc-pill">RDV</a>
+      }
+      <span class="doc-pill active">Devis</span>
+      @if (quote.repairOrderId) {
+        <a [routerLink]="['/repair-orders', quote.repairOrderId]" class="doc-pill">OR {{ quote.repairOrderNumber }}</a>
+      }
+      @if (quote.linkedInvoiceId) {
+        <a [routerLink]="['/invoices', quote.linkedInvoiceId]" class="doc-pill">Facture {{ quote.linkedInvoiceNumber }}</a>
+      }
+    </div>
+  </div>
+
   <div class="card">
     <h3>Total TTC : {{ quote.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</h3>
     @if (quote.lines.length) {

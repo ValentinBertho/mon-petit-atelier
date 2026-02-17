@@ -227,6 +227,42 @@ public class AppointmentService {
     }
 
     @Transactional
+    public Appointment updateAppointment(UUID garageId, UUID id, Appointment updates) {
+        Appointment appointment = appointmentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", id));
+
+        if (updates.getStartTime() != null) {
+            if (updates.getStartTime().isBefore(LocalDateTime.now())) {
+                throw new IllegalArgumentException("Impossible de déplacer un rendez-vous dans le passé.");
+            }
+            appointment.setStartTime(updates.getStartTime());
+        }
+        if (updates.getEndTime() != null) {
+            appointment.setEndTime(updates.getEndTime());
+        }
+        if (updates.getClientNotes() != null) {
+            appointment.setClientNotes(updates.getClientNotes());
+        }
+        if (updates.getVehicle() != null) {
+            appointment.setVehicle(updates.getVehicle());
+        }
+        if (updates.getService() != null) {
+            appointment.setService(updates.getService());
+        }
+        if (updates.getMechanic() != null) {
+            appointment.setMechanic(updates.getMechanic());
+        }
+
+        long overlapping = appointmentRepository.countOverlappingExcludingAppointment(
+                garageId, appointment.getStartTime(), appointment.getEndTime(), appointment.getId());
+        if (overlapping > 0) {
+            throw new SlotNotAvailableException("Ce créneau n'est plus disponible.");
+        }
+
+        return appointmentRepository.save(appointment);
+    }
+
+    @Transactional
     public void deleteAppointment(UUID id) {
         Appointment appointment = appointmentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", id));

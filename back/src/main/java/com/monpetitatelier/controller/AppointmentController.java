@@ -5,11 +5,15 @@ import com.monpetitatelier.dto.response.AppointmentResponse;
 import com.monpetitatelier.dto.response.TimeSlotResponse;
 import com.monpetitatelier.entity.Appointment;
 import com.monpetitatelier.entity.GarageService;
+import com.monpetitatelier.entity.Invoice;
+import com.monpetitatelier.entity.Quote;
 import com.monpetitatelier.entity.RepairOrder;
 import com.monpetitatelier.entity.User;
 import com.monpetitatelier.entity.enums.AppointmentStatus;
 import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.AppointmentRepository;
+import com.monpetitatelier.repository.InvoiceRepository;
+import com.monpetitatelier.repository.QuoteRepository;
 import com.monpetitatelier.repository.RepairOrderRepository;
 import com.monpetitatelier.repository.UserRepository;
 import com.monpetitatelier.dto.request.AppointmentMessageRequest;
@@ -51,6 +55,8 @@ public class AppointmentController {
     private final RepairOrderRepository repairOrderRepository;
     private final AppointmentRepository appointmentRepository;
     private final UserRepository userRepository;
+    private final QuoteRepository quoteRepository;
+    private final InvoiceRepository invoiceRepository;
 
     @GetMapping
     public ResponseEntity<?> listAppointments(
@@ -147,6 +153,42 @@ public class AppointmentController {
         return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(saved));
     }
 
+
+    @PatchMapping("/{id}")
+    @Transactional
+    public ResponseEntity<AppointmentResponse> updateAppointment(@PathVariable UUID garageId,
+                                                                 @PathVariable UUID id,
+                                                                 @RequestBody AppointmentRequest request) {
+        Appointment appointment = appointmentService.getAppointmentById(id);
+
+        if (request.getStartTime() != null) {
+            appointment.setStartTime(request.getStartTime());
+            int duration = appointment.getService() != null ? appointment.getService().getDurationMinutes() : 60;
+            appointment.setEndTime(request.getStartTime().plusMinutes(duration));
+        }
+        if (request.getClientNotes() != null) {
+            appointment.setClientNotes(request.getClientNotes());
+        }
+        if (request.getVehicleId() != null) {
+            appointment.setVehicle(vehicleService.getVehicleById(request.getVehicleId(), garageId));
+        }
+        if (request.getServiceId() != null) {
+            GarageService service = garageManagementService.getServiceById(request.getServiceId());
+            appointment.setService(service);
+            if (appointment.getStartTime() != null) {
+                appointment.setEndTime(appointment.getStartTime().plusMinutes(service.getDurationMinutes()));
+            }
+        }
+        if (request.getMechanicId() != null) {
+            User mechanic = userRepository.findById(request.getMechanicId())
+                    .orElseThrow(() -> new ResourceNotFoundException("User", "id", request.getMechanicId()));
+            appointment.setMechanic(mechanic);
+        }
+
+        Appointment saved = appointmentService.updateAppointment(garageId, id, appointment);
+        return ResponseEntity.ok(mapToResponse(saved));
+    }
+
     @PatchMapping("/{id}/confirm")
     @Transactional
     public ResponseEntity<AppointmentResponse> confirmAppointment(@PathVariable UUID garageId,
@@ -234,6 +276,9 @@ public class AppointmentController {
     private AppointmentResponse mapToResponse(Appointment appointment) {
         // Look up linked repair order
         Optional<RepairOrder> linkedRepairOrder = repairOrderRepository.findByAppointmentId(appointment.getId());
+        Optional<Quote> linkedQuote = quoteRepository.findByAppointmentId(appointment.getId());
+        Optional<Invoice> linkedInvoice = linkedRepairOrder.flatMap(ro -> invoiceRepository.findByRepairOrderId(ro.getId()))
+                .or(() -> linkedQuote.flatMap(q -> invoiceRepository.findByQuoteId(q.getId())));
 
         return AppointmentResponse.builder()
                 .id(appointment.getId())
@@ -258,11 +303,19 @@ public class AppointmentController {
                 .serviceDuration(appointment.getService() != null
                         ? appointment.getService().getDurationMinutes()
                         : null)
+                .clientId(appointment.getClient() != null ? appointment.getClient().getId() : null)
+                .vehicleId(appointment.getVehicle() != null ? appointment.getVehicle().getId() : null)
+                .serviceId(appointment.getService() != null ? appointment.getService().getId() : null)
+                .mechanicId(appointment.getMechanic() != null ? appointment.getMechanic().getId() : null)
                 .mechanicFullName(appointment.getMechanic() != null
                         ? appointment.getMechanic().getFirstName() + " " + appointment.getMechanic().getLastName()
                         : null)
+                .linkedQuoteId(linkedQuote.map(Quote::getId).orElse(null))
+                .linkedQuoteNumber(linkedQuote.map(Quote::getQuoteNumber).orElse(null))
                 .linkedRepairOrderId(linkedRepairOrder.map(RepairOrder::getId).orElse(null))
                 .linkedRepairOrderNumber(linkedRepairOrder.map(RepairOrder::getOrderNumber).orElse(null))
+                .linkedInvoiceId(linkedInvoice.map(Invoice::getId).orElse(null))
+                .linkedInvoiceNumber(linkedInvoice.map(Invoice::getInvoiceNumber).orElse(null))
                 .createdAt(appointment.getCreatedAt())
                 .build();
     }

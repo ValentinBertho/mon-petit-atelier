@@ -404,3 +404,7 @@
     }
   }
 }
+.assign-row { display:flex; gap:.5rem; align-items:center; }
+.doc-links { display:flex; gap:.5rem; flex-wrap:wrap; }
+.doc-pill { padding:.25rem .55rem; border-radius:999px; border:1px solid #d1d5db; text-decoration:none; color:inherit; font-size:.8rem; }
+.doc-pill.active { background:#111827; color:#fff; border-color:#111827; }

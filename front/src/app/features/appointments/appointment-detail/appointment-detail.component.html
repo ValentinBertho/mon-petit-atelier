@@ -13,17 +13,46 @@
     <div class="journey-step">Étape 1/6 · Confirmer le rendez-vous puis créer le devis</div>
   </div>
 
+  <div class="card">
+    <h3>Navigation documents</h3>
+    <div class="doc-links">
+      <span class="doc-pill active">RDV</span>
+      @if (appointment.linkedQuoteId) {
+        <a [routerLink]="['/quotes', appointment.linkedQuoteId]" class="doc-pill">Devis {{ appointment.linkedQuoteNumber }}</a>
+      }
+      @if (appointment.linkedRepairOrderId) {
+        <a [routerLink]="['/repair-orders', appointment.linkedRepairOrderId]" class="doc-pill">OR {{ appointment.linkedRepairOrderNumber }}</a>
+      }
+      @if (appointment.linkedInvoiceId) {
+        <a [routerLink]="['/invoices', appointment.linkedInvoiceId]" class="doc-pill">Facture {{ appointment.linkedInvoiceNumber }}</a>
+      }
+    </div>
+  </div>
+
+  <div class="card">
+    <label>Mécanicien assigné</label>
+    <div class="assign-row">
+      <select class="form-control" [(ngModel)]="selectedMechanicId">
+        <option value="">Sélectionner un mécanicien</option>
+        @for (m of mechanics; track m.id) {
+          <option [value]="m.id">{{ m.firstName }} {{ m.lastName }}</option>
+        }
+      </select>
+      <button class="btn btn-secondary" (click)="assignMechanic()" [disabled]="assigningMechanic || !selectedMechanicId">
+        {{ assigningMechanic ? 'Assignation...' : 'Assigner' }}
+      </button>
+    </div>
+  </div>
+
   <div class="detail-actions">
+    <button class="btn btn-ghost btn-sm" (click)="editAppointment()">Modifier le RDV</button>
+
     @if (appointment.status === 'PENDING') {
       <button class="btn btn-success detail-action-primary" (click)="updateStatus('CONFIRMED')">Confirmer le rendez-vous</button>
     }
 
-    @if (!appointment.linkedRepairOrderId && (appointment.status === 'CONFIRMED' || appointment.status === 'IN_PROGRESS' || appointment.status === 'COMPLETED')) {
+    @if (!appointment.linkedQuoteId && (appointment.status === 'CONFIRMED' || appointment.status === 'IN_PROGRESS' || appointment.status === 'COMPLETED')) {
       <button class="btn btn-primary detail-action-primary" (click)="createQuote()" [disabled]="creatingQuote">Créer le devis</button>
-    }
-
-    @if (appointment.linkedRepairOrderId) {
-      <a [routerLink]="['/repair-orders', appointment.linkedRepairOrderId]" class="btn btn-ghost">Voir l'OR</a>
     }
   </div>
 }

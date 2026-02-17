@@ -39,9 +39,15 @@ public class RepairOrderResponse {
     private String clientSignatureUrl;
 
 
+    private UUID clientId;
+
     private String clientFullName;
 
+    private UUID vehicleId;
+
     private String vehicleInfo;
+
+    private UUID mechanicId;
 
     private String mechanicFullName;
 

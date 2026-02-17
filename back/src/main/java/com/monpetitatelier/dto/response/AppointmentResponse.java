@@ -38,6 +38,23 @@ public class AppointmentResponse {
 
     private String mechanicFullName;
 
+
+    private UUID clientId;
+
+    private UUID vehicleId;
+
+    private UUID serviceId;
+
+    private UUID mechanicId;
+
+    private UUID linkedQuoteId;
+
+    private String linkedQuoteNumber;
+
+    private UUID linkedInvoiceId;
+
+    private String linkedInvoiceNumber;
+
     private UUID linkedRepairOrderId;
 
     private String linkedRepairOrderNumber;

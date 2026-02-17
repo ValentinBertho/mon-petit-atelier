@@ -246,3 +246,6 @@
 
 .journey-step { margin-top: .5rem; font-size: .85rem; color: var(--text-muted); }
 .signature-canvas { width: 100%; height: 180px; border: 1px dashed #cbd5e1; border-radius: 10px; touch-action: none; }
+.doc-links { display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.5rem; }
+.doc-pill { padding:.35rem .6rem; border:1px solid #d1d5db; border-radius:999px; text-decoration:none; color:inherit; font-size:.82rem; }
+.doc-pill.active { background:#111827; border-color:#111827; color:#fff; }

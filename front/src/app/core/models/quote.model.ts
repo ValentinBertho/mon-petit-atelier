@@ -12,6 +12,7 @@ export interface Quote {
   repairOrderId: string;
   linkedInvoiceNumber: string;
   linkedInvoiceId: string;
+  appointmentId?: string;
   clientFullName: string;
   clientId: string;
   vehicleInfo: string;

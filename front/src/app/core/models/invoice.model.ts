@@ -10,8 +10,11 @@ export interface Invoice {
   notes: string;
   clientFullName: string;
   vehicleInfo: string;
+  repairOrderId?: string;
   repairOrderNumber: string;
+  quoteId?: string;
   quoteNumber: string;
+  appointmentId?: string;
   lines: InvoiceLine[];
   createdAt: string;
 }

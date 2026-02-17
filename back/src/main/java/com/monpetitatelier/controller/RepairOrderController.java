@@ -269,13 +269,16 @@ public class RepairOrderController {
                 .totalLabor(order.getTotalLabor())
                 .totalAmount(order.getTotalAmount())
                 .clientSignatureUrl(order.getClientSignatureUrl())
+                .clientId(order.getClient() != null ? order.getClient().getId() : null)
                 .clientFullName(order.getClient() != null
                         ? order.getClient().getFirstName() + " " + order.getClient().getLastName()
                         : null)
+                .vehicleId(order.getVehicle() != null ? order.getVehicle().getId() : null)
                 .vehicleInfo(order.getVehicle() != null
                         ? order.getVehicle().getBrand() + " " + order.getVehicle().getModel()
                                 + " - " + order.getVehicle().getRegistrationNumber()
                         : null)
+                .mechanicId(order.getMechanic() != null ? order.getMechanic().getId() : null)
                 .mechanicFullName(order.getMechanic() != null
                         ? order.getMechanic().getFirstName() + " " + order.getMechanic().getLastName()
                         : null)

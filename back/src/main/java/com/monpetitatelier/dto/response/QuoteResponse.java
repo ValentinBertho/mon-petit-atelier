@@ -36,7 +36,11 @@ public class QuoteResponse {
     private String clientSignatureUrl;
 
 
+    private UUID clientId;
+
     private String clientFullName;
+
+    private UUID vehicleId;
 
     private String vehicleInfo;
 
@@ -45,6 +49,8 @@ public class QuoteResponse {
     private UUID repairOrderId;
 
     private String linkedInvoiceNumber;
+
+    private UUID appointmentId;
 
     private UUID linkedInvoiceId;
 

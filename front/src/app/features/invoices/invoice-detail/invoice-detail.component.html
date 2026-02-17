@@ -11,6 +11,23 @@
     <div class="journey-step">Étape 6/6 · Encaisser et clôturer</div>
   </div>
 
+
+  <div class="card">
+    <h3>Navigation documents</h3>
+    <div class="doc-links">
+      @if (invoice.appointmentId) {
+        <a [routerLink]="['/appointments', invoice.appointmentId]" class="doc-pill">RDV</a>
+      }
+      @if (invoice.quoteId) {
+        <a [routerLink]="['/quotes', invoice.quoteId]" class="doc-pill">Devis {{ invoice.quoteNumber }}</a>
+      }
+      @if (invoice.repairOrderId) {
+        <a [routerLink]="['/repair-orders', invoice.repairOrderId]" class="doc-pill">OR {{ invoice.repairOrderNumber }}</a>
+      }
+      <span class="doc-pill active">Facture</span>
+    </div>
+  </div>
+
   <div class="card">
     <h3>Total TTC : {{ invoice.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</h3>
     @for (line of invoice.lines; track line.id) {

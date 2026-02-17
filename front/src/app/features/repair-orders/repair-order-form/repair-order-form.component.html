@@ -7,6 +7,11 @@
 
 <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
 
+<div class="card" *ngIf="isEditMode">
+  <div><strong>Client :</strong> {{ getSelectedClientName() }}</div>
+  <div><strong>Véhicule :</strong> {{ getSelectedVehicleName() }}</div>
+</div>
+
 <form [formGroup]="form" (ngSubmit)="onSubmit()">
   <!-- Client & Vehicle -->
   <div class="card">

@@ -39,7 +39,13 @@ public class InvoiceResponse {
 
     private String vehicleInfo;
 
+    private UUID repairOrderId;
+
     private String repairOrderNumber;
+
+    private UUID quoteId;
+
+    private UUID appointmentId;
 
     private String quoteNumber;
 

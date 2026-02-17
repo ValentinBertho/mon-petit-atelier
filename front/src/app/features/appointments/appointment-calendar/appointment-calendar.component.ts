@@ -1,5 +1,6 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 import { AppointmentService } from '../../../core/services/appointment.service';
@@ -7,11 +8,12 @@ import { AuthService } from '../../../core/services/auth.service';
 import { Appointment } from '../../../core/models/appointment.model';
 import { BadgeComponent, SpinnerComponent, CardComponent } from '../../../shared/components';
 import { ToastService } from '../../../shared/components/toast/toast.service';
+import { MechanicService } from '../../../core/services/mechanic.service';
 
 @Component({
   selector: 'app-appointment-calendar',
   standalone: true,
-  imports: [CommonModule, RouterLink, DragDropModule, BadgeComponent, SpinnerComponent, CardComponent],
+  imports: [CommonModule, FormsModule, RouterLink, DragDropModule, BadgeComponent, SpinnerComponent, CardComponent],
   templateUrl: './appointment-calendar.component.html',
   styleUrl: './appointment-calendar.component.scss'
 })
@@ -19,6 +21,7 @@ export class AppointmentCalendarComponent implements OnInit {
   private appointmentService = inject(AppointmentService);
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
+  private mechanicService = inject(MechanicService);
 
   currentWeekStart = this.getMonday(new Date());
   appointments: Appointment[] = [];
@@ -26,10 +29,14 @@ export class AppointmentCalendarComponent implements OnInit {
   selectedAppointment: Appointment | null = null;
   weekDays: Date[] = [];
   dayIds: string[] = [];
+  mechanics: any[] = [];
+  selectedMechanicId = "";
+  selectedNewStartTime = "";
 
   ngOnInit(): void {
     this.buildWeekDays();
     this.loadAppointments();
+    this.loadMechanics();
   }
 
   private getMonday(d: Date): Date {
@@ -52,6 +59,15 @@ export class AppointmentCalendarComponent implements OnInit {
     }
   }
 
+  loadMechanics(): void {
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.mechanicService.getMechanics(garageId).subscribe({
+      next: (data) => this.mechanics = data || [],
+      error: () => this.mechanics = []
+    });
+  }
+
   loadAppointments(): void {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
@@ -70,18 +86,21 @@ export class AppointmentCalendarComponent implements OnInit {
     this.currentWeekStart = new Date(this.currentWeekStart.getTime() - 7 * 86400000);
     this.buildWeekDays();
     this.loadAppointments();
+    this.loadMechanics();
   }
 
   nextWeek(): void {
     this.currentWeekStart = new Date(this.currentWeekStart.getTime() + 7 * 86400000);
     this.buildWeekDays();
     this.loadAppointments();
+    this.loadMechanics();
   }
 
   goToToday(): void {
     this.currentWeekStart = this.getMonday(new Date());
     this.buildWeekDays();
     this.loadAppointments();
+    this.loadMechanics();
   }
 
   getAppointmentsForDay(day: Date): Appointment[] {
@@ -92,6 +111,10 @@ export class AppointmentCalendarComponent implements OnInit {
 
   selectAppointment(a: Appointment): void {
     this.selectedAppointment = this.selectedAppointment?.id === a.id ? null : a;
+    if (this.selectedAppointment) {
+      this.selectedMechanicId = this.selectedAppointment.mechanicId || "";
+      this.selectedNewStartTime = this.toDateTimeLocal(this.selectedAppointment.startTime);
+    }
   }
 
   closeDetail(): void {
@@ -196,6 +219,44 @@ export class AppointmentCalendarComponent implements OnInit {
       default:
         return [];
     }
+  }
+
+  toDateTimeLocal(iso: string): string {
+    if (!iso) return "";
+    return iso.slice(0, 16);
+  }
+
+  saveNewDateTime(): void {
+    if (!this.selectedAppointment || !this.selectedNewStartTime) return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+
+    this.appointmentService.updateAppointment(garageId, this.selectedAppointment.id, {
+      startTime: new Date(this.selectedNewStartTime).toISOString(),
+      serviceId: this.selectedAppointment.serviceId
+    }).subscribe({
+      next: (updated) => {
+        this.selectedAppointment = updated;
+        this.toastService.success('Rendez-vous replanifié ✅');
+        this.loadAppointments();
+      },
+      error: () => this.toastService.error('Impossible de changer la date/heure')
+    });
+  }
+
+  assignSelectedMechanic(): void {
+    if (!this.selectedAppointment || !this.selectedMechanicId) return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+
+    this.appointmentService.assignMechanic(garageId, this.selectedAppointment.id, this.selectedMechanicId).subscribe({
+      next: (updated) => {
+        this.selectedAppointment = updated;
+        this.toastService.success('Mécanicien assigné 👨‍🔧');
+        this.loadAppointments();
+      },
+      error: () => this.toastService.error("Impossible d'assigner ce mécanicien")
+    });
   }
 
   formatDate(d: Date): string {

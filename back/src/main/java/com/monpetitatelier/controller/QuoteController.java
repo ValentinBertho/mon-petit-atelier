@@ -265,9 +265,11 @@ public class QuoteController {
                 .totalTtc(quote.getTotalTtc())
                 .notes(quote.getNotes())
                 .clientSignatureUrl(quote.getClientSignatureUrl())
+                .clientId(quote.getClient() != null ? quote.getClient().getId() : null)
                 .clientFullName(quote.getClient() != null
                         ? quote.getClient().getFirstName() + " " + quote.getClient().getLastName()
                         : null)
+                .vehicleId(quote.getVehicle() != null ? quote.getVehicle().getId() : null)
                 .vehicleInfo(quote.getVehicle() != null
                         ? quote.getVehicle().getBrand() + " " + quote.getVehicle().getModel()
                                 + " - " + quote.getVehicle().getRegistrationNumber()
@@ -276,6 +278,7 @@ public class QuoteController {
                 .repairOrderId(quote.getRepairOrder() != null ? quote.getRepairOrder().getId() : null)
                 .linkedInvoiceNumber(linkedInvoice.map(Invoice::getInvoiceNumber).orElse(null))
                 .linkedInvoiceId(linkedInvoice.map(Invoice::getId).orElse(null))
+                .appointmentId(quote.getAppointment() != null ? quote.getAppointment().getId() : null)
                 .lines(lineResponses)
                 .createdAt(quote.getCreatedAt())
                 .build();

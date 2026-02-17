@@ -11,6 +11,23 @@
     <div class="journey-step">Étape 4/6 · Valider l'OR avec signature puis lancer les travaux</div>
   </div>
 
+
+  <div class="card">
+    <h3>Navigation documents</h3>
+    <div class="doc-links">
+      @if (repairOrder.appointmentId) {
+        <a [routerLink]="['/appointments', repairOrder.appointmentId]" class="doc-pill">RDV</a>
+      }
+      @if (repairOrder.linkedQuoteId) {
+        <a [routerLink]="['/quotes', repairOrder.linkedQuoteId]" class="doc-pill">Devis {{ repairOrder.linkedQuoteNumber }}</a>
+      }
+      <span class="doc-pill active">OR</span>
+      @if (repairOrder.linkedInvoiceId) {
+        <a [routerLink]="['/invoices', repairOrder.linkedInvoiceId]" class="doc-pill">Facture {{ repairOrder.linkedInvoiceNumber }}</a>
+      }
+    </div>
+  </div>
+
   <div class="card">
     <h3>Total OR : {{ repairOrder.totalAmount | currency:'EUR':'symbol':'1.2-2' }}</h3>
     @for (line of repairOrder.lines; track line.id) {

@@ -27,6 +27,8 @@ public interface QuoteRepository extends JpaRepository<Quote, UUID> {
 
     Optional<Quote> findByRepairOrderId(UUID repairOrderId);
 
+    Optional<Quote> findByAppointmentId(UUID appointmentId);
+
     @Query("SELECT q.quoteNumber FROM Quote q WHERE q.garage.id = :garageId AND q.quoteNumber LIKE :pattern ORDER BY q.quoteNumber DESC")
     List<String> findQuoteNumbersByGarageIdAndPattern(@Param("garageId") UUID garageId, @Param("pattern") String pattern);
 

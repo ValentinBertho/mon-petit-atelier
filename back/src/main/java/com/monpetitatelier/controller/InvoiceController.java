@@ -253,7 +253,14 @@ public class InvoiceController {
                         ? invoice.getRepairOrder().getVehicle().getBrand() + " " + invoice.getRepairOrder().getVehicle().getModel()
                                 + " - " + invoice.getRepairOrder().getVehicle().getRegistrationNumber()
                         : null)
+                .repairOrderId(invoice.getRepairOrder() != null ? invoice.getRepairOrder().getId() : null)
                 .repairOrderNumber(invoice.getRepairOrder() != null ? invoice.getRepairOrder().getOrderNumber() : null)
+                .quoteId(invoice.getQuote() != null ? invoice.getQuote().getId() : null)
+                .appointmentId(invoice.getRepairOrder() != null && invoice.getRepairOrder().getAppointment() != null
+                        ? invoice.getRepairOrder().getAppointment().getId()
+                        : (invoice.getQuote() != null && invoice.getQuote().getAppointment() != null
+                        ? invoice.getQuote().getAppointment().getId()
+                        : null))
                 .quoteNumber(invoice.getQuote() != null ? invoice.getQuote().getQuoteNumber() : null)
                 .lines(lineResponses)
                 .createdAt(invoice.getCreatedAt())

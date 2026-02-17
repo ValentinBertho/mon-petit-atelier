@@ -159,6 +159,37 @@
       }
     </div>
 
+
+    <div class="card" style="margin-top:.75rem;">
+      <label>Date / heure</label>
+      <div class="assign-row">
+        <input type="datetime-local" class="form-control" [(ngModel)]="selectedNewStartTime" />
+        <button class="btn btn-secondary btn-sm" (click)="saveNewDateTime()">Enregistrer</button>
+      </div>
+      <label style="margin-top:.5rem; display:block;">Mécanicien</label>
+      <div class="assign-row">
+        <select class="form-control" [(ngModel)]="selectedMechanicId">
+          <option value="">Sélectionner</option>
+          @for (m of mechanics; track m.id) {
+            <option [value]="m.id">{{ m.firstName }} {{ m.lastName }}</option>
+          }
+        </select>
+        <button class="btn btn-secondary btn-sm" (click)="assignSelectedMechanic()">Assigner</button>
+      </div>
+      <div class="doc-links" style="margin-top:.5rem;">
+        <a [routerLink]="['/appointments', selectedAppointment.id]" class="doc-pill active">RDV</a>
+        @if (selectedAppointment.linkedQuoteId) {
+          <a [routerLink]="['/quotes', selectedAppointment.linkedQuoteId]" class="doc-pill">Devis</a>
+        }
+        @if (selectedAppointment.linkedRepairOrderId) {
+          <a [routerLink]="['/repair-orders', selectedAppointment.linkedRepairOrderId]" class="doc-pill">OR</a>
+        }
+        @if (selectedAppointment.linkedInvoiceId) {
+          <a [routerLink]="['/invoices', selectedAppointment.linkedInvoiceId]" class="doc-pill">Facture</a>
+        }
+      </div>
+    </div>
+
     @if (getAvailableActions(selectedAppointment.status).length > 0) {
       <div class="detail-actions">
         @for (act of getAvailableActions(selectedAppointment.status); track act.action) {

@@ -31,6 +31,12 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID> 
     @Query("SELECT COUNT(a) FROM Appointment a WHERE a.garage.id = :garageId AND a.status NOT IN ('CANCELLED') AND a.startTime < :end AND a.endTime > :start")
     long countOverlapping(@Param("garageId") UUID garageId, @Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
 
+    @Query("SELECT COUNT(a) FROM Appointment a WHERE a.garage.id = :garageId AND a.status NOT IN ('CANCELLED') AND a.startTime < :end AND a.endTime > :start AND a.id <> :appointmentId")
+    long countOverlappingExcludingAppointment(@Param("garageId") UUID garageId,
+                                              @Param("start") LocalDateTime start,
+                                              @Param("end") LocalDateTime end,
+                                              @Param("appointmentId") UUID appointmentId);
+
     Optional<Appointment> findByIdAndGarageId(UUID id, UUID garageId);
 
     List<Appointment> findByGarageIdAndStartTimeGreaterThanEqualOrderByStartTimeAsc(UUID garageId, LocalDateTime startTime);
