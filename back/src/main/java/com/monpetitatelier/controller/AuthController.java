@@ -8,6 +8,7 @@ import com.monpetitatelier.entity.User;
 import com.monpetitatelier.entity.VerificationToken;
 import com.monpetitatelier.entity.enums.UserRole;
 import com.monpetitatelier.repository.ClientRepository;
+import com.monpetitatelier.service.AuditLogService;
 import com.monpetitatelier.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +30,7 @@ public class AuthController {
 
     private final AuthService authService;
     private final ClientRepository clientRepository;
+    private final AuditLogService auditLogService;
 
     @PostMapping("/register")
     public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
@@ -61,21 +63,31 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
-        Map<String, String> tokens = authService.login(request.getEmail(), request.getPassword());
-        User user = authService.getCurrentUser(request.getEmail());
+        try {
+            Map<String, String> tokens = authService.login(request.getEmail(), request.getPassword());
+            User user = authService.getCurrentUser(request.getEmail());
 
-        AuthResponse response = AuthResponse.builder()
-                .token(tokens.get("token"))
-                .refreshToken(tokens.get("refreshToken"))
-                .email(user.getEmail())
-                .firstName(user.getFirstName())
-                .lastName(user.getLastName())
-                .role(user.getRole().name())
-                .garageId(user.getGarage() != null ? user.getGarage().getId() : null)
-                .clientId(resolveClientId(user))
-                .build();
+            auditLogService.log(user.getId(), user.getEmail(),
+                    "AUTH:LOGIN_SUCCESS", "User", user.getId().toString(),
+                    "Role: " + user.getRole().name());
 
-        return ResponseEntity.ok(response);
+            AuthResponse response = AuthResponse.builder()
+                    .token(tokens.get("token"))
+                    .refreshToken(tokens.get("refreshToken"))
+                    .email(user.getEmail())
+                    .firstName(user.getFirstName())
+                    .lastName(user.getLastName())
+                    .role(user.getRole().name())
+                    .garageId(user.getGarage() != null ? user.getGarage().getId() : null)
+                    .clientId(resolveClientId(user))
+                    .build();
+
+            return ResponseEntity.ok(response);
+        } catch (Exception ex) {
+            auditLogService.logAnonymous("AUTH:LOGIN_FAILED", "User", null,
+                    "email=" + request.getEmail() + " reason=" + ex.getMessage());
+            throw ex;
+        }
     }
 
     @GetMapping("/me")

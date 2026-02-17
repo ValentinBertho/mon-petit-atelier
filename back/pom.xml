@@ -138,6 +138,12 @@
             <version>1.0.10</version>
         </dependency>
 
+        <!-- Monitoring / Health checks -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
         <!-- Dev tools -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

@@ -1,5 +1,6 @@
 package com.monpetitatelier.exception;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -11,57 +12,72 @@ import org.springframework.web.context.request.WebRequest;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 @RestControllerAdvice
+@Slf4j
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<Map<String, Object>> handleResourceNotFoundException(ResourceNotFoundException ex, WebRequest request) {
-        Map<String, Object> body = buildErrorBody(HttpStatus.NOT_FOUND, ex.getMessage(), request);
-        return new ResponseEntity<>(body, HttpStatus.NOT_FOUND);
+    public ResponseEntity<Map<String, Object>> handleResourceNotFoundException(
+            ResourceNotFoundException ex, WebRequest request) {
+        log.warn("[NOT_FOUND] {} | path={}", ex.getMessage(), extractPath(request));
+        return error(HttpStatus.NOT_FOUND, ex.getMessage(), request);
     }
 
     @ExceptionHandler(BadRequestException.class)
-    public ResponseEntity<Map<String, Object>> handleBadRequestException(BadRequestException ex, WebRequest request) {
-        Map<String, Object> body = buildErrorBody(HttpStatus.BAD_REQUEST, ex.getMessage(), request);
-        return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
+    public ResponseEntity<Map<String, Object>> handleBadRequestException(
+            BadRequestException ex, WebRequest request) {
+        log.warn("[BAD_REQUEST] {} | path={}", ex.getMessage(), extractPath(request));
+        return error(HttpStatus.BAD_REQUEST, ex.getMessage(), request);
     }
 
     @ExceptionHandler(ConflictException.class)
-    public ResponseEntity<Map<String, Object>> handleConflictException(ConflictException ex, WebRequest request) {
-        Map<String, Object> body = buildErrorBody(HttpStatus.CONFLICT, ex.getMessage(), request);
-        return new ResponseEntity<>(body, HttpStatus.CONFLICT);
+    public ResponseEntity<Map<String, Object>> handleConflictException(
+            ConflictException ex, WebRequest request) {
+        log.warn("[CONFLICT] {} | path={}", ex.getMessage(), extractPath(request));
+        return error(HttpStatus.CONFLICT, ex.getMessage(), request);
     }
 
     @ExceptionHandler(SlotNotAvailableException.class)
-    public ResponseEntity<Map<String, Object>> handleSlotNotAvailableException(SlotNotAvailableException ex, WebRequest request) {
-        Map<String, Object> body = buildErrorBody(HttpStatus.CONFLICT, ex.getMessage(), request);
-        return new ResponseEntity<>(body, HttpStatus.CONFLICT);
+    public ResponseEntity<Map<String, Object>> handleSlotNotAvailableException(
+            SlotNotAvailableException ex, WebRequest request) {
+        log.warn("[SLOT_UNAVAILABLE] {} | path={}", ex.getMessage(), extractPath(request));
+        return error(HttpStatus.CONFLICT, ex.getMessage(), request);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, Object>> handleMethodArgumentNotValidException(MethodArgumentNotValidException ex, WebRequest request) {
+    public ResponseEntity<Map<String, Object>> handleMethodArgumentNotValidException(
+            MethodArgumentNotValidException ex, WebRequest request) {
         Map<String, Object> body = buildErrorBody(HttpStatus.BAD_REQUEST, "Validation failed", request);
-
         Map<String, String> fieldErrors = new HashMap<>();
-        ex.getBindingResult().getFieldErrors().forEach(error ->
-                fieldErrors.put(error.getField(), error.getDefaultMessage())
-        );
+        ex.getBindingResult().getFieldErrors().forEach(e ->
+                fieldErrors.put(e.getField(), e.getDefaultMessage()));
         body.put("fieldErrors", fieldErrors);
-
+        log.warn("[VALIDATION_FAILED] fields={} | path={}", fieldErrors.keySet(), extractPath(request));
         return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<Map<String, Object>> handleAccessDeniedException(AccessDeniedException ex, WebRequest request) {
-        Map<String, Object> body = buildErrorBody(HttpStatus.FORBIDDEN, ex.getMessage(), request);
-        return new ResponseEntity<>(body, HttpStatus.FORBIDDEN);
+    public ResponseEntity<Map<String, Object>> handleAccessDeniedException(
+            AccessDeniedException ex, WebRequest request) {
+        log.warn("[ACCESS_DENIED] {} | path={}", ex.getMessage(), extractPath(request));
+        return error(HttpStatus.FORBIDDEN, ex.getMessage(), request);
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> handleException(Exception ex, WebRequest request) {
-        Map<String, Object> body = buildErrorBody(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred", request);
+        String correlationId = UUID.randomUUID().toString();
+        log.error("[UNHANDLED_ERROR] correlationId={} path={} error={}",
+                correlationId, extractPath(request), ex.getMessage(), ex);
+        Map<String, Object> body = buildErrorBody(HttpStatus.INTERNAL_SERVER_ERROR,
+                "Une erreur inattendue s'est produite.", request);
+        body.put("correlationId", correlationId);
         return new ResponseEntity<>(body, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    private ResponseEntity<Map<String, Object>> error(HttpStatus status, String message, WebRequest request) {
+        return new ResponseEntity<>(buildErrorBody(status, message, request), status);
     }
 
     private Map<String, Object> buildErrorBody(HttpStatus status, String message, WebRequest request) {
@@ -70,7 +86,11 @@ public class GlobalExceptionHandler {
         body.put("status", status.value());
         body.put("error", status.getReasonPhrase());
         body.put("message", message);
-        body.put("path", request.getDescription(false).replace("uri=", ""));
+        body.put("path", extractPath(request));
         return body;
+    }
+
+    private String extractPath(WebRequest request) {
+        return request.getDescription(false).replace("uri=", "");
     }
 }

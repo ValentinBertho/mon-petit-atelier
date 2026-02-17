@@ -1,0 +1,103 @@
+package com.monpetitatelier.security;
+
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+import java.io.IOException;
+import java.time.Instant;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Sliding-window rate limiter.
+ *
+ * Limits per IP:
+ *  - /auth/login, /auth/forgot-password  → 5 req / 60 s  (brute-force protection)
+ *  - /auth/**                             → 20 req / 60 s
+ *  - /public/**/hold, /public/**/confirm → 10 req / 60 s  (OTP abuse protection)
+ *  - /public/**                           → 30 req / 60 s
+ */
+@Component
+@Order(1)
+@Slf4j
+public class RateLimitingFilter extends OncePerRequestFilter {
+
+    private static final long WINDOW_MS = 60_000L;
+
+    // key = "IP::path-bucket"  → timestamps of requests in the current window
+    private final Map<String, Deque<Long>> windowMap = new ConcurrentHashMap<>();
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request,
+                                    HttpServletResponse response,
+                                    FilterChain chain) throws ServletException, IOException {
+
+        String path = request.getRequestURI().replaceFirst("/api", "");
+        int limit = resolveLimit(path);
+
+        if (limit > 0) {
+            String ip = resolveIp(request);
+            String bucket = ip + "::" + resolveBucket(path);
+
+            if (!isAllowed(bucket, limit)) {
+                log.warn("Rate limit exceeded: ip={} path={}", ip, path);
+                response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
+                response.setHeader("Retry-After", "60");
+                response.setContentType("application/json");
+                response.getWriter().write("{\"error\":\"Trop de tentatives, veuillez réessayer dans 60 secondes.\"}");
+                return;
+            }
+        }
+
+        chain.doFilter(request, response);
+    }
+
+    private boolean isAllowed(String bucket, int limit) {
+        long now = Instant.now().toEpochMilli();
+        Deque<Long> timestamps = windowMap.computeIfAbsent(bucket, k -> new ArrayDeque<>());
+
+        synchronized (timestamps) {
+            // evict entries outside the window
+            while (!timestamps.isEmpty() && now - timestamps.peekFirst() > WINDOW_MS) {
+                timestamps.pollFirst();
+            }
+            if (timestamps.size() >= limit) {
+                return false;
+            }
+            timestamps.addLast(now);
+            return true;
+        }
+    }
+
+    private int resolveLimit(String path) {
+        if (path.equals("/auth/login") || path.equals("/auth/forgot-password")) return 5;
+        if (path.startsWith("/auth/")) return 20;
+        if (path.contains("/hold") || path.contains("/confirm") || path.contains("/resend-otp")) return 10;
+        if (path.startsWith("/public/")) return 30;
+        return 0; // no limit on other paths
+    }
+
+    private String resolveBucket(String path) {
+        if (path.equals("/auth/login") || path.equals("/auth/forgot-password")) return "auth-sensitive";
+        if (path.startsWith("/auth/")) return "auth";
+        if (path.contains("/hold") || path.contains("/confirm") || path.contains("/resend-otp")) return "public-booking";
+        return "public";
+    }
+
+    private String resolveIp(HttpServletRequest request) {
+        String forwarded = request.getHeader("X-Forwarded-For");
+        if (forwarded != null && !forwarded.isBlank()) {
+            return forwarded.split(",")[0].trim();
+        }
+        return request.getRemoteAddr();
+    }
+}

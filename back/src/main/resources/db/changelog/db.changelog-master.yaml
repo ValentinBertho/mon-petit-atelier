@@ -19,3 +19,5 @@ databaseChangeLog:
       file: db/changelog/changes/008-add-gdpr-fields-to-clients.yaml
   - include:
       file: db/changelog/changes/009-add-slot-reservations-and-concurrent-capacity.yaml
+  - include:
+      file: db/changelog/changes/010-create-audit-logs.yaml

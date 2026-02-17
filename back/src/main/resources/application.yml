@@ -42,6 +42,25 @@ app:
   frontend:
     url: ${FRONTEND_URL:http://localhost:4200}
 
+# Actuator - health + info endpoints only (secured in SecurityConfig)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: when_authorized
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: Mon Petit Atelier
+    version: 0.1.0
+
 # Spring Mail Configuration (only needed when app.mail.enabled=true)
 spring.mail:
   host: ${MAIL_HOST:smtp.example.com}

@@ -2,6 +2,8 @@ package com.monpetitatelier.repository;
 
 import com.monpetitatelier.entity.Appointment;
 import com.monpetitatelier.entity.enums.AppointmentStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -32,6 +34,11 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID> 
     Optional<Appointment> findByIdAndGarageId(UUID id, UUID garageId);
 
     List<Appointment> findByGarageIdAndStartTimeGreaterThanEqualOrderByStartTimeAsc(UUID garageId, LocalDateTime startTime);
+
+    Page<Appointment> findByGarageIdAndStartTimeGreaterThanEqualOrderByStartTimeAsc(
+            UUID garageId, LocalDateTime startTime, Pageable pageable);
+
+    Page<Appointment> findByClientIdOrderByStartTimeDesc(UUID clientId, Pageable pageable);
 
     long countByGarageId(UUID garageId);
 

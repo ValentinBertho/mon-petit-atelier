@@ -22,6 +22,9 @@ import com.monpetitatelier.service.GarageManagementService;
 import com.monpetitatelier.service.VehicleService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -30,6 +33,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -49,18 +53,41 @@ public class AppointmentController {
     private final UserRepository userRepository;
 
     @GetMapping
-    public ResponseEntity<List<AppointmentResponse>> listAppointments(@PathVariable UUID garageId,
-                                                                      @RequestParam(required = false) LocalDate date) {
-        List<Appointment> appointments;
+    public ResponseEntity<?> listAppointments(
+            @PathVariable UUID garageId,
+            @RequestParam(required = false) LocalDate date,
+            @RequestParam(required = false, defaultValue = "false") boolean paginated,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "50") int size) {
+
+        // When a specific date is requested, return the full list (bounded by day)
         if (date != null) {
-            appointments = appointmentService.getAppointmentsByGarage(garageId, date);
-        } else {
-            appointments = appointmentRepository.findByGarageIdAndStartTimeGreaterThanEqualOrderByStartTimeAsc(
-                    garageId, LocalDate.now().atStartOfDay());
+            List<AppointmentResponse> responses = appointmentService
+                    .getAppointmentsByGarage(garageId, date).stream()
+                    .map(this::mapToResponse)
+                    .toList();
+            return ResponseEntity.ok(responses);
         }
-        List<AppointmentResponse> responses = appointments.stream()
+
+        // Paginated mode (used by management views with large datasets)
+        if (paginated) {
+            int cappedSize = Math.min(size, 200);
+            PageRequest pageRequest = PageRequest.of(page, cappedSize,
+                    Sort.by("startTime").ascending());
+            Page<AppointmentResponse> result = appointmentRepository
+                    .findByGarageIdAndStartTimeGreaterThanEqualOrderByStartTimeAsc(
+                            garageId, LocalDate.now().atStartOfDay(), pageRequest)
+                    .map(this::mapToResponse);
+            return ResponseEntity.ok(result);
+        }
+
+        // Default: return upcoming appointments (non-paginated, same as before)
+        List<AppointmentResponse> responses = appointmentRepository
+                .findByGarageIdAndStartTimeGreaterThanEqualOrderByStartTimeAsc(
+                        garageId, LocalDate.now().atStartOfDay())
+                .stream()
                 .map(this::mapToResponse)
-                .collect(Collectors.toList());
+                .toList();
         return ResponseEntity.ok(responses);
     }
 

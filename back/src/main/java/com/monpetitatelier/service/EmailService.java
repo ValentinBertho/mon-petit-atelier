@@ -103,6 +103,135 @@ public class EmailService {
         sendEmail(to, subject, htmlContent);
     }
 
+    /** Rappel de rendez-vous J-1. */
+    public void sendAppointmentReminderEmail(String to, String firstName, String garageName,
+                                             String appointmentDate, String serviceName) {
+        String subject = "Rappel : votre rendez-vous demain - " + garageName;
+        String htmlContent = getEmailTemplate()
+                .replace("{{title}}", "Rappel de rendez-vous")
+                .replace("{{preheader}}", "Votre rendez-vous est demain")
+                .replace("{{content}}", String.format("""
+                        <p>Bonjour %s,</p>
+                        <p>Ceci est un rappel : vous avez un rendez-vous <strong>demain</strong> chez <strong>%s</strong>.</p>
+                        <div style="background-color:#f8f9fa;padding:20px;border-radius:8px;margin:20px 0;">
+                            <p style="margin:10px 0;"><strong>Date :</strong> %s</p>
+                            <p style="margin:10px 0;"><strong>Prestation :</strong> %s</p>
+                        </div>
+                        <p>En cas d'empêchement, pensez à annuler votre rendez-vous depuis votre espace client.</p>
+                        <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="margin:30px 0;">
+                            <tr>
+                                <td style="border-radius:4px;background-color:#007bff;">
+                                    <a href="%s/mon-espace/appointments" target="_blank"
+                                       style="display:inline-block;padding:16px 36px;font-size:16px;color:#ffffff;text-decoration:none;border-radius:4px;">
+                                        Gérer mon rendez-vous
+                                    </a>
+                                </td>
+                            </tr>
+                        </table>
+                        <p>À demain !</p>
+                        """, firstName, garageName, appointmentDate, serviceName, appProperties.getUrl()));
+        sendEmail(to, subject, htmlContent);
+    }
+
+    /** Notification d'émission d'une facture. */
+    public void sendInvoiceIssuedEmail(String to, String firstName, String garageName,
+                                       String invoiceNumber, String totalTtc, String dueDate) {
+        String subject = "Votre facture " + invoiceNumber + " - " + garageName;
+        String htmlContent = getEmailTemplate()
+                .replace("{{title}}", "Nouvelle facture")
+                .replace("{{preheader}}", "Une facture a été émise pour votre compte")
+                .replace("{{content}}", String.format("""
+                        <p>Bonjour %s,</p>
+                        <p>Une nouvelle facture a été émise par <strong>%s</strong>.</p>
+                        <div style="background-color:#f8f9fa;padding:20px;border-radius:8px;margin:20px 0;">
+                            <p style="margin:10px 0;"><strong>Numéro :</strong> %s</p>
+                            <p style="margin:10px 0;"><strong>Montant TTC :</strong> %s €</p>
+                            <p style="margin:10px 0;"><strong>Échéance :</strong> %s</p>
+                        </div>
+                        <p>Retrouvez et téléchargez votre facture depuis votre espace client :</p>
+                        <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="margin:30px 0;">
+                            <tr>
+                                <td style="border-radius:4px;background-color:#007bff;">
+                                    <a href="%s/mon-espace/invoices" target="_blank"
+                                       style="display:inline-block;padding:16px 36px;font-size:16px;color:#ffffff;text-decoration:none;border-radius:4px;">
+                                        Voir ma facture
+                                    </a>
+                                </td>
+                            </tr>
+                        </table>
+                        """, firstName, garageName, invoiceNumber, totalTtc, dueDate, appProperties.getUrl()));
+        sendEmail(to, subject, htmlContent);
+    }
+
+    /** Notification de changement de statut d'ordre de réparation. */
+    public void sendRepairOrderStatusChangedEmail(String to, String firstName, String garageName,
+                                                   String orderNumber, String newStatus) {
+        String statusLabel = switch (newStatus) {
+            case "IN_PROGRESS"    -> "En cours";
+            case "WAITING_PARTS"  -> "En attente de pièces";
+            case "COMPLETED"      -> "Terminé";
+            case "CANCELLED"      -> "Annulé";
+            default               -> newStatus;
+        };
+        String subject = "Votre véhicule : " + statusLabel + " - " + garageName;
+        String htmlContent = getEmailTemplate()
+                .replace("{{title}}", "Mise à jour de votre ordre de réparation")
+                .replace("{{preheader}}", "Le statut de votre véhicule a changé")
+                .replace("{{content}}", String.format("""
+                        <p>Bonjour %s,</p>
+                        <p>Le statut de votre ordre de réparation a été mis à jour par <strong>%s</strong>.</p>
+                        <div style="background-color:#f8f9fa;padding:20px;border-radius:8px;margin:20px 0;">
+                            <p style="margin:10px 0;"><strong>Référence :</strong> %s</p>
+                            <p style="margin:10px 0;"><strong>Nouveau statut :</strong>
+                                <strong style="color:#007bff;">%s</strong>
+                            </p>
+                        </div>
+                        <p>Suivez l'avancement depuis votre espace client :</p>
+                        <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="margin:30px 0;">
+                            <tr>
+                                <td style="border-radius:4px;background-color:#007bff;">
+                                    <a href="%s/mon-espace/repair-orders" target="_blank"
+                                       style="display:inline-block;padding:16px 36px;font-size:16px;color:#ffffff;text-decoration:none;border-radius:4px;">
+                                        Suivre mon véhicule
+                                    </a>
+                                </td>
+                            </tr>
+                        </table>
+                        """, firstName, garageName, orderNumber, statusLabel, appProperties.getUrl()));
+        sendEmail(to, subject, htmlContent);
+    }
+
+    /** Relance devis avant expiration. */
+    public void sendQuoteExpirationReminderEmail(String to, String firstName, String garageName,
+                                                  String quoteNumber, String totalTtc, String expiryDate,
+                                                  int daysLeft) {
+        String subject = "Votre devis expire dans " + daysLeft + " jour(s) - " + garageName;
+        String htmlContent = getEmailTemplate()
+                .replace("{{title}}", "Votre devis expire bientôt")
+                .replace("{{preheader}}", "Acceptez ou refusez votre devis avant qu'il n'expire")
+                .replace("{{content}}", String.format("""
+                        <p>Bonjour %s,</p>
+                        <p>Votre devis émis par <strong>%s</strong> expire dans <strong>%d jour(s)</strong>.</p>
+                        <div style="background-color:#fff3cd;border:1px solid #ffc107;padding:20px;border-radius:8px;margin:20px 0;">
+                            <p style="margin:10px 0;"><strong>Numéro :</strong> %s</p>
+                            <p style="margin:10px 0;"><strong>Montant TTC :</strong> %s €</p>
+                            <p style="margin:10px 0;"><strong>Valide jusqu'au :</strong> %s</p>
+                        </div>
+                        <p>Connectez-vous à votre espace client pour l'accepter ou le refuser :</p>
+                        <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="margin:30px 0;">
+                            <tr>
+                                <td style="border-radius:4px;background-color:#007bff;">
+                                    <a href="%s/mon-espace/quotes" target="_blank"
+                                       style="display:inline-block;padding:16px 36px;font-size:16px;color:#ffffff;text-decoration:none;border-radius:4px;">
+                                        Voir mon devis
+                                    </a>
+                                </td>
+                            </tr>
+                        </table>
+                        """, firstName, garageName, daysLeft, quoteNumber, totalTtc, expiryDate, appProperties.getUrl()));
+        sendEmail(to, subject, htmlContent);
+    }
+
     private String buildFirstConnectionEmail(String firstName, String resetLink) {
         return getEmailTemplate()
                 .replace("{{title}}", "Bienvenue chez Mon Petit Atelier")
