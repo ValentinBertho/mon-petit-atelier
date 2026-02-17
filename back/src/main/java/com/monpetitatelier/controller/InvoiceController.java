@@ -187,7 +187,7 @@ public class InvoiceController {
         Invoice saved = invoiceService.createInvoice(garageId, invoice);
 
         // Mark repair order as invoiced
-        repairOrderService.updateStatus(repairOrderId, garageId, RepairOrderStatus.INVOICED);
+        repairOrderService.updateStatus(repairOrderId, garageId, RepairOrderStatus.INVOICED, null);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(saved));
     }
