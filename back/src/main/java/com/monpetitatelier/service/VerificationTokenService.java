@@ -50,7 +50,7 @@ public class VerificationTokenService {
             throw new IllegalArgumentException("Token manquant");
         }
 
-        VerificationToken verificationToken = tokenRepository.findByToken(normalizedToken)
+        VerificationToken verificationToken = tokenRepository.findByTokenWithUser(normalizedToken)
                 .orElseThrow(() -> new ResourceNotFoundException("Token", "token", normalizedToken));
 
         if (verificationToken.isUsed()) {

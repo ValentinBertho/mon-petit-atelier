@@ -17,6 +17,9 @@ public interface VerificationTokenRepository extends JpaRepository<VerificationT
 
     Optional<VerificationToken> findByToken(String token);
 
+    @Query("SELECT vt FROM VerificationToken vt JOIN FETCH vt.user WHERE vt.token = :token")
+    Optional<VerificationToken> findByTokenWithUser(@Param("token") String token);
+
     Optional<VerificationToken> findByUserIdAndType(UUID userId, TokenType type);
 
     @Modifying
