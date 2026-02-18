@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.UUID;
 
 @Service
@@ -89,7 +90,7 @@ public class SlotReservationService {
 
         return HoldSlotResponse.builder()
                 .sessionToken(sessionToken)
-                .expiresAt(reservation.getExpiresAt())
+                .expiresAt(reservation.getExpiresAt().atZone(ZoneId.systemDefault()).toInstant())
                 .email(maskEmail(request.getEmail()))
                 .build();
     }

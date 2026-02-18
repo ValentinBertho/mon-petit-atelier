@@ -176,6 +176,7 @@ public class AuthService {
         verificationTokenService.markTokenAsUsed(token);
     }
 
+    @Transactional(readOnly = true)
     public VerificationToken validateTokenAndGetUser(String tokenString) {
         return verificationTokenService.validateToken(normalizeToken(tokenString));
     }

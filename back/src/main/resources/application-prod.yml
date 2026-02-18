@@ -15,6 +15,11 @@ logging:
     org.springframework.security: WARN
 
 app:
+  # REQUIRED in production: set FRONTEND_URL to your Vercel deployment URL
+  # e.g. https://mon-petit-atelier.vercel.app
+  # Without this, password-reset and first-connection email links will be wrong.
+  frontend:
+    url: ${FRONTEND_URL}
   mail:
     enabled: ${MAIL_ENABLED:true}
     provider: ${MAIL_PROVIDER:resend}

@@ -81,8 +81,11 @@ export class StepOtpComponent implements OnInit, OnDestroy {
 
   private parseExpiryDate(value: string): Date | null {
     if (!value) return null;
-    const hasTimezone = /[zZ]|[+-]\d{2}:?\d{2}$/.test(value);
-    const normalized = hasTimezone ? value : `${value}Z`;
+    // Truncate sub-millisecond digits (e.g. Java nanoseconds) to max 3 decimal places
+    // so Safari/iOS doesn't return NaN from new Date()
+    const truncated = value.replace(/(\.\d{3})\d+/, '$1');
+    const hasTimezone = /[zZ]|[+-]\d{2}:?\d{2}$/.test(truncated);
+    const normalized = hasTimezone ? truncated : `${truncated}Z`;
     const parsed = new Date(normalized);
     return Number.isNaN(parsed.getTime()) ? null : parsed;
   }
