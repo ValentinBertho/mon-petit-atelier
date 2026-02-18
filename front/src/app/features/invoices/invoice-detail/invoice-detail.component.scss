@@ -205,7 +205,7 @@
 
   .detail-actions {
     position: fixed;
-    bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(62px + env(safe-area-inset-bottom, 0px));
     left: 0;
     right: 0;
     z-index: 200;
@@ -217,7 +217,7 @@
 
   .notes-card,
   .card:last-of-type {
-    margin-bottom: 170px;
+    margin-bottom: 210px;
   }
 }
 
