@@ -1,40 +1,36 @@
 <!-- Loading -->
-<app-spinner *ngIf="loading" [center]="true" message="Chargement du tableau de bord..."></app-spinner>
+<app-spinner *ngIf="loading" [center]="true" message="Chargement..."></app-spinner>
 
 <!-- Error -->
 @if (error && !loading) {
   <div class="alert alert-danger">
     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="12" r="10"/>
-      <line x1="12" y1="8" x2="12" y2="12"/>
-      <line x1="12" y1="16" x2="12.01" y2="16"/>
+      <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
     </svg>
     <span>{{ error }}</span>
   </div>
-  <div style="text-align: center;">
-    <button class="btn btn-secondary" (click)="loadDashboard()">Réessayer</button>
-  </div>
+  <button class="btn btn-secondary" (click)="loadDashboard()">Réessayer</button>
 }
 
 <!-- Content -->
 @if (!loading && !error && stats) {
-  <div class="fade-in">
-    <!-- Header -->
-    <div class="page-header">
-      <div>
-        <h1>🔧 Tableau de bord</h1>
-        <p class="subtitle">{{ getTodayFormatted() }}</p>
+  <div class="dash fade-in">
+
+    <!-- ── Hero header ───────────────────────────────────────────────── -->
+    <div class="dash-hero">
+      <div class="dash-hero-text">
+        <h1 class="dash-greeting">Bonjour 👋</h1>
+        <p class="dash-date">{{ getTodayFormatted() }}</p>
       </div>
-      <div class="actions">
+      <div class="dash-hero-actions">
         <a routerLink="/appointments/new" class="btn btn-primary">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="12" y1="5" x2="12" y2="19"/>
-            <line x1="5" y1="12" x2="19" y2="12"/>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
           </svg>
           Nouveau RDV
         </a>
         <a routerLink="/repair-orders/new" class="btn btn-secondary hide-mobile">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
           </svg>
           Nouvel OR
@@ -42,192 +38,226 @@
       </div>
     </div>
 
-    <!-- Stats Grid -->
-    <div class="stats-grid">
-      <a routerLink="/appointments" class="stat-card-link">
-        <app-stat-card
-          label="RDV aujourd'hui"
-          [value]="stats.todayAppointments"
-          icon="📅"
-          iconColor="primary">
-        </app-stat-card>
+    <!-- ── Key metrics ───────────────────────────────────────────────── -->
+    <div class="dash-metrics">
+      <a routerLink="/appointments" class="dash-metric dash-metric--primary">
+        <div class="dash-metric__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+        </div>
+        <div class="dash-metric__value">{{ stats.todayAppointments }}</div>
+        <div class="dash-metric__label">RDV aujourd'hui</div>
       </a>
 
-      <a routerLink="/appointments" class="stat-card-link">
-        <app-stat-card
-          label="RDV cette semaine"
-          [value]="stats.weekAppointments"
-          icon="📆"
-          iconColor="secondary">
-        </app-stat-card>
+      <a routerLink="/repair-orders" class="dash-metric dash-metric--orange">
+        <div class="dash-metric__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+          </svg>
+        </div>
+        <div class="dash-metric__value">{{ stats.pendingRepairOrders }}</div>
+        <div class="dash-metric__label">OR en cours</div>
       </a>
 
-      <a routerLink="/clients" class="stat-card-link">
-        <app-stat-card
-          label="Clients"
-          [value]="stats.totalClients"
-          icon="👥"
-          iconColor="success">
-        </app-stat-card>
+      <a routerLink="/quotes" class="dash-metric dash-metric--amber">
+        <div class="dash-metric__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+          </svg>
+        </div>
+        <div class="dash-metric__value">{{ stats.pendingQuotes }}</div>
+        <div class="dash-metric__label">Devis en attente</div>
       </a>
 
-      <a routerLink="/vehicles" class="stat-card-link">
-        <app-stat-card
-          label="Véhicules"
-          [value]="stats.totalVehicles"
-          icon="🚗"
-          iconColor="accent">
-        </app-stat-card>
-      </a>
-
-      <a routerLink="/repair-orders" class="stat-card-link">
-        <app-stat-card
-          label="OR en cours"
-          [value]="stats.pendingRepairOrders"
-          icon="🔧"
-          iconColor="danger">
-        </app-stat-card>
-      </a>
-
-      <a routerLink="/quotes" class="stat-card-link">
-        <app-stat-card
-          label="Devis en attente"
-          [value]="stats.pendingQuotes"
-          icon="📋"
-          iconColor="warning">
-        </app-stat-card>
+      <a routerLink="/invoices" class="dash-metric dash-metric--success">
+        <div class="dash-metric__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          </svg>
+        </div>
+        <div class="dash-metric__value">{{ stats.currentMonthRevenue | currency:'EUR':'symbol':'1.0-0' }}</div>
+        <div class="dash-metric__label">CA ce mois</div>
       </a>
     </div>
 
+    <!-- ── Two-column layout: appointments + quick actions ───────────── -->
+    <div class="dash-body">
 
+      <!-- Left column: upcoming appointments -->
+      <div class="dash-col dash-col--main">
+        <div class="dash-section">
+          <div class="dash-section__head">
+            <h2 class="dash-section__title">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+              </svg>
+              Prochains rendez-vous
+            </h2>
+            <a routerLink="/appointments" class="btn btn-sm btn-secondary">Voir tout</a>
+          </div>
 
-    <app-card>
-      <div class="card-header">
-        <h3>📈 Tableau de bord financier</h3>
-      </div>
-      <div class="stats-grid">
-        <app-stat-card label="CA mois en cours" [value]="stats.currentMonthRevenue || 0" icon="💶" iconColor="success"></app-stat-card>
-        <app-stat-card label="CA mois précédent" [value]="stats.previousMonthRevenue || 0" icon="📊" iconColor="secondary"></app-stat-card>
-        <app-stat-card label="Total facturé" [value]="stats.totalInvoiced || 0" icon="🧾" iconColor="primary"></app-stat-card>
-        <app-stat-card label="Total encaissé" [value]="stats.totalCollected || 0" icon="💰" iconColor="accent"></app-stat-card>
-        <app-stat-card label="Factures en retard" [value]="stats.overdueAmount || 0" icon="⚠️" iconColor="danger"></app-stat-card>
-      </div>
-      <div class="text-sm text-secondary" style="margin-top: 12px;">
-        Répartition CA: OR {{ stats.repairOrderRevenue | currency:'EUR':'symbol':'1.0-0' }} · Devis {{ stats.quoteRevenue | currency:'EUR':'symbol':'1.0-0' }} · Divers {{ stats.miscRevenue | currency:'EUR':'symbol':'1.0-0' }}
-      </div>
-    </app-card>
-
-    <app-card>
-      <div class="card-header">
-        <h3>🔔 Rappels automatiques clients</h3>
-        <button class="btn btn-sm btn-primary" (click)="dispatchReminders()" [disabled]="sendingReminders">
-          {{ sendingReminders ? 'Envoi...' : 'Lancer les rappels' }}
-        </button>
-      </div>
-      @if (reminders.length > 0) {
-        <div class="dash-apt-mobile">
-          @for (item of reminders; track item.type + item.recipient + item.scheduledFor) {
-            <div class="dash-apt-card">
-              <div class="dash-apt-top">
-                <span class="dash-apt-date">{{ item.title }}</span>
-                <span class="text-xs">{{ item.channel }}</span>
-              </div>
-              <div class="dash-apt-client">{{ item.recipient }}</div>
-              <div class="dash-apt-time">{{ item.message }}</div>
+          @if (stats.upcomingAppointments && stats.upcomingAppointments.length > 0) {
+            <!-- Mobile cards -->
+            <div class="apt-list">
+              @for (apt of stats.upcomingAppointments; track apt.id) {
+                <a [routerLink]="['/appointments', apt.id]" class="apt-item">
+                  <div class="apt-item__time">
+                    <span class="apt-item__date">{{ formatDate(apt.startTime) }}</span>
+                    <span class="apt-item__hour">{{ formatTime(apt.startTime) }}</span>
+                  </div>
+                  <div class="apt-item__body">
+                    <div class="apt-item__client">{{ apt.clientFullName }}</div>
+                    <div class="apt-item__vehicle">{{ apt.vehicleInfo || apt.serviceName || '—' }}</div>
+                  </div>
+                  <div class="apt-item__status">
+                    <app-badge [status]="apt.status">{{ getStatusLabel(apt.status) }}</app-badge>
+                  </div>
+                  <div class="apt-item__chevron">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="9 18 15 12 9 6"/>
+                    </svg>
+                  </div>
+                </a>
+              }
+            </div>
+          } @else {
+            <div class="empty-state">
+              <div class="empty-icon">📅</div>
+              <h3>Aucun rendez-vous à venir</h3>
+              <p>Les prochains rendez-vous de votre garage apparaîtront ici.</p>
+              <a routerLink="/appointments/new" class="btn btn-primary">Planifier un rendez-vous</a>
             </div>
           }
         </div>
-      } @else {
-        <p class="text-sm text-secondary">Aucun rappel à envoyer aujourd'hui.</p>
-      }
-    </app-card>
-
-    <!-- Upcoming Appointments -->
-    <app-card>
-      <div class="card-header">
-        <h3>
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px; margin-right: 8px;">
-            <circle cx="12" cy="12" r="10"/>
-            <polyline points="12 6 12 12 16 14"/>
-          </svg>
-          Prochains rendez-vous
-        </h3>
-        <a routerLink="/appointments" class="btn btn-sm btn-secondary">Voir le planning</a>
       </div>
 
-      <!-- Table / Cards -->
-      @if (stats.upcomingAppointments && stats.upcomingAppointments.length > 0) {
+      <!-- Right column: quick actions + secondary stats -->
+      <div class="dash-col dash-col--side">
 
-        <!-- ── Mobile card list (< 768 px) ──────────────────────────── -->
-        <div class="dash-apt-mobile">
-          @for (apt of stats.upcomingAppointments; track apt.id) {
-            <a [routerLink]="['/appointments', apt.id]" class="dash-apt-card">
-              <div class="dash-apt-top">
-                <span class="dash-apt-date">{{ formatDate(apt.startTime) }}</span>
-                <app-badge [status]="apt.status">{{ getStatusLabel(apt.status) }}</app-badge>
-              </div>
-              <div class="dash-apt-client">{{ apt.clientFullName }}</div>
-              <div class="dash-apt-time">{{ formatTime(apt.startTime) }} - {{ formatTime(apt.endTime) }}</div>
+        <!-- Quick actions -->
+        <div class="dash-section">
+          <div class="dash-section__head">
+            <h2 class="dash-section__title">Actions rapides</h2>
+          </div>
+          <div class="dash-quick-grid">
+            <a routerLink="/appointments/new" class="quick-action">
+              <div class="quick-action-icon">📅</div>
+              <div class="quick-action-label">Nouveau RDV</div>
             </a>
-          }
-        </div>
-
-        <!-- ── Desktop table (≥ 768 px) ─────────────────────────────── -->
-        <div class="dash-apt-desktop">
-          <div class="table-container dashboard-table-container">
-            <table>
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Horaire</th>
-                  <th>Client</th>
-                  <th>Véhicule</th>
-                  <th>Prestation</th>
-                  <th>Statut</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (apt of stats.upcomingAppointments; track apt.id) {
-                  <tr>
-                    <td class="cell-date">{{ formatDate(apt.startTime) }}</td>
-                    <td class="cell-time">
-                      {{ formatTime(apt.startTime) }} - {{ formatTime(apt.endTime) }}
-                    </td>
-                    <td>
-                      <span class="font-medium">{{ apt.clientFullName }}</span>
-                    </td>
-                    <td class="text-sm text-secondary">{{ apt.vehicleInfo || '-' }}</td>
-                    <td class="text-sm">{{ apt.serviceName || '-' }}</td>
-                    <td>
-                      <app-badge [status]="apt.status">{{ getStatusLabel(apt.status) }}</app-badge>
-                    </td>
-                    <td>
-                      <a [routerLink]="['/appointments', apt.id]" class="btn btn-ghost btn-sm btn-icon" title="Voir le détail">
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                          <polyline points="9 18 15 12 9 6"/>
-                        </svg>
-                      </a>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
+            <a routerLink="/repair-orders/new" class="quick-action">
+              <div class="quick-action-icon">🔧</div>
+              <div class="quick-action-label">Nouvel OR</div>
+            </a>
+            <a routerLink="/quotes/new" class="quick-action">
+              <div class="quick-action-icon">📋</div>
+              <div class="quick-action-label">Nouveau devis</div>
+            </a>
+            <a routerLink="/clients/new" class="quick-action">
+              <div class="quick-action-icon">👤</div>
+              <div class="quick-action-label">Nouveau client</div>
+            </a>
           </div>
         </div>
-      }
 
-      <!-- Empty state -->
-      @if (!stats.upcomingAppointments || stats.upcomingAppointments.length === 0) {
-        <div class="empty-state">
-          <div class="empty-icon">
-            <span>📅</span>
+        <!-- Financial overview -->
+        <div class="dash-section">
+          <div class="dash-section__head">
+            <h2 class="dash-section__title">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+              </svg>
+              Finances
+            </h2>
           </div>
-          <h3>Aucun rendez-vous à venir</h3>
-          <p>Les prochains rendez-vous de votre garage apparaîtront ici.</p>
-          <a routerLink="/appointments/new" class="btn btn-primary">Planifier un rendez-vous</a>
+          <div class="dash-finance-list">
+            <div class="dash-finance-item">
+              <span class="dash-finance-item__label">Mois précédent</span>
+              <span class="dash-finance-item__value">{{ stats.previousMonthRevenue | currency:'EUR':'symbol':'1.0-0' }}</span>
+            </div>
+            <div class="dash-finance-item">
+              <span class="dash-finance-item__label">Total facturé</span>
+              <span class="dash-finance-item__value">{{ stats.totalInvoiced | currency:'EUR':'symbol':'1.0-0' }}</span>
+            </div>
+            <div class="dash-finance-item">
+              <span class="dash-finance-item__label">Total encaissé</span>
+              <span class="dash-finance-item__value dash-finance-item__value--success">{{ stats.totalCollected | currency:'EUR':'symbol':'1.0-0' }}</span>
+            </div>
+            @if (stats.overdueAmount > 0) {
+              <div class="dash-finance-item dash-finance-item--alert">
+                <span class="dash-finance-item__label">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                    <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                  </svg>
+                  Retards
+                </span>
+                <span class="dash-finance-item__value dash-finance-item__value--danger">{{ stats.overdueAmount | currency:'EUR':'symbol':'1.0-0' }}</span>
+              </div>
+            }
+          </div>
         </div>
-      }
-    </app-card>
+
+        <!-- Client/vehicle snapshot -->
+        <div class="dash-section">
+          <div class="dash-section__head">
+            <h2 class="dash-section__title">Vue d'ensemble</h2>
+          </div>
+          <div class="dash-overview-grid">
+            <a routerLink="/clients" class="dash-overview-item">
+              <div class="dash-overview-item__num">{{ stats.totalClients }}</div>
+              <div class="dash-overview-item__label">Clients</div>
+            </a>
+            <a routerLink="/vehicles" class="dash-overview-item">
+              <div class="dash-overview-item__num">{{ stats.totalVehicles }}</div>
+              <div class="dash-overview-item__label">Véhicules</div>
+            </a>
+            <a routerLink="/appointments" class="dash-overview-item">
+              <div class="dash-overview-item__num">{{ stats.weekAppointments }}</div>
+              <div class="dash-overview-item__label">RDV semaine</div>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── Reminders ─────────────────────────────────────────────────── -->
+    @if (reminders.length > 0 || true) {
+      <div class="dash-section" style="margin-top: 0;">
+        <div class="dash-section__head">
+          <h2 class="dash-section__title">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            Rappels clients
+          </h2>
+          <button class="btn btn-sm btn-primary" (click)="dispatchReminders()" [disabled]="sendingReminders">
+            {{ sendingReminders ? 'Envoi...' : 'Lancer les rappels' }}
+          </button>
+        </div>
+        @if (reminders.length > 0) {
+          <div class="apt-list">
+            @for (item of reminders; track item.type + item.recipient + item.scheduledFor) {
+              <div class="apt-item apt-item--static">
+                <div class="apt-item__time">
+                  <span class="apt-item__date">{{ item.channel }}</span>
+                </div>
+                <div class="apt-item__body">
+                  <div class="apt-item__client">{{ item.recipient }}</div>
+                  <div class="apt-item__vehicle">{{ item.message }}</div>
+                </div>
+                <div class="apt-item__status">
+                  <span class="dash-reminder-type">{{ item.title }}</span>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="dash-empty-msg">Aucun rappel à envoyer aujourd'hui.</p>
+        }
+      </div>
+    }
+
   </div>
 }
