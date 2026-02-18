@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiUrl: '/api'
+  apiUrl: 'https://mon-petit-atelier-production.up.railway.app/api'
 };
