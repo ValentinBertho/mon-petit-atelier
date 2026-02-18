@@ -69,7 +69,14 @@
   <div class="card">
     <div class="card-header">
       <h3>Pieces et fournitures</h3>
-      <div style="display:flex;gap:8px;align-items:center"><button type="button" class="btn btn-sm btn-primary" (click)="addLine()">Ajouter une ligne</button><select class="form-control" style="max-width:280px" [(ngModel)]="selectedCatalogItemId" [ngModelOptions]="{standalone: true}"><option value="">Ajouter depuis catalogue</option><option *ngFor="let item of catalogItems" [value]="item.id">{{ item.name }} · {{ item.defaultPriceHt | number:'1.2-2' }} EUR HT</option></select><button type="button" class="btn btn-sm btn-secondary" (click)="addSelectedCatalog()" [disabled]="!selectedCatalogItemId">Ajouter depuis catalogue</button></div>
+      <div class="card-header-actions">
+        <button type="button" class="btn btn-sm btn-primary" (click)="addLine()">+ Ajouter une ligne</button>
+        <select class="form-control catalog-select" [(ngModel)]="selectedCatalogItemId" [ngModelOptions]="{standalone: true}">
+          <option value="">Ajouter depuis catalogue</option>
+          <option *ngFor="let item of catalogItems" [value]="item.id">{{ item.name }} · {{ item.defaultPriceHt | number:'1.2-2' }} EUR HT</option>
+        </select>
+        <button type="button" class="btn btn-sm btn-secondary" (click)="addSelectedCatalog()" [disabled]="!selectedCatalogItemId">Ajouter du catalogue</button>
+      </div>
     </div>
 
     <div class="lines-container" formArrayName="lines">

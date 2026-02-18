@@ -858,4 +858,9 @@ $sidebar-width: 252px;
     padding: calc(env(safe-area-inset-top, 12px) + 12px) 14px calc(62px + env(safe-area-inset-bottom, 0px) + 14px);
     overflow-x: hidden;
   }
+
+  // Always show logout button on mobile (no hover on touch)
+  .sidebar-logout-icon {
+    opacity: 1;
+  }
 }
