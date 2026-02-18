@@ -1,7 +1,6 @@
 {
-  "rootDirectory": "front",
-  "outputDirectory": "dist/front/browser",
   "buildCommand": "npm run build -- --configuration=production",
+  "outputDirectory": "dist/front/browser",
   "rewrites": [
     { "source": "/(.*)", "destination": "/index.html" }
   ]
