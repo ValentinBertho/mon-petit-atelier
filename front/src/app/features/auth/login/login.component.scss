@@ -1,44 +1,48 @@
+// ---------------------------------------------------------------------------
+// Auth pages — Forge Design System
+// ---------------------------------------------------------------------------
 .auth-split {
   display: flex;
   min-height: 100vh;
 }
 
-// ---- Left brand panel ----
+// ── Left brand panel ───────────────────────────────────────────────────────
 .auth-brand-panel {
-  flex: 0 0 45%;
-  background: var(--sidebar-bg, #0f172a);
+  flex: 0 0 44%;
+  background: var(--sidebar-bg);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 48px;
+  padding: 48px 40px;
   position: relative;
   overflow: hidden;
 
-  // Decorative gradient orbs
+  // Decorative light orbs
   &::before,
   &::after {
     content: '';
     position: absolute;
     border-radius: 50%;
-    filter: blur(100px);
-    opacity: 0.12;
+    filter: blur(120px);
     pointer-events: none;
   }
 
   &::before {
-    width: 500px;
-    height: 500px;
-    background: #4f46e5;
-    top: -120px;
-    right: -120px;
+    width: 480px;
+    height: 480px;
+    background: var(--primary);
+    opacity: 0.14;
+    top: -140px;
+    right: -100px;
   }
 
   &::after {
-    width: 400px;
-    height: 400px;
-    background: #7c3aed;
+    width: 360px;
+    height: 360px;
+    background: #F59E0B;
+    opacity: 0.06;
     bottom: -100px;
-    left: -100px;
+    left: -80px;
   }
 }
 
@@ -46,120 +50,183 @@
   position: relative;
   z-index: 1;
   max-width: 380px;
+  width: 100%;
 }
 
 .brand-logo {
-  margin-bottom: 24px;
+  margin-bottom: var(--sp-6);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-logo-mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, var(--primary) 0%, #FF7A45 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 6px 20px rgba(232, 83, 26, 0.45);
+
+  svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+.brand-logo-name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.02em;
+  font-family: 'Poppins', sans-serif;
 }
 
 .brand-title {
-  font-size: 1.75rem;
-  font-weight: 700;
+  font-size: 2rem;
+  font-weight: 800;
   color: #fff;
-  letter-spacing: -0.03em;
-  line-height: 1.2;
-  margin-bottom: 8px;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  margin-bottom: var(--sp-3);
+  font-family: 'Poppins', sans-serif;
 }
 
 .brand-tagline {
   font-size: 1rem;
-  color: rgba(255, 255, 255, 0.6);
-  line-height: 1.6;
-  margin-bottom: 40px;
+  color: rgba(255, 255, 255, 0.55);
+  line-height: 1.65;
+  margin-bottom: var(--sp-8);
 }
 
 .brand-features {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--sp-3);
 }
 
 .brand-feature {
   display: flex;
   align-items: center;
-  gap: 12px;
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 0.875rem;
+  gap: var(--sp-3);
+  font-size: var(--text-sm);
   font-weight: 500;
+  color: rgba(255, 255, 255, 0.65);
+  line-height: 1.5;
 
-  svg {
+  .brand-feature-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
-    color: rgba(255, 255, 255, 0.5);
+
+    svg {
+      width: 14px;
+      height: 14px;
+      color: #6EE7B7;
+    }
   }
 }
 
-// ---- Right form panel ----
+// ── Right form panel ───────────────────────────────────────────────────────
 .auth-form-panel {
   flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 48px 24px;
-  background: var(--bg, #f8fafc);
+  background: var(--bg);
 }
 
 .auth-form-wrapper {
   width: 100%;
-  max-width: 400px;
-  animation: formIn 500ms cubic-bezier(0.4, 0, 0.2, 1);
+  max-width: 420px;
+  animation: formIn 420ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 @keyframes formIn {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 .auth-heading {
-  margin-bottom: 32px;
+  margin-bottom: var(--sp-8);
 
   h2 {
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--text, #0f172a);
-    letter-spacing: -0.025em;
-    margin-bottom: 4px;
+    font-size: 1.625rem;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.04em;
+    margin-bottom: 6px;
+    line-height: 1.2;
+    font-family: 'Poppins', sans-serif;
   }
 
   p {
-    font-size: 0.875rem;
-    color: var(--text-muted, #94a3b8);
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+    line-height: 1.5;
   }
 }
 
-.form-group {
-  .form-control {
-    height: 42px;
+// Form fields
+.form-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--sp-2);
+
+  label {
+    margin-bottom: 0;
   }
 }
 
+.forgot-link {
+  font-size: var(--text-xs);
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease);
+
+  &:hover { color: var(--primary-hover); }
+}
+
+// Submit button — extra prominent
+.auth-submit {
+  margin-top: var(--sp-5);
+}
+
+// Footer links
 .auth-footer {
   text-align: center;
-  margin-top: 28px;
-  padding-top: 24px;
-  border-top: 1px solid var(--border, #e2e8f0);
+  margin-top: var(--sp-6);
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
 
   p {
-    font-size: 0.8125rem;
-    color: var(--text-muted, #94a3b8);
-  }
+    font-size: var(--text-sm);
+    color: var(--text-muted);
 
-  a {
-    color: var(--primary, #4f46e5);
-    font-weight: 600;
-
-    &:hover {
-      color: var(--primary-hover, #4338ca);
+    a {
+      color: var(--primary);
+      font-weight: 600;
+      &:hover { color: var(--primary-hover); }
     }
   }
 }
 
-// ---- Responsive: stack on mobile ----
+// ── Responsive ─────────────────────────────────────────────────────────────
 @media (max-width: 900px) {
   .auth-split {
     flex-direction: column;
@@ -167,17 +234,13 @@
 
   .auth-brand-panel {
     flex: none;
-    padding: 40px 24px;
+    padding: 32px 24px;
     min-height: auto;
   }
 
-  .brand-features {
-    display: none;
-  }
-
-  .brand-tagline {
-    margin-bottom: 0;
-  }
+  .brand-features { display: none; }
+  .brand-tagline  { margin-bottom: 0; }
+  .brand-title    { font-size: 1.5rem; }
 
   .auth-form-panel {
     padding: 32px 24px;
@@ -185,11 +248,15 @@
 }
 
 @media (max-width: 480px) {
+  .auth-brand-panel {
+    padding: 28px 20px;
+  }
+
   .auth-form-panel {
     padding: 24px 16px;
   }
 
   .auth-heading h2 {
-    font-size: 1.25rem;
+    font-size: 1.375rem;
   }
 }

@@ -1,19 +1,41 @@
+// ---------------------------------------------------------------------------
+// Stat Card — Forge Design System
+// ---------------------------------------------------------------------------
+
 .stat-card {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: var(--sp-4);
-  min-height: 122px;
-  padding: var(--sp-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  gap: var(--sp-3);
+  padding: var(--sp-5);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--bg-raised);
   box-shadow: var(--shadow-xs);
-  transition: transform var(--duration-fast) var(--ease), box-shadow var(--duration-fast) var(--ease);
+  transition:
+    transform var(--duration) var(--ease),
+    box-shadow var(--duration) var(--ease),
+    border-color var(--duration) var(--ease);
+  position: relative;
+  overflow: hidden;
+
+  // Subtle top gradient accent
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary) 0%, #FF7A45 100%);
+    opacity: 0;
+    transition: opacity var(--duration) var(--ease);
+  }
 
   &:hover {
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-sm);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary-light);
+
+    &::before { opacity: 1; }
   }
 }
 
@@ -23,43 +45,116 @@
 }
 
 .stat-label {
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--text-secondary);
+  letter-spacing: 0.07em;
+  color: var(--text-muted);
+  margin-bottom: var(--sp-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .stat-value {
-  margin-top: var(--sp-2);
-  font-size: 1.7rem;
-  font-weight: 700;
+  font-size: 1.875rem;
+  font-weight: 800;
   color: var(--text);
-  line-height: 1.2;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-family: 'Poppins', sans-serif;
+  margin-bottom: var(--sp-2);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
 }
 
+.stat-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  line-height: 1.5;
+
+  &.positive {
+    color: var(--success-text);
+    background: var(--success-bg);
+  }
+
+  &.negative {
+    color: var(--danger-text);
+    background: var(--danger-bg);
+  }
+
+  &.neutral {
+    color: var(--text-muted);
+    background: var(--bg-sunken);
+  }
+}
+
+.trend-icon {
+  font-size: 0.75rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+// ---- Icon box ----
 .stat-icon {
   flex-shrink: 0;
 }
 
 .icon-box {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md);
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-lg);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.2rem;
-  background: var(--bg-sunken);
+  font-size: 1.25rem;
+  line-height: 1;
 }
 
-.icon-primary { background: #eef2ff; }
-.icon-secondary { background: #eff6ff; }
-.icon-success { background: #ecfdf5; }
-.icon-accent { background: #fffbeb; }
-.icon-danger { background: #fef2f2; }
-.icon-warning { background: #fff7ed; }
+.icon-primary {
+  background: var(--primary-light);
+  color: var(--primary);
+  box-shadow: 0 4px 12px rgba(232, 83, 26, 0.15);
+}
 
-.trend-icon {
-  font-size: 1rem;
-  font-weight: 700;
+.icon-secondary {
+  background: var(--secondary-light);
+  color: var(--secondary);
+  box-shadow: 0 4px 12px rgba(30, 58, 138, 0.12);
+}
+
+.icon-success {
+  background: var(--success-bg);
+  color: var(--success);
+  box-shadow: 0 4px 12px rgba(10, 138, 92, 0.12);
+}
+
+.icon-accent {
+  background: var(--accent-light);
+  color: var(--accent-hover);
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.15);
+}
+
+.icon-danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.12);
+}
+
+.icon-warning {
+  background: var(--warning-bg);
+  color: var(--warning);
+  box-shadow: 0 4px 12px rgba(217, 119, 6, 0.12);
+}
+
+.icon-info {
+  background: var(--info-bg);
+  color: var(--info);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
 }

@@ -1,7 +1,10 @@
-// Client Grid Layout
+// ---------------------------------------------------------------------------
+// Client List — Forge Design System
+// ---------------------------------------------------------------------------
+
 .client-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
   gap: var(--sp-4);
   margin-bottom: var(--sp-6);
 
@@ -11,7 +14,21 @@
   }
 }
 
+// ── Client card ─────────────────────────────────────────────────────────────
 .client-card {
+  transition:
+    box-shadow var(--duration) var(--ease),
+    border-color var(--duration) var(--ease),
+    transform var(--duration) var(--ease);
+
+  &:hover {
+    box-shadow: var(--shadow-md) !important;
+    border-color: rgba(232, 83, 26, 0.2) !important;
+    transform: translateY(-2px);
+  }
+
+  &:active { transform: translateY(0) scale(0.995); }
+
   .client-card-content {
     display: flex;
     flex-direction: column;
@@ -30,38 +47,42 @@
   }
 
   .client-name {
-    font-size: 1.125rem;
-    font-weight: 600;
+    font-size: 1rem;
+    font-weight: 700;
     color: var(--text);
     margin: 0 0 var(--sp-2) 0;
     font-family: 'Poppins', sans-serif;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
   }
 
   .client-meta {
     display: flex;
     flex-direction: column;
-    gap: var(--sp-1);
+    gap: 5px;
   }
 
   .meta-item {
     display: flex;
     align-items: center;
     gap: var(--sp-2);
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
     color: var(--text-secondary);
 
     svg {
       flex-shrink: 0;
       color: var(--text-muted);
+      width: 14px;
+      height: 14px;
     }
   }
 
   .client-card-stats {
     display: flex;
-    gap: var(--sp-4);
-    padding: var(--sp-3);
+    gap: var(--sp-3);
+    padding: var(--sp-3) var(--sp-3);
     background: var(--bg-sunken);
-    border-radius: var(--radius);
+    border-radius: var(--radius-lg);
 
     .stat-item {
       display: flex;
@@ -69,18 +90,22 @@
       gap: var(--sp-2);
 
       .stat-icon {
-        font-size: 1.25rem;
+        font-size: 1rem;
+        line-height: 1;
       }
 
       .stat-value {
-        font-size: 1.125rem;
-        font-weight: 700;
+        font-size: var(--text-md);
+        font-weight: 800;
         color: var(--text);
+        letter-spacing: -0.02em;
+        font-family: 'Poppins', sans-serif;
       }
 
       .stat-label {
-        font-size: 0.8125rem;
-        color: var(--text-secondary);
+        font-size: var(--text-xs);
+        color: var(--text-muted);
+        font-weight: 500;
       }
     }
   }
@@ -93,32 +118,17 @@
   }
 }
 
-// Mobile: compact card layout
+// ── Mobile compact ──────────────────────────────────────────────────────────
 @media (max-width: 768px) {
   .client-card {
-    .client-card-content {
-      gap: var(--sp-3);
-    }
-
-    .client-name {
-      font-size: 1rem;
-    }
+    .client-card-content { gap: var(--sp-3); }
+    .client-name { font-size: var(--text-md); }
 
     .client-card-actions {
       .btn {
         flex: 1;
         justify-content: center;
-        font-size: 0.8125rem;
       }
     }
   }
-}
-
-// Pagination
-.pagination {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: var(--sp-2);
-  margin-top: var(--sp-6);
 }
