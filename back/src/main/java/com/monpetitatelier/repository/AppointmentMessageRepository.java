@@ -1,6 +1,9 @@
 package com.monpetitatelier.repository;
 
 import com.monpetitatelier.entity.AppointmentMessage;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -15,4 +18,8 @@ public interface AppointmentMessageRepository extends JpaRepository<AppointmentM
     long countByAppointmentIdAndReadByClientFalse(UUID appointmentId);
 
     long countByAppointmentIdAndReadByGarageFalse(UUID appointmentId);
+
+    @Modifying
+    @Query("UPDATE AppointmentMessage am SET am.user = null WHERE am.user.id = :userId")
+    void clearUserReference(@Param("userId") UUID userId);
 }

@@ -8,6 +8,7 @@ import com.monpetitatelier.repository.VerificationTokenRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
@@ -43,8 +44,14 @@ public class VerificationTokenService {
     }
 
     public VerificationToken validateToken(String token) {
-        VerificationToken verificationToken = tokenRepository.findByToken(token)
-                .orElseThrow(() -> new ResourceNotFoundException("Token", "token", token));
+        String normalizedToken = token == null ? null : token.trim();
+
+        if (!StringUtils.hasText(normalizedToken)) {
+            throw new IllegalArgumentException("Token manquant");
+        }
+
+        VerificationToken verificationToken = tokenRepository.findByToken(normalizedToken)
+                .orElseThrow(() -> new ResourceNotFoundException("Token", "token", normalizedToken));
 
         if (verificationToken.isUsed()) {
             throw new IllegalStateException("Token has already been used");

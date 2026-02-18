@@ -51,7 +51,12 @@ export class StepOtpComponent implements OnInit, OnDestroy {
 
     // Start expiry countdown
     if (state.holdExpiresAt) {
-      this.startCountdown(new Date(state.holdExpiresAt));
+      const expiryDate = this.parseExpiryDate(state.holdExpiresAt);
+      if (expiryDate) {
+        this.startCountdown(expiryDate);
+      } else {
+        this.errorMessage = 'Session invalide. Veuillez recommencer la réservation.';
+      }
     }
   }
 
@@ -72,6 +77,14 @@ export class StepOtpComponent implements OnInit, OnDestroy {
     const m = Math.floor(this.secondsRemaining / 60);
     const s = this.secondsRemaining % 60;
     return `${m}:${s.toString().padStart(2, '0')}`;
+  }
+
+  private parseExpiryDate(value: string): Date | null {
+    if (!value) return null;
+    const hasTimezone = /[zZ]|[+-]\d{2}:?\d{2}$/.test(value);
+    const normalized = hasTimezone ? value : `${value}Z`;
+    const parsed = new Date(normalized);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
   }
 
   private startCountdown(expiresAt: Date): void {

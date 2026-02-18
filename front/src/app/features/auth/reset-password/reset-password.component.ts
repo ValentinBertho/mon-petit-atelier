@@ -27,7 +27,7 @@ export class ResetPasswordComponent implements OnInit {
   userFirstName = '';
 
   ngOnInit(): void {
-    this.token = this.route.snapshot.queryParams['token'] || '';
+    this.token = (this.route.snapshot.queryParams['token'] || '').trim();
     if (this.token) {
       this.validateToken();
     } else {

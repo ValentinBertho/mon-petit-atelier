@@ -20,6 +20,10 @@
   </div>
 </div>
 
+@if (actionError) {
+  <div class="alert alert-error">{{ actionError }}</div>
+}
+
 @if (loading) {
   <div class="loading"><div class="spinner"></div> Chargement...</div>
 }

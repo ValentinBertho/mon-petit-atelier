@@ -6,6 +6,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
@@ -29,6 +30,10 @@ public interface ClientRepository extends JpaRepository<Client, UUID>, JpaSpecif
     List<Client> findByGarageIdAndLastNameContainingIgnoreCase(@Param("garageId") UUID garageId, @Param("lastName") String lastName);
 
     Optional<Client> findByUserId(UUID userId);
+
+    @Modifying
+    @Query("UPDATE Client c SET c.user = null WHERE c.user.id = :userId")
+    void clearUserReference(@Param("userId") UUID userId);
 
     @Query("SELECT COUNT(c) FROM Client c JOIN c.garages g WHERE g.id = :garageId")
     long countByGarageId(@Param("garageId") UUID garageId);

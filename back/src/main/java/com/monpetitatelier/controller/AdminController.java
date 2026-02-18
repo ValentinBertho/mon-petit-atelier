@@ -6,8 +6,12 @@ import com.monpetitatelier.entity.User;
 import com.monpetitatelier.entity.enums.GarageType;
 import com.monpetitatelier.entity.enums.UserRole;
 import com.monpetitatelier.exception.ResourceNotFoundException;
+import com.monpetitatelier.repository.AppointmentMessageRepository;
+import com.monpetitatelier.repository.ClientRepository;
 import com.monpetitatelier.repository.GarageRepository;
+import com.monpetitatelier.repository.NotificationRepository;
 import com.monpetitatelier.repository.UserRepository;
+import com.monpetitatelier.repository.VerificationTokenRepository;
 import com.monpetitatelier.repository.WorkshopCreationRequestRepository;
 import com.monpetitatelier.service.AuthService;
 import com.monpetitatelier.entity.WorkshopCreationRequest;
@@ -36,6 +40,10 @@ public class AdminController {
     private final GarageRepository garageRepository;
     private final PasswordEncoder passwordEncoder;
     private final WorkshopCreationRequestRepository workshopCreationRequestRepository;
+    private final VerificationTokenRepository verificationTokenRepository;
+    private final NotificationRepository notificationRepository;
+    private final AppointmentMessageRepository appointmentMessageRepository;
+    private final ClientRepository clientRepository;
     private final AuthService authService;
 
     @GetMapping("/users")
@@ -113,6 +121,13 @@ public class AdminController {
     public ResponseEntity<Void> deleteUser(@PathVariable UUID id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", id));
+
+        // Clean references that can block deletion due foreign keys
+        verificationTokenRepository.deleteByUserId(id);
+        notificationRepository.clearUserReference(id);
+        appointmentMessageRepository.clearUserReference(id);
+        clientRepository.clearUserReference(id);
+
         userRepository.delete(user);
         return ResponseEntity.noContent().build();
     }

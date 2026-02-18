@@ -75,7 +75,7 @@ export class AuthService {
   }
 
   validateToken(token: string): Observable<any> {
-    return this.http.get(`${this.apiUrl}/auth/validate-token/${token}`);
+    return this.http.get(`${this.apiUrl}/auth/validate-token/${encodeURIComponent(token.trim())}`);
   }
 
   private loadUserFromStorage(): void {

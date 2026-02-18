@@ -24,6 +24,10 @@ public interface VerificationTokenRepository extends JpaRepository<VerificationT
     void deleteByUserIdAndType(@Param("userId") UUID userId, @Param("type") TokenType type);
 
     @Modifying
+    @Query("DELETE FROM VerificationToken vt WHERE vt.user.id = :userId")
+    void deleteByUserId(@Param("userId") UUID userId);
+
+    @Modifying
     @Query("DELETE FROM VerificationToken vt WHERE vt.expiryDate < :date")
     void deleteExpiredTokens(@Param("date") LocalDateTime date);
 }

@@ -19,6 +19,7 @@ export class AdminUsersComponent implements OnInit {
   loading = true;
   searchQuery = '';
   roleFilter = '';
+  actionError = '';
 
   readonly roleLabels: Record<string, string> = {
     ADMIN: 'Administrateur',
@@ -59,21 +60,29 @@ export class AdminUsersComponent implements OnInit {
   }
 
   toggleStatus(user: any): void {
+    this.actionError = '';
     this.adminService.toggleUserStatus(user.id).subscribe({
       next: (updated) => {
         const idx = this.users.findIndex(u => u.id === updated.id);
         if (idx !== -1) this.users[idx] = updated;
         this.applyFilters();
+      },
+      error: (err) => {
+        this.actionError = err.error?.message || 'Impossible de modifier le statut de cet utilisateur.';
       }
     });
   }
 
   deleteUser(user: any): void {
     if (!confirm(`Supprimer l'utilisateur ${user.firstName} ${user.lastName} ?`)) return;
+    this.actionError = '';
     this.adminService.deleteUser(user.id).subscribe({
       next: () => {
         this.users = this.users.filter(u => u.id !== user.id);
         this.applyFilters();
+      },
+      error: (err) => {
+        this.actionError = err.error?.message || 'Suppression impossible pour cet utilisateur.';
       }
     });
   }

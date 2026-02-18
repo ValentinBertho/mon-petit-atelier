@@ -24,6 +24,11 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class AuthService {
 
+    private String normalizeToken(String tokenString) {
+        return tokenString == null ? null : tokenString.trim();
+    }
+
+
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
@@ -137,7 +142,7 @@ public class AuthService {
     @Transactional
     public void resetPassword(String tokenString, String newPassword) {
         // Validate token
-        VerificationToken token = verificationTokenService.validateToken(tokenString);
+        VerificationToken token = verificationTokenService.validateToken(normalizeToken(tokenString));
 
         if (token.getType() != TokenType.PASSWORD_RESET) {
             throw new IllegalStateException("Invalid token type for password reset");
@@ -155,7 +160,7 @@ public class AuthService {
     @Transactional
     public void setPasswordFirstConnection(String tokenString, String newPassword) {
         // Validate token
-        VerificationToken token = verificationTokenService.validateToken(tokenString);
+        VerificationToken token = verificationTokenService.validateToken(normalizeToken(tokenString));
 
         if (token.getType() != TokenType.FIRST_CONNECTION) {
             throw new IllegalStateException("Invalid token type for first connection");
@@ -172,6 +177,6 @@ public class AuthService {
     }
 
     public VerificationToken validateTokenAndGetUser(String tokenString) {
-        return verificationTokenService.validateToken(tokenString);
+        return verificationTokenService.validateToken(normalizeToken(tokenString));
     }
 }

@@ -216,10 +216,13 @@ public class AuthController {
         return ResponseEntity.ok(Map.of("message", "Mot de passe défini avec succès"));
     }
 
-    @GetMapping("/validate-token/{token}")
-    public ResponseEntity<TokenValidationResponse> validateToken(@PathVariable String token) {
+    @GetMapping({"/validate-token/{token}", "/validate-token"})
+    public ResponseEntity<TokenValidationResponse> validateToken(
+            @PathVariable(required = false) String token,
+            @RequestParam(name = "token", required = false) String tokenParam) {
+        String effectiveToken = token != null ? token : tokenParam;
         try {
-            VerificationToken verificationToken = authService.validateTokenAndGetUser(token);
+            VerificationToken verificationToken = authService.validateTokenAndGetUser(effectiveToken);
             User user = verificationToken.getUser();
 
             return ResponseEntity.ok(TokenValidationResponse.builder()
