@@ -246,6 +246,41 @@ $sidebar-width: 252px;
   border-top: 1px solid var(--sidebar-border);
 }
 
+// Full-width logout button — desktop hidden, mobile visible
+.sidebar-logout-btn {
+  display: none; // shown on mobile via media query
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 9px;
+  background: rgba(239, 68, 68, 0.08);
+  color: #FCA5A5;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+
+  svg {
+    width: 15px;
+    height: 15px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+
+  &:hover {
+    background: rgba(239, 68, 68, 0.18);
+    color: #F87171;
+  }
+}
+
 .sidebar-user {
   display: flex;
   align-items: center;
@@ -862,5 +897,10 @@ $sidebar-width: 252px;
   // Always show logout button on mobile (no hover on touch)
   .sidebar-logout-icon {
     opacity: 1;
+  }
+
+  // Show explicit logout button on mobile
+  .sidebar-logout-btn {
+    display: flex;
   }
 }
