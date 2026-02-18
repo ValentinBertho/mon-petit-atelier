@@ -2,11 +2,9 @@ import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { clientGuard } from './core/guards/client.guard';
 import { adminGuard } from './core/guards/admin.guard';
-import { guestOnlyGuard } from './core/guards/guest-only.guard';
 
 export const routes: Routes = [
-  { path: '', redirectTo: '/home', pathMatch: 'full' },
-  { path: 'home', loadComponent: () => import('./public/landing/landing.component').then(m => m.LandingComponent), canActivate: [guestOnlyGuard] },
+  { path: '', redirectTo: '/login', pathMatch: 'full' },
   { path: 'demander-atelier', loadComponent: () => import('./public/request-workshop/request-workshop.component').then(m => m.RequestWorkshopComponent) },
   { path: 'login', loadComponent: () => import('./features/auth/login/login.component').then(m => m.LoginComponent) },
   { path: 'register', loadComponent: () => import('./features/auth/register/register.component').then(m => m.RegisterComponent) },
