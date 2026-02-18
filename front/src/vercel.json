@@ -1,11 +1,6 @@
 {
-  "builds": [
-    {
-      "src": "package.json",
-      "use": "@vercel/node"
-    }
-  ],
-  "outputDirectory": "front/dist/front",
+  "rootDirectory": "front",
+  "outputDirectory": "dist/front",
   "rewrites": [
     { "source": "/(.*)", "destination": "/index.html" }
   ]
