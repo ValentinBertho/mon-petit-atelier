@@ -33,7 +33,7 @@ import java.util.List;
  */
 @Slf4j
 @Component
-@Profile("dev")
+// @Profile("dev")
 @RequiredArgsConstructor
 public class DataSeeder implements CommandLineRunner {
 
