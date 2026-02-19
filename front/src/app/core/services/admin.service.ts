@@ -56,4 +56,28 @@ export class AdminService {
   toggleGarageStatus(id: string): Observable<any> {
     return this.http.patch<any>(`${this.apiUrl}/admin/garages/${id}/toggle-status`, null);
   }
+
+  getPlatformStats(): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/admin/stats`);
+  }
+
+  getAuditLogs(page = 0, size = 50, action?: string, userId?: string): Observable<any> {
+    let params = `page=${page}&size=${size}`;
+    if (action) params += `&action=${encodeURIComponent(action)}`;
+    if (userId) params += `&userId=${userId}`;
+    return this.http.get<any>(`${this.apiUrl}/admin/audit-logs?${params}`);
+  }
+
+  getHealth(): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/actuator/health`);
+  }
+
+  getSystemInfo(): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/actuator/info`);
+  }
+
+  getMetrics(metric?: string): Observable<any> {
+    const path = metric ? `/actuator/metrics/${metric}` : '/actuator/metrics';
+    return this.http.get<any>(`${this.apiUrl}${path}`);
+  }
 }

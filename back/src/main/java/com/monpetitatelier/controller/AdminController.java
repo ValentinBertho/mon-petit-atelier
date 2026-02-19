@@ -1,21 +1,29 @@
 package com.monpetitatelier.controller;
 
 import com.monpetitatelier.dto.request.CreateGarageRequest;
+import com.monpetitatelier.entity.AuditLog;
 import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.User;
 import com.monpetitatelier.entity.enums.GarageType;
 import com.monpetitatelier.entity.enums.UserRole;
 import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.AppointmentMessageRepository;
+import com.monpetitatelier.repository.AppointmentRepository;
+import com.monpetitatelier.repository.AuditLogRepository;
 import com.monpetitatelier.repository.ClientRepository;
 import com.monpetitatelier.repository.GarageRepository;
+import com.monpetitatelier.repository.InvoiceRepository;
 import com.monpetitatelier.repository.NotificationRepository;
+import com.monpetitatelier.repository.QuoteRepository;
+import com.monpetitatelier.repository.RepairOrderRepository;
 import com.monpetitatelier.repository.UserRepository;
 import com.monpetitatelier.repository.VerificationTokenRepository;
 import com.monpetitatelier.repository.WorkshopCreationRequestRepository;
 import com.monpetitatelier.service.AuthService;
 import com.monpetitatelier.entity.WorkshopCreationRequest;
 import com.monpetitatelier.entity.enums.WorkshopRequestStatus;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -45,6 +53,11 @@ public class AdminController {
     private final AppointmentMessageRepository appointmentMessageRepository;
     private final ClientRepository clientRepository;
     private final AuthService authService;
+    private final RepairOrderRepository repairOrderRepository;
+    private final QuoteRepository quoteRepository;
+    private final InvoiceRepository invoiceRepository;
+    private final AppointmentRepository appointmentRepository;
+    private final AuditLogRepository auditLogRepository;
 
     @GetMapping("/users")
     public ResponseEntity<List<Map<String, Object>>> listUsers() {
@@ -238,6 +251,64 @@ public class AdminController {
     }
 
 
+
+    @GetMapping("/stats")
+    public ResponseEntity<Map<String, Object>> getPlatformStats() {
+        Map<String, Object> stats = new LinkedHashMap<>();
+
+        // Garages
+        long totalGarages = garageRepository.count();
+        long activeGarages = garageRepository.findAll().stream().filter(Garage::isActive).count();
+        stats.put("totalGarages", totalGarages);
+        stats.put("activeGarages", activeGarages);
+
+        // Users by role
+        List<User> allUsers = userRepository.findAll();
+        Map<String, Long> usersByRole = new LinkedHashMap<>();
+        for (UserRole role : UserRole.values()) {
+            usersByRole.put(role.name(), allUsers.stream().filter(u -> u.getRole() == role).count());
+        }
+        stats.put("totalUsers", (long) allUsers.size());
+        stats.put("usersByRole", usersByRole);
+
+        // Clients
+        stats.put("totalClients", clientRepository.count());
+
+        // Repair orders
+        stats.put("totalRepairOrders", repairOrderRepository.count());
+
+        // Quotes
+        stats.put("totalQuotes", quoteRepository.count());
+
+        // Invoices
+        stats.put("totalInvoices", invoiceRepository.count());
+
+        // Appointments
+        stats.put("totalAppointments", appointmentRepository.count());
+
+        // Workshop requests
+        long pendingRequests = workshopCreationRequestRepository.findAll().stream()
+                .filter(r -> r.getStatus() == WorkshopRequestStatus.PENDING).count();
+        stats.put("pendingWorkshopRequests", pendingRequests);
+
+        // Recent audit logs (last 10)
+        List<AuditLog> recentLogs = auditLogRepository.findAllByOrderByCreatedAtDesc(
+                PageRequest.of(0, 10, Sort.by("createdAt").descending())).getContent();
+        List<Map<String, Object>> logsMapped = recentLogs.stream().map(log -> {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("id", log.getId());
+            m.put("userEmail", log.getUserEmail());
+            m.put("action", log.getAction());
+            m.put("entityType", log.getEntityType());
+            m.put("detail", log.getDetail());
+            m.put("ipAddress", log.getIpAddress());
+            m.put("createdAt", log.getCreatedAt());
+            return m;
+        }).toList();
+        stats.put("recentAuditLogs", logsMapped);
+
+        return ResponseEntity.ok(stats);
+    }
 
     @GetMapping("/workshop-requests")
     public ResponseEntity<List<Map<String, Object>>> listWorkshopRequests(

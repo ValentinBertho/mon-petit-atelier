@@ -1,0 +1,112 @@
+<div class="page-header">
+  <div>
+    <h1>Journal d'activité</h1>
+    <p class="subtitle">Traçabilité de toutes les actions utilisateurs</p>
+  </div>
+  <a routerLink="/admin/dashboard" class="btn btn-ghost">← Tableau de bord</a>
+</div>
+
+<!-- Filters -->
+<div class="filters-card card">
+  <div class="filters-row">
+    <div class="filter-group">
+      <label>Action</label>
+      <input type="text" [(ngModel)]="filterAction" placeholder="ex: AUTH:LOGIN, APPOINTMENT..." class="form-control" (keyup.enter)="applyFilters()">
+    </div>
+    <div class="filter-group">
+      <label>ID utilisateur</label>
+      <input type="text" [(ngModel)]="filterUserId" placeholder="UUID utilisateur" class="form-control" (keyup.enter)="applyFilters()">
+    </div>
+    <div class="filter-actions">
+      <button class="btn btn-primary" (click)="applyFilters()">Filtrer</button>
+      <button class="btn btn-ghost" (click)="resetFilters()">Réinitialiser</button>
+    </div>
+  </div>
+</div>
+
+<!-- Results summary -->
+<div class="results-summary">
+  @if (!loading) {
+    <span>{{ totalElements }} entrée(s) trouvée(s)</span>
+  }
+</div>
+
+@if (loading) {
+  <app-spinner [center]="true" message="Chargement des logs..."></app-spinner>
+}
+
+@if (!loading) {
+  <div class="table-card card">
+    @if (logs.length === 0) {
+      <div class="empty-state">
+        <p>Aucun log trouvé</p>
+      </div>
+    } @else {
+      <div class="table-wrapper">
+        <table class="logs-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Utilisateur</th>
+              <th>Action</th>
+              <th>Type entité</th>
+              <th>Détail</th>
+              <th>IP</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (log of logs; track log.id) {
+              <tr class="log-row">
+                <td class="col-date">{{ formatDate(log.createdAt) }}</td>
+                <td class="col-user">
+                  @if (log.userEmail) {
+                    <span class="user-email">{{ log.userEmail }}</span>
+                  } @else {
+                    <span class="anonymous">Anonyme</span>
+                  }
+                </td>
+                <td class="col-action">
+                  <span [class]="'badge ' + getActionBadgeClass(log.action)">{{ log.action }}</span>
+                </td>
+                <td class="col-entity">
+                  @if (log.entityType) {
+                    <span class="entity-type">{{ log.entityType }}</span>
+                    @if (log.entityId) {
+                      <span class="entity-id">{{ log.entityId | slice:0:8 }}...</span>
+                    }
+                  } @else {
+                    <span class="text-muted">-</span>
+                  }
+                </td>
+                <td class="col-detail">
+                  @if (log.detail) {
+                    <span class="detail-text" [title]="log.detail">{{ log.detail | slice:0:80 }}{{ log.detail.length > 80 ? '...' : '' }}</span>
+                  } @else {
+                    <span class="text-muted">-</span>
+                  }
+                </td>
+                <td class="col-ip">
+                  <span class="ip-address">{{ log.ipAddress || '-' }}</span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      @if (totalPages > 1) {
+        <div class="pagination">
+          <button class="btn btn-ghost btn-sm" [disabled]="currentPage === 0" (click)="goToPage(0)">«</button>
+          <button class="btn btn-ghost btn-sm" [disabled]="currentPage === 0" (click)="goToPage(currentPage - 1)">‹</button>
+          @for (p of pages; track p) {
+            <button [class]="'btn btn-sm ' + (p === currentPage ? 'btn-primary' : 'btn-ghost')" (click)="goToPage(p)">{{ p + 1 }}</button>
+          }
+          <button class="btn btn-ghost btn-sm" [disabled]="currentPage >= totalPages - 1" (click)="goToPage(currentPage + 1)">›</button>
+          <button class="btn btn-ghost btn-sm" [disabled]="currentPage >= totalPages - 1" (click)="goToPage(totalPages - 1)">»</button>
+          <span class="page-info">Page {{ currentPage + 1 }}/{{ totalPages }}</span>
+        </div>
+      }
+    }
+  </div>
+}

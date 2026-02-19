@@ -1,18 +1,13 @@
 package com.monpetitatelier.service;
 
 import com.monpetitatelier.entity.Garage;
-import com.monpetitatelier.entity.Quote;
 import com.monpetitatelier.entity.RepairOrder;
 import com.monpetitatelier.entity.RepairOrderLine;
-import com.monpetitatelier.entity.enums.QuoteStatus;
 import com.monpetitatelier.entity.enums.RepairOrderStatus;
 import com.monpetitatelier.exception.BadRequestException;
 import com.monpetitatelier.exception.ResourceNotFoundException;
-import com.monpetitatelier.repository.ClientRepository;
 import com.monpetitatelier.repository.GarageRepository;
-import com.monpetitatelier.repository.QuoteRepository;
 import com.monpetitatelier.repository.RepairOrderRepository;
-import com.monpetitatelier.repository.VehicleRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
@@ -33,9 +28,6 @@ public class RepairOrderService {
 
     private final RepairOrderRepository repairOrderRepository;
     private final GarageRepository garageRepository;
-    private final ClientRepository clientRepository;
-    private final VehicleRepository vehicleRepository;
-    private final QuoteRepository quoteRepository;
 
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd");
 
@@ -82,14 +74,8 @@ public class RepairOrderService {
     public RepairOrder updateRepairOrder(UUID id, UUID garageId, RepairOrder updates) {
         RepairOrder order = getRepairOrderById(id, garageId);
 
-        quoteRepository.findByRepairOrderId(order.getId()).ifPresent(quote -> {
-            if (quote.getStatus() == QuoteStatus.ACCEPTED) {
-                throw new BadRequestException("Impossible de modifier un OR issu d'un devis validé");
-            }
-        });
-
-        if (order.getStatus() != RepairOrderStatus.DRAFT) {
-            throw new BadRequestException("Impossible de modifier cet OR après validation");
+        if (order.getStatus() == RepairOrderStatus.INVOICED || order.getStatus() == RepairOrderStatus.CANCELLED) {
+            throw new BadRequestException("Impossible de modifier un OR facturé ou annulé");
         }
 
         if (updates.getDescription() != null) {
@@ -119,10 +105,7 @@ public class RepairOrderService {
     @Transactional
     public RepairOrder updateStatus(UUID id, UUID garageId, RepairOrderStatus status, String clientSignatureDataUrl) {
         RepairOrder order = getRepairOrderById(id, garageId);
-        if (status == RepairOrderStatus.IN_PROGRESS && (clientSignatureDataUrl == null || clientSignatureDataUrl.isBlank())) {
-            throw new BadRequestException("La signature client est obligatoire pour valider l'ordre de réparation");
-        }
-        if (status == RepairOrderStatus.IN_PROGRESS) {
+        if (status == RepairOrderStatus.IN_PROGRESS && clientSignatureDataUrl != null && !clientSignatureDataUrl.isBlank()) {
             order.setClientSignatureUrl(clientSignatureDataUrl);
         }
         order.setStatus(status);

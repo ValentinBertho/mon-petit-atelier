@@ -43,18 +43,24 @@ app:
   frontend:
     url: ${FRONTEND_URL:http://localhost:4200}
 
-# Actuator - health + info endpoints only (secured in SecurityConfig)
+# Actuator - endpoints secured in SecurityConfig (health+info public, rest ADMIN-only)
 management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics
+        include: health,info,metrics,loggers,beans,conditions
       base-path: /actuator
   endpoint:
     health:
       show-details: when_authorized
+    loggers:
+      enabled: true
   info:
     env:
+      enabled: true
+    java:
+      enabled: true
+    os:
       enabled: true
 
 info:

@@ -45,8 +45,7 @@ export class RepairOrderDetailComponent implements OnInit {
 
   canEditRepairOrder(): boolean {
     if (!this.repairOrder) return false;
-    const fromAcceptedQuote = this.repairOrder.linkedQuoteStatus === 'ACCEPTED';
-    return this.repairOrder.status === 'DRAFT' && !fromAcceptedQuote;
+    return this.repairOrder.status !== 'INVOICED' && this.repairOrder.status !== 'CANCELLED';
   }
 
   goToEditRepairOrder(): void {
@@ -73,9 +72,10 @@ export class RepairOrderDetailComponent implements OnInit {
   clearSignature(): void { const c = this.signatureCanvas?.nativeElement; const ctx = c?.getContext('2d'); if (!c || !ctx) return; ctx.clearRect(0,0,c.width,c.height); this.initCanvas(); }
 
   startWorkWithSignature(): void {
-    if (!this.signatureCanvas?.nativeElement) return;
+    if (!this.repairOrder || !this.signatureCanvas?.nativeElement) return;
     const signature = this.signatureCanvas.nativeElement.toDataURL('image/png');
-    this.updateStatus('IN_PROGRESS', signature);
+    const targetStatus = this.repairOrder.status === 'DRAFT' ? 'IN_PROGRESS' : this.repairOrder.status;
+    this.updateStatus(targetStatus, signature);
     this.closeSignatureModal();
   }
 

@@ -4,6 +4,8 @@ import { RouterLink } from '@angular/router';
 import { AdminService } from '../../../core/services/admin.service';
 import { CardComponent, SpinnerComponent } from '../../../shared/components';
 import { WorkshopRequestService } from '../../../core/services/workshop-request.service';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
 interface DashboardStats {
   totalGarages: number;
@@ -33,47 +35,63 @@ export class AdminDashboardComponent implements OnInit {
     recentGarages: [],
     recentUsers: []
   };
+
+  platformStats: any = null;
+  healthStatus: any = null;
+  systemInfo: any = null;
+  recentLogs: any[] = [];
   loading = true;
+  healthLoading = true;
 
   ngOnInit(): void {
     this.loadDashboardData();
+    this.loadHealthData();
   }
 
   loadDashboardData(): void {
     this.loading = true;
 
-    // Load garages
-    this.adminService.getGarages().subscribe({
-      next: (garages) => {
+    forkJoin({
+      garages: this.adminService.getGarages().pipe(catchError(() => of([]))),
+      users: this.adminService.getUsers().pipe(catchError(() => of([]))),
+      workshopRequests: this.workshopRequestService.list().pipe(catchError(() => of([]))),
+      platformStats: this.adminService.getPlatformStats().pipe(catchError(() => of(null)))
+    }).subscribe({
+      next: ({ garages, users, workshopRequests, platformStats }) => {
         this.stats.totalGarages = garages.length;
-        this.stats.activeGarages = garages.filter(g => g.active).length;
-        this.stats.recentGarages = garages
-          .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+        this.stats.activeGarages = garages.filter((g: any) => g.active).length;
+        this.stats.recentGarages = [...garages]
+          .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
           .slice(0, 5);
-      }
-    });
 
-    this.workshopRequestService.list().subscribe({
-      next: (requests) => this.workshopRequests = requests.slice(0, 8),
-      error: () => this.workshopRequests = []
-    });
-
-    // Load users
-    this.adminService.getUsers().subscribe({
-      next: (users) => {
         this.stats.totalUsers = users.length;
-        this.stats.recentUsers = users
-          .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+        this.stats.recentUsers = [...users]
+          .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
           .slice(0, 5);
+
+        this.workshopRequests = workshopRequests.slice(0, 8);
+        this.platformStats = platformStats;
+        this.recentLogs = platformStats?.recentAuditLogs || [];
         this.loading = false;
       },
-      error: () => {
-        this.loading = false;
-      }
+      error: () => { this.loading = false; }
     });
   }
 
-
+  loadHealthData(): void {
+    this.healthLoading = true;
+    forkJoin({
+      health: this.adminService.getHealth().pipe(catchError(() => of(null))),
+      info: this.adminService.getSystemInfo().pipe(catchError(() => of(null)))
+    }).subscribe({
+      next: ({ health, info }) => {
+        this.healthStatus = health;
+        this.systemInfo = info;
+        this.healthLoading = false;
+      },
+      error: () => { this.healthLoading = false; }
+    });
+  }
 
   updateRequestStatus(id: string, status: 'APPROVED' | 'REJECTED'): void {
     this.workshopRequestService.updateStatus(id, status).subscribe({
@@ -92,6 +110,14 @@ export class AdminDashboardComponent implements OnInit {
     });
   }
 
+  formatDateTime(dateStr: string): string {
+    if (!dateStr) return '-';
+    return new Date(dateStr).toLocaleString('fr-FR', {
+      day: '2-digit', month: '2-digit',
+      hour: '2-digit', minute: '2-digit'
+    });
+  }
+
   getRoleLabel(role: string): string {
     const labels: Record<string, string> = {
       'ADMIN': 'Administrateur',
@@ -100,5 +126,27 @@ export class AdminDashboardComponent implements OnInit {
       'CLIENT': 'Client'
     };
     return labels[role] || role;
+  }
+
+  getHealthStatusClass(status: string): string {
+    if (!status) return 'health-unknown';
+    return status === 'UP' ? 'health-up' : 'health-down';
+  }
+
+  getActionBadgeClass(action: string): string {
+    if (!action) return 'badge-secondary';
+    const a = action.toUpperCase();
+    if (a.includes('FAILED') || a.includes('DELETE') || a.includes('ERROR')) return 'badge-danger';
+    if (a.includes('LOGIN') || a.includes('CREATE') || a.includes('REGISTER')) return 'badge-success';
+    if (a.includes('UPDATE') || a.includes('CHANGE')) return 'badge-warning';
+    return 'badge-secondary';
+  }
+
+  get dbStatus(): string {
+    return this.healthStatus?.components?.db?.status || this.healthStatus?.status || '?';
+  }
+
+  get diskStatus(): string {
+    return this.healthStatus?.components?.diskSpace?.status || '?';
   }
 }

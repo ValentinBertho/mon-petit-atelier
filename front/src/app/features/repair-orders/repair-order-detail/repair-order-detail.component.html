@@ -8,7 +8,7 @@
     <h1 class="detail-number">{{ repairOrder.orderNumber }}</h1>
     <span [class]="getStatusBadgeClass(repairOrder.status)">{{ getStatusLabel(repairOrder.status) }}</span>
     <div class="detail-meta"><strong>{{ repairOrder.clientFullName }}</strong></div>
-    <div class="journey-step">Étape 4/6 · Valider l'OR avec signature puis lancer les travaux</div>
+    <div class="journey-step">Étape 4/6 · Lancer les travaux (signature optionnelle)</div>
   </div>
 
 
@@ -40,7 +40,8 @@
 
   <div class="detail-actions">
     @if (repairOrder.status === 'DRAFT' || repairOrder.status === 'WAITING_PARTS') {
-      <button class="btn btn-primary detail-action-primary" (click)="openSignatureModal()" [disabled]="updatingStatus">Signer et lancer les travaux</button>
+      <button class="btn btn-primary detail-action-primary" (click)="updateStatus('IN_PROGRESS')" [disabled]="updatingStatus">Lancer les travaux</button>
+      <button class="btn btn-ghost" (click)="openSignatureModal()" [disabled]="updatingStatus">Signer l'OR (optionnel)</button>
     }
     @if (repairOrder.status === 'IN_PROGRESS') {
       <button class="btn btn-success detail-action-primary" (click)="updateStatus('COMPLETED')" [disabled]="updatingStatus">Travaux terminés</button>
@@ -54,12 +55,12 @@
     <button class="btn btn-ghost" (click)="downloadPdf()">PDF</button>
   </div>
 
-  <app-modal [isOpen]="showSignatureModal" title="Signature client" (close)="closeSignatureModal()" [size]="'md'">
-    <p>Signature obligatoire avant démarrage des travaux.</p>
+  <app-modal [isOpen]="showSignatureModal" title="Signature client (optionnelle)" (close)="closeSignatureModal()" [size]="'md'">
+    <p>Recueillez la signature du client si souhaité.</p>
     <canvas #signatureCanvas class="signature-canvas" (pointerdown)="startDrawing($event)" (pointermove)="draw($event)" (pointerup)="stopDrawing()" (pointerleave)="stopDrawing()"></canvas>
     <div modal-footer>
       <button class="btn btn-ghost" (click)="clearSignature()">Effacer</button>
-      <button class="btn btn-success" (click)="startWorkWithSignature()">Valider l'OR</button>
+      <button class="btn btn-success" (click)="startWorkWithSignature()">Enregistrer la signature</button>
     </div>
   </app-modal>
 }

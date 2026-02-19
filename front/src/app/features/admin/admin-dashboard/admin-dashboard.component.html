@@ -1,6 +1,6 @@
 <div class="page-header">
   <div>
-    <h1>🎛️ Tableau de bord administrateur</h1>
+    <h1>Tableau de bord administrateur</h1>
     <p class="subtitle">Vue d'ensemble de la plateforme</p>
   </div>
 </div>
@@ -10,15 +10,15 @@
 }
 
 @if (!loading) {
-  <!-- Stats Cards -->
+  <!-- Platform Stats Cards -->
   <div class="stats-grid">
     <app-card class="stat-card">
       <div class="stat-content">
         <div class="stat-icon garage">🏭</div>
         <div class="stat-details">
-          <div class="stat-value">{{ stats.totalGarages }}</div>
+          <div class="stat-value">{{ platformStats?.totalGarages ?? stats.totalGarages }}</div>
           <div class="stat-label">Garages</div>
-          <div class="stat-sublabel">{{ stats.activeGarages }} actifs</div>
+          <div class="stat-sublabel">{{ platformStats?.activeGarages ?? stats.activeGarages }} actifs</div>
         </div>
       </div>
     </app-card>
@@ -27,40 +27,116 @@
       <div class="stat-content">
         <div class="stat-icon users">👥</div>
         <div class="stat-details">
-          <div class="stat-value">{{ stats.totalUsers }}</div>
+          <div class="stat-value">{{ platformStats?.totalUsers ?? stats.totalUsers }}</div>
           <div class="stat-label">Utilisateurs</div>
-          <div class="stat-sublabel">Tous rôles confondus</div>
+          <div class="stat-sublabel">{{ platformStats?.totalClients ?? 0 }} clients</div>
         </div>
       </div>
     </app-card>
 
-    <app-card class="stat-card clickable" routerLink="/admin/garages">
-      <div class="stat-content">
-        <div class="stat-icon action">➕</div>
-        <div class="stat-details">
-          <div class="stat-label">Nouveau garage</div>
-          <div class="stat-sublabel">Créer un garage</div>
+    @if (platformStats) {
+      <app-card class="stat-card">
+        <div class="stat-content">
+          <div class="stat-icon orders">🔧</div>
+          <div class="stat-details">
+            <div class="stat-value">{{ platformStats.totalRepairOrders }}</div>
+            <div class="stat-label">Ordres de réparation</div>
+            <div class="stat-sublabel">{{ platformStats.totalQuotes }} devis</div>
+          </div>
         </div>
-      </div>
-    </app-card>
+      </app-card>
 
-    <app-card class="stat-card clickable" routerLink="/admin/users">
-      <div class="stat-content">
-        <div class="stat-icon action">👤</div>
-        <div class="stat-details">
-          <div class="stat-label">Nouvel utilisateur</div>
-          <div class="stat-sublabel">Créer un utilisateur</div>
+      <app-card class="stat-card">
+        <div class="stat-content">
+          <div class="stat-icon invoices">🧾</div>
+          <div class="stat-details">
+            <div class="stat-value">{{ platformStats.totalInvoices }}</div>
+            <div class="stat-label">Factures</div>
+            <div class="stat-sublabel">{{ platformStats.totalAppointments }} rendez-vous</div>
+          </div>
         </div>
-      </div>
-    </app-card>
+      </app-card>
+    } @else {
+      <app-card class="stat-card clickable" routerLink="/admin/garages">
+        <div class="stat-content">
+          <div class="stat-icon action">➕</div>
+          <div class="stat-details">
+            <div class="stat-label">Nouveau garage</div>
+            <div class="stat-sublabel">Créer un garage</div>
+          </div>
+        </div>
+      </app-card>
+
+      <app-card class="stat-card clickable" routerLink="/admin/users">
+        <div class="stat-content">
+          <div class="stat-icon action">👤</div>
+          <div class="stat-details">
+            <div class="stat-label">Nouvel utilisateur</div>
+            <div class="stat-sublabel">Créer un utilisateur</div>
+          </div>
+        </div>
+      </app-card>
+    }
   </div>
+
+  <!-- System Health -->
+  <app-card class="health-card">
+    <div class="card-header">
+      <h3>Santé du système</h3>
+      @if (!healthLoading) {
+        <span [class]="'health-badge ' + getHealthStatusClass(healthStatus?.status)">
+          {{ healthStatus?.status ?? 'Inconnu' }}
+        </span>
+      }
+    </div>
+    <div class="health-content">
+      @if (healthLoading) {
+        <div class="health-loading">Chargement...</div>
+      } @else {
+        <div class="health-items">
+          <div class="health-item">
+            <span class="health-label">Application</span>
+            <span [class]="'health-dot ' + getHealthStatusClass(healthStatus?.status)"></span>
+            <span class="health-value">{{ healthStatus?.status ?? '-' }}</span>
+          </div>
+          <div class="health-item">
+            <span class="health-label">Base de données</span>
+            <span [class]="'health-dot ' + getHealthStatusClass(dbStatus)"></span>
+            <span class="health-value">{{ dbStatus }}</span>
+          </div>
+          <div class="health-item">
+            <span class="health-label">Espace disque</span>
+            <span [class]="'health-dot ' + getHealthStatusClass(diskStatus)"></span>
+            <span class="health-value">{{ diskStatus }}</span>
+          </div>
+          @if (systemInfo?.app) {
+            <div class="health-item">
+              <span class="health-label">Version</span>
+              <span class="health-value mono">{{ systemInfo.app.version ?? '-' }}</span>
+            </div>
+          }
+          @if (systemInfo?.java) {
+            <div class="health-item">
+              <span class="health-label">Java</span>
+              <span class="health-value mono">{{ systemInfo.java.version ?? '-' }}</span>
+            </div>
+          }
+        </div>
+        <div class="health-actions">
+          <a [href]="'/api/actuator/health'" target="_blank" class="btn btn-sm btn-ghost">/actuator/health</a>
+          <a [href]="'/api/actuator/metrics'" target="_blank" class="btn btn-sm btn-ghost">/actuator/metrics</a>
+          <a [href]="'/api/actuator/loggers'" target="_blank" class="btn btn-sm btn-ghost">/actuator/loggers</a>
+        </div>
+      }
+    </div>
+  </app-card>
 
   <!-- Recent Activity -->
   <div class="activity-grid">
     <!-- Recent Garages -->
     <app-card>
       <div class="card-header">
-        <h3>🏭 Garages récents</h3>
+        <h3>Garages récents</h3>
         <a routerLink="/admin/garages" class="btn btn-sm btn-ghost">Voir tout</a>
       </div>
       <div class="activity-list">
@@ -94,7 +170,7 @@
     <!-- Recent Users -->
     <app-card>
       <div class="card-header">
-        <h3>👥 Utilisateurs récents</h3>
+        <h3>Utilisateurs récents</h3>
         <a routerLink="/admin/users" class="btn btn-sm btn-ghost">Voir tout</a>
       </div>
       <div class="activity-list">
@@ -121,11 +197,34 @@
     </app-card>
   </div>
 
-
-
+  <!-- Recent Audit Logs -->
   <app-card>
     <div class="card-header">
-      <h3>📥 Demandes de création atelier</h3>
+      <h3>Activité récente</h3>
+      <a routerLink="/admin/logs" class="btn btn-sm btn-ghost">Journal complet</a>
+    </div>
+    @if (recentLogs.length > 0) {
+      <div class="logs-mini-list">
+        @for (log of recentLogs; track log.id) {
+          <div class="log-mini-item">
+            <span [class]="'log-badge ' + getActionBadgeClass(log.action)">{{ log.action }}</span>
+            <span class="log-user">{{ log.userEmail ?? 'Anonyme' }}</span>
+            @if (log.detail) {
+              <span class="log-detail">{{ log.detail | slice:0:60 }}</span>
+            }
+            <span class="log-time">{{ formatDateTime(log.createdAt) }}</span>
+          </div>
+        }
+      </div>
+    } @else {
+      <p class="text-secondary empty-logs">Aucune activité récente.</p>
+    }
+  </app-card>
+
+  <!-- Workshop requests -->
+  <app-card>
+    <div class="card-header">
+      <h3>Demandes de création atelier</h3>
       <a routerLink="/admin/workshop-requests" class="btn btn-sm btn-ghost">Voir tout</a>
     </div>
     @if (workshopRequests.length > 0) {
@@ -156,7 +255,7 @@
   <!-- Quick Actions -->
   <app-card>
     <div class="card-header">
-      <h3>⚡ Actions rapides</h3>
+      <h3>Actions rapides</h3>
     </div>
     <div class="quick-actions">
       <a routerLink="/admin/garages" class="quick-action-btn">
@@ -171,14 +270,10 @@
         <div class="quick-action-icon">📥</div>
         <div class="quick-action-label">Demandes atelier</div>
       </a>
-      <a routerLink="/admin/garages" class="quick-action-btn" (click)="$event.preventDefault()">
-        <div class="quick-action-icon">📊</div>
-        <div class="quick-action-label">Statistiques</div>
+      <a routerLink="/admin/logs" class="quick-action-btn">
+        <div class="quick-action-icon">📋</div>
+        <div class="quick-action-label">Journal d'activité</div>
       </a>
-      <!-- <a routerLink="/settings/garage" class="quick-action-btn">
-        <div class="quick-action-icon">⚙️</div>
-        <div class="quick-action-label">Paramètres</div>
-      </a> -->
     </div>
   </app-card>
 }
