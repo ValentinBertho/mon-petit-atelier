@@ -2,6 +2,7 @@ package com.monpetitatelier.controller;
 
 import com.monpetitatelier.dto.request.AppointmentMessageRequest;
 import com.monpetitatelier.dto.request.ClientBookingRequest;
+import com.monpetitatelier.dto.request.StatusUpdateRequest;
 import com.monpetitatelier.dto.response.AppointmentMessageResponse;
 import com.monpetitatelier.entity.*;
 import com.monpetitatelier.entity.enums.*;
@@ -469,12 +470,13 @@ public class ClientPortalController {
         return ResponseEntity.ok(map);
     }
 
-    // PATCH /client-portal/quotes/{id}/status - Accept or refuse a quote
+    // PATCH /client-portal/quotes/{id}/status - Accept or refuse a quote (with optional signature)
     @PatchMapping("/quotes/{id}/status")
     @Transactional
     public ResponseEntity<Map<String, Object>> updateQuoteStatus(@AuthenticationPrincipal UserPrincipal principal,
                                                                   @PathVariable UUID id,
-                                                                  @RequestParam String status) {
+                                                                  @RequestParam String status,
+                                                                  @RequestBody(required = false) StatusUpdateRequest request) {
         Client client = getClientByUser(principal);
         Quote quote = quoteRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Quote", "id", id));
@@ -487,6 +489,13 @@ public class ClientPortalController {
         // Only allow ACCEPTED or REFUSED status changes for clients
         if (!"ACCEPTED".equals(status) && !"REFUSED".equals(status)) {
             return ResponseEntity.badRequest().build();
+        }
+
+        // Store signature if provided when accepting
+        if ("ACCEPTED".equals(status) && request != null
+                && request.getClientSignatureDataUrl() != null
+                && !request.getClientSignatureDataUrl().isBlank()) {
+            quote.setClientSignatureUrl(request.getClientSignatureDataUrl());
         }
 
         quote.setStatus(QuoteStatus.valueOf(status));

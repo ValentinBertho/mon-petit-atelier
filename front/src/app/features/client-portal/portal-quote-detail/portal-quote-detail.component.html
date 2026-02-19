@@ -30,10 +30,10 @@
   @if (quote.status === 'SENT') {
     <div class="pqd-action-card card">
       <div class="pqd-action-title">Votre réponse</div>
-      <p class="pqd-action-desc">Ce devis est en attente de votre approbation.</p>
+      <p class="pqd-action-desc">Ce devis est en attente de votre approbation. Vous pouvez le signer électroniquement avant de l'accepter.</p>
       <div class="pqd-action-btns">
-        <button class="btn btn-success pqd-action-half" (click)="acceptQuote()" [disabled]="updating">
-          ✓ {{ updating ? 'Traitement...' : 'Accepter' }}
+        <button class="btn btn-success pqd-action-half" (click)="openSignatureModal()" [disabled]="updating">
+          ✓ {{ updating ? 'Traitement...' : 'Accepter et signer' }}
         </button>
         <button class="btn btn-ghost pqd-action-half" style="color:var(--danger)" (click)="refuseQuote()" [disabled]="updating">
           ✗ Refuser
@@ -41,6 +41,30 @@
       </div>
     </div>
   }
+
+  <!-- Signature déjà enregistrée -->
+  @if (quote.clientSignatureUrl) {
+    <div class="pqd-signature-card card">
+      <div class="pqd-signature-label">✍️ Signature client enregistrée</div>
+      <img [src]="quote.clientSignatureUrl" alt="Signature client" class="pqd-signature-img" />
+    </div>
+  }
+
+  <!-- Modal signature -->
+  <app-modal [isOpen]="showSignatureModal" title="Accepter et signer le devis" (close)="closeSignatureModal()" [size]="'md'">
+    <p class="signature-instructions">Signez ci-dessous pour confirmer votre accord sur ce devis.</p>
+    <canvas #signatureCanvas class="signature-canvas"
+      (pointerdown)="startDrawing($event)"
+      (pointermove)="draw($event)"
+      (pointerup)="stopDrawing()"
+      (pointerleave)="stopDrawing()">
+    </canvas>
+    <div modal-footer>
+      <button class="btn btn-ghost" (click)="clearSignature()">Effacer</button>
+      <button class="btn btn-ghost" (click)="acceptWithoutSignature()">Accepter sans signer</button>
+      <button class="btn btn-success" (click)="confirmAcceptWithSignature()">Confirmer</button>
+    </div>
+  </app-modal>
 
   <!-- Notes -->
   @if (quote.notes) {
