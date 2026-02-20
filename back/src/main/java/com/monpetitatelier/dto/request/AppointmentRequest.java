@@ -15,6 +15,8 @@ public class AppointmentRequest {
     @NotNull
     private UUID serviceId;
 
+    private UUID clientId;
+
     private UUID vehicleId;
 
     private UUID mechanicId;
