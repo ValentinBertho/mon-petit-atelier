@@ -37,6 +37,11 @@ export class RepairOrderFormComponent implements OnInit {
   saving = false;
   error = '';
   lineTypes = ['PART', 'LABOR', 'OTHER'];
+  lineTypeLabels = [
+    { value: 'PART',  label: 'Pièce' },
+    { value: 'LABOR', label: 'M.O.' },
+    { value: 'OTHER', label: 'Autre' },
+  ];
   repairOrderId: string | null = null;
   isEditMode = false;
   selectedCatalogItemId = "";

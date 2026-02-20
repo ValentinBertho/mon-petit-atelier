@@ -632,7 +632,7 @@ $sidebar-width: 252px;
 .main-content {
   flex: 1;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: clip;
   padding: 24px 28px;
   background: var(--bg);
 }
@@ -890,8 +890,13 @@ $sidebar-width: 252px;
 
   // Content fills full height, no top header offset
   .main-content {
-    padding: calc(env(safe-area-inset-top, 12px) + 12px) 14px calc(62px + env(safe-area-inset-bottom, 0px) + 14px);
-    overflow-x: hidden;
+    // top: safe-area (notch) + 16px breathing room
+    // bottom: bottom-nav height + safe-area + 20px so buttons are never hidden
+    padding:
+      calc(env(safe-area-inset-top, 0px) + 16px)
+      16px
+      calc(62px + env(safe-area-inset-bottom, 0px) + 24px);
+    overflow-x: clip; // clip instead of hidden — doesn't create a new stacking context
   }
 
   // Always show logout button on mobile (no hover on touch)

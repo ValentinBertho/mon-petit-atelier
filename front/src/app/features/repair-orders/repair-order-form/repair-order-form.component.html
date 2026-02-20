@@ -1,136 +1,215 @@
-<div class="page-header">
-  <h1>{{ isEditMode ? 'Modifier ordre de réparation' : 'Nouvel ordre de reparation' }}</h1>
-  <div class="actions">
-    <a routerLink="/repair-orders" class="btn btn-secondary">Annuler</a>
+<!-- ── Repair-Order Form — Forge Design System ──────────────────────────── -->
+
+<div class="rof-page">
+
+  <!-- Page header -->
+  <div class="rof-header">
+    <a routerLink="/repair-orders" class="rof-back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </a>
+    <div class="rof-title">
+      <h1>{{ isEditMode ? 'Modifier l\'OR' : 'Nouvel OR' }}</h1>
+      <p class="rof-subtitle">{{ isEditMode ? 'Mettez à jour les informations de l\'ordre' : 'Remplissez les informations ci-dessous' }}</p>
+    </div>
   </div>
-</div>
 
-<div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+  <!-- Error alert -->
+  <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
 
-<div class="card" *ngIf="isEditMode">
-  <div><strong>Client :</strong> {{ getSelectedClientName() }}</div>
-  <div><strong>Véhicule :</strong> {{ getSelectedVehicleName() }}</div>
-</div>
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
 
-<form [formGroup]="form" (ngSubmit)="onSubmit()">
-  <!-- Client & Vehicle -->
-  <div class="card">
-    <div class="card-header"><h3>Client et vehicule</h3></div>
+    <!-- ── SECTION 1 : Client & Véhicule ──────────────────────────────── -->
+    <div class="rof-card">
+      <div class="rof-card-header">
+        <div class="rof-card-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <span class="rof-card-title">Client & Véhicule</span>
+      </div>
 
-    <div class="form-row">
       <div class="form-group">
-        <label for="clientId">Client *</label>
+        <label for="clientId">Client <span class="required">*</span></label>
         <select id="clientId" class="form-control" formControlName="clientId" (change)="onClientChange()">
-          <option value="">Selectionner un client</option>
+          <option value="">Sélectionner un client…</option>
           <option *ngFor="let c of clients" [value]="c.id">{{ c.firstName }} {{ c.lastName }}</option>
         </select>
       </div>
+
       <div class="form-group">
-        <label for="vehicleId">Vehicule *</label>
+        <label for="vehicleId">Véhicule <span class="required">*</span></label>
         <select id="vehicleId" class="form-control" formControlName="vehicleId">
-          <option value="">Selectionner un vehicule</option>
-          <option *ngFor="let v of vehicles" [value]="v.id">{{ v.registrationNumber }} - {{ v.brand }} {{ v.model }}</option>
+          <option value="">Sélectionner un véhicule…</option>
+          <option *ngFor="let v of vehicles" [value]="v.id">{{ v.registrationNumber }} — {{ v.brand }} {{ v.model }}</option>
         </select>
+        <p class="form-hint" *ngIf="!form.get('clientId')?.value">Sélectionnez d'abord un client</p>
       </div>
-    </div>
 
-    <div class="form-group">
-      <label for="description">Description des travaux</label>
-      <textarea id="description" class="form-control" formControlName="description" rows="3" placeholder="Description des travaux a effectuer..."></textarea>
-    </div>
-
-    <div class="form-group">
-      <label for="notes">Notes internes</label>
-      <textarea id="notes" class="form-control" formControlName="notes" rows="2" placeholder="Notes..."></textarea>
-    </div>
-  </div>
-
-  <!-- Labor -->
-  <div class="card">
-    <div class="card-header"><h3>Main d'oeuvre</h3></div>
-
-    <div class="form-row">
       <div class="form-group">
-        <label for="laborHours">Heures de travail</label>
-        <input id="laborHours" type="number" class="form-control" formControlName="laborHours" step="0.5" min="0" />
+        <label for="description">Description des travaux</label>
+        <textarea id="description" class="form-control" formControlName="description" rows="3"
+          placeholder="Ex : Révision complète, remplacement plaquettes, vidange…"></textarea>
       </div>
-      <div class="form-group">
-        <label for="hourlyRate">Taux horaire (EUR)</label>
-        <input id="hourlyRate" type="number" class="form-control" formControlName="hourlyRate" step="1" min="0" />
-      </div>
-    </div>
 
-    <div class="labor-total">
-      Total main d'oeuvre : <strong>{{ getTotalLabor() | number:'1.2-2' }} EUR</strong>
-    </div>
-  </div>
-
-  <!-- Lines -->
-  <div class="card">
-    <div class="card-header">
-      <h3>Pieces et fournitures</h3>
-      <div class="card-header-actions">
-        <button type="button" class="btn btn-sm btn-primary" (click)="addLine()">+ Ajouter une ligne</button>
-        <select class="form-control catalog-select" [(ngModel)]="selectedCatalogItemId" [ngModelOptions]="{standalone: true}">
-          <option value="">Ajouter depuis catalogue</option>
-          <option *ngFor="let item of catalogItems" [value]="item.id">{{ item.name }} · {{ item.defaultPriceHt | number:'1.2-2' }} EUR HT</option>
-        </select>
-        <button type="button" class="btn btn-sm btn-secondary" (click)="addSelectedCatalog()" [disabled]="!selectedCatalogItemId">Ajouter du catalogue</button>
+      <div class="form-group mb-0">
+        <label for="notes">Notes internes</label>
+        <textarea id="notes" class="form-control" formControlName="notes" rows="2"
+          placeholder="Notes visibles uniquement par l'équipe…"></textarea>
       </div>
     </div>
 
-    <div class="lines-container" formArrayName="lines">
-      <div class="line-item" *ngFor="let line of lines.controls; let i = index" [formGroupName]="i">
-        <div class="line-fields">
-          <div class="form-group line-type">
-            <select class="form-control" formControlName="lineType">
-              <option *ngFor="let lt of lineTypes" [value]="lt">{{ lt }}</option>
-            </select>
+    <!-- ── SECTION 2 : Main d'œuvre ───────────────────────────────────── -->
+    <div class="rof-card">
+      <div class="rof-card-header">
+        <div class="rof-card-icon rof-card-icon--amber">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <span class="rof-card-title">Main d'œuvre</span>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="laborHours">Heures de travail</label>
+          <div class="input-addon">
+            <input id="laborHours" type="number" class="form-control" formControlName="laborHours" step="0.5" min="0" placeholder="0" />
+            <span class="input-addon-text">h</span>
           </div>
-          <div class="form-group line-description">
-            <input type="text" class="form-control" formControlName="description" placeholder="Description" />
+        </div>
+        <div class="form-group">
+          <label for="hourlyRate">Taux horaire</label>
+          <div class="input-addon">
+            <input id="hourlyRate" type="number" class="form-control" formControlName="hourlyRate" step="1" min="0" />
+            <span class="input-addon-text">€/h</span>
           </div>
-          <div class="form-group line-qty">
-            <input type="number" class="form-control" formControlName="quantity" min="1" />
-          </div>
-          <div class="form-group line-price">
-            <input type="number" class="form-control" formControlName="unitPrice" step="0.01" min="0" placeholder="Prix" />
-          </div>
-          <div class="form-group line-tva">
-            <select class="form-control" formControlName="tvaRate">
-              <option *ngFor="let rate of tvaOptions" [value]="rate">{{ rate }}%</option>
-            </select>
-          </div>
-          <div class="line-total">
-            {{ getLineTtc(i) | number:'1.2-2' }} EUR
-          </div>
-          <button type="button" class="btn btn-sm btn-danger" (click)="removeLine(i)">X</button>
         </div>
       </div>
 
-      <div class="empty-state" *ngIf="lines.length === 0">
-        <p>Aucune ligne. Cliquez sur "Ajouter une ligne" pour commencer.</p>
+      <div class="labor-summary" *ngIf="getTotalLabor() > 0">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        <span>Sous-total main d'œuvre</span>
+        <strong>{{ getTotalLabor() | number:'1.2-2' }} €</strong>
       </div>
     </div>
 
-    <div class="lines-total" *ngIf="lines.length > 0">
-      <div>Total pieces HT : <strong>{{ getTotalLinesHt() | number:'1.2-2' }} EUR</strong></div>
-      <div>TVA pieces : <strong>{{ getTotalLinesTva() | number:'1.2-2' }} EUR</strong></div>
-      <div>Total pieces TTC : <strong>{{ getTotalLinesTtc() | number:'1.2-2' }} EUR</strong></div>
-    </div>
-  </div>
+    <!-- ── SECTION 3 : Pièces & fournitures ───────────────────────────── -->
+    <div class="rof-card">
+      <div class="rof-card-header">
+        <div class="rof-card-icon rof-card-icon--blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        </div>
+        <span class="rof-card-title">Pièces & fournitures</span>
+        <button type="button" class="rof-add-btn" (click)="addLine()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Ajouter
+        </button>
+      </div>
 
-  <!-- Grand Total -->
-  <div class="card grand-total-card">
-    <div class="grand-total">
-      Total OR : <strong>{{ getGrandTotal() | number:'1.2-2' }} EUR</strong>
-    </div>
-  </div>
+      <!-- Catalogue rapide -->
+      <div class="catalog-row" *ngIf="catalogItems.length > 0">
+        <div class="catalog-row-inner">
+          <select class="form-control catalog-select" [(ngModel)]="selectedCatalogItemId" [ngModelOptions]="{standalone: true}">
+            <option value="">Choisir dans le catalogue…</option>
+            <option *ngFor="let item of catalogItems" [value]="item.id">
+              {{ item.name }} · {{ item.defaultPriceHt | number:'1.2-2' }} € HT
+            </option>
+          </select>
+          <button type="button" class="btn btn-secondary catalog-add-btn" (click)="addSelectedCatalog()" [disabled]="!selectedCatalogItemId">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+        </div>
+      </div>
 
-  <div class="form-actions">
-    <button type="submit" class="btn btn-primary" [disabled]="saving">
-      {{ saving ? (isEditMode ? 'Modification...' : 'Creation...') : (isEditMode ? 'Modifier l\'OR' : 'Creer l\'OR') }}
-    </button>
-    <a routerLink="/repair-orders" class="btn btn-secondary">Annuler</a>
-  </div>
-</form>
+      <!-- Liste des lignes -->
+      <div class="lines-list" formArrayName="lines">
+
+        <div class="line-card" *ngFor="let line of lines.controls; let i = index" [formGroupName]="i">
+          <!-- En-tête de ligne : type + supprimer -->
+          <div class="line-card-head">
+            <div class="line-type-pills">
+              <label
+                *ngFor="let lt of lineTypeLabels"
+                class="line-type-pill"
+                [class.active]="line.get('lineType')?.value === lt.value">
+                <input type="radio" [name]="'lt_'+i" [value]="lt.value" formControlName="lineType" />
+                {{ lt.label }}
+              </label>
+            </div>
+            <button type="button" class="line-delete-btn" (click)="removeLine(i)" title="Supprimer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                <path d="M10 11v6M14 11v6"/>
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Description -->
+          <div class="form-group">
+            <input type="text" class="form-control" formControlName="description"
+              placeholder="Description de la pièce ou prestation…" />
+          </div>
+
+          <!-- Qté / Prix / TVA -->
+          <div class="line-amounts">
+            <div class="form-group line-amount-qty">
+              <label>Qté</label>
+              <input type="number" class="form-control" formControlName="quantity" min="1" />
+            </div>
+            <div class="form-group line-amount-price">
+              <label>Prix HT</label>
+              <div class="input-addon">
+                <input type="number" class="form-control" formControlName="unitPrice" step="0.01" min="0" placeholder="0.00" />
+                <span class="input-addon-text">€</span>
+              </div>
+            </div>
+            <div class="form-group line-amount-tva">
+              <label>TVA</label>
+              <select class="form-control" formControlName="tvaRate">
+                <option *ngFor="let rate of tvaOptions" [value]="rate">{{ rate }}%</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Total ligne -->
+          <div class="line-total-bar">
+            <span class="line-total-label">Total TTC</span>
+            <span class="line-total-amount">{{ getLineTtc(i) | number:'1.2-2' }} €</span>
+          </div>
+        </div>
+
+        <!-- État vide -->
+        <div class="lines-empty" *ngIf="lines.length === 0">
+          <div class="lines-empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          </div>
+          <p>Aucune pièce ou fourniture ajoutée</p>
+          <button type="button" class="btn btn-ghost btn-sm" (click)="addLine()">+ Ajouter une ligne</button>
+        </div>
+      </div>
+
+      <!-- Sous-totaux pièces -->
+      <div class="lines-subtotals" *ngIf="lines.length > 0">
+        <div class="subtotal-row"><span>Total HT pièces</span><strong>{{ getTotalLinesHt() | number:'1.2-2' }} €</strong></div>
+        <div class="subtotal-row"><span>TVA pièces</span><strong>{{ getTotalLinesTva() | number:'1.2-2' }} €</strong></div>
+        <div class="subtotal-row subtotal-ttc"><span>Total TTC pièces</span><strong>{{ getTotalLinesTtc() | number:'1.2-2' }} €</strong></div>
+      </div>
+    </div>
+
+    <!-- ── Grand total ─────────────────────────────────────────────────── -->
+    <div class="rof-grand-total">
+      <div class="rof-grand-total-label">Total OR (M.O. + pièces)</div>
+      <div class="rof-grand-total-amount">{{ getGrandTotal() | number:'1.2-2' }} €</div>
+    </div>
+
+    <!-- ── Actions ─────────────────────────────────────────────────────── -->
+    <div class="rof-actions">
+      <button type="submit" class="btn btn-primary rof-submit-btn" [disabled]="saving">
+        <svg *ngIf="!saving" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        <span class="spinner spinner-sm" *ngIf="saving"></span>
+        {{ saving ? 'Enregistrement…' : (isEditMode ? 'Enregistrer les modifications' : 'Créer l\'ordre de réparation') }}
+      </button>
+      <a routerLink="/repair-orders" class="btn btn-ghost rof-cancel-btn">Annuler</a>
+    </div>
+
+  </form>
+</div>

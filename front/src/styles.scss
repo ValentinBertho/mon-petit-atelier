@@ -1316,9 +1316,8 @@ table {
 
   .card {
     padding: var(--sp-4);
-    // Prevent cards from overflowing viewport
     max-width: 100%;
-    overflow: hidden;
+    // overflow: hidden removed — it clips shadows and dropdowns on mobile
   }
 
   .empty-state { padding: var(--sp-10) var(--sp-4); }
@@ -1331,19 +1330,10 @@ table {
 
   .hide-mobile { display: none !important; }
 
-  // Prevent any element from causing horizontal scroll
-  * {
+  // Prevent block-level elements from causing horizontal scroll
+  // Using targeted selectors instead of * to avoid breaking fixed-width inputs/selects
+  img, video, iframe, svg {
     max-width: 100%;
-    box-sizing: border-box;
-  }
-
-  // But let absolutely positioned elements exceed
-  .user-dropdown,
-  .sidebar-backdrop,
-  .bottom-nav,
-  .sidebar,
-  .toast-container {
-    max-width: none;
   }
 }
 

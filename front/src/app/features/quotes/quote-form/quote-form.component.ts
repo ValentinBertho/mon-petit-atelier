@@ -39,6 +39,11 @@ export class QuoteFormComponent implements OnInit {
   quoteId: string | null = null;
   isEditMode = false;
   lineTypes = ['PART', 'LABOR', 'OTHER'];
+  lineTypeLabels = [
+    { value: 'PART',  label: 'Pièce' },
+    { value: 'LABOR', label: 'M.O.' },
+    { value: 'OTHER', label: 'Autre' },
+  ];
   selectedCatalogItemId = "";
 
   ngOnInit(): void {

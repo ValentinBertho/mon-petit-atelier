@@ -444,6 +444,7 @@ $sidebar-width: 248px;
 .main-content {
   flex: 1;
   overflow-y: auto;
+  overflow-x: clip;
   padding: 24px;
 }
 
@@ -583,7 +584,8 @@ $sidebar-width: 248px;
   }
 
   .main-content {
-    padding-top: calc(env(safe-area-inset-top, 12px) + 12px);
-    padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px) + 14px);
+    padding-top: calc(env(safe-area-inset-top, 0px) + 16px);
+    padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px) + 24px);
+    overflow-x: clip;
   }
 }
