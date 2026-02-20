@@ -206,14 +206,21 @@
   .lines-mobile  { display: block; }
   .lines-desktop { display: none; }
 
+  :host {
+    display: block;
+    padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px) + 92px);
+  }
+
   .detail-actions {
-    position: sticky;
-    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    position: fixed;
+    bottom: calc(62px + env(safe-area-inset-bottom, 0px));
+    left: 12px;
+    right: 12px;
     grid-template-columns: 1fr;
-    z-index: 20;
+    z-index: 260;
     box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
     padding: var(--sp-3);
-    margin-top: var(--sp-3);
+    margin-top: 0;
   }
 }
 

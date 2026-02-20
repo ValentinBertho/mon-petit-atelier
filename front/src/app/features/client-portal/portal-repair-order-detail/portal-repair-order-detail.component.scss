@@ -159,7 +159,7 @@
 // ---------------------------------------------------------------------------
 .pord-actions {
   margin-top: var(--sp-4);
-  padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  
 }
 
 .pord-pdf-btn {
@@ -174,8 +174,27 @@
 // Responsive
 // ---------------------------------------------------------------------------
 @media (max-width: 768px) {
+  :host {
+    display: block;
+    padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px) + 92px);
+  }
+
   .lines-mobile  { display: block; }
   .lines-desktop { display: none; }
+
+  .pord-actions {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(62px + env(safe-area-inset-bottom, 0px));
+    margin-top: 0;
+    padding: var(--sp-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--bg-raised);
+    z-index: 260;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+  }
 }
 
 
