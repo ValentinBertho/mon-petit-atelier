@@ -2,6 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormsModule } from '@angular/forms';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
+import { switchMap, of } from 'rxjs';
 import { AppointmentService } from '../../../core/services/appointment.service';
 import { GarageService } from '../../../core/services/garage.service';
 import { ClientService } from '../../../core/services/client.service';
@@ -32,6 +33,9 @@ export class AppointmentFormComponent implements OnInit {
   private route = inject(ActivatedRoute);
 
   form!: FormGroup;
+  newClientForm!: FormGroup;
+  newVehicleForm!: FormGroup;
+
   services: GarageServiceModel[] = [];
   clients: Client[] = [];
   vehicles: Vehicle[] = [];
@@ -44,6 +48,13 @@ export class AppointmentFormComponent implements OnInit {
   minDate = '';
   appointmentId: string | null = null;
   isEditMode = false;
+
+  /** 'existing' = select from list, 'new' = inline creation */
+  clientMode: 'existing' | 'new' = 'existing';
+  /** 'none' = no vehicle, 'existing' = select, 'new' = inline creation */
+  vehicleMode: 'none' | 'existing' | 'new' = 'none';
+
+  fuelTypes = ['ESSENCE', 'DIESEL', 'HYBRIDE', 'ELECTRIQUE', 'GPL', 'AUTRE'];
 
   ngOnInit(): void {
     const today = new Date();
@@ -60,10 +71,25 @@ export class AppointmentFormComponent implements OnInit {
       mechanicId: ['']
     });
 
+    this.newClientForm = this.fb.group({
+      firstName: ['', [Validators.required, Validators.minLength(2)]],
+      lastName: ['', [Validators.required, Validators.minLength(2)]],
+      phone: [''],
+      email: ['', Validators.email]
+    });
+
+    this.newVehicleForm = this.fb.group({
+      registrationNumber: ['', Validators.required],
+      brand: [''],
+      model: [''],
+      year: [null],
+      fuelType: ['']
+    });
+
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
-    this.garageService.getServices(garageId).subscribe({ next: (services) => this.services = services.filter(s => s.active) });
+    this.garageService.getServices(garageId).subscribe({ next: (s) => this.services = s.filter(x => x.active) });
     this.clientService.getClients(garageId, 0, 1000).subscribe({ next: (data) => this.clients = data.content || [] });
     this.mechanicService.getMechanics(garageId).subscribe({ next: (data) => this.mechanics = data || [] });
 
@@ -84,17 +110,33 @@ export class AppointmentFormComponent implements OnInit {
           clientNotes: appt.clientNotes || '',
           mechanicId: appt.mechanicId || ''
         });
-
         if (appt.clientId) {
+          this.clientMode = 'existing';
           this.onClientSelect(appt.clientId);
         }
-
+        if (appt.vehicleId) {
+          this.vehicleMode = 'existing';
+        }
         if (this.selectedDate && appt.serviceId) {
           this.onServiceOrDateChange();
         }
       },
       error: () => this.error = 'Erreur lors du chargement du rendez-vous'
     });
+  }
+
+  setClientMode(mode: 'existing' | 'new'): void {
+    this.clientMode = mode;
+    this.vehicles = [];
+    this.vehicleMode = 'none';
+    this.form.patchValue({ clientId: '', vehicleId: '' });
+    if (mode === 'new') this.newClientForm.reset();
+  }
+
+  setVehicleMode(mode: 'none' | 'existing' | 'new'): void {
+    this.vehicleMode = mode;
+    this.form.patchValue({ vehicleId: '' });
+    if (mode === 'new') this.newVehicleForm.reset();
   }
 
   onServiceOrDateChange(): void {
@@ -105,11 +147,9 @@ export class AppointmentFormComponent implements OnInit {
     if (!garageId) return;
 
     this.loadingSlots = true;
+    this.form.patchValue({ startTime: '' });
     this.appointmentService.getAvailableSlots(garageId, this.selectedDate, serviceId).subscribe({
-      next: (slots) => {
-        this.availableSlots = slots;
-        this.loadingSlots = false;
-      },
+      next: (slots) => { this.availableSlots = slots; this.loadingSlots = false; },
       error: () => this.loadingSlots = false
     });
   }
@@ -120,16 +160,23 @@ export class AppointmentFormComponent implements OnInit {
   }
 
   onClientSelect(clientId: string): void {
-    this.form.patchValue({ clientId });
+    this.form.patchValue({ clientId, vehicleId: '' });
+    this.vehicleMode = 'none';
     const garageId = this.authService.getGarageId();
-    if (!garageId || !clientId) {
-      this.vehicles = [];
-      return;
-    }
+    if (!garageId || !clientId) { this.vehicles = []; return; }
 
     this.vehicleService.getByClient(garageId, clientId).subscribe({
-      next: (vehicles) => this.vehicles = vehicles
+      next: (vehicles) => {
+        this.vehicles = vehicles;
+        if (vehicles.length > 0) this.vehicleMode = 'existing';
+      }
     });
+  }
+
+  get hasClientIdentified(): boolean {
+    return this.clientMode === 'new'
+      ? (this.newClientForm.get('firstName')?.value?.length ?? 0) > 0
+      : !!this.form.get('clientId')?.value;
   }
 
   getSelectedClientName(): string {
@@ -145,8 +192,13 @@ export class AppointmentFormComponent implements OnInit {
   }
 
   onSubmit(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
+    if (this.form.invalid) { this.form.markAllAsTouched(); return; }
+    if (this.clientMode === 'new' && this.newClientForm.invalid) {
+      this.newClientForm.markAllAsTouched();
+      return;
+    }
+    if (this.vehicleMode === 'new' && this.newVehicleForm.invalid) {
+      this.newVehicleForm.markAllAsTouched();
       return;
     }
 
@@ -156,8 +208,36 @@ export class AppointmentFormComponent implements OnInit {
     this.saving = true;
     this.error = '';
 
+    const clientId$ = this.clientMode === 'new'
+      ? this.clientService.createClient(garageId, this.newClientForm.value)
+      : of({ id: this.form.value.clientId } as Client);
+
+    clientId$.pipe(
+      switchMap((client) => {
+        const clientId = client.id;
+        this.form.patchValue({ clientId });
+
+        if (this.vehicleMode === 'new') {
+          const vehicleData = { ...this.newVehicleForm.value, clientId };
+          return this.vehicleService.createVehicle(garageId, vehicleData).pipe(
+            switchMap((vehicle) => {
+              this.form.patchValue({ vehicleId: vehicle.id });
+              return of(null);
+            })
+          );
+        }
+        return of(null);
+      })
+    ).subscribe({
+      next: () => this.saveAppointment(garageId),
+      error: (err) => { this.saving = false; this.error = err.error?.message || 'Erreur lors de la création.'; }
+    });
+  }
+
+  private saveAppointment(garageId: string): void {
     const payload = {
       serviceId: this.form.value.serviceId,
+      clientId: this.form.value.clientId || null,
       vehicleId: this.form.value.vehicleId || null,
       startTime: this.form.value.startTime,
       clientNotes: this.form.value.clientNotes,
@@ -166,21 +246,15 @@ export class AppointmentFormComponent implements OnInit {
 
     if (this.isEditMode && this.appointmentId) {
       this.appointmentService.updateAppointment(garageId, this.appointmentId, payload).subscribe({
-        next: (appointment) => this.router.navigate(['/appointments', appointment.id]),
-        error: (err) => {
-          this.saving = false;
-          this.error = err.error?.message || 'Une erreur est survenue.';
-        }
+        next: (a) => this.router.navigate(['/appointments', a.id]),
+        error: (err) => { this.saving = false; this.error = err.error?.message || 'Une erreur est survenue.'; }
       });
       return;
     }
 
     this.appointmentService.createAppointment(garageId, payload).subscribe({
       next: () => this.router.navigate(['/appointments']),
-      error: (err) => {
-        this.saving = false;
-        this.error = err.error?.message || 'Une erreur est survenue.';
-      }
+      error: (err) => { this.saving = false; this.error = err.error?.message || 'Une erreur est survenue.'; }
     });
   }
 }

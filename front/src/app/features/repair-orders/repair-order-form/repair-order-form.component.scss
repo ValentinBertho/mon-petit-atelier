@@ -316,23 +316,24 @@
   &:active { transform: scale(0.94); }
 }
 
-// ── Line form groups et lignes de saisie ──────────────────────────────────────
+// ── Line form groups ──────────────────────────────────────────────────────────
 .line-card .form-group {
   padding: 10px 12px 0;
   margin-bottom: 0;
 }
 
-// Ligne de saisie à 2 colonnes
-.line-row {
-  display: flex;
-  gap: 8px;
-  padding: 4px 12px 8px;
+// Grille adaptative : 3 colonnes bureau, 2+1 mobile
+.line-fields {
+  display: grid;
+  grid-template-columns: 80px 1fr 100px;
+  grid-template-areas: "qty price tva";
+  gap: 0 8px;
+  padding: 4px 12px 10px;
   align-items: end;
 
   .form-group {
     padding: 4px 0 0;
     margin-bottom: 0;
-    flex: 1;
 
     label {
       font-size: var(--text-xs);
@@ -343,41 +344,24 @@
   }
 }
 
-// Ligne du bas : TVA + Total TTC inline
-.line-row--bottom {
-  padding-bottom: 12px;
-  border-top: 1px solid var(--border);
-  background: linear-gradient(to right, var(--bg-sunken), var(--bg-raised));
-  align-items: center;
-  padding-top: 8px;
-}
+.line-field-qty   { grid-area: qty; }
+.line-field-price { grid-area: price; }
+.line-field-tva   { grid-area: tva; }
 
-.line-amount-qty {
-  flex: 0 0 72px !important; // largeur fixe petite pour quantité
-}
-
-.line-amount-price {
-  flex: 1 !important; // prend l'espace restant
-}
-
-.line-amount-tva {
-  flex: 0 0 86px !important; // largeur fixe pour TVA
-}
-
-// Total TTC inline dans la ligne du bas
-.line-ttc-inline {
-  flex: 1;
+// Barre total TTC
+.line-total-bar {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 1px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: linear-gradient(to right, var(--bg-sunken), var(--bg-raised));
+  border-top: 1px solid var(--border);
 }
 
 .line-ttc-label {
   font-size: var(--text-xs);
   color: var(--text-muted);
   font-weight: 500;
-  line-height: 1;
 }
 
 .line-ttc-value {
@@ -385,7 +369,6 @@
   font-weight: 800;
   color: var(--text);
   letter-spacing: -0.02em;
-  line-height: 1.2;
 }
 
 // ── Empty state ───────────────────────────────────────────────────────────────

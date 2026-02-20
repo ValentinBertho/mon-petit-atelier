@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ClientService } from '../../../core/services/client.service';
+import { VehicleService } from '../../../core/services/vehicle.service';
 import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
@@ -15,16 +16,21 @@ import { AuthService } from '../../../core/services/auth.service';
 export class ClientFormComponent implements OnInit {
   private fb = inject(FormBuilder);
   private clientService = inject(ClientService);
+  private vehicleService = inject(VehicleService);
   private authService = inject(AuthService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
 
   form!: FormGroup;
+  vehicleForm!: FormGroup;
   isEdit = false;
   clientId = '';
   loading = false;
   saving = false;
   error = '';
+  addVehicle = false;
+
+  fuelTypes = ['ESSENCE', 'DIESEL', 'HYBRIDE', 'ELECTRIQUE', 'GPL', 'AUTRE'];
 
   ngOnInit(): void {
     this.form = this.fb.group({
@@ -37,6 +43,14 @@ export class ClientFormComponent implements OnInit {
       city: [''],
       notes: [''],
       consentGiven: [true]
+    });
+
+    this.vehicleForm = this.fb.group({
+      registrationNumber: ['', Validators.required],
+      brand: [''],
+      model: [''],
+      year: [null],
+      fuelType: ['']
     });
 
     this.clientId = this.route.snapshot.paramMap.get('id') || '';
@@ -63,9 +77,21 @@ export class ClientFormComponent implements OnInit {
     });
   }
 
+  toggleAddVehicle(): void {
+    this.addVehicle = !this.addVehicle;
+    if (!this.addVehicle) {
+      this.vehicleForm.reset();
+    }
+  }
+
   onSubmit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      return;
+    }
+
+    if (this.addVehicle && !this.isEdit && this.vehicleForm.invalid) {
+      this.vehicleForm.markAllAsTouched();
       return;
     }
 
@@ -82,7 +108,18 @@ export class ClientFormComponent implements OnInit {
 
     obs.subscribe({
       next: (client) => {
-        this.router.navigate(['/clients', client.id]);
+        if (!this.isEdit && this.addVehicle && this.vehicleForm.valid) {
+          const vehicleData = { ...this.vehicleForm.value, clientId: client.id };
+          this.vehicleService.createVehicle(garageId, vehicleData).subscribe({
+            next: () => this.router.navigate(['/clients', client.id]),
+            error: () => {
+              // Client created but vehicle failed — still navigate to client
+              this.router.navigate(['/clients', client.id]);
+            }
+          });
+        } else {
+          this.router.navigate(['/clients', client.id]);
+        }
       },
       error: (err) => {
         this.saving = false;
@@ -93,6 +130,11 @@ export class ClientFormComponent implements OnInit {
 
   hasError(field: string): boolean {
     const control = this.form.get(field);
+    return !!(control && control.invalid && control.touched);
+  }
+
+  hasVehicleError(field: string): boolean {
+    const control = this.vehicleForm.get(field);
     return !!(control && control.invalid && control.touched);
   }
 

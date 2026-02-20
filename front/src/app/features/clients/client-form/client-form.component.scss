@@ -51,6 +51,40 @@
   }
 }
 
+.required { color: var(--danger); margin-left: 2px; }
+
+.vehicle-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.btn-toggle-vehicle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border: 1.5px solid var(--primary);
+  border-radius: var(--radius-full, 9999px);
+  background: var(--primary-light);
+  color: var(--primary);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease;
+
+  &:hover { background: rgba(232, 83, 26, 0.14); }
+  &:active { transform: scale(0.97); }
+}
+
+.vehicle-hint {
+  font-size: 0.85rem;
+  color: var(--text-muted, #94a3b8);
+  margin: 0;
+}
+
 .form-actions {
   display: flex;
   gap: 12px;

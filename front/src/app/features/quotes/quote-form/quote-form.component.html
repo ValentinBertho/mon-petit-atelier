@@ -129,33 +129,31 @@
               placeholder="Description de la prestation ou pièce…" />
           </div>
 
-          <!-- Ligne 1 : Qté + Prix HT -->
-          <div class="line-row">
-            <div class="form-group line-amount-qty">
+          <!-- Qté / Prix HT / TVA — grille adaptative -->
+          <div class="line-fields">
+            <div class="form-group line-field-qty">
               <label>Qté</label>
               <input type="number" class="form-control" formControlName="quantity" min="1" placeholder="1" />
             </div>
-            <div class="form-group line-amount-price">
+            <div class="form-group line-field-price">
               <label>Prix unitaire HT</label>
               <div class="input-addon">
                 <input type="number" class="form-control" formControlName="unitPriceHt" step="0.01" min="0" placeholder="0.00" />
                 <span class="input-addon-text">€</span>
               </div>
             </div>
-          </div>
-
-          <!-- Ligne 2 : TVA + Totaux -->
-          <div class="line-row line-row--bottom">
-            <div class="form-group line-amount-tva">
+            <div class="form-group line-field-tva">
               <label>TVA</label>
               <select class="form-control" formControlName="tvaRate">
                 <option *ngFor="let rate of tvaOptions" [value]="rate">{{ rate }}%</option>
               </select>
             </div>
-            <div class="line-ttc-inline">
-              <div class="line-ht-detail">HT : {{ getLineHt(i) | number:'1.2-2' }} €</div>
-              <div class="line-ttc-value">{{ getLineTtc(i) | number:'1.2-2' }} € TTC</div>
-            </div>
+          </div>
+
+          <!-- Total TTC + HT -->
+          <div class="line-total-bar">
+            <span class="line-ttc-label">HT : {{ getLineHt(i) | number:'1.2-2' }} €</span>
+            <span class="line-ttc-value">{{ getLineTtc(i) | number:'1.2-2' }} € TTC</span>
           </div>
         </div>
 
