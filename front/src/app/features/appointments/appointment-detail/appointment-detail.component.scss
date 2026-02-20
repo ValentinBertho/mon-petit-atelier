@@ -237,42 +237,101 @@
 // Sticky action bar
 // ---------------------------------------------------------------------------
 .detail-actions {
-  background: white;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2);
+  background: var(--bg-raised);
   padding: var(--sp-4);
-  border-top: 1px solid var(--border);
+  border: 1px solid var(--border);
   margin-top: var(--sp-4);
   border-radius: var(--radius-lg);
 }
 
 .detail-action-primary {
-  width: 100%;
+  grid-column: 1 / -1;
   min-height: 52px;
   font-size: 1rem;
   font-weight: 600;
   justify-content: center;
-  margin-bottom: var(--sp-2);
 }
 
-.detail-actions-secondary {
+.detail-actions .btn {
+  min-height: 48px;
+  width: 100%;
+  justify-content: center;
+}
+
+.detail-actions-secondary,
+.detail-actions-two {
+  display: contents;
+}
+
+.detail-actions-secondary .btn,
+.detail-actions-two .btn {
+  flex: 1 1 0;
+}
+
+.mobile-actions-fab {
+  display: none;
+}
+
+.mobile-actions-fab-trigger {
+  list-style: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
   display: flex;
-  gap: var(--sp-2);
-  flex-wrap: wrap;
-
-  .btn { flex: 1; min-width: 80px; justify-content: center; }
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.18);
+  cursor: pointer;
 }
 
-.danger-ghost { color: var(--danger) !important; }
+.mobile-actions-fab-trigger::-webkit-details-marker {
+  display: none;
+}
+
+.mobile-actions-fab-panel {
+  position: absolute;
+  right: 0;
+  bottom: 68px;
+  width: min(280px, calc(100vw - 24px));
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.18);
+  padding: var(--sp-3);
+  display: grid;
+  gap: var(--sp-2);
+
+  .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
 
 @media (max-width: 768px) {
+  .lines-mobile  { display: block; }
+  .lines-desktop { display: none; }
+
+  :host {
+    display: block;
+    padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px) + 20px);
+  }
+
   .detail-actions {
+    display: none;
+  }
+
+  .mobile-actions-fab {
+    display: block;
     position: fixed;
-    bottom: calc(60px + env(safe-area-inset-bottom, 0px));
-    left: 0;
-    right: 0;
-    z-index: 200;
-    border-radius: 0;
-    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.1);
-    padding-bottom: calc(var(--sp-4) + env(safe-area-inset-bottom, 0px));
+    right: 12px;
+    bottom: calc(62px + env(safe-area-inset-bottom, 0px) + 12px);
+    z-index: 280;
   }
 }
 
@@ -282,15 +341,6 @@
 .doc-pill.active { background:#111827; color:#fff; border-color:#111827; }
 .assign-row { display:flex; gap:.5rem; align-items:center; margin-top:.5rem; }
 
-
-.detail-actions .btn {
-  min-height: 52px;
-  width: 100%;
-}
-
-.detail-actions-secondary .btn {
-  flex: 1 1 0;
-}
 
 .apt-header-title-row app-badge {
   flex-shrink: 0;
