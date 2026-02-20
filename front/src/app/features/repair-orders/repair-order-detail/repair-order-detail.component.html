@@ -41,7 +41,6 @@
   <div class="detail-actions">
     @if (repairOrder.status === 'DRAFT' || repairOrder.status === 'WAITING_PARTS') {
       <button class="btn btn-primary detail-action-primary" (click)="updateStatus('IN_PROGRESS')" [disabled]="updatingStatus">Lancer les travaux</button>
-      <button class="btn btn-ghost" (click)="openSignatureModal()" [disabled]="updatingStatus">Signer l'OR (optionnel)</button>
     }
     @if (repairOrder.status === 'IN_PROGRESS') {
       <button class="btn btn-success detail-action-primary" (click)="updateStatus('COMPLETED')" [disabled]="updatingStatus">Travaux terminés</button>
