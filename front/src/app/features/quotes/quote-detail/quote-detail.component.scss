@@ -180,68 +180,52 @@
 // Sticky action bar
 // ---------------------------------------------------------------------------
 .detail-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2);
   background: var(--bg-raised);
   padding: var(--sp-4);
-  border-top: 1px solid var(--border);
+  border: 1px solid var(--border);
   margin-top: var(--sp-4);
   border-radius: var(--radius-lg);
 }
 
 .detail-action-primary {
-  width: 100%;
+  grid-column: 1 / -1;
   min-height: 52px;
   font-size: 1rem;
   font-weight: 600;
   justify-content: center;
-  margin-bottom: var(--sp-2);
 }
 
-.detail-actions-two {
-  display: flex;
-  gap: var(--sp-2);
-  margin-bottom: var(--sp-2);
-}
-
-.detail-action-half {
-  flex: 1;
-  min-height: 52px;
+.detail-actions .btn {
+  min-height: 48px;
+  width: 100%;
   justify-content: center;
 }
 
-.detail-actions-secondary {
-  display: flex;
-  gap: var(--sp-2);
-  flex-wrap: wrap;
-
-  .btn {
-    flex: 1;
-    min-width: 80px;
-    justify-content: center;
-  }
+.detail-actions-secondary,
+.detail-actions-two {
+  display: contents;
 }
 
-// ---------------------------------------------------------------------------
-// Responsive
-// ---------------------------------------------------------------------------
+.detail-actions-secondary .btn,
+.detail-actions-two .btn {
+  flex: 1 1 0;
+}
+
 @media (max-width: 768px) {
   .lines-mobile  { display: block; }
   .lines-desktop { display: none; }
 
   .detail-actions {
-    position: fixed;
-    bottom: calc(62px + env(safe-area-inset-bottom, 0px));
-    left: 0;
-    right: 0;
-    z-index: 200;
-    border-radius: 0;
-    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.1);
-    padding-bottom: calc(var(--sp-4) + env(safe-area-inset-bottom, 0px));
-    margin-top: 0;
-  }
-
-  .notes-card,
-  .card:last-of-type {
-    margin-bottom: 210px;
+    position: sticky;
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    grid-template-columns: 1fr;
+    z-index: 20;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+    padding: var(--sp-3);
+    margin-top: var(--sp-3);
   }
 }
 
@@ -251,15 +235,6 @@
 .doc-pill { padding:.35rem .6rem; border:1px solid #d1d5db; border-radius:999px; text-decoration:none; color:inherit; font-size:.82rem; }
 .doc-pill.active { background:#111827; border-color:#111827; color:#fff; }
 
-
-.detail-actions .btn {
-  min-height: 52px;
-}
-
-.detail-actions-secondary .btn,
-.detail-actions-two .btn {
-  flex: 1 1 0;
-}
 
 .detail-title-row .badge,
 .detail-title-row app-badge {
