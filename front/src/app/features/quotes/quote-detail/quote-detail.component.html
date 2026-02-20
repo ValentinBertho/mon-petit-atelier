@@ -57,6 +57,26 @@
     <button class="btn btn-ghost" (click)="downloadPdf()">PDF</button>
   </div>
 
+  <details class="mobile-actions-fab">
+    <summary class="mobile-actions-fab-trigger" aria-label="Actions">⚡</summary>
+    <div class="mobile-actions-fab-panel">
+      @if (quote.status === 'DRAFT') {
+        <button class="btn btn-primary" (click)="sendByEmail()" [disabled]="sendingEmail">{{ sendingEmail ? 'Envoi...' : 'Envoyer le devis' }}</button>
+      }
+      @if (quote.status === 'SENT') {
+        <button class="btn btn-success" (click)="openSignatureModal()" [disabled]="updatingStatus">Signer et valider le devis</button>
+        <button class="btn btn-ghost" (click)="updateStatus('REFUSED')" [disabled]="updatingStatus">Refuser</button>
+      }
+      @if (quote.status === 'ACCEPTED' && !quote.repairOrderId) {
+        <button class="btn btn-success" (click)="createRepairOrder()" [disabled]="creatingRepairOrder">Générer l'ordre de réparation</button>
+      }
+      @if (canEditQuote()) {
+        <button class="btn btn-ghost" (click)="goToEditQuote()">Modifier le devis</button>
+      }
+      <button class="btn btn-ghost" (click)="downloadPdf()">PDF</button>
+    </div>
+  </details>
+
   <app-modal [isOpen]="showSignatureModal" title="Signature client" (close)="closeSignatureModal()" [size]="'md'">
     <p>Faites signer le client sur smartphone puis validez.</p>
     <canvas #signatureCanvas class="signature-canvas" (pointerdown)="startDrawing($event)" (pointermove)="draw($event)" (pointerup)="stopDrawing()" (pointerleave)="stopDrawing()"></canvas>

@@ -54,6 +54,25 @@
     <button class="btn btn-ghost" (click)="downloadPdf()">PDF</button>
   </div>
 
+  <details class="mobile-actions-fab">
+    <summary class="mobile-actions-fab-trigger" aria-label="Actions">⚡</summary>
+    <div class="mobile-actions-fab-panel">
+      @if (repairOrder.status === 'DRAFT' || repairOrder.status === 'WAITING_PARTS') {
+        <button class="btn btn-primary" (click)="updateStatus('IN_PROGRESS')" [disabled]="updatingStatus">Lancer les travaux</button>
+      }
+      @if (repairOrder.status === 'IN_PROGRESS') {
+        <button class="btn btn-success" (click)="updateStatus('COMPLETED')" [disabled]="updatingStatus">Travaux terminés</button>
+      }
+      @if (!repairOrder.linkedInvoiceId && repairOrder.status === 'COMPLETED') {
+        <button class="btn btn-success" (click)="createInvoice()" [disabled]="creatingInvoice">Générer la facture</button>
+      }
+      @if (canEditRepairOrder()) {
+        <button class="btn btn-ghost" (click)="goToEditRepairOrder()">Modifier l'OR</button>
+      }
+      <button class="btn btn-ghost" (click)="downloadPdf()">PDF</button>
+    </div>
+  </details>
+
   <app-modal [isOpen]="showSignatureModal" title="Signature client (optionnelle)" (close)="closeSignatureModal()" [size]="'md'">
     <p>Recueillez la signature du client si souhaité.</p>
     <canvas #signatureCanvas class="signature-canvas" (pointerdown)="startDrawing($event)" (pointermove)="draw($event)" (pointerup)="stopDrawing()" (pointerleave)="stopDrawing()"></canvas>

@@ -47,4 +47,17 @@
     }
     <button class="btn btn-ghost" (click)="downloadPdf()">PDF</button>
   </div>
+
+  <details class="mobile-actions-fab">
+    <summary class="mobile-actions-fab-trigger" aria-label="Actions">⚡</summary>
+    <div class="mobile-actions-fab-panel">
+      @if (invoice.status === 'DRAFT') {
+        <button class="btn btn-primary" (click)="sendByEmail()" [disabled]="sendingEmail">{{ sendingEmail ? 'Envoi...' : 'Envoyer la facture' }}</button>
+      }
+      @if (canTransitionTo('PAID')) {
+        <button class="btn btn-success" (click)="updateStatus('PAID')" [disabled]="updatingStatus">Marquer payée</button>
+      }
+      <button class="btn btn-ghost" (click)="downloadPdf()">PDF</button>
+    </div>
+  </details>
 }

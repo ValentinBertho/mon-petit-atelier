@@ -55,6 +55,19 @@
       <button class="btn btn-primary detail-action-primary" (click)="createQuote()" [disabled]="creatingQuote">Créer le devis</button>
     }
   </div>
+
+  <details class="mobile-actions-fab">
+    <summary class="mobile-actions-fab-trigger" aria-label="Actions">⚡</summary>
+    <div class="mobile-actions-fab-panel">
+      <button class="btn btn-ghost" (click)="editAppointment()">Modifier le RDV</button>
+      @if (appointment.status === 'PENDING') {
+        <button class="btn btn-success" (click)="updateStatus('CONFIRMED')">Confirmer le rendez-vous</button>
+      }
+      @if (!appointment.linkedQuoteId && (appointment.status === 'CONFIRMED' || appointment.status === 'IN_PROGRESS' || appointment.status === 'COMPLETED')) {
+        <button class="btn btn-primary" (click)="createQuote()" [disabled]="creatingQuote">Créer le devis</button>
+      }
+    </div>
+  </details>
 }
 
 
