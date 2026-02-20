@@ -9,6 +9,7 @@ export interface Invoice {
   totalTtc: number;
   notes: string;
   clientFullName: string;
+  clientId?: string;
   vehicleInfo: string;
   repairOrderId?: string;
   repairOrderNumber: string;

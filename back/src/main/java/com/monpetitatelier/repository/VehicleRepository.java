@@ -25,5 +25,10 @@ public interface VehicleRepository extends JpaRepository<Vehicle, UUID> {
             "REPLACE(REPLACE(v.registrationNumber, '-', ''), '.', '') = :cleanedNumber")
     Optional<Vehicle> findByCleanedRegistrationNumber(@Param("cleanedNumber") String cleanedNumber);
 
+    @Query("SELECT v FROM Vehicle v WHERE v.garage.id = :garageId AND " +
+            "UPPER(REPLACE(REPLACE(REPLACE(v.registrationNumber, '-', ''), '.', ''), ' ', '')) = :cleanedNumber")
+    Optional<Vehicle> findByGarageIdAndCleanedRegistrationNumber(@Param("garageId") UUID garageId,
+                                                                  @Param("cleanedNumber") String cleanedNumber);
+
     long countByGarageId(UUID garageId);
 }

@@ -10,6 +10,9 @@
       <app-badge [status]="appointment.status">{{ getStatusLabel(appointment.status) }}</app-badge>
     </div>
     <div><strong>{{ appointment.clientFullName }}</strong> · {{ appointment.vehicleInfo }}</div>
+    @if (appointment.clientId) {
+      <div><a [routerLink]="['/clients', appointment.clientId]">Voir la fiche client</a></div>
+    }
     <div class="journey-step">Étape 1/6 · Confirmer le rendez-vous puis créer le devis</div>
   </div>
 

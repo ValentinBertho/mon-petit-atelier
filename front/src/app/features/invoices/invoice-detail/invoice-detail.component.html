@@ -8,6 +8,9 @@
     <h1 class="detail-number">{{ invoice.invoiceNumber }}</h1>
     <span [class]="getStatusBadgeClass(invoice.status)">{{ getStatusLabel(invoice.status) }}</span>
     <div class="detail-meta"><strong>{{ invoice.clientFullName }}</strong></div>
+    @if (invoice.clientId) {
+      <div class="detail-meta"><a [routerLink]="['/clients', invoice.clientId]">Voir la fiche client</a></div>
+    }
     <div class="journey-step">Étape 6/6 · Encaisser et clôturer</div>
   </div>
 

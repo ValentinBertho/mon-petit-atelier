@@ -27,6 +27,7 @@ export interface Appointment {
 export interface AppointmentRequest {
   startTime: string;
   serviceId: string;
+  clientId?: string;
   vehicleId?: string;
   mechanicId?: string;
   clientNotes?: string;

@@ -279,6 +279,7 @@ public class InvoiceController {
                 .clientFullName(invoice.getClient() != null
                         ? invoice.getClient().getFirstName() + " " + invoice.getClient().getLastName()
                         : null)
+                .clientId(invoice.getClient() != null ? invoice.getClient().getId() : null)
                 .vehicleInfo(invoice.getRepairOrder() != null && invoice.getRepairOrder().getVehicle() != null
                         ? invoice.getRepairOrder().getVehicle().getBrand() + " " + invoice.getRepairOrder().getVehicle().getModel()
                                 + " - " + invoice.getRepairOrder().getVehicle().getRegistrationNumber()
