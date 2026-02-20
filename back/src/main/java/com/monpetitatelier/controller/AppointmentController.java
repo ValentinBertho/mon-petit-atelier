@@ -22,6 +22,7 @@ import com.monpetitatelier.entity.enums.MessageSender;
 import com.monpetitatelier.security.UserPrincipal;
 import com.monpetitatelier.service.AppointmentMessageService;
 import com.monpetitatelier.service.AppointmentService;
+import com.monpetitatelier.service.ClientService;
 import com.monpetitatelier.service.GarageManagementService;
 import com.monpetitatelier.service.VehicleService;
 import jakarta.validation.Valid;
@@ -50,6 +51,7 @@ public class AppointmentController {
 
     private final AppointmentService appointmentService;
     private final AppointmentMessageService messageService;
+    private final ClientService clientService;
     private final GarageManagementService garageManagementService;
     private final VehicleService vehicleService;
     private final RepairOrderRepository repairOrderRepository;
@@ -147,6 +149,8 @@ public class AppointmentController {
             var vehicle = vehicleService.getVehicleById(request.getVehicleId(), garageId);
             builder.vehicle(vehicle);
             builder.client(vehicle.getClient());
+        } else if (request.getClientId() != null) {
+            builder.client(clientService.getClientById(request.getClientId(), garageId));
         }
 
         Appointment saved = appointmentService.createAppointment(garageId, builder.build());
@@ -171,6 +175,9 @@ public class AppointmentController {
         }
         if (request.getVehicleId() != null) {
             appointment.setVehicle(vehicleService.getVehicleById(request.getVehicleId(), garageId));
+        }
+        if (request.getClientId() != null) {
+            appointment.setClient(clientService.getClientById(request.getClientId(), garageId));
         }
         if (request.getServiceId() != null) {
             GarageService service = garageManagementService.getServiceById(request.getServiceId());

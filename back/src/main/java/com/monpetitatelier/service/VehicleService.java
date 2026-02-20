@@ -3,6 +3,7 @@ package com.monpetitatelier.service;
 import com.monpetitatelier.entity.Client;
 import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.Vehicle;
+import com.monpetitatelier.exception.ConflictException;
 import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.ClientRepository;
 import com.monpetitatelier.repository.GarageRepository;
@@ -29,6 +30,8 @@ public class VehicleService {
         Client client = clientRepository.findById(clientId)
                 .orElseThrow(() -> new ResourceNotFoundException("Client", "id", clientId));
 
+        ensureUniqueRegistrationNumber(garageId, vehicle.getRegistrationNumber(), null);
+
         vehicle.setGarage(garage);
         vehicle.setClient(client);
         return vehicleRepository.save(vehicle);
@@ -52,6 +55,7 @@ public class VehicleService {
         Vehicle vehicle = getVehicleById(id, garageId);
 
         if (updates.getRegistrationNumber() != null) {
+            ensureUniqueRegistrationNumber(garageId, updates.getRegistrationNumber(), vehicle.getId());
             vehicle.setRegistrationNumber(updates.getRegistrationNumber());
         }
         if (updates.getVehicleType() != null) {
@@ -94,12 +98,31 @@ public class VehicleService {
 
     @Transactional
     public Vehicle createVehicle(UUID garageId, Vehicle vehicle) {
+        ensureUniqueRegistrationNumber(garageId, vehicle.getRegistrationNumber(), null);
         if (vehicle.getGarage() == null) {
             Garage garage = garageRepository.findById(garageId)
                     .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
             vehicle.setGarage(garage);
         }
         return vehicleRepository.save(vehicle);
+    }
+
+    private void ensureUniqueRegistrationNumber(UUID garageId, String registrationNumber, UUID currentVehicleId) {
+        if (registrationNumber == null || registrationNumber.isBlank()) {
+            return;
+        }
+
+        String cleanedNumber = registrationNumber
+                .replace("-", "")
+                .replace(".", "")
+                .replace(" ", "")
+                .toUpperCase();
+
+        vehicleRepository.findByGarageIdAndCleanedRegistrationNumber(garageId, cleanedNumber)
+                .filter(existing -> currentVehicleId == null || !existing.getId().equals(currentVehicleId))
+                .ifPresent(existing -> {
+                    throw new ConflictException("Un véhicule avec cette plaque existe déjà dans ce garage.");
+                });
     }
 
     @Transactional

@@ -3,6 +3,7 @@ package com.monpetitatelier.service;
 import com.monpetitatelier.dto.response.CheckClientResponse;
 import com.monpetitatelier.entity.Client;
 import com.monpetitatelier.entity.Garage;
+import com.monpetitatelier.exception.ConflictException;
 import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.ClientRepository;
 import com.monpetitatelier.repository.GarageRepository;
@@ -27,6 +28,13 @@ public class ClientService {
     public Client createClient(UUID garageId, Client client) {
         Garage garage = garageRepository.findById(garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
+
+        String email = client.getEmail();
+        if (email != null && !email.isBlank()
+                && clientRepository.findByGarageIdAndEmailIgnoreCase(garageId, email.trim()).isPresent()) {
+            throw new ConflictException("Un client avec cet email existe déjà dans ce garage.");
+        }
+
         client.getGarages().add(garage);
         return clientRepository.save(client);
     }
@@ -55,7 +63,14 @@ public class ClientService {
             client.setLastName(updates.getLastName());
         }
         if (updates.getEmail() != null) {
-            client.setEmail(updates.getEmail());
+            String email = updates.getEmail();
+            if (!email.isBlank()) {
+                Optional<Client> existing = clientRepository.findByGarageIdAndEmailIgnoreCase(garageId, email.trim());
+                if (existing.isPresent() && !existing.get().getId().equals(client.getId())) {
+                    throw new ConflictException("Un client avec cet email existe déjà dans ce garage.");
+                }
+            }
+            client.setEmail(email);
         }
         if (updates.getPhone() != null) {
             client.setPhone(updates.getPhone());

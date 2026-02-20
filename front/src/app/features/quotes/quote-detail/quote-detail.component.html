@@ -8,6 +8,9 @@
     <h1 class="detail-number">{{ quote.quoteNumber }}</h1>
     <span [class]="getStatusBadgeClass(quote.status)">{{ getStatusLabel(quote.status) }}</span>
     <div class="detail-meta"><strong>{{ quote.clientFullName }}</strong></div>
+    @if (quote.clientId) {
+      <div class="detail-meta"><a [routerLink]="['/clients', quote.clientId]">Voir la fiche client</a></div>
+    }
     <div class="journey-step">Étape 2/6 · Valider le devis avec signature client</div>
   </div>
 

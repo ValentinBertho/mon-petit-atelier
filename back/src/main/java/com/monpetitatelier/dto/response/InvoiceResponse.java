@@ -37,6 +37,8 @@ public class InvoiceResponse {
 
     private String clientFullName;
 
+    private UUID clientId;
+
     private String vehicleInfo;
 
     private UUID repairOrderId;

@@ -8,6 +8,9 @@
     <h1 class="detail-number">{{ repairOrder.orderNumber }}</h1>
     <span [class]="getStatusBadgeClass(repairOrder.status)">{{ getStatusLabel(repairOrder.status) }}</span>
     <div class="detail-meta"><strong>{{ repairOrder.clientFullName }}</strong></div>
+    @if (repairOrder.clientId) {
+      <div class="detail-meta"><a [routerLink]="['/clients', repairOrder.clientId]">Voir la fiche client</a></div>
+    }
     <div class="journey-step">Étape 4/6 · Lancer les travaux (signature optionnelle)</div>
   </div>
 
