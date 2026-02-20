@@ -250,17 +250,18 @@
   gap: 8px;
 }
 
-// ── Line type pill selector ────────────────────────────────────────────────────
+// ── Line type pill selector (buttons) ─────────────────────────────────────────
 .line-type-pills {
   display: flex;
   gap: 4px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap; // 3 pills tiennent toujours sur mobile
 }
 
 .line-type-pill {
   display: inline-flex;
   align-items: center;
-  padding: 4px 10px;
+  justify-content: center;
+  padding: 5px 12px;
   border-radius: var(--radius-full);
   font-size: var(--text-xs);
   font-weight: 600;
@@ -271,22 +272,23 @@
   transition: all var(--duration-fast) var(--ease);
   white-space: nowrap;
   user-select: none;
+  font-family: inherit;
+  line-height: 1;
+  -webkit-tap-highlight-color: transparent;
 
-  input[type="radio"] {
-    display: none; // visually hidden, label acts as selector
-  }
-
-  &.active,
-  &:has(input:checked) {
+  &.active {
     background: var(--primary-light);
     color: var(--primary);
     border-color: rgba(232, 83, 26, 0.35);
+    font-weight: 700;
   }
 
   &:hover:not(.active) {
     background: var(--bg-sunken);
     border-color: var(--border-strong);
   }
+
+  &:active { transform: scale(0.93); }
 }
 
 // ── Delete button ──────────────────────────────────────────────────────────────
@@ -314,56 +316,76 @@
   &:active { transform: scale(0.94); }
 }
 
-// ── Line amounts ──────────────────────────────────────────────────────────────
+// ── Line form groups et lignes de saisie ──────────────────────────────────────
 .line-card .form-group {
   padding: 10px 12px 0;
   margin-bottom: 0;
 }
 
-.line-amounts {
-  display: grid;
-  grid-template-columns: 72px 1fr 88px;
-  gap: 0 8px;
-  padding: 4px 12px 10px;
+// Ligne de saisie à 2 colonnes
+.line-row {
+  display: flex;
+  gap: 8px;
+  padding: 4px 12px 8px;
   align-items: end;
 
   .form-group {
     padding: 4px 0 0;
     margin-bottom: 0;
+    flex: 1;
 
     label {
       font-size: var(--text-xs);
       color: var(--text-muted);
       margin-bottom: 4px;
+      display: block;
     }
   }
 }
 
-.line-amount-qty  { /* width from grid */ }
-.line-amount-price { /* flex */ }
-.line-amount-tva  { /* width from grid */ }
-
-// ── Line total ────────────────────────────────────────────────────────────────
-.line-total-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 12px;
-  background: linear-gradient(to right, var(--bg-sunken), var(--bg-raised));
+// Ligne du bas : TVA + Total TTC inline
+.line-row--bottom {
+  padding-bottom: 12px;
   border-top: 1px solid var(--border);
+  background: linear-gradient(to right, var(--bg-sunken), var(--bg-raised));
+  align-items: center;
+  padding-top: 8px;
 }
 
-.line-total-label {
+.line-amount-qty {
+  flex: 0 0 72px !important; // largeur fixe petite pour quantité
+}
+
+.line-amount-price {
+  flex: 1 !important; // prend l'espace restant
+}
+
+.line-amount-tva {
+  flex: 0 0 86px !important; // largeur fixe pour TVA
+}
+
+// Total TTC inline dans la ligne du bas
+.line-ttc-inline {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+}
+
+.line-ttc-label {
   font-size: var(--text-xs);
   color: var(--text-muted);
   font-weight: 500;
+  line-height: 1;
 }
 
-.line-total-amount {
+.line-ttc-value {
   font-size: var(--text-md);
   font-weight: 800;
   color: var(--text);
   letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 
 // ── Empty state ───────────────────────────────────────────────────────────────
@@ -507,11 +529,21 @@
     padding-bottom: 12px;
   }
 
-  // Line amounts: stack qty narrow, price wider, tva narrow
-  .line-amounts {
-    grid-template-columns: 64px 1fr 78px;
-    padding: 4px 10px 10px;
-    gap: 0 6px;
+  .line-row {
+    padding: 4px 10px 8px;
+    gap: 6px;
+  }
+
+  .line-row--bottom {
+    padding: 8px 10px 12px;
+  }
+
+  .line-amount-qty {
+    flex: 0 0 62px !important;
+  }
+
+  .line-amount-tva {
+    flex: 0 0 78px !important;
   }
 
   .line-card .form-group {
@@ -519,10 +551,6 @@
   }
 
   .line-card-head {
-    padding: 8px 10px;
-  }
-
-  .line-total-bar {
     padding: 8px 10px;
   }
 
@@ -557,8 +585,6 @@
 }
 
 @media (max-width: 400px) {
-  .line-amounts {
-    grid-template-columns: 58px 1fr 72px;
-    gap: 0 4px;
-  }
+  .line-amount-qty  { flex: 0 0 54px !important; }
+  .line-amount-tva  { flex: 0 0 70px !important; }
 }

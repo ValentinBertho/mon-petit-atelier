@@ -100,17 +100,18 @@
       <div class="lines-list" formArrayName="lines">
 
         <div class="line-card" *ngFor="let line of lines.controls; let i = index" [formGroupName]="i">
-          <!-- En-tête : type + numéro + supprimer -->
+          <!-- En-tête : numéro + type (boutons exclusifs) + supprimer -->
           <div class="line-card-head">
             <div class="line-num">#{{ i + 1 }}</div>
             <div class="line-type-pills">
-              <label
+              <button
                 *ngFor="let lt of lineTypeLabels"
+                type="button"
                 class="line-type-pill"
-                [class.active]="line.get('lineType')?.value === lt.value">
-                <input type="radio" [name]="'qlt_'+i" [value]="lt.value" formControlName="lineType" />
+                [class.active]="line.get('lineType')?.value === lt.value"
+                (click)="line.get('lineType')?.setValue(lt.value)">
                 {{ lt.label }}
-              </label>
+              </button>
             </div>
             <button type="button" class="line-delete-btn" (click)="removeLine(i)" title="Supprimer la ligne">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -128,8 +129,8 @@
               placeholder="Description de la prestation ou pièce…" />
           </div>
 
-          <!-- Qté / Prix HT / TVA -->
-          <div class="line-amounts">
+          <!-- Ligne 1 : Qté + Prix HT -->
+          <div class="line-row">
             <div class="form-group line-amount-qty">
               <label>Qté</label>
               <input type="number" class="form-control" formControlName="quantity" min="1" placeholder="1" />
@@ -141,22 +142,20 @@
                 <span class="input-addon-text">€</span>
               </div>
             </div>
+          </div>
+
+          <!-- Ligne 2 : TVA + Totaux -->
+          <div class="line-row line-row--bottom">
             <div class="form-group line-amount-tva">
               <label>TVA</label>
               <select class="form-control" formControlName="tvaRate">
                 <option *ngFor="let rate of tvaOptions" [value]="rate">{{ rate }}%</option>
               </select>
             </div>
-          </div>
-
-          <!-- Total ligne -->
-          <div class="line-total-bar">
-            <div class="line-total-detail">
-              <span>HT : {{ getLineHt(i) | number:'1.2-2' }} €</span>
-              <span class="separator">·</span>
-              <span>TVA : {{ (getLineTtc(i) - getLineHt(i)) | number:'1.2-2' }} €</span>
+            <div class="line-ttc-inline">
+              <div class="line-ht-detail">HT : {{ getLineHt(i) | number:'1.2-2' }} €</div>
+              <div class="line-ttc-value">{{ getLineTtc(i) | number:'1.2-2' }} € TTC</div>
             </div>
-            <span class="line-total-amount">{{ getLineTtc(i) | number:'1.2-2' }} € TTC</span>
           </div>
         </div>
 
