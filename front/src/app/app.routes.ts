@@ -2,6 +2,8 @@ import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { clientGuard } from './core/guards/client.guard';
 import { adminGuard } from './core/guards/admin.guard';
+import { garageOwnerGuard } from './core/guards/garage-owner.guard';
+import { mechanicGuard } from './core/guards/mechanic.guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: '/login', pathMatch: 'full' },
@@ -82,6 +84,23 @@ export const routes: Routes = [
       { path: ':id', loadComponent: () => import('./features/invoices/invoice-detail/invoice-detail.component').then(m => m.InvoiceDetailComponent) }
     ]
   },
+
+  {
+    path: 'owner',
+    canActivate: [garageOwnerGuard],
+    children: [
+      { path: 'planning-mecaniciens', loadComponent: () => import('./features/owner/mechanic-planning/mechanic-planning.component').then(m => m.MechanicPlanningComponent) },
+      { path: 'demandes-en-attente', loadComponent: () => import('./features/owner/pending-requests/pending-requests.component').then(m => m.PendingRequestsComponent) }
+    ]
+  },
+  {
+    path: 'mechanic',
+    canActivate: [mechanicGuard],
+    children: [
+      { path: 'mon-planning', loadComponent: () => import('./features/mechanic/my-schedule/my-schedule.component').then(m => m.MyScheduleComponent) }
+    ]
+  },
+
   {
     path: 'admin',
     canActivate: [adminGuard],

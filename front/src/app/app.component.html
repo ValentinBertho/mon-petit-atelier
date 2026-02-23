@@ -88,11 +88,34 @@
       }
 
       @if (currentUser?.role === 'GARAGE_OWNER') {
+        <a class="nav-item" routerLink="/owner/planning-mecaniciens" routerLinkActive="active" (click)="closeMobileSidebar()">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24"><path d="M3 21v-2a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v2"/><circle cx="8" cy="8" r="4"/><path d="M14 21v-2a4 4 0 0 1 4-4h2"/><circle cx="18" cy="8" r="3"/></svg>
+          </span>
+          <span class="nav-label">Planning mécanos</span>
+        </a>
+
+        <a class="nav-item" routerLink="/owner/demandes-en-attente" routerLinkActive="active" (click)="closeMobileSidebar()">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="13" y2="13"/></svg>
+          </span>
+          <span class="nav-label">Demandes en attente</span>
+        </a>
+
         <a class="nav-item" routerLink="/settings/mechanics" routerLinkActive="active" (click)="closeMobileSidebar()">
           <span class="nav-icon">
             <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
           </span>
           <span class="nav-label">M&#233;caniciens</span>
+        </a>
+      }
+
+      @if (currentUser?.role === 'MECHANIC') {
+        <a class="nav-item" routerLink="/mechanic/mon-planning" routerLinkActive="active" (click)="closeMobileSidebar()">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </span>
+          <span class="nav-label">Mon planning</span>
         </a>
       }
 

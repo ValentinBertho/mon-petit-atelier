@@ -1,0 +1,34 @@
+<div class="page-header">
+  <div>
+    <h1>🛠️ Planning par mécanicien</h1>
+    <p class="subtitle">Répartition des rendez-vous par mécanicien</p>
+  </div>
+  <input type="date" class="form-control date-input" [(ngModel)]="selectedDate" (change)="loadData()" />
+</div>
+
+@if (loading()) {
+  <p>Chargement...</p>
+} @else {
+  <div class="mechanic-grid">
+    @for (bucket of groupedAppointments(); track bucket.mechanicName) {
+      <section class="mechanic-card">
+        <h3>{{ bucket.mechanicName }}</h3>
+        <p class="count">{{ bucket.appointments.length }} rendez-vous</p>
+
+        @if (bucket.appointments.length === 0) {
+          <p class="empty">Aucun rendez-vous</p>
+        } @else {
+          <ul>
+            @for (apt of bucket.appointments; track apt.id) {
+              <li>
+                <span class="time">{{ apt.startTime | date:'HH:mm' }} - {{ apt.endTime | date:'HH:mm' }}</span>
+                <span class="client">{{ apt.clientFullName }}</span>
+                <span class="service">{{ apt.serviceName }}</span>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    }
+  </div>
+}

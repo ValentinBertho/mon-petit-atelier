@@ -1,0 +1,23 @@
+<div class="page-header">
+  <div>
+    <h1>👨‍🔧 Mon planning</h1>
+    <p class="subtitle">Vos rendez-vous affectés</p>
+  </div>
+  <input type="date" class="form-control date-input" [(ngModel)]="selectedDate" (change)="loadAppointments()" />
+</div>
+
+@if (loading) {
+  <p>Chargement...</p>
+} @else if (appointments.length === 0) {
+  <p>Aucun rendez-vous prévu pour cette date.</p>
+} @else {
+  <div class="schedule-list">
+    @for (appointment of appointments; track appointment.id) {
+      <a [routerLink]="['/appointments', appointment.id]" class="schedule-item">
+        <div class="time">{{ appointment.startTime | date:'HH:mm' }} - {{ appointment.endTime | date:'HH:mm' }}</div>
+        <div class="details">{{ appointment.clientFullName }} • {{ appointment.serviceName }}</div>
+        <div class="vehicle">{{ appointment.vehicleInfo || 'Véhicule non renseigné' }}</div>
+      </a>
+    }
+  </div>
+}

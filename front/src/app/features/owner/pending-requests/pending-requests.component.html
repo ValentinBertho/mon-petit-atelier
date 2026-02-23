@@ -1,0 +1,44 @@
+<div class="page-header">
+  <h1>📥 Demandes en attente</h1>
+  <p class="subtitle">Demandes de devis clients et rendez-vous à confirmer</p>
+</div>
+
+@if (loading) {
+  <p>Chargement...</p>
+} @else {
+  <div class="columns">
+    <section class="panel">
+      <h2>Demandes de devis client</h2>
+      @if (clientQuoteRequests.length === 0) {
+        <p class="empty">Aucune demande de devis en attente.</p>
+      } @else {
+        <ul>
+          @for (quote of clientQuoteRequests; track quote.id) {
+            <li>
+              <a [routerLink]="['/quotes', quote.id]">{{ quote.quoteNumber }}</a>
+              <span>{{ quote.clientFullName }}</span>
+              <small>{{ quote.createdAt | date:'dd/MM/yyyy HH:mm' }}</small>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <section class="panel">
+      <h2>RDV en attente de confirmation</h2>
+      @if (pendingAppointments.length === 0) {
+        <p class="empty">Aucun rendez-vous en attente.</p>
+      } @else {
+        <ul>
+          @for (appointment of pendingAppointments; track appointment.id) {
+            <li>
+              <a [routerLink]="['/appointments', appointment.id]">{{ appointment.clientFullName }}</a>
+              <span>{{ appointment.serviceName }}</span>
+              <small>{{ appointment.startTime | date:'dd/MM/yyyy HH:mm' }}</small>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  </div>
+}

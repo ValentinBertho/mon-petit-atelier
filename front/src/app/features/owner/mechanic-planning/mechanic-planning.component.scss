@@ -1,0 +1,27 @@
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.date-input { width: 220px; }
+.mechanic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+.mechanic-card {
+  background: #fff;
+  border: 1px solid #e9ecef;
+  border-radius: 12px;
+  padding: 1rem;
+}
+.count { color: #6c757d; margin-bottom: .75rem; }
+ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
+li { display: grid; gap: .15rem; border-top: 1px solid #f1f3f5; padding-top: .5rem; }
+.time { font-weight: 600; }
+.client { font-size: .95rem; }
+.service { color: #6c757d; font-size: .85rem; }
+.empty { color: #6c757d; font-style: italic; }
