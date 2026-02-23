@@ -346,3 +346,79 @@
   flex-shrink: 0;
   max-width: 100%;
 }
+
+
+.workflow-stepper {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+}
+
+.workflow-step {
+  text-align: center;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: .8rem;
+  color: var(--text-secondary);
+}
+
+.workflow-step.done {
+  border-color: rgba(29, 133, 58, .4);
+  background: rgba(29, 133, 58, .09);
+  color: #1d853a;
+}
+
+.workflow-step.active {
+  border-color: rgba(232, 83, 26, .4);
+  background: rgba(232, 83, 26, .1);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.workflow-next-card {
+  margin-bottom: var(--sp-3);
+}
+
+.workflow-next-label {
+  font-size: .8rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--text-muted);
+  margin-bottom: var(--sp-2);
+}
+
+.workflow-next-btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.collapsible-card {
+  margin-bottom: var(--sp-3);
+}
+
+.collapsible-card summary {
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.collapsible-card summary::-webkit-details-marker {
+  display: none;
+}
+
+.card-content {
+  margin-top: var(--sp-3);
+}
+
+.detail-actions-secondary {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.doc-links {
+  display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+}

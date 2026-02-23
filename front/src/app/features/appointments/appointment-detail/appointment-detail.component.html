@@ -10,15 +10,50 @@
       <app-badge [status]="appointment.status">{{ getStatusLabel(appointment.status) }}</app-badge>
     </div>
     <div><strong>{{ appointment.clientFullName }}</strong> · {{ appointment.vehicleInfo }}</div>
-    @if (appointment.clientId) {
-      <div><a [routerLink]="['/clients', appointment.clientId]">Voir la fiche client</a></div>
-    }
-    <div class="journey-step">Étape 1/6 · Confirmer le rendez-vous puis créer le devis</div>
+
+    <div class="workflow-stepper">
+      @for (step of getWorkflowSteps(); track step.label) {
+        <div class="workflow-step" [class.done]="step.done" [class.active]="step.active">
+          {{ step.label }}
+        </div>
+      }
+    </div>
   </div>
 
-  <div class="card">
-    <h3>Navigation documents</h3>
-    <div class="doc-links">
+  <div class="card workflow-next-card">
+    <div class="workflow-next-label">Prochaine étape</div>
+    <button
+      class="btn btn-primary workflow-next-btn"
+      [disabled]="getNextAction().type === 'none' || creatingQuote"
+      (click)="runNextAction()">
+      {{ getNextAction().label }}
+    </button>
+  </div>
+
+  <details class="card collapsible-card" open>
+    <summary>Informations essentielles</summary>
+    <div class="card-content">
+      @if (appointment.clientId) {
+        <div><a [routerLink]="['/clients', appointment.clientId]">Voir la fiche client</a></div>
+      }
+      <label>Mécanicien assigné</label>
+      <div class="assign-row">
+        <select class="form-control" [(ngModel)]="selectedMechanicId">
+          <option value="">Sélectionner un mécanicien</option>
+          @for (m of mechanics; track m.id) {
+            <option [value]="m.id">{{ m.firstName }} {{ m.lastName }}</option>
+          }
+        </select>
+        <button class="btn btn-secondary" (click)="assignMechanic()" [disabled]="assigningMechanic || !selectedMechanicId">
+          {{ assigningMechanic ? 'Assignation...' : 'Assigner' }}
+        </button>
+      </div>
+    </div>
+  </details>
+
+  <details class="card collapsible-card" open>
+    <summary>Navigation documents</summary>
+    <div class="card-content doc-links">
       <span class="doc-pill active">RDV</span>
       @if (appointment.linkedQuoteId) {
         <a [routerLink]="['/quotes', appointment.linkedQuoteId]" class="doc-pill">Devis {{ appointment.linkedQuoteNumber }}</a>
@@ -30,67 +65,42 @@
         <a [routerLink]="['/invoices', appointment.linkedInvoiceId]" class="doc-pill">Facture {{ appointment.linkedInvoiceNumber }}</a>
       }
     </div>
-  </div>
+  </details>
 
-  <div class="card">
-    <label>Mécanicien assigné</label>
-    <div class="assign-row">
-      <select class="form-control" [(ngModel)]="selectedMechanicId">
-        <option value="">Sélectionner un mécanicien</option>
-        @for (m of mechanics; track m.id) {
-          <option [value]="m.id">{{ m.firstName }} {{ m.lastName }}</option>
-        }
-      </select>
-      <button class="btn btn-secondary" (click)="assignMechanic()" [disabled]="assigningMechanic || !selectedMechanicId">
-        {{ assigningMechanic ? 'Assignation...' : 'Assigner' }}
-      </button>
-    </div>
-  </div>
-
-  <div class="detail-actions">
-    <button class="btn btn-ghost" (click)="editAppointment()">Modifier le RDV</button>
-
-    @if (appointment.status === 'PENDING') {
-      <button class="btn btn-success detail-action-primary" (click)="updateStatus('CONFIRMED')">Confirmer le rendez-vous</button>
-    }
-
-    @if (!appointment.linkedQuoteId && (appointment.status === 'CONFIRMED' || appointment.status === 'IN_PROGRESS' || appointment.status === 'COMPLETED')) {
-      <button class="btn btn-primary detail-action-primary" (click)="createQuote()" [disabled]="creatingQuote">Créer le devis</button>
-    }
-  </div>
-
-  <details class="mobile-actions-fab">
-    <summary class="mobile-actions-fab-trigger" aria-label="Actions">⚡</summary>
-    <div class="mobile-actions-fab-panel">
+  <details class="card collapsible-card">
+    <summary>Plus d'actions</summary>
+    <div class="card-content detail-actions-secondary">
       <button class="btn btn-ghost" (click)="editAppointment()">Modifier le RDV</button>
-      @if (appointment.status === 'PENDING') {
-        <button class="btn btn-success" (click)="updateStatus('CONFIRMED')">Confirmer le rendez-vous</button>
-      }
       @if (!appointment.linkedQuoteId && (appointment.status === 'CONFIRMED' || appointment.status === 'IN_PROGRESS' || appointment.status === 'COMPLETED')) {
-        <button class="btn btn-primary" (click)="createQuote()" [disabled]="creatingQuote">Créer le devis</button>
+        <button class="btn btn-secondary" (click)="createQuote()" [disabled]="creatingQuote">Créer le devis</button>
+      }
+      @if (!appointment.linkedRepairOrderId && (appointment.status === 'CONFIRMED' || appointment.status === 'IN_PROGRESS' || appointment.status === 'COMPLETED')) {
+        <button class="btn btn-secondary" (click)="createRepairOrder()">Créer OR</button>
+      }
+      @if (appointment.status !== 'CANCELLED' && appointment.status !== 'COMPLETED') {
+        <button class="btn btn-danger" (click)="cancelAppointment()">Annuler le RDV</button>
       }
     </div>
   </details>
-}
 
-
-@if (!loading && appointment) {
-  <div class="card">
-    <h3>Messagerie client</h3>
-    <div class="history-list">
-      @for (m of messages; track m.id) {
-        <div class="history-item">
-          <div class="history-item-header">
-            <strong>{{ m.senderName || m.sender }}</strong>
-            <span class="text-sm text-secondary">{{ m.createdAt | date:'dd/MM HH:mm' }}</span>
+  <details class="card collapsible-card">
+    <summary>Messagerie client</summary>
+    <div class="card-content">
+      <div class="history-list">
+        @for (m of messages; track m.id) {
+          <div class="history-item">
+            <div class="history-item-header">
+              <strong>{{ m.senderName || m.sender }}</strong>
+              <span class="text-sm text-secondary">{{ m.createdAt | date:'dd/MM HH:mm' }}</span>
+            </div>
+            <p>{{ m.message }}</p>
           </div>
-          <p>{{ m.message }}</p>
-        </div>
-      }
+        }
+      </div>
+      <div class="assign-row" style="margin-top:12px;">
+        <input class="form-control" [(ngModel)]="newMessage" placeholder="Écrire au client..." />
+        <button class="btn btn-primary" (click)="sendMessage()">Envoyer</button>
+      </div>
     </div>
-    <div class="assign-row" style="margin-top:12px;">
-      <input class="form-control" [(ngModel)]="newMessage" placeholder="Écrire au client..." />
-      <button class="btn btn-primary" (click)="sendMessage()">Envoyer</button>
-    </div>
-  </div>
+  </details>
 }

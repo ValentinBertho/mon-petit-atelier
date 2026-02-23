@@ -14,6 +14,12 @@ interface StatusTab {
   value: string;
 }
 
+interface PrimaryAction {
+  key: 'confirm' | 'start' | 'complete' | 'done';
+  label: string;
+  btnClass: string;
+}
+
 @Component({
   selector: 'app-appointment-list',
   standalone: true,
@@ -36,9 +42,9 @@ export class AppointmentListComponent implements OnInit {
 
   statusTabs: StatusTab[] = [
     { label: 'Tous', value: 'ALL' },
-    { label: 'En attente', value: 'PENDING' },
-    { label: 'Confirmé', value: 'CONFIRMED' },
-    { label: 'En cours', value: 'IN_PROGRESS' },
+    { label: 'À traiter', value: 'PENDING' },
+    { label: 'Planifié', value: 'CONFIRMED' },
+    { label: 'En atelier', value: 'IN_PROGRESS' },
     { label: 'Terminé', value: 'COMPLETED' },
     { label: 'Annulé', value: 'CANCELLED' }
   ];
@@ -70,12 +76,10 @@ export class AppointmentListComponent implements OnInit {
   get filteredAppointments(): Appointment[] {
     let result = this.appointments;
 
-    // Filter by status
     if (this.activeFilter !== 'ALL') {
       result = result.filter(apt => apt.status === this.activeFilter);
     }
 
-    // Filter by search query
     if (this.searchQuery.trim()) {
       const query = this.searchQuery.toLowerCase().trim();
       result = result.filter(apt =>
@@ -102,8 +106,31 @@ export class AppointmentListComponent implements OnInit {
     return this.appointments.filter(apt => apt.status === status).length;
   }
 
-  getStatusBadgeClass(status: string): string {
-    return 'badge badge-' + status.toLowerCase().replace('_', '-');
+  runPrimaryAction(appointment: Appointment): void {
+    const action = this.getPrimaryAction(appointment);
+    if (!action) return;
+
+    if (action.key === 'confirm') this.confirmAppointment(appointment.id);
+    if (action.key === 'start') this.startAppointment(appointment.id);
+    if (action.key === 'complete') this.completeAppointment(appointment.id);
+  }
+
+  getPrimaryAction(appointment: Appointment): PrimaryAction | null {
+    switch (appointment.status) {
+      case 'PENDING':
+        return { key: 'confirm', label: 'Planifier', btnClass: 'btn btn-sm btn-primary' };
+      case 'CONFIRMED':
+        return { key: 'start', label: 'Démarrer', btnClass: 'btn btn-sm btn-primary' };
+      case 'IN_PROGRESS':
+        return { key: 'complete', label: 'Clôturer', btnClass: 'btn btn-sm btn-success' };
+      default:
+        return null;
+    }
+  }
+
+  canCreateRepairOrder(appointment: Appointment): boolean {
+    return (appointment.status === 'CONFIRMED' || appointment.status === 'IN_PROGRESS' || appointment.status === 'COMPLETED')
+      && !appointment.linkedRepairOrderId;
   }
 
   confirmAppointment(id: string): void {
@@ -111,7 +138,7 @@ export class AppointmentListComponent implements OnInit {
     if (!garageId) return;
     this.appointmentService.confirmAppointment(garageId, id).subscribe({
       next: () => {
-        this.toastService.success('Rendez-vous confirmé !');
+        this.toastService.success('Rendez-vous planifié');
         this.loadAppointments();
       },
       error: () => this.toastService.error('Erreur lors de la confirmation')
@@ -123,7 +150,7 @@ export class AppointmentListComponent implements OnInit {
     if (!garageId) return;
     this.appointmentService.startAppointment(garageId, id).subscribe({
       next: () => {
-        this.toastService.success('Rendez-vous démarré !');
+        this.toastService.success('Intervention démarrée');
         this.loadAppointments();
       },
       error: () => this.toastService.error('Erreur lors du démarrage')
@@ -135,7 +162,7 @@ export class AppointmentListComponent implements OnInit {
     if (!garageId) return;
     this.appointmentService.completeAppointment(garageId, id).subscribe({
       next: () => {
-        this.toastService.success('Rendez-vous terminé ! 🎉');
+        this.toastService.success('Intervention clôturée');
         this.loadAppointments();
       },
       error: () => this.toastService.error('Erreur lors de la complétion')
@@ -162,7 +189,6 @@ export class AppointmentListComponent implements OnInit {
     this.repairOrderService.createFromAppointment(garageId, appointmentId).subscribe({
       next: (ro) => {
         this.toastService.success('Ordre de réparation créé ! 🔧');
-        // Navigate to the new repair order
         window.location.href = '/repair-orders/' + ro.id;
       },
       error: () => {
@@ -174,11 +200,11 @@ export class AppointmentListComponent implements OnInit {
 
   getStatusLabel(status: string): string {
     const labels: Record<string, string> = {
-      'PENDING': 'En attente',
-      'CONFIRMED': 'Confirmé',
-      'IN_PROGRESS': 'En cours',
-      'COMPLETED': 'Terminé',
-      'CANCELLED': 'Annulé'
+      PENDING: 'À traiter',
+      CONFIRMED: 'Planifié',
+      IN_PROGRESS: 'En atelier',
+      COMPLETED: 'Terminé',
+      CANCELLED: 'Annulé'
     };
     return labels[status] || status;
   }
