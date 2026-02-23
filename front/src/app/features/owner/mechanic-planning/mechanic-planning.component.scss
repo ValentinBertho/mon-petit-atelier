@@ -1,27 +1,250 @@
-.page-header {
+// ---------------------------------------------------------------------------
+// Calendar controls (identical to global planning)
+// ---------------------------------------------------------------------------
+.calendar-controls {
   display: flex;
-  justify-content: space-between;
-  align-items: end;
-  gap: 1rem;
-  margin-bottom: 1rem;
+  align-items: center;
+  gap: 4px;
 }
 
-.date-input { width: 220px; }
+.date-input {
+  width: 180px;
+}
+
+.total-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  background: var(--primary-light);
+  color: var(--primary);
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  border: 1px solid rgba(232, 83, 26, 0.2);
+  white-space: nowrap;
+}
+
+// ---------------------------------------------------------------------------
+// Mechanic grid — same structural pattern as .week-grid
+// ---------------------------------------------------------------------------
 .mechanic-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  min-height: 520px;
+  margin-bottom: 24px;
 }
-.mechanic-card {
-  background: #fff;
-  border: 1px solid #e9ecef;
-  border-radius: 12px;
-  padding: 1rem;
+
+// ---------------------------------------------------------------------------
+// Mechanic column — mirrors .day-column
+// ---------------------------------------------------------------------------
+.mechanic-column {
+  background: var(--bg-raised);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  &.unassigned-col {
+    background: var(--bg-sunken);
+    opacity: 0.85;
+  }
 }
-.count { color: #6c757d; margin-bottom: .75rem; }
-ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
-li { display: grid; gap: .15rem; border-top: 1px solid #f1f3f5; padding-top: .5rem; }
-.time { font-weight: 600; }
-.client { font-size: .95rem; }
-.service { color: #6c757d; font-size: .85rem; }
-.empty { color: #6c757d; font-style: italic; }
+
+// ---------------------------------------------------------------------------
+// Column header — mirrors .day-header
+// ---------------------------------------------------------------------------
+.mechanic-header {
+  padding: 12px 10px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-sunken);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+
+  &.unassigned {
+    opacity: 0.65;
+  }
+}
+
+.mechanic-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary) 0%, #FF7A45 100%);
+  color: var(--text-inverse);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  font-family: 'Poppins', sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(232, 83, 26, 0.3);
+
+  &.unassigned {
+    background: var(--bg-raised);
+    color: var(--text-muted);
+    border: 2px dashed var(--border-strong);
+    box-shadow: none;
+  }
+}
+
+.mechanic-name {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.mechanic-count {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+// ---------------------------------------------------------------------------
+// Column body — mirrors .day-body
+// ---------------------------------------------------------------------------
+.mechanic-body {
+  flex: 1;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+  max-height: 460px;
+  min-height: 80px;
+}
+
+.day-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 60px;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+// ---------------------------------------------------------------------------
+// Appointment card — identical to .appt-card in global planning
+// ---------------------------------------------------------------------------
+.appt-card {
+  position: relative;
+  display: block;
+  border-radius: var(--radius);
+  border-left: 3px solid var(--border-strong);
+  font-size: var(--text-xs);
+  transition: all var(--duration-fast) var(--ease);
+  background: var(--bg-raised);
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+
+  &:hover {
+    background: var(--bg-sunken);
+    box-shadow: var(--shadow-xs);
+    transform: translateY(-1px);
+  }
+
+  &.status-PENDING    { border-left-color: var(--warning); }
+  &.status-CONFIRMED  { border-left-color: #06b6d4; }
+  &.status-IN_PROGRESS{ border-left-color: var(--info); }
+  &.status-COMPLETED  { border-left-color: var(--success); }
+  &.status-CANCELLED  { border-left-color: var(--danger); opacity: 0.6; }
+
+  app-badge {
+    margin-top: 4px;
+  }
+}
+
+.appt-content {
+  padding: 8px;
+  min-width: 0;
+}
+
+.appt-time {
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+.appt-client {
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 1px;
+}
+
+.appt-service {
+  color: var(--text-muted);
+  font-size: 0.6875rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 4px;
+}
+
+// ---------------------------------------------------------------------------
+// Empty state
+// ---------------------------------------------------------------------------
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 24px;
+  color: var(--text-muted);
+  gap: 12px;
+  text-align: center;
+
+  svg {
+    opacity: 0.35;
+  }
+
+  p {
+    font-size: var(--text-base);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Responsive
+// ---------------------------------------------------------------------------
+@media (max-width: 768px) {
+  .mechanic-grid {
+    grid-template-columns: 1fr;
+    min-height: auto;
+    gap: 0;
+  }
+
+  .mechanic-column:not(:last-child) {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .mechanic-header {
+    flex-direction: row;
+    gap: 10px;
+    text-align: left;
+    align-items: center;
+    padding: 10px 14px;
+  }
+
+  .mechanic-body {
+    max-height: none;
+    padding: 8px;
+  }
+
+  .date-input {
+    width: 100%;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+  }
+}

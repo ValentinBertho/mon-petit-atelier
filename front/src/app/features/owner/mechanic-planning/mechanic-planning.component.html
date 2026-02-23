@@ -1,34 +1,81 @@
+<!-- Header -->
 <div class="page-header">
   <div>
-    <h1>🛠️ Planning par mécanicien</h1>
-    <p class="subtitle">Répartition des rendez-vous par mécanicien</p>
+    <h1>Planning par mécanicien</h1>
+    <p class="subtitle">{{ formatDateLabel() }}</p>
   </div>
-  <input type="date" class="form-control date-input" [(ngModel)]="selectedDate" (change)="loadData()" />
-</div>
-
-@if (loading()) {
-  <p>Chargement...</p>
-} @else {
-  <div class="mechanic-grid">
-    @for (bucket of groupedAppointments(); track bucket.mechanicName) {
-      <section class="mechanic-card">
-        <h3>{{ bucket.mechanicName }}</h3>
-        <p class="count">{{ bucket.appointments.length }} rendez-vous</p>
-
-        @if (bucket.appointments.length === 0) {
-          <p class="empty">Aucun rendez-vous</p>
-        } @else {
-          <ul>
-            @for (apt of bucket.appointments; track apt.id) {
-              <li>
-                <span class="time">{{ apt.startTime | date:'HH:mm' }} - {{ apt.endTime | date:'HH:mm' }}</span>
-                <span class="client">{{ apt.clientFullName }}</span>
-                <span class="service">{{ apt.serviceName }}</span>
-              </li>
-            }
-          </ul>
-        }
-      </section>
+  <div class="actions">
+    <div class="calendar-controls">
+      <button class="btn btn-secondary btn-sm" (click)="prevDay()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </button>
+      <button class="btn btn-ghost btn-sm" (click)="goToToday()">Aujourd'hui</button>
+      <button class="btn btn-secondary btn-sm" (click)="nextDay()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+      </button>
+    </div>
+    <input type="date" class="form-control date-input" [(ngModel)]="selectedDate" (change)="loadData()" />
+    @if (totalAppointments() > 0) {
+      <span class="total-badge">{{ totalAppointments() }} RDV</span>
     }
   </div>
+</div>
+
+<!-- Loading -->
+@if (loading()) {
+  <app-spinner [center]="true" message="Chargement du planning..."></app-spinner>
+}
+
+<!-- Mechanic columns grid (mirrors global planning layout) -->
+@if (!loading()) {
+  @if (groupedAppointments().length === 0) {
+    <div class="empty-state">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="3" y="4" width="18" height="18" rx="2"/>
+        <line x1="16" y1="2" x2="16" y2="6"/>
+        <line x1="8" y1="2" x2="8" y2="6"/>
+        <line x1="3" y1="10" x2="21" y2="10"/>
+      </svg>
+      <p>Aucun mécanicien enregistré</p>
+    </div>
+  } @else {
+    <div class="mechanic-grid">
+      @for (bucket of groupedAppointments(); track bucket.mechanicName) {
+        <div class="mechanic-column" [class.unassigned-col]="bucket.mechanicName === 'Non assigné'">
+
+          <!-- Column header — mirrors .day-header -->
+          <div class="mechanic-header" [class.unassigned]="bucket.mechanicName === 'Non assigné'">
+            <div class="mechanic-avatar" [class.unassigned]="bucket.mechanicName === 'Non assigné'">
+              {{ bucket.initials }}
+            </div>
+            <span class="mechanic-name">{{ bucket.mechanicName }}</span>
+            <span class="mechanic-count">{{ bucket.appointments.length }} RDV</span>
+          </div>
+
+          <!-- Column body — mirrors .day-body -->
+          <div class="mechanic-body">
+            @if (bucket.appointments.length === 0) {
+              <div class="day-empty">Aucun RDV</div>
+            } @else {
+              @for (apt of bucket.appointments; track apt.id) {
+                <a [routerLink]="['/appointments', apt.id]" class="appt-card status-{{ apt.status }}">
+                  <div class="appt-content">
+                    <div class="appt-time">{{ formatTime(apt.startTime) }} – {{ formatTime(apt.endTime) }}</div>
+                    <div class="appt-client">{{ apt.clientFullName }}</div>
+                    <div class="appt-service">{{ apt.serviceName }}</div>
+                    <app-badge [status]="apt.status">{{ getStatusLabel(apt.status) }}</app-badge>
+                  </div>
+                </a>
+              }
+            }
+          </div>
+
+        </div>
+      }
+    </div>
+  }
 }

@@ -1,23 +1,82 @@
+<!-- Header -->
 <div class="page-header">
   <div>
-    <h1>👨‍🔧 Mon planning</h1>
-    <p class="subtitle">Vos rendez-vous affectés</p>
+    <h1>Mon planning</h1>
+    <p class="subtitle">{{ formatDateLabel() }}</p>
   </div>
-  <input type="date" class="form-control date-input" [(ngModel)]="selectedDate" (change)="loadAppointments()" />
+  <div class="actions">
+    <div class="calendar-controls">
+      <button class="btn btn-secondary btn-sm" (click)="prevDay()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </button>
+      <button class="btn btn-ghost btn-sm" (click)="goToToday()">Aujourd'hui</button>
+      <button class="btn btn-secondary btn-sm" (click)="nextDay()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+      </button>
+    </div>
+    <input type="date" class="form-control date-input" [(ngModel)]="selectedDate" (change)="loadAppointments()" />
+  </div>
 </div>
 
+<!-- Loading -->
 @if (loading) {
-  <p>Chargement...</p>
-} @else if (appointments.length === 0) {
-  <p>Aucun rendez-vous prévu pour cette date.</p>
-} @else {
-  <div class="schedule-list">
-    @for (appointment of appointments; track appointment.id) {
-      <a [routerLink]="['/appointments', appointment.id]" class="schedule-item">
-        <div class="time">{{ appointment.startTime | date:'HH:mm' }} - {{ appointment.endTime | date:'HH:mm' }}</div>
-        <div class="details">{{ appointment.clientFullName }} • {{ appointment.serviceName }}</div>
-        <div class="vehicle">{{ appointment.vehicleInfo || 'Véhicule non renseigné' }}</div>
-      </a>
-    }
+  <app-spinner [center]="true" message="Chargement..."></app-spinner>
+}
+
+<!-- Day column view — single column mirroring global planning -->
+@if (!loading) {
+  <div class="schedule-grid">
+    <div class="day-column" [class.today]="isToday()">
+
+      <!-- Day header — identical style to .day-header -->
+      <div class="day-header" [class.today]="isToday()">
+        <span class="day-name">{{ getDayName() }}</span>
+        <span class="day-number" [class.today-number]="isToday()">{{ getDayNumber() }}</span>
+        <span class="day-month">{{ getMonthLabel() }}</span>
+        <span class="day-count">{{ appointments.length }} RDV</span>
+      </div>
+
+      <!-- Day body -->
+      <div class="day-body">
+        @if (appointments.length === 0) {
+          <div class="day-empty">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="3" y="4" width="18" height="18" rx="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <p>Aucun rendez-vous prévu pour cette journée</p>
+          </div>
+        } @else {
+          @for (appointment of appointments; track appointment.id) {
+            <a [routerLink]="['/appointments', appointment.id]" class="appt-card status-{{ appointment.status }}">
+              <div class="appt-content">
+                <div class="appt-time">{{ formatTime(appointment.startTime) }} – {{ formatTime(appointment.endTime) }}</div>
+                <div class="appt-client">{{ appointment.clientFullName }}</div>
+                <div class="appt-service">{{ appointment.serviceName }}</div>
+                @if (appointment.vehicleInfo) {
+                  <div class="appt-vehicle">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="1" y="3" width="15" height="13" rx="2"/>
+                      <path d="m16 8 5 0v8h-5v-8z"/>
+                      <circle cx="5.5" cy="18.5" r="2.5"/>
+                      <circle cx="18.5" cy="18.5" r="2.5"/>
+                    </svg>
+                    {{ appointment.vehicleInfo }}
+                  </div>
+                }
+                <app-badge [status]="appointment.status">{{ getStatusLabel(appointment.status) }}</app-badge>
+              </div>
+            </a>
+          }
+        }
+      </div>
+
+    </div>
   </div>
 }
