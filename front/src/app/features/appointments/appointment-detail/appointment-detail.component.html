@@ -11,9 +11,9 @@
     </div>
     <div><strong>{{ appointment.clientFullName }}</strong> · {{ appointment.vehicleInfo }}</div>
 
-    <div class="workflow-stepper">
+    <div class="workflow-stepper workflow-stepper-5">
       @for (step of getWorkflowSteps(); track step.label) {
-        <div class="workflow-step" [class.done]="step.done" [class.active]="step.active">
+        <div class="workflow-step" [class.done]="step.done" [class.active]="step.active" [class.optional]="step.optional">
           {{ step.label }}
         </div>
       }
@@ -24,10 +24,17 @@
     <div class="workflow-next-label">Prochaine étape</div>
     <button
       class="btn btn-primary workflow-next-btn"
-      [disabled]="getNextAction().type === 'none' || creatingQuote"
+      [disabled]="getNextAction().type === 'none' || creatingQuote || creatingRepairOrder"
       (click)="runNextAction()">
       {{ getNextAction().label }}
     </button>
+
+    @if (appointment.status === 'CONFIRMED' && !appointment.linkedQuoteId && !appointment.linkedRepairOrderId) {
+      <p class="workflow-next-alt">ou</p>
+      <button class="btn btn-secondary workflow-next-btn" (click)="createRepairOrder()" [disabled]="creatingRepairOrder">
+        Créer OR directement (sans devis)
+      </button>
+    }
   </div>
 
   <details class="card collapsible-card" open>
@@ -71,11 +78,11 @@
     <summary>Plus d'actions</summary>
     <div class="card-content detail-actions-secondary">
       <button class="btn btn-ghost" (click)="editAppointment()">Modifier le RDV</button>
-      @if (!appointment.linkedQuoteId && (appointment.status === 'CONFIRMED' || appointment.status === 'IN_PROGRESS' || appointment.status === 'COMPLETED')) {
+      @if (!appointment.linkedQuoteId && !appointment.linkedRepairOrderId && appointment.status === 'CONFIRMED') {
         <button class="btn btn-secondary" (click)="createQuote()" [disabled]="creatingQuote">Créer le devis</button>
       }
-      @if (!appointment.linkedRepairOrderId && (appointment.status === 'CONFIRMED' || appointment.status === 'IN_PROGRESS' || appointment.status === 'COMPLETED')) {
-        <button class="btn btn-secondary" (click)="createRepairOrder()">Créer OR</button>
+      @if (!appointment.linkedRepairOrderId && appointment.status === 'CONFIRMED') {
+        <button class="btn btn-secondary" (click)="createRepairOrder()" [disabled]="creatingRepairOrder">Créer OR</button>
       }
       @if (appointment.status !== 'CANCELLED' && appointment.status !== 'COMPLETED') {
         <button class="btn btn-danger" (click)="cancelAppointment()">Annuler le RDV</button>

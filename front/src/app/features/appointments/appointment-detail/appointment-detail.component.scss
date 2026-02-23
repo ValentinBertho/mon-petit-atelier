@@ -422,3 +422,19 @@
   gap: .5rem;
   flex-wrap: wrap;
 }
+
+
+.workflow-stepper-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.workflow-step.optional {
+  border-style: dashed;
+}
+
+.workflow-next-alt {
+  text-align: center;
+  color: var(--text-muted);
+  margin: var(--sp-2) 0;
+  font-size: .85rem;
+}

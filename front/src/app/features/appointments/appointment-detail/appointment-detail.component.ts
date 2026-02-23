@@ -15,12 +15,14 @@ interface WorkflowStep {
   label: string;
   done: boolean;
   active: boolean;
+  optional?: boolean;
 }
 
 interface NextAction {
   label: string;
-  type: 'status' | 'quote' | 'none';
+  type: 'status' | 'quote' | 'repair-order' | 'navigate' | 'none';
   status?: string;
+  route?: string[];
 }
 
 @Component({
@@ -35,6 +37,7 @@ export class AppointmentDetailComponent implements OnInit {
   loading = true;
   error = '';
   creatingQuote = false;
+  creatingRepairOrder = false;
   assigningMechanic = false;
   mechanics: any[] = [];
   selectedMechanicId = '';
@@ -129,28 +132,47 @@ export class AppointmentDetailComponent implements OnInit {
     const hasInvoice = !!this.appointment.linkedInvoiceId;
     const status = this.appointment.status;
 
+    const quoteDone = hasQuote || hasRO;
+    const quoteOptional = !hasQuote && hasRO;
+
     return [
-      { label: 'RDV', done: true, active: !hasQuote },
-      { label: 'Devis', done: hasQuote, active: hasQuote && !hasRO },
-      { label: 'Intervention', done: hasRO || status === 'IN_PROGRESS' || status === 'COMPLETED', active: status === 'IN_PROGRESS' || (hasRO && !hasInvoice) },
-      { label: 'Facture', done: hasInvoice, active: hasInvoice }
+      { label: 'RDV accepté', done: status !== 'PENDING' && status !== 'CANCELLED', active: status === 'PENDING' },
+      { label: 'Devis', done: quoteDone, active: hasQuote && !hasRO, optional: quoteOptional },
+      { label: 'OR', done: hasRO, active: hasRO && status === 'CONFIRMED' },
+      { label: 'Intervention', done: status === 'COMPLETED', active: status === 'IN_PROGRESS' },
+      { label: 'Facture', done: hasInvoice, active: status === 'COMPLETED' && hasRO && !hasInvoice }
     ];
   }
 
   getNextAction(): NextAction {
     if (!this.appointment) return { label: 'Aucune action', type: 'none' };
 
+    const hasQuote = !!this.appointment.linkedQuoteId;
+    const hasRO = !!this.appointment.linkedRepairOrderId;
+    const hasInvoice = !!this.appointment.linkedInvoiceId;
+
     if (this.appointment.status === 'PENDING') {
-      return { label: 'Planifier ce rendez-vous', type: 'status', status: 'CONFIRMED' };
+      return { label: 'Accepter le rendez-vous', type: 'status', status: 'CONFIRMED' };
     }
-    if (this.appointment.status === 'CONFIRMED') {
+
+    if (this.appointment.status === 'CONFIRMED' && !hasQuote && !hasRO) {
+      return { label: 'Créer le devis', type: 'quote' };
+    }
+
+    if (this.appointment.status === 'CONFIRMED' && hasQuote && !hasRO && this.appointment.linkedQuoteId) {
+      return { label: 'Créer l’OR depuis le devis', type: 'navigate', route: ['/quotes', this.appointment.linkedQuoteId] };
+    }
+
+    if (this.appointment.status === 'CONFIRMED' && hasRO) {
       return { label: 'Démarrer l’intervention', type: 'status', status: 'IN_PROGRESS' };
     }
+
     if (this.appointment.status === 'IN_PROGRESS') {
-      return { label: 'Clôturer l’intervention', type: 'status', status: 'COMPLETED' };
+      return { label: 'Terminer l’intervention', type: 'status', status: 'COMPLETED' };
     }
-    if (!this.appointment.linkedQuoteId && (this.appointment.status === 'COMPLETED' || this.appointment.status === 'CONFIRMED')) {
-      return { label: 'Créer le devis', type: 'quote' };
+
+    if (this.appointment.status === 'COMPLETED' && hasRO && !hasInvoice && this.appointment.linkedRepairOrderId) {
+      return { label: 'Facturer depuis l’OR', type: 'navigate', route: ['/repair-orders', this.appointment.linkedRepairOrderId] };
     }
 
     return { label: 'Workflow terminé', type: 'none' };
@@ -164,6 +186,14 @@ export class AppointmentDetailComponent implements OnInit {
     }
     if (action.type === 'quote') {
       this.createQuote();
+      return;
+    }
+    if (action.type === 'repair-order') {
+      this.createRepairOrder();
+      return;
+    }
+    if (action.type === 'navigate' && action.route) {
+      this.router.navigate(action.route);
     }
   }
 
@@ -215,8 +245,10 @@ export class AppointmentDetailComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
+    this.creatingRepairOrder = true;
     this.repairOrderService.createFromAppointment(garageId, this.appointment.id).subscribe({
-      next: (repairOrder) => this.router.navigate(['/repair-orders', repairOrder.id])
+      next: (repairOrder) => this.router.navigate(['/repair-orders', repairOrder.id]),
+      error: () => this.creatingRepairOrder = false
     });
   }
 
