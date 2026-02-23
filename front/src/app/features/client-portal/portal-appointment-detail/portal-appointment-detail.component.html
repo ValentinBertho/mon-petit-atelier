@@ -21,6 +21,26 @@
 
 @if (!loading && !error && appointment) {
   <div class="appointment-detail-container">
+
+    <div class="card workflow-card">
+      <div class="workflow-stepper">
+        @for (step of getWorkflowSteps(); track step.label) {
+          <div class="workflow-step" [class.done]="step.done" [class.active]="step.active">{{ step.label }}</div>
+        }
+      </div>
+      <div class="doc-links" style="margin-top:12px;">
+        <span class="doc-pill active">RDV</span>
+        @if (appointment.linkedQuoteId) {
+          <a [routerLink]="['/mon-espace/devis', appointment.linkedQuoteId]" class="doc-pill">Devis {{ appointment.linkedQuoteNumber || '' }}</a>
+        }
+        @if (appointment.linkedRepairOrderId) {
+          <a [routerLink]="['/mon-espace/reparations', appointment.linkedRepairOrderId]" class="doc-pill">OR {{ appointment.linkedRepairOrderNumber || '' }}</a>
+        }
+        @if (appointment.linkedInvoiceId) {
+          <a [routerLink]="['/mon-espace/factures', appointment.linkedInvoiceId]" class="doc-pill">Facture {{ appointment.linkedInvoiceNumber || '' }}</a>
+        }
+      </div>
+    </div>
     <div class="card">
       <div class="card-header">
         <h2>Informations générales</h2>

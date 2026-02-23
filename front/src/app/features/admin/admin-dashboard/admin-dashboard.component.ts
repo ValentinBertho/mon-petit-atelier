@@ -6,6 +6,7 @@ import { CardComponent, SpinnerComponent } from '../../../shared/components';
 import { WorkshopRequestService } from '../../../core/services/workshop-request.service';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
+import { environment } from '../../../../environments/environment';
 
 interface DashboardStats {
   totalGarages: number;
@@ -42,6 +43,7 @@ export class AdminDashboardComponent implements OnInit {
   recentLogs: any[] = [];
   loading = true;
   healthLoading = true;
+  readonly appVersion = environment.appVersion || 'dev';
 
   ngOnInit(): void {
     this.loadDashboardData();

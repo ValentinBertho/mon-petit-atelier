@@ -24,6 +24,25 @@
     <div class="pord-date">Créé le {{ order.createdAt | date:'dd/MM/yyyy' }}</div>
   </div>
 
+  <div class="card workflow-card">
+    <div class="workflow-stepper workflow-stepper-4">
+      <div class="workflow-step done">RDV</div>
+      <div class="workflow-step" [class.done]="!!(order.linkedQuoteId || order.quoteId)" [class.active]="!!(order.linkedQuoteId || order.quoteId)">Devis</div>
+      <div class="workflow-step done" [class.active]="order.status !== 'INVOICED'">OR</div>
+      <div class="workflow-step" [class.done]="!!(order.linkedInvoiceId || order.invoiceId) || order.status === 'INVOICED'" [class.active]="order.status === 'INVOICED'">Facture</div>
+    </div>
+    <div class="doc-links" style="margin-top:12px;">
+      @if (order.linkedQuoteId || order.quoteId) {
+        <a [routerLink]="['/mon-espace/devis', order.linkedQuoteId || order.quoteId]" class="doc-pill">Devis {{ order.linkedQuoteNumber || order.quoteNumber || '' }}</a>
+      }
+      <span class="doc-pill active">OR {{ order.orderNumber }}</span>
+      @if (order.linkedInvoiceId || order.invoiceId) {
+        <a [routerLink]="['/mon-espace/factures', order.linkedInvoiceId || order.invoiceId]" class="doc-pill">Facture {{ order.linkedInvoiceNumber || order.invoiceNumber || '' }}</a>
+      }
+    </div>
+  </div>
+
+
   <!-- Description / Notes -->
   @if (order.description || order.notes) {
     <div class="card notes-card">

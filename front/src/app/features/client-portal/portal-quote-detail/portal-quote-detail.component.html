@@ -26,6 +26,25 @@
     }
   </div>
 
+  <div class="card workflow-card">
+    <div class="workflow-stepper workflow-stepper-4">
+      <div class="workflow-step done">RDV</div>
+      <div class="workflow-step" [class.done]="!!quote" [class.active]="!quote.repairOrderId && !quote.linkedInvoiceId">Devis</div>
+      <div class="workflow-step" [class.done]="!!quote.repairOrderId" [class.active]="!!quote.repairOrderId && !quote.linkedInvoiceId">OR</div>
+      <div class="workflow-step" [class.done]="!!quote.linkedInvoiceId" [class.active]="!!quote.linkedInvoiceId">Facture</div>
+    </div>
+    <div class="doc-links" style="margin-top:12px;">
+      <span class="doc-pill active">Devis</span>
+      @if (quote.repairOrderId) {
+        <a [routerLink]="['/mon-espace/reparations', quote.repairOrderId]" class="doc-pill">OR {{ quote.repairOrderNumber || '' }}</a>
+      }
+      @if (quote.linkedInvoiceId) {
+        <a [routerLink]="['/mon-espace/factures', quote.linkedInvoiceId]" class="doc-pill">Facture {{ quote.linkedInvoiceNumber || '' }}</a>
+      }
+    </div>
+  </div>
+
+
   <!-- Accepter / Refuser en haut si devis SENT -->
   @if (quote.status === 'SENT') {
     <div class="pqd-action-card card">

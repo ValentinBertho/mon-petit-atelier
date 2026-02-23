@@ -4,6 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ClientPortalService } from '../../../core/services/client-portal.service';
 
+interface WorkflowStep {
+  label: string;
+  done: boolean;
+  active: boolean;
+}
+
 @Component({
   selector: 'app-portal-appointment-detail',
   standalone: true,
@@ -46,10 +52,9 @@ export class PortalAppointmentDetailComponent implements OnInit {
         this.loading = false;
         this.loadMessages(id);
       },
-      error: (err) => {
+      error: () => {
         this.error = 'Erreur lors du chargement du rendez-vous';
         this.loading = false;
-        console.error('Error loading appointment:', err);
       }
     });
   }
@@ -62,8 +67,7 @@ export class PortalAppointmentDetailComponent implements OnInit {
         this.loadingMessages = false;
         this.markMessagesAsRead(appointmentId);
       },
-      error: (err) => {
-        console.error('Error loading messages:', err);
+      error: () => {
         this.loadingMessages = false;
       }
     });
@@ -79,41 +83,52 @@ export class PortalAppointmentDetailComponent implements OnInit {
         this.newMessage = '';
         this.sendingMessage = false;
       },
-      error: (err) => {
-        console.error('Error sending message:', err);
-        alert('Erreur lors de l\'envoi du message');
+      error: () => {
         this.sendingMessage = false;
       }
     });
   }
 
   markMessagesAsRead(appointmentId: string): void {
-    this.portalService.markAppointmentMessagesAsRead(appointmentId).subscribe({
-      next: () => {},
-      error: (err) => console.error('Error marking messages as read:', err)
-    });
+    this.portalService.markAppointmentMessagesAsRead(appointmentId).subscribe();
   }
 
   getStatusClass(status: string): string {
     const statusMap: { [key: string]: string } = {
-      'CONFIRMED': 'status-confirmed',
-      'PENDING': 'status-pending',
-      'CANCELLED': 'status-cancelled',
-      'COMPLETED': 'status-completed',
-      'IN_PROGRESS': 'status-in-progress'
+      CONFIRMED: 'status-confirmed',
+      PENDING: 'status-pending',
+      CANCELLED: 'status-cancelled',
+      COMPLETED: 'status-completed',
+      IN_PROGRESS: 'status-in-progress'
     };
     return statusMap[status] || 'status-default';
   }
 
   getStatusLabel(status: string): string {
     const statusLabels: { [key: string]: string } = {
-      'CONFIRMED': 'Confirmé',
-      'PENDING': 'En attente',
-      'CANCELLED': 'Annulé',
-      'COMPLETED': 'Terminé',
-      'IN_PROGRESS': 'En cours'
+      CONFIRMED: 'Planifié',
+      PENDING: 'À traiter',
+      CANCELLED: 'Annulé',
+      COMPLETED: 'Terminé',
+      IN_PROGRESS: 'En atelier'
     };
     return statusLabels[status] || status;
+  }
+
+  getWorkflowSteps(): WorkflowStep[] {
+    if (!this.appointment) return [];
+
+    const hasQuote = !!this.appointment.linkedQuoteId;
+    const hasRO = !!this.appointment.linkedRepairOrderId;
+    const hasInvoice = !!this.appointment.linkedInvoiceId;
+
+    return [
+      { label: 'RDV', done: true, active: !hasQuote && !hasRO },
+      { label: 'Devis', done: hasQuote || hasRO, active: hasQuote && !hasRO },
+      { label: 'OR', done: hasRO, active: hasRO && this.appointment.status !== 'COMPLETED' },
+      { label: 'Intervention', done: this.appointment.status === 'COMPLETED', active: this.appointment.status === 'IN_PROGRESS' },
+      { label: 'Facture', done: hasInvoice, active: !hasInvoice && this.appointment.status === 'COMPLETED' }
+    ];
   }
 
   backToList(): void {

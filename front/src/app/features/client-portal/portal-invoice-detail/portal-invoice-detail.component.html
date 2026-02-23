@@ -25,6 +25,25 @@
     </div>
   </div>
 
+  <div class="card workflow-card">
+    <div class="workflow-stepper workflow-stepper-4">
+      <div class="workflow-step done">RDV</div>
+      <div class="workflow-step" [class.done]="!!(invoice.linkedQuoteId || invoice.quoteId)">Devis</div>
+      <div class="workflow-step" [class.done]="!!(invoice.linkedRepairOrderId || invoice.repairOrderId)">OR</div>
+      <div class="workflow-step done active">Facture</div>
+    </div>
+    <div class="doc-links" style="margin-top:12px;">
+      @if (invoice.linkedQuoteId || invoice.quoteId) {
+        <a [routerLink]="['/mon-espace/devis', invoice.linkedQuoteId || invoice.quoteId]" class="doc-pill">Devis {{ invoice.linkedQuoteNumber || invoice.quoteNumber || '' }}</a>
+      }
+      @if (invoice.linkedRepairOrderId || invoice.repairOrderId) {
+        <a [routerLink]="['/mon-espace/reparations', invoice.linkedRepairOrderId || invoice.repairOrderId]" class="doc-pill">OR {{ invoice.linkedRepairOrderNumber || invoice.repairOrderNumber || '' }}</a>
+      }
+      <span class="doc-pill active">Facture {{ invoice.invoiceNumber }}</span>
+    </div>
+  </div>
+
+
   <!-- Notes -->
   @if (invoice.notes) {
     <div class="card notes-card">

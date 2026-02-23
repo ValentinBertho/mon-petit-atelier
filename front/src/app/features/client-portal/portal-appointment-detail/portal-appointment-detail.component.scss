@@ -225,3 +225,33 @@
     max-width: 90%;
   }
 }
+
+
+.workflow-card { padding: var(--sp-3); }
+.workflow-stepper {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--sp-2);
+}
+.workflow-step {
+  text-align: center;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 8px;
+  font-size: .78rem;
+  color: var(--text-secondary);
+}
+.workflow-step.done {
+  border-color: rgba(29,133,58,.35);
+  background: rgba(29,133,58,.09);
+  color: #1d853a;
+}
+.workflow-step.active {
+  border-color: rgba(232,83,26,.4);
+  background: rgba(232,83,26,.1);
+  color: var(--primary);
+  font-weight: 700;
+}
+.doc-links { display:flex; gap:.5rem; flex-wrap:wrap; }
+.doc-pill { padding:.35rem .6rem; border-radius:999px; border:1px solid #d1d5db; text-decoration:none; color:inherit; font-size:.82rem; }
+.doc-pill.active { background:#111827; color:#fff; border-color:#111827; }
