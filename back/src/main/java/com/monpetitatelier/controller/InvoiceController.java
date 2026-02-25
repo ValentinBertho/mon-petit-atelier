@@ -16,6 +16,7 @@ import com.monpetitatelier.service.PdfGeneratorService;
 import com.monpetitatelier.service.RepairOrderService;
 import com.monpetitatelier.service.QuoteService;
 import com.monpetitatelier.service.VehicleService;
+import com.monpetitatelier.service.NotificationTriggerService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.core.io.ByteArrayResource;
@@ -49,6 +50,7 @@ public class InvoiceController {
     private final RepairOrderService repairOrderService;
     private final QuoteService quoteService;
     private final QuoteRepository quoteRepository;
+    private final NotificationTriggerService notificationTriggerService;
 
     @GetMapping
     public ResponseEntity<Page<InvoiceResponse>> listInvoices(@PathVariable UUID garageId,
@@ -162,7 +164,7 @@ public class InvoiceController {
         if (invoice.getStatus() == InvoiceStatus.DRAFT) {
             invoice = invoiceService.updateInvoiceStatus(id, garageId, InvoiceStatus.ISSUED);
         }
-        // In a real app, send email with PDF here
+        notificationTriggerService.notifyInvoiceIssued(invoice);
         return ResponseEntity.ok(mapToResponse(invoice));
     }
 

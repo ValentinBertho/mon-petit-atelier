@@ -1,12 +1,14 @@
-import { Component, HostListener, inject, OnInit } from '@angular/core';
+import { Component, HostListener, inject, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet, RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { AuthService } from './core/services/auth.service';
 import { NotificationService } from './core/services/notification.service';
+import { Notification } from './core/models/notification.model';
 import { AuthResponse } from './core/models/user.model';
 import { ToastContainerComponent } from './shared/components/toast/toast.component';
 import { CookieBannerComponent } from './shared/components/cookie-banner/cookie-banner.component';
 import { PwaInstallBannerComponent } from './shared/components/pwa-install-banner/pwa-install-banner.component';
+import { interval, Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-root',
@@ -15,14 +17,18 @@ import { PwaInstallBannerComponent } from './shared/components/pwa-install-banne
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
-export class AppComponent implements OnInit {
+export class AppComponent implements OnInit, OnDestroy {
   authService = inject(AuthService);
   private router = inject(Router);
   private notificationService = inject(NotificationService);
 
   mobileSidebarOpen = false;
   userDropdownOpen = false;
+  notificationPanelOpen = false;
   unreadCount = 0;
+  recentNotifications: Notification[] = [];
+
+  private pollSub?: Subscription;
 
   get isLoggedIn(): boolean {
     return this.authService.isLoggedIn();
@@ -50,15 +56,22 @@ export class AppComponent implements OnInit {
   ngOnInit(): void {
     if (this.isLoggedIn) {
       this.loadUnreadCount();
+      this.startPolling();
     }
 
     this.authService.currentUser$.subscribe(user => {
       if (user) {
         this.loadUnreadCount();
+        this.startPolling();
       } else {
         this.unreadCount = 0;
+        this.stopPolling();
       }
     });
+  }
+
+  ngOnDestroy(): void {
+    this.stopPolling();
   }
 
   toggleMobileSidebar(): void {
@@ -71,6 +84,62 @@ export class AppComponent implements OnInit {
 
   toggleUserDropdown(): void {
     this.userDropdownOpen = !this.userDropdownOpen;
+    if (this.userDropdownOpen) this.notificationPanelOpen = false;
+  }
+
+  toggleNotificationPanel(): void {
+    this.notificationPanelOpen = !this.notificationPanelOpen;
+    if (this.userDropdownOpen) this.userDropdownOpen = false;
+    if (this.notificationPanelOpen) {
+      this.loadRecentNotifications();
+    }
+  }
+
+  closeNotificationPanel(): void {
+    this.notificationPanelOpen = false;
+  }
+
+  markAsRead(notification: Notification): void {
+    if (notification.read) return;
+    this.notificationService.markAsRead(notification.id).subscribe(() => {
+      notification.read = true;
+      this.unreadCount = Math.max(0, this.unreadCount - 1);
+    });
+  }
+
+  markAllAsRead(): void {
+    this.notificationService.markAllAsRead().subscribe(() => {
+      this.recentNotifications.forEach(n => n.read = true);
+      this.unreadCount = 0;
+    });
+  }
+
+  viewAllNotifications(): void {
+    this.notificationPanelOpen = false;
+    this.router.navigate(['/notifications']);
+  }
+
+  getTypeIcon(type: string): string {
+    if (type.startsWith('INVOICE')) return '🧾';
+    if (type.startsWith('REPAIR')) return '🔧';
+    if (type.startsWith('QUOTE')) return '📋';
+    if (type.startsWith('APPOINTMENT')) return '📅';
+    return '🔔';
+  }
+
+  formatDate(dateStr: string): string {
+    if (!dateStr) return '';
+    const date = new Date(dateStr);
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMins / 60);
+    const diffDays = Math.floor(diffHours / 24);
+    if (diffMins < 1) return 'À l\'instant';
+    if (diffMins < 60) return `${diffMins} min`;
+    if (diffHours < 24) return `${diffHours}h`;
+    if (diffDays === 1) return 'Hier';
+    return date.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
   }
 
   @HostListener('document:click', ['$event'])
@@ -78,6 +147,9 @@ export class AppComponent implements OnInit {
     const target = event.target as HTMLElement;
     if (!target.closest('.header-user-wrapper')) {
       this.userDropdownOpen = false;
+    }
+    if (!target.closest('.notification-wrapper')) {
+      this.notificationPanelOpen = false;
     }
   }
 
@@ -92,5 +164,26 @@ export class AppComponent implements OnInit {
       next: (count) => this.unreadCount = count,
       error: () => this.unreadCount = 0
     });
+  }
+
+  private loadRecentNotifications(): void {
+    this.notificationService.getUnread().subscribe({
+      next: (notifications) => {
+        this.recentNotifications = notifications.slice(0, 8);
+      },
+      error: () => {}
+    });
+  }
+
+  private startPolling(): void {
+    this.stopPolling();
+    // Poll every 60 seconds
+    this.pollSub = interval(60000).subscribe(() => {
+      if (this.isLoggedIn) this.loadUnreadCount();
+    });
+  }
+
+  private stopPolling(): void {
+    this.pollSub?.unsubscribe();
   }
 }

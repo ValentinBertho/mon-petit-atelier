@@ -193,11 +193,56 @@
       </div>
 
       <div class="header-right">
-        <!-- Notification bell -->
-        <button class="notification-btn" routerLink="/notifications" title="Notifications">
-          <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-          <span class="notif-count" *ngIf="unreadCount > 0">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
-        </button>
+        <!-- Notification bell with dropdown -->
+        <div class="notification-wrapper">
+          <button class="notification-btn" (click)="toggleNotificationPanel()" [class.active]="notificationPanelOpen" title="Notifications">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span class="notif-count" *ngIf="unreadCount > 0">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
+          </button>
+
+          <!-- Notification dropdown panel -->
+          <div class="notif-panel" *ngIf="notificationPanelOpen">
+            <div class="notif-panel-header">
+              <span class="notif-panel-title">Notifications</span>
+              <button class="notif-mark-all" *ngIf="unreadCount > 0" (click)="markAllAsRead()">
+                Tout lire
+              </button>
+            </div>
+
+            <div class="notif-panel-empty" *ngIf="recentNotifications.length === 0">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+              <p>Aucune nouvelle notification</p>
+            </div>
+
+            <div class="notif-panel-list" *ngIf="recentNotifications.length > 0">
+              <div
+                class="notif-panel-item"
+                [class.unread]="!n.read"
+                *ngFor="let n of recentNotifications"
+                (click)="markAsRead(n)">
+                <span class="notif-item-icon">{{ getTypeIcon(n.type) }}</span>
+                <div class="notif-item-body">
+                  <div class="notif-item-title">{{ n.title }}</div>
+                  <div class="notif-item-msg">{{ n.message }}</div>
+                  <div class="notif-item-time">{{ formatDate(n.createdAt) }}</div>
+                </div>
+                <span class="notif-item-dot" *ngIf="!n.read"></span>
+              </div>
+            </div>
+
+            <div class="notif-panel-footer">
+              <button class="notif-see-all" (click)="viewAllNotifications()">
+                Voir toutes les notifications
+              </button>
+            </div>
+          </div>
+        </div>
 
         <!-- User dropdown -->
         <div class="header-user-wrapper">

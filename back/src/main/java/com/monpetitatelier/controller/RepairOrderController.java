@@ -14,6 +14,7 @@ import com.monpetitatelier.service.GarageManagementService;
 import com.monpetitatelier.service.PdfGeneratorService;
 import com.monpetitatelier.service.RepairOrderService;
 import com.monpetitatelier.service.VehicleService;
+import com.monpetitatelier.service.NotificationTriggerService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import jakarta.validation.Valid;
@@ -46,6 +47,7 @@ public class RepairOrderController {
     private final QuoteRepository quoteRepository;
     private final GarageManagementService garageManagementService;
     private final InvoiceRepository invoiceRepository;
+    private final NotificationTriggerService notificationTriggerService;
 
     @GetMapping
     public ResponseEntity<Page<RepairOrderResponse>> listRepairOrders(@PathVariable UUID garageId,
@@ -158,6 +160,7 @@ public class RepairOrderController {
                                                             @RequestParam RepairOrderStatus status,
                                                             @RequestBody(required = false) StatusUpdateRequest request) {
         RepairOrder order = repairOrderService.updateStatus(id, garageId, status, request != null ? request.getClientSignatureDataUrl() : null);
+        notificationTriggerService.notifyRepairOrderStatusChanged(order, status);
         return ResponseEntity.ok(mapToResponse(order));
     }
 

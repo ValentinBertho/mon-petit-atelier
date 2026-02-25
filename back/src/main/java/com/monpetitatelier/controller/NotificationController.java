@@ -55,6 +55,13 @@ public class NotificationController {
         return ResponseEntity.ok().build();
     }
 
+    @PatchMapping("/read-all")
+    public ResponseEntity<Void> markAllAsRead(
+            @AuthenticationPrincipal UserPrincipal userPrincipal) {
+        notificationService.markAllAsRead(userPrincipal.getId());
+        return ResponseEntity.ok().build();
+    }
+
     private NotificationResponse mapToResponse(Notification notification) {
         return NotificationResponse.builder()
                 .id(notification.getId())

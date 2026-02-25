@@ -52,4 +52,6 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID> 
 
     long countByGarageId(UUID garageId);
 
+    @Query("SELECT a FROM Appointment a WHERE a.status IN ('CONFIRMED', 'PENDING') AND a.startTime >= :start AND a.startTime <= :end")
+    List<Appointment> findAllConfirmedOrPendingBetween(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
 }

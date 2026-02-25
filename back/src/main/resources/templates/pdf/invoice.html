@@ -4,468 +4,240 @@
     <meta charset="UTF-8"/>
     <title>Facture</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-            font-family: 'Helvetica', 'Arial', sans-serif;
-            font-size: 10pt;
-            line-height: 1.5;
-            color: #1a1a1a;
+            font-family: 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif;
+            font-size: 9.5pt;
+            line-height: 1.55;
+            color: #1F2937;
+            background: #ffffff;
         }
+        .page { padding: 28px 30px; }
 
-        .container {
-            padding: 25px;
-        }
+        /* Header */
+        .header { margin-bottom: 30px; padding-bottom: 22px; border-bottom: 2.5px solid #E8531A; }
+        .header-table { width: 100%; border-collapse: collapse; }
+        .header-table td { vertical-align: top; }
+        .garage-brand { width: 55%; }
+        .garage-name { font-size: 20pt; font-weight: 700; color: #E8531A; letter-spacing: -0.5px; line-height: 1.1; }
+        .garage-tag { display: inline-block; background: #FFF4EE; border: 1px solid #FDBA74; border-radius: 4px; padding: 2px 8px; font-size: 7.5pt; font-weight: 600; color: #C2410C; text-transform: uppercase; letter-spacing: 0.8px; margin-top: 6px; }
+        .garage-meta { margin-top: 10px; font-size: 8pt; color: #6B7280; line-height: 1.6; }
+        .doc-info { width: 45%; text-align: right; }
+        .doc-type { font-size: 28pt; font-weight: 800; color: #1F2937; letter-spacing: -1px; line-height: 1; }
+        .doc-number { margin-top: 6px; font-size: 11pt; font-weight: 700; color: #E8531A; }
+        .doc-date { font-size: 8.5pt; color: #6B7280; margin-top: 3px; }
+        .status-badge { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 20px; font-size: 8pt; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; background: #F3F4F6; color: #374151; border: 1px solid #D1D5DB; }
 
-        /* Header avec bordure élégante */
-        .header {
-            margin-bottom: 35px;
-            padding-bottom: 20px;
-            border-bottom: 3px solid #047857;
-            position: relative;
-        }
+        /* Parties */
+        .parties { margin-bottom: 26px; }
+        .parties-table { width: 100%; border-collapse: separate; border-spacing: 14px 0; }
+        .party-cell { width: 50%; vertical-align: top; }
+        .party-box { background: #FAFAFA; border: 1px solid #E5E7EB; border-top: 3px solid #E8531A; border-radius: 6px; padding: 14px 16px; }
+        .party-label { font-size: 7.5pt; font-weight: 700; color: #E8531A; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+        .party-name { font-size: 11pt; font-weight: 700; color: #111827; margin-bottom: 5px; }
+        .party-detail { font-size: 8.5pt; color: #4B5563; line-height: 1.65; }
 
-        .header-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
+        /* Dates */
+        .dates-bar { background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 6px; padding: 11px 16px; margin-bottom: 22px; font-size: 8.5pt; }
+        .dates-table { width: 100%; border-collapse: collapse; }
+        .dates-table td { padding: 2px 10px 2px 0; }
+        .dt-label { font-weight: 600; color: #9A3412; width: 150px; }
+        .dt-val { color: #431407; font-weight: 600; }
 
-        .header-table td {
-            vertical-align: top;
-        }
+        /* Notes */
+        .notes-box { background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 6px; padding: 11px 16px; margin-bottom: 22px; }
+        .notes-label { font-size: 7.5pt; font-weight: 700; color: #92400E; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+        .notes-text { font-size: 8.5pt; color: #4B5563; line-height: 1.65; }
 
-        .logo-section {
-            width: 50%;
-            font-size: 18pt;
-            font-weight: bold;
-            color: #047857;
-            letter-spacing: -0.5px;
-        }
+        /* Items table */
+        .items-table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 8.5pt; }
+        .items-table thead tr { background: #1F2937; color: #ffffff; }
+        .items-table thead th { padding: 9px 10px; text-align: left; font-size: 7.5pt; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; }
+        .items-table thead th.r { text-align: right; }
+        .items-table tbody tr { border-bottom: 1px solid #F3F4F6; }
+        .items-table tbody tr:nth-child(even) { background: #F9FAFB; }
+        .items-table tbody td { padding: 9px 10px; color: #374151; vertical-align: top; }
+        .items-table tbody td.r { text-align: right; }
 
-        .company-info {
-            font-size: 8pt;
-            color: #4a5568;
-            margin-top: 8px;
-            line-height: 1.5;
-        }
+        /* Totals */
+        .totals-section { margin-top: 20px; overflow: hidden; }
+        .totals-table { width: 260px; float: right; border-collapse: collapse; }
+        .totals-table td { padding: 7px 14px; font-size: 9.5pt; }
+        .totals-table .t-label { text-align: left; color: #4B5563; }
+        .totals-table .t-amount { text-align: right; font-weight: 600; color: #1F2937; }
+        .totals-table tr.sub { background: #F9FAFB; border-bottom: 1px solid #E5E7EB; }
+        .totals-table tr.grand { background: #E8531A; }
+        .totals-table tr.grand td { color: #ffffff; font-size: 11pt; font-weight: 700; padding: 10px 14px; }
+        .clear { clear: both; }
 
-        .document-info {
-            width: 50%;
-            text-align: right;
-        }
+        /* Payment */
+        .payment-box { background: #EFF6FF; border: 1px solid #BFDBFE; border-left: 4px solid #2563EB; border-radius: 6px; padding: 12px 16px; margin: 22px 0; }
+        .payment-label { font-size: 7.5pt; font-weight: 700; color: #1E40AF; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+        .payment-text { font-size: 8.5pt; color: #1E3A8A; line-height: 1.65; }
+        .payment-text div { margin-bottom: 3px; }
 
-        .document-title {
-            font-size: 26pt;
-            font-weight: bold;
-            color: #047857;
-            margin-bottom: 8px;
-            letter-spacing: 1px;
-        }
-
-        .document-number {
-            font-size: 11pt;
-            color: #2d3748;
-            margin-bottom: 4px;
-            font-weight: 600;
-        }
-
-        .document-date {
-            font-size: 9pt;
-            color: #718096;
-        }
-
-        .status-info {
-            margin-top: 10px;
-            font-size: 8pt;
-            color: #4a5568;
-            font-style: italic;
-        }
-
-        /* Section client avec fond */
-        .client-container {
-            margin-bottom: 30px;
-        }
-
-        .client-box {
-            background: #f0fdf4;
-            border: 1px solid #86efac;
-            border-left: 4px solid #047857;
-            padding: 15px;
-            width: 50%;
-        }
-
-        .client-title {
-            font-size: 8pt;
-            font-weight: bold;
-            color: #047857;
-            text-transform: uppercase;
-            margin-bottom: 10px;
-            letter-spacing: 1px;
-        }
-
-        .client-name {
-            font-size: 11pt;
-            font-weight: bold;
-            margin-bottom: 6px;
-            color: #1a202c;
-        }
-
-        .client-details {
-            font-size: 9pt;
-            color: #4a5568;
-            line-height: 1.7;
-        }
-
-        /* Section dates */
-        .dates-section {
-            background: #fffbeb;
-            border: 1px solid #fcd34d;
-            padding: 12px 15px;
-            margin-bottom: 25px;
-        }
-
-        .dates-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        .dates-table td {
-            padding: 4px 0;
-            font-size: 9pt;
-        }
-
-        .dates-table strong {
-            display: inline-block;
-            width: 180px;
-            color: #92400e;
-            font-weight: 600;
-        }
-
-        /* Section notes */
-        .notes-section {
-            background: #fffff0;
-            border: 1px solid #fbd38d;
-            padding: 12px 15px;
-            margin-bottom: 25px;
-        }
-
-        .notes-title {
-            font-size: 8pt;
-            font-weight: bold;
-            color: #744210;
-            text-transform: uppercase;
-            margin-bottom: 8px;
-            letter-spacing: 1px;
-        }
-
-        .notes-content {
-            font-size: 9pt;
-            color: #4a5568;
-            line-height: 1.7;
-        }
-
-        /* Tableau des lignes */
-        table.items-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 20px 0;
-            font-size: 9pt;
-        }
-
-        table.items-table thead {
-            background: #047857;
-            color: white;
-        }
-
-        table.items-table thead th {
-            padding: 10px 8px;
-            text-align: left;
-            font-weight: 600;
-            font-size: 8pt;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        table.items-table thead th.right {
-            text-align: right;
-        }
-
-        table.items-table tbody tr {
-            border-bottom: 1px solid #e2e8f0;
-        }
-
-        table.items-table tbody tr:nth-child(even) {
-            background: #f0fdf4;
-        }
-
-        table.items-table tbody td {
-            padding: 10px 8px;
-            color: #2d3748;
-            vertical-align: top;
-        }
-
-        table.items-table tbody td.right {
-            text-align: right;
-        }
-
-        /* Totaux */
-        .totals-section {
-            margin-top: 25px;
-        }
-
-        .totals-table {
-            width: 280px;
-            float: right;
-            border-collapse: collapse;
-        }
-
-        .totals-table td {
-            padding: 8px 12px;
-            font-size: 10pt;
-        }
-
-        .totals-table td.label {
-            text-align: left;
-            color: #4a5568;
-        }
-
-        .totals-table td.amount {
-            text-align: right;
-            font-weight: 600;
-            color: #2d3748;
-        }
-
-        .totals-table tr.subtotal {
-            background: #f0fdf4;
-        }
-
-        .totals-table tr.total {
-            background: #047857;
-            color: white;
-            font-size: 12pt;
-            font-weight: bold;
-        }
-
-        .totals-table tr.total td {
-            color: white;
-            padding: 12px;
-        }
-
-        .clear {
-            clear: both;
-        }
-
-        /* Informations de paiement */
-        .payment-section {
-            background: #eff6ff;
-            border: 1px solid #93c5fd;
-            border-left: 4px solid #1d4ed8;
-            padding: 12px 15px;
-            margin: 25px 0;
-        }
-
-        .payment-title {
-            font-size: 8pt;
-            font-weight: bold;
-            color: #1e40af;
-            text-transform: uppercase;
-            margin-bottom: 8px;
-            letter-spacing: 1px;
-        }
-
-        .payment-content {
-            font-size: 9pt;
-            color: #1e3a8a;
-            line-height: 1.7;
-        }
-
-        .payment-content div {
-            margin-bottom: 4px;
-        }
-
-        /* Mentions légales */
-        .legal-section {
-            background: #fafafa;
-            border: 1px solid #d1d5db;
-            padding: 12px 15px;
-            margin: 25px 0;
-        }
-
-        .legal-title {
-            font-size: 8pt;
-            font-weight: bold;
-            color: #374151;
-            text-transform: uppercase;
-            margin-bottom: 8px;
-            letter-spacing: 1px;
-        }
-
-        .legal-content {
-            font-size: 7pt;
-            color: #6b7280;
-            line-height: 1.6;
-        }
-
-        .legal-content div {
-            margin-bottom: 4px;
-        }
+        /* Legal */
+        .legal-box { background: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 6px; padding: 12px 16px; margin: 22px 0; }
+        .legal-label { font-size: 7.5pt; font-weight: 700; color: #374151; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+        .legal-text { font-size: 7pt; color: #6B7280; line-height: 1.6; }
+        .legal-text div { margin-bottom: 3px; }
 
         /* Footer */
-        .footer {
-            margin-top: 40px;
-            padding-top: 15px;
-            border-top: 2px solid #e2e8f0;
-            font-size: 7pt;
-            color: #718096;
-            text-align: center;
-            line-height: 1.7;
-        }
+        .footer { margin-top: 36px; padding-top: 14px; border-top: 1px solid #E5E7EB; text-align: center; font-size: 7pt; color: #9CA3AF; line-height: 1.7; }
 
-        @page {
-            margin: 20mm;
-        }
+        @page { margin: 18mm; }
     </style>
 </head>
 <body>
-<div class="container">
+<div class="page">
+
     <!-- Header -->
     <div class="header">
         <table class="header-table">
             <tr>
-                <td class="logo-section">
-                    <div th:text="${garage.name}">Nom du Garage</div>
-                    <div class="company-info">
-                        <div th:if="${garage.siret}">SIRET: <span th:text="${garage.siret}"></span></div>
-                        <div th:if="${garage.phone}">Tél: <span th:text="${garage.phone}"></span></div>
+                <td class="garage-brand">
+                    <div class="garage-name" th:text="${garage.name}">Mon Garage</div>
+                    <div class="garage-tag">Atelier automobile</div>
+                    <div class="garage-meta">
+                        <div th:if="${garage.siret}">SIRET : <span th:text="${garage.siret}"></span></div>
+                        <div th:if="${garage.phone}">Tél : <span th:text="${garage.phone}"></span></div>
+                        <div th:if="${garage.email}" th:text="${garage.email}"></div>
+                        <div th:if="${garage.addressLine1}">
+                            <span th:text="${garage.addressLine1}"></span>
+                            <span th:if="${garage.zipCode != null}"> — <span th:text="${garage.zipCode + ' ' + garage.city}"></span></span>
+                        </div>
                     </div>
                 </td>
-                <td class="document-info">
-                    <div class="document-title">FACTURE</div>
-                    <div class="document-number" th:text="${'N° ' + invoiceNumber}">N° FA-202401-0001</div>
-                    <div class="document-date" th:text="${'Du ' + #temporals.format(createdAt, 'dd/MM/yyyy')}">Du 01/01/2024</div>
-                    <div class="status-info" th:text="${'Statut: ' + status}">Statut: DRAFT</div>
+                <td class="doc-info">
+                    <div class="doc-type">FACTURE</div>
+                    <div class="doc-number" th:text="${'N° ' + invoiceNumber}">N° FA-202401-0001</div>
+                    <div class="doc-date" th:text="${'Émise le ' + #temporals.format(issueDate, 'dd/MM/yyyy')}">Émise le 01/01/2024</div>
+                    <div><span class="status-badge" th:text="${status}">DRAFT</span></div>
                 </td>
             </tr>
         </table>
     </div>
 
     <!-- Client -->
-    <div class="client-container">
-        <div class="client-box">
-            <div class="client-title">Facturé à</div>
-            <div class="client-name" th:text="${client.firstName + ' ' + client.lastName}">Client Name</div>
-            <div class="client-details">
-                <div th:if="${client.addressLine1}" th:text="${client.addressLine1}">Address Line 1</div>
-                <div th:if="${client.zipCode != null and client.city != null}">
-                    <span th:text="${client.zipCode}">12345</span>
-                    <span th:text="${client.city}">City</span>
-                </div>
-                <div th:if="${client.phone}">Tél: <span th:text="${client.phone}">+33 1 23 45 67 89</span></div>
-                <div th:if="${client.email}">Email: <span th:text="${client.email}">client@email.fr</span></div>
-            </div>
-        </div>
+    <div class="parties">
+        <table class="parties-table">
+            <tr>
+                <td class="party-cell">
+                    <div class="party-box">
+                        <div class="party-label">Facturé à</div>
+                        <div class="party-name" th:text="${client.firstName + ' ' + client.lastName}">Client Name</div>
+                        <div class="party-detail">
+                            <div th:if="${client.addressLine1}" th:text="${client.addressLine1}"></div>
+                            <div th:if="${client.zipCode != null and client.city != null}">
+                                <span th:text="${client.zipCode}"></span> <span th:text="${client.city}"></span>
+                            </div>
+                            <div th:if="${client.phone}">Tél : <span th:text="${client.phone}"></span></div>
+                            <div th:if="${client.email}" th:text="${client.email}"></div>
+                        </div>
+                    </div>
+                </td>
+                <td class="party-cell"></td>
+            </tr>
+        </table>
     </div>
 
     <!-- Dates -->
-    <div class="dates-section">
+    <div class="dates-bar">
         <table class="dates-table">
             <tr>
-                <td><strong>Date d'émission :</strong> <span th:text="${#temporals.format(issueDate, 'dd/MM/yyyy')}">01/01/2024</span></td>
-            </tr>
-            <tr>
-                <td><strong>Date d'échéance :</strong> <span th:text="${#temporals.format(dueDate, 'dd/MM/yyyy')}">31/01/2024</span></td>
+                <td><span class="dt-label">Date d'émission :</span></td>
+                <td class="dt-val" th:text="${#temporals.format(issueDate, 'dd/MM/yyyy')}">01/01/2024</td>
+                <td style="width:50px;"></td>
+                <td><span class="dt-label">Date d'échéance :</span></td>
+                <td class="dt-val" th:text="${#temporals.format(dueDate, 'dd/MM/yyyy')}">31/01/2024</td>
             </tr>
         </table>
     </div>
 
     <!-- Notes -->
-    <div class="notes-section" th:if="${notes != null and !#strings.isEmpty(notes)}">
-        <div class="notes-title">Observations</div>
-        <div class="notes-content" th:text="${notes}">Notes</div>
+    <div class="notes-box" th:if="${notes != null and !#strings.isEmpty(notes)}">
+        <div class="notes-label">Observations</div>
+        <div class="notes-text" th:text="${notes}"></div>
     </div>
 
-    <!-- Lignes -->
+    <!-- Line items -->
     <table class="items-table" th:if="${lines != null and !lines.isEmpty()}">
         <thead>
         <tr>
-            <th style="width: 50%;">Désignation</th>
-            <th class="right" style="width: 10%;">Qté</th>
-            <th class="right" style="width: 15%;">P.U. HT</th>
-            <th class="right" style="width: 10%;">TVA</th>
-            <th class="right" style="width: 15%;">Montant TTC</th>
+            <th style="width:50%;">Désignation</th>
+            <th class="r" style="width:8%;">Qté</th>
+            <th class="r" style="width:14%;">P.U. HT</th>
+            <th class="r" style="width:10%;">TVA</th>
+            <th class="r" style="width:9%;">HT</th>
+            <th class="r" style="width:9%;">TTC</th>
         </tr>
         </thead>
         <tbody>
         <tr th:each="line : ${lines}">
-            <td th:text="${line.description}">Service description</td>
-            <td class="right" th:text="${line.quantity}">1</td>
-            <td class="right" th:text="${#numbers.formatDecimal(line.unitPriceHt, 1, 2) + ' €'}">0.00 €</td>
-            <td class="right" th:text="${#numbers.formatDecimal(line.tvaRate, 1, 2) + ' %'}">20.00 %</td>
-            <td class="right" th:text="${#numbers.formatDecimal(line.totalTtc, 1, 2) + ' €'}">0.00 €</td>
+            <td th:text="${line.description}">Description</td>
+            <td class="r" th:text="${line.quantity}">1</td>
+            <td class="r" th:text="${#numbers.formatDecimal(line.unitPriceHt, 1, 2) + ' €'}">0,00 €</td>
+            <td class="r" th:text="${#numbers.formatDecimal(line.tvaRate, 1, 2) + ' %'}">20 %</td>
+            <td class="r" th:text="${#numbers.formatDecimal(line.totalHt, 1, 2) + ' €'}">0,00 €</td>
+            <td class="r" th:text="${#numbers.formatDecimal(line.totalTtc, 1, 2) + ' €'}">0,00 €</td>
         </tr>
         </tbody>
     </table>
 
-    <!-- Totaux -->
+    <!-- Totals -->
     <div class="totals-section">
         <table class="totals-table">
-            <tr class="subtotal">
-                <td class="label">Total HT</td>
-                <td class="amount" th:text="${#numbers.formatDecimal(totalHt, 1, 2) + ' €'}">0.00 €</td>
+            <tr class="sub">
+                <td class="t-label">Total HT</td>
+                <td class="t-amount" th:text="${#numbers.formatDecimal(totalHt, 1, 2) + ' €'}">0,00 €</td>
             </tr>
-            <tr class="subtotal">
-                <td class="label">Montant TVA</td>
-                <td class="amount" th:text="${#numbers.formatDecimal(totalTva, 1, 2) + ' €'}">0.00 €</td>
+            <tr class="sub">
+                <td class="t-label">TVA</td>
+                <td class="t-amount" th:text="${#numbers.formatDecimal(totalTva, 1, 2) + ' €'}">0,00 €</td>
             </tr>
-            <tr class="total">
-                <td class="label">NET À PAYER TTC</td>
-                <td class="amount" th:text="${#numbers.formatDecimal(totalTtc, 1, 2) + ' €'}">0.00 €</td>
+            <tr class="grand">
+                <td class="t-label">NET À PAYER TTC</td>
+                <td class="t-amount" th:text="${#numbers.formatDecimal(totalTtc, 1, 2) + ' €'}">0,00 €</td>
             </tr>
         </table>
         <div class="clear"></div>
     </div>
 
-    <!-- Informations de paiement -->
-    <div class="payment-section">
-        <div class="payment-title">Conditions de règlement</div>
-        <div class="payment-content">
+    <!-- Payment -->
+    <div class="payment-box">
+        <div class="payment-label">Conditions de règlement</div>
+        <div class="payment-text">
             <div>Paiement à réception par chèque, espèces, carte bancaire ou virement bancaire.</div>
-            <div th:if="${dueDate != null}">
-                Date limite de paiement : <strong th:text="${#temporals.format(dueDate, 'dd/MM/yyyy')}">31/01/2024</strong>
-            </div>
+            <div th:if="${dueDate != null}">Date limite : <strong th:text="${#temporals.format(dueDate, 'dd/MM/yyyy')}"></strong></div>
         </div>
     </div>
 
-    <!-- Mentions légales -->
-    <div class="legal-section">
-        <div class="legal-title">Mentions légales</div>
-        <div class="legal-content">
-            <div><strong>En cas de retard de paiement :</strong> Application de pénalités de retard au taux de 3 fois le taux d'intérêt légal en vigueur.</div>
-            <div>Indemnité forfaitaire pour frais de recouvrement en cas de retard de paiement : 40 euros (Décret n° 2012-1115 du 2 octobre 2012).</div>
-            <div>Tout règlement partiel sera affecté en priorité à l'extinction de la dette la plus ancienne.</div>
-            <div>TVA non applicable, article 293 B du CGI (si applicable selon le régime fiscal du garage).</div>
+    <!-- Legal -->
+    <div class="legal-box">
+        <div class="legal-label">Mentions légales</div>
+        <div class="legal-text">
+            <div><strong>En cas de retard de paiement :</strong> pénalités au taux de 3× le taux d'intérêt légal en vigueur.</div>
+            <div>Indemnité forfaitaire pour frais de recouvrement : 40 € (Décret n° 2012-1115 du 2 octobre 2012).</div>
+            <div>Tout règlement partiel sera affecté à l'extinction de la dette la plus ancienne.</div>
         </div>
     </div>
 
     <!-- Footer -->
     <div class="footer">
         <div th:if="${garage.siret}">
-            <strong th:text="${garage.name}"></strong> - SIRET: <span th:text="${garage.siret}"></span>
+            <strong th:text="${garage.name}"></strong> — SIRET : <span th:text="${garage.siret}"></span>
         </div>
         <div th:if="${garage.addressLine1}">
             <span th:text="${garage.addressLine1}"></span>
-            <span th:if="${garage.addressLine2}" th:text="${' - ' + garage.addressLine2}"></span>
-            - <span th:text="${garage.zipCode + ' ' + garage.city}"></span>
+            <span th:if="${garage.addressLine2}" th:text="${' — ' + garage.addressLine2}"></span>
+            — <span th:text="${garage.zipCode + ' ' + garage.city}"></span>
         </div>
         <div th:if="${garage.phone}">
-            Tél: <span th:text="${garage.phone}"></span>
-            <span th:if="${garage.email}" th:text="${' - ' + garage.email}"></span>
+            Tél : <span th:text="${garage.phone}"></span>
+            <span th:if="${garage.email}" th:text="${' — ' + garage.email}"></span>
         </div>
     </div>
+
 </div>
 </body>
 </html>

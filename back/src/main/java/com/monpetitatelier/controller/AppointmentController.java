@@ -24,6 +24,7 @@ import com.monpetitatelier.service.AppointmentMessageService;
 import com.monpetitatelier.service.AppointmentService;
 import com.monpetitatelier.service.ClientService;
 import com.monpetitatelier.service.GarageManagementService;
+import com.monpetitatelier.service.NotificationTriggerService;
 import com.monpetitatelier.service.VehicleService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -59,6 +60,7 @@ public class AppointmentController {
     private final UserRepository userRepository;
     private final QuoteRepository quoteRepository;
     private final InvoiceRepository invoiceRepository;
+    private final NotificationTriggerService notificationTriggerService;
 
     @GetMapping
     public ResponseEntity<?> listAppointments(
@@ -201,6 +203,7 @@ public class AppointmentController {
     public ResponseEntity<AppointmentResponse> confirmAppointment(@PathVariable UUID garageId,
                                                                   @PathVariable UUID id) {
         Appointment appointment = appointmentService.confirmAppointment(id);
+        notificationTriggerService.notifyAppointmentStatusChanged(appointment, com.monpetitatelier.entity.enums.AppointmentStatus.CONFIRMED);
         return ResponseEntity.ok(mapToResponse(appointment));
     }
 
@@ -225,6 +228,7 @@ public class AppointmentController {
     public ResponseEntity<AppointmentResponse> cancelAppointment(@PathVariable UUID garageId,
                                                                  @PathVariable UUID id) {
         Appointment appointment = appointmentService.cancelAppointment(id);
+        notificationTriggerService.notifyAppointmentStatusChanged(appointment, com.monpetitatelier.entity.enums.AppointmentStatus.CANCELLED);
         return ResponseEntity.ok(mapToResponse(appointment));
     }
 

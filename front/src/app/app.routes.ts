@@ -157,5 +157,10 @@ export const routes: Routes = [
   // Legal pages
   { path: 'legal/privacy-policy', loadComponent: () => import('./public/legal/privacy-policy.component').then(m => m.PrivacyPolicyComponent) },
   { path: 'legal/terms', loadComponent: () => import('./public/legal/terms.component').then(m => m.TermsComponent) },
+  {
+    path: 'notifications',
+    loadComponent: () => import('./features/notifications/notifications.component').then(m => m.NotificationsComponent),
+    canActivate: [authGuard]
+  },
   { path: '**', redirectTo: '/dashboard' }
 ];
