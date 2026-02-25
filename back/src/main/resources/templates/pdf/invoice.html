@@ -53,11 +53,11 @@
         .items-table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 8.5pt; }
         .items-table thead tr { background: #1F2937; color: #ffffff; }
         .items-table thead th { padding: 9px 10px; text-align: left; font-size: 7.5pt; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; }
-        .items-table thead th.r { text-align: right; }
+        .items-table thead th.r { text-align: right; white-space: nowrap; }
         .items-table tbody tr { border-bottom: 1px solid #F3F4F6; }
         .items-table tbody tr:nth-child(even) { background: #F9FAFB; }
         .items-table tbody td { padding: 9px 10px; color: #374151; vertical-align: top; }
-        .items-table tbody td.r { text-align: right; }
+        .items-table tbody td.r { text-align: right; white-space: nowrap; }
 
         /* Totals */
         .totals-section { margin-top: 20px; overflow: hidden; }
@@ -164,12 +164,12 @@
     <table class="items-table" th:if="${lines != null and !lines.isEmpty()}">
         <thead>
         <tr>
-            <th style="width:50%;">Désignation</th>
-            <th class="r" style="width:8%;">Qté</th>
-            <th class="r" style="width:14%;">P.U. HT</th>
-            <th class="r" style="width:10%;">TVA</th>
-            <th class="r" style="width:9%;">HT</th>
-            <th class="r" style="width:9%;">TTC</th>
+            <th style="width:44%;">Désignation</th>
+            <th class="r" style="width:7%;">Qté</th>
+            <th class="r" style="width:13%;">P.U. HT</th>
+            <th class="r" style="width:12%;">TVA</th>
+            <th class="r" style="width:12%;">HT</th>
+            <th class="r" style="width:12%;">TTC</th>
         </tr>
         </thead>
         <tbody>
