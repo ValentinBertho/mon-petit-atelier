@@ -29,6 +29,12 @@ export class AdminDashboardComponent implements OnInit {
 
   workshopRequests: any[] = [];
 
+  // RAZ
+  showResetConfirm = false;
+  resetLoading = false;
+  resetSuccess = false;
+  resetError = '';
+
   stats: DashboardStats = {
     totalGarages: 0,
     activeGarages: 0,
@@ -150,5 +156,36 @@ export class AdminDashboardComponent implements OnInit {
 
   get diskStatus(): string {
     return this.healthStatus?.components?.diskSpace?.status || '?';
+  }
+
+  openResetConfirm(): void {
+    this.showResetConfirm = true;
+    this.resetSuccess = false;
+    this.resetError = '';
+  }
+
+  cancelReset(): void {
+    this.showResetConfirm = false;
+  }
+
+  confirmReset(): void {
+    this.resetLoading = true;
+    this.resetError = '';
+    this.adminService.resetDatabase().subscribe({
+      next: () => {
+        this.resetLoading = false;
+        this.showResetConfirm = false;
+        this.resetSuccess = true;
+        // Recharger les stats après quelques secondes
+        setTimeout(() => {
+          this.resetSuccess = false;
+          this.loadDashboardData();
+        }, 3000);
+      },
+      error: (err: any) => {
+        this.resetLoading = false;
+        this.resetError = err?.error?.message || 'Erreur lors de la réinitialisation.';
+      }
+    });
   }
 }

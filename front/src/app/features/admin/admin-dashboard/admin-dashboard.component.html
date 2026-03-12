@@ -291,4 +291,69 @@
       </a>
     </div>
   </app-card>
+
+  <!-- Zone danger : RAZ BDD -->
+  <app-card class="danger-zone-card">
+    <div class="card-header danger-header">
+      <h3>Zone Danger</h3>
+    </div>
+    <div class="danger-zone-content">
+      <div class="danger-item">
+        <div class="danger-info">
+          <div class="danger-title">Réinitialisation base de données</div>
+          <div class="danger-desc">
+            Supprime <strong>toutes les données</strong> et réinjecte les données de test initiales (DataSeeder).
+            Cette action est <strong>irréversible</strong>.
+          </div>
+        </div>
+        <button class="btn btn-danger" (click)="openResetConfirm()">
+          RAZ BDD
+        </button>
+      </div>
+    </div>
+  </app-card>
+
+  @if (resetSuccess) {
+    <div class="reset-success-banner">
+      Base de données réinitialisée avec succès. Les données de test ont été rechargées.
+    </div>
+  }
+}
+
+<!-- Modale de confirmation RAZ -->
+@if (showResetConfirm) {
+  <div class="modal-overlay" (click)="cancelReset()">
+    <div class="modal-dialog" (click)="$event.stopPropagation()">
+      <div class="modal-header danger-modal-header">
+        <span class="modal-icon">⚠️</span>
+        <h3>Réinitialisation base de données</h3>
+      </div>
+      <div class="modal-body">
+        <p>Vous êtes sur le point de <strong>supprimer toutes les données</strong> de la base de données.</p>
+        <ul class="reset-consequences">
+          <li>Tous les garages, utilisateurs, clients seront supprimés</li>
+          <li>Tous les rendez-vous, devis, factures, OR seront supprimés</li>
+          <li>Les données de test initiales seront réinjectées</li>
+          <li>Votre session restera active mais votre compte sera réinitialisé</li>
+        </ul>
+        <p class="reset-warning">Cette action est <strong>irréversible</strong>. Êtes-vous certain ?</p>
+
+        @if (resetError) {
+          <div class="reset-error-msg">{{ resetError }}</div>
+        }
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" (click)="cancelReset()" [disabled]="resetLoading">
+          Annuler
+        </button>
+        <button class="btn btn-danger" (click)="confirmReset()" [disabled]="resetLoading">
+          @if (resetLoading) {
+            Réinitialisation en cours...
+          } @else {
+            Confirmer la RAZ
+          }
+        </button>
+      </div>
+    </div>
+  </div>
 }

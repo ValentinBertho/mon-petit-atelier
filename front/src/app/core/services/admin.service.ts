@@ -80,4 +80,8 @@ export class AdminService {
     const path = metric ? `/actuator/metrics/${metric}` : '/actuator/metrics';
     return this.http.get<any>(`${this.apiUrl}${path}`);
   }
+
+  resetDatabase(): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/admin/reset-database`, {});
+  }
 }

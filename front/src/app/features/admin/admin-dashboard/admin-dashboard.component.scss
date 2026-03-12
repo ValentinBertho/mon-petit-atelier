@@ -403,6 +403,148 @@
   font-size: 14px;
 }
 
+// ── Zone Danger ────────────────────────────────────────────
+.danger-zone-card {
+  border: 1px solid #fecaca;
+  margin-top: 24px;
+}
+
+.danger-header h3 {
+  color: #dc2626;
+}
+
+.danger-zone-content {
+  padding: 16px 24px;
+}
+
+.danger-item {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.danger-info {
+  flex: 1;
+  min-width: 200px;
+}
+
+.danger-title {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--text-primary, #1e293b);
+  margin-bottom: 4px;
+}
+
+.danger-desc {
+  font-size: 13px;
+  color: var(--text-light, #64748b);
+  line-height: 1.5;
+}
+
+.reset-success-banner {
+  margin-top: 16px;
+  padding: 14px 20px;
+  background: #dcfce7;
+  border: 1px solid #86efac;
+  border-radius: 8px;
+  color: #15803d;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+// ── Modale de confirmation ─────────────────────────────────
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-dialog {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  max-width: 480px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 24px;
+  border-bottom: 1px solid #e2e8f0;
+
+  h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  &.danger-modal-header {
+    background: #fff7f7;
+    border-bottom-color: #fecaca;
+
+    h3 { color: #dc2626; }
+  }
+}
+
+.modal-icon {
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.modal-body {
+  padding: 20px 24px;
+  font-size: 14px;
+  color: var(--text-primary, #1e293b);
+  line-height: 1.6;
+
+  p { margin: 0 0 12px; }
+}
+
+.reset-consequences {
+  margin: 8px 0 16px 0;
+  padding-left: 20px;
+  color: var(--text-light, #64748b);
+
+  li { margin-bottom: 4px; }
+}
+
+.reset-warning {
+  padding: 10px 14px;
+  background: #fff7ed;
+  border-left: 3px solid #f97316;
+  border-radius: 0 6px 6px 0;
+  color: #9a3412;
+  font-size: 13px;
+}
+
+.reset-error-msg {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: #fee2e2;
+  border-radius: 6px;
+  color: #dc2626;
+  font-size: 13px;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 24px;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
 .page-header {
   margin-bottom: 24px;
 

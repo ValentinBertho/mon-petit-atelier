@@ -20,12 +20,14 @@ import com.monpetitatelier.repository.UserRepository;
 import com.monpetitatelier.repository.VerificationTokenRepository;
 import com.monpetitatelier.repository.WorkshopCreationRequestRepository;
 import com.monpetitatelier.service.AuthService;
+import com.monpetitatelier.service.DatabaseResetService;
 import com.monpetitatelier.entity.WorkshopCreationRequest;
 import com.monpetitatelier.entity.enums.WorkshopRequestStatus;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -40,6 +42,7 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/admin")
 @RequiredArgsConstructor
+@Slf4j
 @PreAuthorize("hasRole('ADMIN')")
 @Transactional(readOnly = true)
 public class AdminController {
@@ -58,6 +61,23 @@ public class AdminController {
     private final InvoiceRepository invoiceRepository;
     private final AppointmentRepository appointmentRepository;
     private final AuditLogRepository auditLogRepository;
+    private final DatabaseResetService databaseResetService;
+
+    /**
+     * Remet à zéro toute la base de données et réinjecte les données de test.
+     * Action irréversible — réservée aux ADMIN.
+     */
+    @PostMapping("/reset-database")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> resetDatabase() {
+        log.warn("[ADMIN] Déclenchement RAZ base de données");
+        databaseResetService.resetAndReseed();
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("success", true);
+        result.put("message", "Base de données réinitialisée avec les données de test.");
+        result.put("timestamp", java.time.LocalDateTime.now().toString());
+        return ResponseEntity.ok(result);
+    }
 
     @GetMapping("/users")
     public ResponseEntity<List<Map<String, Object>>> listUsers() {

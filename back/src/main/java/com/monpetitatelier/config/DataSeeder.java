@@ -6,7 +6,6 @@ import com.monpetitatelier.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,7 +33,6 @@ import java.util.List;
  */
 @Slf4j
 @Component
-@Profile("dev")
 @RequiredArgsConstructor
 public class DataSeeder implements CommandLineRunner {
 
@@ -56,13 +54,20 @@ public class DataSeeder implements CommandLineRunner {
     private static final String DEFAULT_PASSWORD = "Test1234!";
 
     @Override
-    @Transactional
     public void run(String... args) {
         if (userRepository.count() > 0) {
             log.info("Données de test déjà présentes, skip du seeding.");
             return;
         }
+        seedData();
+    }
 
+    /**
+     * Insère toutes les données de test.
+     * Appelable directement depuis le service de reset BDD.
+     */
+    @Transactional
+    public void seedData() {
         log.info("=== Insertion des données de test ===");
         LocalDate today = LocalDate.now();
         String yyyyMM = today.format(DateTimeFormatter.ofPattern("yyyyMM"));
