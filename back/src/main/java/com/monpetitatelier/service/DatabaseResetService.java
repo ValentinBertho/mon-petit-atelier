@@ -34,10 +34,10 @@ public class DatabaseResetService {
         // ── 2. Lignes de documents (cascade depuis les parents) ───────────────
         deleteAll("invoice_lines");
         deleteAll("invoices");
-        deleteAll("repair_order_lines");
-        deleteAll("repair_orders");
         deleteAll("quote_lines");
         deleteAll("quotes");
+        deleteAll("repair_order_lines");
+        deleteAll("repair_orders");
 
         // ── 3. Rendez-vous et réservations ────────────────────────────────────
         deleteAll("appointments");
