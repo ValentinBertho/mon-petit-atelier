@@ -32,6 +32,24 @@ public interface SlotReservationRepository extends JpaRepository<SlotReservation
             @Param("now") LocalDateTime now);
 
     /**
+     * Same as countActiveHolds but excludes a specific session token (used during OTP confirmation
+     * so the confirming session's own hold is not counted against capacity).
+     */
+    @Query("SELECT COUNT(r) FROM SlotReservation r " +
+           "WHERE r.garageId = :garageId " +
+           "AND r.sessionToken <> :excludedToken " +
+           "AND r.confirmed = false " +
+           "AND r.expiresAt > :now " +
+           "AND r.startTime < :end " +
+           "AND r.endTime > :start")
+    long countActiveHoldsExcludingToken(
+            @Param("garageId") UUID garageId,
+            @Param("start") LocalDateTime start,
+            @Param("end") LocalDateTime end,
+            @Param("now") LocalDateTime now,
+            @Param("excludedToken") String excludedToken);
+
+    /**
      * Delete all expired reservations (for scheduled cleanup).
      */
     @Modifying

@@ -16,6 +16,7 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
@@ -33,7 +34,7 @@ import java.util.List;
  */
 @Slf4j
 @Component
-// @Profile("dev")
+@Profile("dev")
 @RequiredArgsConstructor
 public class DataSeeder implements CommandLineRunner {
 
@@ -63,6 +64,9 @@ public class DataSeeder implements CommandLineRunner {
         }
 
         log.info("=== Insertion des données de test ===");
+        LocalDate today = LocalDate.now();
+        String yyyyMM = today.format(DateTimeFormatter.ofPattern("yyyyMM"));
+        String yyyyMMdd = today.format(DateTimeFormatter.ofPattern("yyyyMMdd"));
 
         // ── Garages ──────────────────────────────────────────────
         Garage garage1 = garageRepository.save(Garage.builder()
@@ -517,19 +521,26 @@ public class DataSeeder implements CommandLineRunner {
 
         log.info("  Véhicules créés : 5 pour garage 1, 3 pour garage 2, 1 pour cycle shop");
 
-        // ── Disponibilités Garage 1 (Lun-Ven 8h-12h/14h-18h, Sam 8h-12h) ──
+        // ── Disponibilités Garage 1 (Lun-Ven 8h-12h/14h-18h max 2 simultanés, Sam 8h-12h) ──
         for (DayOfWeekFlag day : List.of(DayOfWeekFlag.MONDAY, DayOfWeekFlag.TUESDAY,
                 DayOfWeekFlag.WEDNESDAY, DayOfWeekFlag.THURSDAY, DayOfWeekFlag.FRIDAY)) {
-            saveAvailability(garage1, day, "08:00", "12:00", 30);
-            saveAvailability(garage1, day, "14:00", "18:00", 30);
+            saveAvailability(garage1, day, "08:00", "12:00", 30, 1);
+            saveAvailability(garage1, day, "14:00", "18:00", 30, 2); // 2 postes l'après-midi
         }
-        saveAvailability(garage1, DayOfWeekFlag.SATURDAY, "08:00", "12:00", 30);
+        saveAvailability(garage1, DayOfWeekFlag.SATURDAY, "08:00", "12:00", 30, 1);
 
         // ── Disponibilités Garage 2 (Lun-Ven 9h-12h30/14h-18h30) ──
         for (DayOfWeekFlag day : List.of(DayOfWeekFlag.MONDAY, DayOfWeekFlag.TUESDAY,
                 DayOfWeekFlag.WEDNESDAY, DayOfWeekFlag.THURSDAY, DayOfWeekFlag.FRIDAY)) {
-            saveAvailability(garage2, day, "09:00", "12:30", 30);
-            saveAvailability(garage2, day, "14:00", "18:30", 30);
+            saveAvailability(garage2, day, "09:00", "12:30", 30, 1);
+            saveAvailability(garage2, day, "14:00", "18:30", 30, 1);
+        }
+
+        // ── Disponibilités Cycle Shop (Mar-Sam 10h-13h / 14h-18h) ──
+        for (DayOfWeekFlag day : List.of(DayOfWeekFlag.TUESDAY, DayOfWeekFlag.WEDNESDAY,
+                DayOfWeekFlag.THURSDAY, DayOfWeekFlag.FRIDAY, DayOfWeekFlag.SATURDAY)) {
+            saveAvailability(cycleGarage, day, "10:00", "13:00", 30, 1);
+            saveAvailability(cycleGarage, day, "14:00", "18:00", 30, 1);
         }
 
         log.info("  Disponibilités créées");
@@ -556,7 +567,6 @@ public class DataSeeder implements CommandLineRunner {
         log.info("  Jours de fermeture créés");
 
         // ── Rendez-vous Garage 1 ─────────────────────────────────
-        LocalDate today = LocalDate.now();
 
         // RDV passés (terminés)
         Appointment apt1 = saveAppointment(garage1, cMarie, vClio, sVidange1, mechanic1,
@@ -635,12 +645,41 @@ public class DataSeeder implements CommandLineRunner {
                 today.minusDays(6), LocalTime.of(9, 30), AppointmentStatus.COMPLETED,
                 "Chambre à air remplacée + contrôle pression", null);
 
-        log.info("  Rendez-vous créés : 9 pour garage 1, 3 pour garage 2");
+        // ── RDV supplémentaires (2 semaines à venir) ─────────────
+        // Garage 1 — semaine +1 (test de concurrence l'après-midi avec 2 postes)
+        saveAppointment(garage1, cLaura, vFiesta, sFreins1, mechanic1,
+                today.plusDays(10), LocalTime.of(14, 0), AppointmentStatus.PENDING,
+                null, "Grincement frein gauche arrière");
+        saveAppointment(garage1, cThomas, vMegane, sPneus1, mechanic,
+                today.plusDays(10), LocalTime.of(14, 0), AppointmentStatus.CONFIRMED,
+                null, "Passage pneus été"); // même créneau 14h — test concurrence (max 2)
+        saveAppointment(garage1, cEntreprise, vSprinter, sVidange1, mechanic,
+                today.plusDays(11), LocalTime.of(9, 0), AppointmentStatus.PENDING,
+                null, "Vidange 15 000 km + inspection complète");
+        saveAppointment(garage1, cMarie, vClio, sDiag1, mechanic1,
+                today.plusDays(12), LocalTime.of(11, 0), AppointmentStatus.PENDING,
+                null, "Voyant ABS allumé après stationnement");
+        saveAppointment(garage1, cJeanPaul, vC3, sClim1, mechanic1,
+                today.plusDays(14), LocalTime.of(8, 0), AppointmentStatus.CONFIRMED,
+                null, "Recharge clim avant l'été");
+
+        // Garage 2 — semaine +2
+        saveAppointment(garage2, cCamille, vYaris, sEchap2, mechanic2,
+                today.plusDays(9), LocalTime.of(9, 0), AppointmentStatus.PENDING,
+                null, "Bruit sourd sous le véhicule en décélération");
+        saveAppointment(garage2, cEntreprise, vPartner, sFreins2, mechanic2,
+                today.plusDays(13), LocalTime.of(14, 0), AppointmentStatus.CONFIRMED,
+                null, "Freinage long distance, pièces commandées");
+        saveAppointment(garage2, cNicolas, vA3, sSusp2, mechanic2,
+                today.plusDays(15), LocalTime.of(9, 30), AppointmentStatus.PENDING,
+                null, "Caisse qui penche côté droit en virage");
+
+        log.info("  Rendez-vous créés : 9 pour garage 1, 3 pour garage 2 + 8 RDV futurs enrichis");
 
         // ── Ordres de réparation Garage 1 ────────────────────────
         // OR terminé → facturé
         RepairOrder ro1 = RepairOrder.builder()
-                .orderNumber("OR-20260115-0001").status(RepairOrderStatus.INVOICED)
+                .orderNumber("OR-" + today.minusDays(10).format(DateTimeFormatter.ofPattern("yyyyMMdd")) + "-0001").status(RepairOrderStatus.INVOICED)
                 .description("Vidange complète + remplacement filtre à huile et filtre à air")
                 .notes("Huile 5W30 Castrol Edge")
                 .laborHours(new BigDecimal("1.00")).hourlyRate(new BigDecimal("55.00"))
@@ -656,7 +695,7 @@ public class DataSeeder implements CommandLineRunner {
 
         // OR en cours
         RepairOrder ro2 = RepairOrder.builder()
-                .orderNumber("OR-20260202-0002").status(RepairOrderStatus.IN_PROGRESS)
+                .orderNumber("OR-" + today.minusDays(7).format(DateTimeFormatter.ofPattern("yyyyMMdd")) + "-0002").status(RepairOrderStatus.IN_PROGRESS)
                 .description("Remplacement plaquettes de frein avant + contrôle disques")
                 .laborHours(new BigDecimal("1.50")).hourlyRate(new BigDecimal("55.00"))
                 .totalParts(new BigDecimal("67.80")).totalLabor(new BigDecimal("82.50"))
@@ -670,7 +709,7 @@ public class DataSeeder implements CommandLineRunner {
 
         // OR en attente de pièces
         RepairOrder ro3 = RepairOrder.builder()
-                .orderNumber("OR-20260205-0003").status(RepairOrderStatus.WAITING_PARTS)
+                .orderNumber("OR-" + today.minusDays(3).format(DateTimeFormatter.ofPattern("yyyyMMdd")) + "-0003").status(RepairOrderStatus.WAITING_PARTS)
                 .description("Remplacement kit distribution + pompe à eau")
                 .notes("Courroie Gates K015603XS commandée - livraison prévue J+2")
                 .laborHours(new BigDecimal("4.00")).hourlyRate(new BigDecimal("55.00"))
@@ -686,7 +725,7 @@ public class DataSeeder implements CommandLineRunner {
 
         // OR brouillon
         RepairOrder ro4 = RepairOrder.builder()
-                .orderNumber("OR-20260209-0004").status(RepairOrderStatus.DRAFT)
+                .orderNumber("OR-" + yyyyMMdd + "-0004").status(RepairOrderStatus.DRAFT)
                 .description("Diagnostic voyant moteur - à compléter après diagnostic")
                 .garage(garage1).client(cMarie).vehicle(v208).mechanic(mechanic1).appointment(apt5)
                 .build();
@@ -694,7 +733,7 @@ public class DataSeeder implements CommandLineRunner {
 
         // ── OR Garage 2 ─────────────────────────────────────────
         RepairOrder ro5 = RepairOrder.builder()
-                .orderNumber("OR-20260204-0005").status(RepairOrderStatus.COMPLETED)
+                .orderNumber("OR-" + today.minusDays(5).format(DateTimeFormatter.ofPattern("yyyyMMdd")) + "-0005").status(RepairOrderStatus.COMPLETED)
                 .description("Vidange + contrôle niveaux")
                 .laborHours(new BigDecimal("0.50")).hourlyRate(new BigDecimal("60.00"))
                 .totalParts(new BigDecimal("35.90")).totalLabor(new BigDecimal("30.00"))
@@ -707,7 +746,7 @@ public class DataSeeder implements CommandLineRunner {
         saveRepairOrderLine(ro5, "Main d'oeuvre", 1, "30.00", "LABOR");
 
         RepairOrder ro6 = RepairOrder.builder()
-                .orderNumber("OR-20260210-0006").status(RepairOrderStatus.PENDING)
+                .orderNumber("OR-" + yyyyMMdd + "-0006").status(RepairOrderStatus.PENDING)
                 .description("Préparation remplacement embrayage Mini Cooper")
                 .notes("Attente validation client + acompte")
                 .laborHours(new BigDecimal("0.00")).hourlyRate(new BigDecimal("60.00"))
@@ -718,7 +757,7 @@ public class DataSeeder implements CommandLineRunner {
         repairOrderRepository.save(ro6);
 
         RepairOrder ro7 = RepairOrder.builder()
-                .orderNumber("OR-20260211-0007").status(RepairOrderStatus.CANCELLED)
+                .orderNumber("OR-" + today.minusDays(2).format(DateTimeFormatter.ofPattern("yyyyMMdd")) + "-0007").status(RepairOrderStatus.CANCELLED)
                 .description("Carrosserie utilitaire - intervention annulée")
                 .notes("Client indisponible sur la période")
                 .garage(garage2).client(cEntreprise).vehicle(vPartner).mechanic(mechanic2)
@@ -729,7 +768,7 @@ public class DataSeeder implements CommandLineRunner {
 
         // ── Devis Garage 1 ───────────────────────────────────────
         Quote q1 = Quote.builder()
-                .quoteNumber("DEV-20260120-0001").status(QuoteStatus.ACCEPTED)
+                .quoteNumber("DEV-" + today.minusDays(20).format(DateTimeFormatter.ofPattern("yyyyMMdd")) + "-0001").status(QuoteStatus.ACCEPTED)
                 .validUntil(LocalDate.now().plusDays(15))
                 .totalHt(new BigDecimal("421.67")).totalTva(new BigDecimal("84.33"))
                 .totalTtc(new BigDecimal("506.00"))
@@ -743,7 +782,7 @@ public class DataSeeder implements CommandLineRunner {
         saveQuoteLine(q1, "Main d'oeuvre (4h)", 1, "220.00", "20.00");
 
         Quote q2 = Quote.builder()
-                .quoteNumber("DEV-20260203-0002").status(QuoteStatus.SENT)
+                .quoteNumber("DEV-" + today.minusDays(7).format(DateTimeFormatter.ofPattern("yyyyMMdd")) + "-0002").status(QuoteStatus.SENT)
                 .validUntil(LocalDate.now().plusDays(30))
                 .totalHt(new BigDecimal("583.33")).totalTva(new BigDecimal("116.67"))
                 .totalTtc(new BigDecimal("700.00"))
@@ -756,7 +795,7 @@ public class DataSeeder implements CommandLineRunner {
         saveQuoteLine(q2, "Main d'oeuvre (5h)", 1, "275.00", "20.00");
 
         Quote q3 = Quote.builder()
-                .quoteNumber("DEV-20260207-0003").status(QuoteStatus.DRAFT)
+                .quoteNumber("DEV-" + today.minusDays(3).format(DateTimeFormatter.ofPattern("yyyyMMdd")) + "-0003").status(QuoteStatus.DRAFT)
                 .validUntil(LocalDate.now().plusDays(30))
                 .totalHt(new BigDecimal("95.83")).totalTva(new BigDecimal("19.17"))
                 .totalTtc(new BigDecimal("115.00"))
@@ -768,7 +807,7 @@ public class DataSeeder implements CommandLineRunner {
 
         // ── Devis Garage 2 ───────────────────────────────────────
         Quote q4 = Quote.builder()
-                .quoteNumber("DEV-20260201-0004").status(QuoteStatus.REFUSED)
+                .quoteNumber("DEV-" + today.minusDays(14).format(DateTimeFormatter.ofPattern("yyyyMMdd")) + "-0004").status(QuoteStatus.REFUSED)
                 .validUntil(LocalDate.now().minusDays(5))
                 .totalHt(new BigDecimal("704.17")).totalTva(new BigDecimal("140.83"))
                 .totalTtc(new BigDecimal("845.00"))
@@ -781,7 +820,7 @@ public class DataSeeder implements CommandLineRunner {
         saveQuoteLine(q4, "Main d'oeuvre (5h)", 1, "300.00", "20.00");
 
         Quote q5 = Quote.builder()
-                .quoteNumber("DEV-20251210-0005").status(QuoteStatus.EXPIRED)
+                .quoteNumber("DEV-" + today.minusDays(40).format(DateTimeFormatter.ofPattern("yyyyMMdd")) + "-0005").status(QuoteStatus.EXPIRED)
                 .validUntil(LocalDate.now().minusDays(20))
                 .totalHt(new BigDecimal("140.83")).totalTva(new BigDecimal("28.17"))
                 .totalTtc(new BigDecimal("169.00"))
@@ -796,7 +835,7 @@ public class DataSeeder implements CommandLineRunner {
 
         // ── Factures Garage 1 ────────────────────────────────────
         Invoice inv1 = Invoice.builder()
-                .invoiceNumber("FA-202601-0001").status(InvoiceStatus.PAID)
+                .invoiceNumber("FA-" + today.minusDays(10).format(DateTimeFormatter.ofPattern("yyyyMM")) + "-0001").status(InvoiceStatus.PAID)
                 .issueDate(LocalDate.now().minusDays(10))
                 .dueDate(LocalDate.now().minusDays(10).plusDays(30))
                 .totalHt(new BigDecimal("81.25")).totalTva(new BigDecimal("16.25"))
@@ -809,7 +848,7 @@ public class DataSeeder implements CommandLineRunner {
         saveInvoiceLine(inv1, "Main d'oeuvre vidange (1h)", 1, "55.00", "20.00");
 
         Invoice inv2 = Invoice.builder()
-                .invoiceNumber("FA-202602-0002").status(InvoiceStatus.ISSUED)
+                .invoiceNumber("FA-" + today.minusDays(2).format(DateTimeFormatter.ofPattern("yyyyMM")) + "-0002").status(InvoiceStatus.ISSUED)
                 .issueDate(LocalDate.now().minusDays(2))
                 .dueDate(LocalDate.now().plusDays(28))
                 .totalHt(new BigDecimal("125.25")).totalTva(new BigDecimal("25.05"))
@@ -821,7 +860,7 @@ public class DataSeeder implements CommandLineRunner {
         saveInvoiceLine(inv2, "Main d'oeuvre freins (1.5h)", 1, "82.50", "20.00");
 
         Invoice inv3 = Invoice.builder()
-                .invoiceNumber("FA-202601-0003").status(InvoiceStatus.OVERDUE)
+                .invoiceNumber("FA-" + today.minusDays(45).format(DateTimeFormatter.ofPattern("yyyyMM")) + "-0003").status(InvoiceStatus.OVERDUE)
                 .issueDate(LocalDate.now().minusDays(45))
                 .dueDate(LocalDate.now().minusDays(15))
                 .totalHt(new BigDecimal("66.58")).totalTva(new BigDecimal("13.32"))
@@ -834,7 +873,7 @@ public class DataSeeder implements CommandLineRunner {
 
         // ── Facture Garage 2 ─────────────────────────────────────
         Invoice inv4 = Invoice.builder()
-                .invoiceNumber("FA-202602-0004").status(InvoiceStatus.PAID)
+                .invoiceNumber("FA-" + today.minusDays(5).format(DateTimeFormatter.ofPattern("yyyyMM")) + "-0004").status(InvoiceStatus.PAID)
                 .issueDate(LocalDate.now().minusDays(5))
                 .dueDate(LocalDate.now().plusDays(25))
                 .totalHt(new BigDecimal("54.92")).totalTva(new BigDecimal("10.98"))
@@ -847,7 +886,7 @@ public class DataSeeder implements CommandLineRunner {
         saveInvoiceLine(inv4, "Main d'oeuvre (0.5h)", 1, "30.00", "20.00");
 
         Invoice inv5 = Invoice.builder()
-                .invoiceNumber("FA-202602-0005").status(InvoiceStatus.DRAFT)
+                .invoiceNumber("FA-" + yyyyMM + "-0005").status(InvoiceStatus.DRAFT)
                 .issueDate(LocalDate.now())
                 .dueDate(LocalDate.now().plusDays(30))
                 .totalHt(new BigDecimal("320.83")).totalTva(new BigDecimal("64.17"))
@@ -860,7 +899,7 @@ public class DataSeeder implements CommandLineRunner {
         saveInvoiceLine(inv5, "Pièces de freinage", 1, "200.00", "20.00");
 
         Invoice inv6 = Invoice.builder()
-                .invoiceNumber("FA-202511-0006").status(InvoiceStatus.CANCELLED)
+                .invoiceNumber("FA-" + today.minusDays(90).format(DateTimeFormatter.ofPattern("yyyyMM")) + "-0006").status(InvoiceStatus.CANCELLED)
                 .issueDate(LocalDate.now().minusDays(90))
                 .dueDate(LocalDate.now().minusDays(60))
                 .totalHt(new BigDecimal("191.67")).totalTva(new BigDecimal("38.33"))
@@ -891,12 +930,12 @@ public class DataSeeder implements CommandLineRunner {
 
         notificationRepository.save(Notification.builder()
                 .type(NotificationType.QUOTE_SENT)
-                .title("Devis envoyé").message("Le devis DEV-20260203-0002 a été envoyé à Thomas Petit par email.")
+                .title("Devis envoyé").message("Le devis " + q2.getQuoteNumber() + " a été envoyé à Thomas Petit par email.")
                 .read(true).sentByEmail(true).garage(garage1).user(owner1).build());
 
         notificationRepository.save(Notification.builder()
                 .type(NotificationType.INVOICE_SENT)
-                .title("Facture envoyée").message("La facture FA-202602-0002 de 150,30€ TTC a été envoyée à Jean-Paul Lefebvre.")
+                .title("Facture envoyée").message("La facture " + inv2.getInvoiceNumber() + " de 150,30€ TTC a été envoyée à Jean-Paul Lefebvre.")
                 .read(false).sentByEmail(true).garage(garage1).user(owner1).build());
 
         notificationRepository.save(Notification.builder()
@@ -916,7 +955,7 @@ public class DataSeeder implements CommandLineRunner {
 
         notificationRepository.save(Notification.builder()
                 .type(NotificationType.REPAIR_STARTED)
-                .title("Réparation démarrée").message("L'ordre OR-20260202-0002 est passé en cours d'exécution.")
+                .title("Réparation démarrée").message("L'ordre " + ro2.getOrderNumber() + " est passé en cours d'exécution.")
                 .read(false).garage(garage1).user(owner1).build());
 
         log.info("  Notifications créées : 9");
@@ -947,12 +986,14 @@ public class DataSeeder implements CommandLineRunner {
                 .build());
     }
 
-    private void saveAvailability(Garage garage, DayOfWeekFlag day, String start, String end, int slotMinutes) {
+    private void saveAvailability(Garage garage, DayOfWeekFlag day, String start, String end,
+                                   int slotMinutes, int maxConcurrent) {
         availabilityRepository.save(Availability.builder()
                 .dayOfWeek(day)
                 .startTime(LocalTime.parse(start))
                 .endTime(LocalTime.parse(end))
                 .slotDurationMinutes(slotMinutes)
+                .maxConcurrentAppointments(maxConcurrent)
                 .active(true).garage(garage).build());
     }
 

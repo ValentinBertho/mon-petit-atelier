@@ -93,6 +93,38 @@ public class AppointmentService {
     }
 
     /**
+     * Check if a specific slot has remaining capacity, excluding the hold from a given session token.
+     * Used during OTP confirmation to avoid counting the confirming session's own hold.
+     */
+    public boolean isSlotAvailableExcludingSession(UUID garageId, LocalDateTime startTime,
+                                                    LocalDateTime endTime, String excludedSessionToken) {
+        LocalDate date = startTime.toLocalDate();
+        if (closureDayRepository.existsByGarageIdAndClosureDate(garageId, date)) {
+            return false;
+        }
+
+        DayOfWeekFlag dayFlag = mapDayOfWeek(date.getDayOfWeek());
+        List<Availability> availabilities = availabilityRepository
+                .findByGarageIdAndDayOfWeekAndActiveTrue(garageId, dayFlag);
+
+        int maxConcurrent = 1;
+        for (Availability availability : availabilities) {
+            LocalDateTime windowStart = LocalDateTime.of(date, availability.getStartTime());
+            LocalDateTime windowEnd = LocalDateTime.of(date, availability.getEndTime());
+            if (!startTime.isBefore(windowStart) && !endTime.isAfter(windowEnd)) {
+                maxConcurrent = availability.getMaxConcurrentAppointments();
+                break;
+            }
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        long confirmed = appointmentRepository.countOverlapping(garageId, startTime, endTime);
+        long held = slotReservationRepository.countActiveHoldsExcludingToken(
+                garageId, startTime, endTime, now, excludedSessionToken);
+        return (confirmed + held) < maxConcurrent;
+    }
+
+    /**
      * Check if a specific slot has remaining capacity (for hold validation).
      */
     public boolean isSlotAvailable(UUID garageId, LocalDateTime startTime, LocalDateTime endTime) {
@@ -177,6 +209,10 @@ public class AppointmentService {
     public Appointment confirmAppointment(UUID id) {
         Appointment appointment = appointmentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", id));
+        if (appointment.getStatus() != AppointmentStatus.PENDING) {
+            throw new IllegalStateException(
+                    "Impossible de confirmer un rendez-vous avec le statut : " + appointment.getStatus());
+        }
         appointment.setStatus(AppointmentStatus.CONFIRMED);
         return appointmentRepository.save(appointment);
     }
@@ -185,6 +221,10 @@ public class AppointmentService {
     public Appointment startAppointment(UUID id) {
         Appointment appointment = appointmentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", id));
+        if (appointment.getStatus() != AppointmentStatus.CONFIRMED) {
+            throw new IllegalStateException(
+                    "Impossible de démarrer un rendez-vous avec le statut : " + appointment.getStatus());
+        }
         appointment.setStatus(AppointmentStatus.IN_PROGRESS);
         return appointmentRepository.save(appointment);
     }
@@ -193,6 +233,10 @@ public class AppointmentService {
     public Appointment completeAppointment(UUID id) {
         Appointment appointment = appointmentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", id));
+        if (appointment.getStatus() != AppointmentStatus.IN_PROGRESS) {
+            throw new IllegalStateException(
+                    "Impossible de terminer un rendez-vous avec le statut : " + appointment.getStatus());
+        }
         appointment.setStatus(AppointmentStatus.COMPLETED);
         return appointmentRepository.save(appointment);
     }
@@ -201,6 +245,11 @@ public class AppointmentService {
     public Appointment cancelAppointment(UUID id) {
         Appointment appointment = appointmentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", id));
+        if (appointment.getStatus() == AppointmentStatus.COMPLETED
+                || appointment.getStatus() == AppointmentStatus.CANCELLED) {
+            throw new IllegalStateException(
+                    "Impossible d'annuler un rendez-vous avec le statut : " + appointment.getStatus());
+        }
         appointment.setStatus(AppointmentStatus.CANCELLED);
         return appointmentRepository.save(appointment);
     }
@@ -253,9 +302,25 @@ public class AppointmentService {
             appointment.setMechanic(updates.getMechanic());
         }
 
+        // Determine max concurrent capacity for the updated time window
+        LocalDate date = appointment.getStartTime().toLocalDate();
+        DayOfWeekFlag dayFlag = mapDayOfWeek(date.getDayOfWeek());
+        List<Availability> availabilities = availabilityRepository
+                .findByGarageIdAndDayOfWeekAndActiveTrue(garageId, dayFlag);
+        int maxConcurrent = 1;
+        for (Availability availability : availabilities) {
+            LocalDateTime windowStart = LocalDateTime.of(date, availability.getStartTime());
+            LocalDateTime windowEnd = LocalDateTime.of(date, availability.getEndTime());
+            if (!appointment.getStartTime().isBefore(windowStart)
+                    && !appointment.getEndTime().isAfter(windowEnd)) {
+                maxConcurrent = availability.getMaxConcurrentAppointments();
+                break;
+            }
+        }
+
         long overlapping = appointmentRepository.countOverlappingExcludingAppointment(
                 garageId, appointment.getStartTime(), appointment.getEndTime(), appointment.getId());
-        if (overlapping > 0) {
+        if (overlapping >= maxConcurrent) {
             throw new SlotNotAvailableException("Ce créneau n'est plus disponible.");
         }
 

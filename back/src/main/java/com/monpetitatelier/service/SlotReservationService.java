@@ -125,11 +125,10 @@ public class SlotReservationService {
             throw new BadRequestException("Code incorrect. " + remaining + " tentative(s) restante(s).");
         }
 
-        boolean available = true;
-        //TODO empeche résa
-        // OTP verified: re-check slot availability one last time (double-check)
-        // available = appointmentService.isSlotAvailable(
-        //        reservation.getGarageId(), reservation.getStartTime(), reservation.getEndTime());
+        // OTP verified: re-check slot availability excluding the current session's own hold
+        boolean available = appointmentService.isSlotAvailableExcludingSession(
+                reservation.getGarageId(), reservation.getStartTime(), reservation.getEndTime(),
+                reservation.getSessionToken());
 
         if (!available) {
             slotReservationRepository.delete(reservation);
