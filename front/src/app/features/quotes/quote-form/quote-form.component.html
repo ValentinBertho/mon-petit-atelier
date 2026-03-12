@@ -25,9 +25,15 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         </div>
         <span class="qf-card-title">Client & Véhicule</span>
+        <!-- Toggle client mode (create only) -->
+        <div class="qf-mode-toggle" *ngIf="!isEditMode">
+          <button type="button" class="qf-mode-btn" [class.active]="clientMode === 'existing'" (click)="setClientMode('existing')">Existant</button>
+          <button type="button" class="qf-mode-btn" [class.active]="clientMode === 'new'" (click)="setClientMode('new')">Nouveau</button>
+        </div>
       </div>
 
-      <div class="form-group">
+      <!-- Existing client dropdown -->
+      <div class="form-group" *ngIf="clientMode === 'existing'">
         <label for="clientId">Client <span class="required">*</span></label>
         <select id="clientId" class="form-control" formControlName="clientId" (change)="onClientChange()">
           <option value="">Sélectionner un client…</option>
@@ -35,13 +41,108 @@
         </select>
       </div>
 
-      <div class="form-group">
-        <label for="vehicleId">Véhicule</label>
-        <select id="vehicleId" class="form-control" formControlName="vehicleId">
-          <option value="">Sélectionner un véhicule…</option>
-          <option *ngFor="let v of vehicles" [value]="v.id">{{ v.registrationNumber }} — {{ v.brand }} {{ v.model }}</option>
-        </select>
-        <p class="form-hint" *ngIf="!form.get('clientId')?.value">Sélectionnez d'abord un client</p>
+      <!-- New client inline form -->
+      <div *ngIf="clientMode === 'new'" [formGroup]="newClientForm">
+        <div class="qf-inline-banner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Le client sera créé lors de la validation du formulaire.
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Prénom <span class="required">*</span></label>
+            <input type="text" class="form-control" formControlName="firstName" placeholder="Prénom"
+              [class.is-invalid]="newClientForm.get('firstName')?.invalid && newClientForm.get('firstName')?.touched" />
+          </div>
+          <div class="form-group">
+            <label>Nom <span class="required">*</span></label>
+            <input type="text" class="form-control" formControlName="lastName" placeholder="Nom"
+              [class.is-invalid]="newClientForm.get('lastName')?.invalid && newClientForm.get('lastName')?.touched" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Téléphone</label>
+            <input type="tel" class="form-control" formControlName="phone" placeholder="06 12 34 56 78" />
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" class="form-control" formControlName="email" placeholder="email@exemple.com" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Vehicle section (once client is identified) -->
+      <div *ngIf="!isEditMode && hasClientIdentified">
+        <div class="qf-vehicle-header">
+          <span class="qf-vehicle-label">Véhicule</span>
+          <!-- Toggle vehicle mode -->
+          <div class="qf-mode-toggle" *ngIf="clientMode === 'existing' && vehicles.length > 0">
+            <button type="button" class="qf-mode-btn" [class.active]="vehicleMode === 'existing'" (click)="setVehicleMode('existing')">Existant</button>
+            <button type="button" class="qf-mode-btn" [class.active]="vehicleMode === 'new'" (click)="setVehicleMode('new')">Nouveau</button>
+            <button type="button" class="qf-mode-btn" [class.active]="vehicleMode === 'none'" (click)="setVehicleMode('none')">Aucun</button>
+          </div>
+          <div class="qf-mode-toggle" *ngIf="clientMode === 'new' || vehicles.length === 0">
+            <button type="button" class="qf-mode-btn" [class.active]="vehicleMode === 'new'" (click)="setVehicleMode('new')">Ajouter</button>
+            <button type="button" class="qf-mode-btn" [class.active]="vehicleMode === 'none'" (click)="setVehicleMode('none')">Aucun</button>
+          </div>
+        </div>
+
+        <!-- Existing vehicle dropdown -->
+        <div class="form-group" *ngIf="vehicleMode === 'existing' && vehicles.length > 0">
+          <select id="vehicleId" class="form-control" formControlName="vehicleId">
+            <option value="">Choisir un véhicule…</option>
+            <option *ngFor="let v of vehicles" [value]="v.id">{{ v.registrationNumber }} — {{ v.brand }} {{ v.model }}</option>
+          </select>
+        </div>
+
+        <!-- New vehicle inline form -->
+        <div *ngIf="vehicleMode === 'new'" [formGroup]="newVehicleForm">
+          <div class="qf-inline-banner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Le véhicule sera créé lors de la validation du formulaire.
+          </div>
+          <div class="form-group">
+            <label>Immatriculation <span class="required">*</span></label>
+            <input type="text" class="form-control" formControlName="registrationNumber" placeholder="AB-123-CD" style="text-transform:uppercase"
+              [class.is-invalid]="newVehicleForm.get('registrationNumber')?.invalid && newVehicleForm.get('registrationNumber')?.touched" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Marque</label>
+              <input type="text" class="form-control" formControlName="brand" placeholder="Renault…" />
+            </div>
+            <div class="form-group">
+              <label>Modèle</label>
+              <input type="text" class="form-control" formControlName="model" placeholder="Clio…" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Année</label>
+              <input type="number" class="form-control" formControlName="year" placeholder="2020" min="1900" max="2030" />
+            </div>
+            <div class="form-group">
+              <label>Carburant</label>
+              <select class="form-control" formControlName="fuelType">
+                <option value="">—</option>
+                <option *ngFor="let ft of fuelTypes" [value]="ft">{{ ft }}</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <p class="form-hint" *ngIf="vehicleMode === 'none'">Aucun véhicule associé à ce devis.</p>
+      </div>
+
+      <!-- Edit mode: simple vehicle dropdown -->
+      <div *ngIf="isEditMode">
+        <div class="form-group">
+          <label for="vehicleId">Véhicule</label>
+          <select id="vehicleId" class="form-control" formControlName="vehicleId">
+            <option value="">Sélectionner un véhicule…</option>
+            <option *ngFor="let v of vehicles" [value]="v.id">{{ v.registrationNumber }} — {{ v.brand }} {{ v.model }}</option>
+          </select>
+        </div>
       </div>
 
       <div class="form-row">

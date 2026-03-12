@@ -2,6 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, FormArray, Validators, FormsModule } from '@angular/forms';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
+import { switchMap, of } from 'rxjs';
 import { RepairOrderService } from '../../../core/services/repair-order.service';
 import { ClientService } from '../../../core/services/client.service';
 import { VehicleService } from '../../../core/services/vehicle.service';
@@ -29,6 +30,9 @@ export class RepairOrderFormComponent implements OnInit {
   private route = inject(ActivatedRoute);
 
   form!: FormGroup;
+  newClientForm!: FormGroup;
+  newVehicleForm!: FormGroup;
+
   clients: Client[] = [];
   vehicles: Vehicle[] = [];
   catalogItems: WorkshopCatalogItem[] = [];
@@ -46,10 +50,38 @@ export class RepairOrderFormComponent implements OnInit {
   isEditMode = false;
   selectedCatalogItemId = "";
 
+  /** 'existing' = select from list, 'new' = inline creation */
+  clientMode: 'existing' | 'new' = 'existing';
+  /** 'none' = no vehicle, 'existing' = select, 'new' = inline creation */
+  vehicleMode: 'none' | 'existing' | 'new' = 'none';
+
+  fuelTypes = ['ESSENCE', 'DIESEL', 'HYBRIDE', 'ELECTRIQUE', 'GPL', 'AUTRE'];
+
+  get hasClientIdentified(): boolean {
+    return this.clientMode === 'new'
+      ? (this.newClientForm.get('firstName')?.value?.length ?? 0) > 0
+      : !!this.form.get('clientId')?.value;
+  }
+
   ngOnInit(): void {
     this.repairOrderId = this.route.snapshot.paramMap.get('id');
     this.isEditMode = !!this.repairOrderId;
-    this.form = this.fb.group({ clientId: ['', Validators.required], vehicleId: ['', Validators.required], description: [''], notes: [''], laborHours: [0], hourlyRate: [45], mechanicId: [''], lines: this.fb.array([]) });
+    this.form = this.fb.group({ clientId: [''], vehicleId: [''], description: [''], notes: [''], laborHours: [0], hourlyRate: [45], mechanicId: [''], lines: this.fb.array([]) });
+
+    this.newClientForm = this.fb.group({
+      firstName: ['', [Validators.required, Validators.minLength(2)]],
+      lastName: ['', [Validators.required, Validators.minLength(2)]],
+      phone: [''],
+      email: ['', Validators.email]
+    });
+
+    this.newVehicleForm = this.fb.group({
+      registrationNumber: ['', Validators.required],
+      brand: [''],
+      model: [''],
+      year: [null],
+      fuelType: ['']
+    });
 
     const garageId = this.authService.getGarageId(); if (!garageId) return;
     this.garageService.getGarage(garageId).subscribe({ next: (garage) => { this.defaultTvaRate = garage.defaultTvaRate ?? 20; this.tvaOptions = garage.allowedTvaRates?.length ? garage.allowedTvaRates : this.tvaOptions; } });
@@ -64,17 +96,47 @@ export class RepairOrderFormComponent implements OnInit {
         let laborHours = ro.laborHours || 0; let hourlyRate = ro.hourlyRate || 45; const nonLaborLines = [] as any[];
         ro.lines?.forEach((line) => { if (line.lineType === 'LABOR') { laborHours = line.quantity || 0; hourlyRate = line.unitPrice || 45; } else nonLaborLines.push(line); });
         this.form.patchValue({ clientId: ro.clientId, vehicleId: ro.vehicleId || '', description: ro.description || '', notes: ro.notes || '', laborHours, hourlyRate, mechanicId: ro.mechanicId || '' });
-        if (ro.clientId) this.vehicleService.getByClient(garageId, ro.clientId).subscribe({ next: (vehicles) => this.vehicles = vehicles });
+        if (ro.clientId) {
+          this.clientMode = 'existing';
+          this.vehicleService.getByClient(garageId, ro.clientId).subscribe({ next: (vehicles) => { this.vehicles = vehicles; if (ro.vehicleId) this.vehicleMode = 'existing'; } });
+        }
         nonLaborLines.forEach(line => this.lines.push(this.fb.group({ description: [line.description || '', Validators.required], quantity: [line.quantity || 1, [Validators.required, Validators.min(1)]], unitPrice: [line.unitPrice || 0, [Validators.required, Validators.min(0)]], tvaRate: [line.tvaRate ?? this.defaultTvaRate, Validators.required], lineType: [line.lineType || 'PART', Validators.required] })));
       },
       error: () => this.error = 'Erreur lors du chargement de l\'ordre de réparation'
     });
   }
 
+  setClientMode(mode: 'existing' | 'new'): void {
+    this.clientMode = mode;
+    this.vehicles = [];
+    this.vehicleMode = 'none';
+    this.form.patchValue({ clientId: '', vehicleId: '' });
+    if (mode === 'new') this.newClientForm.reset();
+  }
+
+  setVehicleMode(mode: 'none' | 'existing' | 'new'): void {
+    this.vehicleMode = mode;
+    this.form.patchValue({ vehicleId: '' });
+    if (mode === 'new') this.newVehicleForm.reset();
+  }
+
   get lines(): FormArray { return this.form.get('lines') as FormArray; }
   getSelectedClientName(): string { const id=this.form.get('clientId')?.value; const c=this.clients.find(x=>x.id===id); return c ? `${c.firstName} ${c.lastName}` : "-"; }
   getSelectedVehicleName(): string { const id=this.form.get('vehicleId')?.value; const v=this.vehicles.find(x=>x.id===id); return v ? `${v.registrationNumber} - ${v.brand} ${v.model}` : "-"; }
-  onClientChange(): void { const clientId = this.form.get('clientId')?.value; const garageId = this.authService.getGarageId(); if (!garageId || !clientId) { this.vehicles = []; return; } this.vehicleService.getByClient(garageId, clientId).subscribe({ next: (vehicles) => this.vehicles = vehicles }); }
+
+  onClientChange(): void {
+    const clientId = this.form.get('clientId')?.value;
+    const garageId = this.authService.getGarageId();
+    if (!garageId || !clientId) { this.vehicles = []; this.vehicleMode = 'none'; return; }
+    this.vehicleService.getByClient(garageId, clientId).subscribe({
+      next: (vehicles) => {
+        this.vehicles = vehicles;
+        this.vehicleMode = vehicles.length > 0 ? 'existing' : 'none';
+        this.form.patchValue({ vehicleId: '' });
+      }
+    });
+  }
+
   addLine(): void { this.lines.push(this.fb.group({ description: ['', Validators.required], quantity: [1, [Validators.required, Validators.min(1)]], unitPrice: [0, [Validators.required, Validators.min(0)]], tvaRate: [this.defaultTvaRate, Validators.required], lineType: ['PART', Validators.required] })); }
   addFromCatalog(item: WorkshopCatalogItem): void { this.lines.push(this.fb.group({ description: [item.name, Validators.required], quantity: [1, [Validators.required, Validators.min(1)]], unitPrice: [item.defaultPriceHt, [Validators.required, Validators.min(0)]], tvaRate: [item.tvaRate ?? this.defaultTvaRate, Validators.required], lineType: [item.lineType || 'PART', Validators.required] })); }
   addSelectedCatalog(): void { const item = this.catalogItems.find(x => x.id === this.selectedCatalogItemId); if (!item) return; this.addFromCatalog(item); this.selectedCatalogItemId = ""; }
@@ -88,9 +150,37 @@ export class RepairOrderFormComponent implements OnInit {
   getGrandTotal(): number { return this.getTotalLabor()+this.getTotalLinesTtc(); }
 
   onSubmit(): void {
+    if (this.clientMode === 'new' && this.newClientForm.invalid) { this.newClientForm.markAllAsTouched(); return; }
+    if (this.clientMode === 'existing' && !this.form.value.clientId) { this.error = 'Veuillez sélectionner un client.'; return; }
+    if (this.vehicleMode === 'new' && this.newVehicleForm.invalid) { this.newVehicleForm.markAllAsTouched(); return; }
+    if (this.vehicleMode !== 'new' && !this.form.value.vehicleId && !this.isEditMode) { this.error = 'Veuillez sélectionner ou créer un véhicule.'; return; }
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
+
     const garageId = this.authService.getGarageId(); if (!garageId) return;
     this.saving = true; this.error = '';
+
+    const clientId$ = this.clientMode === 'new'
+      ? this.clientService.createClient(garageId, this.newClientForm.value)
+      : of({ id: this.form.value.clientId } as Client);
+
+    clientId$.pipe(
+      switchMap((client) => {
+        this.form.patchValue({ clientId: client.id });
+        if (this.vehicleMode === 'new') {
+          const vehicleData = { ...this.newVehicleForm.value, clientId: client.id };
+          return this.vehicleService.createVehicle(garageId, vehicleData).pipe(
+            switchMap((vehicle) => { this.form.patchValue({ vehicleId: vehicle.id }); return of(null); })
+          );
+        }
+        return of(null);
+      })
+    ).subscribe({
+      next: () => this.saveRepairOrder(garageId),
+      error: (err) => { this.saving = false; this.error = err.error?.message || 'Erreur lors de la création.'; }
+    });
+  }
+
+  private saveRepairOrder(garageId: string): void {
     const formValue = { ...this.form.value };
     if ((formValue.laborHours || 0) > 0) formValue.lines = [...(formValue.lines || []), { description: 'Main d\'oeuvre', quantity: formValue.laborHours, unitPrice: formValue.hourlyRate || 0, tvaRate: this.defaultTvaRate, lineType: 'LABOR' }];
     const obs = this.isEditMode && this.repairOrderId ? this.repairOrderService.updateRepairOrder(garageId, this.repairOrderId, formValue) : this.repairOrderService.createRepairOrder(garageId, formValue);

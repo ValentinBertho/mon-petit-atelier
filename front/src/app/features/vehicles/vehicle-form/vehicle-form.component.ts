@@ -2,6 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { switchMap, of } from 'rxjs';
 import { VehicleService } from '../../../core/services/vehicle.service';
 import { ClientService } from '../../../core/services/client.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -25,6 +26,7 @@ export class VehicleFormComponent implements OnInit {
   private router = inject(Router);
 
   form!: FormGroup;
+  newClientForm!: FormGroup;
   garageType = 'AUTO';
   isEdit = false;
   vehicleId = '';
@@ -39,6 +41,9 @@ export class VehicleFormComponent implements OnInit {
   selectedClientName = '';
   showClientDropdown = false;
   preselectedClientId = '';
+
+  /** 'existing' = select from list, 'new' = inline creation */
+  clientMode: 'existing' | 'new' = 'existing';
 
   fuelTypes = ['ESSENCE', 'DIESEL', 'ELECTRIQUE', 'HYBRIDE', 'GPL', 'AUTRE'];
   fuelTypeLabels: Record<string, string> = {
@@ -64,7 +69,14 @@ export class VehicleFormComponent implements OnInit {
       nextMotDate: [''],
       nextServiceDate: [''],
       notes: [''],
-      clientId: ['', [Validators.required]]
+      clientId: ['']
+    });
+
+    this.newClientForm = this.fb.group({
+      firstName: ['', [Validators.required, Validators.minLength(2)]],
+      lastName: ['', [Validators.required, Validators.minLength(2)]],
+      phone: [''],
+      email: ['', Validators.email]
     });
 
     this.preselectedClientId = this.route.snapshot.queryParamMap.get('clientId') || '';
@@ -142,6 +154,14 @@ export class VehicleFormComponent implements OnInit {
     });
   }
 
+  setClientMode(mode: 'existing' | 'new'): void {
+    this.clientMode = mode;
+    this.form.patchValue({ clientId: '' });
+    this.selectedClientName = '';
+    this.clientSearchQuery = '';
+    if (mode === 'new') this.newClientForm.reset();
+  }
+
   onClientSearch(): void {
     if (!this.clientSearchQuery.trim()) {
       this.filteredClients = [...this.clients];
@@ -175,6 +195,14 @@ export class VehicleFormComponent implements OnInit {
   }
 
   onSubmit(): void {
+    if (this.clientMode === 'new' && this.newClientForm.invalid) {
+      this.newClientForm.markAllAsTouched();
+      return;
+    }
+    if (this.clientMode === 'existing' && !this.form.value.clientId) {
+      this.error = 'Veuillez sélectionner un client.';
+      return;
+    }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -185,13 +213,20 @@ export class VehicleFormComponent implements OnInit {
 
     this.saving = true;
     this.error = '';
-    const data = this.form.value;
 
-    const obs = this.isEdit
-      ? this.vehicleService.updateVehicle(garageId, this.vehicleId, data)
-      : this.vehicleService.createVehicle(garageId, data);
+    const clientId$ = this.clientMode === 'new'
+      ? this.clientService.createClient(garageId, this.newClientForm.value)
+      : of({ id: this.form.value.clientId } as Client);
 
-    obs.subscribe({
+    clientId$.pipe(
+      switchMap((client) => {
+        this.form.patchValue({ clientId: client.id });
+        const data = this.form.value;
+        return this.isEdit
+          ? this.vehicleService.updateVehicle(garageId, this.vehicleId, data)
+          : this.vehicleService.createVehicle(garageId, data);
+      })
+    ).subscribe({
       next: () => {
         this.router.navigate(['/vehicles']);
       },
