@@ -57,9 +57,13 @@ public class NotificationTriggerService {
         // Email
         if (client.getEmail() != null && !client.getEmail().isBlank()) {
             String firstName = client.getFirstName() != null ? client.getFirstName() : "Client";
-            emailService.sendInvoiceIssuedEmail(
-                    client.getEmail(), firstName, garageName,
-                    invoiceNumber, totalTtc, dueDate);
+            try {
+                emailService.sendInvoiceIssuedEmail(
+                        client.getEmail(), firstName, garageName,
+                        invoiceNumber, totalTtc, dueDate);
+            } catch (Exception e) {
+                log.warn("Email invoice non envoyé à {} : {}", client.getEmail(), e.getMessage());
+            }
         }
     }
 
@@ -90,9 +94,13 @@ public class NotificationTriggerService {
         // Email
         if (client.getEmail() != null && !client.getEmail().isBlank()) {
             String firstName = client.getFirstName() != null ? client.getFirstName() : "Client";
-            emailService.sendRepairOrderStatusChangedEmail(
-                    client.getEmail(), firstName, garageName,
-                    orderNumber, newStatus.name());
+            try {
+                emailService.sendRepairOrderStatusChangedEmail(
+                        client.getEmail(), firstName, garageName,
+                        orderNumber, newStatus.name());
+            } catch (Exception e) {
+                log.warn("Email OR non envoyé à {} : {}", client.getEmail(), e.getMessage());
+            }
         }
     }
 
@@ -132,8 +140,12 @@ public class NotificationTriggerService {
         if ((newStatus == AppointmentStatus.CONFIRMED || newStatus == AppointmentStatus.CANCELLED)
                 && client.getEmail() != null && !client.getEmail().isBlank()) {
             String firstName = client.getFirstName() != null ? client.getFirstName() : "Client";
-            emailService.sendAppointmentConfirmationEmail(
-                    client.getEmail(), firstName, garageName, appointmentDate, serviceName);
+            try {
+                emailService.sendAppointmentConfirmationEmail(
+                        client.getEmail(), firstName, garageName, appointmentDate, serviceName);
+            } catch (Exception e) {
+                log.warn("Email RDV non envoyé à {} : {}", client.getEmail(), e.getMessage());
+            }
         }
     }
 
@@ -165,8 +177,12 @@ public class NotificationTriggerService {
         // Email
         if (client.getEmail() != null && !client.getEmail().isBlank()) {
             String firstName = client.getFirstName() != null ? client.getFirstName() : "Client";
-            emailService.sendAppointmentReminderEmail(
-                    client.getEmail(), firstName, garageName, appointmentDate, serviceName);
+            try {
+                emailService.sendAppointmentReminderEmail(
+                        client.getEmail(), firstName, garageName, appointmentDate, serviceName);
+            } catch (Exception e) {
+                log.warn("Email rappel RDV non envoyé à {} : {}", client.getEmail(), e.getMessage());
+            }
         }
     }
 
@@ -200,9 +216,13 @@ public class NotificationTriggerService {
         // Email
         if (client.getEmail() != null && !client.getEmail().isBlank()) {
             String firstName = client.getFirstName() != null ? client.getFirstName() : "Client";
-            emailService.sendQuoteExpirationReminderEmail(
-                    client.getEmail(), firstName, garageName,
-                    quoteNumber, totalTtc, expiryDate, daysLeft);
+            try {
+                emailService.sendQuoteExpirationReminderEmail(
+                        client.getEmail(), firstName, garageName,
+                        quoteNumber, totalTtc, expiryDate, daysLeft);
+            } catch (Exception e) {
+                log.warn("Email devis non envoyé à {} : {}", client.getEmail(), e.getMessage());
+            }
         }
     }
 
