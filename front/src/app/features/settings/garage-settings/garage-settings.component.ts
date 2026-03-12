@@ -157,7 +157,7 @@ export class GarageSettingsComponent implements OnInit {
     this.error = '';
     this.success = '';
 
-    const raw = this.form.value;
+    const { allowedTvaRatesInput: _ignored, ...raw } = this.form.value;
     this.garageService
       .updateGarage(garageId, {
         ...raw,
