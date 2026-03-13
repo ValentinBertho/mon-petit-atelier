@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mon Petit Atelier — Guide d'utilisation</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      color: #1a1a2e;
+      background: #ffffff;
+      line-height: 1.65;
+    }
+    img { display: block; max-width: 100%; height: auto; }
+
+    :root {
+      --orange:    #e85c0d;
+      --orange-lt: #ff7a35;
+      --orange-bg: #fff4ee;
+      --dark:      #0f172a;
+      --mid:       #475569;
+      --light:     #f8fafc;
+      --border:    #e2e8f0;
+      --green:     #16a34a;
+      --green-bg:  #f0fdf4;
+      --blue:      #2563eb;
+      --blue-bg:   #eff6ff;
+      --purple:    #7c3aed;
+      --purple-bg: #f5f3ff;
+      --shadow:    0 4px 20px rgba(0,0,0,.07);
+      --shadow-lg: 0 12px 40px rgba(0,0,0,.10);
+    }
+
+    .container { max-width: 900px; margin: 0 auto; padding: 0 40px; }
+
+    /* ── COVER ── */
+    .cover {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff; padding: 80px 0 72px; position: relative; overflow: hidden;
+    }
+    .cover::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 60% at 80% 20%, rgba(124,58,237,.20) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 40% at 10% 80%, rgba(232,92,13,.12) 0%, transparent 50%);
+    }
+    .cover-inner { position: relative; max-width: 900px; margin: 0 auto; padding: 0 40px; }
+    .cover-logo  { display:flex; align-items:center; gap:14px; margin-bottom:52px; }
+    .logo-box {
+      width:46px; height:46px; background:var(--orange);
+      border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.4rem;
+    }
+    .logo-name { font-size:1.2rem; font-weight:800; color:#fff; }
+    .logo-sub  { font-size:.7rem; color:rgba(255,255,255,.5); letter-spacing:.1em; text-transform:uppercase; }
+    .doc-badge {
+      display:inline-flex; align-items:center; gap:8px;
+      background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.14);
+      color:rgba(255,255,255,.75); font-size:.8rem; font-weight:600;
+      padding:6px 16px; border-radius:99px; margin-bottom:22px;
+    }
+    .cover h1 { font-size:clamp(2rem,5vw,2.9rem); font-weight:800; letter-spacing:-.03em; color:#fff; margin-bottom:18px; }
+    .cover h1 span { color:var(--orange-lt); }
+    .cover-lead { font-size:1.05rem; color:rgba(255,255,255,.68); max-width:520px; margin-bottom:40px; }
+    .modules-grid {
+      display:grid; grid-template-columns:repeat(4,1fr); gap:12px;
+    }
+    .mod-chip {
+      background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12);
+      border-radius:10px; padding:12px 10px; text-align:center;
+    }
+    .mod-chip .icon { font-size:1.3rem; margin-bottom:4px; }
+    .mod-chip .label { font-size:.75rem; color:rgba(255,255,255,.75); font-weight:600; }
+    .cover-meta { margin-top:48px; color:rgba(255,255,255,.35); font-size:.78rem; }
+
+    /* ── NAV ── */
+    .side-nav {
+      background:var(--dark); color:#fff;
+      padding:28px 0; position:sticky; top:0; z-index:20;
+    }
+    .side-nav-inner {
+      max-width:900px; margin:0 auto; padding:0 40px;
+      display:flex; align-items:center; gap:0; overflow-x:auto;
+    }
+    .snav-item {
+      display:flex; align-items:center; gap:6px; white-space:nowrap;
+      padding:6px 14px; border-radius:8px; text-decoration:none;
+      font-size:.78rem; font-weight:600; color:rgba(255,255,255,.6);
+      transition:background .2s, color .2s;
+    }
+    .snav-item:hover { background:rgba(255,255,255,.08); color:#fff; }
+    .snav-dot { width:6px; height:6px; border-radius:50%; background:var(--orange); }
+
+    /* ── SECTIONS ── */
+    .section     { padding:72px 0; }
+    .section-alt { background:var(--light); }
+
+    .mod-header {
+      display:flex; align-items:flex-start; gap:20px; margin-bottom:40px;
+    }
+    .mod-icon-big {
+      width:56px; height:56px; border-radius:16px; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center; font-size:1.7rem;
+    }
+    .mod-icon-big.orange { background:var(--orange-bg); }
+    .mod-icon-big.green  { background:var(--green-bg); }
+    .mod-icon-big.blue   { background:var(--blue-bg); }
+    .mod-icon-big.purple { background:var(--purple-bg); }
+    .mod-title-group {}
+    .mod-badge {
+      display:inline-block; background:var(--orange-bg); color:var(--orange);
+      font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+      padding:3px 12px; border-radius:99px; margin-bottom:8px;
+    }
+    .mod-badge.green  { background:var(--green-bg);  color:var(--green); }
+    .mod-badge.blue   { background:var(--blue-bg);   color:var(--blue); }
+    .mod-badge.purple { background:var(--purple-bg); color:var(--purple); }
+    h2 { font-size:clamp(1.4rem,3vw,1.9rem); font-weight:800; margin-bottom:6px; }
+    h3 { font-size:1.05rem; font-weight:700; margin-bottom:8px; color:var(--dark); }
+    h4 { font-size:.92rem; font-weight:700; margin-bottom:6px; color:var(--dark); }
+    p  { color:var(--mid); margin-bottom:14px; }
+    p:last-child { margin-bottom:0; }
+
+    /* ── STEPS ── */
+    .action-block {
+      background:#fff; border:1px solid var(--border);
+      border-radius:14px; padding:24px 28px; margin-bottom:20px;
+      box-shadow:var(--shadow);
+    }
+    .action-block h3 { margin-bottom:16px; }
+    .steps { display:flex; flex-direction:column; gap:16px; }
+    .step-item { display:flex; gap:16px; align-items:flex-start; }
+    .step-num {
+      width:28px; height:28px; flex-shrink:0;
+      background:var(--orange); color:#fff;
+      border-radius:50%; font-size:.82rem; font-weight:800;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .step-num.green  { background:var(--green); }
+    .step-num.blue   { background:var(--blue); }
+    .step-num.purple { background:var(--purple); }
+    .step-body { flex:1; padding-top:3px; }
+    .step-title { font-weight:700; font-size:.9rem; color:var(--dark); margin-bottom:3px; }
+    .step-desc  { color:var(--mid); font-size:.85rem; }
+    .step-chip  {
+      display:inline-block; background:var(--orange-bg); color:var(--orange);
+      font-size:.72rem; font-weight:700; padding:2px 8px; border-radius:4px; margin-left:4px;
+    }
+
+    /* ── STATUS FLOW ── */
+    .status-flow {
+      display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:16px;
+    }
+    .status-pill {
+      display:inline-flex; align-items:center; gap:6px;
+      border-radius:99px; padding:6px 14px; font-size:.8rem; font-weight:700;
+    }
+    .status-pill .dot { width:7px; height:7px; border-radius:50%; }
+    .status-pill.pending  { background:#fef3c7; color:#92400e; }
+    .status-pill.pending  .dot { background:#f59e0b; }
+    .status-pill.confirmed{ background:var(--blue-bg); color:#1d4ed8; }
+    .status-pill.confirmed .dot { background:var(--blue); }
+    .status-pill.inprogress { background:#e0f2fe; color:#0369a1; }
+    .status-pill.inprogress .dot { background:#0284c7; }
+    .status-pill.done { background:var(--green-bg); color:#15803d; }
+    .status-pill.done .dot { background:var(--green); }
+    .status-pill.cancelled { background:#fee2e2; color:#991b1b; }
+    .status-pill.cancelled .dot { background:#ef4444; }
+    .status-pill.draft  { background:var(--light); color:var(--mid); border:1px solid var(--border); }
+    .status-pill.draft  .dot { background:var(--mid); }
+    .status-pill.sent   { background:var(--blue-bg); color:#1d4ed8; }
+    .status-pill.sent   .dot { background:var(--blue); }
+    .status-pill.accepted{ background:var(--green-bg); color:#15803d; }
+    .status-pill.accepted .dot { background:var(--green); }
+    .status-pill.refused { background:#fee2e2; color:#991b1b; }
+    .status-pill.refused .dot { background:#ef4444; }
+    .status-pill.invoiced{ background:var(--purple-bg); color:var(--purple); }
+    .status-pill.invoiced .dot { background:var(--purple); }
+    .status-pill.paid    { background:var(--green-bg); color:#15803d; }
+    .status-pill.paid    .dot { background:var(--green); }
+    .flow-arrow { color:var(--orange); font-weight:700; font-size:1rem; }
+
+    /* ── GRID ── */
+    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:28px; margin-top:28px; }
+
+    /* ── SCREENSHOT ── */
+    .shot-wrap { border-radius:12px; overflow:hidden; border:1px solid var(--border); box-shadow:var(--shadow-lg); margin-top:0; }
+    .shot-wrap img { width:100%; }
+    .shot-cap { font-size:.75rem; color:var(--mid); text-align:center; margin-top:8px; font-style:italic; }
+    .shot-grid { display:grid; gap:20px; margin-top:20px; }
+    .shot-grid.cols-2 { grid-template-columns:repeat(2,1fr); }
+    .shot-grid.cols-3 { grid-template-columns:repeat(3,1fr); }
+    .shot-item .thumb { border-radius:10px; overflow:hidden; border:1px solid var(--border); box-shadow:var(--shadow); }
+    .shot-item .thumb img { width:100%; }
+    .shot-item p { font-size:.75rem; color:var(--mid); text-align:center; margin-top:6px; font-style:italic; }
+
+    /* ── ALERTS ── */
+    .alert { border-radius:10px; padding:14px 18px; display:flex; gap:12px; align-items:flex-start; margin-top:16px; }
+    .alert.info  { background:var(--blue-bg);  border-left:3px solid var(--blue); }
+    .alert.tip   { background:var(--green-bg); border-left:3px solid var(--green); }
+    .alert.warn  { background:#fffbeb;          border-left:3px solid #f59e0b; }
+    .alert .icon { font-size:1rem; flex-shrink:0; margin-top:2px; }
+    .alert .body { font-size:.875rem; color:var(--dark); }
+    .alert .body strong { display:block; margin-bottom:3px; }
+
+    /* ── REFERENCE TABLE ── */
+    .ref-table { width:100%; border-collapse:collapse; margin-top:20px; font-size:.875rem; }
+    .ref-table th { background:var(--dark); color:#fff; padding:10px 14px; text-align:left; font-size:.8rem; }
+    .ref-table th:first-child { border-radius:8px 0 0 0; }
+    .ref-table th:last-child  { border-radius:0 8px 0 0; }
+    .ref-table td { padding:10px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+    .ref-table tr:nth-child(even) td { background:var(--light); }
+
+    /* ── TIPS ROW ── */
+    .tips-row { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:32px; }
+    .tip-card { background:#fff; border:1px solid var(--border); border-radius:12px; padding:20px; box-shadow:var(--shadow); }
+    .tip-card .tip-icon { font-size:1.5rem; margin-bottom:10px; }
+    .tip-card h4 { margin-bottom:6px; }
+    .tip-card p  { font-size:.85rem; }
+
+    /* ── FOOTER ── */
+    footer { background:var(--dark); color:rgba(255,255,255,.4); text-align:center; padding:24px; font-size:.78rem; }
+
+    @media print { .side-nav { display:none; } .section { page-break-inside:avoid; } }
+    @media (max-width:680px) {
+      .grid-2,.shot-grid.cols-2,.shot-grid.cols-3,.modules-grid,.tips-row { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ COVER ════════════════════════════════════════════════════════ -->
+<section class="cover">
+  <div class="cover-inner">
+    <div class="cover-logo">
+      <div class="logo-box">🔧</div>
+      <div>
+        <div class="logo-name">Mon Petit Atelier</div>
+        <div class="logo-sub">Gestion d'atelier</div>
+      </div>
+    </div>
+    <div class="doc-badge">📗 Guide d'utilisation — Atelier</div>
+    <h1>Maîtrisez chaque<br><span>module au quotidien.</span></h1>
+    <p class="cover-lead">
+      Ce guide couvre toutes les opérations courantes : gestion du planning,
+      création de devis et d'ordres de réparation, facturation et communication
+      avec vos clients.
+    </p>
+    <div class="modules-grid">
+      <div class="mod-chip"><div class="icon">🗓️</div><div class="label">Planning & RDV</div></div>
+      <div class="mod-chip"><div class="icon">📋</div><div class="label">Devis</div></div>
+      <div class="mod-chip"><div class="icon">🔧</div><div class="label">Ordres de réparation</div></div>
+      <div class="mod-chip"><div class="icon">💶</div><div class="label">Facturation</div></div>
+      <div class="mod-chip"><div class="icon">👥</div><div class="label">Clients</div></div>
+      <div class="mod-chip"><div class="icon">🚗</div><div class="label">Véhicules</div></div>
+      <div class="mod-chip"><div class="icon">💬</div><div class="label">Messagerie</div></div>
+      <div class="mod-chip"><div class="icon">⚙️</div><div class="label">Paramètres</div></div>
+    </div>
+    <div class="cover-meta">Mon Petit Atelier · Guide d'utilisation v1.0 · 2026</div>
+  </div>
+</section>
+
+<!-- ══ NAV ══════════════════════════════════════════════════════════ -->
+<nav class="side-nav">
+  <div class="side-nav-inner">
+    <a href="#rdv"      class="snav-item"><span class="snav-dot"></span>Planning & RDV</a>
+    <a href="#devis"    class="snav-item"><span class="snav-dot"></span>Devis</a>
+    <a href="#or"       class="snav-item"><span class="snav-dot"></span>Ordres de réparation</a>
+    <a href="#factures" class="snav-item"><span class="snav-dot"></span>Facturation</a>
+    <a href="#clients"  class="snav-item"><span class="snav-dot"></span>Clients & Véhicules</a>
+    <a href="#chat"     class="snav-item"><span class="snav-dot"></span>Messagerie</a>
+    <a href="#tips"     class="snav-item"><span class="snav-dot"></span>Astuces</a>
+  </div>
+</nav>
+
+
+<!-- ══ MODULE 1 — PLANNING & RDV ════════════════════════════════════ -->
+<section class="section" id="rdv">
+  <div class="container">
+
+    <div class="mod-header">
+      <div class="mod-icon-big orange">🗓️</div>
+      <div class="mod-title-group">
+        <div class="mod-badge">Module 1</div>
+        <h2>Planning et gestion des rendez-vous</h2>
+        <p>Accès : menu <strong>Planning</strong> (vue agenda) ou <strong>Rendez-vous</strong> (vue liste)</p>
+      </div>
+    </div>
+
+    <!-- Vue Planning -->
+    <div class="shot-wrap">
+      <img src="./CAPTURES PRODUIT/3. Gestion du RDV/RDV bien présent dans l'agenda.png"
+           alt="Planning hebdomadaire" />
+    </div>
+    <p class="shot-cap">Vue Planning — agenda hebdomadaire avec codes couleur par statut et panneau de détail rapide</p>
+
+    <!-- Statuts -->
+    <div style="margin-top:36px;">
+      <h3>Statuts d'un rendez-vous</h3>
+      <div class="status-flow">
+        <div class="status-pill pending"><span class="dot"></span>En attente</div>
+        <span class="flow-arrow">→</span>
+        <div class="status-pill confirmed"><span class="dot"></span>Confirmé</div>
+        <span class="flow-arrow">→</span>
+        <div class="status-pill inprogress"><span class="dot"></span>En cours</div>
+        <span class="flow-arrow">→</span>
+        <div class="status-pill done"><span class="dot"></span>Terminé</div>
+      </div>
+      <p style="margin-top:10px; font-size:.85rem;">
+        À tout moment, un RDV peut être mis en statut <span style="color:#ef4444;font-weight:700;">Annulé</span> — le client est notifié automatiquement.
+      </p>
+    </div>
+
+    <!-- Actions -->
+    <div class="grid-2" style="margin-top:36px;">
+
+      <div class="action-block">
+        <h3>✅ Confirmer un RDV en attente</h3>
+        <div class="steps">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <div class="step-title">Ouvrez le RDV depuis le planning ou la liste</div>
+              <div class="step-desc">Les RDV en attente sont affichés en orange dans l'agenda</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <div class="step-title">Cliquez sur <span class="step-chip">Confirmer</span></div>
+              <div class="step-desc">Le statut passe à CONFIRMÉ et le client reçoit un email automatique</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <div class="step-title">Assignez un mécanicien si besoin</div>
+              <div class="step-desc">Menu déroulant visible directement depuis le panneau du RDV</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-block">
+        <h3>📅 Créer un RDV manuellement</h3>
+        <div class="steps">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <div class="step-title">Planning → <span class="step-chip">+ Nouveau RDV</span></div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <div class="step-title">Sélectionnez le client et le véhicule</div>
+              <div class="step-desc">Existants (recherche) ou créez-les à la volée</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <div class="step-title">Choisissez la prestation, date et heure</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">4</div>
+            <div class="step-body">
+              <div class="step-title">Enregistrez</div>
+              <div class="step-desc">Le RDV est directement en statut CONFIRMÉ si vous le créez vous-même</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-block">
+        <h3>🔄 Modifier ou reporter un RDV</h3>
+        <div class="steps">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <div class="step-title">Ouvrez le RDV dans le planning</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <div class="step-title">Modifiez la date/heure dans le champ <em>Date / Heure</em></div>
+              <div class="step-desc">Le calcul de disponibilité est recalculé automatiquement</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <div class="step-title">Cliquez sur <span class="step-chip">Enregistrer</span></div>
+              <div class="step-desc">Le client est notifié du changement par email</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-block">
+        <h3>🚀 Démarrer une intervention</h3>
+        <div class="steps">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <div class="step-title">Ouvrez la fiche RDV confirmé</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <div class="step-title">Cliquez sur <span class="step-chip">Démarrer l'intervention</span></div>
+              <div class="step-desc">Statut → EN COURS, email automatique au client : "Votre véhicule est pris en charge"</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <div class="step-title">Accédez directement à l'OR depuis la fiche</div>
+              <div class="step-desc">Lien <em>Navigation documents</em> vers l'ordre de réparation lié</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screenshots RDV supplémentaires -->
+    <div class="shot-grid cols-2" style="margin-top:36px;">
+      <div class="shot-item">
+        <div class="thumb">
+          <img src="./CAPTURES PRODUIT/3. Gestion du RDV/Fiche RDV.png" alt="Fiche RDV" />
+        </div>
+        <p>Fiche RDV — stepper de progression et accès rapide aux documents</p>
+      </div>
+      <div class="shot-item">
+        <div class="thumb">
+          <img src="./CAPTURES PRODUIT/3. Gestion du RDV/RDV bien présent dans la liste des RDV.png" alt="Liste RDV" />
+        </div>
+        <p>Vue liste des RDV — filtres, statuts et accès rapide</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ══ MODULE 2 — DEVIS ══════════════════════════════════════════════ -->
+<section class="section section-alt" id="devis">
+  <div class="container">
+
+    <div class="mod-header">
+      <div class="mod-icon-big blue">📋</div>
+      <div class="mod-title-group">
+        <div class="mod-badge blue">Module 2</div>
+        <h2>Création et gestion des devis</h2>
+        <p>Accès : menu <strong>Devis → + Nouveau devis</strong></p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <h3>Statuts d'un devis</h3>
+        <div class="status-flow">
+          <div class="status-pill draft"><span class="dot"></span>Brouillon</div>
+          <span class="flow-arrow">→</span>
+          <div class="status-pill sent"><span class="dot"></span>Envoyé</div>
+          <span class="flow-arrow">→</span>
+          <div class="status-pill accepted"><span class="dot"></span>Accepté</div>
+        </div>
+        <div class="status-flow" style="margin-top:6px;">
+          <div class="status-pill refused"><span class="dot"></span>Refusé</div>
+          <span style="color:var(--mid);margin:0 8px;">ou</span>
+          <div class="status-pill cancelled"><span class="dot"></span>Expiré</div>
+        </div>
+
+        <div style="margin-top:28px;">
+          <h3>Créer un devis en 4 étapes</h3>
+          <div class="steps" style="margin-top:16px;">
+            <div class="step-item">
+              <div class="step-num blue">1</div>
+              <div class="step-body">
+                <div class="step-title">Sélectionnez le client et le véhicule</div>
+                <div class="step-desc">Existants dans la base ou créez-les à la volée via les boutons Nouveau</div>
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-num blue">2</div>
+              <div class="step-body">
+                <div class="step-title">Ajoutez les lignes de prestations</div>
+                <div class="step-desc">Choisissez dans votre catalogue (menu déroulant) ou saisissez librement. Type Pièce, Main-d'œuvre ou Autre.</div>
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-num blue">3</div>
+              <div class="step-body">
+                <div class="step-title">Vérifiez les totaux HT / TVA / TTC</div>
+                <div class="step-desc">Calculés automatiquement à chaque ligne. Modifiez les quantités et prix si besoin.</div>
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-num blue">4</div>
+              <div class="step-body">
+                <div class="step-title">Enregistrez → puis Envoyer par email</div>
+                <div class="step-desc">Le client reçoit une notification avec accès à son espace pour signer en ligne</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="shot-wrap" style="margin-top:0;">
+          <img src="./CAPTURES PRODUIT/6. Accueil atelier sans RDV/Création devis sans RDV.png"
+               alt="Formulaire de devis" />
+        </div>
+        <p class="shot-cap">Formulaire devis — sélection catalogue, prix HT, TVA par ligne, total TTC auto</p>
+      </div>
+    </div>
+
+    <div style="margin-top:40px;">
+      <h3>Après signature du client</h3>
+      <div class="action-block" style="margin-top:16px; box-shadow:none; border-color:var(--green); border-left:3px solid var(--green);">
+        <div class="steps">
+          <div class="step-item">
+            <div class="step-num green">1</div>
+            <div class="step-body">
+              <div class="step-title">Le devis passe automatiquement en statut <span class="step-chip" style="background:var(--green-bg);color:var(--green);">ACCEPTÉ</span></div>
+              <div class="step-desc">Vous recevez une notification. Le devis signé est archivé dans le portail client.</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num green">2</div>
+            <div class="step-body">
+              <div class="step-title">Ouvrez le devis → Créer un ordre de réparation</div>
+              <div class="step-desc">L'OR est pré-rempli avec toutes les lignes du devis. Vous n'avez qu'à compléter les infos de l'intervention.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="shot-grid cols-2" style="margin-top:24px;">
+        <div class="shot-item">
+          <div class="thumb">
+            <img src="./CAPTURES PRODUIT/5. Demande devis/Signature devis.png" alt="Signature devis" />
+          </div>
+          <p>Signature électronique par le client depuis son espace</p>
+        </div>
+        <div class="shot-item">
+          <div class="thumb">
+            <img src="./CAPTURES PRODUIT/5. Demande devis/Devis accepté.png" alt="Devis accepté" />
+          </div>
+          <p>Statut mis à jour automatiquement après validation</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert tip" style="margin-top:28px;">
+      <span class="icon">💡</span>
+      <div class="body">
+        <strong>Devis sans rendez-vous préalable</strong>
+        Vous pouvez créer un devis directement depuis le menu <em>Devis → + Nouveau devis</em>
+        sans qu'un RDV existe. Pratique pour les demandes téléphoniques ou les clients walk-in.
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ══ MODULE 3 — ORDRE DE RÉPARATION ══════════════════════════════ -->
+<section class="section" id="or">
+  <div class="container">
+
+    <div class="mod-header">
+      <div class="mod-icon-big orange">🔧</div>
+      <div class="mod-title-group">
+        <div class="mod-badge">Module 3</div>
+        <h2>Ordres de réparation</h2>
+        <p>Accès : menu <strong>Ordres de réparation</strong> · ou depuis la fiche RDV · ou depuis un devis accepté</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <h3>3 façons de créer un OR</h3>
+        <table class="ref-table" style="margin-top:16px;">
+          <thead><tr><th>Origine</th><th>Avantage</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Depuis un RDV</strong></td>
+              <td>Client, véhicule et prestation pré-remplis automatiquement</td>
+            </tr>
+            <tr>
+              <td><strong>Depuis un devis accepté</strong></td>
+              <td>Toutes les lignes (pièces + MO) reprises du devis</td>
+            </tr>
+            <tr>
+              <td><strong>Création directe</strong></td>
+              <td>Pour les clients walk-in ou les interventions imprévues</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 style="margin-top:28px;">Statuts d'un OR</h3>
+        <div class="status-flow" style="flex-direction:column; align-items:flex-start; gap:4px; margin-top:12px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="status-pill draft"><span class="dot"></span>Brouillon</div>
+            <span class="flow-arrow">→</span>
+            <div class="status-pill inprogress"><span class="dot"></span>En cours</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;padding-left:16px;">
+            <span class="flow-arrow">→</span>
+            <div class="status-pill done"><span class="dot"></span>Terminé</div>
+            <span class="flow-arrow">→</span>
+            <div class="status-pill invoiced"><span class="dot"></span>Facturé</div>
+          </div>
+        </div>
+        <p style="font-size:.82rem; margin-top:8px;">
+          Le statut <em>En attente de pièces</em> est également disponible si l'intervention est bloquée.
+        </p>
+      </div>
+
+      <div>
+        <div class="shot-wrap" style="margin-top:0;">
+          <img src="./CAPTURES PRODUIT/3. Gestion du RDV/Formulaire OR.png" alt="Formulaire OR" />
+        </div>
+        <p class="shot-cap">Formulaire OR — pièces, main-d'œuvre, calculs automatiques</p>
+      </div>
+    </div>
+
+    <div style="margin-top:40px;">
+      <h3>Clôturer un OR et passer à la facturation</h3>
+      <div class="action-block" style="margin-top:16px;">
+        <div class="steps">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <div class="step-title">Finalisez toutes les lignes de l'OR</div>
+              <div class="step-desc">Vérifiez les pièces utilisées, les heures de MO, les quantités</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <div class="step-title">Passez le statut à <span class="step-chip" style="background:var(--green-bg);color:var(--green);">TERMINÉ</span></div>
+              <div class="step-desc">Email automatique au client : "Votre véhicule est prêt"</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <div class="step-title">Cliquez sur <span class="step-chip">Créer une facture</span></div>
+              <div class="step-desc">La facture reprend toutes les lignes de l'OR. Aucune ressaisie nécessaire.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="shot-grid cols-3" style="margin-top:28px;">
+      <div class="shot-item">
+        <div class="thumb">
+          <img src="./CAPTURES PRODUIT/3. Gestion du RDV/Page OR.png" alt="Page OR" />
+        </div>
+        <p>Vue d'une fiche OR avec documents liés</p>
+      </div>
+      <div class="shot-item">
+        <div class="thumb">
+          <img src="./CAPTURES PRODUIT/3. Gestion du RDV/OR des travaux présent dans liste des OR.png" alt="Liste des OR" />
+        </div>
+        <p>Liste des ordres de réparation</p>
+      </div>
+      <div class="shot-item">
+        <div class="thumb">
+          <img src="./CAPTURES PRODUIT/3. Gestion du RDV/PDF OR.png" alt="PDF OR" />
+        </div>
+        <p>PDF OR — document professionnel aux normes françaises</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ══ MODULE 4 — FACTURATION ════════════════════════════════════════ -->
+<section class="section section-alt" id="factures">
+  <div class="container">
+
+    <div class="mod-header">
+      <div class="mod-icon-big green">💶</div>
+      <div class="mod-title-group">
+        <div class="mod-badge green">Module 4</div>
+        <h2>Facturation</h2>
+        <p>Accès : menu <strong>Factures</strong> · ou depuis un OR terminé</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <h3>Statuts d'une facture</h3>
+        <div class="status-flow" style="flex-direction:column; align-items:flex-start; gap:6px; margin-top:12px;">
+          <div class="status-pill draft"><span class="dot"></span>Brouillon</div>
+          <span class="flow-arrow">↓</span>
+          <div class="status-pill sent"><span class="dot"></span>Émise — envoyée au client</div>
+          <span class="flow-arrow">↓</span>
+          <div class="status-pill paid"><span class="dot"></span>Payée</div>
+        </div>
+        <div style="margin-top:8px;">
+          <div class="status-pill cancelled" style="font-size:.78rem;"><span class="dot"></span>Annulée (avoir)</div>
+          <span style="margin:0 6px; color:var(--mid); font-size:.8rem;">·</span>
+          <div class="status-pill refused" style="font-size:.78rem; display:inline-flex;"><span class="dot"></span>Impayée (échéance)</div>
+        </div>
+
+        <div style="margin-top:28px;">
+          <h3>Émettre une facture</h3>
+          <div class="steps" style="margin-top:12px;">
+            <div class="step-item">
+              <div class="step-num green">1</div>
+              <div class="step-body">
+                <div class="step-title">Ouvrez le brouillon généré depuis l'OR</div>
+                <div class="step-desc">Vérifiez les lignes, le montant TTC et la date d'échéance</div>
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-num green">2</div>
+              <div class="step-body">
+                <div class="step-title">Cliquez sur <span class="step-chip" style="background:var(--green-bg);color:var(--green);">Émettre</span></div>
+                <div class="step-desc">Un numéro séquentiel unique est attribué. Le PDF est généré et envoyé par email automatiquement.</div>
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-num green">3</div>
+              <div class="step-body">
+                <div class="step-title">Marquer comme payée à encaissement</div>
+                <div class="step-desc">Ouvrez la facture → <em>Marquer comme payée</em> → Sélectionnez le mode (CB, espèces, virement, chèque)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="shot-wrap" style="margin-top:0;">
+          <img src="./CAPTURES PRODUIT/3. Gestion du RDV/PDF Facture.png" alt="PDF Facture" />
+        </div>
+        <p class="shot-cap">PDF Facture — numérotée, SIRET, TVA détaillée, mentions légales</p>
+      </div>
+    </div>
+
+    <div style="margin-top:40px;">
+      <h3>Email automatique d'envoi de facture</h3>
+      <div class="shot-grid cols-2" style="margin-top:16px;">
+        <div class="shot-item">
+          <div class="thumb">
+            <img src="./CAPTURES PRODUIT/3. Gestion du RDV/MAIL Envoi de la facture.png" alt="Email facture" />
+          </div>
+          <p>Email automatique envoyé au client avec numéro, montant et lien vers son espace</p>
+        </div>
+        <div class="shot-item">
+          <div class="thumb">
+            <img src="./CAPTURES PRODUIT/3. Gestion du RDV/FActure émise présente dans liste des facutres.png" alt="Liste factures" />
+          </div>
+          <p>Liste des factures — suivi du statut de règlement en temps réel</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert warn" style="margin-top:28px;">
+      <span class="icon">⚠️</span>
+      <div class="body">
+        <strong>Une facture émise ne peut plus être modifiée</strong>
+        C'est une contrainte légale. Si une erreur se glisse après émission,
+        créez un avoir : ouvrez la facture → <em>Créer un avoir</em>.
+        Vous pourrez ensuite réémettre la facture corrigée.
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ══ MODULE 5 — CLIENTS & VÉHICULES ══════════════════════════════ -->
+<section class="section" id="clients">
+  <div class="container">
+
+    <div class="mod-header">
+      <div class="mod-icon-big purple">👥</div>
+      <div class="mod-title-group">
+        <div class="mod-badge purple">Module 5</div>
+        <h2>Gestion des clients et véhicules</h2>
+        <p>Accès : menus <strong>Clients</strong> et <strong>Véhicules</strong></p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="action-block">
+        <h3>👤 Créer un client</h3>
+        <div class="steps">
+          <div class="step-item">
+            <div class="step-num purple">1</div>
+            <div class="step-body">
+              <div class="step-title">Clients → <span class="step-chip" style="background:var(--purple-bg);color:var(--purple);">+ Nouveau client</span></div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num purple">2</div>
+            <div class="step-body">
+              <div class="step-title">Renseignez prénom, nom, email, téléphone</div>
+              <div class="step-desc">L'email est unique — l'application détecte les doublons automatiquement</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num purple">3</div>
+            <div class="step-body">
+              <div class="step-title">Ajoutez le ou les véhicules</div>
+              <div class="step-desc">Depuis la fiche client : section Véhicules → + Ajouter</div>
+            </div>
+          </div>
+        </div>
+        <div class="alert info" style="margin-top:16px;">
+          <span class="icon">ℹ️</span>
+          <div class="body">Un client peut posséder plusieurs véhicules. Lors d'un RDV, vous choisissez lequel est concerné.</div>
+        </div>
+      </div>
+
+      <div class="action-block">
+        <h3>🚗 Fiche véhicule</h3>
+        <p style="font-size:.875rem; margin-bottom:12px;">Chaque véhicule enregistre :</p>
+        <table class="ref-table" style="margin-top:0;">
+          <thead><tr><th>Champ</th><th>Exemple</th></tr></thead>
+          <tbody>
+            <tr><td>Immatriculation</td><td>CW-219-WD</td></tr>
+            <tr><td>Marque / Modèle</td><td>Renault Mégane Estate</td></tr>
+            <tr><td>Année</td><td>2018</td></tr>
+            <tr><td>Carburant</td><td>Diesel / Essence / Électrique…</td></tr>
+            <tr><td>Kilométrage</td><td>87 500 km</td></tr>
+            <tr><td>N° VIN / Châssis</td><td>VF1BM000063…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="shot-grid cols-2" style="margin-top:24px;">
+      <div class="shot-item">
+        <div class="thumb">
+          <img src="./CAPTURES PRODUIT/3. Gestion du RDV/Liste des clients.png" alt="Liste clients" />
+        </div>
+        <p>Liste des clients — recherche en temps réel par nom, email ou téléphone</p>
+      </div>
+      <div class="shot-item">
+        <div class="thumb">
+          <img src="./CAPTURES PRODUIT/3. Gestion du RDV/Listes des véhicules.png" alt="Liste véhicules" />
+        </div>
+        <p>Liste des véhicules — parc complet avec accès à l'historique d'interventions</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ══ MODULE 6 — MESSAGERIE ═════════════════════════════════════════ -->
+<section class="section section-alt" id="chat">
+  <div class="container">
+
+    <div class="mod-header">
+      <div class="mod-icon-big blue">💬</div>
+      <div class="mod-title-group">
+        <div class="mod-badge blue">Module 6</div>
+        <h2>Messagerie client intégrée</h2>
+        <p>Accès : depuis n'importe quelle fiche RDV → section <strong>Messagerie client</strong></p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <p>Chaque rendez-vous dispose d'un fil de conversation dédié entre vous et le client.
+           Les échanges sont horodatés, archivés et accessibles à tout moment depuis les deux
+           interfaces (garage et portail client).</p>
+
+        <h3 style="margin-top:24px;">Envoyer un message</h3>
+        <div class="steps" style="margin-top:12px;">
+          <div class="step-item">
+            <div class="step-num blue">1</div>
+            <div class="step-body">
+              <div class="step-title">Ouvrez la fiche du RDV</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num blue">2</div>
+            <div class="step-body">
+              <div class="step-title">Faites défiler jusqu'à la section <em>Messagerie client</em></div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num blue">3</div>
+            <div class="step-body">
+              <div class="step-title">Tapez votre message → <span class="step-chip">Envoyer</span></div>
+              <div class="step-desc">Si le client n'est pas connecté, il reçoit un email de notification</div>
+            </div>
+          </div>
+        </div>
+
+        <h3 style="margin-top:24px;">Cas d'usage courants</h3>
+        <ul style="list-style:none; display:flex; flex-direction:column; gap:8px; margin-top:12px;">
+          <li style="display:flex;gap:10px;font-size:.875rem;color:var(--mid);">
+            <span>→</span><span>Demander une information avant l'intervention</span>
+          </li>
+          <li style="display:flex;gap:10px;font-size:.875rem;color:var(--mid);">
+            <span>→</span><span>Signaler un délai ou une pièce en attente</span>
+          </li>
+          <li style="display:flex;gap:10px;font-size:.875569rem;color:var(--mid);">
+            <span>→</span><span>Informer le client que son véhicule est prêt</span>
+          </li>
+          <li style="display:flex;gap:10px;font-size:.875rem;color:var(--mid);">
+            <span>→</span><span>Proposer un travail complémentaire découvert pendant l'intervention</span>
+          </li>
+          <li style="display:flex;gap:10px;font-size:.875rem;color:var(--mid);">
+            <span>→</span><span>Confirmer un mode de paiement ou une heure de récupération</span>
+          </li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="shot-wrap" style="margin-top:0;">
+          <img src="./CAPTURES PRODUIT/3. Gestion du RDV/Intervention terminée + chat client.png"
+               alt="Messagerie dans la fiche RDV" />
+        </div>
+        <p class="shot-cap">Messagerie intégrée — échanges horodatés directement dans la fiche RDV</p>
+      </div>
+    </div>
+
+    <div class="alert tip" style="margin-top:28px;">
+      <span class="icon">💡</span>
+      <div class="body">
+        <strong>Le client voit et répond depuis son portail</strong>
+        Depuis son espace, il accède au même fil de conversation lié à son RDV. Vous êtes notifié de sa réponse par email si vous n'êtes pas connecté.
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ══ NOTIFICATIONS AUTOMATIQUES ════════════════════════════════════ -->
+<section class="section">
+  <div class="container">
+    <h2>Récapitulatif des notifications automatiques</h2>
+    <p style="margin-bottom:28px;">Ces emails sont envoyés automatiquement par l'application.
+       Vous n'avez rien à faire.</p>
+
+    <table class="ref-table">
+      <thead>
+        <tr>
+          <th>Événement</th>
+          <th>Destinataire</th>
+          <th>Déclencheur</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Confirmation de réservation</strong></td>
+          <td>Client</td>
+          <td>RDV créé en ligne (ou confirmé par le garage)</td>
+        </tr>
+        <tr>
+          <td><strong>Véhicule pris en charge</strong></td>
+          <td>Client</td>
+          <td>Démarrage de l'intervention</td>
+        </tr>
+        <tr>
+          <td><strong>Véhicule prêt</strong></td>
+          <td>Client</td>
+          <td>OR passé en statut TERMINÉ</td>
+        </tr>
+        <tr>
+          <td><strong>Facture disponible</strong></td>
+          <td>Client</td>
+          <td>Facture émise</td>
+        </tr>
+        <tr>
+          <td><strong>Devis prêt à signer</strong></td>
+          <td>Client</td>
+          <td>Devis envoyé depuis l'interface garage</td>
+        </tr>
+        <tr>
+          <td><strong>Nouveau message</strong></td>
+          <td>Client ou Atelier</td>
+          <td>Message envoyé dans la messagerie du RDV</td>
+        </tr>
+        <tr>
+          <td><strong>RDV annulé</strong></td>
+          <td>Client</td>
+          <td>Annulation depuis l'interface garage</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="shot-grid cols-3" style="margin-top:28px;">
+      <div class="shot-item">
+        <div class="thumb">
+          <img src="./CAPTURES PRODUIT/2. Prise de rdv/RDV Confirmé MAIL.png" alt="Email confirmation RDV" />
+        </div>
+        <p>Email — confirmation de RDV</p>
+      </div>
+      <div class="shot-item">
+        <div class="thumb">
+          <img src="./CAPTURES PRODUIT/3. Gestion du RDV/MAIL Véhicule en cours de traitement.png" alt="Email véhicule en cours" />
+        </div>
+        <p>Email — véhicule pris en charge</p>
+      </div>
+      <div class="shot-item">
+        <div class="thumb">
+          <img src="./CAPTURES PRODUIT/3. Gestion du RDV/Mail véhicule terminé.png" alt="Email véhicule terminé" />
+        </div>
+        <p>Email — véhicule prêt</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ MODULE PORTAIL CLIENT (vue atelier) ════════════════════════ -->
+<section class="section section-alt">
+  <div class="container">
+    <h2>Ce que voient vos clients</h2>
+    <p>Vos clients accèdent à leur espace depuis <strong>app.monpetitatelier.fr</strong>.
+       Voici ce qu'ils y trouvent, pour que vous puissiez les accompagner.</p>
+
+    <div class="shot-grid cols-3" style="margin-top:28px;">
+      <div class="shot-item">
+        <div class="thumb">
+          <img src="./CAPTURES PRODUIT/4. Portail client/Accueil portail client.png" alt="Tableau de bord client" />
+        </div>
+        <p>Tableau de bord — résumé de toute l'activité</p>
+      </div>
+      <div class="shot-item">
+        <div class="thumb">
+          <img src="./CAPTURES PRODUIT/4. Portail client/Détail du rdv.png" alt="Détail RDV client" />
+        </div>
+        <p>Détail d'un RDV et accès aux documents</p>
+      </div>
+      <div class="shot-item">
+        <div class="thumb">
+          <img src="./CAPTURES PRODUIT/4. Portail client/Détail facture client.png" alt="Facture côté client" />
+        </div>
+        <p>Consultation et téléchargement de facture</p>
+      </div>
+      <div class="shot-item">
+        <div class="thumb">
+          <img src="./CAPTURES PRODUIT/4. Portail client/Liste factures client.png" alt="Liste factures" />
+        </div>
+        <p>Historique complet des factures</p>
+      </div>
+      <div class="shot-item">
+        <div class="thumb">
+          <img src="./CAPTURES PRODUIT/4. Portail client/Gestion profil client.png" alt="Profil client" />
+        </div>
+        <p>Gestion du profil et des coordonnées</p>
+      </div>
+      <div class="shot-item">
+        <div class="thumb">
+          <img src="./CAPTURES PRODUIT/4. Portail client/Gestion RGPD.png" alt="RGPD client" />
+        </div>
+        <p>Préférences de communication (RGPD)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ ASTUCES ════════════════════════════════════════════════════ -->
+<section class="section" id="tips">
+  <div class="container">
+    <h2>Astuces pour gagner du temps</h2>
+    <p>Les bons réflexes au quotidien pour tirer le maximum de Mon Petit Atelier.</p>
+
+    <div class="tips-row">
+      <div class="tip-card">
+        <div class="tip-icon">⚡</div>
+        <h4>Commencez toujours par confirmer les RDV du matin</h4>
+        <p>Prenez 2 minutes chaque matin pour traiter les demandes en attente. Vos clients sont informés plus vite et votre planning est à jour.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">📋</div>
+        <h4>Utilisez le catalogue pour chaque ligne de devis</h4>
+        <p>Sélectionner depuis le catalogue garantit la cohérence des prix et des taux de TVA. Évitez les saisies libres sauf cas exceptionnels.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">🔗</div>
+        <h4>Naviguez entre les documents liés</h4>
+        <p>Chaque fiche (RDV, OR, devis, facture) affiche les documents associés. Utilisez ces liens pour passer d'un document à l'autre sans repasser par les menus.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">💬</div>
+        <h4>Messagerie avant l'appel téléphonique</h4>
+        <p>Pour les informations simples (heure de récupération, accord sur un travail supplémentaire), préférez la messagerie — tout est archivé.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">🗓️</div>
+        <h4>Ajoutez vos congés dès que vous les connaissez</h4>
+        <p>Bloquez les dates dans Paramètres → Jours de fermeture pour éviter que des clients prennent RDV pendant vos absences.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">📊</div>
+        <h4>Vérifiez les factures impayées chaque semaine</h4>
+        <p>Le tableau de bord affiche le montant total des impayés. Renvoyez les relances depuis la fiche facture en un seul clic.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ══ RÉFÉRENCE RAPIDE ════════════════════════════════════════════ -->
+<section class="section section-alt">
+  <div class="container">
+    <h2>Référence rapide — Navigation</h2>
+    <table class="ref-table" style="margin-top:24px;">
+      <thead>
+        <tr>
+          <th>Menu</th>
+          <th>Ce que vous trouvez</th>
+          <th>Action principale</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>📅 <strong>Planning</strong></td>
+          <td>Vue agenda hebdomadaire de tous les RDV</td>
+          <td>Confirmer, modifier, démarrer un RDV</td>
+        </tr>
+        <tr>
+          <td>📋 <strong>Rendez-vous</strong></td>
+          <td>Liste filtrée de tous les RDV</td>
+          <td>Rechercher, filtrer par statut ou date</td>
+        </tr>
+        <tr>
+          <td>👥 <strong>Clients</strong></td>
+          <td>Base de données clients avec historique</td>
+          <td>Créer, rechercher, consulter l'historique</td>
+        </tr>
+        <tr>
+          <td>🚗 <strong>Véhicules</strong></td>
+          <td>Parc automobile de tous vos clients</td>
+          <td>Ajouter un véhicule, consulter les interventions</td>
+        </tr>
+        <tr>
+          <td>🔧 <strong>Ordres de réparation</strong></td>
+          <td>Liste de tous les OR par statut</td>
+          <td>Créer, mettre à jour le statut, générer facture</td>
+        </tr>
+        <tr>
+          <td>📝 <strong>Devis</strong></td>
+          <td>Liste de tous les devis</td>
+          <td>Créer, envoyer, convertir en OR</td>
+        </tr>
+        <tr>
+          <td>💶 <strong>Factures</strong></td>
+          <td>Liste de toutes les factures</td>
+          <td>Émettre, relancer, marquer comme payée</td>
+        </tr>
+        <tr>
+          <td>📥 <strong>Demandes en attente</strong></td>
+          <td>Réservations en ligne non encore traitées</td>
+          <td>Confirmer ou refuser chaque demande</td>
+        </tr>
+        <tr>
+          <td>👷 <strong>Mécaniciens</strong></td>
+          <td>Équipe de l'atelier</td>
+          <td>Ajouter un compte, voir le planning individuel</td>
+        </tr>
+        <tr>
+          <td>⚙️ <strong>Paramètres</strong></td>
+          <td>Configuration complète de l'atelier</td>
+          <td>Infos, catalogue, disponibilités, fermetures</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  Mon Petit Atelier &copy; 2026 — Guide d'utilisation v1.0 · Document confidentiel
+</footer>
+
+</body>
+</html>
