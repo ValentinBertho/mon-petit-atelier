@@ -155,5 +155,29 @@ Interface intuitive ne nécessitant aucune formation technique approfondie.
 
 ## Conformité et sécurité
 
-- **RGPD** : Conforme aux réglementations européennes sur la protection des données
-- 
+- **RGPD** : Conforme aux réglementations européennes sur la protection des données personnelles
+  - Consentement explicite et gestion des préférences de communication par canal (email, SMS)
+  - Droit d'accès, de rectification et d'effacement des données (droit à l'oubli)
+  - Pseudonymisation des données sensibles
+  - Journalisation des accès et des modifications
+- **Authentification sécurisée** : JSON Web Tokens (JWT) avec rotation des clés et délai d'expiration
+- **Chiffrement** : Communications chiffrées en transit (HTTPS/TLS) et données sensibles chiffrées en base
+- **Rate limiting** : Protection contre les attaques par force brute et les abus d'API
+- **Isolation des données** : Strict cloisonnement multi-tenant — aucun garage n'accède aux données d'un autre
+- **Mots de passe** : Hachage BCrypt, validation de complexité, changement sécurisé avec vérification de l'ancien mot de passe
+- **Logs et traçabilité** : Corrélation des erreurs par ID de corrélation, journalisation structurée pour audit
+
+---
+
+## Conclusion
+
+**Mon Petit Atelier** répond à un besoin concret et mal adressé : offrir aux garages indépendants un outil numérique complet, abordable et simple d'usage, à la hauteur de ce que les grandes franchises utilisent depuis des années.
+
+En couvrant l'intégralité du parcours — du premier contact client à la clôture de la facture — la plateforme supprime les frictions administratives pour permettre aux professionnels de se concentrer sur leur cœur de métier : **la réparation automobile**.
+
+Pour en savoir plus :
+- [Fiche fonctionnalités détaillée](./02-FICHE-FONCTIONNALITES.md)
+- [Spécifications techniques](./03-SPECIFICATIONS-TECHNIQUES.md)
+- [Roadmap produit](./04-ROADMAP.md)
+- [Présentation commerciale](./05-PRESENTATION-COMMERCIALE.md)
+- [Guide d'onboarding](./06-GUIDE-ONBOARDING.md)
