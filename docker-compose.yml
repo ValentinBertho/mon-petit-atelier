@@ -34,7 +34,7 @@ services:
       JWT_SECRET: change-this-to-a-very-long-secret-key-in-production-min-256-bits
       CORS_ORIGINS: http://localhost:4200
     ports:
-      - "8080:8080"
+      - "8081:8080"
 
   frontend:
     build:
