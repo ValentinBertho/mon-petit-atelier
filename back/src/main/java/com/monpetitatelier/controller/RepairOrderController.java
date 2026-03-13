@@ -199,6 +199,11 @@ public class RepairOrderController {
         Quote quote = quoteRepository.findByIdAndGarageId(quoteId, garageId)
                 .orElseThrow(() -> new com.monpetitatelier.exception.ResourceNotFoundException("Quote", "id", quoteId));
 
+        if (quote.getVehicle() == null) {
+            throw new com.monpetitatelier.exception.BadRequestException(
+                    "Le devis " + quote.getQuoteNumber() + " n'a pas de véhicule associé. Veuillez associer un véhicule au devis avant de créer un ordre de réparation.");
+        }
+
         RepairOrder order = RepairOrder.builder()
                 .description("Basé sur le devis " + quote.getQuoteNumber())
                 .notes(quote.getNotes())
