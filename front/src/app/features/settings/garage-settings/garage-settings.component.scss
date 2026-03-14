@@ -361,5 +361,35 @@
 
   .settings-tabs {
     flex-direction: row;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      flex-shrink: 0;
+      font-size: 0.8125rem;
+      padding: 9px 12px;
+      gap: 4px;
+    }
+  }
+
+  .form-actions {
+    flex-direction: column;
+
+    .btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
+  .qr-layout {
+    grid-template-columns: 1fr;
+    gap: var(--sp-4);
+  }
+
+  .qr-poster-card {
+    max-width: 280px;
+    margin: 0 auto;
   }
 }

@@ -234,7 +234,13 @@
 
 .workflow-card { padding: var(--sp-3); margin-bottom: var(--sp-4); }
 .workflow-stepper { display:grid; gap:var(--sp-2); }
-.workflow-stepper-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.workflow-stepper-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  @media (max-width: 480px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
 .workflow-step { text-align:center; border:1px solid var(--border); border-radius:999px; padding:6px 8px; font-size:.78rem; color:var(--text-secondary); }
 .workflow-step.done { border-color: rgba(29,133,58,.35); background: rgba(29,133,58,.09); color:#1d853a; }
 .workflow-step.active { border-color: rgba(232,83,26,.4); background: rgba(232,83,26,.1); color:var(--primary); font-weight:700; }

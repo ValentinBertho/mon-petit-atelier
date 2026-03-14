@@ -1329,11 +1329,24 @@ table {
   }
 
   .hide-mobile { display: none !important; }
+  .show-mobile { display: block !important; }
 
   // Prevent block-level elements from causing horizontal scroll
   // Using targeted selectors instead of * to avoid breaking fixed-width inputs/selects
   img, video, iframe, svg {
     max-width: 100%;
+  }
+
+  // Full-width action rows on mobile
+  .actions-row-mobile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+
+    .btn {
+      width: 100%;
+      justify-content: center;
+    }
   }
 }
 

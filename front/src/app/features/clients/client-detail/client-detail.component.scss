@@ -302,4 +302,21 @@
     flex-direction: column;
     gap: 8px;
   }
+
+  .notes-value {
+    max-width: 100%;
+  }
+
+  .detail-row {
+    flex-direction: column;
+    gap: 4px;
+
+    .detail-label {
+      margin-right: 0;
+    }
+
+    .detail-value {
+      text-align: left;
+    }
+  }
 }
