@@ -225,6 +225,34 @@
   }
 }
 
+// ── Présentation link ──────────────────────────────────────────────────────
+.brand-presentation-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: var(--sp-8);
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: rgba(255, 255, 255, 0.65);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background var(--duration-fast) var(--ease),
+              border-color var(--duration-fast) var(--ease),
+              color var(--duration-fast) var(--ease);
+
+  svg { flex-shrink: 0; color: rgba(255, 255, 255, 0.5); }
+
+  &:hover {
+    background: rgba(232, 83, 26, 0.15);
+    border-color: rgba(232, 83, 26, 0.35);
+    color: rgba(255, 255, 255, 0.9);
+    svg { color: var(--primary); }
+  }
+}
+
 // ── Tablet responsive ──────────────────────────────────────────────────────
 @media (max-width: 900px) {
   .auth-split {

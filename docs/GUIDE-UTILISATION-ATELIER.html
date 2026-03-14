@@ -223,7 +223,47 @@
     /* ── FOOTER ── */
     footer { background:var(--dark); color:rgba(255,255,255,.4); text-align:center; padding:24px; font-size:.78rem; }
 
-    @media print { .side-nav { display:none; } .section { page-break-inside:avoid; } }
+    /* ─── IMAGE VISIBILITY & LIGHTBOX ───────────────────────── */
+    .shot-grid .shot-item .thumb img {
+      height: 240px;
+      width: 100%;
+      object-fit: cover;
+      object-position: top;
+      cursor: zoom-in;
+      transition: filter .2s;
+    }
+    .shot-grid.cols-2 .shot-item .thumb img { height: 300px; }
+    .shot-grid .shot-item .thumb img:hover { filter: brightness(.95); }
+    .shot-wrap img {
+      cursor: zoom-in;
+      transition: transform .25s;
+    }
+    .shot-wrap:hover img { transform: scale(1.015); }
+    .lb {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.9); z-index: 9999;
+      align-items: center; justify-content: center;
+      cursor: zoom-out; padding: 20px;
+    }
+    .lb.open { display: flex; animation: lbIn .18s ease; }
+    @keyframes lbIn { from { opacity:0 } to { opacity:1 } }
+    .lb-img {
+      max-width: 92vw; max-height: 90vh;
+      object-fit: contain; border-radius: 10px;
+      box-shadow: 0 40px 100px rgba(0,0,0,.6); cursor: default;
+    }
+    .lb-close {
+      position: fixed; top: 16px; right: 20px;
+      color: #fff; font-size: 2.5rem; line-height: 1;
+      cursor: pointer; opacity: .7; user-select: none;
+      transition: opacity .15s;
+    }
+    .lb-close:hover { opacity: 1; }
+    .lb-hint {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      color: rgba(255,255,255,.45); font-size: .75rem; white-space: nowrap;
+    }
+    @media print { .side-nav { display:none; } .section { page-break-inside:avoid; } .lb { display:none !important; } }
     @media (max-width:680px) {
       .grid-2,.shot-grid.cols-2,.shot-grid.cols-3,.modules-grid,.tips-row { grid-template-columns:1fr; }
     }
@@ -1187,6 +1227,37 @@
 <footer>
   Mon Petit Atelier &copy; 2026 — Guide d'utilisation v1.0 · Document confidentiel
 </footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true">
+  <span class="lb-close" id="lb-close" aria-label="Fermer">&times;</span>
+  <img class="lb-img" id="lb-img" src="" alt="" />
+  <span class="lb-hint">Cliquez en dehors ou appuyez sur Échap pour fermer</span>
+</div>
+<script>
+(function(){
+  var lb = document.getElementById('lb');
+  var lbImg = document.getElementById('lb-img');
+  function openLb(src, alt) {
+    lbImg.src = src; lbImg.alt = alt || '';
+    lb.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLb() {
+    lb.classList.remove('open');
+    document.body.style.overflow = '';
+    setTimeout(function(){ lbImg.src = ''; }, 200);
+  }
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('img[src*="CAPTURES"]').forEach(function(img) {
+      img.addEventListener('click', function(e) { e.stopPropagation(); openLb(img.src, img.alt); });
+      img.setAttribute('title', 'Cliquer pour agrandir');
+    });
+  });
+  document.getElementById('lb-close').addEventListener('click', closeLb);
+  lb.addEventListener('click', function(e) { if (e.target === lb) closeLb(); });
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeLb(); });
+})();
+</script>
 
 </body>
 </html>
