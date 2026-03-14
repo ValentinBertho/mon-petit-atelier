@@ -270,6 +270,14 @@
   padding: 10px;
 
   qrcode { display: block; }
+
+  // Scale the canvas on all screen sizes
+  ::ng-deep canvas,
+  ::ng-deep img {
+    max-width: 100%;
+    aspect-ratio: 1 / 1;
+    display: block;
+  }
 }
 
 .qr-poster-card__steps {
@@ -386,10 +394,26 @@
   .qr-layout {
     grid-template-columns: 1fr;
     gap: var(--sp-4);
+    // Prevent canvas from expanding the column beyond viewport
+    overflow: hidden;
   }
 
   .qr-poster-card {
     max-width: 280px;
+    width: 100%;
+    min-width: 0;  // grid min-width fix
     margin: 0 auto;
+  }
+
+  .qr-poster-card__qr {
+    margin: 0 8px;
+    padding: 8px;
+  }
+
+  .qr-actions__btns {
+    .btn {
+      flex: 1 1 100%;  // each button full width on mobile
+      justify-content: center;
+    }
   }
 }
