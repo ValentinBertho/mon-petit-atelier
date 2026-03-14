@@ -88,6 +88,79 @@
         </div>
       </div>
 
+      <!-- QR Code Poster -->
+      <div class="qr-section" *ngIf="garage?.slug">
+        <div class="qr-section__header">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+            <rect x="3" y="14" width="7" height="7"/><line x1="14" y1="14" x2="14.01" y2="14"/>
+            <line x1="18" y1="14" x2="18.01" y2="14"/><line x1="14" y1="18" x2="14.01" y2="18"/>
+            <line x1="18" y1="18" x2="18.01" y2="18"/>
+          </svg>
+          Affiche de réservation
+        </div>
+        <p class="qr-section__desc">
+          Partagez ce QR code avec vos clients. En le scannant, ils accèdent directement à votre page de prise de rendez-vous.
+        </p>
+
+        <div class="qr-layout">
+
+          <!-- Poster preview -->
+          <div class="qr-poster-card">
+            <div class="qr-poster-card__bar"></div>
+            <div class="qr-poster-card__name">{{ garage?.name }}</div>
+            <div class="qr-poster-card__tagline">Prenez rendez-vous en ligne</div>
+            <div class="qr-poster-card__sub">24h/24 · 7j/7 · Rapide et gratuit</div>
+            <div class="qr-poster-card__qr" id="qr-code-canvas">
+              <qrcode
+                [qrdata]="publicUrl"
+                [width]="180"
+                [errorCorrectionLevel]="'M'"
+                [colorDark]="'#0f172a'"
+                [colorLight]="'#ffffff'"
+                elementType="canvas">
+              </qrcode>
+            </div>
+            <ol class="qr-poster-card__steps">
+              <li>Scannez le QR code</li>
+              <li>Choisissez votre prestation</li>
+              <li>Sélectionnez un créneau</li>
+              <li>Confirmez votre réservation</li>
+            </ol>
+            <div class="qr-poster-card__footer">Propulsé par <strong>Mon Petit Atelier</strong></div>
+            <div class="qr-poster-card__bar"></div>
+          </div>
+
+          <!-- Actions + tips -->
+          <div class="qr-actions">
+            <p class="qr-actions__desc">
+              Téléchargez l'affiche prête à imprimer ou partagez le QR code seul sur vos réseaux sociaux, cartes de visite et supports de communication.
+            </p>
+            <div class="qr-actions__btns">
+              <button type="button" class="btn btn-primary" (click)="downloadQrPoster()">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                Télécharger l'affiche
+              </button>
+              <button type="button" class="btn btn-secondary" (click)="downloadQrCode()">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+                  <rect x="3" y="14" width="7" height="7"/>
+                </svg>
+                QR code seul (PNG)
+              </button>
+            </div>
+            <div class="qr-tip">
+              <span class="qr-tip__icon">💡</span>
+              <p>Idées de partage : afficher à l'accueil de l'atelier, sur les cartes de visite, dans la signature email, ou en story sur vos réseaux sociaux.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
       <div class="form-actions">
         <button type="submit" class="btn btn-primary" [disabled]="saving || form.invalid">
           {{ saving ? 'Enregistrement...' : 'Enregistrer les modifications' }}

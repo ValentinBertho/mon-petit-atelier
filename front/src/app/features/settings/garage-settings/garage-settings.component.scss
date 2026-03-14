@@ -191,7 +191,163 @@
   flex-shrink: 0;
 }
 
-// Responsive
+// ── QR Code Poster ────────────────────────────────────────────────────────
+.qr-section {
+  margin-top: var(--sp-5);
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--border);
+}
+
+.qr-section__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: var(--sp-2);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+
+  svg { color: var(--text-muted); flex-shrink: 0; }
+}
+
+.qr-section__desc {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  margin-bottom: var(--sp-5);
+}
+
+.qr-layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: var(--sp-6);
+  align-items: start;
+}
+
+// Poster preview card (dark, mirrors the generated poster)
+.qr-poster-card {
+  background: #0f172a;
+  border-radius: 14px;
+  overflow: hidden;
+  padding: 0 0 4px;
+  box-shadow: 0 8px 32px rgba(0,0,0,.18);
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.qr-poster-card__bar {
+  height: 6px;
+  background: var(--primary);
+}
+
+.qr-poster-card__name {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #fff;
+  margin: 14px 12px 4px;
+  line-height: 1.25;
+}
+
+.qr-poster-card__tagline {
+  font-size: 0.75rem;
+  color: rgba(255,255,255,.65);
+  margin-bottom: 2px;
+}
+
+.qr-poster-card__sub {
+  font-size: 0.65rem;
+  color: rgba(255,255,255,.45);
+  margin-bottom: 10px;
+}
+
+.qr-poster-card__qr {
+  display: flex;
+  justify-content: center;
+  background: #fff;
+  margin: 0 16px;
+  border-radius: 8px;
+  padding: 10px;
+
+  qrcode { display: block; }
+}
+
+.qr-poster-card__steps {
+  list-style: none;
+  counter-reset: steps;
+  padding: 10px 14px 4px;
+  margin: 0;
+  text-align: left;
+
+  li {
+    counter-increment: steps;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.7rem;
+    color: rgba(255,255,255,.75);
+    padding: 4px 0;
+
+    &::before {
+      content: counter(steps);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.6rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+  }
+}
+
+.qr-poster-card__footer {
+  font-size: 0.6rem;
+  color: rgba(255,255,255,.3);
+  padding: 8px 0 10px;
+
+  strong { font-weight: 600; }
+}
+
+// Actions panel
+.qr-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.qr-actions__desc {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.qr-actions__btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.qr-tip {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: var(--bg-sunken);
+  border-radius: var(--radius-md);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+
+  p { font-size: 0.8125rem; color: var(--text-secondary); margin: 0; line-height: 1.5; }
+}
+
+.qr-tip__icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+
+// ── Responsive
 @media (max-width: 768px) {
   .service-item {
     flex-direction: column;
