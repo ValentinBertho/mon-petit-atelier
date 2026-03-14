@@ -2,7 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { QRCodeComponent } from 'angularx-qrcode';
+import { QRCodeModule } from 'angularx-qrcode';
 import { GarageService } from '../../../core/services/garage.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Garage, GarageServiceModel, WorkshopCatalogItem } from '../../../core/models/garage.model';
@@ -10,7 +10,7 @@ import { Garage, GarageServiceModel, WorkshopCatalogItem } from '../../../core/m
 @Component({
   selector: 'app-garage-settings',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, QRCodeComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, QRCodeModule],
   templateUrl: './garage-settings.component.html',
   styleUrl: './garage-settings.component.scss'
 })
