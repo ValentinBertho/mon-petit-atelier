@@ -98,11 +98,14 @@
 @media (max-width: 768px) {
   .modal-backdrop {
     padding: 0;
+    align-items: flex-end;  // anchor to bottom
   }
 
   .modal-dialog {
-    max-height: 100vh;
-    border-radius: 0;
+    max-height: 92vh;
+    width: 100%;
+    margin: 0;
+    animation: slideInUp var(--duration-slow) var(--ease);
 
     &.modal-sm,
     &.modal-md,
@@ -113,6 +116,40 @@
   }
 
   .modal-content {
-    border-radius: 0;
+    border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+    // Drag indicator
+    &::before {
+      content: '';
+      display: block;
+      width: 36px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--border-strong);
+      margin: 12px auto 0;
+    }
+  }
+
+  .modal-header {
+    padding: var(--sp-4) var(--sp-5);
+  }
+
+  .modal-body {
+    padding: var(--sp-4) var(--sp-5);
+    overflow-y: auto;
+    // Safe area inset for notch phones
+    padding-bottom: calc(var(--sp-4) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .modal-footer {
+    padding: var(--sp-4) var(--sp-5);
+    padding-bottom: calc(var(--sp-4) + env(safe-area-inset-bottom, 0px));
+    flex-direction: column-reverse;
+    gap: var(--sp-2);
+
+    .btn {
+      width: 100%;
+      justify-content: center;
+      min-height: 50px;
+    }
   }
 }

@@ -190,12 +190,53 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 600px) {
+  .auth-split {
+    background: var(--sidebar-bg, #0f172a);
+  }
+
+  .auth-brand-panel {
+    padding: calc(env(safe-area-inset-top, 24px) + 16px) 20px 20px;
+    min-height: auto;
+  }
+
+  .brand-title {
+    font-size: 1.375rem;
+    margin-bottom: 0;
+  }
+
+  .brand-tagline {
+    font-size: 0.875rem;
+    margin-bottom: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
   .auth-form-panel {
-    padding: 24px 16px;
+    flex: 1;
+    padding: 0;
+    background: transparent;
+    align-items: flex-start;
+  }
+
+  .auth-form-wrapper {
+    max-width: none;
+    width: 100%;
+    background: var(--bg, #f8fafc);
+    border-radius: 28px 28px 0 0;
+    padding: 28px 20px calc(env(safe-area-inset-bottom, 0px) + 28px);
+    box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.25);
+    animation: slideUp 400ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+
+    @keyframes slideUp {
+      from { transform: translateY(40px); opacity: 0; }
+      to   { transform: translateY(0); opacity: 1; }
+    }
   }
 
   .auth-heading h2 {
-    font-size: 1.25rem;
+    font-size: 1.375rem;
   }
 }
