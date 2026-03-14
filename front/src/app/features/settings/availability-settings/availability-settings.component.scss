@@ -234,4 +234,14 @@
   .time-separator {
     display: none;
   }
+
+  .form-actions {
+    flex-direction: column;
+
+    .btn {
+      width: 100%;
+      justify-content: center;
+      min-height: 46px;
+    }
+  }
 }
