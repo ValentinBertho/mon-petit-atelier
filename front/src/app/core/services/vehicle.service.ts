@@ -34,7 +34,15 @@ export class VehicleService {
     return this.http.put<Vehicle>(`${this.apiUrl}/garages/${garageId}/vehicles/${id}`, vehicle);
   }
 
-  deleteVehicle(garageId: string, id: string): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/garages/${garageId}/vehicles/${id}`);
+  archiveVehicle(garageId: string, id: string): Observable<Vehicle> {
+    return this.http.patch<Vehicle>(`${this.apiUrl}/garages/${garageId}/vehicles/${id}/archive`, {});
+  }
+
+  restoreVehicle(garageId: string, id: string): Observable<Vehicle> {
+    return this.http.patch<Vehicle>(`${this.apiUrl}/garages/${garageId}/vehicles/${id}/restore`, {});
+  }
+
+  getArchivedVehicles(garageId: string): Observable<Vehicle[]> {
+    return this.http.get<Vehicle[]>(`${this.apiUrl}/garages/${garageId}/vehicles/archived`);
   }
 }

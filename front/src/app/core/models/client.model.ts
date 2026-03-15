@@ -10,6 +10,9 @@ export interface Client {
   notes: string;
   vehicleCount: number;
   createdAt: string;
+  wasExisting?: boolean;
+  archived?: boolean;
+  archivedAt?: string;
 }
 
 export interface ClientRequest {

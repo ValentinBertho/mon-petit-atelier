@@ -56,6 +56,9 @@ public class AdminController {
     private final AppointmentMessageRepository appointmentMessageRepository;
     private final ClientRepository clientRepository;
     private final AuthService authService;
+    private final com.monpetitatelier.service.ClientService clientService;
+    private final com.monpetitatelier.service.VehicleService vehicleService;
+    private final com.monpetitatelier.repository.VehicleRepository vehicleRepository;
     private final RepairOrderRepository repairOrderRepository;
     private final QuoteRepository quoteRepository;
     private final InvoiceRepository invoiceRepository;
@@ -525,5 +528,68 @@ public class AdminController {
         map.put("garageName", user.getGarage() != null ? user.getGarage().getName() : null);
         map.put("createdAt", user.getCreatedAt());
         return map;
+    }
+
+    // ---- Archive management ----
+
+    @GetMapping("/garages/{garageId}/clients/archived")
+    public ResponseEntity<List<Map<String, Object>>> getArchivedClients(@PathVariable UUID garageId) {
+        List<Map<String, Object>> list = clientRepository.findArchivedByGarageId(garageId).stream()
+                .map(c -> {
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("id", c.getId());
+                    m.put("firstName", c.getFirstName());
+                    m.put("lastName", c.getLastName());
+                    m.put("email", c.getEmail());
+                    m.put("phone", c.getPhone());
+                    m.put("city", c.getCity());
+                    m.put("archivedAt", c.getArchivedAt());
+                    return m;
+                }).collect(Collectors.toList());
+        return ResponseEntity.ok(list);
+    }
+
+    @DeleteMapping("/garages/{garageId}/clients/{id}")
+    @Transactional
+    public ResponseEntity<Void> hardDeleteClient(@PathVariable UUID garageId, @PathVariable UUID id) {
+        clientService.hardDeleteClient(id, garageId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/garages/{garageId}/clients/{id}/restore")
+    @Transactional
+    public ResponseEntity<Void> restoreClient(@PathVariable UUID garageId, @PathVariable UUID id) {
+        clientService.restoreClient(id, garageId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/garages/{garageId}/vehicles/archived")
+    public ResponseEntity<List<Map<String, Object>>> getArchivedVehicles(@PathVariable UUID garageId) {
+        List<Map<String, Object>> list = vehicleRepository.findArchivedByGarageId(garageId).stream()
+                .map(v -> {
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("id", v.getId());
+                    m.put("registrationNumber", v.getRegistrationNumber());
+                    m.put("brand", v.getBrand());
+                    m.put("model", v.getModel());
+                    m.put("clientFullName", v.getClient() != null ? v.getClient().getFirstName() + " " + v.getClient().getLastName() : null);
+                    m.put("archivedAt", v.getArchivedAt());
+                    return m;
+                }).collect(Collectors.toList());
+        return ResponseEntity.ok(list);
+    }
+
+    @DeleteMapping("/garages/{garageId}/vehicles/{id}")
+    @Transactional
+    public ResponseEntity<Void> hardDeleteVehicle(@PathVariable UUID garageId, @PathVariable UUID id) {
+        vehicleService.hardDeleteVehicle(id, garageId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/garages/{garageId}/vehicles/{id}/restore")
+    @Transactional
+    public ResponseEntity<Void> restoreVehicle(@PathVariable UUID garageId, @PathVariable UUID id) {
+        vehicleService.restoreVehicle(id, garageId);
+        return ResponseEntity.noContent().build();
     }
 }

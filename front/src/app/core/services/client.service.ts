@@ -34,7 +34,15 @@ export class ClientService {
     return this.http.put<Client>(`${this.apiUrl}/garages/${garageId}/clients/${id}`, client);
   }
 
-  deleteClient(garageId: string, id: string): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/garages/${garageId}/clients/${id}`);
+  archiveClient(garageId: string, id: string): Observable<Client> {
+    return this.http.patch<Client>(`${this.apiUrl}/garages/${garageId}/clients/${id}/archive`, {});
+  }
+
+  restoreClient(garageId: string, id: string): Observable<Client> {
+    return this.http.patch<Client>(`${this.apiUrl}/garages/${garageId}/clients/${id}/restore`, {});
+  }
+
+  getArchivedClients(garageId: string): Observable<Client[]> {
+    return this.http.get<Client[]>(`${this.apiUrl}/garages/${garageId}/clients/archived`);
   }
 }

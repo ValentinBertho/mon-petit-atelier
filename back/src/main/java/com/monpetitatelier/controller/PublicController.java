@@ -250,7 +250,7 @@ public class PublicController {
                 .email(reservation.getEmail())
                 .phone(reservation.getPhone())
                 .build();
-        return clientService.createClient(garage.getId(), newClient);
+        return clientService.createClient(garage.getId(), newClient).client();
     }
 
     private void handleClientAuthentication(Client client, Appointment appointment, Garage garage) {

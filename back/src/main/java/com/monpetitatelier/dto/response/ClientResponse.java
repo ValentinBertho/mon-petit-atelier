@@ -35,4 +35,10 @@ public class ClientResponse {
     private int vehicleCount;
 
     private LocalDateTime createdAt;
+
+    private boolean wasExisting;
+
+    private boolean archived;
+
+    private LocalDateTime archivedAt;
 }

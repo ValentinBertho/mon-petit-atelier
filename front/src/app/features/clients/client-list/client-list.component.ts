@@ -22,7 +22,10 @@ export class ClientListComponent implements OnInit, OnDestroy {
   private toastService = inject(ToastService);
 
   clients: Client[] = [];
+  archivedClients: Client[] = [];
+  showArchived = false;
   loading = true;
+  loadingArchived = false;
   error = '';
   searchQuery = '';
   page = 0;
@@ -120,20 +123,57 @@ export class ClientListComponent implements OnInit, OnDestroy {
     this.loadClients();
   }
 
-  deleteClient(client: Client): void {
+  archiveClient(client: Client): void {
     const fullName = `${client.firstName} ${client.lastName}`;
-    if (!confirm(`Supprimer le client "${fullName}" ? Cette action est irréversible.`)) return;
+    if (!confirm(`Archiver le client "${fullName}" ? Il sera masqué de votre liste et pourra être restauré.`)) return;
 
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
-    this.clientService.deleteClient(garageId, client.id).subscribe({
+    this.clientService.archiveClient(garageId, client.id).subscribe({
       next: () => {
-        this.toastService.success('Client supprimé');
+        this.toastService.success('Client archivé');
         this.loadClients();
       },
       error: () => {
-        this.toastService.error('Impossible de supprimer ce client. Il a peut-être des rendez-vous ou véhicules associés.');
+        this.toastService.error('Impossible d\'archiver ce client.');
+      }
+    });
+  }
+
+  toggleArchived(): void {
+    this.showArchived = !this.showArchived;
+    if (this.showArchived) {
+      this.loadArchivedClients();
+    }
+  }
+
+  loadArchivedClients(): void {
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.loadingArchived = true;
+    this.clientService.getArchivedClients(garageId).subscribe({
+      next: (data) => {
+        this.archivedClients = data || [];
+        this.loadingArchived = false;
+      },
+      error: () => {
+        this.loadingArchived = false;
+      }
+    });
+  }
+
+  restoreClient(client: Client): void {
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.clientService.restoreClient(garageId, client.id).subscribe({
+      next: () => {
+        this.toastService.success('Client restauré');
+        this.loadArchivedClients();
+        this.loadClients();
+      },
+      error: () => {
+        this.toastService.error('Impossible de restaurer ce client.');
       }
     });
   }

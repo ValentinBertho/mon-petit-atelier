@@ -28,6 +28,7 @@ export class ClientFormComponent implements OnInit {
   loading = false;
   saving = false;
   error = '';
+  existingClientLoaded = false;
   addVehicle = false;
 
   fuelTypes = ['ESSENCE', 'DIESEL', 'HYBRIDE', 'ELECTRIQUE', 'GPL', 'AUTRE'];
@@ -108,12 +109,19 @@ export class ClientFormComponent implements OnInit {
 
     obs.subscribe({
       next: (client) => {
+        if (!this.isEdit && client.wasExisting) {
+          this.saving = false;
+          this.existingClientLoaded = true;
+          this.form.patchValue(client);
+          this.clientId = client.id;
+          this.isEdit = true;
+          return;
+        }
         if (!this.isEdit && this.addVehicle && this.vehicleForm.valid) {
           const vehicleData = { ...this.vehicleForm.value, clientId: client.id };
           this.vehicleService.createVehicle(garageId, vehicleData).subscribe({
             next: () => this.router.navigate(['/clients', client.id]),
             error: () => {
-              // Client created but vehicle failed — still navigate to client
               this.router.navigate(['/clients', client.id]);
             }
           });

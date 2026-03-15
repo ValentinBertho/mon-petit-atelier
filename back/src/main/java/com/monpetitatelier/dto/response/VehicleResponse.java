@@ -45,4 +45,10 @@ public class VehicleResponse {
     private String clientFullName;
 
     private LocalDateTime createdAt;
+
+    private boolean wasExisting;
+
+    private boolean archived;
+
+    private LocalDateTime archivedAt;
 }

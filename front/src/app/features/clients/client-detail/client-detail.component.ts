@@ -165,17 +165,17 @@ export class ClientDetailComponent implements OnInit {
     return statusLabels[status] || status;
   }
 
-  deleteClient(): void {
+  archiveClient(): void {
     if (!this.client) return;
     const fullName = `${this.client.firstName} ${this.client.lastName}`;
-    if (!confirm(`Supprimer le client "${fullName}" ? Cette action est irreversible.`)) return;
+    if (!confirm(`Archiver le client "${fullName}" ? Il sera masqué de votre liste et pourra être restauré.`)) return;
 
-    this.clientService.deleteClient(this.garageId, this.clientId).subscribe({
+    this.clientService.archiveClient(this.garageId, this.clientId).subscribe({
       next: () => {
         this.router.navigate(['/clients']);
       },
       error: () => {
-        this.error = 'Impossible de supprimer ce client.';
+        this.error = 'Impossible d\'archiver ce client.';
       }
     });
   }
