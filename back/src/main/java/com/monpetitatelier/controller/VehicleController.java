@@ -147,11 +147,25 @@ public class VehicleController {
         return ResponseEntity.ok(mapToResponse(updated));
     }
 
-    @DeleteMapping("/{id}")
+    @PatchMapping("/{id}/archive")
     @Transactional
-    public ResponseEntity<Void> deleteVehicle(@PathVariable UUID garageId, @PathVariable UUID id) {
-        vehicleService.deleteVehicle(id, garageId);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<VehicleResponse> archiveVehicle(@PathVariable UUID garageId, @PathVariable UUID id) {
+        Vehicle archived = vehicleService.archiveVehicle(id, garageId);
+        return ResponseEntity.ok(mapToResponse(archived));
+    }
+
+    @PatchMapping("/{id}/restore")
+    @Transactional
+    public ResponseEntity<VehicleResponse> restoreVehicle(@PathVariable UUID garageId, @PathVariable UUID id) {
+        Vehicle restored = vehicleService.restoreVehicle(id, garageId);
+        return ResponseEntity.ok(mapToResponse(restored));
+    }
+
+    @GetMapping("/archived")
+    public ResponseEntity<List<VehicleResponse>> listArchivedVehicles(@PathVariable UUID garageId) {
+        List<Vehicle> vehicles = vehicleService.getArchivedVehicles(garageId);
+        List<VehicleResponse> responses = vehicles.stream().map(this::mapToResponse).collect(Collectors.toList());
+        return ResponseEntity.ok(responses);
     }
 
     @GetMapping("/client/{clientId}")
@@ -175,7 +189,10 @@ public class VehicleController {
                 .nextMotDate(vehicle.getNextMotDate()).nextServiceDate(vehicle.getNextServiceDate()).notes(vehicle.getNotes())
                 .clientId(vehicle.getClient() != null ? vehicle.getClient().getId() : null)
                 .clientFullName(vehicle.getClient() != null ? vehicle.getClient().getFirstName() + " " + vehicle.getClient().getLastName() : null)
-                .createdAt(vehicle.getCreatedAt()).build();
+                .createdAt(vehicle.getCreatedAt())
+                .archived(vehicle.isArchived())
+                .archivedAt(vehicle.getArchivedAt())
+                .build();
     }
 
     private RepairOrderResponse mapToRepairOrderResponse(RepairOrder ro) {

@@ -152,6 +152,26 @@ public class ClientPortalController {
         return ResponseEntity.ok(result);
     }
 
+    // PATCH /client-portal/vehicles/{id}/archive - Archive vehicle (soft delete by client)
+    @PatchMapping("/vehicles/{id}/archive")
+    @Transactional
+    public ResponseEntity<Map<String, String>> archiveVehicle(@AuthenticationPrincipal UserPrincipal principal,
+                                                               @PathVariable UUID id) {
+        Client client = getClientByUser(principal);
+        Vehicle vehicle = vehicleRepository.findById(id)
+                .orElseThrow(() -> new com.monpetitatelier.exception.ResourceNotFoundException("Vehicle", "id", id));
+
+        if (!vehicle.getClient().getId().equals(client.getId())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("error", "Vous n'êtes pas autorisé à modifier ce véhicule"));
+        }
+
+        vehicle.setArchived(true);
+        vehicle.setArchivedAt(java.time.LocalDateTime.now());
+        vehicleRepository.save(vehicle);
+        return ResponseEntity.ok(Map.of("message", "Véhicule archivé avec succès"));
+    }
+
     // GET /client-portal/appointments
     @GetMapping("/appointments")
     public ResponseEntity<List<Map<String, Object>>> getAppointments(@AuthenticationPrincipal UserPrincipal principal) {

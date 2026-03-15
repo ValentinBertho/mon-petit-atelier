@@ -169,8 +169,30 @@ public class ClientService {
     }
 
     @Transactional
-    public void deleteClient(UUID id, UUID garageId) {
+    public Client archiveClient(UUID id, UUID garageId) {
         Client client = getClientById(id, garageId);
+        client.setArchived(true);
+        client.setArchivedAt(java.time.LocalDateTime.now());
+        return clientRepository.save(client);
+    }
+
+    @Transactional
+    public Client restoreClient(UUID id, UUID garageId) {
+        Client client = clientRepository.findByIdAndGarageId(id, garageId)
+                .orElseThrow(() -> new ResourceNotFoundException("Client", "id", id));
+        client.setArchived(false);
+        client.setArchivedAt(null);
+        return clientRepository.save(client);
+    }
+
+    public List<Client> getArchivedClients(UUID garageId) {
+        return clientRepository.findArchivedByGarageId(garageId);
+    }
+
+    @Transactional
+    public void hardDeleteClient(UUID id, UUID garageId) {
+        Client client = clientRepository.findByIdAndGarageId(id, garageId)
+                .orElseThrow(() -> new ResourceNotFoundException("Client", "id", id));
         clientRepository.delete(client);
     }
 

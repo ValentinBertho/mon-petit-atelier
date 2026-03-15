@@ -22,7 +22,10 @@ export class VehicleListComponent implements OnInit {
 
   allVehicles: Vehicle[] = [];
   filteredVehicles: Vehicle[] = [];
+  archivedVehicles: Vehicle[] = [];
+  showArchived = false;
   loading = true;
+  loadingArchived = false;
   error = '';
   searchQuery = '';
 
@@ -88,20 +91,55 @@ export class VehicleListComponent implements OnInit {
     return icons[vehicleType || 'AUTO'] || '🚗';
   }
 
-  deleteVehicle(vehicle: Vehicle): void {
+  archiveVehicle(vehicle: Vehicle): void {
     const label = `${vehicle.registrationNumber} (${vehicle.brand || ''} ${vehicle.model || ''})`.trim();
-    if (!confirm(`Supprimer le véhicule "${label}" ? Cette action est irréversible.`)) return;
+    if (!confirm(`Archiver le véhicule "${label}" ? Il sera masqué de votre liste et pourra être restauré.`)) return;
 
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
-    this.vehicleService.deleteVehicle(garageId, vehicle.id).subscribe({
+    this.vehicleService.archiveVehicle(garageId, vehicle.id).subscribe({
       next: () => {
-        this.toastService.success('Véhicule supprimé');
+        this.toastService.success('Véhicule archivé');
         this.loadVehicles();
       },
       error: () => {
-        this.toastService.error('Impossible de supprimer ce véhicule. Il a peut-être des rendez-vous associés.');
+        this.toastService.error('Impossible d\'archiver ce véhicule.');
+      }
+    });
+  }
+
+  toggleArchived(): void {
+    this.showArchived = !this.showArchived;
+    if (this.showArchived) {
+      this.loadArchivedVehicles();
+    }
+  }
+
+  loadArchivedVehicles(): void {
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.loadingArchived = true;
+    this.vehicleService.getArchivedVehicles(garageId).subscribe({
+      next: (data) => {
+        this.archivedVehicles = data || [];
+        this.loadingArchived = false;
+      },
+      error: () => { this.loadingArchived = false; }
+    });
+  }
+
+  restoreVehicle(vehicle: Vehicle): void {
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.vehicleService.restoreVehicle(garageId, vehicle.id).subscribe({
+      next: () => {
+        this.toastService.success('Véhicule restauré');
+        this.loadArchivedVehicles();
+        this.loadVehicles();
+      },
+      error: () => {
+        this.toastService.error('Impossible de restaurer ce véhicule.');
       }
     });
   }

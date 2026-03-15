@@ -41,8 +41,8 @@ export class ClientPortalService {
     return this.http.put<any>(`${this.apiUrl}/vehicles/${id}`, vehicle);
   }
 
-  deleteVehicle(id: string): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/vehicles/${id}`);
+  archiveVehicle(id: string): Observable<any> {
+    return this.http.patch<any>(`${this.apiUrl}/vehicles/${id}/archive`, {});
   }
 
   getAppointments(): Observable<any[]> {

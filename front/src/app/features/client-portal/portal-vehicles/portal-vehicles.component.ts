@@ -147,16 +147,16 @@ export class PortalVehiclesComponent implements OnInit {
   }
 
   deleteVehicle(vehicle: any): void {
-    if (!confirm(`Êtes-vous sûr de vouloir supprimer ce véhicule ${vehicle.brand} ${vehicle.model} ?`)) {
+    if (!confirm(`Archiver ce véhicule (${vehicle.brand} ${vehicle.model}) ? Il ne sera plus visible mais vos données seront conservées.`)) {
       return;
     }
 
-    this.portalService.deleteVehicle(vehicle.id).subscribe({
+    this.portalService.archiveVehicle(vehicle.id).subscribe({
       next: () => {
         this.loadVehicles();
       },
       error: (err) => {
-        alert('Erreur lors de la suppression du véhicule');
+        alert('Erreur lors de l\'archivage du véhicule');
         console.error(err);
       }
     });

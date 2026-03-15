@@ -75,6 +75,13 @@ public class Client extends BaseEntity {
     @Builder.Default
     private boolean anonymized = false;
 
+    @Column(name = "archived")
+    @Builder.Default
+    private boolean archived = false;
+
+    @Column(name = "archived_at")
+    private LocalDateTime archivedAt;
+
     // New many-to-many relationship with Garage
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(

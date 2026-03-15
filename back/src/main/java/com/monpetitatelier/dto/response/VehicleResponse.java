@@ -47,4 +47,8 @@ public class VehicleResponse {
     private LocalDateTime createdAt;
 
     private boolean wasExisting;
+
+    private boolean archived;
+
+    private LocalDateTime archivedAt;
 }

@@ -80,17 +80,17 @@ export class VehicleDetailComponent implements OnInit {
     });
   }
 
-  deleteVehicle(): void {
+  archiveVehicle(): void {
     if (!this.vehicle) return;
     const vehicleInfo = `${this.vehicle.brand} ${this.vehicle.model} (${this.vehicle.registrationNumber})`;
-    if (!confirm(`Supprimer le véhicule "${vehicleInfo}" ? Cette action est irréversible.`)) return;
+    if (!confirm(`Archiver le véhicule "${vehicleInfo}" ? Il sera masqué de votre liste et pourra être restauré.`)) return;
 
-    this.vehicleService.deleteVehicle(this.garageId, this.vehicleId).subscribe({
+    this.vehicleService.archiveVehicle(this.garageId, this.vehicleId).subscribe({
       next: () => {
         this.router.navigate(['/vehicles']);
       },
       error: () => {
-        this.error = 'Impossible de supprimer ce véhicule.';
+        this.error = 'Impossible d\'archiver ce véhicule.';
       }
     });
   }

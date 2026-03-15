@@ -134,8 +134,30 @@ public class VehicleService {
     }
 
     @Transactional
-    public void deleteVehicle(UUID id, UUID garageId) {
+    public Vehicle archiveVehicle(UUID id, UUID garageId) {
         Vehicle vehicle = getVehicleById(id, garageId);
+        vehicle.setArchived(true);
+        vehicle.setArchivedAt(java.time.LocalDateTime.now());
+        return vehicleRepository.save(vehicle);
+    }
+
+    @Transactional
+    public Vehicle restoreVehicle(UUID id, UUID garageId) {
+        Vehicle vehicle = vehicleRepository.findByIdAndGarageId(id, garageId)
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicle", "id", id));
+        vehicle.setArchived(false);
+        vehicle.setArchivedAt(null);
+        return vehicleRepository.save(vehicle);
+    }
+
+    public List<Vehicle> getArchivedVehicles(UUID garageId) {
+        return vehicleRepository.findArchivedByGarageId(garageId);
+    }
+
+    @Transactional
+    public void hardDeleteVehicle(UUID id, UUID garageId) {
+        Vehicle vehicle = vehicleRepository.findByIdAndGarageId(id, garageId)
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicle", "id", id));
         vehicleRepository.delete(vehicle);
     }
 }

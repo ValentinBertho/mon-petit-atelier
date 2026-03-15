@@ -107,12 +107,29 @@ public class ClientController {
         return ResponseEntity.ok(mapToResponse(updated));
     }
 
-    @DeleteMapping("/{id}")
+    @PatchMapping("/{id}/archive")
     @Transactional
-    public ResponseEntity<Void> deleteClient(@PathVariable UUID garageId,
-                                             @PathVariable UUID id) {
-        clientService.deleteClient(id, garageId);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<ClientResponse> archiveClient(@PathVariable UUID garageId,
+                                                        @PathVariable UUID id) {
+        Client archived = clientService.archiveClient(id, garageId);
+        return ResponseEntity.ok(mapToResponse(archived));
+    }
+
+    @PatchMapping("/{id}/restore")
+    @Transactional
+    public ResponseEntity<ClientResponse> restoreClient(@PathVariable UUID garageId,
+                                                        @PathVariable UUID id) {
+        Client restored = clientService.restoreClient(id, garageId);
+        return ResponseEntity.ok(mapToResponse(restored));
+    }
+
+    @GetMapping("/archived")
+    public ResponseEntity<List<ClientResponse>> listArchivedClients(@PathVariable UUID garageId) {
+        List<Client> clients = clientService.getArchivedClients(garageId);
+        List<ClientResponse> responses = clients.stream()
+                .map(this::mapToArchivedResponse)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(responses);
     }
 
     @GetMapping("/{clientId}/repair-orders")
@@ -158,6 +175,23 @@ public class ClientController {
                 .notes(client.getNotes())
                 .vehicleCount(client.getVehicles() != null ? client.getVehicles().size() : 0)
                 .createdAt(client.getCreatedAt())
+                .archived(client.isArchived())
+                .archivedAt(client.getArchivedAt())
+                .build();
+    }
+
+    private ClientResponse mapToArchivedResponse(Client client) {
+        return ClientResponse.builder()
+                .id(client.getId())
+                .firstName(client.getFirstName())
+                .lastName(client.getLastName())
+                .email(client.getEmail())
+                .phone(client.getPhone())
+                .city(client.getCity())
+                .vehicleCount(client.getVehicles() != null ? client.getVehicles().size() : 0)
+                .createdAt(client.getCreatedAt())
+                .archived(true)
+                .archivedAt(client.getArchivedAt())
                 .build();
     }
 

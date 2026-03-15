@@ -13,9 +13,11 @@ import java.util.UUID;
 @Repository
 public interface VehicleRepository extends JpaRepository<Vehicle, UUID> {
 
-    List<Vehicle> findByClientId(UUID clientId);
+    @Query("SELECT v FROM Vehicle v WHERE v.client.id = :clientId AND v.archived = false")
+    List<Vehicle> findByClientId(@Param("clientId") UUID clientId);
 
-    List<Vehicle> findByGarageId(UUID garageId);
+    @Query("SELECT v FROM Vehicle v WHERE v.garage.id = :garageId AND v.archived = false")
+    List<Vehicle> findByGarageId(@Param("garageId") UUID garageId);
 
     Optional<Vehicle> findByIdAndGarageId(UUID id, UUID garageId);
 
@@ -26,9 +28,13 @@ public interface VehicleRepository extends JpaRepository<Vehicle, UUID> {
     Optional<Vehicle> findByCleanedRegistrationNumber(@Param("cleanedNumber") String cleanedNumber);
 
     @Query("SELECT v FROM Vehicle v WHERE v.garage.id = :garageId AND " +
-            "UPPER(REPLACE(REPLACE(REPLACE(v.registrationNumber, '-', ''), '.', ''), ' ', '')) = :cleanedNumber")
+            "UPPER(REPLACE(REPLACE(REPLACE(v.registrationNumber, '-', ''), '.', ''), ' ', '')) = :cleanedNumber AND v.archived = false")
     Optional<Vehicle> findByGarageIdAndCleanedRegistrationNumber(@Param("garageId") UUID garageId,
                                                                   @Param("cleanedNumber") String cleanedNumber);
 
-    long countByGarageId(UUID garageId);
+    @Query("SELECT COUNT(v) FROM Vehicle v WHERE v.garage.id = :garageId AND v.archived = false")
+    long countByGarageId(@Param("garageId") UUID garageId);
+
+    @Query("SELECT v FROM Vehicle v WHERE v.garage.id = :garageId AND v.archived = true ORDER BY v.archivedAt DESC")
+    List<Vehicle> findArchivedByGarageId(@Param("garageId") UUID garageId);
 }
