@@ -263,7 +263,75 @@
       position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
       color: rgba(255,255,255,.45); font-size: .75rem; white-space: nowrap;
     }
-    @media print { .side-nav { display:none; } .section { page-break-inside:avoid; } .lb { display:none !important; } }
+    @media print {
+      @page { size: A4; margin: 15mm 18mm; }
+
+      /* Masquer les éléments interactifs */
+      .side-nav,
+      .lb { display: none !important; }
+
+      /* Base */
+      body { color: #1a1a2e !important; background: #fff !important; font-size: 10pt; }
+      p { color: #475569 !important; }
+
+      /* Couverture */
+      .cover {
+        padding: 32px 0 28px;
+        overflow: visible;
+        page-break-after: always;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .cover h1 { font-size: 20pt; }
+      .cover-lead { font-size: 10pt; }
+      .cover-inner, .container { padding: 0 24px; }
+
+      /* Grille modules cover → 4 colonnes conservées si possible, sinon 2 */
+      .modules-grid { grid-template-columns: repeat(4, 1fr) !important; gap: 8px; }
+      .mod-chip { padding: 8px 6px; }
+      .mod-chip .label { font-size: .65rem; }
+
+      /* Sections */
+      .section { padding: 28px 0; page-break-inside: avoid; }
+
+      /* En-têtes de module */
+      .mod-header { page-break-inside: avoid; margin-bottom: 24px; }
+
+      /* Grilles 2 colonnes → colonne unique */
+      .grid-2 { grid-template-columns: 1fr !important; gap: 16px; }
+
+      /* Grilles de captures → 2 colonnes max */
+      .shot-grid.cols-2 { grid-template-columns: repeat(2, 1fr) !important; }
+      .shot-grid.cols-3 { grid-template-columns: repeat(2, 1fr) !important; }
+
+      /* Images : pleine hauteur, pas de recadrage */
+      .shot-grid .shot-item .thumb img {
+        height: auto !important;
+        object-fit: contain !important;
+        object-position: top !important;
+        max-height: 280px;
+        width: 100%;
+      }
+      .shot-grid.cols-2 .shot-item .thumb img { max-height: 320px; height: auto !important; }
+      .shot-wrap img { height: auto !important; width: 100%; }
+
+      /* Astuces → 2 colonnes sur PDF */
+      .tips-row { grid-template-columns: repeat(2, 1fr) !important; gap: 14px; }
+      .tip-card { page-break-inside: avoid; box-shadow: none !important; }
+
+      /* Blocs action */
+      .action-block { page-break-inside: avoid; box-shadow: none !important; }
+      .step-item { page-break-inside: avoid; }
+
+      /* Flux de statuts */
+      .status-flow { flex-wrap: wrap; }
+
+      /* Tables */
+      .ref-table { font-size: 9pt; }
+
+      /* Footer */
+      footer { padding: 12px; font-size: 8pt; }
+    }
     @media (max-width:680px) {
       .grid-2,.shot-grid.cols-2,.shot-grid.cols-3,.modules-grid,.tips-row { grid-template-columns:1fr; }
     }
