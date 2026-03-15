@@ -110,8 +110,11 @@ public class VehicleController {
                 .notes(request.getNotes())
                 .build();
 
-        Vehicle saved = vehicleService.createVehicle(garageId, vehicle, request.getClientId());
-        return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(saved));
+        VehicleService.VehicleCreationResult result = vehicleService.createVehicle(garageId, vehicle, request.getClientId());
+        VehicleResponse response = mapToResponse(result.vehicle());
+        response.setWasExisting(result.wasExisting());
+        HttpStatus status = result.wasExisting() ? HttpStatus.OK : HttpStatus.CREATED;
+        return ResponseEntity.status(status).body(response);
     }
 
     @PutMapping("/{id}")

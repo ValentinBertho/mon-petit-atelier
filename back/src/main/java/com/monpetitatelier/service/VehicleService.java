@@ -3,7 +3,6 @@ package com.monpetitatelier.service;
 import com.monpetitatelier.entity.Client;
 import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.Vehicle;
-import com.monpetitatelier.exception.ConflictException;
 import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.ClientRepository;
 import com.monpetitatelier.repository.GarageRepository;
@@ -23,18 +22,27 @@ public class VehicleService {
     private final ClientRepository clientRepository;
     private final GarageRepository garageRepository;
 
+    public record VehicleCreationResult(Vehicle vehicle, boolean wasExisting) {}
+
     @Transactional
-    public Vehicle createVehicle(UUID garageId, Vehicle vehicle, UUID clientId) {
+    public VehicleCreationResult createVehicle(UUID garageId, Vehicle vehicle, UUID clientId) {
         Garage garage = garageRepository.findById(garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
         Client client = clientRepository.findById(clientId)
                 .orElseThrow(() -> new ResourceNotFoundException("Client", "id", clientId));
 
-        ensureUniqueRegistrationNumber(garageId, vehicle.getRegistrationNumber(), null);
+        String reg = vehicle.getRegistrationNumber();
+        if (reg != null && !reg.isBlank()) {
+            String cleaned = reg.replace("-", "").replace(".", "").replace(" ", "").toUpperCase();
+            java.util.Optional<Vehicle> existing = vehicleRepository.findByGarageIdAndCleanedRegistrationNumber(garageId, cleaned);
+            if (existing.isPresent()) {
+                return new VehicleCreationResult(existing.get(), true);
+            }
+        }
 
         vehicle.setGarage(garage);
         vehicle.setClient(client);
-        return vehicleRepository.save(vehicle);
+        return new VehicleCreationResult(vehicleRepository.save(vehicle), false);
     }
 
     public Vehicle getVehicleById(UUID id, UUID garageId) {

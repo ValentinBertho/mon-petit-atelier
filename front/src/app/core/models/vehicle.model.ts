@@ -15,6 +15,7 @@ export interface Vehicle {
   clientId: string;
   clientFullName: string;
   createdAt: string;
+  wasExisting?: boolean;
 }
 
 export interface VehicleRequest {

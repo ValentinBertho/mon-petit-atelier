@@ -79,8 +79,11 @@ public class ClientController {
                 .consentGiven(request.isConsentGiven())
                 .build();
 
-        Client saved = clientService.createClient(garageId, client);
-        return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(saved));
+        ClientService.ClientCreationResult result = clientService.createClient(garageId, client);
+        ClientResponse response = mapToResponse(result.client());
+        response.setWasExisting(result.wasExisting());
+        HttpStatus status = result.wasExisting() ? HttpStatus.OK : HttpStatus.CREATED;
+        return ResponseEntity.status(status).body(response);
     }
 
     @PutMapping("/{id}")

@@ -3,13 +3,16 @@ package com.monpetitatelier.service;
 import com.monpetitatelier.dto.response.CheckClientResponse;
 import com.monpetitatelier.entity.Client;
 import com.monpetitatelier.entity.Garage;
-import com.monpetitatelier.exception.ConflictException;
+import com.monpetitatelier.entity.User;
+import com.monpetitatelier.entity.enums.UserRole;
 import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.ClientRepository;
 import com.monpetitatelier.repository.GarageRepository;
+import com.monpetitatelier.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,20 +26,67 @@ public class ClientService {
 
     private final ClientRepository clientRepository;
     private final GarageRepository garageRepository;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final AuthService authService;
+
+    public record ClientCreationResult(Client client, boolean wasExisting) {}
 
     @Transactional
-    public Client createClient(UUID garageId, Client client) {
+    public ClientCreationResult createClient(UUID garageId, Client client) {
         Garage garage = garageRepository.findById(garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
 
         String email = client.getEmail();
-        if (email != null && !email.isBlank()
-                && clientRepository.findByGarageIdAndEmailIgnoreCase(garageId, email.trim()).isPresent()) {
-            throw new ConflictException("Un client avec cet email existe déjà dans ce garage.");
+
+        // Case 1: email already in this garage → return existing client as-is
+        if (email != null && !email.isBlank()) {
+            Optional<Client> inGarage = clientRepository.findByGarageIdAndEmailIgnoreCase(garageId, email.trim());
+            if (inGarage.isPresent()) {
+                return new ClientCreationResult(inGarage.get(), true);
+            }
+
+            // Case 2: email exists globally (other garage) → associate to this garage
+            Optional<Client> global = clientRepository.findByEmail(email.trim());
+            if (global.isPresent()) {
+                Client existing = global.get();
+                if (!existing.getGarages().contains(garage)) {
+                    existing.getGarages().add(garage);
+                    existing = clientRepository.save(existing);
+                }
+                return new ClientCreationResult(existing, true);
+            }
         }
 
+        // Case 3: brand new client → create + user account + welcome email
         client.getGarages().add(garage);
-        return clientRepository.save(client);
+        Client saved = clientRepository.save(client);
+        if (email != null && !email.isBlank()) {
+            createUserAccountForClient(saved);
+        }
+        return new ClientCreationResult(saved, false);
+    }
+
+    private void createUserAccountForClient(Client client) {
+        Optional<User> existingUser = userRepository.findByEmail(client.getEmail());
+        if (existingUser.isPresent()) {
+            client.setUser(existingUser.get());
+            clientRepository.save(client);
+            return;
+        }
+        User newUser = User.builder()
+                .email(client.getEmail())
+                .password(passwordEncoder.encode(UUID.randomUUID().toString()))
+                .firstName(client.getFirstName())
+                .lastName(client.getLastName())
+                .phone(client.getPhone())
+                .role(UserRole.CLIENT)
+                .enabled(true)
+                .build();
+        User savedUser = userRepository.save(newUser);
+        client.setUser(savedUser);
+        clientRepository.save(client);
+        try { authService.sendFirstConnectionEmail(client.getEmail()); } catch (Exception ignored) {}
     }
 
     public Client getClientById(UUID id, UUID garageId) {

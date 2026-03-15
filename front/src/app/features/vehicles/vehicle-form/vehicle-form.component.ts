@@ -33,6 +33,7 @@ export class VehicleFormComponent implements OnInit {
   loading = false;
   saving = false;
   error = '';
+  existingVehicleLoaded = false;
 
   clients: Client[] = [];
   loadingClients = false;
@@ -227,7 +228,15 @@ export class VehicleFormComponent implements OnInit {
           : this.vehicleService.createVehicle(garageId, data);
       })
     ).subscribe({
-      next: () => {
+      next: (vehicle) => {
+        if (!this.isEdit && vehicle && vehicle.wasExisting) {
+          this.saving = false;
+          this.existingVehicleLoaded = true;
+          this.form.patchValue(vehicle);
+          this.vehicleId = vehicle.id;
+          this.isEdit = true;
+          return;
+        }
         this.router.navigate(['/vehicles']);
       },
       error: (err) => {
