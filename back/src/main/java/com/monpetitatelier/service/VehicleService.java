@@ -3,6 +3,7 @@ package com.monpetitatelier.service;
 import com.monpetitatelier.entity.Client;
 import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.Vehicle;
+import com.monpetitatelier.exception.ConflictException;
 import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.ClientRepository;
 import com.monpetitatelier.repository.GarageRepository;
