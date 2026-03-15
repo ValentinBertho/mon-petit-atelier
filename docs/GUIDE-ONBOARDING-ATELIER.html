@@ -309,9 +309,70 @@
       color: rgba(255,255,255,.45); font-size: .75rem; white-space: nowrap;
     }
     @media print {
-      .progress-nav { display:none; }
-      .section { page-break-inside: avoid; }
+      @page { size: A4; margin: 15mm 18mm; }
+
+      /* Masquer les éléments interactifs */
+      .progress-nav,
       .lb { display: none !important; }
+
+      /* Couleurs forcées pour lisibilité */
+      body { color: #1a1a2e !important; background: #fff !important; font-size: 10pt; }
+      p { color: #475569 !important; }
+
+      /* Couverture : hauteur naturelle, pas de débordement */
+      .cover {
+        padding: 32px 0 28px;
+        overflow: visible;
+        page-break-after: always;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .cover h1 { font-size: 22pt; }
+      .cover-lead { font-size: 10pt; }
+      .cover-time { display: inline-flex; }
+
+      /* Conteneurs */
+      .container, .cover-inner { padding: 0 24px; }
+
+      /* Sections */
+      .section { padding: 32px 0; page-break-inside: avoid; }
+
+      /* Grilles → colonne unique */
+      .grid-2,
+      .grid-3 { grid-template-columns: 1fr !important; gap: 16px; }
+
+      /* Grilles de captures → 2 colonnes max pour lisibilité */
+      .shot-grid.cols-2 { grid-template-columns: repeat(2, 1fr) !important; }
+      .shot-grid.cols-3 { grid-template-columns: repeat(2, 1fr) !important; }
+
+      /* Prochaines étapes */
+      .next-steps { grid-template-columns: repeat(3, 1fr) !important; gap: 10px; }
+      .next-step { padding: 12px; }
+
+      /* Images : hauteur automatique, pas de recadrage */
+      .shot-grid .shot-item .thumb img {
+        height: auto !important;
+        object-fit: contain !important;
+        object-position: top !important;
+        max-height: 260px;
+        width: 100%;
+      }
+      .shot-grid.cols-2 .shot-item .thumb img { max-height: 300px; height: auto !important; }
+      .shot-wrap img { height: auto !important; width: 100%; }
+
+      /* Cartes */
+      .card { box-shadow: none !important; border: 1px solid #e2e8f0; page-break-inside: avoid; }
+      .checklist li { page-break-inside: avoid; }
+      .step-item { page-break-inside: avoid; }
+
+      /* Tables */
+      .data-table { font-size: 9pt; }
+
+      /* Blocs de succès */
+      .success-box { page-break-inside: avoid; padding: 28px 24px; }
+
+      /* Footer */
+      footer { padding: 12px; font-size: 8pt; }
     }
     @media (max-width:680px) {
       .grid-2, .shot-grid.cols-2, .shot-grid.cols-3 { grid-template-columns:1fr; }

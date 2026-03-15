@@ -129,6 +129,16 @@
     .dash-metric__icon { color: #059669; background: rgba(5, 150, 105, 0.1); }
     .dash-metric__value { color: #065F46; }
   }
+
+  &--danger {
+    background: linear-gradient(135deg, #FFF1F2 0%, #FFE4E6 100%);
+    border-color: #FECDD3;
+
+    &::before { background: #EF4444; }
+
+    .dash-metric__icon { color: #DC2626; background: rgba(220, 38, 38, 0.1); }
+    .dash-metric__value { color: #991B1B; }
+  }
 }
 
 .dash-metric__icon {
