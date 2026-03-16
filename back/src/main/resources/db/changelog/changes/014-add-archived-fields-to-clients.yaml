@@ -1,0 +1,24 @@
+databaseChangeLog:
+  - changeSet:
+      id: 014-add-archived-fields-to-clients
+      author: claude
+      changes:
+        - addColumn:
+            tableName: clients
+            columns:
+              - column:
+                  name: archived
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: archived_at
+                  type: timestamp
+
+        - createIndex:
+            tableName: clients
+            indexName: idx_clients_archived
+            columns:
+              - column:
+                  name: archived

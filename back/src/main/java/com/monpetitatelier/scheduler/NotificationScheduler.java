@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -41,6 +42,7 @@ public class NotificationScheduler {
      * Send J-1 appointment reminders every day at 09:00.
      */
     @Scheduled(cron = "0 0 9 * * *")
+    @Transactional(readOnly = true)
     public void sendAppointmentReminders() {
         LocalDateTime tomorrowStart = LocalDate.now().plusDays(1).atStartOfDay();
         LocalDateTime tomorrowEnd   = tomorrowStart.plusDays(1);
@@ -86,6 +88,7 @@ public class NotificationScheduler {
      * Notifies clients whose quote expires in 3 days or 1 day.
      */
     @Scheduled(cron = "0 0 8 * * *")
+    @Transactional(readOnly = true)
     public void sendQuoteExpirationReminders() {
         LocalDate today = LocalDate.now();
 
