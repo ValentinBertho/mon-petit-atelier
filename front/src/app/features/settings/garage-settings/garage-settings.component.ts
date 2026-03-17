@@ -6,11 +6,16 @@ import { QRCodeModule } from 'angularx-qrcode';
 import { GarageService } from '../../../core/services/garage.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Garage, GarageServiceModel, WorkshopCatalogItem } from '../../../core/models/garage.model';
+import { MechanicSettingsComponent } from '../mechanic-settings/mechanic-settings.component';
+import { AvailabilitySettingsComponent } from '../availability-settings/availability-settings.component';
+import { ClosureDaysComponent } from '../closure-days/closure-days.component';
+import { AutomationSettingsComponent } from '../automation-settings/automation-settings.component';
 
 @Component({
   selector: 'app-garage-settings',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, QRCodeModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, QRCodeModule,
+    MechanicSettingsComponent, AvailabilitySettingsComponent, ClosureDaysComponent, AutomationSettingsComponent],
   templateUrl: './garage-settings.component.html',
   styleUrl: './garage-settings.component.scss'
 })
@@ -41,7 +46,7 @@ export class GarageSettingsComponent implements OnInit {
   editingCatalogId: string | null = null;
   showCatalogForm = false;
 
-  activeTab: 'info' | 'services' | 'catalog' = 'info';
+  activeTab: 'info' | 'services' | 'catalog' | 'mechanics' | 'availabilities' | 'closures' | 'automations' = 'info';
   lineTypes = ['PART', 'LABOR', 'OTHER'];
 
   ngOnInit(): void {
@@ -178,7 +183,7 @@ export class GarageSettingsComponent implements OnInit {
       });
   }
 
-  setTab(tab: 'info' | 'services' | 'catalog'): void {
+  setTab(tab: 'info' | 'services' | 'catalog' | 'mechanics' | 'availabilities' | 'closures' | 'automations'): void {
     this.activeTab = tab;
   }
 
