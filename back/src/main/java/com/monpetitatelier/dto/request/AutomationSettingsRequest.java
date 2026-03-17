@@ -1,8 +1,10 @@
 package com.monpetitatelier.dto.request;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Data;
 
 @Data
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class AutomationSettingsRequest {
     // RDV
     private boolean appointmentConfirmationEmail = true;
