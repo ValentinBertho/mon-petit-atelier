@@ -256,9 +256,7 @@ public class ReminderScheduler {
                 .build());
     }
 
-    private final com.monpetitatelier.config.AppProperties appPropertiesBean;
-
-    private com.monpetitatelier.config.AppProperties appProperties() {
+    private AppProperties appProperties() {
         return appPropertiesBean;
     }
 }
