@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.monpetitatelier.config.MailProperties;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
+import jakarta.mail.util.ByteArrayDataSource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -17,7 +18,10 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Base64;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -44,6 +48,12 @@ public class EmailService {
 
     @Async
     public void sendEmail(String to, String subject, String htmlContent) {
+        sendEmailWithAttachment(to, subject, htmlContent, null, null);
+    }
+
+    @Async
+    public void sendEmailWithAttachment(String to, String subject, String htmlContent,
+                                        byte[] attachmentBytes, String attachmentFilename) {
         if (!mailProperties.isEnabled()) {
             logEmail(to, subject, htmlContent);
             return;
@@ -51,7 +61,7 @@ public class EmailService {
 
         String provider = mailProperties.getProvider() != null ? mailProperties.getProvider().toLowerCase() : "smtp";
         if ("resend".equals(provider)) {
-            sendWithResend(to, subject, htmlContent);
+            sendWithResend(to, subject, htmlContent, attachmentBytes, attachmentFilename);
             return;
         }
 
@@ -63,12 +73,13 @@ public class EmailService {
         try {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-
             helper.setFrom(mailProperties.getFrom(), mailProperties.getFromName());
             helper.setTo(to);
             helper.setSubject(subject);
             helper.setText(htmlContent, true);
-
+            if (attachmentBytes != null && attachmentFilename != null) {
+                helper.addAttachment(attachmentFilename, new ByteArrayDataSource(attachmentBytes, "application/pdf"));
+            }
             mailSender.send(message);
             log.info("✅ Email sent successfully to: {} via SMTP", to);
         } catch (MessagingException e) {
@@ -93,7 +104,8 @@ public class EmailService {
                 to, subject, htmlContent);
     }
 
-    private void sendWithResend(String to, String subject, String htmlContent) {
+    private void sendWithResend(String to, String subject, String htmlContent,
+                                byte[] attachmentBytes, String attachmentFilename) {
         try {
             if (mailProperties.getResendApiKey() == null || mailProperties.getResendApiKey().isBlank()) {
                 log.warn("Resend provider configured but RESEND_API_KEY is missing. Falling back to log-only mode.");
@@ -103,9 +115,16 @@ public class EmailService {
 
             Map<String, Object> payload = new LinkedHashMap<>();
             payload.put("from", buildFromAddress());
-            payload.put("to", java.util.List.of(to));
+            payload.put("to", List.of(to));
             payload.put("subject", subject);
             payload.put("html", htmlContent);
+
+            if (attachmentBytes != null && attachmentFilename != null) {
+                Map<String, String> attachment = new LinkedHashMap<>();
+                attachment.put("filename", attachmentFilename);
+                attachment.put("content", Base64.getEncoder().encodeToString(attachmentBytes));
+                payload.put("attachments", List.of(attachment));
+            }
 
             String body = objectMapper.writeValueAsString(payload);
             HttpRequest request = HttpRequest.newBuilder()
@@ -240,6 +259,240 @@ public class EmailService {
                         </div>
                         """, firstName, garageName, orderNumber, statusLabel, appProperties.getUrl()));
         sendEmail(to, subject, htmlContent);
+    }
+
+    /** Appointment reminder H-2 with magic cancel link. */
+    public void sendAppointmentReminderH2Email(String to, String firstName, String garageName,
+                                               String appointmentDate, String serviceName,
+                                               String cancelLink, String garagePhone) {
+        String subject = "Rappel : votre rendez-vous dans 2h - " + garageName;
+        String phoneBlock = garagePhone != null && !garagePhone.isBlank()
+                ? "<p style='text-align:center;font-size:13px;color:#6B7280;'>Besoin d'annuler ? Appelez-nous : <a href='tel:" + garagePhone + "' style='color:#E8531A;'>" + garagePhone + "</a></p>"
+                : "";
+        String html = getEmailTemplate()
+                .replace("{{title}}", "Rendez-vous dans 2 heures")
+                .replace("{{preheader}}", "N'oubliez pas votre rendez-vous aujourd'hui")
+                .replace("{{content}}", String.format("""
+                        <p>Bonjour <strong>%s</strong>,</p>
+                        <p>Votre rendez-vous est dans <strong>2 heures</strong> chez <strong>%s</strong>. On vous attend !</p>
+                        <div class="info-card">
+                            <div class="info-row"><span class="label">Date &amp; heure</span><span class="value">%s</span></div>
+                            <div class="info-row"><span class="label">Prestation</span><span class="value">%s</span></div>
+                        </div>
+                        <div class="btn-wrapper">
+                            <a href="%s" class="btn" target="_blank">Gérer mon rendez-vous</a>
+                        </div>
+                        %s
+                        """, firstName, garageName, appointmentDate, serviceName,
+                        cancelLink != null ? cancelLink : appProperties.getUrl() + "/mon-espace/rendez-vous",
+                        phoneBlock));
+        sendEmail(to, subject, html);
+    }
+
+    /** Confirmation RDV avec lien vers espace client. */
+    public void sendAppointmentConfirmationWithMagicLinkEmail(String to, String firstName, String garageName,
+                                                               String appointmentDate, String serviceName,
+                                                               String viewLink) {
+        String subject = "✅ Rendez-vous confirmé - " + garageName;
+        String html = getEmailTemplate()
+                .replace("{{title}}", "Rendez-vous confirmé !")
+                .replace("{{preheader}}", "Votre rendez-vous est bien enregistré")
+                .replace("{{content}}", String.format("""
+                        <p>Bonjour <strong>%s</strong>,</p>
+                        <p>Super ! Votre rendez-vous chez <strong>%s</strong> est confirmé. Retrouvez tous les détails ci-dessous.</p>
+                        <div class="info-card">
+                            <div class="info-row"><span class="label">Garage</span><span class="value">%s</span></div>
+                            <div class="info-row"><span class="label">Date &amp; heure</span><span class="value">%s</span></div>
+                            <div class="info-row"><span class="label">Prestation</span><span class="value">%s</span></div>
+                        </div>
+                        <div class="btn-wrapper">
+                            <a href="%s" class="btn" target="_blank">Voir mon rendez-vous</a>
+                        </div>
+                        <p style="font-size:13px;color:#6B7280;text-align:center;">Pour annuler ou modifier, cliquez sur le lien ci-dessus.</p>
+                        <p>À bientôt !</p>
+                        """, firstName, garageName, garageName, appointmentDate, serviceName, viewLink));
+        sendEmail(to, subject, html);
+    }
+
+    /** Annulation RDV client → notif garage. */
+    public void sendAppointmentCancelledByClientEmail(String to, String garageName,
+                                                       String clientName, String appointmentDate,
+                                                       String serviceName, String reason) {
+        String subject = "❌ Annulation RDV - " + clientName;
+        String reasonBlock = reason != null && !reason.isBlank()
+                ? "<div class='info-row'><span class='label'>Motif</span><span class='value'>" + reason + "</span></div>"
+                : "";
+        String html = getEmailTemplate()
+                .replace("{{title}}", "Rendez-vous annulé")
+                .replace("{{preheader}}", "Un client vient d'annuler son rendez-vous")
+                .replace("{{content}}", String.format("""
+                        <p>Un client vient d'annuler son rendez-vous.</p>
+                        <div class="warning-card">
+                            <div class="info-row"><span class="label">Client</span><span class="value">%s</span></div>
+                            <div class="info-row"><span class="label">Date</span><span class="value">%s</span></div>
+                            <div class="info-row"><span class="label">Prestation</span><span class="value">%s</span></div>
+                            %s
+                        </div>
+                        <div class="btn-wrapper">
+                            <a href="%s/admin/rendez-vous" class="btn" target="_blank">Voir l'agenda</a>
+                        </div>
+                        """, clientName, appointmentDate, serviceName, reasonBlock, appProperties.getUrl()));
+        sendEmail(to, subject, html);
+    }
+
+    /** Email suggérant de nouveaux créneaux après annulation. */
+    public void sendSlotSuggestionsEmail(String to, String firstName, String garageName,
+                                         java.util.List<String> slots, String bookingUrl) {
+        StringBuilder slotsHtml = new StringBuilder();
+        for (String slot : slots) {
+            slotsHtml.append("<div class='info-row'><span class='value'>")
+                     .append(slot)
+                     .append("</span></div>");
+        }
+        String subject = "Nouveaux créneaux disponibles - " + garageName;
+        String html = getEmailTemplate()
+                .replace("{{title}}", "Reprenez rendez-vous")
+                .replace("{{preheader}}", "Des créneaux sont disponibles pour vous")
+                .replace("{{content}}", String.format("""
+                        <p>Bonjour <strong>%s</strong>,</p>
+                        <p>Suite à l'annulation de votre rendez-vous chez <strong>%s</strong>, voici les prochains créneaux disponibles :</p>
+                        <div class="info-card">%s</div>
+                        <div class="btn-wrapper">
+                            <a href="%s" class="btn" target="_blank">Prendre rendez-vous</a>
+                        </div>
+                        """, firstName, garageName, slotsHtml, bookingUrl));
+        sendEmail(to, subject, html);
+    }
+
+    /** Envoi d'un devis avec PJ PDF et lien de signature. */
+    public void sendQuoteWithPdfEmail(String to, String firstName, String garageName,
+                                       String quoteNumber, String totalTtc, String validUntil,
+                                       String signLink, String viewLink,
+                                       byte[] pdfBytes) {
+        String subject = "Votre devis " + quoteNumber + " - " + garageName;
+        String html = getEmailTemplate()
+                .replace("{{title}}", "Votre devis est prêt")
+                .replace("{{preheader}}", "Consultez et signez votre devis en ligne")
+                .replace("{{content}}", String.format("""
+                        <p>Bonjour <strong>%s</strong>,</p>
+                        <p><strong>%s</strong> vous a préparé un devis. Vous pouvez le consulter, le signer ou le refuser directement depuis ce mail.</p>
+                        <div class="info-card">
+                            <div class="info-row"><span class="label">Numéro de devis</span><span class="value">%s</span></div>
+                            <div class="info-row"><span class="label">Montant TTC</span><span class="value">%s €</span></div>
+                            <div class="info-row"><span class="label">Valable jusqu'au</span><span class="value">%s</span></div>
+                        </div>
+                        <div class="btn-wrapper">
+                            <a href="%s" class="btn" target="_blank">Signer le devis</a>
+                        </div>
+                        <p style="text-align:center;margin-top:8px;"><a href="%s" style="color:#E8531A;font-size:13px;">Consulter sans signer</a></p>
+                        <p style="font-size:12px;color:#9CA3AF;text-align:center;margin-top:16px;">Le devis est également joint en pièce jointe de cet email.</p>
+                        """, firstName, garageName, quoteNumber, totalTtc, validUntil, signLink, viewLink));
+        sendEmailWithAttachment(to, subject, html, pdfBytes, "Devis-" + quoteNumber + ".pdf");
+    }
+
+    /** Relance devis J+2 ou J+5. */
+    public void sendQuoteFollowupEmail(String to, String firstName, String garageName,
+                                        String quoteNumber, String totalTtc, String validUntil,
+                                        String signLink, int daysSinceSent) {
+        String subject = daysSinceSent <= 3
+                ? "Avez-vous eu le temps de consulter votre devis ? - " + garageName
+                : "Rappel : votre devis attend votre réponse - " + garageName;
+        String intro = daysSinceSent <= 3
+                ? "Avez-vous eu le temps de consulter votre devis ?"
+                : "Votre devis attend toujours votre réponse. N'hésitez pas à nous contacter si vous avez des questions !";
+        String html = getEmailTemplate()
+                .replace("{{title}}", "Votre devis en attente")
+                .replace("{{preheader}}", "Une réponse de votre part est attendue")
+                .replace("{{content}}", String.format("""
+                        <p>Bonjour <strong>%s</strong>,</p>
+                        <p>%s</p>
+                        <div class="warning-card">
+                            <div class="info-row"><span class="label">Numéro de devis</span><span class="value">%s</span></div>
+                            <div class="info-row"><span class="label">Montant TTC</span><span class="value">%s €</span></div>
+                            <div class="info-row"><span class="label">Valable jusqu'au</span><span class="value">%s</span></div>
+                        </div>
+                        <div class="btn-wrapper">
+                            <a href="%s" class="btn" target="_blank">Répondre au devis</a>
+                        </div>
+                        """, firstName, intro, quoteNumber, totalTtc, validUntil, signLink));
+        sendEmail(to, subject, html);
+    }
+
+    /** Envoi d'une facture avec PJ PDF et lien de consultation. */
+    public void sendInvoiceWithPdfEmail(String to, String firstName, String garageName,
+                                         String invoiceNumber, String totalTtc, String dueDate,
+                                         String viewLink, byte[] pdfBytes) {
+        String subject = "Votre facture " + invoiceNumber + " - " + garageName;
+        String html = getEmailTemplate()
+                .replace("{{title}}", "Votre facture")
+                .replace("{{preheader}}", "Votre facture est disponible")
+                .replace("{{content}}", String.format("""
+                        <p>Bonjour <strong>%s</strong>,</p>
+                        <p><strong>%s</strong> vous a adressé une facture. Retrouvez-la ci-jointe et dans votre espace client.</p>
+                        <div class="info-card">
+                            <div class="info-row"><span class="label">Numéro de facture</span><span class="value">%s</span></div>
+                            <div class="info-row"><span class="label">Montant TTC</span><span class="value"><strong>%s €</strong></span></div>
+                            <div class="info-row"><span class="label">Échéance</span><span class="value">%s</span></div>
+                        </div>
+                        <div class="btn-wrapper">
+                            <a href="%s" class="btn" target="_blank">Voir ma facture</a>
+                        </div>
+                        <p style="font-size:12px;color:#9CA3AF;text-align:center;margin-top:16px;">La facture est également jointe en pièce jointe de cet email.</p>
+                        """, firstName, garageName, invoiceNumber, totalTtc, dueDate, viewLink));
+        sendEmailWithAttachment(to, subject, html, pdfBytes, "Facture-" + invoiceNumber + ".pdf");
+    }
+
+    /** Relance facture impayée J+3, J+7, J+14. */
+    public void sendInvoiceUnpaidReminderEmail(String to, String firstName, String garageName,
+                                                String invoiceNumber, String totalTtc, String dueDate,
+                                                String viewLink, int daysSinceSent) {
+        String urgency = daysSinceSent >= 14 ? "urgent" : daysSinceSent >= 7 ? "important" : "";
+        String subject = "⚠️ Facture impayée " + invoiceNumber + " - " + garageName;
+        String intro = switch (daysSinceSent) {
+            case 3  -> "Avez-vous bien reçu votre facture ? Elle reste en attente de règlement.";
+            case 7  -> "Votre facture est toujours en attente de règlement. Pourriez-vous régulariser cette situation ?";
+            default -> "Malgré nos précédents rappels, votre facture reste impayée. Merci de procéder au règlement dans les meilleurs délais.";
+        };
+        String html = getEmailTemplate()
+                .replace("{{title}}", "Facture en attente de règlement")
+                .replace("{{preheader}}", "Votre facture nécessite votre attention")
+                .replace("{{content}}", String.format("""
+                        <p>Bonjour <strong>%s</strong>,</p>
+                        <p>%s</p>
+                        <div class="warning-card">
+                            <div class="info-row"><span class="label">Numéro de facture</span><span class="value">%s</span></div>
+                            <div class="info-row"><span class="label">Montant TTC</span><span class="value"><strong>%s €</strong></span></div>
+                            <div class="info-row"><span class="label">Échéance</span><span class="value">%s</span></div>
+                        </div>
+                        <div class="btn-wrapper">
+                            <a href="%s" class="btn" target="_blank">Voir ma facture</a>
+                        </div>
+                        <p style="font-size:13px;color:#6B7280;text-align:center;">En cas de règlement déjà effectué, veuillez ignorer ce message.</p>
+                        """, firstName, intro, invoiceNumber, totalTtc, dueDate, viewLink));
+        sendEmail(to, subject, html);
+    }
+
+    /** Rappel contrôle technique. */
+    public void sendMotReminderEmail(String to, String firstName, String garageName,
+                                      String vehicleInfo, String motDate, String bookingUrl, int daysLeft) {
+        String subject = "Contrôle technique à venir - " + vehicleInfo;
+        String urgencyText = daysLeft <= 7 ? "dans " + daysLeft + " jour(s)" : "le " + motDate;
+        String html = getEmailTemplate()
+                .replace("{{title}}", "Contrôle technique à prévoir")
+                .replace("{{preheader}}", "Le contrôle technique de votre véhicule approche")
+                .replace("{{content}}", String.format("""
+                        <p>Bonjour <strong>%s</strong>,</p>
+                        <p>Le contrôle technique de votre véhicule arrive à échéance <strong>%s</strong>. Pensez à le planifier !</p>
+                        <div class="warning-card">
+                            <div class="info-row"><span class="label">Véhicule</span><span class="value">%s</span></div>
+                            <div class="info-row"><span class="label">Date limite CT</span><span class="value">%s</span></div>
+                        </div>
+                        <div class="btn-wrapper">
+                            <a href="%s" class="btn" target="_blank">Prendre rendez-vous</a>
+                        </div>
+                        <p style="font-size:13px;color:#6B7280;text-align:center;">%s se fera un plaisir de vous accueillir.</p>
+                        """, firstName, urgencyText, vehicleInfo, motDate, bookingUrl, garageName));
+        sendEmail(to, subject, html);
     }
 
     /** Relance devis avant expiration. */

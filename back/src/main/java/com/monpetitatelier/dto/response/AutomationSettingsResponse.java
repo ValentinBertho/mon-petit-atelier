@@ -1,0 +1,30 @@
+package com.monpetitatelier.dto.response;
+
+import lombok.Builder;
+import lombok.Data;
+
+import java.util.UUID;
+
+@Data
+@Builder
+public class AutomationSettingsResponse {
+    private UUID id;
+    // RDV
+    private boolean appointmentConfirmationEmail;
+    private boolean appointmentReminderJ1;
+    private boolean appointmentReminderH2;
+    private boolean appointmentCancellationNotifyGarage;
+    private boolean appointmentCancellationSuggestSlots;
+    // Devis
+    private boolean quoteAutoSendOnCreation;
+    private boolean quoteFollowupJ2;
+    private boolean quoteFollowupJ5;
+    // Factures
+    private boolean invoiceAutoSendOnCreation;
+    private boolean invoiceUnpaidReminderJ3;
+    private boolean invoiceUnpaidReminderJ7;
+    private boolean invoiceUnpaidReminderJ14;
+    // CT
+    private boolean motReminderEnabled;
+    private int motReminderDaysBefore;
+}

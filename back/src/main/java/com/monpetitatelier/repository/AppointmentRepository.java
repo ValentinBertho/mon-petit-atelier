@@ -7,6 +7,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -54,4 +56,12 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID> 
 
     @Query("SELECT a FROM Appointment a WHERE a.status IN ('CONFIRMED', 'PENDING') AND a.startTime >= :start AND a.startTime <= :end")
     List<Appointment> findAllConfirmedOrPendingBetween(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
+
+    /** For H-2 reminder: appointments starting between now+1h55 and now+2h05. */
+    @Query("SELECT a FROM Appointment a WHERE a.status IN ('CONFIRMED', 'PENDING') AND a.startTime >= :from AND a.startTime <= :to")
+    List<Appointment> findConfirmedStartingBetween(@Param("from") LocalDateTime from, @Param("to") LocalDateTime to);
+
+    /** Next available confirmed/pending appointments for a garage, used for slot suggestion on cancellation. */
+    @Query("SELECT a FROM Appointment a WHERE a.garage.id = :garageId AND a.status NOT IN ('CANCELLED') AND a.startTime >= :from ORDER BY a.startTime ASC")
+    List<Appointment> findUpcomingByGarage(@Param("garageId") UUID garageId, @Param("from") LocalDateTime from, Pageable pageable);
 }

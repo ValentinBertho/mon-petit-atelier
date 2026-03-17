@@ -11,6 +11,7 @@ import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -58,4 +59,8 @@ public interface InvoiceRepository extends JpaRepository<Invoice, UUID> {
 
     @Query("SELECT COALESCE(SUM(i.totalTtc), 0) FROM Invoice i WHERE i.garage.id = :garageId AND i.quote IS NOT NULL")
     BigDecimal sumQuoteRevenue(@Param("garageId") UUID garageId);
+
+    /** Unpaid invoices sent at a specific day (for J+3, J+7, J+14 reminders). */
+    @Query("SELECT i FROM Invoice i WHERE i.status IN ('ISSUED', 'OVERDUE') AND i.sentAt IS NOT NULL AND CAST(i.sentAt AS date) = :sentDate")
+    List<Invoice> findUnpaidSentOn(@Param("sentDate") LocalDate sentDate);
 }

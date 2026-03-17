@@ -10,6 +10,7 @@ import { MechanicService } from '../../../core/services/mechanic.service';
 import { Appointment } from '../../../core/models/appointment.model';
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
 import { BadgeComponent } from '../../../shared/components/badge/badge.component';
+import { InternalNotesComponent } from '../../../shared/components/internal-notes/internal-notes.component';
 
 interface WorkflowStep {
   label: string;
@@ -28,7 +29,7 @@ interface NextAction {
 @Component({
   selector: 'app-appointment-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, SpinnerComponent, BadgeComponent],
+  imports: [CommonModule, RouterModule, FormsModule, SpinnerComponent, BadgeComponent, InternalNotesComponent],
   templateUrl: './appointment-detail.component.html',
   styleUrls: ['./appointment-detail.component.scss']
 })

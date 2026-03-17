@@ -1,0 +1,166 @@
+<div class="page-header">
+  <div>
+    <h1>Automatisations & Emails</h1>
+    <p class="subtitle">Configurez les envois automatiques d'emails pour votre garage</p>
+  </div>
+</div>
+
+@if (loading) {
+  <div class="loading">Chargement...</div>
+}
+
+@if (!loading) {
+  <div class="settings-sections">
+
+    <!-- Rendez-vous -->
+    <div class="card settings-card">
+      <div class="card-header">
+        <h2><i class="fas fa-calendar-check"></i> Rendez-vous</h2>
+      </div>
+      <div class="card-body">
+        <div class="toggle-row">
+          <div class="toggle-label">
+            <strong>Email de confirmation</strong>
+            <p>Envoie un email au client dès qu'un RDV est confirmé, avec un lien magic pour annuler.</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" [(ngModel)]="settings.sendAppointmentConfirmationEmail">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-label">
+            <strong>Rappel J-1</strong>
+            <p>Rappel automatique la veille du rendez-vous à 8h00.</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" [(ngModel)]="settings.sendAppointmentReminderJ1">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-label">
+            <strong>Rappel H-2</strong>
+            <p>Rappel automatique 2 heures avant le rendez-vous.</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" [(ngModel)]="settings.sendAppointmentReminderH2">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-label">
+            <strong>Créneaux alternatifs à l'annulation client</strong>
+            <p>Quand un client annule son RDV, lui envoyer des créneaux disponibles par email.</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" [(ngModel)]="settings.suggestSlotsOnClientCancel">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Devis -->
+    <div class="card settings-card">
+      <div class="card-header">
+        <h2><i class="fas fa-file-alt"></i> Devis</h2>
+      </div>
+      <div class="card-body">
+        <div class="toggle-row">
+          <div class="toggle-label">
+            <strong>Envoi automatique à la création</strong>
+            <p>Envoie le devis par email au client dès qu'il est créé (statut DRAFT → SENT automatiquement).</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" [(ngModel)]="settings.sendQuoteOnCreation">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-label">
+            <strong>Relance automatique</strong>
+            <p>Envoie une relance J+2 puis J+5 après l'envoi si le devis n'est pas encore accepté.</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" [(ngModel)]="settings.sendQuoteFollowup">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Factures -->
+    <div class="card settings-card">
+      <div class="card-header">
+        <h2><i class="fas fa-file-invoice-dollar"></i> Factures</h2>
+      </div>
+      <div class="card-body">
+        <div class="toggle-row">
+          <div class="toggle-label">
+            <strong>Envoi automatique à la création</strong>
+            <p>Envoie la facture par email au client dès qu'elle est créée.</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" [(ngModel)]="settings.sendInvoiceOnCreation">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-label">
+            <strong>Relances impayées</strong>
+            <p>Envoie des relances automatiques J+3, J+7, J+14 pour les factures non réglées.</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" [(ngModel)]="settings.sendInvoiceUnpaidReminder">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contrôle technique -->
+    <div class="card settings-card">
+      <div class="card-header">
+        <h2><i class="fas fa-car"></i> Contrôle Technique</h2>
+      </div>
+      <div class="card-body">
+        <div class="toggle-row">
+          <div class="toggle-label">
+            <strong>Rappel CT / Révision</strong>
+            <p>Envoie un rappel au client avant l'échéance du contrôle technique.</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" [(ngModel)]="settings.sendMotReminder">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        @if (settings.sendMotReminder) {
+          <div class="field-row">
+            <label>Nombre de jours avant l'échéance</label>
+            <input
+              type="number"
+              class="form-control form-control-sm"
+              [(ngModel)]="settings.motReminderDaysBefore"
+              min="1"
+              max="365"
+              style="max-width:100px;">
+          </div>
+        }
+      </div>
+    </div>
+
+  </div>
+
+  <div class="save-bar">
+    <button class="btn btn-primary" (click)="save()" [disabled]="saving">
+      {{ saving ? 'Enregistrement...' : 'Enregistrer les paramètres' }}
+    </button>
+  </div>
+}

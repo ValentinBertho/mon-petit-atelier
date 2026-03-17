@@ -1,6 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { RouterLink, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { QuoteService } from '../../../core/services/quote.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -24,6 +24,7 @@ export class QuoteListComponent implements OnInit {
   private quoteService = inject(QuoteService);
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
+  private router = inject(Router);
 
   quotes: Quote[] = [];
   loading = true;
@@ -120,6 +121,21 @@ export class QuoteListComponent implements OnInit {
 
   getStatusLabel(status: string): string {
     return this.statusLabels[status] || status;
+  }
+
+  duplicateQuote(id: string): void {
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+
+    this.quoteService.duplicateQuote(garageId, id).subscribe({
+      next: (newQuote) => {
+        this.toastService.success('Devis dupliqué');
+        this.router.navigate(['/quotes', newQuote.id]);
+      },
+      error: () => {
+        this.toastService.error('Erreur lors de la duplication');
+      }
+    });
   }
 
   updateStatus(id: string, status: string): void {

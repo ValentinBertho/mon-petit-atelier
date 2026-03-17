@@ -26,6 +26,15 @@ export class PortalAppointmentDetailComponent implements OnInit {
   sendingMessage = false;
   error = '';
 
+  // Cancel flow
+  showCancelModal = false;
+  cancelReason = '';
+  cancelling = false;
+  cancelError = '';
+  cancelSuccess = false;
+  suggestedSlots: string[] = [];
+  bookingUrl: string | null = null;
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,
@@ -133,5 +142,42 @@ export class PortalAppointmentDetailComponent implements OnInit {
 
   backToList(): void {
     this.router.navigate(['/mon-espace/rendez-vous']);
+  }
+
+  canCancel(): boolean {
+    return this.appointment &&
+      !['CANCELLED', 'COMPLETED'].includes(this.appointment.status);
+  }
+
+  openCancelModal(): void {
+    this.showCancelModal = true;
+    this.cancelReason = '';
+    this.cancelError = '';
+  }
+
+  closeCancelModal(): void {
+    this.showCancelModal = false;
+  }
+
+  confirmCancel(): void {
+    if (!this.appointment) return;
+    this.cancelling = true;
+    this.cancelError = '';
+    this.portalService.cancelAppointment(this.appointment.id, this.cancelReason || undefined).subscribe({
+      next: (res) => {
+        this.cancelling = false;
+        this.cancelSuccess = true;
+        this.showCancelModal = false;
+        this.appointment.status = 'CANCELLED';
+        if (res.suggestedSlots?.length) {
+          this.suggestedSlots = res.suggestedSlots;
+          this.bookingUrl = res.bookingUrl;
+        }
+      },
+      error: (err) => {
+        this.cancelling = false;
+        this.cancelError = err?.error?.error || 'Une erreur est survenue lors de l\'annulation.';
+      }
+    });
   }
 }

@@ -35,6 +35,13 @@ public class Appointment extends BaseEntity {
     @Column(name = "client_notes", length = 2000)
     private String clientNotes;
 
+    @Column(name = "cancellation_reason", length = 1000)
+    private String cancellationReason;
+
+    @Column(name = "cancelled_by_client")
+    @Builder.Default
+    private boolean cancelledByClient = false;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "garage_id", nullable = false)
     private Garage garage;

@@ -13,10 +13,12 @@ import { RepairOrder } from '../../../core/models/repair-order.model';
 import { Quote } from '../../../core/models/quote.model';
 import { Invoice } from '../../../core/models/invoice.model';
 
+import { InternalNotesComponent } from '../../../shared/components/internal-notes/internal-notes.component';
+
 @Component({
   selector: 'app-client-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, InternalNotesComponent],
   templateUrl: './client-detail.component.html',
   styleUrl: './client-detail.component.scss'
 })

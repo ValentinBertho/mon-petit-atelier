@@ -6,6 +6,14 @@
     </button>
     <h1>Détail du rendez-vous</h1>
   </div>
+  <div class="header-actions">
+    @if (appointment && canCancel()) {
+      <button class="btn btn-danger" (click)="openCancelModal()">
+        <i class="fas fa-times"></i>
+        Annuler ce rendez-vous
+      </button>
+    }
+  </div>
 </div>
 
 @if (loading) {
@@ -149,6 +157,57 @@
             </button>
           </div>
         }
+      </div>
+    </div>
+
+    <!-- Cancel success banner -->
+    @if (cancelSuccess) {
+      <div class="card success-banner" style="background:#ECFDF5;border-color:#6EE7B7;padding:16px;">
+        <p><i class="fas fa-check-circle" style="color:#059669;margin-right:8px;"></i><strong>Rendez-vous annulé avec succès.</strong></p>
+        @if (suggestedSlots.length > 0) {
+          <p style="margin-top:8px;">Des créneaux alternatifs ont été envoyés par email :</p>
+          <ul style="margin-top:4px;padding-left:20px;">
+            @for (slot of suggestedSlots; track slot) {
+              <li>{{ slot }}</li>
+            }
+          </ul>
+          @if (bookingUrl) {
+            <a [href]="bookingUrl" class="btn btn-primary" style="margin-top:12px;display:inline-block;">
+              Reprendre rendez-vous
+            </a>
+          }
+        }
+      </div>
+    }
+  </div>
+}
+
+<!-- Cancel confirmation modal -->
+@if (showCancelModal) {
+  <div class="modal-overlay" (click)="closeCancelModal()" style="position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:1000;">
+    <div class="modal-dialog" (click)="$event.stopPropagation()" style="background:#fff;border-radius:12px;padding:24px;max-width:480px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.2);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <h3 style="margin:0;">Annuler le rendez-vous</h3>
+        <button (click)="closeCancelModal()" style="background:none;border:none;cursor:pointer;font-size:24px;color:#6B7280;">×</button>
+      </div>
+      <p>Êtes-vous sûr de vouloir annuler ce rendez-vous ? Le garage sera notifié.</p>
+      <div style="margin-top:16px;">
+        <label style="display:block;margin-bottom:6px;font-weight:500;">Motif <span style="color:#9CA3AF;">(optionnel)</span></label>
+        <textarea
+          class="form-control"
+          [(ngModel)]="cancelReason"
+          placeholder="Indisponibilité, raison personnelle..."
+          rows="3"
+          style="width:100%;padding:8px;border:1px solid #E5E7EB;border-radius:8px;"></textarea>
+      </div>
+      @if (cancelError) {
+        <p style="color:#EF4444;margin-top:8px;">{{ cancelError }}</p>
+      }
+      <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:20px;">
+        <button class="btn btn-ghost" (click)="closeCancelModal()" [disabled]="cancelling">Conserver</button>
+        <button class="btn btn-danger" (click)="confirmCancel()" [disabled]="cancelling">
+          {{ cancelling ? 'Annulation...' : 'Confirmer l\'annulation' }}
+        </button>
       </div>
     </div>
   </div>

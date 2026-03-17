@@ -156,6 +156,8 @@ public class AppointmentController {
         }
 
         Appointment saved = appointmentService.createAppointment(garageId, builder.build());
+        // Notify garage staff of new appointment
+        try { notificationTriggerService.notifyGarageNewAppointment(saved); } catch (Exception ignored) {}
         return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(saved));
     }
 

@@ -1,0 +1,78 @@
+package com.monpetitatelier.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+@Entity
+@Table(name = "automation_settings")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class AutomationSettings extends BaseEntity {
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "garage_id", nullable = false, unique = true)
+    private Garage garage;
+
+    // ── Rendez-vous ──────────────────────────────────────────────────────────
+    @Column(name = "appointment_confirmation_email", nullable = false)
+    @Builder.Default
+    private boolean appointmentConfirmationEmail = true;
+
+    @Column(name = "appointment_reminder_j1", nullable = false)
+    @Builder.Default
+    private boolean appointmentReminderJ1 = true;
+
+    @Column(name = "appointment_reminder_h2", nullable = false)
+    @Builder.Default
+    private boolean appointmentReminderH2 = true;
+
+    @Column(name = "appointment_cancellation_notify_garage", nullable = false)
+    @Builder.Default
+    private boolean appointmentCancellationNotifyGarage = true;
+
+    @Column(name = "appointment_cancellation_suggest_slots", nullable = false)
+    @Builder.Default
+    private boolean appointmentCancellationSuggestSlots = true;
+
+    // ── Devis ─────────────────────────────────────────────────────────────────
+    @Column(name = "quote_auto_send_on_creation", nullable = false)
+    @Builder.Default
+    private boolean quoteAutoSendOnCreation = false;
+
+    @Column(name = "quote_followup_j2", nullable = false)
+    @Builder.Default
+    private boolean quoteFollowupJ2 = true;
+
+    @Column(name = "quote_followup_j5", nullable = false)
+    @Builder.Default
+    private boolean quoteFollowupJ5 = true;
+
+    // ── Factures ──────────────────────────────────────────────────────────────
+    @Column(name = "invoice_auto_send_on_creation", nullable = false)
+    @Builder.Default
+    private boolean invoiceAutoSendOnCreation = true;
+
+    @Column(name = "invoice_unpaid_reminder_j3", nullable = false)
+    @Builder.Default
+    private boolean invoiceUnpaidReminderJ3 = true;
+
+    @Column(name = "invoice_unpaid_reminder_j7", nullable = false)
+    @Builder.Default
+    private boolean invoiceUnpaidReminderJ7 = true;
+
+    @Column(name = "invoice_unpaid_reminder_j14", nullable = false)
+    @Builder.Default
+    private boolean invoiceUnpaidReminderJ14 = true;
+
+    // ── Contrôle technique ────────────────────────────────────────────────────
+    @Column(name = "mot_reminder_enabled", nullable = false)
+    @Builder.Default
+    private boolean motReminderEnabled = true;
+
+    @Column(name = "mot_reminder_days_before", nullable = false)
+    @Builder.Default
+    private int motReminderDaysBefore = 30;
+}

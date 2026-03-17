@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -37,4 +38,8 @@ public interface VehicleRepository extends JpaRepository<Vehicle, UUID> {
 
     @Query("SELECT v FROM Vehicle v WHERE v.garage.id = :garageId AND v.archived = true ORDER BY v.archivedAt DESC")
     List<Vehicle> findArchivedByGarageId(@Param("garageId") UUID garageId);
+
+    /** Vehicles with MOT date exactly on the target date (for CT reminder). */
+    @Query("SELECT v FROM Vehicle v WHERE v.archived = false AND v.nextMotDate = :targetDate AND v.client IS NOT NULL")
+    List<Vehicle> findByNextMotDate(@Param("targetDate") LocalDate targetDate);
 }

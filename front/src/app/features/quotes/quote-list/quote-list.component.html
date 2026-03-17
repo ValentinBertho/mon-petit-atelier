@@ -71,6 +71,9 @@
               <button class="btn btn-sm btn-success" (click)="updateStatus(q.id, 'ACCEPTED')">Accepter</button>
               <button class="btn btn-sm btn-danger" (click)="updateStatus(q.id, 'REFUSED')">Refuser</button>
             }
+            <button class="btn btn-sm btn-ghost" (click)="duplicateQuote(q.id)" title="Dupliquer">
+              <i class="fas fa-copy"></i>
+            </button>
           </div>
         </div>
       }
@@ -120,6 +123,9 @@
                     @if (q.status === 'SENT') {
                       <button class="btn btn-sm btn-danger" (click)="updateStatus(q.id, 'REFUSED')">Refuser</button>
                     }
+                    <button class="btn btn-sm btn-ghost" (click)="duplicateQuote(q.id)" title="Dupliquer">
+                      <i class="fas fa-copy"></i>
+                    </button>
                   </div>
                 </td>
               </tr>

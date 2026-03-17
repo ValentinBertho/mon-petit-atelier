@@ -122,7 +122,8 @@ export const routes: Routes = [
       { path: 'garage', loadComponent: () => import('./features/settings/garage-settings/garage-settings.component').then(m => m.GarageSettingsComponent) },
       { path: 'availabilities', loadComponent: () => import('./features/settings/availability-settings/availability-settings.component').then(m => m.AvailabilitySettingsComponent) },
       { path: 'closure-days', loadComponent: () => import('./features/settings/closure-days/closure-days.component').then(m => m.ClosureDaysComponent) },
-      { path: 'mechanics', loadComponent: () => import('./features/settings/mechanic-settings/mechanic-settings.component').then(m => m.MechanicSettingsComponent) }
+      { path: 'mechanics', loadComponent: () => import('./features/settings/mechanic-settings/mechanic-settings.component').then(m => m.MechanicSettingsComponent) },
+      { path: 'automations', loadComponent: () => import('./features/settings/automation-settings/automation-settings.component').then(m => m.AutomationSettingsComponent) }
     ]
   },
   // Client portal routes

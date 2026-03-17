@@ -6,6 +6,7 @@ import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -43,6 +44,9 @@ public class Quote extends BaseEntity {
     @Lob
     @Column(name = "client_signature_url")
     private String clientSignatureUrl;
+
+    @Column(name = "sent_at")
+    private LocalDateTime sentAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "garage_id", nullable = false)

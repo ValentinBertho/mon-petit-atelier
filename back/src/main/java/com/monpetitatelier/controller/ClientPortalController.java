@@ -51,6 +51,7 @@ public class ClientPortalController {
     private final VehicleService vehicleService;
     private final EmailService emailService;
     private final QuoteService quoteService;
+    private final NotificationTriggerService notificationTriggerService;
 
     // GET /client-portal/profile - Get client profile
     @GetMapping("/profile")
@@ -521,6 +522,13 @@ public class ClientPortalController {
         quote.setStatus(QuoteStatus.valueOf(status));
         quoteRepository.save(quote);
 
+        // Notify garage if quote was accepted
+        if ("ACCEPTED".equals(status)) {
+            try {
+                notificationTriggerService.notifyGarageQuoteAccepted(quote);
+            } catch (Exception ignored) {}
+        }
+
         return getQuote(principal, id);
     }
 
@@ -728,6 +736,96 @@ public class ClientPortalController {
         return ResponseEntity.ok()
                 .headers(headers)
                 .body(pdfBytes);
+    }
+
+    // ========== APPOINTMENT CANCELLATION ==========
+
+    /**
+     * POST /client-portal/appointments/{appointmentId}/cancel
+     * Allows a client to cancel their own appointment.
+     * Notifies the garage and optionally suggests new slots.
+     */
+    @PostMapping("/appointments/{appointmentId}/cancel")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> cancelAppointment(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable UUID appointmentId,
+            @RequestBody(required = false) com.monpetitatelier.dto.request.CancelAppointmentRequest request) {
+        Client client = getClientByUser(principal);
+        Appointment appointment = appointmentRepository.findById(appointmentId)
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", appointmentId));
+
+        if (!appointment.getClient().getId().equals(client.getId())) {
+            throw new ResourceNotFoundException("Appointment", "id", appointmentId);
+        }
+
+        if (appointment.getStatus() == AppointmentStatus.CANCELLED ||
+                appointment.getStatus() == AppointmentStatus.COMPLETED) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("error", "Ce rendez-vous ne peut pas être annulé"));
+        }
+
+        // Cancel the appointment
+        appointment.setStatus(AppointmentStatus.CANCELLED);
+        appointment.setCancelledByClient(true);
+        if (request != null && request.getReason() != null) {
+            appointment.setCancellationReason(request.getReason());
+        }
+        appointmentRepository.save(appointment);
+
+        Garage garage = appointment.getGarage();
+        String appointmentDate = appointment.getStartTime() != null
+                ? appointment.getStartTime().format(DateTimeFormatter.ofPattern("dd/MM/yyyy 'à' HH:mm"))
+                : "-";
+        String serviceName = appointment.getService() != null ? appointment.getService().getName() : "Prestation";
+        String clientName = client.getFirstName() + " " + client.getLastName();
+
+        // Notify garage staff via email + in-app notification
+        try { notificationTriggerService.notifyGarageAppointmentCancelledByClient(appointment); } catch (Exception ignored) {}
+        if (garage != null && garage.getEmail() != null) {
+            try {
+                emailService.sendAppointmentCancelledByClientEmail(
+                        garage.getEmail(), garage.getName(), clientName, appointmentDate, serviceName,
+                        request != null ? request.getReason() : null);
+            } catch (Exception e) {
+                // Non-blocking
+            }
+        }
+
+        // Suggest new slots to client (if enabled and client has email)
+        List<String> suggestedSlots = List.of();
+        String bookingUrl = null;
+        if (garage != null && client.getEmail() != null) {
+            try {
+                java.time.LocalDateTime now = java.time.LocalDateTime.now();
+                var upcoming = appointmentRepository.findUpcomingByGarage(
+                        garage.getId(), now,
+                        org.springframework.data.domain.PageRequest.of(0, 5));
+
+                suggestedSlots = upcoming.stream()
+                        .filter(a -> a.getStatus() != AppointmentStatus.CANCELLED)
+                        .map(a -> a.getStartTime().format(DateTimeFormatter.ofPattern("dd/MM/yyyy 'à' HH:mm")))
+                        .collect(Collectors.toList());
+
+                bookingUrl = "/booking?garageSlug=" + garage.getSlug();
+
+                if (!suggestedSlots.isEmpty()) {
+                    emailService.sendSlotSuggestionsEmail(
+                            client.getEmail(),
+                            client.getFirstName() != null ? client.getFirstName() : "Client",
+                            garage.getName(), suggestedSlots, bookingUrl);
+                }
+            } catch (Exception e) {
+                // Non-blocking
+            }
+        }
+
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("message", "Rendez-vous annulé avec succès");
+        response.put("appointmentId", appointmentId);
+        response.put("suggestedSlots", suggestedSlots);
+        response.put("bookingUrl", bookingUrl);
+        return ResponseEntity.ok(response);
     }
 
     // ========== GDPR ENDPOINTS ==========

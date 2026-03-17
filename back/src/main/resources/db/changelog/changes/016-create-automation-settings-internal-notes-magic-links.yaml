@@ -1,0 +1,352 @@
+databaseChangeLog:
+  # ── Automation settings per garage ──────────────────────────────────────────
+  - changeSet:
+      id: 016-create-automation-settings
+      author: claude
+      changes:
+        - createTable:
+            tableName: automation_settings
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: garage_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    unique: true
+                    foreignKeyName: fk_automation_settings_garage
+                    references: garages(id)
+              # RDV
+              - column:
+                  name: appointment_confirmation_email
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: appointment_reminder_j1
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: appointment_reminder_h2
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: appointment_cancellation_notify_garage
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: appointment_cancellation_suggest_slots
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              # Devis
+              - column:
+                  name: quote_auto_send_on_creation
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: quote_followup_j2
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: quote_followup_j5
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              # Factures
+              - column:
+                  name: invoice_auto_send_on_creation
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: invoice_unpaid_reminder_j3
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: invoice_unpaid_reminder_j7
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: invoice_unpaid_reminder_j14
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              # Contrôle technique / entretien
+              - column:
+                  name: mot_reminder_enabled
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: mot_reminder_days_before
+                  type: int
+                  defaultValueNumeric: 30
+                  constraints:
+                    nullable: false
+              # Timestamps
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+
+  # ── Internal notes ──────────────────────────────────────────────────────────
+  - changeSet:
+      id: 016-create-internal-notes
+      author: claude
+      changes:
+        - createTable:
+            tableName: internal_notes
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: content
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: entity_type
+                  type: varchar(30)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: entity_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: garage_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_internal_notes_garage
+                    references: garages(id)
+              - column:
+                  name: author_id
+                  type: uuid
+                  constraints:
+                    nullable: true
+                    foreignKeyName: fk_internal_notes_author
+                    references: users(id)
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+        - createIndex:
+            tableName: internal_notes
+            indexName: idx_internal_notes_entity
+            columns:
+              - column:
+                  name: entity_type
+              - column:
+                  name: entity_id
+        - createIndex:
+            tableName: internal_notes
+            indexName: idx_internal_notes_garage
+            columns:
+              - column:
+                  name: garage_id
+
+  # ── Magic links (liens magiques sans compte) ─────────────────────────────────
+  - changeSet:
+      id: 016-create-magic-links
+      author: claude
+      changes:
+        - createTable:
+            tableName: magic_links
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: token
+                  type: varchar(128)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: link_type
+                  type: varchar(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: target_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: client_id
+                  type: uuid
+                  constraints:
+                    nullable: true
+                    foreignKeyName: fk_magic_link_client
+                    references: clients(id)
+              - column:
+                  name: garage_id
+                  type: uuid
+                  constraints:
+                    nullable: true
+                    foreignKeyName: fk_magic_link_garage
+                    references: garages(id)
+              - column:
+                  name: expires_at
+                  type: timestamp
+                  constraints:
+                    nullable: false
+              - column:
+                  name: used
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: magic_links
+            indexName: idx_magic_links_token
+            columns:
+              - column:
+                  name: token
+        - createIndex:
+            tableName: magic_links
+            indexName: idx_magic_links_target
+            columns:
+              - column:
+                  name: link_type
+              - column:
+                  name: target_id
+
+  # ── Track reminder history to avoid duplicates ───────────────────────────────
+  - changeSet:
+      id: 016-create-reminder-history
+      author: claude
+      changes:
+        - createTable:
+            tableName: reminder_history
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: reminder_type
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: entity_type
+                  type: varchar(30)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: entity_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sent_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: reminder_history
+            indexName: idx_reminder_history_lookup
+            columns:
+              - column:
+                  name: reminder_type
+              - column:
+                  name: entity_type
+              - column:
+                  name: entity_id
+
+  # ── Track quote sent_at for J+2/J+5 followup ────────────────────────────────
+  - changeSet:
+      id: 016-add-sent-at-to-quotes
+      author: claude
+      changes:
+        - addColumn:
+            tableName: quotes
+            columns:
+              - column:
+                  name: sent_at
+                  type: timestamp
+
+  # ── Track invoice sent_at for J+3/J+7/J+14 reminders ────────────────────────
+  - changeSet:
+      id: 016-add-sent-at-to-invoices
+      author: claude
+      changes:
+        - addColumn:
+            tableName: invoices
+            columns:
+              - column:
+                  name: sent_at
+                  type: timestamp
+
+  # ── Add cancellation reason to appointments ──────────────────────────────────
+  - changeSet:
+      id: 016-add-cancellation-reason-to-appointments
+      author: claude
+      changes:
+        - addColumn:
+            tableName: appointments
+            columns:
+              - column:
+                  name: cancellation_reason
+                  type: varchar(1000)
+              - column:
+                  name: cancelled_by_client
+                  type: boolean
+                  defaultValueBoolean: false

@@ -13,6 +13,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.time.LocalDateTime;
 
 @Repository
 public interface QuoteRepository extends JpaRepository<Quote, UUID> {
@@ -38,4 +39,8 @@ public interface QuoteRepository extends JpaRepository<Quote, UUID> {
     long countPendingByGarageId(@Param("garageId") UUID garageId);
 
     List<Quote> findByStatusAndValidUntil(QuoteStatus status, LocalDate validUntil);
+
+    /** Quotes in SENT status sent at a specific day (for J+2, J+5 followups). */
+    @Query("SELECT q FROM Quote q WHERE q.status = 'SENT' AND q.sentAt IS NOT NULL AND CAST(q.sentAt AS date) = :sentDate")
+    List<Quote> findSentOn(@Param("sentDate") LocalDate sentDate);
 }

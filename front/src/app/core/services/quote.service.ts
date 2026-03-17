@@ -60,4 +60,8 @@ export class QuoteService {
       responseType: 'blob'
     });
   }
+
+  duplicateQuote(garageId: string, id: string): Observable<Quote> {
+    return this.http.post<Quote>(`${this.apiUrl}/garages/${garageId}/quotes/${id}/duplicate`, null);
+  }
 }

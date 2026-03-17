@@ -1,0 +1,43 @@
+<details class="card collapsible-card internal-notes-card">
+  <summary>
+    <i class="fas fa-lock" style="font-size:12px;margin-right:4px;opacity:.6;"></i>
+    Notes internes ({{ notes.length }})
+    <span class="notes-badge-hint">Visible uniquement par le garage</span>
+  </summary>
+  <div class="card-content">
+    @if (loading) {
+      <p class="notes-loading">Chargement...</p>
+    } @else {
+      <div class="notes-list">
+        @if (notes.length === 0) {
+          <p class="notes-empty">Aucune note interne.</p>
+        }
+        @for (note of notes; track note.id) {
+          <div class="note-item">
+            <div class="note-header">
+              <span class="note-author">{{ note.authorName }}</span>
+              <span class="note-date">{{ note.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+              <button class="note-delete-btn" (click)="deleteNote(note.id)" title="Supprimer">×</button>
+            </div>
+            <p class="note-content">{{ note.content }}</p>
+          </div>
+        }
+      </div>
+
+      <div class="note-form">
+        <textarea
+          class="form-control"
+          rows="2"
+          placeholder="Ajouter une note interne..."
+          [(ngModel)]="newNote"
+          [disabled]="saving"></textarea>
+        <button
+          class="btn btn-sm btn-secondary"
+          (click)="addNote()"
+          [disabled]="!newNote.trim() || saving">
+          {{ saving ? 'Enregistrement...' : 'Ajouter' }}
+        </button>
+      </div>
+    }
+  </div>
+</details>

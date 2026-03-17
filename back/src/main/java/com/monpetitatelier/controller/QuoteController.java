@@ -14,11 +14,14 @@ import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.AppointmentRepository;
 import com.monpetitatelier.repository.InvoiceRepository;
 import com.monpetitatelier.service.ClientService;
+import com.monpetitatelier.service.EmailService;
 import com.monpetitatelier.service.GarageManagementService;
+import com.monpetitatelier.service.MagicLinkService;
 import com.monpetitatelier.service.PdfGeneratorService;
 import com.monpetitatelier.service.QuoteService;
 import com.monpetitatelier.service.RepairOrderService;
 import com.monpetitatelier.service.VehicleService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import jakarta.validation.Valid;
@@ -42,6 +45,7 @@ import java.util.stream.Collectors;
 @RequestMapping("/garages/{garageId}/quotes")
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
+@Slf4j
 public class QuoteController {
 
     private final QuoteService quoteService;
@@ -52,6 +56,8 @@ public class QuoteController {
     private final InvoiceRepository invoiceRepository;
     private final AppointmentRepository appointmentRepository;
     private final GarageManagementService garageManagementService;
+    private final EmailService emailService;
+    private final MagicLinkService magicLinkService;
 
     @GetMapping
     public ResponseEntity<Page<QuoteResponse>> listQuotes(@PathVariable UUID garageId,
@@ -180,11 +186,28 @@ public class QuoteController {
     @Transactional
     public ResponseEntity<QuoteResponse> sendQuoteByEmail(@PathVariable UUID garageId,
                                                            @PathVariable UUID id) {
-        Quote quote = quoteService.getQuoteById(id, garageId);
-        if (quote.getStatus() == QuoteStatus.DRAFT) {
-            quote = quoteService.updateQuoteStatus(id, garageId, QuoteStatus.SENT, null);
+        Quote quote = quoteService.markAsSent(id, garageId);
+        if (quote.getClient() != null && quote.getClient().getEmail() != null) {
+            try {
+                byte[] pdf = pdfGeneratorService.generateQuotePdf(quote);
+                String signLink = magicLinkService.createMagicLink(
+                        com.monpetitatelier.entity.enums.MagicLinkType.SIGN_QUOTE,
+                        quote.getId(), quote.getClient(), quote.getGarage(), 168);
+                String viewLink = magicLinkService.createMagicLink(
+                        com.monpetitatelier.entity.enums.MagicLinkType.VIEW_QUOTE,
+                        quote.getId(), quote.getClient(), quote.getGarage(), 168);
+                String totalTtc = quote.getTotalTtc() != null ? String.format("%.2f", quote.getTotalTtc()) : "0.00";
+                String validUntil = quote.getValidUntil() != null ? quote.getValidUntil().toString() : "-";
+                emailService.sendQuoteWithPdfEmail(
+                        quote.getClient().getEmail(),
+                        quote.getClient().getFirstName() != null ? quote.getClient().getFirstName() : "Client",
+                        quote.getGarage().getName(),
+                        quote.getQuoteNumber(), totalTtc, validUntil,
+                        signLink, viewLink, pdf);
+            } catch (Exception e) {
+                log.warn("Could not send quote email for quote={}: {}", quote.getId(), e.getMessage());
+            }
         }
-        // In a real app, send email with PDF here
         return ResponseEntity.ok(mapToResponse(quote));
     }
 
@@ -232,6 +255,14 @@ public class QuoteController {
 
         Quote saved = quoteService.createQuote(garageId, quote);
         return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(saved));
+    }
+
+    @PostMapping("/{id}/duplicate")
+    @Transactional
+    public ResponseEntity<QuoteResponse> duplicateQuote(@PathVariable UUID garageId,
+                                                         @PathVariable UUID id) {
+        Quote duplicate = quoteService.duplicateQuote(id, garageId);
+        return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(duplicate));
     }
 
     @PostMapping("/from-appointment/{appointmentId}")

@@ -4,11 +4,14 @@ import com.monpetitatelier.entity.*;
 import com.monpetitatelier.entity.enums.AppointmentStatus;
 import com.monpetitatelier.entity.enums.NotificationType;
 import com.monpetitatelier.entity.enums.RepairOrderStatus;
+import com.monpetitatelier.entity.enums.UserRole;
+import com.monpetitatelier.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 /**
  * Centralized service that creates in-app notifications and sends
@@ -21,6 +24,7 @@ public class NotificationTriggerService {
 
     private final NotificationService notificationService;
     private final EmailService emailService;
+    private final UserRepository userRepository;
 
     private static final DateTimeFormatter DATE_FMT =
             DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -222,6 +226,84 @@ public class NotificationTriggerService {
                         quoteNumber, totalTtc, expiryDate, daysLeft);
             } catch (Exception e) {
                 log.warn("Email devis non envoyé à {} : {}", client.getEmail(), e.getMessage());
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Garage-side notifications (notify staff of important events)
+    // -----------------------------------------------------------------------
+
+    /**
+     * Notify garage owner/admins when a NEW appointment is created (pending).
+     */
+    public void notifyGarageNewAppointment(Appointment appointment) {
+        if (appointment.getGarage() == null) return;
+        Garage garage = appointment.getGarage();
+        String clientName = appointment.getClient() != null
+                ? appointment.getClient().getFirstName() + " " + appointment.getClient().getLastName()
+                : "Nouveau client";
+        String date = appointment.getStartTime() != null
+                ? appointment.getStartTime().format(DATETIME_FMT) : "-";
+        String service = appointment.getService() != null ? appointment.getService().getName() : "Prestation";
+
+        notifyGarageStaff(garage, NotificationType.APPOINTMENT_STATUS_CHANGED,
+                "Nouveau rendez-vous",
+                String.format("Nouveau RDV de %s le %s — %s.", clientName, date, service));
+    }
+
+    /**
+     * Notify garage when client cancels an appointment.
+     */
+    public void notifyGarageAppointmentCancelledByClient(Appointment appointment) {
+        if (appointment.getGarage() == null) return;
+        Garage garage = appointment.getGarage();
+        String clientName = appointment.getClient() != null
+                ? appointment.getClient().getFirstName() + " " + appointment.getClient().getLastName()
+                : "Un client";
+        String date = appointment.getStartTime() != null
+                ? appointment.getStartTime().format(DATETIME_FMT) : "-";
+
+        notifyGarageStaff(garage, NotificationType.APPOINTMENT_CANCELLED,
+                "Rendez-vous annulé",
+                String.format("%s a annulé son rendez-vous du %s.", clientName, date));
+    }
+
+    /**
+     * Notify garage when client accepts a quote.
+     */
+    public void notifyGarageQuoteAccepted(Quote quote) {
+        if (quote.getGarage() == null) return;
+        Garage garage = quote.getGarage();
+        String clientName = quote.getClient() != null
+                ? quote.getClient().getFirstName() + " " + quote.getClient().getLastName()
+                : "Un client";
+        String totalTtc = quote.getTotalTtc() != null
+                ? String.format("%.2f", quote.getTotalTtc()) : "0.00";
+
+        notifyGarageStaff(garage, NotificationType.QUOTE_SENT,
+                "Devis accepté ✅",
+                String.format("%s a accepté le devis %s (%s €).", clientName, quote.getQuoteNumber(), totalTtc));
+    }
+
+    /** Create in-app notification for all GARAGE_OWNER + MECHANIC users of a garage. */
+    private void notifyGarageStaff(Garage garage, NotificationType type, String title, String message) {
+        List<User> staff = userRepository.findByGarageId(garage.getId());
+        for (User user : staff) {
+            if (user.getRole() == UserRole.GARAGE_OWNER || user.getRole() == UserRole.MECHANIC) {
+                Notification notification = Notification.builder()
+                        .type(type)
+                        .title(title)
+                        .message(message)
+                        .user(user)
+                        .garage(garage)
+                        .sentByEmail(false)
+                        .build();
+                try {
+                    notificationService.createNotification(notification);
+                } catch (Exception e) {
+                    log.warn("Failed to notify garage staff user={}: {}", user.getId(), e.getMessage());
+                }
             }
         }
     }

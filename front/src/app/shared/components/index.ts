@@ -7,3 +7,4 @@ export * from './spinner/spinner.component';
 export * from './toast/toast.component';
 export * from './toast/toast.service';
 export * from './modal/modal.component';
+export * from './internal-notes/internal-notes.component';

@@ -1,6 +1,5 @@
 package com.monpetitatelier.service;
 
-import com.monpetitatelier.entity.Client;
 import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.Quote;
 import com.monpetitatelier.entity.QuoteLine;
@@ -81,6 +80,51 @@ public class QuoteService {
         }
 
         calculateQuoteTotals(quote);
+        return quoteRepository.save(quote);
+    }
+
+    @Transactional
+    public Quote duplicateQuote(UUID id, UUID garageId) {
+        Quote original = getQuoteById(id, garageId);
+        Garage garage = garageRepository.findById(garageId)
+                .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
+
+        Quote copy = Quote.builder()
+                .garage(garage)
+                .client(original.getClient())
+                .vehicle(original.getVehicle())
+                .status(QuoteStatus.DRAFT)
+                .validUntil(LocalDate.now().plusDays(30))
+                .notes(original.getNotes())
+                .quoteNumber(generateQuoteNumber(garageId))
+                .build();
+
+        if (original.getLines() != null) {
+            for (QuoteLine line : original.getLines()) {
+                QuoteLine newLine = QuoteLine.builder()
+                        .description(line.getDescription())
+                        .quantity(line.getQuantity())
+                        .unitPriceHt(line.getUnitPriceHt())
+                        .tvaRate(line.getTvaRate())
+                        .totalHt(line.getTotalHt())
+                        .totalTtc(line.getTotalTtc())
+                        .lineType(line.getLineType())
+                        .quote(copy)
+                        .build();
+                copy.getLines().add(newLine);
+            }
+        }
+        calculateQuoteTotals(copy);
+        return quoteRepository.save(copy);
+    }
+
+    @Transactional
+    public Quote markAsSent(UUID id, UUID garageId) {
+        Quote quote = getQuoteById(id, garageId);
+        if (quote.getStatus() == QuoteStatus.DRAFT) {
+            quote.setStatus(QuoteStatus.SENT);
+        }
+        quote.setSentAt(java.time.LocalDateTime.now());
         return quoteRepository.save(quote);
     }
 

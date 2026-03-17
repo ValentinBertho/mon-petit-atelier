@@ -139,4 +139,8 @@ export class ClientPortalService {
       body: { password }
     });
   }
+
+  cancelAppointment(appointmentId: string, reason?: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/appointments/${appointmentId}/cancel`, { reason });
+  }
 }

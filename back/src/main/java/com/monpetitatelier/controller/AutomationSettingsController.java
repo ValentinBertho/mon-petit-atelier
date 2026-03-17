@@ -1,0 +1,71 @@
+package com.monpetitatelier.controller;
+
+import com.monpetitatelier.dto.request.AutomationSettingsRequest;
+import com.monpetitatelier.dto.response.AutomationSettingsResponse;
+import com.monpetitatelier.entity.AutomationSettings;
+import com.monpetitatelier.service.AutomationSettingsService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/garages/{garageId}/automation-settings")
+@RequiredArgsConstructor
+public class AutomationSettingsController {
+
+    private final AutomationSettingsService service;
+
+    @GetMapping
+    public ResponseEntity<AutomationSettingsResponse> get(@PathVariable UUID garageId) {
+        AutomationSettings settings = service.getOrCreateForGarage(garageId);
+        return ResponseEntity.ok(toResponse(settings));
+    }
+
+    @PutMapping
+    @Transactional
+    public ResponseEntity<AutomationSettingsResponse> update(@PathVariable UUID garageId,
+                                                              @Valid @RequestBody AutomationSettingsRequest request) {
+        AutomationSettings patch = AutomationSettings.builder()
+                .appointmentConfirmationEmail(request.isAppointmentConfirmationEmail())
+                .appointmentReminderJ1(request.isAppointmentReminderJ1())
+                .appointmentReminderH2(request.isAppointmentReminderH2())
+                .appointmentCancellationNotifyGarage(request.isAppointmentCancellationNotifyGarage())
+                .appointmentCancellationSuggestSlots(request.isAppointmentCancellationSuggestSlots())
+                .quoteAutoSendOnCreation(request.isQuoteAutoSendOnCreation())
+                .quoteFollowupJ2(request.isQuoteFollowupJ2())
+                .quoteFollowupJ5(request.isQuoteFollowupJ5())
+                .invoiceAutoSendOnCreation(request.isInvoiceAutoSendOnCreation())
+                .invoiceUnpaidReminderJ3(request.isInvoiceUnpaidReminderJ3())
+                .invoiceUnpaidReminderJ7(request.isInvoiceUnpaidReminderJ7())
+                .invoiceUnpaidReminderJ14(request.isInvoiceUnpaidReminderJ14())
+                .motReminderEnabled(request.isMotReminderEnabled())
+                .motReminderDaysBefore(request.getMotReminderDaysBefore())
+                .build();
+        AutomationSettings updated = service.update(garageId, patch);
+        return ResponseEntity.ok(toResponse(updated));
+    }
+
+    private AutomationSettingsResponse toResponse(AutomationSettings s) {
+        return AutomationSettingsResponse.builder()
+                .id(s.getId())
+                .appointmentConfirmationEmail(s.isAppointmentConfirmationEmail())
+                .appointmentReminderJ1(s.isAppointmentReminderJ1())
+                .appointmentReminderH2(s.isAppointmentReminderH2())
+                .appointmentCancellationNotifyGarage(s.isAppointmentCancellationNotifyGarage())
+                .appointmentCancellationSuggestSlots(s.isAppointmentCancellationSuggestSlots())
+                .quoteAutoSendOnCreation(s.isQuoteAutoSendOnCreation())
+                .quoteFollowupJ2(s.isQuoteFollowupJ2())
+                .quoteFollowupJ5(s.isQuoteFollowupJ5())
+                .invoiceAutoSendOnCreation(s.isInvoiceAutoSendOnCreation())
+                .invoiceUnpaidReminderJ3(s.isInvoiceUnpaidReminderJ3())
+                .invoiceUnpaidReminderJ7(s.isInvoiceUnpaidReminderJ7())
+                .invoiceUnpaidReminderJ14(s.isInvoiceUnpaidReminderJ14())
+                .motReminderEnabled(s.isMotReminderEnabled())
+                .motReminderDaysBefore(s.getMotReminderDaysBefore())
+                .build();
+    }
+}
