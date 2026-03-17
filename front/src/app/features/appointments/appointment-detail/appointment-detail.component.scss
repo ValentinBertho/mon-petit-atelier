@@ -342,6 +342,32 @@
 .assign-row { display:flex; gap:.5rem; align-items:center; margin-top:.5rem; }
 
 
+.apt-header-client-block {
+  margin-bottom: var(--sp-3);
+}
+
+.apt-header-client-name {
+  font-size: 1rem;
+  margin-bottom: var(--sp-1);
+}
+
+.apt-header-vehicle {
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.apt-header-phone-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.9rem;
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 500;
+
+  &:hover { text-decoration: underline; }
+}
+
 .apt-header-title-row app-badge {
   flex-shrink: 0;
   max-width: 100%;

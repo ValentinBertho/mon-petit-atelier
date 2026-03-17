@@ -55,6 +55,9 @@
                 <app-badge [status]="apt.status">{{ getStatusLabel(apt.status) }}</app-badge>
               </div>
               <div class="apt-client">{{ apt.clientFullName }}</div>
+              @if (apt.clientPhone) {
+                <div class="apt-card-phone">{{ apt.clientPhone }}</div>
+              }
               <div class="apt-card-meta">
                 <span class="apt-vehicle">{{ apt.vehicleInfo || '' }}</span>
                 @if (apt.vehicleInfo && apt.serviceName) {<span class="apt-sep">•</span>}

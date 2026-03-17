@@ -115,7 +115,11 @@
       </div>
       <div class="detail-item">
         <label>Téléphone</label>
-        <span>{{ selectedAppointment.clientPhone || '-' }}</span>
+        @if (selectedAppointment.clientPhone) {
+          <a [href]="'tel:' + selectedAppointment.clientPhone" style="color:var(--primary);text-decoration:none;font-weight:500;">{{ selectedAppointment.clientPhone }}</a>
+        } @else {
+          <span>-</span>
+        }
       </div>
       <div class="detail-item">
         <label>Véhicule</label>
