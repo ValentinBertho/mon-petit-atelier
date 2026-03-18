@@ -25,11 +25,17 @@ import java.util.List;
  *   - admin@monpetitatelier.fr          (ADMIN)
  *   - pierre.martin@monpetitatelier.fr   (GARAGE_OWNER - Garage Martin & Fils)
  *   - lucas.bernard@monpetitatelier.fr   (MECHANIC     - Garage Martin & Fils)
+ *   - meca@test.com                     (MECHANIC     - Garage Martin & Fils)
  *   - francois.dupont@monpetitatelier.fr (GARAGE_OWNER - Auto Service Dupont)
  *   - alexandre.roux@monpetitatelier.fr  (MECHANIC     - Auto Service Dupont)
  *   - marie.dupont@email.fr             (CLIENT      - Garage Martin & Fils)
  *   - sophie.moreau@email.fr            (CLIENT      - Garage Martin & Fils)
  *   - isabelle.garcia@email.fr          (CLIENT      - Auto Service Dupont)
+ *
+ * Données seed (mars 2026) :
+ *   - 3 garages · 10 users · 14 clients · 16 véhicules
+ *   - 30+ rendez-vous (historique 3 mois + planning 3 semaines)
+ *   - 11 OR · 11 devis · 10 factures · 18 notifications
  */
 @Slf4j
 @Component
@@ -915,7 +921,393 @@ public class DataSeeder implements CommandLineRunner {
         inv6 = invoiceRepository.save(inv6);
         saveInvoiceLine(inv6, "Intervention annulée", 1, "230.00", "10.00");
 
-        log.info("  Factures créées : 3 pour garage 1, 1 pour garage 2");
+        log.info("  Factures créées : 3 pour garage 1, 2 pour garage 2 (base)");
+
+        // ══════════════════════════════════════════════════════════
+        // ── Nouveaux clients Garage 1 ────────────────────────────
+        // ══════════════════════════════════════════════════════════
+        Client cRomain = Client.builder()
+                .firstName("Romain").lastName("Leroy")
+                .email("romain.leroy@email.fr").phone("06 12 34 56 78")
+                .addressLine1("9 Rue Garibaldi").zipCode("69006").city("Lyon")
+                .notes("Nouveau client — recommandé par Jean-Paul Lefebvre").consentGiven(true).build();
+        cRomain.getGarages().add(garage1);
+        cRomain = clientRepository.save(cRomain);
+
+        Client cEmma = Client.builder()
+                .firstName("Emma").lastName("Verdier")
+                .email("emma.verdier@email.fr").phone("06 23 45 67 89")
+                .addressLine1("34 Cours Franklin Roosevelt").zipCode("69006").city("Lyon")
+                .consentGiven(true).build();
+        cEmma.getGarages().add(garage1);
+        cEmma = clientRepository.save(cEmma);
+
+        Client cMarc = Client.builder()
+                .firstName("Marc").lastName("Tissot")
+                .email("marc.tissot@email.fr").phone("06 34 56 78 90")
+                .addressLine1("12 Allée des Cerisiers").zipCode("69300").city("Caluire-et-Cuire")
+                .notes("Fait beaucoup de km, préfère les rendez-vous tôt le matin").consentGiven(true).build();
+        cMarc.getGarages().add(garage1);
+        cMarc = clientRepository.save(cMarc);
+
+        Client cNathalie = Client.builder()
+                .firstName("Nathalie").lastName("Bourgeois")
+                .email("nathalie.bourgeois@email.fr").phone("06 45 67 89 01")
+                .addressLine1("7 Rue Pierre Corneille").zipCode("69006").city("Lyon")
+                .consentGiven(true).build();
+        cNathalie.getGarages().add(garage1);
+        cNathalie = clientRepository.save(cNathalie);
+
+        // ── Nouveaux clients Garage 2 ────────────────────────────
+        Client cAntoine = Client.builder()
+                .firstName("Antoine").lastName("Boulanger")
+                .email("antoine.boulanger@email.fr").phone("07 56 78 90 12")
+                .addressLine1("18 Rue du Bac").zipCode("75007").city("Paris")
+                .notes("Véhicule électrique — préférence interventions courtes").consentGiven(true).build();
+        cAntoine.getGarages().add(garage2);
+        cAntoine = clientRepository.save(cAntoine);
+
+        Client cPriya = Client.builder()
+                .firstName("Priya").lastName("Sharma")
+                .email("priya.sharma@email.fr").phone("07 67 89 01 23")
+                .addressLine1("52 Avenue de la Bourdonnais").zipCode("75007").city("Paris")
+                .consentGiven(true).build();
+        cPriya.getGarages().add(garage2);
+        cPriya = clientRepository.save(cPriya);
+
+        log.info("  +6 nouveaux clients (4 garage1, 2 garage2)");
+
+        // ── Nouveaux véhicules ───────────────────────────────────
+        Vehicle vPolo = vehicleRepository.save(Vehicle.builder()
+                .registrationNumber("GH-789-IJ").brand("Volkswagen").model("Polo VI")
+                .year(2023).fuelType("Essence").mileage(12000)
+                .nextMotDate(LocalDate.now().plusYears(3))
+                .nextServiceDate(LocalDate.now().plusMonths(8))
+                .client(cRomain).garage(garage1).build());
+
+        Vehicle vIbiza = vehicleRepository.save(Vehicle.builder()
+                .registrationNumber("KL-012-MN").brand("Seat").model("Ibiza")
+                .year(2021).fuelType("Essence").mileage(38500)
+                .nextMotDate(LocalDate.now().plusMonths(10))
+                .nextServiceDate(LocalDate.now().minusWeeks(3))
+                .notes("Entretien en retard de 3 semaines")
+                .client(cEmma).garage(garage1).build());
+
+        Vehicle vDuster = vehicleRepository.save(Vehicle.builder()
+                .registrationNumber("OP-345-QR").brand("Dacia").model("Duster")
+                .year(2020).fuelType("Diesel").mileage(87000)
+                .nextMotDate(LocalDate.now().plusMonths(4))
+                .nextServiceDate(LocalDate.now().plusWeeks(3))
+                .client(cMarc).garage(garage1).build());
+
+        Vehicle vSportage = vehicleRepository.save(Vehicle.builder()
+                .registrationNumber("ST-678-UV").brand("Kia").model("Sportage")
+                .year(2022).fuelType("Hybride").mileage(24000)
+                .nextMotDate(LocalDate.now().plusYears(2))
+                .nextServiceDate(LocalDate.now().plusMonths(6))
+                .client(cNathalie).garage(garage1).build());
+
+        Vehicle vTesla = vehicleRepository.save(Vehicle.builder()
+                .registrationNumber("WX-901-YZ").brand("Tesla").model("Model 3")
+                .year(2023).fuelType("Électrique").mileage(18000)
+                .nextMotDate(LocalDate.now().plusYears(2))
+                .notes("Véhicule électrique — pas de vidange moteur")
+                .client(cAntoine).garage(garage2).build());
+
+        Vehicle vCivic = vehicleRepository.save(Vehicle.builder()
+                .registrationNumber("AB-234-CD").brand("Honda").model("Civic e:HEV")
+                .year(2021).fuelType("Hybride").mileage(45000)
+                .nextMotDate(LocalDate.now().plusMonths(7))
+                .nextServiceDate(LocalDate.now().plusMonths(2))
+                .client(cPriya).garage(garage2).build());
+
+        log.info("  +6 nouveaux véhicules");
+
+        // ── Nouveaux RDV — historique 3 mois ────────────────────
+        Appointment aptH1 = saveAppointment(garage1, cLaura, vFiesta, sDiag1, mechanic,
+                today.minusDays(45), LocalTime.of(8, 30), AppointmentStatus.COMPLETED,
+                "Diagnostic complet — alternateur HS, batterie à remplacer", "Voyant batterie intermittent");
+
+        Appointment aptH2 = saveAppointment(garage1, cEntreprise, vSprinter, sVidange1, mechanic,
+                today.minusDays(38), LocalTime.of(9, 0), AppointmentStatus.COMPLETED,
+                "Révision 15 000 km effectuée — RAS", "Révision périodique flotte");
+
+        saveAppointment(garage1, cRomain, vPolo, sVidange1, mechanic1,
+                today.minusDays(30), LocalTime.of(10, 0), AppointmentStatus.COMPLETED,
+                "Premier entretien effectué, RAS", "Première vidange après 12 000 km");
+
+        saveAppointment(garage1, cMarc, vDuster, sFreins1, mechanic1,
+                today.minusDays(25), LocalTime.of(8, 0), AppointmentStatus.COMPLETED,
+                "Plaquettes + disques avant remplacés", "Grincement au freinage");
+
+        saveAppointment(garage2, cNicolas, vA3, sEchap2, mechanic2,
+                today.minusDays(20), LocalTime.of(14, 0), AppointmentStatus.COMPLETED,
+                "Silencieux arrière remplacé", "Bruit d'échappement en décélération");
+
+        saveAppointment(garage2, cCamille, vYaris, sDiag1, mechanic2,
+                today.minusDays(18), LocalTime.of(11, 0), AppointmentStatus.COMPLETED,
+                "Défaut capteur O2 détecté et remplacé", "Voyant moteur allumé");
+
+        saveAppointment(garage1, cNathalie, vSportage, sCT1, mechanic1,
+                today.minusDays(15), LocalTime.of(9, 30), AppointmentStatus.COMPLETED,
+                "CT OK sans observations", null);
+
+        saveAppointment(garage2, cPriya, vCivic, sFreins2, mechanic2,
+                today.minusDays(12), LocalTime.of(10, 0), AppointmentStatus.COMPLETED,
+                "Freins avant + arrière remplacés", "Freinage pas efficace");
+
+        Appointment aptH9 = saveAppointment(garage1, cEmma, vIbiza, sDistrib1, mechanic,
+                today.minusDays(8), LocalTime.of(8, 0), AppointmentStatus.COMPLETED,
+                "Kit distribution remplacé — courroie + galets + pompe", "Kilométrage élevé, prévention");
+
+        // RDV futurs supplémentaires
+        saveAppointment(garage1, cRomain, vPolo, sPneus1, mechanic1,
+                today.plusDays(6), LocalTime.of(14, 0), AppointmentStatus.CONFIRMED,
+                null, "Passage pneus été");
+
+        saveAppointment(garage1, cMarc, vDuster, sDiag1, mechanic,
+                today.plusDays(9), LocalTime.of(8, 30), AppointmentStatus.PENDING,
+                null, "Voyant TPMS allumé depuis 1 semaine");
+
+        saveAppointment(garage1, cNathalie, vSportage, sClim1, mechanic1,
+                today.plusDays(11), LocalTime.of(10, 0), AppointmentStatus.CONFIRMED,
+                null, "Clim insuffisante, recharge demandée");
+
+        saveAppointment(garage2, cAntoine, vTesla, sDiag1, mechanic2,
+                today.plusDays(4), LocalTime.of(9, 0), AppointmentStatus.PENDING,
+                null, "Alerte système freinage régénératif");
+
+        saveAppointment(garage2, cPriya, vCivic, sVidange2, mechanic2,
+                today.plusDays(16), LocalTime.of(14, 30), AppointmentStatus.PENDING,
+                null, null);
+
+        saveAppointment(garage1, cSophie, vBMW, sVidange1, mechanic1,
+                today.plusDays(18), LocalTime.of(8, 0), AppointmentStatus.PENDING,
+                null, "Vidange prévue après la distribution");
+
+        saveAppointment(garage2, cIsabelle, vGolf, sCT1, mechanic2,
+                today.plusDays(20), LocalTime.of(11, 0), AppointmentStatus.CONFIRMED,
+                null, "CT obligatoire");
+
+        log.info("  +16 RDV (historique 3 mois + planning 3 semaines)");
+
+        // ── Nouveaux OR ──────────────────────────────────────────
+        // OR complété — batterie + alternateur (lié à aptH1 et inv7)
+        RepairOrder ro8 = RepairOrder.builder()
+                .orderNumber("OR-" + today.minusDays(45).format(DateTimeFormatter.ofPattern("yyyyMMdd")) + "-0008")
+                .status(RepairOrderStatus.INVOICED)
+                .description("Remplacement batterie 70Ah + alternateur défectueux")
+                .notes("Alternateur testé hors tension avant remplacement")
+                .laborHours(new BigDecimal("2.50")).hourlyRate(new BigDecimal("55.00"))
+                .totalParts(new BigDecimal("248.00")).totalLabor(new BigDecimal("137.50"))
+                .totalAmount(new BigDecimal("385.50"))
+                .garage(garage1).client(cLaura).vehicle(vFiesta).mechanic(mechanic).appointment(aptH1)
+                .build();
+        ro8 = repairOrderRepository.save(ro8);
+        saveRepairOrderLine(ro8, "Batterie 70Ah Varta", 1, "98.00", "PART");
+        saveRepairOrderLine(ro8, "Alternateur reconditionné", 1, "150.00", "PART");
+        saveRepairOrderLine(ro8, "Main d'oeuvre (2.5h)", 1, "137.50", "LABOR");
+
+        // OR complété — révision Sprinter flotte (lié à aptH2 et inv9)
+        RepairOrder ro9 = RepairOrder.builder()
+                .orderNumber("OR-" + today.minusDays(38).format(DateTimeFormatter.ofPattern("yyyyMMdd")) + "-0009")
+                .status(RepairOrderStatus.INVOICED)
+                .description("Révision 15 000 km + contrôle général + filtres")
+                .notes("Véhicule flotte — bon état général")
+                .laborHours(new BigDecimal("2.00")).hourlyRate(new BigDecimal("55.00"))
+                .totalParts(new BigDecimal("78.50")).totalLabor(new BigDecimal("110.00"))
+                .totalAmount(new BigDecimal("188.50"))
+                .garage(garage1).client(cEntreprise).vehicle(vSprinter).mechanic(mechanic).appointment(aptH2)
+                .build();
+        ro9 = repairOrderRepository.save(ro9);
+        saveRepairOrderLine(ro9, "Huile Diesel 5W30 7L", 1, "42.00", "PART");
+        saveRepairOrderLine(ro9, "Filtre à huile", 1, "12.50", "PART");
+        saveRepairOrderLine(ro9, "Filtre à air", 1, "14.00", "PART");
+        saveRepairOrderLine(ro9, "Filtre à carburant", 1, "10.00", "PART");
+        saveRepairOrderLine(ro9, "Main d'oeuvre révision (2h)", 1, "110.00", "LABOR");
+
+        // OR en cours — distribution Ibiza (lié à aptH9)
+        RepairOrder ro10 = RepairOrder.builder()
+                .orderNumber("OR-" + today.minusDays(8).format(DateTimeFormatter.ofPattern("yyyyMMdd")) + "-0010")
+                .status(RepairOrderStatus.IN_PROGRESS)
+                .description("Remplacement kit distribution + galets + pompe à eau")
+                .notes("En attente validation couple de serrage avant test démarrage")
+                .laborHours(new BigDecimal("4.00")).hourlyRate(new BigDecimal("55.00"))
+                .totalParts(new BigDecimal("312.00")).totalLabor(new BigDecimal("220.00"))
+                .totalAmount(new BigDecimal("532.00"))
+                .garage(garage1).client(cEmma).vehicle(vIbiza).mechanic(mechanic).appointment(aptH9)
+                .build();
+        ro10 = repairOrderRepository.save(ro10);
+        saveRepairOrderLine(ro10, "Kit distribution complet", 1, "215.00", "PART");
+        saveRepairOrderLine(ro10, "Pompe à eau", 1, "79.00", "PART");
+        saveRepairOrderLine(ro10, "Joint de culasse (préventif)", 1, "18.00", "PART");
+        saveRepairOrderLine(ro10, "Main d'oeuvre distribution (4h)", 1, "220.00", "LABOR");
+
+        // OR ouvert — freins A3 garage2
+        RepairOrder ro11 = RepairOrder.builder()
+                .orderNumber("OR-" + yyyyMMdd + "-0011")
+                .status(RepairOrderStatus.DRAFT)
+                .description("Remplacement freins complets avant — plaquettes + disques")
+                .garage(garage2).client(cNicolas).vehicle(vA3).mechanic(mechanic2)
+                .build();
+        repairOrderRepository.save(ro11);
+
+        log.info("  +4 OR (INVOICED x2, IN_PROGRESS, DRAFT)");
+
+        // ── Nouveaux Devis ───────────────────────────────────────
+        // Devis brouillon — révision Polo
+        Quote q6 = Quote.builder()
+                .quoteNumber("DEV-" + today.minusDays(2).format(DateTimeFormatter.ofPattern("yyyyMMdd")) + "-0006")
+                .status(QuoteStatus.DRAFT)
+                .validUntil(LocalDate.now().plusDays(30))
+                .totalHt(new BigDecimal("116.58")).totalTva(new BigDecimal("23.32"))
+                .totalTtc(new BigDecimal("139.90"))
+                .garage(garage1).client(cRomain).vehicle(vPolo)
+                .build();
+        q6 = quoteRepository.save(q6);
+        saveQuoteLine(q6, "Vidange + filtre à huile", 1, "49.90", "20.00");
+        saveQuoteLine(q6, "Filtre à air", 1, "14.90", "20.00");
+        saveQuoteLine(q6, "Main d'oeuvre (1h)", 1, "55.00", "20.00");
+
+        // Devis envoyé — embrayage Ibiza
+        Quote q7 = Quote.builder()
+                .quoteNumber("DEV-" + today.minusDays(4).format(DateTimeFormatter.ofPattern("yyyyMMdd")) + "-0007")
+                .status(QuoteStatus.SENT)
+                .validUntil(LocalDate.now().plusDays(26))
+                .totalHt(new BigDecimal("645.83")).totalTva(new BigDecimal("129.17"))
+                .totalTtc(new BigDecimal("775.00"))
+                .notes("Envoyé par email le " + today.minusDays(4))
+                .garage(garage1).client(cEmma).vehicle(vIbiza)
+                .build();
+        q7 = quoteRepository.save(q7);
+        saveQuoteLine(q7, "Kit embrayage Valeo", 1, "345.00", "20.00");
+        saveQuoteLine(q7, "Volant moteur bimasse", 1, "165.00", "20.00");
+        saveQuoteLine(q7, "Main d'oeuvre embrayage (5h)", 1, "275.00", "20.00");
+
+        // Devis accepté — pneumatiques Duster
+        Quote q8 = Quote.builder()
+                .quoteNumber("DEV-" + today.minusDays(10).format(DateTimeFormatter.ofPattern("yyyyMMdd")) + "-0008")
+                .status(QuoteStatus.ACCEPTED)
+                .validUntil(LocalDate.now().plusDays(20))
+                .totalHt(new BigDecimal("291.67")).totalTva(new BigDecimal("58.33"))
+                .totalTtc(new BigDecimal("350.00"))
+                .notes("Accepté par email — pneus 4 saisons")
+                .garage(garage1).client(cMarc).vehicle(vDuster)
+                .build();
+        q8 = quoteRepository.save(q8);
+        saveQuoteLine(q8, "Pneus 215/65 R16 4 saisons (x4)", 4, "68.00", "20.00");
+        saveQuoteLine(q8, "Montage + équilibrage (x4)", 1, "20.00", "20.00");
+
+        // Devis expiré — révision Sportage
+        Quote q9 = Quote.builder()
+                .quoteNumber("DEV-" + today.minusDays(55).format(DateTimeFormatter.ofPattern("yyyyMMdd")) + "-0009")
+                .status(QuoteStatus.EXPIRED)
+                .validUntil(LocalDate.now().minusDays(25))
+                .totalHt(new BigDecimal("124.17")).totalTva(new BigDecimal("24.83"))
+                .totalTtc(new BigDecimal("149.00"))
+                .notes("Sans retour client — à relancer")
+                .garage(garage1).client(cNathalie).vehicle(vSportage)
+                .build();
+        q9 = quoteRepository.save(q9);
+        saveQuoteLine(q9, "Révision annuelle hybride", 1, "89.00", "20.00");
+        saveQuoteLine(q9, "Contrôle climatisation", 1, "35.00", "20.00");
+
+        // Devis brouillon — Tesla diagnostic
+        Quote q10 = Quote.builder()
+                .quoteNumber("DEV-" + today.minusDays(1).format(DateTimeFormatter.ofPattern("yyyyMMdd")) + "-0010")
+                .status(QuoteStatus.DRAFT)
+                .validUntil(LocalDate.now().plusDays(30))
+                .totalHt(new BigDecimal("66.58")).totalTva(new BigDecimal("13.32"))
+                .totalTtc(new BigDecimal("79.90"))
+                .garage(garage2).client(cAntoine).vehicle(vTesla)
+                .build();
+        q10 = quoteRepository.save(q10);
+        saveQuoteLine(q10, "Diagnostic électronique Tesla", 1, "49.00", "20.00");
+        saveQuoteLine(q10, "Rapport d'inspection", 1, "39.00", "10.00");
+
+        // Devis envoyé — freins + pneus Civic
+        Quote q11 = Quote.builder()
+                .quoteNumber("DEV-" + today.minusDays(6).format(DateTimeFormatter.ofPattern("yyyyMMdd")) + "-0011")
+                .status(QuoteStatus.SENT)
+                .validUntil(LocalDate.now().plusDays(24))
+                .totalHt(new BigDecimal("408.33")).totalTva(new BigDecimal("81.67"))
+                .totalTtc(new BigDecimal("490.00"))
+                .notes("Envoyé avec PDF par email")
+                .garage(garage2).client(cPriya).vehicle(vCivic)
+                .build();
+        q11 = quoteRepository.save(q11);
+        saveQuoteLine(q11, "Freins complets AV + AR", 1, "289.00", "20.00");
+        saveQuoteLine(q11, "Pneus 205/55 R16 (x2)", 2, "65.00", "20.00");
+        saveQuoteLine(q11, "Main d'oeuvre (1.5h)", 1, "82.50", "20.00");
+
+        log.info("  +6 devis (DRAFT x2, SENT x2, ACCEPTED, EXPIRED)");
+
+        // ── Nouvelles Factures ───────────────────────────────────
+        // Facture payée — batterie + alternateur Fiesta (liée ro8)
+        Invoice inv7 = Invoice.builder()
+                .invoiceNumber("FA-" + today.minusDays(44).format(DateTimeFormatter.ofPattern("yyyyMM")) + "-0007")
+                .status(InvoiceStatus.PAID)
+                .issueDate(LocalDate.now().minusDays(44))
+                .dueDate(LocalDate.now().minusDays(14))
+                .paymentDate(LocalDate.now().minusDays(44))
+                .paymentMethod(PaymentMethod.CB)
+                .totalHt(new BigDecimal("321.25")).totalTva(new BigDecimal("64.25"))
+                .totalTtc(new BigDecimal("385.50"))
+                .notes("Payée par CB le jour de la livraison")
+                .garage(garage1).client(cLaura).repairOrder(ro8)
+                .build();
+        inv7 = invoiceRepository.save(inv7);
+        saveInvoiceLine(inv7, "Batterie + alternateur", 1, "248.00", "20.00");
+        saveInvoiceLine(inv7, "Main d'oeuvre (2.5h)", 1, "137.50", "20.00");
+
+        // Facture payée — révision Sprinter flotte (liée ro9)
+        Invoice inv8 = Invoice.builder()
+                .invoiceNumber("FA-" + today.minusDays(37).format(DateTimeFormatter.ofPattern("yyyyMM")) + "-0008")
+                .status(InvoiceStatus.PAID)
+                .issueDate(LocalDate.now().minusDays(37))
+                .dueDate(LocalDate.now().minusDays(7))
+                .paymentDate(LocalDate.now().minusDays(30))
+                .paymentMethod(PaymentMethod.VIREMENT)
+                .totalHt(new BigDecimal("157.08")).totalTva(new BigDecimal("31.42"))
+                .totalTtc(new BigDecimal("188.50"))
+                .notes("Payée par virement — compte flotte Monfort Logistique")
+                .garage(garage1).client(cEntreprise).repairOrder(ro9)
+                .build();
+        inv8 = invoiceRepository.save(inv8);
+        saveInvoiceLine(inv8, "Filtres + huile Diesel 7L", 1, "78.50", "20.00");
+        saveInvoiceLine(inv8, "Main d'oeuvre révision (2h)", 1, "110.00", "20.00");
+
+        // Facture émise — freins Civic garage2
+        Invoice inv9 = Invoice.builder()
+                .invoiceNumber("FA-" + today.minusDays(11).format(DateTimeFormatter.ofPattern("yyyyMM")) + "-0009")
+                .status(InvoiceStatus.ISSUED)
+                .issueDate(LocalDate.now().minusDays(11))
+                .dueDate(LocalDate.now().plusDays(19))
+                .totalHt(new BigDecimal("348.33")).totalTva(new BigDecimal("69.67"))
+                .totalTtc(new BigDecimal("418.00"))
+                .garage(garage2).client(cPriya)
+                .build();
+        inv9 = invoiceRepository.save(inv9);
+        saveInvoiceLine(inv9, "Freins complets AV + AR", 1, "289.00", "20.00");
+        saveInvoiceLine(inv9, "Main d'oeuvre freins (1.5h)", 1, "90.00", "20.00");
+
+        // Facture en retard — échappement A3 garage2
+        Invoice inv10 = Invoice.builder()
+                .invoiceNumber("FA-" + today.minusDays(52).format(DateTimeFormatter.ofPattern("yyyyMM")) + "-0010")
+                .status(InvoiceStatus.OVERDUE)
+                .issueDate(LocalDate.now().minusDays(52))
+                .dueDate(LocalDate.now().minusDays(22))
+                .totalHt(new BigDecimal("215.83")).totalTva(new BigDecimal("43.17"))
+                .totalTtc(new BigDecimal("259.00"))
+                .notes("Relance envoyée le " + today.minusDays(10))
+                .garage(garage2).client(cNicolas)
+                .build();
+        inv10 = invoiceRepository.save(inv10);
+        saveInvoiceLine(inv10, "Silencieux arrière", 1, "145.00", "20.00");
+        saveInvoiceLine(inv10, "Main d'oeuvre (1h)", 1, "65.00", "20.00");
+        saveInvoiceLine(inv10, "Diagnostic préalable", 1, "49.00", "10.00");
+
+        log.info("  +4 factures (PAID x2, ISSUED, OVERDUE)");
 
         // ── Notifications ────────────────────────────────────────
         notificationRepository.save(Notification.builder()
@@ -963,10 +1355,58 @@ public class DataSeeder implements CommandLineRunner {
                 .title("Réparation démarrée").message("L'ordre " + ro2.getOrderNumber() + " est passé en cours d'exécution.")
                 .read(false).garage(garage1).user(owner1).build());
 
-        log.info("  Notifications créées : 9");
+        // Notifications supplémentaires garage 1
+        notificationRepository.save(Notification.builder()
+                .type(NotificationType.QUOTE_ACCEPTED)
+                .title("Devis accepté ✓").message("Marc Tissot a accepté le devis " + q8.getQuoteNumber() + " (350,00 € TTC) — pneus 4 saisons Duster.")
+                .read(false).garage(garage1).user(owner1).build());
+
+        notificationRepository.save(Notification.builder()
+                .type(NotificationType.INVOICE_PAID)
+                .title("Facture réglée").message("Laura Chevalier a réglé la facture " + inv7.getInvoiceNumber() + " de 385,50 € TTC par CB.")
+                .read(true).sentByEmail(false).garage(garage1).user(owner1).build());
+
+        notificationRepository.save(Notification.builder()
+                .type(NotificationType.INVOICE_PAID)
+                .title("Virement reçu — flotte Monfort").message("La facture " + inv8.getInvoiceNumber() + " de 188,50 € TTC a été réglée par virement.")
+                .read(true).garage(garage1).user(owner1).build());
+
+        notificationRepository.save(Notification.builder()
+                .type(NotificationType.MAINTENANCE_REMINDER)
+                .title("Entretien en retard").message("Emma Verdier — Seat Ibiza KL-012-MN : entretien dû depuis 3 semaines.")
+                .read(false).garage(garage1).user(owner1).build());
+
+        notificationRepository.save(Notification.builder()
+                .type(NotificationType.APPOINTMENT_CONFIRMATION)
+                .title("RDV confirmé").message("Romain Leroy a confirmé son RDV montage pneus pour le " + today.plusDays(6) + " à 14:00.")
+                .read(false).garage(garage1).user(owner1).build());
+
+        notificationRepository.save(Notification.builder()
+                .type(NotificationType.QUOTE_SENT)
+                .title("Devis envoyé").message("Le devis " + q7.getQuoteNumber() + " (775,00 € TTC) a été envoyé à Emma Verdier par email.")
+                .read(true).sentByEmail(true).garage(garage1).user(owner1).build());
+
+        notificationRepository.save(Notification.builder()
+                .type(NotificationType.REPAIR_COMPLETED)
+                .title("Distribution Ibiza terminée").message("L'OR " + ro10.getOrderNumber() + " (Kit distribution Seat Ibiza) est en attente de validation finale.")
+                .read(false).garage(garage1).user(owner1).build());
+
+        // Notifications supplémentaires garage 2
+        notificationRepository.save(Notification.builder()
+                .type(NotificationType.INVOICE_SENT)
+                .title("Facture envoyée").message("La facture " + inv9.getInvoiceNumber() + " de 418,00 € TTC a été envoyée à Priya Sharma.")
+                .read(false).sentByEmail(true).garage(garage2).user(owner2).build());
+
+        notificationRepository.save(Notification.builder()
+                .type(NotificationType.MOT_REMINDER)
+                .title("CT à planifier").message("Isabelle Garcia — Volkswagen Golf WX UV-678-WX : contrôle technique à prévoir dans 20 jours.")
+                .read(false).garage(garage2).user(owner2).build());
+
+        log.info("  Notifications créées : 18");
         log.info("=== Données de test insérées avec succès ===");
         log.info("  Connexion : admin@monpetitatelier.fr / {}", DEFAULT_PASSWORD);
         log.info("  Connexion : pierre.martin@monpetitatelier.fr / {}", DEFAULT_PASSWORD);
+        log.info("  Connexion : francois.dupont@monpetitatelier.fr / {}", DEFAULT_PASSWORD);
     }
 
     // ── Helpers ──────────────────────────────────────────────────
