@@ -32,6 +32,7 @@ export class QuoteDetailComponent implements OnInit {
   sendingEmail = false;
   creatingRepairOrder = false;
 
+  duplicatingQuote = false;
   showSignatureModal = false;
   private drawing = false;
 
@@ -140,6 +141,21 @@ export class QuoteDetailComponent implements OnInit {
     if (!garageId) return;
     this.creatingRepairOrder = true;
     this.repairOrderService.createFromQuote(garageId, this.quote.id).subscribe({ next: (repairOrder) => this.router.navigate(['/repair-orders', repairOrder.id]), error: () => this.creatingRepairOrder = false });
+  }
+
+  duplicateQuote(): void {
+    if (!this.quote) return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.duplicatingQuote = true;
+    this.quoteService.duplicateQuote(garageId, this.quote.id).subscribe({
+      next: (newQuote) => {
+        this.duplicatingQuote = false;
+        this.toastService.success('Devis dupliqué avec succès.');
+        this.router.navigate(['/quotes', newQuote.id]);
+      },
+      error: () => { this.duplicatingQuote = false; this.toastService.error('Erreur lors de la duplication.'); }
+    });
   }
 
   downloadPdf(): void {
