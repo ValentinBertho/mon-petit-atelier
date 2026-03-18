@@ -56,6 +56,7 @@
     @if (canTransitionTo('PAID')) {
       <button class="btn btn-success detail-action-primary" (click)="openPaymentModal()" [disabled]="updatingStatus">Marquer payée</button>
     }
+    <button class="btn btn-ghost" (click)="openMessageModal()">✉️ Message client</button>
     <button class="btn btn-ghost" (click)="downloadPdf()">PDF</button>
   </div>
 
@@ -68,9 +69,25 @@
       @if (canTransitionTo('PAID')) {
         <button class="btn btn-success" (click)="openPaymentModal()" [disabled]="updatingStatus">Marquer payée</button>
       }
+      <button class="btn btn-ghost" (click)="openMessageModal()">✉️ Message client</button>
       <button class="btn btn-ghost" (click)="downloadPdf()">PDF</button>
     </div>
   </details>
+
+  <app-modal [isOpen]="showMessageModal" title="Envoyer un message au client" (close)="closeMessageModal()" [size]="'md'">
+    <p>Le message sera envoyé par email au client concernant la facture <strong>{{ invoice.invoiceNumber }}</strong>.</p>
+    <div class="form-group" style="margin-top:12px;">
+      <label>Message</label>
+      <textarea class="form-control" [(ngModel)]="messageText" rows="4"
+        placeholder="Ex : Votre facture est disponible, merci de procéder au règlement…"></textarea>
+    </div>
+    <div modal-footer>
+      <button class="btn btn-ghost" (click)="closeMessageModal()">Annuler</button>
+      <button class="btn btn-primary" (click)="sendMessage()" [disabled]="sendingMessage || !messageText.trim()">
+        {{ sendingMessage ? 'Envoi...' : 'Envoyer' }}
+      </button>
+    </div>
+  </app-modal>
 
   <app-modal [isOpen]="showPaymentModal" title="Enregistrer le paiement" (close)="closePaymentModal()" [size]="'sm'">
     <div class="form-group">

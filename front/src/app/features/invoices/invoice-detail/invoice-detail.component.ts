@@ -28,6 +28,9 @@ export class InvoiceDetailComponent implements OnInit {
   updatingStatus = false;
   sendingEmail = false;
   showPaymentModal = false;
+  showMessageModal = false;
+  messageText = '';
+  sendingMessage = false;
   paymentMethod = 'CB';
   paymentDate = new Date().toISOString().split('T')[0];
   paymentMethods = [
@@ -67,6 +70,20 @@ export class InvoiceDetailComponent implements OnInit {
 
   getStatusLabel(status: string): string {
     return this.statusLabels[status] || status;
+  }
+
+  openMessageModal(): void { this.messageText = ''; this.showMessageModal = true; }
+  closeMessageModal(): void { this.showMessageModal = false; }
+
+  sendMessage(): void {
+    if (!this.invoice || !this.messageText.trim()) return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.sendingMessage = true;
+    this.invoiceService.sendMessage(garageId, this.invoice.id, this.messageText.trim()).subscribe({
+      next: () => { this.sendingMessage = false; this.closeMessageModal(); this.toastService.success('Message envoyé au client.'); },
+      error: () => { this.sendingMessage = false; this.toastService.error('Erreur lors de l\'envoi du message.'); }
+    });
   }
 
   openPaymentModal(): void { this.paymentDate = new Date().toISOString().split('T')[0]; this.showPaymentModal = true; }

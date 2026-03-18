@@ -13,6 +13,8 @@ import com.monpetitatelier.entity.enums.PaymentMethod;
 import com.monpetitatelier.entity.enums.RepairOrderStatus;
 import com.monpetitatelier.repository.QuoteRepository;
 import com.monpetitatelier.service.ClientService;
+import com.monpetitatelier.dto.request.AdHocMessageRequest;
+import com.monpetitatelier.service.EmailService;
 import com.monpetitatelier.service.InvoiceService;
 import com.monpetitatelier.service.PdfGeneratorService;
 import com.monpetitatelier.service.RepairOrderService;
@@ -53,6 +55,7 @@ public class InvoiceController {
     private final QuoteService quoteService;
     private final QuoteRepository quoteRepository;
     private final NotificationTriggerService notificationTriggerService;
+    private final EmailService emailService;
 
     @GetMapping
     public ResponseEntity<Page<InvoiceResponse>> listInvoices(@PathVariable UUID garageId,
@@ -192,6 +195,25 @@ public class InvoiceController {
         }
         notificationTriggerService.notifyInvoiceIssued(invoice);
         return ResponseEntity.ok(mapToResponse(invoice));
+    }
+
+    @PostMapping("/{id}/message")
+    @Transactional
+    public ResponseEntity<Void> sendAdHocMessage(@PathVariable UUID garageId,
+                                                  @PathVariable UUID id,
+                                                  @Valid @RequestBody AdHocMessageRequest request) {
+        Invoice invoice = invoiceService.getInvoiceById(id, garageId);
+        if (invoice.getClient() == null || invoice.getClient().getEmail() == null) {
+            return ResponseEntity.badRequest().build();
+        }
+        emailService.sendAdHocMessageToClient(
+                invoice.getClient().getEmail(),
+                invoice.getClient().getFirstName(),
+                invoice.getGarage().getName(),
+                invoice.getInvoiceNumber(),
+                request.getMessage()
+        );
+        return ResponseEntity.ok().build();
     }
 
     @PostMapping("/from-repair-order/{repairOrderId}")

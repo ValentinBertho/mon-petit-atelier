@@ -1,5 +1,6 @@
 import { Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { QuoteService } from '../../../core/services/quote.service';
 import { RepairOrderService } from '../../../core/services/repair-order.service';
@@ -12,7 +13,7 @@ import { ToastService } from '../../../shared/components/toast/toast.service';
 @Component({
   selector: 'app-quote-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, SpinnerComponent, ModalComponent],
+  imports: [CommonModule, FormsModule, RouterLink, SpinnerComponent, ModalComponent],
   templateUrl: './quote-detail.component.html',
   styleUrl: './quote-detail.component.scss'
 })
@@ -34,6 +35,9 @@ export class QuoteDetailComponent implements OnInit {
 
   duplicatingQuote = false;
   showSignatureModal = false;
+  showMessageModal = false;
+  messageText = '';
+  sendingMessage = false;
   private drawing = false;
 
   readonly statusLabels: Record<string, string> = { DRAFT: 'Brouillon', SENT: 'Envoyé', ACCEPTED: 'Accepté', REFUSED: 'Refusé', EXPIRED: 'Expiré' };
@@ -155,6 +159,20 @@ export class QuoteDetailComponent implements OnInit {
         this.router.navigate(['/quotes', newQuote.id]);
       },
       error: () => { this.duplicatingQuote = false; this.toastService.error('Erreur lors de la duplication.'); }
+    });
+  }
+
+  openMessageModal(): void { this.messageText = ''; this.showMessageModal = true; }
+  closeMessageModal(): void { this.showMessageModal = false; }
+
+  sendMessage(): void {
+    if (!this.quote || !this.messageText.trim()) return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.sendingMessage = true;
+    this.quoteService.sendMessage(garageId, this.quote.id, this.messageText.trim()).subscribe({
+      next: () => { this.sendingMessage = false; this.closeMessageModal(); this.toastService.success('Message envoyé au client.'); },
+      error: () => { this.sendingMessage = false; this.toastService.error('Erreur lors de l\'envoi du message.'); }
     });
   }
 
