@@ -364,9 +364,10 @@
       <div class="mod-chip"><div class="icon">👥</div><div class="label">Clients</div></div>
       <div class="mod-chip"><div class="icon">🚗</div><div class="label">Véhicules</div></div>
       <div class="mod-chip"><div class="icon">💬</div><div class="label">Messagerie</div></div>
+      <div class="mod-chip"><div class="icon">🔔</div><div class="label">Notifications</div></div>
       <div class="mod-chip"><div class="icon">⚙️</div><div class="label">Paramètres</div></div>
     </div>
-    <div class="cover-meta">Mon Petit Atelier · Guide d'utilisation v1.0 · 2026</div>
+    <div class="cover-meta">Mon Petit Atelier · Guide d'utilisation v0.3.0 · Mars 2026</div>
   </div>
 </section>
 
@@ -379,6 +380,7 @@
     <a href="#factures" class="snav-item"><span class="snav-dot"></span>Facturation</a>
     <a href="#clients"  class="snav-item"><span class="snav-dot"></span>Clients & Véhicules</a>
     <a href="#chat"     class="snav-item"><span class="snav-dot"></span>Messagerie</a>
+    <a href="#notifs"   class="snav-item"><span class="snav-dot"></span>Notifications</a>
     <a href="#tips"     class="snav-item"><span class="snav-dot"></span>Astuces</a>
   </div>
 </nav>
@@ -666,7 +668,48 @@
       </div>
     </div>
 
-    <div class="alert tip" style="margin-top:28px;">
+    <div class="alert warn" style="margin-top:28px;">
+      <span class="icon">🔒</span>
+      <div class="body">
+        <strong>Devis verrouillé après envoi</strong>
+        Un devis ne peut être modifié qu'en statut <strong>Brouillon</strong>.
+        Dès qu'il est envoyé, accepté, refusé ou expiré, il est verrouillé.
+        Si vous avez besoin de modifier les lignes, utilisez le bouton <em>Dupliquer</em>
+        pour créer un nouveau devis brouillon avec les mêmes lignes.
+      </div>
+    </div>
+
+    <div class="alert tip" style="margin-top:16px;">
+      <span class="icon">📄</span>
+      <div class="body">
+        <strong>Dupliquer un devis</strong>
+        Le bouton <em>Dupliquer</em> est disponible sur toute fiche devis, quel que soit son statut.
+        Il crée un nouveau devis brouillon avec les mêmes lignes — pratique pour un client récurrent
+        ou pour corriger un devis déjà envoyé.
+      </div>
+    </div>
+
+    <div class="alert info" style="margin-top:16px;">
+      <span class="icon">✉️</span>
+      <div class="body">
+        <strong>Envoyer un message libre depuis la fiche devis</strong>
+        Le bouton <em>✉️ Message client</em> sur la fiche devis permet d'envoyer un email libre
+        au client directement, sans quitter l'application. Pratique pour relancer, répondre
+        à une question ou apporter une précision sur le devis.
+      </div>
+    </div>
+
+    <div class="alert tip" style="margin-top:16px;">
+      <span class="icon">⚡</span>
+      <div class="body">
+        <strong>Accès rapide sur mobile</strong>
+        Sur les fiches devis, le bouton ⚡ (FAB mobile) en bas à droite donne accès à toutes
+        les actions disponibles : envoyer, dupliquer, créer un OR, télécharger le PDF,
+        envoyer un message client.
+      </div>
+    </div>
+
+    <div class="alert tip" style="margin-top:16px;">
       <span class="icon">💡</span>
       <div class="body">
         <strong>Devis sans rendez-vous préalable</strong>
@@ -790,6 +833,36 @@
       </div>
     </div>
 
+    <div class="alert info" style="margin-top:28px;">
+      <span class="icon">🔍</span>
+      <div class="body">
+        <strong>Rapport d'inspection</strong>
+        La fiche OR dispose d'un bouton dédié <em>🔍 Rapport d'inspection</em> pour accéder
+        ou créer le rapport d'inspection du véhicule. Sur mobile, ce bouton est également
+        accessible depuis le FAB ⚡ en bas à droite de la fiche OR.
+      </div>
+    </div>
+
+    <div class="alert info" style="margin-top:16px;">
+      <span class="icon">✉️</span>
+      <div class="body">
+        <strong>Envoyer un message libre depuis la fiche OR</strong>
+        Le bouton <em>✉️ Message client</em> sur la fiche OR permet d'envoyer un email libre
+        au client directement, sans quitter l'application. Idéal pour l'informer d'un délai,
+        d'une pièce en attente ou d'un travail complémentaire découvert.
+      </div>
+    </div>
+
+    <div class="alert tip" style="margin-top:16px;">
+      <span class="icon">⚡</span>
+      <div class="body">
+        <strong>Accès rapide sur mobile</strong>
+        Sur les fiches OR, le FAB ⚡ en bas à droite donne accès à toutes les actions :
+        changer le statut, créer la facture, accéder au rapport d'inspection,
+        envoyer un message client, télécharger le PDF.
+      </div>
+    </div>
+
   </div>
 </section>
 
@@ -884,6 +957,24 @@
         C'est une contrainte légale. Si une erreur se glisse après émission,
         créez un avoir : ouvrez la facture → <em>Créer un avoir</em>.
         Vous pourrez ensuite réémettre la facture corrigée.
+      </div>
+    </div>
+
+    <div class="alert info" style="margin-top:16px;">
+      <span class="icon">✉️</span>
+      <div class="body">
+        <strong>Envoyer un message libre depuis la fiche facture</strong>
+        Le bouton <em>✉️ Message client</em> sur la fiche facture permet d'envoyer un email libre
+        au client directement. Pratique pour relancer un paiement ou répondre à une question.
+      </div>
+    </div>
+
+    <div class="alert tip" style="margin-top:16px;">
+      <span class="icon">⚡</span>
+      <div class="body">
+        <strong>Accès rapide sur mobile</strong>
+        Sur les fiches factures, le FAB ⚡ en bas à droite donne accès à toutes les actions :
+        émettre, marquer comme payée, renvoyer par email, envoyer un message client, télécharger le PDF.
       </div>
     </div>
 
@@ -1136,8 +1227,20 @@
 <section class="section section-alt">
   <div class="container">
     <h2>Ce que voient vos clients</h2>
-    <p>Vos clients accèdent à leur espace depuis <strong>app.monpetitatelier.fr</strong>.
+    <p>Vos clients accèdent à leur espace depuis <strong>app.monpetitatelier.fr</strong> via un
+       <strong>lien magique</strong> envoyé par email — aucun mot de passe à retenir.
        Voici ce qu'ils y trouvent, pour que vous puissiez les accompagner.</p>
+
+    <div class="alert info" style="margin-top:0; margin-bottom:24px;">
+      <span class="icon">🔗</span>
+      <div class="body">
+        <strong>Portail client : accès par lien magique</strong>
+        Vos clients n'ont pas de mot de passe à créer ni à retenir. À chaque connexion,
+        ils reçoivent un lien sécurisé par email valable quelques minutes. Simple et sûr.
+        Le tableau de bord affiche des stat-cards cliquables qui mènent directement
+        vers les RDV, devis, réparations et factures correspondants.
+      </div>
+    </div>
 
     <div class="shot-grid cols-3" style="margin-top:28px;">
       <div class="shot-item">
@@ -1181,6 +1284,84 @@
 </section>
 
 
+<!-- ══ NOTIFICATIONS EN TEMPS RÉEL ═══════════════════════════════ -->
+<section class="section" id="notifs">
+  <div class="container">
+
+    <div class="mod-header">
+      <div class="mod-icon-big orange">🔔</div>
+      <div class="mod-title-group">
+        <div class="mod-badge">Notifications</div>
+        <h2>Centre de notifications</h2>
+        <p>Accès : <strong>icône cloche 🔔 en haut à droite</strong> de l'interface</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <p>La cloche en haut à droite affiche en temps réel le nombre de notifications non lues.
+           En cliquant dessus, un panneau s'ouvre avec les dernières notifications : nouvelles
+           demandes de RDV, devis signés, messages reçus, etc.</p>
+
+        <h3 style="margin-top:24px;">Actions disponibles</h3>
+        <div class="steps" style="margin-top:12px;">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <div class="step-title">Compteur de non-lus sur la cloche</div>
+              <div class="step-desc">Le badge orange indique le nombre de notifications encore non lues</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <div class="step-title">Dropdown avec les dernières notifications</div>
+              <div class="step-desc">Cliquez sur la cloche pour voir le détail — chaque ligne est cliquable et mène vers le document concerné</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <div class="step-title">Marquer comme lu</div>
+              <div class="step-desc">Vous pouvez marquer une notification individuelle comme lue, ou tout marquer comme lu en une fois</div>
+            </div>
+          </div>
+        </div>
+
+        <h3 style="margin-top:24px;">Types de notifications reçues</h3>
+        <ul style="list-style:none; display:flex; flex-direction:column; gap:8px; margin-top:12px;">
+          <li style="display:flex;gap:10px;font-size:.875rem;color:var(--mid);">
+            <span>→</span><span>Nouvelle demande de RDV en ligne</span>
+          </li>
+          <li style="display:flex;gap:10px;font-size:.875rem;color:var(--mid);">
+            <span>→</span><span>Devis signé par un client</span>
+          </li>
+          <li style="display:flex;gap:10px;font-size:.875rem;color:var(--mid);">
+            <span>→</span><span>Message reçu d'un client</span>
+          </li>
+          <li style="display:flex;gap:10px;font-size:.875rem;color:var(--mid);">
+            <span>→</span><span>Rappel : devis expirant bientôt</span>
+          </li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="alert tip" style="margin-top:0;">
+          <span class="icon">💡</span>
+          <div class="body">
+            <strong>Astuce : commencez chaque journée par les notifications</strong>
+            Un coup d'œil sur la cloche vous permet de traiter immédiatement les demandes
+            en attente : RDV à confirmer, devis signés à convertir en OR, messages clients
+            à répondre.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
 <!-- ══ ASTUCES ════════════════════════════════════════════════════ -->
 <section class="section" id="tips">
   <div class="container">
@@ -1217,6 +1398,21 @@
         <div class="tip-icon">📊</div>
         <h4>Vérifiez les factures impayées chaque semaine</h4>
         <p>Le tableau de bord affiche le montant total des impayés. Renvoyez les relances depuis la fiche facture en un seul clic.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">✉️</div>
+        <h4>Utilisez "Message client" pour les échanges ponctuels</h4>
+        <p>Sur les fiches Devis, OR et Factures, le bouton <em>✉️ Message client</em> envoie un email libre sans quitter le dossier. Pratique pour une relance rapide ou une précision.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">📱</div>
+        <h4>Le FAB ⚡ sur mobile regroupe toutes les actions</h4>
+        <p>Sur les pages Devis, OR et Factures, le bouton ⚡ en bas à droite sur mobile donne accès à toutes les actions disponibles sur desktop — rien n'est perdu sur petit écran.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">🌐</div>
+        <h4>Partagez votre page vitrine avec vos clients</h4>
+        <p>Votre page publique (<em>/garage/votre-atelier</em>) affiche vos prestations avec un bouton "Réserver" par service, vos horaires avec le jour courant mis en valeur, et vos contacts cliquables. Partagez l'URL ou le QR code en vitrine.</p>
       </div>
     </div>
 
@@ -1283,6 +1479,11 @@
           <td>Ajouter un compte, voir le planning individuel</td>
         </tr>
         <tr>
+          <td>🔔 <strong>Notifications</strong></td>
+          <td>Cloche en haut à droite</td>
+          <td>Voir les alertes, marquer comme lu</td>
+        </tr>
+        <tr>
           <td>⚙️ <strong>Paramètres</strong></td>
           <td>Configuration complète de l'atelier</td>
           <td>Infos, catalogue, disponibilités, fermetures</td>
@@ -1293,7 +1494,7 @@
 </section>
 
 <footer>
-  Mon Petit Atelier &copy; 2026 — Guide d'utilisation v1.0 · Document confidentiel
+  Mon Petit Atelier &copy; 2026 — Guide d'utilisation v0.3.0 · Mars 2026 · Document confidentiel
 </footer>
 
 <div class="lb" id="lb" role="dialog" aria-modal="true">

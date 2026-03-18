@@ -1,5 +1,6 @@
 package com.monpetitatelier.controller;
 
+import com.monpetitatelier.dto.request.AdHocMessageRequest;
 import com.monpetitatelier.dto.request.QuoteRequest;
 import com.monpetitatelier.dto.request.StatusUpdateRequest;
 import com.monpetitatelier.dto.response.QuoteLineResponse;
@@ -209,6 +210,25 @@ public class QuoteController {
             }
         }
         return ResponseEntity.ok(mapToResponse(quote));
+    }
+
+    @PostMapping("/{id}/message")
+    @Transactional
+    public ResponseEntity<Void> sendAdHocMessage(@PathVariable UUID garageId,
+                                                  @PathVariable UUID id,
+                                                  @Valid @RequestBody AdHocMessageRequest request) {
+        Quote quote = quoteService.getQuoteById(id, garageId);
+        if (quote.getClient() == null || quote.getClient().getEmail() == null) {
+            return ResponseEntity.badRequest().build();
+        }
+        emailService.sendAdHocMessageToClient(
+                quote.getClient().getEmail(),
+                quote.getClient().getFirstName(),
+                quote.getGarage().getName(),
+                quote.getQuoteNumber(),
+                request.getMessage()
+        );
+        return ResponseEntity.ok().build();
     }
 
     @PostMapping("/from-repair-order/{repairOrderId}")

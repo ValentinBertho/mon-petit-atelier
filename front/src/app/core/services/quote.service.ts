@@ -55,6 +55,10 @@ export class QuoteService {
     return this.http.get<Quote[]>(`${this.apiUrl}/garages/${garageId}/clients/${clientId}/quotes`);
   }
 
+  sendMessage(garageId: string, id: string, message: string): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/garages/${garageId}/quotes/${id}/message`, { message });
+  }
+
   downloadPdf(garageId: string, id: string): Observable<Blob> {
     return this.http.get(`${this.apiUrl}/garages/${garageId}/quotes/${id}/pdf`, {
       responseType: 'blob'

@@ -77,6 +77,7 @@
         <button class="btn btn-success" (click)="createInvoice()" [disabled]="creatingInvoice">Générer la facture</button>
       }
       <button class="btn btn-ghost" (click)="openMessageModal()">✉️ Message client</button>
+      <a [routerLink]="['/repair-orders', repairOrder.id, 'inspection']" class="btn btn-ghost">🔍 Rapport inspection</a>
       @if (canEditRepairOrder()) {
         <button class="btn btn-ghost" (click)="goToEditRepairOrder()">Modifier l'OR</button>
       }
