@@ -60,8 +60,9 @@
             <div class="item-notes">
               <input type="text" class="form-control form-control-sm"
                      [(ngModel)]="item.notes" placeholder="Précisez le problème…" />
-              <label class="checkbox-label">
+              <label class="include-toggle" [class.checked]="item.includeInQuote">
                 <input type="checkbox" [(ngModel)]="item.includeInQuote" />
+                <span class="toggle-check"></span>
                 Inclure dans le devis
               </label>
             </div>

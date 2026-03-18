@@ -1032,6 +1032,11 @@ $sidebar-width: 252px;
     }
   }
 
+  // Sur mobile, la sidebar est en position: fixed (hors flow) — overflow: hidden
+  // sur .app-layout n'est plus nécessaire et empêche le bottom-nav en position: fixed
+  // d'atteindre le bord physique de l'écran sur iOS.
+  .app-layout { overflow: visible; }
+
   .sidebar-backdrop.visible {
     display: block;
   }
