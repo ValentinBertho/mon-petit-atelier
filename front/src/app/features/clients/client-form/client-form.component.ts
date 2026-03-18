@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ClientService } from '../../../core/services/client.service';
 import { VehicleService } from '../../../core/services/vehicle.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { ToastService } from '../../../shared/components/toast/toast.service';
 
 @Component({
   selector: 'app-client-form',
@@ -20,6 +21,7 @@ export class ClientFormComponent implements OnInit {
   private authService = inject(AuthService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private toastService = inject(ToastService);
 
   form!: FormGroup;
   vehicleForm!: FormGroup;
@@ -120,18 +122,21 @@ export class ClientFormComponent implements OnInit {
         if (!this.isEdit && this.addVehicle && this.vehicleForm.valid) {
           const vehicleData = { ...this.vehicleForm.value, clientId: client.id };
           this.vehicleService.createVehicle(garageId, vehicleData).subscribe({
-            next: () => this.router.navigate(['/clients', client.id]),
+            next: () => { this.toastService.success(this.isEdit ? 'Client mis à jour.' : 'Client créé avec succès.'); this.router.navigate(['/clients', client.id]); },
             error: () => {
+              this.toastService.success(this.isEdit ? 'Client mis à jour.' : 'Client créé avec succès.');
               this.router.navigate(['/clients', client.id]);
             }
           });
         } else {
+          this.toastService.success(this.isEdit ? 'Client mis à jour.' : 'Client créé avec succès.');
           this.router.navigate(['/clients', client.id]);
         }
       },
       error: (err) => {
         this.saving = false;
         this.error = err.error?.message || 'Une erreur est survenue lors de l\'enregistrement.';
+        this.toastService.error(err.error?.message || 'Une erreur est survenue lors de l\'enregistrement.');
       }
     });
   }

@@ -1,0 +1,38 @@
+<div class="ss-container">
+  <div class="ss-input-wrapper" [class.ss-open]="isOpen" [class.ss-has-value]="!!value">
+    <input
+      type="text"
+      class="ss-input"
+      [placeholder]="selectedLabel || placeholder"
+      [value]="isOpen ? search : ''"
+      (focus)="onInputFocus()"
+      (input)="search = $any($event.target).value; onInput()"
+      autocomplete="off"
+      spellcheck="false"
+    />
+    <span class="ss-selected-label" *ngIf="!isOpen && selectedLabel">{{ selectedLabel }}</span>
+    <button type="button" class="ss-clear" *ngIf="value && !isOpen" (click)="clear()" title="Effacer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <span class="ss-chevron" [class.ss-chevron-up]="isOpen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+    </span>
+  </div>
+
+  <div class="ss-dropdown" *ngIf="isOpen">
+    <div class="ss-no-results" *ngIf="filtered.length === 0">
+      Aucun résultat pour « {{ search }} »
+    </div>
+    <ul class="ss-list" *ngIf="filtered.length > 0">
+      <li
+        *ngFor="let option of filtered"
+        class="ss-item"
+        [class.ss-item-selected]="option.id === value"
+        (mousedown)="select(option)"
+      >
+        <span class="ss-item-label">{{ option.label }}</span>
+        <svg *ngIf="option.id === value" class="ss-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </li>
+    </ul>
+  </div>
+</div>

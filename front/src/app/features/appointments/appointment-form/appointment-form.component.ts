@@ -9,6 +9,8 @@ import { ClientService } from '../../../core/services/client.service';
 import { VehicleService } from '../../../core/services/vehicle.service';
 import { MechanicService } from '../../../core/services/mechanic.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { ToastService } from '../../../shared/components/toast/toast.service';
+import { SearchableSelectComponent, SelectOption } from '../../../shared/components/searchable-select/searchable-select.component';
 import { TimeSlot } from '../../../core/models/appointment.model';
 import { GarageServiceModel } from '../../../core/models/garage.model';
 import { Client } from '../../../core/models/client.model';
@@ -17,7 +19,7 @@ import { Vehicle } from '../../../core/models/vehicle.model';
 @Component({
   selector: 'app-appointment-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, FormsModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, FormsModule, SearchableSelectComponent],
   templateUrl: './appointment-form.component.html',
   styleUrl: './appointment-form.component.scss'
 })
@@ -31,6 +33,7 @@ export class AppointmentFormComponent implements OnInit {
   private authService = inject(AuthService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private toastService = inject(ToastService);
 
   form!: FormGroup;
   newClientForm!: FormGroup;
@@ -54,14 +57,8 @@ export class AppointmentFormComponent implements OnInit {
   /** 'none' = no vehicle, 'existing' = select, 'new' = inline creation */
   vehicleMode: 'none' | 'existing' | 'new' = 'none';
 
-  clientSearch = '';
-
-  get filteredClients(): Client[] {
-    const q = this.clientSearch.toLowerCase().trim();
-    if (!q) return this.clients;
-    return this.clients.filter(c =>
-      `${c.firstName} ${c.lastName}`.toLowerCase().includes(q)
-    );
+  get clientOptions(): SelectOption[] {
+    return this.clients.map(c => ({ id: c.id, label: `${c.firstName} ${c.lastName}` }));
   }
 
   fuelTypes = ['ESSENCE', 'DIESEL', 'HYBRIDE', 'ELECTRIQUE', 'GPL', 'AUTRE'];
@@ -240,7 +237,7 @@ export class AppointmentFormComponent implements OnInit {
       })
     ).subscribe({
       next: () => this.saveAppointment(garageId),
-      error: (err) => { this.saving = false; this.error = err.error?.message || 'Erreur lors de la création.'; }
+      error: (err) => { this.saving = false; this.error = err.error?.message || 'Erreur lors de la création.'; this.toastService.error(err.error?.message || 'Erreur lors de la création.'); }
     });
   }
 
@@ -256,15 +253,15 @@ export class AppointmentFormComponent implements OnInit {
 
     if (this.isEditMode && this.appointmentId) {
       this.appointmentService.updateAppointment(garageId, this.appointmentId, payload).subscribe({
-        next: (a) => this.router.navigate(['/appointments', a.id]),
-        error: (err) => { this.saving = false; this.error = err.error?.message || 'Une erreur est survenue.'; }
+        next: (a) => { this.toastService.success('Rendez-vous mis à jour.'); this.router.navigate(['/appointments', a.id]); },
+        error: (err) => { this.saving = false; this.error = err.error?.message || 'Une erreur est survenue.'; this.toastService.error(err.error?.message || 'Une erreur est survenue.'); }
       });
       return;
     }
 
     this.appointmentService.createAppointment(garageId, payload).subscribe({
-      next: () => this.router.navigate(['/appointments']),
-      error: (err) => { this.saving = false; this.error = err.error?.message || 'Une erreur est survenue.'; }
+      next: () => { this.toastService.success('Rendez-vous créé avec succès.'); this.router.navigate(['/appointments']); },
+      error: (err) => { this.saving = false; this.error = err.error?.message || 'Une erreur est survenue.'; this.toastService.error(err.error?.message || 'Une erreur est survenue.'); }
     });
   }
 }

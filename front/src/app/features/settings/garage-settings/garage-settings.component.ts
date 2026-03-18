@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { QRCodeModule } from 'angularx-qrcode';
 import { GarageService } from '../../../core/services/garage.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { ToastService } from '../../../shared/components/toast/toast.service';
 import { Garage, GarageServiceModel, WorkshopCatalogItem } from '../../../core/models/garage.model';
 import { MechanicSettingsComponent } from '../mechanic-settings/mechanic-settings.component';
 import { AvailabilitySettingsComponent } from '../availability-settings/availability-settings.component';
@@ -23,6 +24,7 @@ export class GarageSettingsComponent implements OnInit {
   private fb = inject(FormBuilder);
   private garageService = inject(GarageService);
   private authService = inject(AuthService);
+  private toastService = inject(ToastService);
 
   form!: FormGroup;
   serviceForm!: FormGroup;
@@ -175,10 +177,12 @@ export class GarageSettingsComponent implements OnInit {
           this.saving = false;
           this.success = 'Informations mises à jour avec succès.';
           setTimeout(() => (this.success = ''), 4000);
+          this.toastService.success('Informations mises à jour.');
         },
         error: (err) => {
           this.saving = false;
           this.error = err.error?.message || 'Erreur lors de la mise à jour.';
+          this.toastService.error(err.error?.message || 'Erreur lors de la mise à jour.');
         }
       });
   }
@@ -225,20 +229,21 @@ export class GarageSettingsComponent implements OnInit {
     const onDone = () => {
       this.showServiceForm = false;
       this.savingService = false;
+      this.toastService.success(this.editingServiceId ? 'Service mis à jour.' : 'Service créé.');
       this.loadServices();
     };
 
     if (this.editingServiceId) {
       this.garageService.updateService(garageId, this.editingServiceId, data).subscribe({
         next: onDone,
-        error: () => (this.savingService = false)
+        error: () => { this.savingService = false; this.toastService.error('Erreur lors de la mise à jour du service.'); }
       });
       return;
     }
 
     this.garageService.addService(garageId, data).subscribe({
       next: onDone,
-      error: () => (this.savingService = false)
+      error: () => { this.savingService = false; this.toastService.error('Erreur lors de la création du service.'); }
     });
   }
 
@@ -249,7 +254,8 @@ export class GarageSettingsComponent implements OnInit {
     if (!garageId) return;
 
     this.garageService.deleteService(garageId, id).subscribe({
-      next: () => this.loadServices()
+      next: () => { this.toastService.success('Service supprimé.'); this.loadServices(); },
+      error: () => this.toastService.error('Erreur lors de la suppression du service.')
     });
   }
 
@@ -263,7 +269,8 @@ export class GarageSettingsComponent implements OnInit {
         active: !service.active
       })
       .subscribe({
-        next: () => this.loadServices()
+        next: () => { this.toastService.success('Statut du service mis à jour.'); this.loadServices(); },
+        error: () => this.toastService.error('Erreur lors de la mise à jour du service.')
       });
   }
 
@@ -306,20 +313,21 @@ export class GarageSettingsComponent implements OnInit {
     const onDone = () => {
       this.showCatalogForm = false;
       this.savingCatalog = false;
+      this.toastService.success(this.editingCatalogId ? 'Article mis à jour.' : 'Article créé.');
       this.loadCatalog();
     };
 
     if (this.editingCatalogId) {
       this.garageService.updateCatalogItem(garageId, this.editingCatalogId, data).subscribe({
         next: onDone,
-        error: () => (this.savingCatalog = false)
+        error: () => { this.savingCatalog = false; this.toastService.error('Erreur lors de la mise à jour de l\'article.'); }
       });
       return;
     }
 
     this.garageService.addCatalogItem(garageId, data).subscribe({
       next: onDone,
-      error: () => (this.savingCatalog = false)
+      error: () => { this.savingCatalog = false; this.toastService.error('Erreur lors de la création de l\'article.'); }
     });
   }
 
@@ -330,7 +338,8 @@ export class GarageSettingsComponent implements OnInit {
     if (!garageId) return;
 
     this.garageService.deleteCatalogItem(garageId, id).subscribe({
-      next: () => this.loadCatalog()
+      next: () => { this.toastService.success('Article supprimé.'); this.loadCatalog(); },
+      error: () => this.toastService.error('Erreur lors de la suppression de l\'article.')
     });
   }
 
@@ -344,7 +353,8 @@ export class GarageSettingsComponent implements OnInit {
         active: !item.active
       })
       .subscribe({
-        next: () => this.loadCatalog()
+        next: () => { this.toastService.success('Statut de l\'article mis à jour.'); this.loadCatalog(); },
+        error: () => this.toastService.error('Erreur lors de la mise à jour de l\'article.')
       });
   }
 

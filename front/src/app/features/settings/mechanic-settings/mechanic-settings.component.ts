@@ -4,6 +4,7 @@ import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angula
 import { RouterLink } from '@angular/router';
 import { MechanicService } from '../../../core/services/mechanic.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { ToastService } from '../../../shared/components/toast/toast.service';
 
 @Component({
   selector: 'app-mechanic-settings',
@@ -16,6 +17,7 @@ export class MechanicSettingsComponent implements OnInit {
   private mechanicService = inject(MechanicService);
   private authService = inject(AuthService);
   private fb = inject(FormBuilder);
+  private toastService = inject(ToastService);
 
   mechanics: any[] = [];
   loading = true;
@@ -70,11 +72,13 @@ export class MechanicSettingsComponent implements OnInit {
       next: () => {
         this.showForm = false;
         this.saving = false;
+        this.toastService.success('Mécanicien ajouté.');
         this.loadMechanics();
       },
       error: (err: any) => {
         this.saving = false;
         this.error = err.error?.message || 'Erreur lors de l\'ajout.';
+        this.toastService.error(err.error?.message || 'Erreur lors de l\'ajout.');
       }
     });
   }
@@ -86,6 +90,7 @@ export class MechanicSettingsComponent implements OnInit {
       next: (updated) => {
         const idx = this.mechanics.findIndex(m => m.id === updated.id);
         if (idx !== -1) this.mechanics[idx] = updated;
+        this.toastService.success('Statut mis à jour.');
       }
     });
   }
@@ -97,6 +102,7 @@ export class MechanicSettingsComponent implements OnInit {
     this.mechanicService.deleteMechanic(garageId, mechanic.id).subscribe({
       next: () => {
         this.mechanics = this.mechanics.filter(m => m.id !== mechanic.id);
+        this.toastService.success('Mécanicien supprimé.');
       }
     });
   }

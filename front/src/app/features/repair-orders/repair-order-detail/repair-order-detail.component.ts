@@ -7,6 +7,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { RepairOrder } from '../../../core/models/repair-order.model';
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
 import { ModalComponent } from '../../../shared/components/modal/modal.component';
+import { ToastService } from '../../../shared/components/toast/toast.service';
 
 @Component({
   selector: 'app-repair-order-detail',
@@ -23,6 +24,7 @@ export class RepairOrderDetailComponent implements OnInit {
   private repairOrderService = inject(RepairOrderService);
   private invoiceService = inject(InvoiceService);
   private authService = inject(AuthService);
+  private toastService = inject(ToastService);
 
   repairOrder: RepairOrder | null = null;
   loading = true;
@@ -85,8 +87,8 @@ export class RepairOrderDetailComponent implements OnInit {
     if (!garageId) return;
     this.updatingStatus = true;
     this.repairOrderService.updateStatus(garageId, this.repairOrder.id, status, clientSignatureDataUrl).subscribe({
-      next: (updated) => { this.repairOrder = updated; this.updatingStatus = false; },
-      error: () => { this.updatingStatus = false; }
+      next: (updated) => { this.repairOrder = updated; this.updatingStatus = false; this.toastService.success('Statut mis à jour.'); },
+      error: () => { this.updatingStatus = false; this.toastService.error('Impossible de modifier le statut.'); }
     });
   }
 
@@ -95,7 +97,7 @@ export class RepairOrderDetailComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
     this.creatingInvoice = true;
-    this.invoiceService.createFromRepairOrder(garageId, this.repairOrder.id).subscribe({ next: (invoice) => this.router.navigate(['/invoices', invoice.id]), error: () => this.creatingInvoice = false });
+    this.invoiceService.createFromRepairOrder(garageId, this.repairOrder.id).subscribe({ next: (invoice) => { this.toastService.success('Facture générée.'); this.router.navigate(['/invoices', invoice.id]); }, error: () => { this.creatingInvoice = false; this.toastService.error('Erreur lors de la création de la facture.'); } });
   }
 
   downloadPdf(): void {
@@ -107,6 +109,7 @@ export class RepairOrderDetailComponent implements OnInit {
       const a = document.createElement('a');
       a.href = url; a.download = `OR-${this.repairOrder!.orderNumber}.pdf`; a.click();
       window.URL.revokeObjectURL(url);
+      this.toastService.success('PDF téléchargé.');
     });
   }
 }

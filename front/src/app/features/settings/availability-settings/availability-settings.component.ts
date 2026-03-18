@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AvailabilityService } from '../../../core/services/availability.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { ToastService } from '../../../shared/components/toast/toast.service';
 import { Availability } from '../../../core/models/appointment.model';
 
 @Component({
@@ -16,6 +17,7 @@ import { Availability } from '../../../core/models/appointment.model';
 export class AvailabilitySettingsComponent implements OnInit {
   private availabilityService = inject(AvailabilityService);
   private authService = inject(AuthService);
+  private toastService = inject(ToastService);
 
   availabilities: Availability[] = [];
   loading = true;
@@ -139,10 +141,12 @@ export class AvailabilitySettingsComponent implements OnInit {
         this.saving = false;
         this.success = 'Disponibilites mises a jour avec succes.';
         setTimeout(() => this.success = '', 4000);
+        this.toastService.success('Disponibilités enregistrées.');
       },
       error: (err) => {
         this.saving = false;
         this.error = err.error?.message || 'Erreur lors de la mise a jour.';
+        this.toastService.error(err.error?.message || 'Erreur lors de la mise à jour.');
       }
     });
   }
