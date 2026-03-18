@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: 017-add-updated-at-to-magic-links
+      author: claude
+      changes:
+        - addColumn:
+            tableName: magic_links
+            columns:
+              - column:
+                  name: updated_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP

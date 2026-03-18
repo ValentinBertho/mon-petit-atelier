@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -11,7 +11,7 @@ import { AuthService } from '../../../core/services/auth.service';
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss'
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit {
   private authService = inject(AuthService);
   private router = inject(Router);
 
@@ -19,6 +19,13 @@ export class LoginComponent {
   password = '';
   loading = false;
   error = '';
+
+  ngOnInit(): void {
+    // If already authenticated (e.g. PWA restart), skip the login screen
+    if (this.authService.isLoggedIn()) {
+      this.redirectByRole();
+    }
+  }
 
   login(): void {
     if (!this.email || !this.password) {
@@ -28,20 +35,22 @@ export class LoginComponent {
     this.loading = true;
     this.error = '';
     this.authService.login({ email: this.email, password: this.password }).subscribe({
-      next: () => {
-        const user = this.authService.getCurrentUser();
-        if (user?.role === 'CLIENT') {
-          this.router.navigate(['/mon-espace']);
-        } else if (user?.role === 'ADMIN') {
-          this.router.navigate(['/admin/dashboard']);
-        } else {
-          this.router.navigate(['/dashboard']);
-        }
-      },
+      next: () => this.redirectByRole(),
       error: (err) => {
         this.loading = false;
         this.error = err.status === 401 ? 'Email ou mot de passe incorrect' : 'Erreur de connexion. Veuillez reessayer.';
       }
     });
+  }
+
+  private redirectByRole(): void {
+    const user = this.authService.getCurrentUser();
+    if (user?.role === 'CLIENT') {
+      this.router.navigate(['/mon-espace']);
+    } else if (user?.role === 'ADMIN') {
+      this.router.navigate(['/admin/dashboard']);
+    } else {
+      this.router.navigate(['/dashboard']);
+    }
   }
 }
