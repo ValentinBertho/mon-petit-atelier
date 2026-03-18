@@ -575,12 +575,13 @@
       <span class="cover-pill">Devis, OR &amp; Factures PDF</span>
       <span class="cover-pill">Portail client dédié</span>
       <span class="cover-pill">Notifications automatiques</span>
+      <span class="cover-pill">Page vitrine publique</span>
       <span class="cover-pill">Conforme RGPD</span>
     </div>
 
     <hr class="cover-divider" />
     <div class="cover-meta">
-      Document de présentation produit · Mon Petit Atelier · 2026
+      Document de présentation produit · Mon Petit Atelier · v0.3.0 · Mars 2026
     </div>
 
   </div>
@@ -600,7 +601,7 @@
 
     <div class="stats-grid">
       <div class="stat-card">
-        <div class="stat-num">6</div>
+        <div class="stat-num">8</div>
         <div class="stat-label">Modules métier intégrés</div>
       </div>
       <div class="stat-card">
@@ -839,6 +840,9 @@
           <li>Signature électronique depuis le portail client</li>
           <li>Conversion en OR en un seul clic une fois accepté</li>
           <li>Téléchargement PDF disponible immédiatement</li>
+          <li>Verrouillage automatique après envoi — seul le brouillon est modifiable</li>
+          <li>Duplication en un clic pour créer un nouveau devis depuis un existant</li>
+          <li>Bouton "✉️ Message client" pour envoyer un email libre sans quitter la fiche</li>
         </ul>
       </div>
 
@@ -892,7 +896,10 @@
           <li>Notes internes visibles uniquement par l'équipe</li>
           <li>Numérotation automatique (OR-YYYYMMDD-XXXX)</li>
           <li>Export PDF aux normes professionnelles françaises</li>
+          <li>Rapport d'inspection accessible directement depuis la fiche OR</li>
           <li>Transmission en facture en un seul clic</li>
+          <li>Bouton "✉️ Message client" pour envoyer un email libre sans quitter la fiche</li>
+          <li>Toutes les actions accessibles via le FAB ⚡ sur mobile</li>
         </ul>
       </div>
 
@@ -946,6 +953,8 @@
           <li>Date d'échéance et conditions de règlement configurables</li>
           <li>Suivi du statut (Brouillon, Émise, Payée)</li>
           <li>Historique complet des factures par client et par véhicule</li>
+          <li>Bouton "✉️ Message client" pour une relance ou une précision sans quitter la fiche</li>
+          <li>Toutes les actions accessibles via le FAB ⚡ sur mobile</li>
         </ul>
       </div>
 
@@ -993,11 +1002,12 @@
           sans avoir à appeler ou à vous envoyer un email.
         </p>
         <ul class="feature-list">
-          <li>Tableau de bord avec résumé des véhicules, RDV, réparations et factures</li>
-          <li>Historique complet de tous les rendez-vous passés et à venir</li>
+          <li>Accès sans mot de passe via lien magique envoyé par email — simple et sécurisé</li>
+          <li>Tableau de bord avec stat-cards cliquables (RDV, devis, réparations, factures)</li>
+          <li>Historique complet de tous les rendez-vous passés et à venir, avec lien vers le détail</li>
           <li>Accès aux devis, ordres de réparation et factures en PDF</li>
           <li>Gestion de son profil et de ses véhicules en autonomie</li>
-          <li>Messagerie directe avec l'atelier depuis chaque dossier</li>
+          <li>Messagerie directe avec l'atelier depuis chaque dossier RDV</li>
           <li>Signature électronique des devis</li>
           <li>Gestion des préférences de communication (RGPD)</li>
         </ul>
@@ -1078,8 +1088,8 @@
       </div>
       <div class="card">
         <div class="card-icon">🔔</div>
-        <h3>Rappels &amp; alertes</h3>
-        <p>Rappels configurables pour les interventions à venir et les devis en attente de validation.</p>
+        <h3>Centre de notifications garage</h3>
+        <p>La cloche 🔔 en haut à droite de l'interface affiche en temps réel les nouvelles demandes, devis signés et messages reçus — avec marquage lu individuel ou global.</p>
       </div>
     </div>
 
@@ -1238,6 +1248,44 @@
 
 
 <!-- ══════════════════════════════════════════════════════════════════
+     FONCTIONNALITÉ 9 — PAGE VITRINE PUBLIQUE
+═══════════════════════════════════════════════════════════════════ -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="tag">Fonctionnalité 9</div>
+    <div class="feature-block">
+
+      <div class="feature-text">
+        <h2>Une page vitrine publique<br>prête à partager</h2>
+        <p>
+          En plus du formulaire de réservation, chaque atelier dispose d'une page vitrine
+          complète accessible sans connexion. C'est votre vitrine en ligne, disponible 24h/24,
+          que vous partagez par QR code, sur vos cartes de visite ou sur vos réseaux sociaux.
+        </p>
+        <ul class="feature-list">
+          <li>Bande de confiance avec vos points forts (experience, garantie, satisfaction…)</li>
+          <li>Contacts cliquables — téléphone pour appeler, email pour écrire, adresse pour naviguer</li>
+          <li>Bouton "Réserver" directement sur chaque prestation du catalogue</li>
+          <li>Horaires d'ouverture avec le jour courant mis en valeur automatiquement</li>
+          <li>Footer légal avec SIRET et mentions obligatoires</li>
+          <li>Page optimisée mobile, partageable par QR code ou lien direct</li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="feature-img">
+          <img src="./CAPTURES PRODUIT/2. Prise de rdv/Acceuil prise de rdv.png"
+               alt="Page vitrine publique de l'atelier" />
+        </div>
+        <p class="screen-caption">Page vitrine — prestations, horaires, contacts et prise de RDV en ligne</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════════════
      SÉCURITÉ & CONFORMITÉ
 ═══════════════════════════════════════════════════════════════════ -->
 <section class="section section-alt">
@@ -1355,7 +1403,7 @@
      FOOTER
 ═══════════════════════════════════════════════════════════════════ -->
 <footer>
-  <p>Mon Petit Atelier &copy; 2026 — Tous droits réservés &nbsp;·&nbsp; Document confidentiel, destiné à usage commercial</p>
+  <p>Mon Petit Atelier &copy; 2026 — v0.3.0 · Mars 2026 · Tous droits réservés &nbsp;·&nbsp; Document confidentiel, destiné à usage commercial</p>
 </footer>
 
 <!-- ══ LIGHTBOX ═════════════════════════════════════════════════════ -->
