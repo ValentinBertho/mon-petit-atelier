@@ -82,13 +82,13 @@
 
       <!-- Existing client -->
       <div class="form-group mb-0" *ngIf="clientMode === 'existing'">
-        <label for="clientSelect">Sélectionner un client</label>
-        <input type="text" class="form-control" [(ngModel)]="clientSearch" [ngModelOptions]="{standalone: true}"
-          placeholder="Rechercher un client…" autocomplete="off" style="margin-bottom:6px;" />
-        <select id="clientSelect" class="form-control" (change)="onClientSelect($any($event.target).value)">
-          <option value="">Choisir dans la liste…</option>
-          <option *ngFor="let c of filteredClients" [value]="c.id">{{ c.firstName }} {{ c.lastName }}</option>
-        </select>
+        <label>Sélectionner un client</label>
+        <app-searchable-select
+          [options]="clientOptions"
+          [value]="form.get('clientId')?.value || ''"
+          placeholder="Rechercher un client…"
+          (valueChange)="onClientSelect($event)">
+        </app-searchable-select>
       </div>
 
       <!-- New client inline form -->

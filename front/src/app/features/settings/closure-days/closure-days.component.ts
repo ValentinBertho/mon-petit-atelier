@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../../../core/services/auth.service';
+import { ToastService } from '../../../shared/components/toast/toast.service';
 import { environment } from '../../../../environments/environment';
 
 interface ClosureDay {
@@ -22,6 +23,7 @@ interface ClosureDay {
 export class ClosureDaysComponent implements OnInit {
   private http = inject(HttpClient);
   private authService = inject(AuthService);
+  private toastService = inject(ToastService);
   private apiUrl = environment.apiUrl;
 
   closureDays: ClosureDay[] = [];
@@ -72,10 +74,12 @@ export class ClosureDaysComponent implements OnInit {
         this.newDate = '';
         this.newReason = '';
         this.success = 'Jour de fermeture ajoute.';
+        this.toastService.success('Jour de fermeture ajouté.');
         this.loadClosureDays();
       },
       error: (err) => {
         this.error = err.error?.message || 'Erreur lors de l\'ajout.';
+        this.toastService.error(err.error?.message || 'Erreur lors de l\'ajout.');
       }
     });
   }
@@ -86,7 +90,8 @@ export class ClosureDaysComponent implements OnInit {
     if (!garageId) return;
 
     this.http.delete(`${this.apiUrl}/garages/${garageId}/closure-days/${id}`).subscribe({
-      next: () => this.loadClosureDays()
+      next: () => { this.toastService.success('Jour de fermeture supprimé.'); this.loadClosureDays(); },
+      error: () => this.toastService.error('Erreur lors de la suppression.')
     });
   }
 }

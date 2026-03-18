@@ -7,6 +7,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { Quote } from '../../../core/models/quote.model';
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
 import { ModalComponent } from '../../../shared/components/modal/modal.component';
+import { ToastService } from '../../../shared/components/toast/toast.service';
 
 @Component({
   selector: 'app-quote-detail',
@@ -23,6 +24,7 @@ export class QuoteDetailComponent implements OnInit {
   private quoteService = inject(QuoteService);
   private repairOrderService = inject(RepairOrderService);
   private authService = inject(AuthService);
+  private toastService = inject(ToastService);
 
   quote: Quote | null = null;
   loading = true;
@@ -119,8 +121,8 @@ export class QuoteDetailComponent implements OnInit {
     if (!garageId) return;
     this.updatingStatus = true;
     this.quoteService.updateStatus(garageId, this.quote.id, status, clientSignatureDataUrl).subscribe({
-      next: (updated) => { this.quote = updated; this.updatingStatus = false; },
-      error: () => { this.updatingStatus = false; }
+      next: (updated) => { this.quote = updated; this.updatingStatus = false; this.toastService.success('Statut du devis mis à jour.'); },
+      error: () => { this.updatingStatus = false; this.toastService.error('Impossible de modifier le statut.'); }
     });
   }
 
@@ -129,7 +131,7 @@ export class QuoteDetailComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
     this.sendingEmail = true;
-    this.quoteService.sendByEmail(garageId, this.quote.id).subscribe({ next: (updated) => { this.quote = updated; this.sendingEmail = false; }, error: () => this.sendingEmail = false });
+    this.quoteService.sendByEmail(garageId, this.quote.id).subscribe({ next: (updated) => { this.quote = updated; this.sendingEmail = false; this.toastService.success('Devis envoyé par email.'); }, error: () => { this.sendingEmail = false; this.toastService.error('Erreur lors de l\'envoi.'); } });
   }
 
   createRepairOrder(): void {
@@ -149,6 +151,7 @@ export class QuoteDetailComponent implements OnInit {
       const a = document.createElement('a');
       a.href = url; a.download = `Devis-${this.quote!.quoteNumber}.pdf`; a.click();
       window.URL.revokeObjectURL(url);
-    });
+      this.toastService.success('PDF téléchargé.');
+    }, () => this.toastService.error('Erreur lors du téléchargement.'));
   }
 }

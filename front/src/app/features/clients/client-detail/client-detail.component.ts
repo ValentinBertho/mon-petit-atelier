@@ -14,6 +14,7 @@ import { Quote } from '../../../core/models/quote.model';
 import { Invoice } from '../../../core/models/invoice.model';
 
 import { InternalNotesComponent } from '../../../shared/components/internal-notes/internal-notes.component';
+import { ToastService } from '../../../shared/components/toast/toast.service';
 
 @Component({
   selector: 'app-client-detail',
@@ -31,6 +32,7 @@ export class ClientDetailComponent implements OnInit {
   private quoteService = inject(QuoteService);
   private invoiceService = inject(InvoiceService);
   private authService = inject(AuthService);
+  private toastService = inject(ToastService);
 
   client: Client | null = null;
   vehicles: Vehicle[] = [];
@@ -174,10 +176,12 @@ export class ClientDetailComponent implements OnInit {
 
     this.clientService.archiveClient(this.garageId, this.clientId).subscribe({
       next: () => {
+        this.toastService.success('Client archivé.');
         this.router.navigate(['/clients']);
       },
       error: () => {
         this.error = 'Impossible d\'archiver ce client.';
+        this.toastService.error('Impossible d\'archiver ce client.');
       }
     });
   }

@@ -5,6 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { InvoiceService } from '../../../core/services/invoice.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ClientService } from '../../../core/services/client.service';
+import { ToastService } from '../../../shared/components/toast/toast.service';
 import { InvoiceLineRequest } from '../../../core/models/invoice.model';
 
 @Component({
@@ -19,6 +20,7 @@ export class InvoiceFormComponent implements OnInit {
   private invoiceService = inject(InvoiceService);
   private authService = inject(AuthService);
   private clientService = inject(ClientService);
+  private toastService = inject(ToastService);
 
   clients: any[] = [];
   clientId = '';
@@ -96,11 +98,13 @@ export class InvoiceFormComponent implements OnInit {
       lines: this.lines.filter(l => l.description)
     }).subscribe({
       next: (invoice) => {
+        this.toastService.success('Facture créée.');
         this.router.navigate(['/invoices', invoice.id]);
       },
       error: (err) => {
         this.error = 'Erreur lors de la creation de la facture';
         this.submitting = false;
+        this.toastService.error('Erreur lors de la création de la facture.');
       }
     });
   }

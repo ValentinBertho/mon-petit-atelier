@@ -11,6 +11,7 @@ import { Appointment } from '../../../core/models/appointment.model';
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
 import { BadgeComponent } from '../../../shared/components/badge/badge.component';
 import { InternalNotesComponent } from '../../../shared/components/internal-notes/internal-notes.component';
+import { ToastService } from '../../../shared/components/toast/toast.service';
 
 interface WorkflowStep {
   label: string;
@@ -52,7 +53,8 @@ export class AppointmentDetailComponent implements OnInit {
     private quoteService: QuoteService,
     private repairOrderService: RepairOrderService,
     private authService: AuthService,
-    private mechanicService: MechanicService
+    private mechanicService: MechanicService,
+    private toastService: ToastService
   ) {}
 
   ngOnInit(): void {
@@ -110,6 +112,7 @@ export class AppointmentDetailComponent implements OnInit {
       next: (message) => {
         this.messages.push(message);
         this.newMessage = '';
+        this.toastService.success('Message envoyé.');
       }
     });
   }
@@ -204,7 +207,7 @@ export class AppointmentDetailComponent implements OnInit {
     if (!garageId) return;
 
     this.appointmentService.updateAppointmentStatus(garageId, this.appointment.id, newStatus).subscribe({
-      next: (updated) => this.appointment = updated
+      next: (updated) => { this.appointment = updated; this.toastService.success('Statut mis à jour.'); }
     });
   }
 
@@ -224,8 +227,9 @@ export class AppointmentDetailComponent implements OnInit {
       next: (updated) => {
         this.appointment = updated;
         this.assigningMechanic = false;
+        this.toastService.success('Mécanicien assigné.');
       },
-      error: () => this.assigningMechanic = false
+      error: () => { this.assigningMechanic = false; this.toastService.error('Impossible d\'assigner le mécanicien.'); }
     });
   }
 
@@ -259,7 +263,7 @@ export class AppointmentDetailComponent implements OnInit {
     if (!garageId) return;
 
     this.appointmentService.cancelAppointment(garageId, this.appointment.id).subscribe({
-      next: (updated) => this.appointment = updated
+      next: (updated) => { this.appointment = updated; this.toastService.success('Rendez-vous annulé.'); }
     });
   }
 }

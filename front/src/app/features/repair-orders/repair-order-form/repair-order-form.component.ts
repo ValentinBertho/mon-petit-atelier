@@ -11,11 +11,13 @@ import { GarageService } from '../../../core/services/garage.service';
 import { Client } from '../../../core/models/client.model';
 import { Vehicle } from '../../../core/models/vehicle.model';
 import { WorkshopCatalogItem } from '../../../core/models/garage.model';
+import { ToastService } from '../../../shared/components/toast/toast.service';
+import { SearchableSelectComponent, SelectOption } from '../../../shared/components/searchable-select/searchable-select.component';
 
 @Component({
   selector: 'app-repair-order-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterLink, SearchableSelectComponent],
   templateUrl: './repair-order-form.component.html',
   styleUrl: './repair-order-form.component.scss'
 })
@@ -28,6 +30,7 @@ export class RepairOrderFormComponent implements OnInit {
   private authService = inject(AuthService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private toastService = inject(ToastService);
 
   form!: FormGroup;
   newClientForm!: FormGroup;
@@ -55,14 +58,13 @@ export class RepairOrderFormComponent implements OnInit {
   /** 'none' = no vehicle, 'existing' = select, 'new' = inline creation */
   vehicleMode: 'none' | 'existing' | 'new' = 'none';
 
-  clientSearch = '';
+  get clientOptions(): SelectOption[] {
+    return this.clients.map(c => ({ id: c.id, label: `${c.firstName} ${c.lastName}` }));
+  }
 
-  get filteredClients(): Client[] {
-    const q = this.clientSearch.toLowerCase().trim();
-    if (!q) return this.clients;
-    return this.clients.filter(c =>
-      `${c.firstName} ${c.lastName}`.toLowerCase().includes(q)
-    );
+  onClientSelected(clientId: string): void {
+    this.form.patchValue({ clientId });
+    this.onClientChange();
   }
 
   fuelTypes = ['ESSENCE', 'DIESEL', 'HYBRIDE', 'ELECTRIQUE', 'GPL', 'AUTRE'];
@@ -186,7 +188,7 @@ export class RepairOrderFormComponent implements OnInit {
       })
     ).subscribe({
       next: () => this.saveRepairOrder(garageId),
-      error: (err) => { this.saving = false; this.error = err.error?.message || 'Erreur lors de la création.'; }
+      error: (err) => { this.saving = false; this.error = err.error?.message || 'Erreur lors de la création.'; this.toastService.error(err.error?.message || 'Erreur lors de la création.'); }
     });
   }
 
@@ -194,6 +196,6 @@ export class RepairOrderFormComponent implements OnInit {
     const formValue = { ...this.form.value };
     if ((formValue.laborHours || 0) > 0) formValue.lines = [...(formValue.lines || []), { description: 'Main d\'oeuvre', quantity: formValue.laborHours, unitPrice: formValue.hourlyRate || 0, tvaRate: this.defaultTvaRate, lineType: 'LABOR' }];
     const obs = this.isEditMode && this.repairOrderId ? this.repairOrderService.updateRepairOrder(garageId, this.repairOrderId, formValue) : this.repairOrderService.createRepairOrder(garageId, formValue);
-    obs.subscribe({ next: (ro) => this.router.navigate(['/repair-orders', ro.id]), error: (err) => { this.saving = false; this.error = err.error?.message || 'Une erreur est survenue.'; } });
+    obs.subscribe({ next: (ro) => { this.toastService.success(this.isEditMode ? 'Ordre de réparation mis à jour.' : 'Ordre de réparation créé.'); this.router.navigate(['/repair-orders', ro.id]); }, error: (err) => { this.saving = false; this.error = err.error?.message || 'Une erreur est survenue.'; this.toastService.error(err.error?.message || 'Une erreur est survenue.'); } });
   }
 }

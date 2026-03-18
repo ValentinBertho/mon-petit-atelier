@@ -5,6 +5,7 @@ import { InvoiceService } from '../../../core/services/invoice.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Invoice } from '../../../core/models/invoice.model';
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
+import { ToastService } from '../../../shared/components/toast/toast.service';
 
 @Component({
   selector: 'app-invoice-detail',
@@ -18,6 +19,7 @@ export class InvoiceDetailComponent implements OnInit {
   private router = inject(Router);
   private invoiceService = inject(InvoiceService);
   private authService = inject(AuthService);
+  private toastService = inject(ToastService);
 
   invoice: Invoice | null = null;
   loading = true;
@@ -66,9 +68,11 @@ export class InvoiceDetailComponent implements OnInit {
       next: (updated) => {
         this.invoice = updated;
         this.updatingStatus = false;
+        this.toastService.success('Statut mis à jour.');
       },
       error: () => {
         this.updatingStatus = false;
+        this.toastService.error('Impossible de modifier le statut.');
       }
     });
   }
@@ -83,9 +87,11 @@ export class InvoiceDetailComponent implements OnInit {
       next: (updated) => {
         this.invoice = updated;
         this.sendingEmail = false;
+        this.toastService.success('Facture envoyée par email.');
       },
       error: () => {
         this.sendingEmail = false;
+        this.toastService.error('Erreur lors de l\'envoi.');
       }
     });
   }
@@ -115,10 +121,11 @@ export class InvoiceDetailComponent implements OnInit {
         a.click();
         document.body.removeChild(a);
         window.URL.revokeObjectURL(url);
+        this.toastService.success('PDF téléchargé.');
       },
       error: (err) => {
         console.error('Error downloading PDF:', err);
-        alert('Erreur lors du téléchargement du PDF');
+        this.toastService.error('Erreur lors du téléchargement du PDF.');
       }
     });
   }
