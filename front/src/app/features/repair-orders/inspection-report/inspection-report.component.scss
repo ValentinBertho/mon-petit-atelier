@@ -1,8 +1,21 @@
+// ---------------------------------------------------------------------------
+// En-tête du rapport
+// ---------------------------------------------------------------------------
 .inspection-header {
   display: flex;
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
+}
+
+// ---------------------------------------------------------------------------
+// Catégorie : titre + badge d'alertes
+// ---------------------------------------------------------------------------
+.category-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
 }
 
 .category-title {
@@ -11,11 +24,25 @@
   text-transform: uppercase;
   letter-spacing: 0.5px;
   color: #6B7280;
-  margin-bottom: 12px;
+  margin-bottom: 0;
+}
+
+.category-alert-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  background: #FEE2E2;
+  color: #B91C1C;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
 }
 
 // ---------------------------------------------------------------------------
-// Item — desktop layout
+// Item d'inspection
 // ---------------------------------------------------------------------------
 .inspection-item {
   display: flex;
@@ -25,7 +52,6 @@
   border-bottom: 1px solid #F3F4F6;
 
   &:last-of-type { border-bottom: none; }
-
   &.item-orange { background: #FFFBEB; border-radius: 8px; padding: 10px; margin-bottom: 4px; }
   &.item-red    { background: #FEF2F2; border-radius: 8px; padding: 10px; margin-bottom: 4px; }
 }
@@ -36,10 +62,22 @@
   align-items: center;
   gap: 8px;
 
-  .item-label-input {
-    flex: 1;
-    min-width: 0;
-  }
+  .item-label-input { flex: 1; min-width: 0; }
+}
+
+// Bouton supprimer (dans item-header)
+.btn-remove-item {
+  flex-shrink: 0;
+  background: none;
+  border: 1px solid #E5E7EB;
+  border-radius: 6px;
+  color: #9CA3AF;
+  cursor: pointer;
+  font-size: 12px;
+  padding: 4px 8px;
+  line-height: 1;
+  transition: all 0.15s;
+  &:hover { color: #EF4444; border-color: #FECACA; background: #FEF2F2; }
 }
 
 // Ligne 2 : pills de statut
@@ -62,24 +100,7 @@
   &[data-status="GREEN"].active  { background: #DCFCE7; border-color: #22C55E; color: #166534; }
   &[data-status="ORANGE"].active { background: #FEF3C7; border-color: #F59E0B; color: #92400E; }
   &[data-status="RED"].active    { background: #FEE2E2; border-color: #EF4444; color: #991B1B; }
-
   &:hover { border-color: #9CA3AF; }
-}
-
-// Bouton supprimer (dans .item-header)
-.btn-remove-item {
-  flex-shrink: 0;
-  background: none;
-  border: 1px solid #E5E7EB;
-  border-radius: 6px;
-  color: #9CA3AF;
-  cursor: pointer;
-  font-size: 12px;
-  padding: 4px 8px;
-  line-height: 1;
-  transition: all 0.15s;
-
-  &:hover { color: #EF4444; border-color: #FECACA; background: #FEF2F2; }
 }
 
 // Ligne 3 : notes & case à cocher
@@ -100,7 +121,7 @@
   white-space: nowrap;
 }
 
-// Panel de liaison prestation/pièce
+// Panel de liaison prestation / pièce
 .item-link-panel {
   display: flex;
   align-items: center;
@@ -113,16 +134,9 @@
   font-size: 12px;
 }
 
-.link-panel-label {
-  font-weight: 600;
-  color: #166534;
-  white-space: nowrap;
-}
+.link-panel-label { font-weight: 600; color: #166534; white-space: nowrap; }
 
-.link-select {
-  max-width: 220px;
-  font-size: 12px;
-}
+.link-select { max-width: 220px; font-size: 12px; }
 
 .linked-tag {
   display: inline-flex;
@@ -138,21 +152,16 @@
 }
 
 .btn-unlink {
-  background: none;
-  border: none;
-  color: #6B7280;
-  cursor: pointer;
-  font-size: 12px;
-  padding: 2px 4px;
+  background: none; border: none; color: #6B7280; cursor: pointer; font-size: 12px; padding: 2px 4px;
   &:hover { color: #EF4444; }
 }
 
-.link-hint {
-  color: #9CA3AF;
-  font-style: italic;
-  font-size: 11px;
-}
+.link-hint { color: #9CA3AF; font-style: italic; font-size: 11px; }
 
+// Bouton "+ Ajouter un point" (bas de chaque catégorie)
+.add-point-btn { margin-top: 4px; }
+
+// Boutons d'ajout hors catégorie
 .add-item-row {
   display: flex;
   flex-wrap: wrap;
@@ -163,36 +172,47 @@
 .btn-sm { padding: 4px 12px; font-size: 13px; }
 
 // ---------------------------------------------------------------------------
-// Mobile — grands éléments tactiles
+// Barre d'actions — desktop : row normale
+// ---------------------------------------------------------------------------
+.sticky-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 16px 0 8px;
+  border-top: 1px solid #E5E7EB;
+  margin-top: 8px;
+}
+
+.sticky-spacer { display: none; }
+
+// ---------------------------------------------------------------------------
+// Mobile — ergonomie PWA
 // ---------------------------------------------------------------------------
 @media (max-width: 640px) {
 
+  // Items : plus de place pour les doigts
   .inspection-item {
-    gap: 8px;
+    gap: 10px;
     padding: 12px 0;
-
-    &.item-orange,
-    &.item-red { padding: 12px; }
+    &.item-orange, &.item-red { padding: 12px; }
   }
 
-  // Pills : pleine largeur, grande zone de tap (min 44px)
-  .item-status-pills {
-    gap: 6px;
-  }
-
+  // Pills : pleine largeur, grande zone de tap
   .status-pill {
     flex: 1;
     text-align: center;
-    padding: 10px 6px;
+    padding: 11px 4px;
     font-size: 13px;
     font-weight: 600;
     border-radius: 10px;
+    // Texte raccourci sur très petits écrans
+    &[data-status="GREEN"] .pill-label::after  { content: ''; }
   }
 
   // Bouton supprimer plus grand
   .btn-remove-item {
-    min-width: 36px;
-    min-height: 36px;
+    min-width: 38px;
+    min-height: 38px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -204,51 +224,62 @@
     flex-direction: column;
     align-items: stretch;
     gap: 8px;
-
     input { width: 100%; }
   }
 
-  .checkbox-label {
-    font-size: 14px;
-    padding: 4px 0;
-  }
+  .checkbox-label { font-size: 14px; padding: 2px 0; }
 
-  // Panel lien : vertical sur mobile
+  // Panel lien : vertical
   .item-link-panel {
     flex-direction: column;
     align-items: stretch;
-    gap: 6px;
+    gap: 8px;
   }
 
-  .link-select {
-    max-width: 100%;
-    width: 100%;
-    font-size: 14px;
+  .link-select { max-width: 100%; width: 100%; font-size: 14px; min-height: 42px; }
+
+  // Boutons d'ajout hors catégorie : 2 par ligne
+  .add-item-row .btn {
+    flex: 1 1 calc(50% - 8px);
+    text-align: center;
     min-height: 40px;
   }
 
-  // Boutons "Ajouter un point" et catégories : pleine largeur
-  .add-item-row {
-    .btn {
-      flex: 1 1 calc(50% - 8px);
-      text-align: center;
-      min-height: 40px;
-    }
+  .add-point-btn { width: 100%; min-height: 40px; }
+
+  // ── Barre sticky au-dessus de la bottom-nav ───────────────────────────────
+  // Espace réservé pour éviter que le dernier contenu passe sous la barre
+  .sticky-spacer {
+    display: block;
+    height: 88px; // hauteur approximative de la sticky-bar
   }
 
-  .btn-sm {
-    min-height: 40px;
-    font-size: 14px;
-  }
+  .sticky-actions {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(62px + env(safe-area-inset-bottom, 0px));
+    z-index: 90;
 
-  // Boutons d'action (bas de page) : empilés
-  .detail-actions {
-    flex-direction: column;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 10px 16px;
+    margin-top: 0;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+
+    // Fond glass morphism cohérent avec la bottom-nav
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
 
     .btn {
-      width: 100%;
-      min-height: 48px;
-      font-size: 15px;
+      flex: 1;
+      min-height: 44px;
+      font-size: 13px;
+      white-space: nowrap;
+      padding: 0 10px;
     }
   }
 }

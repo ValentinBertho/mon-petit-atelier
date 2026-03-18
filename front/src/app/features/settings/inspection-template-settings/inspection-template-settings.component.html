@@ -3,7 +3,8 @@
 } @else {
   <div class="template-items">
     @for (item of items; track $index) {
-      <div class="template-item">
+      <div class="template-item" [attr.data-category]="item.category">
+        <span class="item-index">{{ $index + 1 }}</span>
         <select class="form-control form-control-sm category-select" [(ngModel)]="item.category">
           @for (cat of categories; track cat.value) {
             <option [value]="cat.value">{{ cat.label }}</option>
@@ -12,8 +13,8 @@
         <input type="text" class="form-control form-control-sm label-input"
                [(ngModel)]="item.label" placeholder="Ex : Pneumatique avant gauche" />
         <div class="item-actions">
-          <button type="button" class="btn-icon" title="Monter" (click)="moveUp($index)" [disabled]="$index === 0">↑</button>
-          <button type="button" class="btn-icon" title="Descendre" (click)="moveDown($index)" [disabled]="$index === items.length - 1">↓</button>
+          <button type="button" class="btn-icon btn-icon-move" title="Monter" (click)="moveUp($index)" [disabled]="$index === 0">▲</button>
+          <button type="button" class="btn-icon btn-icon-move" title="Descendre" (click)="moveDown($index)" [disabled]="$index === items.length - 1">▼</button>
           <button type="button" class="btn-icon btn-icon-danger" title="Supprimer" (click)="removeItem($index)">✕</button>
         </div>
       </div>

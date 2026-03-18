@@ -255,6 +255,10 @@ export class InspectionReportComponent implements OnInit {
     });
   }
 
+  countAlerts(items: InspectionReportItem[]): number {
+    return items.filter(i => i.status === 'ORANGE' || i.status === 'RED').length;
+  }
+
   getCategoryLabel(cat: string): string {
     return this.categories.find(c => c.value === cat)?.label || cat;
   }
