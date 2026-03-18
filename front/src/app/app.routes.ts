@@ -62,7 +62,8 @@ export const routes: Routes = [
       { path: '', loadComponent: () => import('./features/repair-orders/repair-order-list/repair-order-list.component').then(m => m.RepairOrderListComponent) },
       { path: 'new', loadComponent: () => import('./features/repair-orders/repair-order-form/repair-order-form.component').then(m => m.RepairOrderFormComponent) },
       { path: ':id', loadComponent: () => import('./features/repair-orders/repair-order-detail/repair-order-detail.component').then(m => m.RepairOrderDetailComponent) },
-      { path: ':id/edit', loadComponent: () => import('./features/repair-orders/repair-order-form/repair-order-form.component').then(m => m.RepairOrderFormComponent) }
+      { path: ':id/edit', loadComponent: () => import('./features/repair-orders/repair-order-form/repair-order-form.component').then(m => m.RepairOrderFormComponent) },
+      { path: ':id/inspection', loadComponent: () => import('./features/repair-orders/inspection-report/inspection-report.component').then(m => m.InspectionReportComponent) }
     ]
   },
   {

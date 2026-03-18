@@ -222,6 +222,28 @@
         </div>
     </div>
 
+    <!-- QR Code — Client Portal -->
+    <div th:if="${qrCodeDataUrl != null}" style="margin:22px 0;padding:14px 16px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;overflow:hidden;">
+        <table style="width:100%;border-collapse:collapse;">
+            <tr>
+                <td style="vertical-align:middle;padding-right:16px;width:84px;">
+                    <img th:src="${qrCodeDataUrl}" alt="QR Code portail client" width="80" height="80"
+                         style="display:block;border:3px solid #ffffff;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.12);" />
+                </td>
+                <td style="vertical-align:middle;">
+                    <div style="font-size:10pt;font-weight:700;color:#15803D;margin-bottom:4px;">
+                        Retrouvez cette facture en ligne
+                    </div>
+                    <div style="font-size:8.5pt;color:#166534;line-height:1.55;">
+                        Scannez le QR code pour accéder à votre espace client et consulter
+                        toutes vos factures, devis et rendez-vous à tout moment.
+                    </div>
+                    <div style="margin-top:5px;font-size:8pt;color:#4B5563;" th:text="${portalUrl}"></div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
     <!-- Footer -->
     <div class="footer">
         <div th:if="${garage.siret}">

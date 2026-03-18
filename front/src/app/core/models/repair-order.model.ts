@@ -10,6 +10,7 @@ export interface RepairOrder {
   totalLabor: number;
   totalAmount: number;
   clientSignatureUrl?: string;
+  mileageAtEntry?: number;
   clientFullName: string;
   clientId: string;
   vehicleInfo: string;
@@ -47,6 +48,7 @@ export interface RepairOrderRequest {
   appointmentId?: string;
   laborHours?: number;
   hourlyRate?: number;
+  mileageAtEntry?: number;
   lines?: RepairOrderLineRequest[];
 }
 

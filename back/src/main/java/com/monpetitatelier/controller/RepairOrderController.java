@@ -1,5 +1,6 @@
 package com.monpetitatelier.controller;
 
+import com.monpetitatelier.dto.request.AdHocMessageRequest;
 import com.monpetitatelier.dto.request.RepairOrderRequest;
 import com.monpetitatelier.dto.request.StatusUpdateRequest;
 import com.monpetitatelier.dto.response.RepairOrderLineResponse;
@@ -10,6 +11,7 @@ import com.monpetitatelier.repository.InvoiceRepository;
 import com.monpetitatelier.repository.QuoteRepository;
 import com.monpetitatelier.service.AppointmentService;
 import com.monpetitatelier.service.ClientService;
+import com.monpetitatelier.service.EmailService;
 import com.monpetitatelier.service.GarageManagementService;
 import com.monpetitatelier.service.PdfGeneratorService;
 import com.monpetitatelier.service.RepairOrderService;
@@ -48,6 +50,7 @@ public class RepairOrderController {
     private final GarageManagementService garageManagementService;
     private final InvoiceRepository invoiceRepository;
     private final NotificationTriggerService notificationTriggerService;
+    private final EmailService emailService;
 
     @GetMapping
     public ResponseEntity<Page<RepairOrderResponse>> listRepairOrders(@PathVariable UUID garageId,
@@ -74,6 +77,7 @@ public class RepairOrderController {
                 .notes(request.getNotes())
                 .laborHours(request.getLaborHours())
                 .hourlyRate(request.getHourlyRate())
+                .mileageAtEntry(request.getMileageAtEntry())
                 .status(RepairOrderStatus.DRAFT)
                 .build();
 
@@ -123,6 +127,7 @@ public class RepairOrderController {
                 .notes(request.getNotes())
                 .laborHours(request.getLaborHours())
                 .hourlyRate(request.getHourlyRate())
+                .mileageAtEntry(request.getMileageAtEntry())
                 .build();
 
         if (request.getLines() != null) {
@@ -247,6 +252,25 @@ public class RepairOrderController {
         return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(saved));
     }
 
+    @PostMapping("/{id}/message")
+    @Transactional
+    public ResponseEntity<Void> sendAdHocMessage(@PathVariable UUID garageId,
+                                                  @PathVariable UUID id,
+                                                  @Valid @RequestBody AdHocMessageRequest request) {
+        RepairOrder order = repairOrderService.getRepairOrderById(id, garageId);
+        if (order.getClient() == null || order.getClient().getEmail() == null) {
+            return ResponseEntity.badRequest().build();
+        }
+        emailService.sendAdHocMessageToClient(
+                order.getClient().getEmail(),
+                order.getClient().getFirstName(),
+                order.getGarage().getName(),
+                order.getOrderNumber(),
+                request.getMessage()
+        );
+        return ResponseEntity.ok().build();
+    }
+
     @GetMapping("/{id}/pdf")
     public ResponseEntity<byte[]> downloadPdf(@PathVariable UUID garageId,
                                               @PathVariable UUID id) {
@@ -285,6 +309,7 @@ public class RepairOrderController {
                 .totalLabor(order.getTotalLabor())
                 .totalAmount(order.getTotalAmount())
                 .clientSignatureUrl(order.getClientSignatureUrl())
+                .mileageAtEntry(order.getMileageAtEntry())
                 .clientId(order.getClient() != null ? order.getClient().getId() : null)
                 .clientFullName(order.getClient() != null
                         ? order.getClient().getFirstName() + " " + order.getClient().getLastName()

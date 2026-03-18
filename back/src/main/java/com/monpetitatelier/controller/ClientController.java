@@ -206,6 +206,7 @@ public class ClientController {
                 .totalParts(ro.getTotalParts())
                 .totalLabor(ro.getTotalLabor())
                 .totalAmount(ro.getTotalAmount())
+                .mileageAtEntry(ro.getMileageAtEntry())
                 .clientFullName(ro.getClient() != null ? ro.getClient().getFirstName() + " " + ro.getClient().getLastName() : null)
                 .vehicleInfo(ro.getVehicle() != null ? ro.getVehicle().getBrand() + " " + ro.getVehicle().getModel() + " - " + ro.getVehicle().getRegistrationNumber() : null)
                 .createdAt(ro.getCreatedAt())

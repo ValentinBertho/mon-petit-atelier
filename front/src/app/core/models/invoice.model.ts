@@ -16,6 +16,8 @@ export interface Invoice {
   quoteId?: string;
   quoteNumber: string;
   appointmentId?: string;
+  paymentDate?: string;
+  paymentMethod?: string;
   lines: InvoiceLine[];
   createdAt: string;
 }

@@ -51,6 +51,10 @@ public class InvoiceResponse {
 
     private String quoteNumber;
 
+    private LocalDate paymentDate;
+
+    private String paymentMethod;
+
     private List<InvoiceLineResponse> lines;
 
     private LocalDateTime createdAt;

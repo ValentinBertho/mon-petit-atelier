@@ -1,6 +1,7 @@
 package com.monpetitatelier.controller;
 
 import com.monpetitatelier.dto.request.InvoiceRequest;
+import com.monpetitatelier.dto.request.InvoiceStatusUpdateRequest;
 import com.monpetitatelier.dto.response.InvoiceLineResponse;
 import com.monpetitatelier.dto.response.InvoiceResponse;
 import com.monpetitatelier.entity.Invoice;
@@ -8,6 +9,7 @@ import com.monpetitatelier.entity.InvoiceLine;
 import com.monpetitatelier.entity.Quote;
 import com.monpetitatelier.entity.RepairOrder;
 import com.monpetitatelier.entity.enums.InvoiceStatus;
+import com.monpetitatelier.entity.enums.PaymentMethod;
 import com.monpetitatelier.entity.enums.RepairOrderStatus;
 import com.monpetitatelier.repository.QuoteRepository;
 import com.monpetitatelier.service.ClientService;
@@ -63,25 +65,41 @@ public class InvoiceController {
 
 
     @GetMapping("/export")
-    public ResponseEntity<ByteArrayResource> exportCsv(@PathVariable UUID garageId) {
+    public ResponseEntity<ByteArrayResource> exportCsv(@PathVariable UUID garageId,
+                                                        @RequestParam(required = false) String from,
+                                                        @RequestParam(required = false) String to) {
         List<Invoice> invoices = invoiceService.getInvoices(garageId, PageRequest.of(0, 10000)).getContent();
 
+        java.time.LocalDate fromDate = (from != null && !from.isBlank()) ? java.time.LocalDate.parse(from) : null;
+        java.time.LocalDate toDate   = (to   != null && !to.isBlank())   ? java.time.LocalDate.parse(to)   : null;
+
+        if (fromDate != null || toDate != null) {
+            invoices = invoices.stream()
+                    .filter(inv -> (fromDate == null || !inv.getIssueDate().isBefore(fromDate))
+                                && (toDate   == null || !inv.getIssueDate().isAfter(toDate)))
+                    .collect(Collectors.toList());
+        }
+
         StringBuilder csv = new StringBuilder();
-        csv.append("Numero;Date;Client;HT;TVA;TTC;Statut\n");
+        csv.append("Numero;Date;Echeance;Client;HT;TVA;TTC;Statut;ModePaiement;DatePaiement\n");
         for (Invoice invoice : invoices) {
             csv.append(invoice.getInvoiceNumber()).append(';')
                     .append(invoice.getIssueDate()).append(';')
+                    .append(invoice.getDueDate() != null ? invoice.getDueDate() : "").append(';')
                     .append(invoice.getClient() != null ? (invoice.getClient().getFirstName() + " " + invoice.getClient().getLastName()) : "").append(';')
                     .append(invoice.getTotalHt() != null ? invoice.getTotalHt() : BigDecimal.ZERO).append(';')
                     .append(invoice.getTotalTva() != null ? invoice.getTotalTva() : BigDecimal.ZERO).append(';')
                     .append(invoice.getTotalTtc() != null ? invoice.getTotalTtc() : BigDecimal.ZERO).append(';')
-                    .append(invoice.getStatus().name()).append('\n');
+                    .append(invoice.getStatus().name()).append(';')
+                    .append(invoice.getPaymentMethod() != null ? invoice.getPaymentMethod().name() : "").append(';')
+                    .append(invoice.getPaymentDate() != null ? invoice.getPaymentDate() : "").append('\n');
         }
 
-        byte[] bytes = csv.toString().getBytes();
+        byte[] bytes = csv.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        String filename = "journal-ventes" + (fromDate != null ? "-" + fromDate : "") + (toDate != null ? "-au-" + toDate : "") + ".csv";
         return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=journal-ventes.csv")
-                .contentType(MediaType.parseMediaType("text/csv"))
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + filename)
+                .contentType(MediaType.parseMediaType("text/csv;charset=UTF-8"))
                 .contentLength(bytes.length)
                 .body(new ByteArrayResource(bytes));
     }
@@ -151,8 +169,16 @@ public class InvoiceController {
     @Transactional
     public ResponseEntity<InvoiceResponse> updateStatus(@PathVariable UUID garageId,
                                                         @PathVariable UUID id,
-                                                        @RequestParam InvoiceStatus status) {
+                                                        @RequestParam InvoiceStatus status,
+                                                        @RequestBody(required = false) InvoiceStatusUpdateRequest body) {
         Invoice invoice = invoiceService.updateInvoiceStatus(id, garageId, status);
+        if (status == InvoiceStatus.PAID && body != null) {
+            if (body.getPaymentMethod() != null) invoice.setPaymentMethod(body.getPaymentMethod());
+            if (body.getPaymentDate() != null) invoice.setPaymentDate(body.getPaymentDate());
+            else if (status == InvoiceStatus.PAID && invoice.getPaymentDate() == null) {
+                invoice.setPaymentDate(java.time.LocalDate.now());
+            }
+        }
         return ResponseEntity.ok(mapToResponse(invoice));
     }
 
@@ -295,6 +321,8 @@ public class InvoiceController {
                         ? invoice.getQuote().getAppointment().getId()
                         : null))
                 .quoteNumber(invoice.getQuote() != null ? invoice.getQuote().getQuoteNumber() : null)
+                .paymentDate(invoice.getPaymentDate())
+                .paymentMethod(invoice.getPaymentMethod() != null ? invoice.getPaymentMethod().name() : null)
                 .lines(lineResponses)
                 .createdAt(invoice.getCreatedAt())
                 .build();

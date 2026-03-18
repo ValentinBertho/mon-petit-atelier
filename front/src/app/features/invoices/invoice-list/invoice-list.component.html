@@ -3,8 +3,10 @@
     <h1>💰 Factures</h1>
     <p class="subtitle">Gérez vos factures et suivez les paiements</p>
     </div>
-  <div>
-    <button class="btn btn-secondary" (click)="exportJournal()">Export comptable (CSV)</button>
+  <div class="export-controls">
+    <input type="date" class="form-control form-control-sm" [(ngModel)]="exportFrom" title="Du" style="width:140px;" />
+    <input type="date" class="form-control form-control-sm" [(ngModel)]="exportTo" title="Au" style="width:140px;" />
+    <button class="btn btn-secondary" (click)="exportJournal()">Export CSV</button>
   </div>
 </div>
 

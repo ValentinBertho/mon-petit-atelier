@@ -146,6 +146,15 @@
       </div>
 
       <div class="form-group">
+        <label for="mileageAtEntry">Kilométrage à l'entrée atelier <span class="required">*</span></label>
+        <div class="input-addon">
+          <input id="mileageAtEntry" type="number" class="form-control" formControlName="mileageAtEntry"
+            min="0" step="1" placeholder="Ex : 85 000" />
+          <span class="input-addon-text">km</span>
+        </div>
+      </div>
+
+      <div class="form-group">
         <label for="description">Description des travaux</label>
         <textarea id="description" class="form-control" formControlName="description" rows="3"
           placeholder="Ex : Révision complète, remplacement plaquettes, vidange…"></textarea>

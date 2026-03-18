@@ -1,0 +1,123 @@
+databaseChangeLog:
+
+  - changeSet:
+      id: 018-add-mileage-at-entry-to-repair-orders
+      author: claude
+      changes:
+        - addColumn:
+            tableName: repair_orders
+            columns:
+              - column:
+                  name: mileage_at_entry
+                  type: INTEGER
+
+  - changeSet:
+      id: 018-add-payment-fields-to-invoices
+      author: claude
+      changes:
+        - addColumn:
+            tableName: invoices
+            columns:
+              - column:
+                  name: payment_date
+                  type: DATE
+              - column:
+                  name: payment_method
+                  type: VARCHAR(20)
+
+  - changeSet:
+      id: 018-create-inspection-reports
+      author: claude
+      changes:
+        - createTable:
+            tableName: inspection_reports
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: repair_order_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_inspection_report_repair_order
+                    references: repair_orders(id)
+              - column:
+                  name: notes
+                  type: VARCHAR(2000)
+              - column:
+                  name: sent_at
+                  type: TIMESTAMP
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 018-create-inspection-report-items
+      author: claude
+      changes:
+        - createTable:
+            tableName: inspection_report_items
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: report_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_inspection_item_report
+                    references: inspection_reports(id)
+              - column:
+                  name: category
+                  type: VARCHAR(30)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: label
+                  type: VARCHAR(200)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: VARCHAR(10)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: notes
+                  type: VARCHAR(500)
+              - column:
+                  name: photo_url
+                  type: VARCHAR(500)
+              - column:
+                  name: include_in_quote
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+              - column:
+                  name: sort_order
+                  type: INTEGER
+                  defaultValueNumeric: 0
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false

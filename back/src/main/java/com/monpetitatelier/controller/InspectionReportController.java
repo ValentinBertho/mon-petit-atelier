@@ -1,0 +1,56 @@
+package com.monpetitatelier.controller;
+
+import com.monpetitatelier.dto.request.InspectionReportRequest;
+import com.monpetitatelier.dto.response.InspectionReportResponse;
+import com.monpetitatelier.service.InspectionReportService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/garages/{garageId}/repair-orders/{repairOrderId}/inspection")
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class InspectionReportController {
+
+    private final InspectionReportService inspectionReportService;
+
+    @GetMapping
+    public ResponseEntity<InspectionReportResponse> getReport(@PathVariable UUID garageId,
+                                                               @PathVariable UUID repairOrderId) {
+        InspectionReportResponse report = inspectionReportService.getByRepairOrder(garageId, repairOrderId);
+        if (report == null) return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(report);
+    }
+
+    @PutMapping
+    @Transactional
+    public ResponseEntity<InspectionReportResponse> createOrUpdate(@PathVariable UUID garageId,
+                                                                     @PathVariable UUID repairOrderId,
+                                                                     @Valid @RequestBody InspectionReportRequest request) {
+        InspectionReportResponse report = inspectionReportService.createOrUpdate(garageId, repairOrderId, request);
+        return ResponseEntity.ok(report);
+    }
+
+    @PostMapping("/{reportId}/send")
+    @Transactional
+    public ResponseEntity<InspectionReportResponse> sendToClient(@PathVariable UUID garageId,
+                                                                   @PathVariable UUID repairOrderId,
+                                                                   @PathVariable UUID reportId) {
+        InspectionReportResponse report = inspectionReportService.sendToClient(garageId, reportId);
+        return ResponseEntity.ok(report);
+    }
+
+    @PostMapping("/{reportId}/generate-quote")
+    @Transactional
+    public ResponseEntity<InspectionReportResponse> generateQuote(@PathVariable UUID garageId,
+                                                                    @PathVariable UUID repairOrderId,
+                                                                    @PathVariable UUID reportId) {
+        InspectionReportResponse report = inspectionReportService.generateQuoteFromReport(garageId, reportId);
+        return ResponseEntity.ok(report);
+    }
+}

@@ -1,6 +1,7 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { CommonModule, DOCUMENT } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Meta, Title } from '@angular/platform-browser';
 import { GarageService } from '../../core/services/garage.service';
 import { GaragePublic, GarageServiceModel } from '../../core/models/garage.model';
 import { Availability } from '../../core/models/appointment.model';
@@ -12,37 +13,30 @@ import { Availability } from '../../core/models/appointment.model';
   templateUrl: './garage-page.component.html',
   styleUrl: './garage-page.component.scss'
 })
-export class GaragePageComponent implements OnInit {
+export class GaragePageComponent implements OnInit, OnDestroy {
   garage: GaragePublic | null = null;
   loading = true;
   error = false;
   slug = '';
 
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private garageService = inject(GarageService);
+  private titleService = inject(Title);
+  private metaService = inject(Meta);
+  private document = inject(DOCUMENT);
+
+  private jsonLdScript: HTMLScriptElement | null = null;
+
   private dayOrder: Record<string, number> = {
-    'MONDAY': 1,
-    'TUESDAY': 2,
-    'WEDNESDAY': 3,
-    'THURSDAY': 4,
-    'FRIDAY': 5,
-    'SATURDAY': 6,
-    'SUNDAY': 7
+    'MONDAY': 1, 'TUESDAY': 2, 'WEDNESDAY': 3, 'THURSDAY': 4,
+    'FRIDAY': 5, 'SATURDAY': 6, 'SUNDAY': 7
   };
 
   private dayLabels: Record<string, string> = {
-    'MONDAY': 'Lundi',
-    'TUESDAY': 'Mardi',
-    'WEDNESDAY': 'Mercredi',
-    'THURSDAY': 'Jeudi',
-    'FRIDAY': 'Vendredi',
-    'SATURDAY': 'Samedi',
-    'SUNDAY': 'Dimanche'
+    'MONDAY': 'Lundi', 'TUESDAY': 'Mardi', 'WEDNESDAY': 'Mercredi',
+    'THURSDAY': 'Jeudi', 'FRIDAY': 'Vendredi', 'SATURDAY': 'Samedi', 'SUNDAY': 'Dimanche'
   };
-
-  constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private garageService: GarageService
-  ) {}
 
   ngOnInit(): void {
     this.slug = this.route.snapshot.paramMap.get('slug') || '';
@@ -54,17 +48,104 @@ export class GaragePageComponent implements OnInit {
     }
   }
 
+  ngOnDestroy(): void {
+    // Clean up injected tags when navigating away
+    this.metaService.removeTag('name="description"');
+    this.metaService.removeTag('property="og:title"');
+    this.metaService.removeTag('property="og:description"');
+    this.metaService.removeTag('property="og:url"');
+    this.metaService.removeTag('property="og:type"');
+    this.metaService.removeTag('property="og:image"');
+    this.metaService.removeTag('name="twitter:card"');
+    if (this.jsonLdScript) {
+      this.jsonLdScript.remove();
+    }
+    this.titleService.setTitle('Mon Petit Atelier');
+  }
+
   private loadGarage(): void {
     this.garageService.getPublicGarage(this.slug).subscribe({
       next: (garage) => {
         this.garage = garage;
         this.loading = false;
+        this.setSeoTags(garage);
       },
       error: () => {
         this.error = true;
         this.loading = false;
       }
     });
+  }
+
+  private setSeoTags(garage: GaragePublic): void {
+    const city = garage.city ? ` à ${garage.city}` : '';
+    const pageTitle = `${garage.name} - Garage automobile${city} | Mon Petit Atelier`;
+    const description = garage.description
+      ? garage.description.substring(0, 160)
+      : `${garage.name} - Réservez votre rendez-vous en ligne${city}. Services auto, devis gratuit, prise en charge rapide.`;
+    const pageUrl = this.document.location.href;
+
+    // HTML title
+    this.titleService.setTitle(pageTitle);
+
+    // Standard meta
+    this.metaService.updateTag({ name: 'description', content: description });
+
+    // Open Graph
+    this.metaService.updateTag({ property: 'og:title', content: pageTitle });
+    this.metaService.updateTag({ property: 'og:description', content: description });
+    this.metaService.updateTag({ property: 'og:url', content: pageUrl });
+    this.metaService.updateTag({ property: 'og:type', content: 'local.business' });
+    if (garage.logoUrl) {
+      this.metaService.updateTag({ property: 'og:image', content: garage.logoUrl });
+    }
+
+    // Twitter card
+    this.metaService.updateTag({ name: 'twitter:card', content: 'summary' });
+
+    // JSON-LD structured data (LocalBusiness)
+    this.injectJsonLd(garage, description);
+  }
+
+  private injectJsonLd(garage: GaragePublic, description: string): void {
+    const schema: Record<string, unknown> = {
+      '@context': 'https://schema.org',
+      '@type': 'AutoRepair',
+      'name': garage.name,
+      'description': description,
+      'url': this.document.location.href,
+      'telephone': garage.phone || undefined,
+      'email': garage.email || undefined,
+      'image': garage.logoUrl || undefined,
+      'address': garage.addressLine1 ? {
+        '@type': 'PostalAddress',
+        'streetAddress': garage.addressLine1,
+        'postalCode': garage.zipCode,
+        'addressLocality': garage.city,
+        'addressCountry': 'FR'
+      } : undefined,
+      'openingHoursSpecification': this.sortedAvailabilities.map(a => ({
+        '@type': 'OpeningHoursSpecification',
+        'dayOfWeek': `https://schema.org/${this.capitalize(a.dayOfWeek.toLowerCase())}`,
+        'opens': this.formatTime(a.startTime),
+        'closes': this.formatTime(a.endTime)
+      }))
+    };
+
+    // Remove undefined values
+    Object.keys(schema).forEach(k => schema[k] === undefined && delete schema[k]);
+
+    if (this.jsonLdScript) {
+      this.jsonLdScript.remove();
+    }
+    this.jsonLdScript = this.document.createElement('script');
+    this.jsonLdScript.type = 'application/ld+json';
+    this.jsonLdScript.text = JSON.stringify(schema);
+    this.document.head.appendChild(this.jsonLdScript);
+  }
+
+  private capitalize(s: string): string {
+    return s.charAt(0).toUpperCase() + s.slice(1);
   }
 
   get activeServices(): GarageServiceModel[] {

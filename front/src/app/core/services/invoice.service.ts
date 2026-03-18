@@ -25,9 +25,9 @@ export class InvoiceService {
     return this.http.post<Invoice>(`${this.apiUrl}/garages/${garageId}/invoices`, request);
   }
 
-  updateStatus(garageId: string, id: string, status: string): Observable<Invoice> {
+  updateStatus(garageId: string, id: string, status: string, paymentInfo?: { paymentMethod?: string; paymentDate?: string }): Observable<Invoice> {
     const params = new HttpParams().set('status', status);
-    return this.http.patch<Invoice>(`${this.apiUrl}/garages/${garageId}/invoices/${id}/status`, null, { params });
+    return this.http.patch<Invoice>(`${this.apiUrl}/garages/${garageId}/invoices/${id}/status`, paymentInfo || null, { params });
   }
 
   sendByEmail(garageId: string, id: string): Observable<Invoice> {
@@ -46,8 +46,11 @@ export class InvoiceService {
     return this.http.get<Invoice[]>(`${this.apiUrl}/garages/${garageId}/clients/${clientId}/invoices`);
   }
 
-  exportSalesJournal(garageId: string): Observable<Blob> {
-    return this.http.get(`${this.apiUrl}/garages/${garageId}/invoices/export`, { responseType: 'blob' });
+  exportSalesJournal(garageId: string, from?: string, to?: string): Observable<Blob> {
+    let params = new HttpParams();
+    if (from) params = params.set('from', from);
+    if (to) params = params.set('to', to);
+    return this.http.get(`${this.apiUrl}/garages/${garageId}/invoices/export`, { responseType: 'blob', params });
   }
 
   downloadPdf(garageId: string, id: string): Observable<Blob> {

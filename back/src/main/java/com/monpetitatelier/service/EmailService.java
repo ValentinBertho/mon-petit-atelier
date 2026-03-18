@@ -517,6 +517,99 @@ public class EmailService {
         sendEmail(to, subject, htmlContent);
     }
 
+    /** Message ad-hoc du garagiste vers le client (ex: "votre voiture est prête"). */
+    public void sendAdHocMessageToClient(String to, String firstName, String garageName,
+                                          String orderNumber, String message) {
+        String subject = "Message de " + garageName + " concernant votre véhicule";
+        String htmlContent = getEmailTemplate()
+                .replace("{{title}}", "Message de votre garage")
+                .replace("{{preheader}}", "Un message de " + garageName)
+                .replace("{{content}}", String.format("""
+                        <p>Bonjour <strong>%s</strong>,</p>
+                        <p><strong>%s</strong> vous envoie un message concernant votre véhicule (référence OR : <strong>%s</strong>) :</p>
+                        <div class="info-card">
+                            <p style="font-size:15px;color:#111827;font-style:italic;margin:0;">"%s"</p>
+                        </div>
+                        <div class="btn-wrapper">
+                            <a href="%s/mon-espace/reparations" class="btn" target="_blank">Suivre mon véhicule</a>
+                        </div>
+                        """, firstName, garageName, orderNumber, message, appProperties.getUrl()));
+        sendEmail(to, subject, htmlContent);
+    }
+
+    /** Email d'envoi du rapport d'inspection au client. */
+    public void sendInspectionReportEmail(String to, String firstName, String garageName,
+                                           String orderNumber, String vehicleInfo,
+                                           java.util.List<com.monpetitatelier.dto.response.InspectionReportItemResponse> items) {
+        String subject = "Rapport d'inspection de votre véhicule - " + garageName;
+
+        StringBuilder itemsHtml = new StringBuilder();
+        String currentCategory = "";
+        for (var item : items) {
+            if (!item.getCategory().equals(currentCategory)) {
+                if (!currentCategory.isEmpty()) itemsHtml.append("</div>");
+                currentCategory = item.getCategory();
+                String catLabel = getCategoryLabel(currentCategory);
+                itemsHtml.append(String.format("<p style='font-weight:600;color:#6B7280;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;margin:16px 0 6px;'>%s</p><div>", catLabel));
+            }
+            String color = switch (item.getStatus()) {
+                case "GREEN"  -> "#22C55E";
+                case "ORANGE" -> "#F59E0B";
+                case "RED"    -> "#EF4444";
+                default       -> "#9CA3AF";
+            };
+            String statusLabel = switch (item.getStatus()) {
+                case "GREEN"  -> "✅ Bon état";
+                case "ORANGE" -> "⚠️ À surveiller";
+                case "RED"    -> "🔴 Attention requise";
+                default       -> item.getStatus();
+            };
+            itemsHtml.append(String.format("""
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #F3F4F6;">
+                        <span style="color:#374151;font-size:14px;">%s%s</span>
+                        <span style="color:%s;font-weight:600;font-size:13px;">%s</span>
+                    </div>
+                    """,
+                    item.getLabel(),
+                    (item.getNotes() != null && !item.getNotes().isBlank()) ? "<br><span style='font-size:12px;color:#9CA3AF;'>" + item.getNotes() + "</span>" : "",
+                    color, statusLabel));
+        }
+        if (!currentCategory.isEmpty()) itemsHtml.append("</div>");
+
+        String htmlContent = getEmailTemplate()
+                .replace("{{title}}", "Rapport d'inspection")
+                .replace("{{preheader}}", "Rapport d'inspection de votre véhicule par " + garageName)
+                .replace("{{content}}", String.format("""
+                        <p>Bonjour <strong>%s</strong>,</p>
+                        <p><strong>%s</strong> a réalisé un rapport d'inspection complet de votre véhicule.</p>
+                        <div class="info-card">
+                            <div class="info-row"><span class="label">Véhicule</span><span class="value">%s</span></div>
+                            <div class="info-row"><span class="label">Référence OR</span><span class="value">%s</span></div>
+                        </div>
+                        <h3 style="font-size:16px;font-weight:700;color:#111827;margin:24px 0 12px;">Résultats de l'inspection</h3>
+                        %s
+                        <div class="btn-wrapper">
+                            <a href="%s/mon-espace/reparations" class="btn" target="_blank">Voir les détails</a>
+                        </div>
+                        """, firstName, garageName, vehicleInfo, orderNumber,
+                        itemsHtml.toString(), appProperties.getUrl()));
+        sendEmail(to, subject, htmlContent);
+    }
+
+    private String getCategoryLabel(String category) {
+        return switch (category) {
+            case "TIRES"      -> "Pneumatiques";
+            case "BRAKES"     -> "Freinage";
+            case "LIGHTING"   -> "Éclairage";
+            case "BODYWORK"   -> "Carrosserie";
+            case "FLUIDS"     -> "Niveaux";
+            case "SUSPENSION" -> "Suspension";
+            case "WINDSHIELD" -> "Vitrage";
+            case "BATTERY"    -> "Batterie";
+            default           -> "Autre";
+        };
+    }
+
     private String buildFirstConnectionEmail(String firstName, String resetLink) {
         return getEmailTemplate()
                 .replace("{{title}}", "Bienvenue chez Mon Petit Atelier")
@@ -913,5 +1006,66 @@ public class EmailService {
                 </body>
                 </html>
                 """;
+    }
+
+    @Async
+    public void sendWeeklyHealthReport(String to, String ownerFirstName, String garageName,
+                                       java.math.BigDecimal caLastWeek, long pendingQuotes,
+                                       long upcomingCt, long inactiveVehicles) {
+        String preheader = "Bilan semaine — " + garageName;
+        String caFormatted = String.format("%,.2f €", caLastWeek).replace(',', '\u00A0').replace('.', ',');
+
+        StringBuilder items = new StringBuilder();
+        items.append(statItem("CA semaine écoulée", caFormatted, "#16a34a"));
+        items.append(statItem("Devis en attente de réponse", String.valueOf(pendingQuotes), "#d97706"));
+        items.append(statItem("Contrôles techniques à venir (30 j)", String.valueOf(upcomingCt), "#0284c7"));
+        items.append(statItem("Véhicules inactifs depuis +12 mois", String.valueOf(inactiveVehicles), "#9333ea"));
+
+        String tips = buildWeeklyTips(pendingQuotes, upcomingCt, inactiveVehicles);
+
+        String content = """
+                <h2 style="margin:0 0 6px;font-size:22px;font-weight:700;color:#1F2937;">Bonjour %s &#128075;</h2>
+                <p style="margin:0 0 24px;color:#6B7280;font-size:15px;">Voici le bilan de la semaine &#233;coul&#233;e pour <strong>%s</strong>.</p>
+                <table width="100%%" cellpadding="0" cellspacing="0" border="0"><tr>%s</tr></table>
+                %s
+                """.formatted(ownerFirstName != null ? ownerFirstName : "cher partenaire", garageName, items, tips);
+
+        String html = getEmailTemplate()
+                .replace("{{preheader}}", preheader)
+                .replace("{{content}}", content);
+        sendEmail(to, "\uD83D\uDCCA Bilan hebdo — " + garageName, html);
+    }
+
+    private String statItem(String label, String value, String color) {
+        return """
+                <td style="width:50%%;vertical-align:top;padding:0 6px 12px 0;">
+                  <div style="background:#F9FAFB;border:1px solid #E5E7EB;border-top:3px solid %s;
+                       border-radius:8px;padding:16px;">
+                    <div style="font-size:11px;font-weight:700;text-transform:uppercase;
+                         letter-spacing:0.8px;color:#6B7280;margin-bottom:6px;">%s</div>
+                    <div style="font-size:24px;font-weight:800;color:%s;">%s</div>
+                  </div>
+                </td>
+                """.formatted(color, label, color, value);
+    }
+
+    private String buildWeeklyTips(long pendingQuotes, long upcomingCt, long inactiveVehicles) {
+        if (pendingQuotes == 0 && upcomingCt == 0 && inactiveVehicles == 0) return "";
+        StringBuilder tips = new StringBuilder();
+        tips.append("""
+                <div style="background:#FFFBEB;border:1px solid #FDE68A;border-left:4px solid #F59E0B;
+                     border-radius:6px;padding:14px 16px;margin-top:20px;">
+                  <p style="margin:0 0 8px;font-weight:700;color:#92400E;font-size:13px;">
+                    &#128161; Actions recommand&#233;es cette semaine</p>
+                  <ul style="margin:0;padding-left:18px;color:#78350F;font-size:13px;line-height:1.8;">
+                """);
+        if (pendingQuotes > 0)
+            tips.append("<li>%d devis en attente &mdash; pensez &agrave; relancer vos clients !</li>".formatted(pendingQuotes));
+        if (upcomingCt > 0)
+            tips.append("<li>%d v&eacute;hicule(s) avec CT &agrave; venir &mdash; proposez un rendez-vous.</li>".formatted(upcomingCt));
+        if (inactiveVehicles > 0)
+            tips.append("<li>%d v&eacute;hicule(s) sans passage depuis plus d&apos;un an &mdash; une relance peut g&eacute;n&eacute;rer du CA.</li>".formatted(inactiveVehicles));
+        tips.append("</ul></div>");
+        return tips.toString();
     }
 }
