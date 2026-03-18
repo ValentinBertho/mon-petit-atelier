@@ -3,6 +3,7 @@ package com.monpetitatelier.scheduler;
 import com.monpetitatelier.entity.*;
 import com.monpetitatelier.entity.enums.MagicLinkType;
 import com.monpetitatelier.entity.enums.QuoteStatus;
+import com.monpetitatelier.entity.enums.UserRole;
 import com.monpetitatelier.repository.*;
 import com.monpetitatelier.service.*;
 import lombok.RequiredArgsConstructor;
@@ -11,6 +12,7 @@ import com.monpetitatelier.config.AppProperties;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -37,6 +39,8 @@ public class ReminderScheduler {
     private final QuoteRepository quoteRepository;
     private final InvoiceRepository invoiceRepository;
     private final VehicleRepository vehicleRepository;
+    private final GarageRepository garageRepository;
+    private final UserRepository userRepository;
     private final AutomationSettingsService automationSettingsService;
     private final NotificationTriggerService notificationTriggerService;
     private final EmailService emailService;
@@ -234,6 +238,43 @@ public class ReminderScheduler {
                 } catch (Exception e) {
                     log.error("Failed MOT reminder for vehicle={}", v.getId(), e);
                 }
+            }
+        }
+    }
+
+    // ── Weekly garage health report (Monday 08:00) ───────────────────────────
+    @Scheduled(cron = "0 0 8 * * MON")
+    public void sendWeeklyGarageHealthReports() {
+        LocalDate today = LocalDate.now();
+        // Last Monday → last Sunday
+        LocalDate lastMonday = today.minusWeeks(1).with(java.time.DayOfWeek.MONDAY);
+        LocalDate lastSunday = lastMonday.plusDays(6);
+        LocalDate ctWindowEnd = today.plusDays(30);
+        LocalDateTime cutoff12Months = LocalDateTime.now().minusMonths(12);
+
+        List<Garage> garages = garageRepository.findAll();
+        for (Garage garage : garages) {
+            try {
+                if (!garage.isActive()) continue;
+                List<User> owners = userRepository.findByGarageIdAndRole(garage.getId(), UserRole.GARAGE_OWNER);
+                if (owners.isEmpty()) continue;
+                User owner = owners.get(0);
+                if (owner.getEmail() == null) continue;
+
+                BigDecimal ca = invoiceRepository.sumTurnoverByGarageAndPeriod(garage.getId(), lastMonday, lastSunday);
+                long pendingQuotes = quoteRepository.countPendingByGarageId(garage.getId());
+                long upcomingCt = vehicleRepository.countByGarageIdAndNextMotDateBetween(garage.getId(), today, ctWindowEnd);
+                long inactiveVehicles = vehicleRepository.countVehiclesWithoutRecentVisit(garage.getId(), cutoff12Months);
+
+                emailService.sendWeeklyHealthReport(
+                        owner.getEmail(),
+                        owner.getFirstName(),
+                        garage.getName(),
+                        ca, pendingQuotes, upcomingCt, inactiveVehicles);
+
+                log.info("Weekly health report sent to {} for garage={}", owner.getEmail(), garage.getId());
+            } catch (Exception e) {
+                log.error("Failed weekly health report for garage={}", garage.getId(), e);
             }
         }
     }

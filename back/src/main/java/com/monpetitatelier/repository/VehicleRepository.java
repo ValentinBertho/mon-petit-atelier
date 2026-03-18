@@ -42,4 +42,16 @@ public interface VehicleRepository extends JpaRepository<Vehicle, UUID> {
     /** Vehicles with MOT date exactly on the target date (for CT reminder). */
     @Query("SELECT v FROM Vehicle v WHERE v.archived = false AND v.nextMotDate = :targetDate AND v.client IS NOT NULL")
     List<Vehicle> findByNextMotDate(@Param("targetDate") LocalDate targetDate);
+
+    /** Count vehicles for a garage with CT due within the next [from, to] range. */
+    @Query("SELECT COUNT(v) FROM Vehicle v WHERE v.garage.id = :garageId AND v.archived = false AND v.nextMotDate BETWEEN :from AND :to")
+    long countByGarageIdAndNextMotDateBetween(@Param("garageId") UUID garageId,
+                                              @Param("from") LocalDate from,
+                                              @Param("to") LocalDate to);
+
+    /** Count active vehicles for a garage that have had no repair order since cutoffDate. */
+    @Query("SELECT COUNT(v) FROM Vehicle v WHERE v.garage.id = :garageId AND v.archived = false " +
+           "AND NOT EXISTS (SELECT r FROM RepairOrder r WHERE r.vehicle.id = v.id AND r.createdAt >= :cutoff)")
+    long countVehiclesWithoutRecentVisit(@Param("garageId") UUID garageId,
+                                         @Param("cutoff") java.time.LocalDateTime cutoff);
 }
