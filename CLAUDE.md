@@ -148,6 +148,7 @@ mon-petit-atelier/
 - Vérifier que `BaseEntity` n'est pas redéclaré dans les nouveaux changesets Liquibase
 - Déclarer tous les imports dans le tableau `imports[]` des standalone components Angular
 - Utiliser `inject()` pour l'injection de dépendances Angular
+- **Incrémenter la version à chaque session de développement** : `front/package.json` (semver `MAJOR.MINOR.PATCH`) et `back/pom.xml` (`MAJOR.MINOR.PATCH-SNAPSHOT`) — et mettre à jour la section "État actuel" dans ce fichier
 
 ### Ne jamais faire
 
@@ -185,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (mars 2026 — v0.2.0)
+### État actuel (mars 2026 — v0.3.0 / frontend 1.2.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - 17 migrations Liquibase appliquées (001 → 017)
@@ -199,6 +200,9 @@ mon-petit-atelier/
 - **Templates email HTML** : refonte des templates avec design professionnel (gradient, cartes, CTA), fichier `EmailService.java`
 - **RGPD** : anonymisation et archivage soft-delete des clients et véhicules
 - **Magic Links** : authentification du portail client sans mot de passe
+- **Duplication de devis** : bouton "Dupliquer" disponible sur la fiche détail d'un devis (quel que soit son statut)
+- **Portail client** : stat-cards cliquables vers les sections correspondantes ; items RDV liés à la fiche détail
+- **Page vitrine garage** : refonte complète — bande de confiance, contacts cliquables (tel/mailto/maps), bouton "Réserver" par prestation, mise en valeur du jour courant dans les horaires, footer d'informations légales
 
 ### Points d'attention connus
 

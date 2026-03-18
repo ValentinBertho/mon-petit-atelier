@@ -57,6 +57,7 @@
     @if (canEditQuote()) {
       <button class="btn btn-ghost" (click)="goToEditQuote()">Modifier le devis</button>
     }
+    <button class="btn btn-ghost" (click)="duplicateQuote()" [disabled]="duplicatingQuote">{{ duplicatingQuote ? 'Duplication...' : 'Dupliquer' }}</button>
     <button class="btn btn-ghost" (click)="downloadPdf()">PDF</button>
   </div>
 
@@ -76,6 +77,7 @@
       @if (canEditQuote()) {
         <button class="btn btn-ghost" (click)="goToEditQuote()">Modifier le devis</button>
       }
+      <button class="btn btn-ghost" (click)="duplicateQuote()" [disabled]="duplicatingQuote">{{ duplicatingQuote ? 'Duplication...' : 'Dupliquer' }}</button>
       <button class="btn btn-ghost" (click)="downloadPdf()">PDF</button>
     </div>
   </details>

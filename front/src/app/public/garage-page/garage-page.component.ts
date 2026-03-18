@@ -178,6 +178,17 @@ export class GaragePageComponent implements OnInit, OnDestroy {
     return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(price);
   }
 
+  isToday(dayOfWeek: string): boolean {
+    const days = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+    return days[new Date().getDay()] === dayOfWeek;
+  }
+
+  getMapsUrl(): string {
+    if (!this.garage) return '#';
+    const query = encodeURIComponent(`${this.garage.addressLine1}, ${this.garage.zipCode} ${this.garage.city}`);
+    return `https://maps.google.com/maps?q=${query}`;
+  }
+
   navigateToBooking(): void {
     this.router.navigate(['/garage', this.slug, 'book']);
   }

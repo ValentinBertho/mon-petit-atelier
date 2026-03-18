@@ -1,109 +1,3 @@
-<div class="garage-page" *ngIf="!loading && !error && garage">
-
-  <!-- Hero Section -->
-  <section class="hero">
-    <div class="hero-content">
-      <div class="hero-logo" *ngIf="garage.logoUrl">
-        <img [src]="garage.logoUrl" [alt]="garage.name" />
-      </div>
-      <h1 class="hero-title">{{ garage.name }}</h1>
-      <p class="hero-description" *ngIf="garage.description">{{ garage.description }}</p>
-      <button class="btn-cta" (click)="navigateToBooking()">
-        Prendre rendez-vous
-      </button>
-    </div>
-  </section>
-
-  <!-- Services Section -->
-  <section class="section services-section" *ngIf="activeServices.length > 0">
-    <div class="container">
-      <h2 class="section-title">Nos prestations</h2>
-      <div class="services-grid">
-        <div class="service-card" *ngFor="let service of activeServices">
-          <div class="service-card-body">
-            <h3 class="service-name">{{ service.name }}</h3>
-            <p class="service-description" *ngIf="service.description">{{ service.description }}</p>
-          </div>
-          <div class="service-card-footer">
-            <span class="service-duration">{{ formatDuration(service.durationMinutes) }}</span>
-            <span class="service-price">{{ formatPrice(service.estimatedPrice) }}</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Opening Hours Section -->
-  <section class="section hours-section" *ngIf="sortedAvailabilities.length > 0">
-    <div class="container">
-      <h2 class="section-title">Horaires d'ouverture</h2>
-      <div class="hours-card">
-        <div class="hours-row" *ngFor="let availability of sortedAvailabilities">
-          <span class="hours-day">{{ getDayLabel(availability.dayOfWeek) }}</span>
-          <span class="hours-time">{{ formatTime(availability.startTime) }} - {{ formatTime(availability.endTime) }}</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Contact Section -->
-  <section class="section contact-section">
-    <div class="container">
-      <h2 class="section-title">Contact</h2>
-      <div class="contact-grid">
-        <div class="contact-card" *ngIf="garage.addressLine1">
-          <div class="contact-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-              <circle cx="12" cy="10" r="3"></circle>
-            </svg>
-          </div>
-          <div class="contact-info">
-            <h4>Adresse</h4>
-            <p>{{ garage.addressLine1 }}</p>
-            <p>{{ garage.zipCode }} {{ garage.city }}</p>
-          </div>
-        </div>
-        <div class="contact-card" *ngIf="garage.phone">
-          <div class="contact-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path>
-            </svg>
-          </div>
-          <div class="contact-info">
-            <h4>Telephone</h4>
-            <p>{{ garage.phone }}</p>
-          </div>
-        </div>
-        <div class="contact-card" *ngIf="garage.email">
-          <div class="contact-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-              <polyline points="22,6 12,13 2,6"></polyline>
-            </svg>
-          </div>
-          <div class="contact-info">
-            <h4>Email</h4>
-            <p>{{ garage.email }}</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Bottom CTA -->
-  <section class="section cta-section">
-    <div class="container cta-container">
-      <h2>Prêt à prendre rendez-vous ?</h2>
-      <p>Réservez votre créneau en quelques clics, 24h/24</p>
-      <button class="btn-cta" (click)="navigateToBooking()">
-        Prendre rendez-vous
-      </button>
-    </div>
-  </section>
-
-</div>
-
 <!-- Loading State -->
 <div class="loading-container" *ngIf="loading">
   <div class="spinner"></div>
@@ -116,4 +10,179 @@
     <h2>Garage introuvable</h2>
     <p>Le garage que vous recherchez n'existe pas ou n'est plus disponible.</p>
   </div>
+</div>
+
+<div class="garage-page" *ngIf="!loading && !error && garage">
+
+  <!-- Sticky top bar -->
+  <header class="topbar">
+    <div class="topbar-content">
+      <div class="topbar-brand">
+        <img *ngIf="garage.logoUrl" [src]="garage.logoUrl" [alt]="garage.name" class="topbar-logo" />
+        <span class="topbar-name">{{ garage.name }}</span>
+      </div>
+      <div class="topbar-actions">
+        <a *ngIf="garage.phone" [href]="'tel:' + garage.phone" class="topbar-phone">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path>
+          </svg>
+          <span class="topbar-phone-text">{{ garage.phone }}</span>
+        </a>
+        <button class="btn-cta btn-cta-sm" (click)="navigateToBooking()">Prendre rendez-vous</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-logo" *ngIf="garage.logoUrl">
+        <img [src]="garage.logoUrl" [alt]="garage.name" />
+      </div>
+      <h1 class="hero-title">{{ garage.name }}</h1>
+      <p class="hero-location" *ngIf="garage.city">{{ garage.city }}</p>
+      <p class="hero-description" *ngIf="garage.description">{{ garage.description }}</p>
+      <button class="btn-cta" (click)="navigateToBooking()">
+        Prendre rendez-vous en ligne
+      </button>
+    </div>
+  </section>
+
+  <!-- Trust Band -->
+  <div class="trust-band">
+    <div class="container trust-items">
+      <div class="trust-item">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <span>Disponible 24h/24</span>
+      </div>
+      <div class="trust-item">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <span>Confirmation immédiate</span>
+      </div>
+      <div class="trust-item">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path>
+        </svg>
+        <span>Rappel automatique par e-mail</span>
+      </div>
+      <div class="trust-item">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        <span>Sans création de compte</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Services Section -->
+  <section class="section services-section" *ngIf="activeServices.length > 0">
+    <div class="container">
+      <h2 class="section-title">Nos prestations</h2>
+      <div class="services-grid">
+        <div class="service-card" *ngFor="let service of activeServices">
+          <div class="service-card-body">
+            <h3 class="service-name">{{ service.name }}</h3>
+            <p class="service-description" *ngIf="service.description">{{ service.description }}</p>
+          </div>
+          <div class="service-card-footer">
+            <div class="service-meta">
+              <span class="service-duration">{{ formatDuration(service.durationMinutes) }}</span>
+              <span class="service-price">{{ formatPrice(service.estimatedPrice) }}</span>
+            </div>
+            <button class="btn-service-book" (click)="navigateToBooking()">Réserver</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Opening Hours Section -->
+  <section class="section hours-section" *ngIf="sortedAvailabilities.length > 0">
+    <div class="container">
+      <h2 class="section-title">Horaires d'ouverture</h2>
+      <div class="hours-card">
+        <div class="hours-row" *ngFor="let availability of sortedAvailabilities" [class.hours-row-today]="isToday(availability.dayOfWeek)">
+          <span class="hours-day">
+            {{ getDayLabel(availability.dayOfWeek) }}
+            <span class="today-badge" *ngIf="isToday(availability.dayOfWeek)">Aujourd'hui</span>
+          </span>
+          <span class="hours-time">{{ formatTime(availability.startTime) }} – {{ formatTime(availability.endTime) }}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section class="section contact-section">
+    <div class="container">
+      <h2 class="section-title">Nous contacter</h2>
+      <div class="contact-grid">
+        <a *ngIf="garage.addressLine1" [href]="getMapsUrl()" target="_blank" rel="noopener noreferrer" class="contact-card contact-card-link">
+          <div class="contact-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+          </div>
+          <div class="contact-info">
+            <h4>Adresse</h4>
+            <p>{{ garage.addressLine1 }}</p>
+            <p>{{ garage.zipCode }} {{ garage.city }}</p>
+            <span class="contact-link-hint">Ouvrir dans Maps →</span>
+          </div>
+        </a>
+        <a *ngIf="garage.phone" [href]="'tel:' + garage.phone" class="contact-card contact-card-link">
+          <div class="contact-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path>
+            </svg>
+          </div>
+          <div class="contact-info">
+            <h4>Téléphone</h4>
+            <p>{{ garage.phone }}</p>
+            <span class="contact-link-hint">Appeler →</span>
+          </div>
+        </a>
+        <a *ngIf="garage.email" [href]="'mailto:' + garage.email" class="contact-card contact-card-link">
+          <div class="contact-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+          </div>
+          <div class="contact-info">
+            <h4>E-mail</h4>
+            <p>{{ garage.email }}</p>
+            <span class="contact-link-hint">Envoyer un e-mail →</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom CTA -->
+  <section class="section cta-section">
+    <div class="container cta-container">
+      <h2>Prêt à prendre rendez-vous ?</h2>
+      <p>Réservez votre créneau en quelques clics, disponible 24h/24</p>
+      <button class="btn-cta" (click)="navigateToBooking()">
+        Prendre rendez-vous
+      </button>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="garage-footer">
+    <div class="container footer-content">
+      <span>{{ garage.name }}</span>
+      <span *ngIf="garage.city"> · {{ garage.city }}</span>
+      <span class="footer-sep">·</span>
+      <span>Prise de rendez-vous propulsée par <strong>Mon Petit Atelier</strong></span>
+    </div>
+  </footer>
+
 </div>
