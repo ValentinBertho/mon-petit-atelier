@@ -1,0 +1,24 @@
+databaseChangeLog:
+  - changeSet:
+      id: 020-add-catalog-links-to-inspection-items
+      author: claude
+      changes:
+        - addColumn:
+            tableName: inspection_report_items
+            columns:
+              - column:
+                  name: garage_service_id
+                  type: UUID
+                  constraints:
+                    nullable: true
+                    foreignKeyName: fk_inspection_item_garage_service
+                    references: garage_services(id)
+                    deleteCascade: false
+              - column:
+                  name: catalog_item_id
+                  type: UUID
+                  constraints:
+                    nullable: true
+                    foreignKeyName: fk_inspection_item_catalog
+                    references: workshop_catalog_items(id)
+                    deleteCascade: false

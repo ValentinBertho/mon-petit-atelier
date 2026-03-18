@@ -1,0 +1,38 @@
+@if (loading) {
+  <p class="text-muted">Chargement...</p>
+} @else {
+  <div class="template-items">
+    @for (item of items; track $index) {
+      <div class="template-item">
+        <select class="form-control form-control-sm category-select" [(ngModel)]="item.category">
+          @for (cat of categories; track cat.value) {
+            <option [value]="cat.value">{{ cat.label }}</option>
+          }
+        </select>
+        <input type="text" class="form-control form-control-sm label-input"
+               [(ngModel)]="item.label" placeholder="Ex : Pneumatique avant gauche" />
+        <div class="item-actions">
+          <button type="button" class="btn-icon" title="Monter" (click)="moveUp($index)" [disabled]="$index === 0">↑</button>
+          <button type="button" class="btn-icon" title="Descendre" (click)="moveDown($index)" [disabled]="$index === items.length - 1">↓</button>
+          <button type="button" class="btn-icon btn-icon-danger" title="Supprimer" (click)="removeItem($index)">✕</button>
+        </div>
+      </div>
+    }
+  </div>
+
+  @if (items.length === 0) {
+    <p class="empty-hint">Aucun point défini. Le rapport utilisera les points par défaut.</p>
+  }
+
+  <div class="template-add-row">
+    @for (cat of categories; track cat.value) {
+      <button type="button" class="btn btn-ghost btn-sm" (click)="addItem(cat.value)">+ {{ cat.label }}</button>
+    }
+  </div>
+
+  <div class="template-footer">
+    <button class="btn btn-primary" (click)="save()" [disabled]="saving">
+      {{ saving ? 'Enregistrement...' : 'Enregistrer le template' }}
+    </button>
+  </div>
+}

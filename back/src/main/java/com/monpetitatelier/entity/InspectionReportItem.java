@@ -42,4 +42,12 @@ public class InspectionReportItem extends BaseEntity {
     @Column(name = "sort_order")
     @Builder.Default
     private int sortOrder = 0;
+
+    /** Optional link to a garage service (for quote pre-filling). */
+    @Column(name = "garage_service_id")
+    private java.util.UUID garageServiceId;
+
+    /** Optional link to a workshop catalog item (for quote pre-filling). */
+    @Column(name = "catalog_item_id")
+    private java.util.UUID catalogItemId;
 }

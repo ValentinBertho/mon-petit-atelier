@@ -2,7 +2,10 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { InspectionReportService } from '../../../core/services/inspection-report.service';
+import { GarageService } from '../../../core/services/garage.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
@@ -13,26 +16,7 @@ import {
   InspectionItemStatus,
   INSPECTION_CATEGORIES
 } from '../../../core/models/inspection-report.model';
-
-const DEFAULT_ITEMS: { category: InspectionItemCategory; label: string }[] = [
-  { category: 'TIRES',      label: 'Pneumatique avant gauche' },
-  { category: 'TIRES',      label: 'Pneumatique avant droit' },
-  { category: 'TIRES',      label: 'Pneumatique arrière gauche' },
-  { category: 'TIRES',      label: 'Pneumatique arrière droit' },
-  { category: 'BRAKES',     label: 'Freins avant' },
-  { category: 'BRAKES',     label: 'Freins arrière' },
-  { category: 'LIGHTING',   label: 'Feux avant' },
-  { category: 'LIGHTING',   label: 'Feux arrière' },
-  { category: 'LIGHTING',   label: 'Feux de position' },
-  { category: 'BODYWORK',   label: 'Carrosserie générale' },
-  { category: 'FLUIDS',     label: 'Niveau huile moteur' },
-  { category: 'FLUIDS',     label: 'Liquide de frein' },
-  { category: 'FLUIDS',     label: 'Liquide de refroidissement' },
-  { category: 'SUSPENSION', label: 'Amortisseurs avant' },
-  { category: 'SUSPENSION', label: 'Amortisseurs arrière' },
-  { category: 'WINDSHIELD', label: 'Pare-brise' },
-  { category: 'BATTERY',    label: 'Batterie' },
-];
+import { GarageServiceModel, WorkshopCatalogItem } from '../../../core/models/garage.model';
 
 @Component({
   selector: 'app-inspection-report',
@@ -45,6 +29,7 @@ export class InspectionReportComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private inspectionService = inject(InspectionReportService);
+  private garageService = inject(GarageService);
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
 
@@ -59,11 +44,15 @@ export class InspectionReportComponent implements OnInit {
   notes = '';
   items: InspectionReportItem[] = [];
 
+  // Catalog data for linking
+  services: GarageServiceModel[] = [];
+  catalogItems: WorkshopCatalogItem[] = [];
+
   readonly categories = INSPECTION_CATEGORIES;
   readonly statusOptions: { value: InspectionItemStatus; label: string; color: string }[] = [
-    { value: 'GREEN',  label: '✅ Bon état',       color: 'green' },
-    { value: 'ORANGE', label: '⚠️ À surveiller',    color: 'orange' },
-    { value: 'RED',    label: '🔴 Attention',       color: 'red' },
+    { value: 'GREEN',  label: '✅ Bon état',    color: 'green' },
+    { value: 'ORANGE', label: '⚠️ À surveiller', color: 'orange' },
+    { value: 'RED',    label: '🔴 Attention',    color: 'red' },
   ];
 
   get groupedItems(): { category: InspectionItemCategory; label: string; items: InspectionReportItem[] }[] {
@@ -82,16 +71,41 @@ export class InspectionReportComponent implements OnInit {
     this.repairOrderId = this.route.snapshot.paramMap.get('id') || '';
     this.garageId = this.authService.getGarageId() || '';
     if (!this.repairOrderId || !this.garageId) { this.loading = false; return; }
-    this.loadReport();
-  }
 
-  private loadReport(): void {
-    this.inspectionService.getReport(this.garageId, this.repairOrderId).subscribe({
-      next: (report) => {
-        this.report = report;
+    // Load report + catalog data in parallel
+    forkJoin({
+      report: this.inspectionService.getReport(this.garageId, this.repairOrderId).pipe(catchError(() => of(null))),
+      services: this.garageService.getServices(this.garageId).pipe(catchError(() => of([]))),
+      catalog: this.garageService.getCatalogItems(this.garageId).pipe(catchError(() => of([]))),
+    }).subscribe({
+      next: ({ report, services, catalog }) => {
+        this.services = (services as GarageServiceModel[]).filter(s => s.active);
+        this.catalogItems = (catalog as WorkshopCatalogItem[]).filter(c => c.active);
         if (report) {
+          this.report = report;
           this.notes = report.notes || '';
           this.items = report.items.map((item, idx) => ({ ...item, sortOrder: idx }));
+          this.loading = false;
+        } else {
+          this.loadTemplateItems();
+        }
+      },
+      error: () => { this.loading = false; }
+    });
+  }
+
+  private loadTemplateItems(): void {
+    this.garageService.getInspectionTemplate(this.garageId).subscribe({
+      next: (res) => {
+        if (res.items && res.items.length > 0) {
+          this.items = res.items.map((it, idx) => ({
+            category: it.category as InspectionItemCategory,
+            label: it.label,
+            status: 'GREEN' as InspectionItemStatus,
+            notes: '',
+            includeInQuote: false,
+            sortOrder: idx
+          }));
         } else {
           this.initDefaultItems();
         }
@@ -105,9 +119,27 @@ export class InspectionReportComponent implements OnInit {
   }
 
   private initDefaultItems(): void {
-    this.items = DEFAULT_ITEMS.map((def, idx) => ({
-      category: def.category,
-      label: def.label,
+    const defaults: { category: InspectionItemCategory; label: string }[] = [
+      { category: 'TIRES',      label: 'Pneumatique avant gauche' },
+      { category: 'TIRES',      label: 'Pneumatique avant droit' },
+      { category: 'TIRES',      label: 'Pneumatique arrière gauche' },
+      { category: 'TIRES',      label: 'Pneumatique arrière droit' },
+      { category: 'BRAKES',     label: 'Freins avant' },
+      { category: 'BRAKES',     label: 'Freins arrière' },
+      { category: 'LIGHTING',   label: 'Feux avant' },
+      { category: 'LIGHTING',   label: 'Feux arrière' },
+      { category: 'BODYWORK',   label: 'Carrosserie générale' },
+      { category: 'FLUIDS',     label: 'Niveau huile moteur' },
+      { category: 'FLUIDS',     label: 'Liquide de frein' },
+      { category: 'FLUIDS',     label: 'Liquide de refroidissement' },
+      { category: 'SUSPENSION', label: 'Amortisseurs avant' },
+      { category: 'SUSPENSION', label: 'Amortisseurs arrière' },
+      { category: 'WINDSHIELD', label: 'Pare-brise' },
+      { category: 'BATTERY',    label: 'Batterie' },
+    ];
+    this.items = defaults.map((d, idx) => ({
+      category: d.category,
+      label: d.label,
       status: 'GREEN' as InspectionItemStatus,
       notes: '',
       includeInQuote: false,
@@ -116,14 +148,7 @@ export class InspectionReportComponent implements OnInit {
   }
 
   addItem(category: InspectionItemCategory): void {
-    this.items.push({
-      category,
-      label: '',
-      status: 'GREEN',
-      notes: '',
-      includeInQuote: false,
-      sortOrder: this.items.length
-    });
+    this.items.push({ category, label: '', status: 'GREEN', notes: '', includeInQuote: false, sortOrder: this.items.length });
   }
 
   removeItem(index: number): void {
@@ -137,6 +162,39 @@ export class InspectionReportComponent implements OnInit {
     }
   }
 
+  linkService(item: InspectionReportItem, serviceId: string): void {
+    if (!serviceId) {
+      item.serviceId = undefined;
+      item.serviceName = undefined;
+      return;
+    }
+    const svc = this.services.find(s => s.id === serviceId);
+    item.serviceId = serviceId;
+    item.serviceName = svc?.name;
+    item.catalogItemId = undefined;
+    item.catalogItemName = undefined;
+  }
+
+  linkCatalogItem(item: InspectionReportItem, catalogItemId: string): void {
+    if (!catalogItemId) {
+      item.catalogItemId = undefined;
+      item.catalogItemName = undefined;
+      return;
+    }
+    const cat = this.catalogItems.find(c => c.id === catalogItemId);
+    item.catalogItemId = catalogItemId;
+    item.catalogItemName = cat?.name;
+    item.serviceId = undefined;
+    item.serviceName = undefined;
+  }
+
+  clearLink(item: InspectionReportItem): void {
+    item.serviceId = undefined;
+    item.serviceName = undefined;
+    item.catalogItemId = undefined;
+    item.catalogItemName = undefined;
+  }
+
   saveReport(): void {
     this.saving = true;
     this.inspectionService.saveReport(this.garageId, this.repairOrderId, {
@@ -148,7 +206,9 @@ export class InspectionReportComponent implements OnInit {
         notes: item.notes,
         photoUrl: item.photoUrl,
         includeInQuote: item.includeInQuote,
-        sortOrder: idx
+        sortOrder: idx,
+        serviceId: item.serviceId || undefined,
+        catalogItemId: item.catalogItemId || undefined
       }))
     }).subscribe({
       next: (saved) => {
@@ -197,5 +257,11 @@ export class InspectionReportComponent implements OnInit {
 
   getCategoryLabel(cat: string): string {
     return this.categories.find(c => c.value === cat)?.label || cat;
+  }
+
+  getLinkedLabel(item: InspectionReportItem): string {
+    if (item.serviceName) return '🔧 ' + item.serviceName;
+    if (item.catalogItemName) return '🔩 ' + item.catalogItemName;
+    return '';
   }
 }

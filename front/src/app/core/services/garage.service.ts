@@ -38,6 +38,14 @@ export class GarageService {
     return this.http.delete<void>(`${this.apiUrl}/garages/${garageId}/services/${serviceId}`);
   }
 
+  getInspectionTemplate(garageId: string): Observable<{ items: { id?: string; category: string; label: string; sortOrder: number }[] }> {
+    return this.http.get<any>(`${this.apiUrl}/garages/${garageId}/inspection-template`);
+  }
+
+  saveInspectionTemplate(garageId: string, items: { category: string; label: string; sortOrder: number }[]): Observable<any> {
+    return this.http.put(`${this.apiUrl}/garages/${garageId}/inspection-template`, { items });
+  }
+
   getCatalogItems(garageId: string, includeInactive = false): Observable<WorkshopCatalogItem[]> {
     return this.http.get<WorkshopCatalogItem[]>(`${this.apiUrl}/garages/${garageId}/catalog-items?includeInactive=${includeInactive}`);
   }

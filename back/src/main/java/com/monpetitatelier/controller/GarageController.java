@@ -2,11 +2,14 @@ package com.monpetitatelier.controller;
 
 import com.monpetitatelier.dto.request.GarageRequest;
 import com.monpetitatelier.dto.request.GarageServiceRequest;
+import com.monpetitatelier.dto.request.InspectionTemplateRequest;
 import com.monpetitatelier.dto.response.GarageResponse;
 import com.monpetitatelier.dto.response.GarageServiceResponse;
+import com.monpetitatelier.dto.response.InspectionTemplateResponse;
 import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.GarageService;
 import com.monpetitatelier.service.GarageManagementService;
+import com.monpetitatelier.service.InspectionTemplateService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -23,6 +26,7 @@ import java.util.stream.Collectors;
 public class GarageController {
 
     private final GarageManagementService garageManagementService;
+    private final InspectionTemplateService inspectionTemplateService;
 
     @PostMapping
     public ResponseEntity<GarageResponse> createGarage(@Valid @RequestBody GarageRequest request) {
@@ -144,6 +148,22 @@ public class GarageController {
                 .createdAt(garage.getCreatedAt())
                 .build();
     }
+
+    // ── Inspection template ───────────────────────────────────────────────────
+
+    @GetMapping("/{garageId}/inspection-template")
+    public ResponseEntity<InspectionTemplateResponse> getInspectionTemplate(@PathVariable UUID garageId) {
+        return ResponseEntity.ok(inspectionTemplateService.getTemplate(garageId));
+    }
+
+    @PutMapping("/{garageId}/inspection-template")
+    public ResponseEntity<InspectionTemplateResponse> saveInspectionTemplate(
+            @PathVariable UUID garageId,
+            @RequestBody @Valid InspectionTemplateRequest request) {
+        return ResponseEntity.ok(inspectionTemplateService.saveTemplate(garageId, request));
+    }
+
+    // ── Helpers ───────────────────────────────────────────────────────────────
 
     private GarageServiceResponse mapToServiceResponse(GarageService service) {
         return GarageServiceResponse.builder()

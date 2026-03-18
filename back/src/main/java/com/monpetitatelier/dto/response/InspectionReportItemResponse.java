@@ -22,5 +22,9 @@ public class InspectionReportItemResponse {
     private String photoUrl;
     private boolean includeInQuote;
     private int sortOrder;
+    private UUID serviceId;
+    private String serviceName;
+    private UUID catalogItemId;
+    private String catalogItemName;
     private LocalDateTime createdAt;
 }
