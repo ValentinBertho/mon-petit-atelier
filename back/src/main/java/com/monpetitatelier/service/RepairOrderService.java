@@ -3,11 +3,13 @@ package com.monpetitatelier.service;
 import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.RepairOrder;
 import com.monpetitatelier.entity.RepairOrderLine;
+import com.monpetitatelier.entity.Vehicle;
 import com.monpetitatelier.entity.enums.RepairOrderStatus;
 import com.monpetitatelier.exception.BadRequestException;
 import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.repository.RepairOrderRepository;
+import com.monpetitatelier.repository.VehicleRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
@@ -31,6 +33,7 @@ public class RepairOrderService {
 
     private final RepairOrderRepository repairOrderRepository;
     private final GarageRepository garageRepository;
+    private final VehicleRepository vehicleRepository;
 
     @Lazy
     @Autowired
@@ -45,6 +48,11 @@ public class RepairOrderService {
         order.setGarage(garage);
         order.setStatus(RepairOrderStatus.DRAFT);
         calculateTotals(order);
+
+        // Propagate vehicle fields if provided
+        if (order.getVehicle() != null) {
+            updateVehicleFromOrder(order);
+        }
 
         final int maxRetries = 5;
         for (int attempt = 0; attempt < maxRetries; attempt++) {
@@ -106,6 +114,18 @@ public class RepairOrderService {
         if (updates.getMileageAtEntry() != null) {
             order.setMileageAtEntry(updates.getMileageAtEntry());
         }
+        if (updates.getNextMotDate() != null) {
+            order.setNextMotDate(updates.getNextMotDate());
+        }
+        if (updates.getNextServiceDate() != null) {
+            order.setNextServiceDate(updates.getNextServiceDate());
+        }
+
+        // Propagate vehicle fields after updating the OR
+        if (order.getVehicle() != null) {
+            updateVehicleFromOrder(order);
+        }
+
         if (updates.getLines() != null && !updates.getLines().isEmpty()) {
             order.getLines().clear();
             for (RepairOrderLine line : updates.getLines()) {
@@ -181,5 +201,30 @@ public class RepairOrderService {
 
         int nextSequence = maxSequence + 1;
         return String.format("OR-%s-%04d", datePart, nextSequence);
+    }
+
+    /**
+     * Propagates mileage, next CT date, and next service date from the OR to the vehicle.
+     * Only updates a field when a non-null value is present on the order.
+     */
+    private void updateVehicleFromOrder(RepairOrder order) {
+        Vehicle vehicle = order.getVehicle();
+        boolean changed = false;
+
+        if (order.getMileageAtEntry() != null) {
+            vehicle.setMileage(order.getMileageAtEntry());
+            changed = true;
+        }
+        if (order.getNextMotDate() != null) {
+            vehicle.setNextMotDate(order.getNextMotDate());
+            changed = true;
+        }
+        if (order.getNextServiceDate() != null) {
+            vehicle.setNextServiceDate(order.getNextServiceDate());
+            changed = true;
+        }
+        if (changed) {
+            vehicleRepository.save(vehicle);
+        }
     }
 }

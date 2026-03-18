@@ -48,6 +48,14 @@ public class RepairOrder extends BaseEntity {
     @Column(name = "mileage_at_entry")
     private Integer mileageAtEntry;
 
+    /** Next CT date set at entry — propagated to the vehicle. */
+    @Column(name = "next_mot_date")
+    private java.time.LocalDate nextMotDate;
+
+    /** Next service/revision date set at entry — propagated to the vehicle. */
+    @Column(name = "next_service_date")
+    private java.time.LocalDate nextServiceDate;
+
     @Lob
     @Column(name = "client_signature_url")
     private String clientSignatureUrl;

@@ -78,6 +78,8 @@ public class RepairOrderController {
                 .laborHours(request.getLaborHours())
                 .hourlyRate(request.getHourlyRate())
                 .mileageAtEntry(request.getMileageAtEntry())
+                .nextMotDate(request.getNextMotDate())
+                .nextServiceDate(request.getNextServiceDate())
                 .status(RepairOrderStatus.DRAFT)
                 .build();
 
@@ -128,6 +130,8 @@ public class RepairOrderController {
                 .laborHours(request.getLaborHours())
                 .hourlyRate(request.getHourlyRate())
                 .mileageAtEntry(request.getMileageAtEntry())
+                .nextMotDate(request.getNextMotDate())
+                .nextServiceDate(request.getNextServiceDate())
                 .build();
 
         if (request.getLines() != null) {
@@ -310,6 +314,8 @@ public class RepairOrderController {
                 .totalAmount(order.getTotalAmount())
                 .clientSignatureUrl(order.getClientSignatureUrl())
                 .mileageAtEntry(order.getMileageAtEntry())
+                .nextMotDate(order.getNextMotDate())
+                .nextServiceDate(order.getNextServiceDate())
                 .clientId(order.getClient() != null ? order.getClient().getId() : null)
                 .clientFullName(order.getClient() != null
                         ? order.getClient().getFirstName() + " " + order.getClient().getLastName()

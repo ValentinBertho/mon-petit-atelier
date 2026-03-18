@@ -89,7 +89,7 @@
 
         <!-- Existing vehicle dropdown -->
         <div class="form-group" *ngIf="vehicleMode === 'existing' && vehicles.length > 0">
-          <select id="vehicleId" class="form-control" formControlName="vehicleId">
+          <select id="vehicleId" class="form-control" formControlName="vehicleId" (change)="onVehicleChange()">
             <option value="">Choisir un véhicule…</option>
             <option *ngFor="let v of vehicles" [value]="v.id">{{ v.registrationNumber }} — {{ v.brand }} {{ v.model }}</option>
           </select>
@@ -151,6 +151,17 @@
           <input id="mileageAtEntry" type="number" class="form-control" formControlName="mileageAtEntry"
             min="0" step="1" placeholder="Ex : 85 000" />
           <span class="input-addon-text">km</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="nextMotDate">Prochain CT</label>
+          <input id="nextMotDate" type="date" class="form-control" formControlName="nextMotDate" />
+        </div>
+        <div class="form-group">
+          <label for="nextServiceDate">Prochaine révision</label>
+          <input id="nextServiceDate" type="date" class="form-control" formControlName="nextServiceDate" />
         </div>
       </div>
 

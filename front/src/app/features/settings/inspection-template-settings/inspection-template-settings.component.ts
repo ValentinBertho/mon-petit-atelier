@@ -41,16 +41,43 @@ export class InspectionTemplateSettingsComponent implements OnInit {
   private load(): void {
     this.garageService.getInspectionTemplate(this.garageId).subscribe({
       next: (res) => {
-        this.items = (res.items || []).map((it, idx) => ({
-          id: it.id,
-          category: it.category as InspectionItemCategory,
-          label: it.label,
-          sortOrder: idx
-        }));
+        const serverItems = res.items || [];
+        if (serverItems.length === 0) {
+          this.items = this.getDefaultItems();
+        } else {
+          this.items = serverItems.map((it, idx) => ({
+            id: it.id,
+            category: it.category as InspectionItemCategory,
+            label: it.label,
+            sortOrder: idx
+          }));
+        }
         this.loading = false;
       },
       error: () => { this.loading = false; }
     });
+  }
+
+  private getDefaultItems(): TemplateItem[] {
+    const defaults: { category: InspectionItemCategory; label: string }[] = [
+      { category: 'TIRES',      label: 'Pneumatique avant gauche' },
+      { category: 'TIRES',      label: 'Pneumatique avant droit' },
+      { category: 'TIRES',      label: 'Pneumatique arrière gauche' },
+      { category: 'TIRES',      label: 'Pneumatique arrière droit' },
+      { category: 'BRAKES',     label: 'Freins avant' },
+      { category: 'BRAKES',     label: 'Freins arrière' },
+      { category: 'LIGHTING',   label: 'Feux avant' },
+      { category: 'LIGHTING',   label: 'Feux arrière' },
+      { category: 'BODYWORK',   label: 'Carrosserie générale' },
+      { category: 'FLUIDS',     label: 'Niveau huile moteur' },
+      { category: 'FLUIDS',     label: 'Liquide de frein' },
+      { category: 'FLUIDS',     label: 'Liquide de refroidissement' },
+      { category: 'SUSPENSION', label: 'Amortisseurs avant' },
+      { category: 'SUSPENSION', label: 'Amortisseurs arrière' },
+      { category: 'WINDSHIELD', label: 'Pare-brise' },
+      { category: 'BATTERY',    label: 'Batterie' },
+    ];
+    return defaults.map((d, idx) => ({ category: d.category, label: d.label, sortOrder: idx }));
   }
 
   addItem(category: InspectionItemCategory): void {
