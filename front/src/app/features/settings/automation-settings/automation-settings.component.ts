@@ -18,20 +18,45 @@ export class AutomationSettingsComponent implements OnInit {
   private toastService = inject(ToastService);
 
   settings: AutomationSettings = {
-    sendAppointmentConfirmationEmail: true,
-    sendAppointmentReminderJ1: true,
-    sendAppointmentReminderH2: true,
-    sendQuoteOnCreation: false,
-    sendQuoteFollowup: true,
-    sendInvoiceOnCreation: false,
-    sendInvoiceUnpaidReminder: true,
-    sendMotReminder: true,
-    motReminderDaysBefore: 30,
-    suggestSlotsOnClientCancel: true
+    appointmentConfirmationEmail: true,
+    appointmentReminderJ1: true,
+    appointmentReminderH2: true,
+    appointmentCancellationNotifyGarage: true,
+    appointmentCancellationSuggestSlots: true,
+    quoteAutoSendOnCreation: false,
+    quoteFollowupJ2: true,
+    quoteFollowupJ5: true,
+    invoiceAutoSendOnCreation: true,
+    invoiceUnpaidReminderJ3: true,
+    invoiceUnpaidReminderJ7: true,
+    invoiceUnpaidReminderJ14: true,
+    motReminderEnabled: true,
+    motReminderDaysBefore: 30
   };
 
   loading = false;
   saving = false;
+
+  // Grouped toggle: quote followup (controls J2 + J5 together)
+  get quoteFollowup(): boolean {
+    return this.settings.quoteFollowupJ2 || this.settings.quoteFollowupJ5;
+  }
+  set quoteFollowup(val: boolean) {
+    this.settings.quoteFollowupJ2 = val;
+    this.settings.quoteFollowupJ5 = val;
+  }
+
+  // Grouped toggle: invoice unpaid reminders (controls J3 + J7 + J14 together)
+  get invoiceUnpaidReminder(): boolean {
+    return this.settings.invoiceUnpaidReminderJ3
+      || this.settings.invoiceUnpaidReminderJ7
+      || this.settings.invoiceUnpaidReminderJ14;
+  }
+  set invoiceUnpaidReminder(val: boolean) {
+    this.settings.invoiceUnpaidReminderJ3 = val;
+    this.settings.invoiceUnpaidReminderJ7 = val;
+    this.settings.invoiceUnpaidReminderJ14 = val;
+  }
 
   ngOnInit(): void {
     this.loadSettings();
