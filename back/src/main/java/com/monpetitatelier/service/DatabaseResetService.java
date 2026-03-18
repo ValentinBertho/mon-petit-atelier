@@ -37,6 +37,7 @@ public class DatabaseResetService {
         deleteAll("quote_lines");
         deleteAll("quotes");
         deleteAll("repair_order_lines");
+        deleteAll("inspection_report_items");
         deleteAll("inspection_reports");
         deleteAll("repair_orders");
 
