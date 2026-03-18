@@ -1,0 +1,215 @@
+# CLAUDE.md — Référence persistante du projet Mon Petit Atelier
+
+> Ce fichier sert de contexte permanent pour les sessions de développement assistées par IA.
+> Il doit être fourni en début de session pour que l'assistant soit immédiatement opérationnel.
+
+---
+
+## 1. Contexte du projet
+
+### Description
+
+**Mon Petit Atelier** est une application SaaS B2B de gestion complète pour garages automobiles indépendants. Elle centralise toutes les opérations du quotidien du garagiste : rendez-vous en ligne, ordres de réparation (OR), devis, facturation PDF, gestion des clients et véhicules, portail client self-service, et communications automatisées par e-mail.
+
+### Objectifs principaux
+
+- Remplacer les outils fragmentés (Excel, papier, agenda physique) par une solution unique et moderne
+- Permettre aux clients de réserver en ligne 24h/24 via lien public ou QR code
+- Automatiser les communications (rappels, confirmations, devis, factures)
+- Fournir un tableau de bord financier en temps réel au gérant
+- Respecter le RGPD (consentement, droit à l'oubli, anonymisation)
+
+### Cible utilisateur
+
+- **Propriétaire de garage** (rôle `GARAGE_OWNER`) : utilisateur principal, gère tout depuis le back-office
+- **Mécanicien** (rôle `MECHANIC`) : accès limité à sa vue de travail quotidien
+- **Client du garage** : accès via portail client sécurisé (lien magique, pas de mot de passe)
+- **Admin plateforme** (rôle `ADMIN`) : supervision globale, gestion des garages
+
+### Stack technique
+
+| Couche | Technologie | Version |
+|---|---|---|
+| Backend | Spring Boot | 3.2.2 |
+| Langage backend | Java | 21 |
+| Frontend | Angular (standalone components) | 17.3 |
+| Langage frontend | TypeScript | 5.4 |
+| Base de données | PostgreSQL | 14+ |
+| Migrations DB | Liquibase (YAML) | — |
+| Authentification | JWT HS512 + Magic Links | — |
+| PDF | iTextPDF + OpenHtmlToPDF | 7.2.5 / 1.0.10 |
+| E-mail | Resend (via Spring Mail SMTP) | — |
+| Documentation API | Springdoc OpenAPI / Swagger | 2.3.0 |
+| Déploiement frontend | Vercel | — |
+| Déploiement backend | Docker / Docker Compose | — |
+| ORM | Spring Data JPA + Hibernate | — |
+| Mapping | MapStruct + Lombok | — |
+
+### Architecture
+
+```
+mon-petit-atelier/
+├── back/src/main/java/com/monpetitatelier/
+│   ├── controller/     # ~20 contrôleurs REST
+│   ├── service/        # Logique métier (~24 services)
+│   ├── entity/         # Entités JPA (23 tables, héritent de BaseEntity)
+│   ├── repository/     # Spring Data JPA repositories
+│   ├── dto/            # Request / Response DTOs (séparés)
+│   ├── security/       # JWT, filtres Spring Security, UserDetails
+│   ├── scheduler/      # Tâches planifiées (rappels, expirations)
+│   └── exception/      # GlobalExceptionHandler, exceptions métier
+│
+├── back/src/main/resources/
+│   └── db/changelog/changes/  # Migrations Liquibase (001 → 017+)
+│
+├── front/src/app/
+│   ├── core/           # Services Angular, modèles, guards, intercepteurs
+│   ├── features/       # Modules fonctionnels (14 dossiers)
+│   └── shared/         # Composants UI réutilisables
+│
+└── docs/               # Documentation projet
+```
+
+### Modules Angular (features/)
+
+`auth`, `dashboard`, `clients`, `vehicles`, `appointments`, `quotes`, `invoices`, `repair-orders`, `client-portal`, `settings`, `admin`, `notifications`, `mechanic`, `owner`
+
+### Composants partagés (shared/components/)
+
+`toast`, `searchable-select`, `modal`, `spinner`, `badge`, `card`, `stat-card`, `empty-state`, `internal-notes`, `pwa-install-banner`, `cookie-banner`
+
+---
+
+## 2. Principes de développement
+
+### Conventions backend (Java / Spring Boot)
+
+- **Entités** : toujours hériter de `BaseEntity` (contient `id`, `createdAt`, `updatedAt`) — ne pas redéclarer ces champs dans l'entité
+- **Migrations Liquibase** : chaque nouvelle table ou colonne = un nouveau fichier YAML numéroté dans `changes/`. Déclarer `createdAt` et `updatedAt` explicitement dans le changeset si la table les utilise. Ne pas oublier d'ajouter l'include dans `db.changelog-master.yaml`
+- **DTOs** : toujours annoter les Request DTOs avec `@JsonIgnoreProperties(ignoreUnknown = true)` pour éviter les erreurs 400 si le front envoie des champs supplémentaires
+- **Lombok** : utiliser `@Data`, `@Builder`, `@NoArgsConstructor`, `@AllArgsConstructor` sur les entités et DTOs
+- **Validation** : utiliser les annotations Jakarta (`@NotBlank`, `@NotNull`, `@Min`, `@Email`) sur les Request DTOs, activées par `@Valid` dans le contrôleur
+- **Sécurité** : toutes les routes sont sécurisées par JWT sauf les routes publiques explicites (`/public/**`, `/auth/**`)
+- **Emails** : les templates HTML sont des Java text blocks dans `EmailService.java` — un redémarrage du serveur est nécessaire après modification pour que les changements prennent effet
+- **Statuts métier** : utiliser des enums Java pour tous les statuts (`QuoteStatus`, `AppointmentStatus`, `InvoiceStatus`, etc.)
+
+### Conventions frontend (Angular / TypeScript)
+
+- **Standalone components** : tous les composants Angular sont `standalone: true` — toujours déclarer les dépendances dans le tableau `imports[]` du composant
+- **Injection de dépendances** : utiliser le pattern `inject()` (pas le constructeur) : `private service = inject(MyService)`
+- **Formulaires** : `ReactiveFormsModule` pour les formulaires complexes, `FormsModule` pour les bindings simples (`ngModel`)
+- **Gestion d'état** : pas de state manager global (pas de NgRx). Les composants chargent leurs données en `ngOnInit()` via leurs services
+- **Toast notifications** : toute action utilisateur (création, mise à jour, suppression, erreur) doit afficher un toast via `ToastService.success()` / `ToastService.error()`. Ne jamais utiliser `alert()` ou `confirm()` sauf pour les confirmations de suppression
+- **Dropdown client** : utiliser `SearchableSelectComponent` (`app-searchable-select`) pour toute sélection de client dans les formulaires
+- **Styles** : SCSS par composant (`.component.scss`). Pas de styles globaux sauf `styles.scss`
+
+### Style de code général
+
+- **Lisibilité avant performance** : code clair et explicite > code compact illisible
+- **Pas d'over-engineering** : ne pas créer d'abstractions pour un usage unique. Trois lignes similaires valent mieux qu'une abstraction prématurée
+- **Pas de features fantômes** : implémenter exactement ce qui est demandé, pas plus
+- **Pas de commentaires évidents** : commenter uniquement ce qui n'est pas auto-explicite
+- **Nommage en anglais** dans le code (variables, méthodes, classes), **libellés en français** dans l'UI
+
+---
+
+## 3. Façon de collaborer
+
+### Style de réponse
+
+- **Concis par défaut** : répondre directement, sans préambule ni récapitulatif inutile. Aller droit au but
+- **Détaillé si demandé** : si la question est complexe ou si je demande une explication, fournir contexte + raisonnement
+- **Code toujours complet** : si du code est fourni, il doit être immédiatement utilisable, pas pseudo-code
+- **Pas de répétition** : ne pas reformuler ma demande avant de répondre
+
+### Proposer des améliorations
+
+- **Signaler** (sans forcer) si une approche demandée crée un problème technique, une dette, ou un risque de sécurité
+- **Proposer une alternative** uniquement si elle est clairement supérieure et que la différence est significative
+- **Ne pas refactoriser** le code autour de ce qui est demandé sauf si explicitement sollicité
+
+### Structure des réponses
+
+- Pour les implémentations : **code d'abord**, explication courte ensuite si nécessaire
+- Pour les bugs : **cause identifiée → correctif** (pas de longue théorie)
+- Pour les migrations/configurations : indiquer clairement les fichiers touchés et l'ordre d'exécution si pertinent
+- Utiliser des chemins de fichiers précis (`path/to/file.ts:ligne`) pour référencer le code
+
+---
+
+## 4. Règles spécifiques
+
+### Toujours faire
+
+- Utiliser `ToastService` pour tout feedback utilisateur (succès et erreur)
+- Annoter les DTOs backend avec `@JsonIgnoreProperties(ignoreUnknown = true)`
+- Créer un nouveau fichier de migration Liquibase pour chaque changement de schéma
+- Ajouter l'include du nouveau changeset dans `db.changelog-master.yaml`
+- Vérifier que `BaseEntity` n'est pas redéclaré dans les nouveaux changesets Liquibase
+- Déclarer tous les imports dans le tableau `imports[]` des standalone components Angular
+- Utiliser `inject()` pour l'injection de dépendances Angular
+
+### Ne jamais faire
+
+- Utiliser `alert()` ou `confirm()` pour les notifications (sauf les `confirm()` de suppression)
+- Créer des composants Angular avec `standalone: false`
+- Modifier le schéma de base de données directement — toujours passer par Liquibase
+- Ajouter des dépendances npm ou Maven sans le mentionner explicitement
+- Ignorer les statuts métier — vérifier les transitions d'état autorisées dans les services
+- Envoyer des données sensibles (JWT, mots de passe) dans des logs
+
+### Conventions de nommage importantes
+
+| Élément | Convention |
+|---|---|
+| Entités JPA | `PascalCase`, suffixe descriptif (ex: `GarageService`, `WorkshopCatalogItem`) |
+| DTOs Request | `XxxRequest.java` |
+| DTOs Response | `XxxResponse.java` |
+| Services Angular | `xxx.service.ts` dans `core/services/` |
+| Composants Angular | `xxx.component.ts/html/scss` dans `features/xxx/` |
+| Enums Java | `SCREAMING_SNAKE_CASE` |
+| Migrations Liquibase | `NNN-description-courte.yaml` (numéro à 3 chiffres) |
+
+### Gestion des statuts métier
+
+| Entité | Statuts | Transitions autorisées |
+|---|---|---|
+| `Quote` | `DRAFT → SENT → ACCEPTED / REFUSED / EXPIRED` | Modification uniquement en `DRAFT` |
+| `Appointment` | `PENDING → CONFIRMED → COMPLETED / CANCELLED` | — |
+| `Invoice` | `DRAFT → SENT → PAID / CANCELLED` | — |
+| `RepairOrder` | `OPEN → IN_PROGRESS → COMPLETED / CANCELLED` | — |
+
+---
+
+## 5. Contexte évolutif
+
+> Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
+
+### État actuel (mars 2026 — v0.2.0)
+
+- Application fonctionnelle en production (Vercel + Docker)
+- 17 migrations Liquibase appliquées (001 → 017)
+- Toutes les fonctionnalités core implémentées
+
+### Dernières évolutions significatives
+
+- **Verrouillage des devis** : un devis ne peut plus être modifié une fois en statut `SENT`, `REFUSED` ou `EXPIRED` (uniquement `DRAFT` est éditable)
+- **SearchableSelectComponent** : composant de sélection avec filtre intégré (`app-searchable-select`), utilisé pour la sélection client dans les formulaires de RDV, devis et OR
+- **Toast notifications** : `ToastService` intégré sur tous les écrans — toute action utilisateur déclenche un feedback visuel
+- **Templates email HTML** : refonte des templates avec design professionnel (gradient, cartes, CTA), fichier `EmailService.java`
+- **RGPD** : anonymisation et archivage soft-delete des clients et véhicules
+- **Magic Links** : authentification du portail client sans mot de passe
+
+### Points d'attention connus
+
+- Les modifications des templates email dans `EmailService.java` nécessitent un **redémarrage du serveur** Spring Boot pour prendre effet (text blocks compilés au démarrage)
+- La table `magic_links` a un champ `updated_at` ajouté en migration 017 (correction d'un bug `BaseEntity`)
+- Le frontend Angular est déployé sur Vercel ; le backend tourne dans Docker avec PostgreSQL
+
+### Prochaines évolutions envisagées
+
+_(à compléter au fil des sessions)_
+
+---
+
+*Dernière mise à jour : mars 2026*
