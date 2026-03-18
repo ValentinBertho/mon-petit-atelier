@@ -1,9 +1,5 @@
 <div class="page-header">
   <h1>Paramètres du garage</h1>
-  <div class="actions">
-    <a routerLink="/settings/availabilities" class="btn btn-secondary">Disponibilités</a>
-    <a routerLink="/settings/closure-days" class="btn btn-secondary">Jours de fermeture</a>
-  </div>
 </div>
 
 <div class="loading" *ngIf="loading">
@@ -25,6 +21,10 @@
       Catalogue atelier
       <span class="tab-count" *ngIf="catalogItems.length > 0">{{ catalogItems.length }}</span>
     </button>
+    <button class="tab-btn" [class.active]="activeTab === 'mechanics'" (click)="setTab('mechanics')" type="button">Mécaniciens</button>
+    <button class="tab-btn" [class.active]="activeTab === 'availabilities'" (click)="setTab('availabilities')" type="button">Disponibilités</button>
+    <button class="tab-btn" [class.active]="activeTab === 'closures'" (click)="setTab('closures')" type="button">Fermetures</button>
+    <button class="tab-btn" [class.active]="activeTab === 'automations'" (click)="setTab('automations')" type="button">Automatisations</button>
   </div>
 
   <div *ngIf="activeTab === 'info'" class="card">
@@ -258,5 +258,21 @@
       <p>Aucun article dans le catalogue atelier.</p>
       <button class="btn btn-primary" type="button" (click)="addCatalogItem()">Ajouter un article</button>
     </div>
+  </div>
+
+  <div *ngIf="activeTab === 'mechanics'" class="embedded-settings">
+    <app-mechanic-settings></app-mechanic-settings>
+  </div>
+
+  <div *ngIf="activeTab === 'availabilities'" class="embedded-settings">
+    <app-availability-settings></app-availability-settings>
+  </div>
+
+  <div *ngIf="activeTab === 'closures'" class="embedded-settings">
+    <app-closure-days></app-closure-days>
+  </div>
+
+  <div *ngIf="activeTab === 'automations'" class="embedded-settings">
+    <app-automation-settings></app-automation-settings>
   </div>
 </div>
