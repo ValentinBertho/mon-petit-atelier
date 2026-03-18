@@ -14,42 +14,50 @@
   margin-bottom: 12px;
 }
 
+// ---------------------------------------------------------------------------
+// Item — desktop layout
+// ---------------------------------------------------------------------------
 .inspection-item {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 8px;
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   padding: 10px 0;
   border-bottom: 1px solid #F3F4F6;
-  position: relative;
+
+  &:last-of-type { border-bottom: none; }
 
   &.item-orange { background: #FFFBEB; border-radius: 8px; padding: 10px; margin-bottom: 4px; }
   &.item-red    { background: #FEF2F2; border-radius: 8px; padding: 10px; margin-bottom: 4px; }
+}
 
-  .item-label { grid-column: 1; }
-  .item-status-pills {
-    grid-column: 2;
-    display: flex;
-    gap: 4px;
-    flex-wrap: wrap;
-  }
-  .item-notes {
-    grid-column: 1 / -1;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 4px;
+// Ligne 1 : input libellé + bouton supprimer
+.item-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .item-label-input {
+    flex: 1;
+    min-width: 0;
   }
 }
 
+// Ligne 2 : pills de statut
+.item-status-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
 .status-pill {
-  padding: 4px 10px;
+  padding: 5px 12px;
   border-radius: 20px;
   border: 1.5px solid #E5E7EB;
   background: white;
   font-size: 12px;
   cursor: pointer;
   transition: all 0.15s;
+  white-space: nowrap;
 
   &[data-status="GREEN"].active  { background: #DCFCE7; border-color: #22C55E; color: #166534; }
   &[data-status="ORANGE"].active { background: #FEF3C7; border-color: #F59E0B; color: #92400E; }
@@ -58,17 +66,28 @@
   &:hover { border-color: #9CA3AF; }
 }
 
+// Bouton supprimer (dans .item-header)
 .btn-remove-item {
-  position: absolute;
-  top: 8px;
-  right: 0;
+  flex-shrink: 0;
   background: none;
-  border: none;
+  border: 1px solid #E5E7EB;
+  border-radius: 6px;
   color: #9CA3AF;
   cursor: pointer;
   font-size: 12px;
-  padding: 2px 4px;
-  &:hover { color: #EF4444; }
+  padding: 4px 8px;
+  line-height: 1;
+  transition: all 0.15s;
+
+  &:hover { color: #EF4444; border-color: #FECACA; background: #FEF2F2; }
+}
+
+// Ligne 3 : notes & case à cocher
+.item-notes {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .checkbox-label {
@@ -81,21 +100,12 @@
   white-space: nowrap;
 }
 
-.add-item-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.btn-sm { padding: 4px 12px; font-size: 13px; }
-
+// Panel de liaison prestation/pièce
 .item-link-panel {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 8px;
   padding: 8px 10px;
   background: #F0FDF4;
   border: 1px solid #BBF7D0;
@@ -141,4 +151,104 @@
   color: #9CA3AF;
   font-style: italic;
   font-size: 11px;
+}
+
+.add-item-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.btn-sm { padding: 4px 12px; font-size: 13px; }
+
+// ---------------------------------------------------------------------------
+// Mobile — grands éléments tactiles
+// ---------------------------------------------------------------------------
+@media (max-width: 640px) {
+
+  .inspection-item {
+    gap: 8px;
+    padding: 12px 0;
+
+    &.item-orange,
+    &.item-red { padding: 12px; }
+  }
+
+  // Pills : pleine largeur, grande zone de tap (min 44px)
+  .item-status-pills {
+    gap: 6px;
+  }
+
+  .status-pill {
+    flex: 1;
+    text-align: center;
+    padding: 10px 6px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 10px;
+  }
+
+  // Bouton supprimer plus grand
+  .btn-remove-item {
+    min-width: 36px;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+  }
+
+  // Notes empilées
+  .item-notes {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+
+    input { width: 100%; }
+  }
+
+  .checkbox-label {
+    font-size: 14px;
+    padding: 4px 0;
+  }
+
+  // Panel lien : vertical sur mobile
+  .item-link-panel {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .link-select {
+    max-width: 100%;
+    width: 100%;
+    font-size: 14px;
+    min-height: 40px;
+  }
+
+  // Boutons "Ajouter un point" et catégories : pleine largeur
+  .add-item-row {
+    .btn {
+      flex: 1 1 calc(50% - 8px);
+      text-align: center;
+      min-height: 40px;
+    }
+  }
+
+  .btn-sm {
+    min-height: 40px;
+    font-size: 14px;
+  }
+
+  // Boutons d'action (bas de page) : empilés
+  .detail-actions {
+    flex-direction: column;
+
+    .btn {
+      width: 100%;
+      min-height: 48px;
+      font-size: 15px;
+    }
+  }
 }

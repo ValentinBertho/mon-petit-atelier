@@ -251,7 +251,9 @@ $sidebar-width: 252px;
 // -- Sidebar footer -------------------------------------------------------
 .sidebar-footer {
   padding: 10px 8px;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--sidebar-border);
+  flex-shrink: 0; // ne jamais réduire le footer
 }
 
 // Full-width logout button — desktop hidden, mobile visible
@@ -1020,7 +1022,8 @@ $sidebar-width: 252px;
     position: fixed;
     top: 0;
     left: 0;
-    height: 100vh;
+    height: 100vh;    // fallback
+    height: 100dvh;   // dynamic viewport — exclut la barre d'adresse iOS
     box-shadow: 8px 0 40px rgba(0, 0, 0, 0.28);
 
     &.mobile-hidden {
