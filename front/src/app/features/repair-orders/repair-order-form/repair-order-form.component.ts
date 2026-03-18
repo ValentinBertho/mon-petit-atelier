@@ -78,7 +78,7 @@ export class RepairOrderFormComponent implements OnInit {
   ngOnInit(): void {
     this.repairOrderId = this.route.snapshot.paramMap.get('id');
     this.isEditMode = !!this.repairOrderId;
-    this.form = this.fb.group({ clientId: [''], vehicleId: [''], description: [''], notes: [''], laborHours: [0], hourlyRate: [45], mechanicId: [''], mileageAtEntry: [null], lines: this.fb.array([]) });
+    this.form = this.fb.group({ clientId: [''], vehicleId: [''], description: [''], notes: [''], laborHours: [0], hourlyRate: [45], mechanicId: [''], mileageAtEntry: [null], nextMotDate: [null], nextServiceDate: [null], lines: this.fb.array([]) });
 
     this.newClientForm = this.fb.group({
       firstName: ['', [Validators.required, Validators.minLength(2)]],
@@ -107,7 +107,7 @@ export class RepairOrderFormComponent implements OnInit {
       next: (ro) => {
         let laborHours = ro.laborHours || 0; let hourlyRate = ro.hourlyRate || 45; const nonLaborLines = [] as any[];
         ro.lines?.forEach((line) => { if (line.lineType === 'LABOR') { laborHours = line.quantity || 0; hourlyRate = line.unitPrice || 45; } else nonLaborLines.push(line); });
-        this.form.patchValue({ clientId: ro.clientId, vehicleId: ro.vehicleId || '', description: ro.description || '', notes: ro.notes || '', laborHours, hourlyRate, mechanicId: ro.mechanicId || '', mileageAtEntry: ro.mileageAtEntry || null });
+        this.form.patchValue({ clientId: ro.clientId, vehicleId: ro.vehicleId || '', description: ro.description || '', notes: ro.notes || '', laborHours, hourlyRate, mechanicId: ro.mechanicId || '', mileageAtEntry: ro.mileageAtEntry || null, nextMotDate: ro.nextMotDate || null, nextServiceDate: ro.nextServiceDate || null });
         if (ro.clientId) {
           this.clientMode = 'existing';
           this.vehicleService.getByClient(garageId, ro.clientId).subscribe({ next: (vehicles) => { this.vehicles = vehicles; if (ro.vehicleId) this.vehicleMode = 'existing'; } });
@@ -147,6 +147,17 @@ export class RepairOrderFormComponent implements OnInit {
         this.form.patchValue({ vehicleId: '' });
       }
     });
+  }
+
+  onVehicleChange(): void {
+    const vehicleId = this.form.get('vehicleId')?.value;
+    const vehicle = this.vehicles.find(v => v.id === vehicleId);
+    if (vehicle) {
+      this.form.patchValue({
+        nextMotDate: vehicle.nextMotDate || null,
+        nextServiceDate: vehicle.nextServiceDate || null
+      });
+    }
   }
 
   addLine(): void { this.lines.push(this.fb.group({ description: ['', Validators.required], quantity: [1, [Validators.required, Validators.min(1)]], unitPrice: [0, [Validators.required, Validators.min(0)]], tvaRate: [this.defaultTvaRate, Validators.required], lineType: ['PART', Validators.required] })); }

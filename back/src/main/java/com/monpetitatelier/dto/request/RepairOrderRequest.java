@@ -32,5 +32,9 @@ public class RepairOrderRequest {
 
     private Integer mileageAtEntry;
 
+    private java.time.LocalDate nextMotDate;
+
+    private java.time.LocalDate nextServiceDate;
+
     private List<RepairOrderLineRequest> lines;
 }

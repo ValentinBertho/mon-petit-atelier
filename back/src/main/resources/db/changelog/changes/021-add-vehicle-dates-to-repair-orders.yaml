@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: 021-add-vehicle-dates-to-repair-orders
+      author: claude
+      changes:
+        - addColumn:
+            tableName: repair_orders
+            columns:
+              - column:
+                  name: next_mot_date
+                  type: DATE
+                  constraints:
+                    nullable: true
+              - column:
+                  name: next_service_date
+                  type: DATE
+                  constraints:
+                    nullable: true
