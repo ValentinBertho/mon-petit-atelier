@@ -1,5 +1,6 @@
 import { Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { RepairOrderService } from '../../../core/services/repair-order.service';
 import { InvoiceService } from '../../../core/services/invoice.service';
@@ -12,7 +13,7 @@ import { ToastService } from '../../../shared/components/toast/toast.service';
 @Component({
   selector: 'app-repair-order-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, SpinnerComponent, ModalComponent],
+  imports: [CommonModule, FormsModule, RouterLink, SpinnerComponent, ModalComponent],
   templateUrl: './repair-order-detail.component.html',
   styleUrl: './repair-order-detail.component.scss'
 })
@@ -31,6 +32,9 @@ export class RepairOrderDetailComponent implements OnInit {
   updatingStatus = false;
   creatingInvoice = false;
   showSignatureModal = false;
+  showMessageModal = false;
+  messageText = '';
+  sendingMessage = false;
   private drawing = false;
 
   readonly statusLabels: Record<string, string> = { DRAFT: 'Brouillon', IN_PROGRESS: 'En cours', WAITING_PARTS: 'Attente pièces', COMPLETED: 'Terminé', INVOICED: 'Facturé', CANCELLED: 'Annulé' };
@@ -98,6 +102,20 @@ export class RepairOrderDetailComponent implements OnInit {
     if (!garageId) return;
     this.creatingInvoice = true;
     this.invoiceService.createFromRepairOrder(garageId, this.repairOrder.id).subscribe({ next: (invoice) => { this.toastService.success('Facture générée.'); this.router.navigate(['/invoices', invoice.id]); }, error: () => { this.creatingInvoice = false; this.toastService.error('Erreur lors de la création de la facture.'); } });
+  }
+
+  openMessageModal(): void { this.messageText = ''; this.showMessageModal = true; }
+  closeMessageModal(): void { this.showMessageModal = false; }
+
+  sendMessage(): void {
+    if (!this.repairOrder || !this.messageText.trim()) return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.sendingMessage = true;
+    this.repairOrderService.sendMessage(garageId, this.repairOrder.id, this.messageText.trim()).subscribe({
+      next: () => { this.sendingMessage = false; this.closeMessageModal(); this.toastService.success('Message envoyé au client.'); },
+      error: () => { this.sendingMessage = false; this.toastService.error('Erreur lors de l\'envoi du message.'); }
+    });
   }
 
   downloadPdf(): void {

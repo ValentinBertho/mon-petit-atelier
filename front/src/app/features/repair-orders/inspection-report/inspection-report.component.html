@@ -1,0 +1,76 @@
+@if (loading) {
+  <app-spinner [center]="true" message="Chargement du rapport..."></app-spinner>
+}
+
+@if (!loading) {
+  <div class="inspection-header card">
+    <a [routerLink]="['/repair-orders', repairOrderId]" class="back-link">← OR</a>
+    <h1>Rapport d'inspection</h1>
+    @if (report?.sentAt) {
+      <span class="badge badge-PAID">Envoyé le {{ report!.sentAt | date:'dd/MM/yyyy HH:mm' }}</span>
+    }
+  </div>
+
+  <div class="card">
+    <h3>Notes générales</h3>
+    <textarea class="form-control" [(ngModel)]="notes" rows="2"
+      placeholder="Observations générales sur le véhicule…"></textarea>
+  </div>
+
+  <!-- Items by category -->
+  @for (group of groupedItems; track group.category) {
+    <div class="card inspection-category-card">
+      <h3 class="category-title">{{ group.label }}</h3>
+      @for (item of group.items; track $index) {
+        <div class="inspection-item" [class.item-orange]="item.status === 'ORANGE'" [class.item-red]="item.status === 'RED'">
+          <div class="item-label">
+            <input type="text" class="form-control form-control-sm" [(ngModel)]="item.label" placeholder="Point d'inspection" />
+          </div>
+          <div class="item-status-pills">
+            @for (opt of statusOptions; track opt.value) {
+              <button type="button" class="status-pill" [class.active]="item.status === opt.value" [attr.data-status]="opt.value"
+                (click)="setStatus(item, opt.value)">{{ opt.label }}</button>
+            }
+          </div>
+          <div class="item-notes" *ngIf="item.status !== 'GREEN'">
+            <input type="text" class="form-control form-control-sm" [(ngModel)]="item.notes"
+              placeholder="Précisez le problème…" />
+            <label class="checkbox-label">
+              <input type="checkbox" [(ngModel)]="item.includeInQuote" />
+              Inclure dans le devis
+            </label>
+          </div>
+          <button type="button" class="btn-remove-item" (click)="removeItem(items.indexOf(item))">✕</button>
+        </div>
+      }
+      <button type="button" class="btn btn-ghost btn-sm" (click)="addItem(group.category)">+ Ajouter un point</button>
+    </div>
+  }
+
+  <!-- Add new category -->
+  <div class="card">
+    <h3>Ajouter un point hors catégorie</h3>
+    <div class="add-item-row">
+      @for (cat of categories; track cat.value) {
+        <button type="button" class="btn btn-ghost btn-sm" (click)="addItem(cat.value)">+ {{ cat.label }}</button>
+      }
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="detail-actions">
+    <button class="btn btn-primary" (click)="saveReport()" [disabled]="saving">
+      {{ saving ? 'Enregistrement...' : 'Enregistrer le rapport' }}
+    </button>
+    @if (report?.id) {
+      <button class="btn btn-secondary" (click)="sendToClient()" [disabled]="sendingEmail">
+        {{ sendingEmail ? 'Envoi...' : '📧 Envoyer au client' }}
+      </button>
+    }
+    @if (hasOrangeOrRed && report?.id) {
+      <button class="btn btn-warning" (click)="generateQuote()" [disabled]="generatingQuote">
+        {{ generatingQuote ? 'Création...' : '📋 Devis en un clic' }}
+      </button>
+    }
+  </div>
+}

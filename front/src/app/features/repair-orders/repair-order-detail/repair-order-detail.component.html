@@ -32,6 +32,9 @@
   </div>
 
   <div class="card">
+    @if (repairOrder.mileageAtEntry) {
+      <div class="detail-meta" style="margin-bottom:8px;">🔢 Kilométrage entrée atelier : <strong>{{ repairOrder.mileageAtEntry | number }} km</strong></div>
+    }
     <h3>Total OR : {{ repairOrder.totalAmount | currency:'EUR':'symbol':'1.2-2' }}</h3>
     @for (line of repairOrder.lines; track line.id) {
       <div class="line-item">
@@ -47,10 +50,13 @@
     }
     @if (repairOrder.status === 'IN_PROGRESS') {
       <button class="btn btn-success detail-action-primary" (click)="updateStatus('COMPLETED')" [disabled]="updatingStatus">Travaux terminés</button>
+      <button class="btn btn-warning" (click)="updateStatus('WAITING_PARTS')" [disabled]="updatingStatus">Attente pièces</button>
     }
     @if (!repairOrder.linkedInvoiceId && repairOrder.status === 'COMPLETED') {
       <button class="btn btn-success detail-action-primary" (click)="createInvoice()" [disabled]="creatingInvoice">Générer la facture</button>
     }
+    <button class="btn btn-ghost" (click)="openMessageModal()">✉️ Message client</button>
+    <a [routerLink]="['/repair-orders', repairOrder.id, 'inspection']" class="btn btn-ghost">🔍 Rapport inspection</a>
     @if (canEditRepairOrder()) {
       <button class="btn btn-ghost" (click)="goToEditRepairOrder()">Modifier l'OR</button>
     }
@@ -65,10 +71,12 @@
       }
       @if (repairOrder.status === 'IN_PROGRESS') {
         <button class="btn btn-success" (click)="updateStatus('COMPLETED')" [disabled]="updatingStatus">Travaux terminés</button>
+        <button class="btn btn-warning" (click)="updateStatus('WAITING_PARTS')" [disabled]="updatingStatus">Attente pièces</button>
       }
       @if (!repairOrder.linkedInvoiceId && repairOrder.status === 'COMPLETED') {
         <button class="btn btn-success" (click)="createInvoice()" [disabled]="creatingInvoice">Générer la facture</button>
       }
+      <button class="btn btn-ghost" (click)="openMessageModal()">✉️ Message client</button>
       @if (canEditRepairOrder()) {
         <button class="btn btn-ghost" (click)="goToEditRepairOrder()">Modifier l'OR</button>
       }
@@ -82,6 +90,21 @@
     <div modal-footer>
       <button class="btn btn-ghost" (click)="clearSignature()">Effacer</button>
       <button class="btn btn-success" (click)="startWorkWithSignature()">Enregistrer la signature</button>
+    </div>
+  </app-modal>
+
+  <app-modal [isOpen]="showMessageModal" title="Envoyer un message au client" (close)="closeMessageModal()" [size]="'md'">
+    <p>Le message sera envoyé par email au client concernant l'OR <strong>{{ repairOrder.orderNumber }}</strong>.</p>
+    <div class="form-group" style="margin-top:12px;">
+      <label>Message</label>
+      <textarea class="form-control" [(ngModel)]="messageText" rows="4"
+        placeholder="Ex : Votre véhicule est prêt, vous pouvez venir le récupérer…"></textarea>
+    </div>
+    <div modal-footer>
+      <button class="btn btn-ghost" (click)="closeMessageModal()">Annuler</button>
+      <button class="btn btn-primary" (click)="sendMessage()" [disabled]="sendingMessage || !messageText.trim()">
+        {{ sendingMessage ? 'Envoi...' : 'Envoyer' }}
+      </button>
     </div>
   </app-modal>
 }

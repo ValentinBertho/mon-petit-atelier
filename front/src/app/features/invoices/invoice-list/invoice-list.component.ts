@@ -33,6 +33,8 @@ export class InvoiceListComponent implements OnInit {
   totalElements = 0;
   activeFilter = 'ALL';
   searchQuery = '';
+  exportFrom = '';
+  exportTo = '';
 
   statusTabs: StatusTab[] = [
     { label: 'Toutes', value: 'ALL' },
@@ -127,7 +129,7 @@ export class InvoiceListComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
-    this.invoiceService.exportSalesJournal(garageId).subscribe({
+    this.invoiceService.exportSalesJournal(garageId, this.exportFrom || undefined, this.exportTo || undefined).subscribe({
       next: (blob) => {
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');

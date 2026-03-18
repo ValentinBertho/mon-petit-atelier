@@ -38,6 +38,7 @@ public class RepairOrderResponse {
 
     private String clientSignatureUrl;
 
+    private Integer mileageAtEntry;
 
     private UUID clientId;
 

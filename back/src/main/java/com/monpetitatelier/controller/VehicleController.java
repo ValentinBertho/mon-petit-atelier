@@ -64,15 +64,18 @@ public class VehicleController {
                 "clientNotes", a.getClientNotes() == null ? "" : a.getClientNotes(),
                 "service", a.getService() != null ? a.getService().getName() : ""
         )).toList());
-        response.put("repairOrders", repairOrders.stream().map(ro -> Map.of(
-                "id", ro.getId(),
-                "orderNumber", ro.getOrderNumber(),
-                "createdAt", ro.getCreatedAt(),
-                "status", ro.getStatus().name(),
-                "description", ro.getDescription() == null ? "" : ro.getDescription(),
-                "notes", ro.getNotes() == null ? "" : ro.getNotes(),
-                "totalAmount", ro.getTotalAmount() == null ? 0 : ro.getTotalAmount()
-        )).toList());
+        response.put("repairOrders", repairOrders.stream().map(ro -> {
+            java.util.Map<String, Object> map = new java.util.LinkedHashMap<>();
+            map.put("id", ro.getId());
+            map.put("orderNumber", ro.getOrderNumber());
+            map.put("createdAt", ro.getCreatedAt());
+            map.put("status", ro.getStatus().name());
+            map.put("description", ro.getDescription() == null ? "" : ro.getDescription());
+            map.put("notes", ro.getNotes() == null ? "" : ro.getNotes());
+            map.put("totalAmount", ro.getTotalAmount() == null ? 0 : ro.getTotalAmount());
+            if (ro.getMileageAtEntry() != null) map.put("mileageAtEntry", ro.getMileageAtEntry());
+            return map;
+        }).toList());
         response.put("invoices", invoices.stream().map(inv -> Map.of(
                 "id", inv.getId(),
                 "invoiceNumber", inv.getInvoiceNumber(),
@@ -199,6 +202,7 @@ public class VehicleController {
         return RepairOrderResponse.builder().id(ro.getId()).orderNumber(ro.getOrderNumber()).status(ro.getStatus().name())
                 .description(ro.getDescription()).laborHours(ro.getLaborHours()).hourlyRate(ro.getHourlyRate())
                 .totalParts(ro.getTotalParts()).totalLabor(ro.getTotalLabor()).totalAmount(ro.getTotalAmount())
+                .mileageAtEntry(ro.getMileageAtEntry())
                 .clientFullName(ro.getClient() != null ? ro.getClient().getFirstName() + " " + ro.getClient().getLastName() : null)
                 .vehicleInfo(ro.getVehicle() != null ? ro.getVehicle().getBrand() + " " + ro.getVehicle().getModel() + " - " + ro.getVehicle().getRegistrationNumber() : null)
                 .createdAt(ro.getCreatedAt()).build();

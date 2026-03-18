@@ -45,6 +45,9 @@ public class RepairOrder extends BaseEntity {
     @Column(name = "total_amount", precision = 10, scale = 2)
     private BigDecimal totalAmount;
 
+    @Column(name = "mileage_at_entry")
+    private Integer mileageAtEntry;
+
     @Lob
     @Column(name = "client_signature_url")
     private String clientSignatureUrl;

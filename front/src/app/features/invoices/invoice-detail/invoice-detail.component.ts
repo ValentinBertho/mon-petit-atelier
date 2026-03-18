@@ -1,16 +1,18 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { InvoiceService } from '../../../core/services/invoice.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Invoice } from '../../../core/models/invoice.model';
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
+import { ModalComponent } from '../../../shared/components/modal/modal.component';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 
 @Component({
   selector: 'app-invoice-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, SpinnerComponent],
+  imports: [CommonModule, FormsModule, RouterLink, SpinnerComponent, ModalComponent],
   templateUrl: './invoice-detail.component.html',
   styleUrl: './invoice-detail.component.scss'
 })
@@ -25,6 +27,15 @@ export class InvoiceDetailComponent implements OnInit {
   loading = true;
   updatingStatus = false;
   sendingEmail = false;
+  showPaymentModal = false;
+  paymentMethod = 'CB';
+  paymentDate = new Date().toISOString().split('T')[0];
+  paymentMethods = [
+    { value: 'CB', label: 'Carte bancaire' },
+    { value: 'VIREMENT', label: 'Virement' },
+    { value: 'ESPECES', label: 'Espèces' },
+    { value: 'CHEQUE', label: 'Chèque' },
+  ];
 
   readonly statusLabels: Record<string, string> = {
     DRAFT: 'Brouillon',
@@ -56,6 +67,24 @@ export class InvoiceDetailComponent implements OnInit {
 
   getStatusLabel(status: string): string {
     return this.statusLabels[status] || status;
+  }
+
+  openPaymentModal(): void { this.paymentDate = new Date().toISOString().split('T')[0]; this.showPaymentModal = true; }
+  closePaymentModal(): void { this.showPaymentModal = false; }
+
+  confirmPayment(): void {
+    if (!this.invoice) return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.updatingStatus = true;
+    this.closePaymentModal();
+    this.invoiceService.updateStatus(garageId, this.invoice.id, 'PAID', {
+      paymentMethod: this.paymentMethod,
+      paymentDate: this.paymentDate
+    }).subscribe({
+      next: (updated) => { this.invoice = updated; this.updatingStatus = false; this.toastService.success('Facture marquée comme payée.'); },
+      error: () => { this.updatingStatus = false; this.toastService.error('Impossible de modifier le statut.'); }
+    });
   }
 
   updateStatus(status: string): void {

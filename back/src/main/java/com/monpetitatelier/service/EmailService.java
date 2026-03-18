@@ -517,6 +517,99 @@ public class EmailService {
         sendEmail(to, subject, htmlContent);
     }
 
+    /** Message ad-hoc du garagiste vers le client (ex: "votre voiture est prête"). */
+    public void sendAdHocMessageToClient(String to, String firstName, String garageName,
+                                          String orderNumber, String message) {
+        String subject = "Message de " + garageName + " concernant votre véhicule";
+        String htmlContent = getEmailTemplate()
+                .replace("{{title}}", "Message de votre garage")
+                .replace("{{preheader}}", "Un message de " + garageName)
+                .replace("{{content}}", String.format("""
+                        <p>Bonjour <strong>%s</strong>,</p>
+                        <p><strong>%s</strong> vous envoie un message concernant votre véhicule (référence OR : <strong>%s</strong>) :</p>
+                        <div class="info-card">
+                            <p style="font-size:15px;color:#111827;font-style:italic;margin:0;">"%s"</p>
+                        </div>
+                        <div class="btn-wrapper">
+                            <a href="%s/mon-espace/reparations" class="btn" target="_blank">Suivre mon véhicule</a>
+                        </div>
+                        """, firstName, garageName, orderNumber, message, appProperties.getUrl()));
+        sendEmail(to, subject, htmlContent);
+    }
+
+    /** Email d'envoi du rapport d'inspection au client. */
+    public void sendInspectionReportEmail(String to, String firstName, String garageName,
+                                           String orderNumber, String vehicleInfo,
+                                           java.util.List<com.monpetitatelier.dto.response.InspectionReportItemResponse> items) {
+        String subject = "Rapport d'inspection de votre véhicule - " + garageName;
+
+        StringBuilder itemsHtml = new StringBuilder();
+        String currentCategory = "";
+        for (var item : items) {
+            if (!item.getCategory().equals(currentCategory)) {
+                if (!currentCategory.isEmpty()) itemsHtml.append("</div>");
+                currentCategory = item.getCategory();
+                String catLabel = getCategoryLabel(currentCategory);
+                itemsHtml.append(String.format("<p style='font-weight:600;color:#6B7280;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;margin:16px 0 6px;'>%s</p><div>", catLabel));
+            }
+            String color = switch (item.getStatus()) {
+                case "GREEN"  -> "#22C55E";
+                case "ORANGE" -> "#F59E0B";
+                case "RED"    -> "#EF4444";
+                default       -> "#9CA3AF";
+            };
+            String statusLabel = switch (item.getStatus()) {
+                case "GREEN"  -> "✅ Bon état";
+                case "ORANGE" -> "⚠️ À surveiller";
+                case "RED"    -> "🔴 Attention requise";
+                default       -> item.getStatus();
+            };
+            itemsHtml.append(String.format("""
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #F3F4F6;">
+                        <span style="color:#374151;font-size:14px;">%s%s</span>
+                        <span style="color:%s;font-weight:600;font-size:13px;">%s</span>
+                    </div>
+                    """,
+                    item.getLabel(),
+                    (item.getNotes() != null && !item.getNotes().isBlank()) ? "<br><span style='font-size:12px;color:#9CA3AF;'>" + item.getNotes() + "</span>" : "",
+                    color, statusLabel));
+        }
+        if (!currentCategory.isEmpty()) itemsHtml.append("</div>");
+
+        String htmlContent = getEmailTemplate()
+                .replace("{{title}}", "Rapport d'inspection")
+                .replace("{{preheader}}", "Rapport d'inspection de votre véhicule par " + garageName)
+                .replace("{{content}}", String.format("""
+                        <p>Bonjour <strong>%s</strong>,</p>
+                        <p><strong>%s</strong> a réalisé un rapport d'inspection complet de votre véhicule.</p>
+                        <div class="info-card">
+                            <div class="info-row"><span class="label">Véhicule</span><span class="value">%s</span></div>
+                            <div class="info-row"><span class="label">Référence OR</span><span class="value">%s</span></div>
+                        </div>
+                        <h3 style="font-size:16px;font-weight:700;color:#111827;margin:24px 0 12px;">Résultats de l'inspection</h3>
+                        %s
+                        <div class="btn-wrapper">
+                            <a href="%s/mon-espace/reparations" class="btn" target="_blank">Voir les détails</a>
+                        </div>
+                        """, firstName, garageName, vehicleInfo, orderNumber,
+                        itemsHtml.toString(), appProperties.getUrl()));
+        sendEmail(to, subject, htmlContent);
+    }
+
+    private String getCategoryLabel(String category) {
+        return switch (category) {
+            case "TIRES"      -> "Pneumatiques";
+            case "BRAKES"     -> "Freinage";
+            case "LIGHTING"   -> "Éclairage";
+            case "BODYWORK"   -> "Carrosserie";
+            case "FLUIDS"     -> "Niveaux";
+            case "SUSPENSION" -> "Suspension";
+            case "WINDSHIELD" -> "Vitrage";
+            case "BATTERY"    -> "Batterie";
+            default           -> "Autre";
+        };
+    }
+
     private String buildFirstConnectionEmail(String firstName, String resetLink) {
         return getEmailTemplate()
                 .replace("{{title}}", "Bienvenue chez Mon Petit Atelier")

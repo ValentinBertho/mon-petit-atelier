@@ -192,8 +192,11 @@
               }
               <div class="history-item-footer">
                 <span class="history-item-info">
+                  @if (ro.mileageAtEntry) {
+                    🔢 {{ ro.mileageAtEntry | number }} km
+                  }
                   @if (ro.laborHours) {
-                    {{ ro.laborHours }}h de main d'œuvre
+                    · {{ ro.laborHours }}h M.O.
                   }
                 </span>
                 <span class="history-item-amount">{{ ro.totalAmount | number:'1.2-2' }} €</span>

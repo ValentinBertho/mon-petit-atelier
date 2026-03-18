@@ -103,6 +103,9 @@ public class RepairOrderService {
         if (updates.getHourlyRate() != null) {
             order.setHourlyRate(updates.getHourlyRate());
         }
+        if (updates.getMileageAtEntry() != null) {
+            order.setMileageAtEntry(updates.getMileageAtEntry());
+        }
         if (updates.getLines() != null && !updates.getLines().isEmpty()) {
             order.getLines().clear();
             for (RepairOrderLine line : updates.getLines()) {

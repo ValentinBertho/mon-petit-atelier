@@ -131,8 +131,11 @@ export class VehicleDetailComponent implements OnInit {
   getStatusLabel(status: string): string {
     const statusLabels: { [key: string]: string } = {
       'DRAFT': 'Brouillon',
+      'PENDING': 'En attente',
       'IN_PROGRESS': 'En cours',
+      'WAITING_PARTS': 'Attente pièces',
       'COMPLETED': 'Terminé',
+      'INVOICED': 'Facturé',
       'CANCELLED': 'Annulé'
     };
     return statusLabels[status] || status;

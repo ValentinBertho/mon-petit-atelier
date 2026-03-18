@@ -55,6 +55,10 @@ export class RepairOrderService {
     return this.http.get<RepairOrder[]>(`${this.apiUrl}/garages/${garageId}/vehicles/${vehicleId}/repair-orders`);
   }
 
+  sendMessage(garageId: string, id: string, message: string): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/garages/${garageId}/repair-orders/${id}/message`, { message });
+  }
+
   downloadPdf(garageId: string, id: string): Observable<Blob> {
     return this.http.get(`${this.apiUrl}/garages/${garageId}/repair-orders/${id}/pdf`, {
       responseType: 'blob'
