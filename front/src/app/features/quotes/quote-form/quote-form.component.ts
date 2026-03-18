@@ -55,6 +55,16 @@ export class QuoteFormComponent implements OnInit {
   /** 'none' = no vehicle, 'existing' = select, 'new' = inline creation */
   vehicleMode: 'none' | 'existing' | 'new' = 'none';
 
+  clientSearch = '';
+
+  get filteredClients(): Client[] {
+    const q = this.clientSearch.toLowerCase().trim();
+    if (!q) return this.clients;
+    return this.clients.filter(c =>
+      `${c.firstName} ${c.lastName}`.toLowerCase().includes(q)
+    );
+  }
+
   fuelTypes = ['ESSENCE', 'DIESEL', 'HYBRIDE', 'ELECTRIQUE', 'GPL', 'AUTRE'];
 
   get hasClientIdentified(): boolean {

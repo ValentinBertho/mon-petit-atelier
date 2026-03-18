@@ -35,9 +35,11 @@
       <!-- Existing client dropdown -->
       <div class="form-group" *ngIf="clientMode === 'existing'">
         <label for="clientId">Client <span class="required">*</span></label>
+        <input type="text" class="form-control" [(ngModel)]="clientSearch" [ngModelOptions]="{standalone: true}"
+          placeholder="Rechercher un client…" autocomplete="off" style="margin-bottom:6px;" />
         <select id="clientId" class="form-control" formControlName="clientId" (change)="onClientChange()">
           <option value="">Sélectionner un client…</option>
-          <option *ngFor="let c of clients" [value]="c.id">{{ c.firstName }} {{ c.lastName }}</option>
+          <option *ngFor="let c of filteredClients" [value]="c.id">{{ c.firstName }} {{ c.lastName }}</option>
         </select>
       </div>
 
