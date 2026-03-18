@@ -46,7 +46,7 @@ export class QuoteDetailComponent implements OnInit {
   getStatusLabel(status: string): string { return this.statusLabels[status] || status; }
 
   canEditQuote(): boolean {
-    return !!this.quote && this.quote.status !== 'ACCEPTED';
+    return !!this.quote && this.quote.status === 'DRAFT';
   }
 
   goToEditQuote(): void {

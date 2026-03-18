@@ -298,9 +298,9 @@ public class EmailService {
                 .replace("{{title}}", "Rendez-vous confirmé !")
                 .replace("{{preheader}}", "Votre rendez-vous est bien enregistré")
                 .replace("{{content}}", String.format("""
-                        <p>Bonjour <strong>%s</strong>,</p>
-                        <p>Super ! Votre rendez-vous chez <strong>%s</strong> est confirmé. Retrouvez tous les détails ci-dessous.</p>
-                        <div class="info-card">
+                        <p class="greeting">Bonjour %s !</p>
+                        <p>Votre rendez-vous chez <strong>%s</strong> est confirmé. Retrouvez tous les détails ci-dessous.</p>
+                        <div class="success-card">
                             <div class="info-row"><span class="label">Garage</span><span class="value">%s</span></div>
                             <div class="info-row"><span class="label">Date &amp; heure</span><span class="value">%s</span></div>
                             <div class="info-row"><span class="label">Prestation</span><span class="value">%s</span></div>
@@ -308,8 +308,7 @@ public class EmailService {
                         <div class="btn-wrapper">
                             <a href="%s" class="btn" target="_blank">Voir mon rendez-vous</a>
                         </div>
-                        <p style="font-size:13px;color:#6B7280;text-align:center;">Pour annuler ou modifier, cliquez sur le lien ci-dessus.</p>
-                        <p>À bientôt !</p>
+                        <p style="font-size:13px;color:#9CA3AF;text-align:center;">Pour annuler ou modifier, cliquez sur le bouton ci-dessus.</p>
                         """, firstName, garageName, garageName, appointmentDate, serviceName, viewLink));
         sendEmail(to, subject, html);
     }
@@ -562,9 +561,9 @@ public class EmailService {
                 .replace("{{title}}", "Confirmation de votre rendez-vous")
                 .replace("{{preheader}}", "Votre rendez-vous est confirmé !")
                 .replace("{{content}}", String.format("""
-                        <p>Bonjour <strong>%s</strong>,</p>
-                        <p>Votre rendez-vous a bien été confirmé. Nous vous attendons !</p>
-                        <div class="info-card">
+                        <p class="greeting">Bonjour %s !</p>
+                        <p>Bonne nouvelle : votre rendez-vous est bien confirmé. Nous vous attendons avec plaisir !</p>
+                        <div class="success-card">
                             <div class="info-row"><span class="label">Garage</span><span class="value">%s</span></div>
                             <div class="info-row"><span class="label">Date</span><span class="value">%s</span></div>
                             <div class="info-row"><span class="label">Prestation</span><span class="value">%s</span></div>
@@ -572,7 +571,7 @@ public class EmailService {
                         <div class="btn-wrapper">
                             <a href="%s/mon-espace/rendez-vous" class="btn" target="_blank">Voir mon rendez-vous</a>
                         </div>
-                        <p>À bientôt !</p>
+                        <p style="text-align:center;font-size:14px;color:#9CA3AF;">À bientôt !</p>
                         """, firstName, garageName, appointmentDate, serviceName, appProperties.getUrl()));
     }
 
@@ -584,12 +583,10 @@ public class EmailService {
                         <p>Bonjour %s,</p>
                         <p>Vous avez demand\u00e9 \u00e0 r\u00e9server un rendez-vous chez <strong>%s</strong> le <strong>%s</strong>.</p>
                         <p>Veuillez saisir le code ci-dessous pour confirmer votre r\u00e9servation :</p>
-                        <div style="text-align:center; margin: 30px 0;">
-                            <div style="display:inline-block; background:#f4f4f4; border:2px solid #007bff; border-radius:8px; padding:20px 40px;">
-                                <span style="font-size:36px; font-weight:bold; letter-spacing:10px; color:#007bff;">%s</span>
-                            </div>
+                        <div class="otp-block">
+                            <div class="otp-code">%s</div>
+                            <p class="otp-expiry">Ce code est valable pendant <strong>10 minutes</strong>.</p>
                         </div>
-                        <p style="text-align:center; color:#6c757d; font-size:14px;">Ce code est valable pendant <strong>10 minutes</strong>.</p>
                         <p>Si vous n\u2019avez pas effectu\u00e9 cette demande, ignorez simplement cet email.</p>
                         """, firstName, garageName, appointmentDate, otpCode));
     }
@@ -604,32 +601,32 @@ public class EmailService {
                     <meta http-equiv="X-UA-Compatible" content="IE=edge">
                     <title>{{title}}</title>
                     <style>
-                        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+                        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
                         * { margin: 0; padding: 0; box-sizing: border-box; }
                         body {
-                            background-color: #F0F2F5;
+                            background-color: #ECEEF2;
                             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
                             -webkit-font-smoothing: antialiased;
                             color: #1a1a2e;
-                            line-height: 1.6;
+                            line-height: 1.7;
                         }
                         .wrapper {
                             width: 100%%;
-                            padding: 40px 16px;
-                            background-color: #F0F2F5;
+                            padding: 48px 16px 56px;
+                            background-color: #ECEEF2;
                         }
                         .email-container {
-                            max-width: 600px;
+                            max-width: 620px;
                             margin: 0 auto;
                             background: #ffffff;
-                            border-radius: 16px;
+                            border-radius: 20px;
                             overflow: hidden;
-                            box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+                            box-shadow: 0 8px 40px rgba(0,0,0,0.10), 0 2px 8px rgba(0,0,0,0.06);
                         }
                         /* ── Header ── */
                         .header {
-                            background: linear-gradient(135deg, #E8531A 0%%, #FF7A45 60%%, #FF9A5E 100%%);
-                            padding: 36px 40px;
+                            background: linear-gradient(140deg, #C94010 0%%, #E8531A 45%%, #FF7A45 80%%, #FF9560 100%%);
+                            padding: 40px 44px 36px;
                             text-align: center;
                             position: relative;
                             overflow: hidden;
@@ -637,184 +634,254 @@ public class EmailService {
                         .header::before {
                             content: '';
                             position: absolute;
-                            top: -40px; right: -40px;
-                            width: 160px; height: 160px;
-                            background: rgba(255,255,255,0.08);
+                            top: -50px; right: -50px;
+                            width: 200px; height: 200px;
+                            background: rgba(255,255,255,0.07);
                             border-radius: 50%%;
                         }
                         .header::after {
                             content: '';
                             position: absolute;
-                            bottom: -60px; left: -30px;
-                            width: 200px; height: 200px;
-                            background: rgba(255,255,255,0.05);
+                            bottom: -70px; left: -40px;
+                            width: 220px; height: 220px;
+                            background: rgba(255,255,255,0.04);
                             border-radius: 50%%;
                         }
                         .brand-logo {
                             display: inline-flex;
                             align-items: center;
                             justify-content: center;
-                            width: 52px; height: 52px;
-                            background: rgba(255,255,255,0.2);
-                            border-radius: 14px;
-                            margin-bottom: 12px;
+                            width: 58px; height: 58px;
+                            background: rgba(255,255,255,0.22);
+                            border-radius: 16px;
+                            margin-bottom: 14px;
+                            border: 1.5px solid rgba(255,255,255,0.3);
                         }
                         .brand-logo svg {
-                            width: 28px; height: 28px;
+                            width: 30px; height: 30px;
                         }
                         .header h1 {
                             color: #ffffff;
-                            font-size: 22px;
-                            font-weight: 700;
-                            letter-spacing: -0.3px;
-                            text-shadow: 0 1px 3px rgba(0,0,0,0.15);
+                            font-size: 24px;
+                            font-weight: 800;
+                            letter-spacing: -0.5px;
+                            text-shadow: 0 1px 4px rgba(0,0,0,0.18);
+                            margin-bottom: 6px;
                         }
-                        .header p {
-                            color: rgba(255,255,255,0.82);
-                            font-size: 13px;
-                            margin-top: 4px;
+                        .header-subtitle {
+                            display: inline-block;
+                            color: rgba(255,255,255,0.88);
+                            font-size: 13.5px;
+                            font-weight: 500;
+                            background: rgba(255,255,255,0.14);
+                            border-radius: 20px;
+                            padding: 4px 14px;
+                            margin-top: 2px;
                         }
                         /* ── Content ── */
                         .content {
-                            padding: 40px 40px 32px;
+                            padding: 44px 44px 36px;
                         }
                         .content p {
-                            font-size: 15px;
+                            font-size: 15.5px;
                             color: #374151;
-                            margin-bottom: 14px;
+                            margin-bottom: 18px;
+                            line-height: 1.75;
                         }
                         .content p strong {
                             color: #111827;
+                            font-weight: 700;
                         }
-                        /* Info card */
+                        .greeting {
+                            font-size: 17px !important;
+                            color: #111827 !important;
+                            font-weight: 600 !important;
+                            margin-bottom: 10px !important;
+                        }
+                        /* ── Info card (bleu-gris / orange) ── */
                         .info-card {
-                            background: #F8FAFC;
-                            border: 1px solid #E2E8F0;
-                            border-left: 4px solid #E8531A;
-                            border-radius: 10px;
-                            padding: 20px 22px;
-                            margin: 22px 0;
+                            background: #F9FAFB;
+                            border: 1px solid #E5E7EB;
+                            border-left: 5px solid #E8531A;
+                            border-radius: 12px;
+                            padding: 22px 26px;
+                            margin: 24px 0;
                         }
                         .info-card .info-row {
                             display: flex;
                             align-items: flex-start;
-                            padding: 6px 0;
-                            font-size: 14px;
+                            padding: 10px 0;
+                            font-size: 14.5px;
                             color: #4B5563;
-                            border-bottom: 1px solid #EDF2F7;
+                            border-bottom: 1px solid #F3F4F6;
                         }
+                        .info-card .info-row:first-child { padding-top: 0; }
                         .info-card .info-row:last-child {
                             border-bottom: none;
                             padding-bottom: 0;
                         }
                         .info-card .info-row .label {
                             font-weight: 600;
-                            color: #374151;
-                            min-width: 160px;
+                            color: #6B7280;
+                            min-width: 170px;
+                            font-size: 13px;
+                            text-transform: uppercase;
+                            letter-spacing: 0.4px;
                         }
                         .info-card .info-row .value {
-                            color: #1a1a2e;
-                            font-weight: 500;
+                            color: #111827;
+                            font-weight: 600;
+                            font-size: 15px;
                         }
-                        /* Warning card (for quotes) */
+                        /* ── Warning card (jaune/orange) ── */
                         .warning-card {
                             background: #FFFBEB;
                             border: 1px solid #FDE68A;
-                            border-left: 4px solid #F59E0B;
-                            border-radius: 10px;
-                            padding: 20px 22px;
-                            margin: 22px 0;
+                            border-left: 5px solid #F59E0B;
+                            border-radius: 12px;
+                            padding: 22px 26px;
+                            margin: 24px 0;
                         }
                         .warning-card .info-row {
                             display: flex;
                             align-items: flex-start;
-                            padding: 6px 0;
-                            font-size: 14px;
+                            padding: 10px 0;
+                            font-size: 14.5px;
                             color: #92400E;
                             border-bottom: 1px solid #FEF3C7;
                         }
+                        .warning-card .info-row:first-child { padding-top: 0; }
                         .warning-card .info-row:last-child {
                             border-bottom: none;
                             padding-bottom: 0;
                         }
                         .warning-card .info-row .label {
                             font-weight: 600;
-                            color: #92400E;
-                            min-width: 160px;
+                            color: #B45309;
+                            min-width: 170px;
+                            font-size: 13px;
+                            text-transform: uppercase;
+                            letter-spacing: 0.4px;
                         }
                         .warning-card .info-row .value {
                             color: #78350F;
-                            font-weight: 600;
+                            font-weight: 700;
+                            font-size: 15px;
                         }
-                        /* CTA button */
+                        /* ── Success card (vert) ── */
+                        .success-card {
+                            background: #F0FDF4;
+                            border: 1px solid #BBF7D0;
+                            border-left: 5px solid #22C55E;
+                            border-radius: 12px;
+                            padding: 22px 26px;
+                            margin: 24px 0;
+                        }
+                        .success-card .info-row {
+                            display: flex;
+                            align-items: flex-start;
+                            padding: 10px 0;
+                            font-size: 14.5px;
+                            color: #166534;
+                            border-bottom: 1px solid #DCFCE7;
+                        }
+                        .success-card .info-row:first-child { padding-top: 0; }
+                        .success-card .info-row:last-child {
+                            border-bottom: none;
+                            padding-bottom: 0;
+                        }
+                        .success-card .info-row .label {
+                            font-weight: 600;
+                            color: #15803D;
+                            min-width: 170px;
+                            font-size: 13px;
+                            text-transform: uppercase;
+                            letter-spacing: 0.4px;
+                        }
+                        .success-card .info-row .value {
+                            color: #14532D;
+                            font-weight: 700;
+                            font-size: 15px;
+                        }
+                        /* ── CTA button ── */
                         .btn-wrapper {
                             text-align: center;
-                            margin: 28px 0 8px;
+                            margin: 32px 0 12px;
                         }
                         .btn {
                             display: inline-block;
-                            padding: 14px 36px;
-                            background: linear-gradient(135deg, #E8531A 0%%, #FF6B35 100%%);
+                            padding: 15px 40px;
+                            background: linear-gradient(135deg, #D94E18 0%%, #E8531A 50%%, #FF6B35 100%%);
                             color: #ffffff !important;
                             text-decoration: none;
-                            font-size: 15px;
-                            font-weight: 600;
-                            border-radius: 10px;
+                            font-size: 15.5px;
+                            font-weight: 700;
+                            border-radius: 12px;
                             letter-spacing: -0.1px;
-                            box-shadow: 0 4px 14px rgba(232,83,26,0.35);
+                            box-shadow: 0 6px 20px rgba(232,83,26,0.38), 0 2px 6px rgba(232,83,26,0.2);
                         }
-                        /* OTP code block */
+                        /* ── OTP code block ── */
                         .otp-block {
                             text-align: center;
-                            margin: 28px 0;
+                            margin: 32px 0;
                         }
                         .otp-code {
                             display: inline-block;
-                            background: linear-gradient(135deg, #F8FAFC, #EEF2FF);
-                            border: 2px solid #E8531A;
-                            border-radius: 12px;
-                            padding: 18px 40px;
-                            font-size: 38px;
-                            font-weight: 700;
-                            letter-spacing: 14px;
+                            background: linear-gradient(135deg, #FFF7F0, #FFF3EC);
+                            border: 2.5px solid #E8531A;
+                            border-radius: 14px;
+                            padding: 20px 44px;
+                            font-size: 40px;
+                            font-weight: 800;
+                            letter-spacing: 16px;
                             color: #E8531A;
+                            box-shadow: 0 4px 16px rgba(232,83,26,0.15);
                         }
                         .otp-expiry {
-                            margin-top: 10px;
+                            margin-top: 12px;
                             font-size: 13px;
                             color: #9CA3AF;
                         }
-                        /* Divider */
+                        /* ── Divider ── */
                         .divider {
                             height: 1px;
-                            background: linear-gradient(to right, transparent, #E5E7EB, transparent);
-                            margin: 24px 0;
+                            background: linear-gradient(to right, transparent, #E5E7EB 30%%, #E5E7EB 70%%, transparent);
+                            margin: 28px 0;
                         }
-                        /* Footer */
+                        /* ── Footer ── */
                         .footer {
-                            background: #F8FAFC;
-                            border-top: 1px solid #E5E7EB;
-                            padding: 24px 40px;
+                            background: #F9FAFB;
+                            border-top: 3px solid #E8531A;
+                            padding: 28px 44px;
                             text-align: center;
+                        }
+                        .footer-brand {
+                            font-size: 14px;
+                            font-weight: 700;
+                            color: #E8531A;
+                            margin-bottom: 8px;
+                            letter-spacing: -0.2px;
                         }
                         .footer p {
                             font-size: 12px;
                             color: #9CA3AF;
-                            margin-bottom: 4px;
+                            margin-bottom: 3px;
+                            line-height: 1.6;
                         }
                         .footer a {
                             color: #E8531A;
                             text-decoration: none;
                         }
-                        /* Link fallback */
+                        /* ── Link fallback ── */
                         .link-fallback {
                             background: #F3F4F6;
-                            border-radius: 8px;
-                            padding: 10px 14px;
-                            margin-top: 12px;
+                            border-radius: 10px;
+                            padding: 12px 16px;
+                            margin-top: 14px;
                             font-size: 13px;
                             color: #6B7280;
                             word-break: break-all;
+                            line-height: 1.6;
                         }
                         .link-fallback a {
                             color: #E8531A;
@@ -831,12 +898,13 @@ public class EmailService {
                                     </svg>
                                 </div>
                                 <h1>Mon Petit Atelier</h1>
-                                <p>{{preheader}}</p>
+                                <span class="header-subtitle">{{preheader}}</span>
                             </div>
                             <div class="content">
                                 {{content}}
                             </div>
                             <div class="footer">
+                                <p class="footer-brand">Mon Petit Atelier</p>
                                 <p>&copy; 2026 Mon Petit Atelier &mdash; Tous droits r&eacute;serv&eacute;s.</p>
                                 <p>Cet email a &eacute;t&eacute; envoy&eacute; automatiquement, merci de ne pas y r&eacute;pondre.</p>
                             </div>
