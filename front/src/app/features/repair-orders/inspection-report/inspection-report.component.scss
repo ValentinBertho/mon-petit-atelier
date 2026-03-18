@@ -111,14 +111,81 @@
   flex-wrap: wrap;
 }
 
-.checkbox-label {
-  display: flex;
+// Toggle "Inclure dans le devis" — remplace la checkbox brute
+.include-toggle {
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  color: #6B7280;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1.5px solid #E5E7EB;
+  border-radius: 8px;
+  background: #F9FAFB;
   cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: #6B7280;
+  user-select: none;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
   white-space: nowrap;
+
+  // Cacher le checkbox natif
+  input[type="checkbox"] { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
+
+  // Indicateur visuel custom
+  .toggle-check {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    border: 2px solid #D1D5DB;
+    border-radius: 5px;
+    background: white;
+    transition: all 0.15s;
+    position: relative;
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 5px;
+      width: 5px;
+      height: 8px;
+      border: 2px solid white;
+      border-top: none;
+      border-left: none;
+      transform: rotate(45deg);
+      opacity: 0;
+      transition: opacity 0.1s;
+    }
+  }
+
+  &:hover { border-color: #9CA3AF; }
+
+  &.checked {
+    background: #ECFDF5;
+    border-color: #22C55E;
+    color: #166534;
+    font-weight: 600;
+
+    .toggle-check {
+      background: #22C55E;
+      border-color: #22C55E;
+      &::after { opacity: 1; }
+    }
+  }
+}
+
+// Sur mobile : pleine largeur, grand tap target
+@media (max-width: 640px) {
+  .include-toggle {
+    width: 100%;
+    justify-content: center;
+    white-space: normal;
+    text-align: center;
+    min-height: 44px;
+    padding: 10px 14px;
+    font-size: 14px;
+    border-radius: 10px;
+  }
 }
 
 // Panel de liaison prestation / pièce
