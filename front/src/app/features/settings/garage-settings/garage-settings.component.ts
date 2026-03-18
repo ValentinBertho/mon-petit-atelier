@@ -50,7 +50,7 @@ export class GarageSettingsComponent implements OnInit {
   editingCatalogId: string | null = null;
   showCatalogForm = false;
 
-  activeTab: 'info' | 'services' | 'catalog' | 'mechanics' | 'availabilities' | 'closures' | 'automations' = 'info';
+  activeTab: 'info' | 'services' | 'catalog' | 'mechanics' | 'availabilities' | 'closures' | 'automations' | 'inspection-template' = 'info';
   lineTypes = ['PART', 'LABOR', 'OTHER'];
 
   ngOnInit(): void {
@@ -189,7 +189,7 @@ export class GarageSettingsComponent implements OnInit {
       });
   }
 
-  setTab(tab: 'info' | 'services' | 'catalog' | 'mechanics' | 'availabilities' | 'closures' | 'automations'): void {
+  setTab(tab: 'info' | 'services' | 'catalog' | 'mechanics' | 'availabilities' | 'closures' | 'automations' | 'inspection-template'): void {
     this.activeTab = tab;
   }
 
