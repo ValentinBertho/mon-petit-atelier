@@ -25,54 +25,60 @@ public class DatabaseResetService {
     public void resetAndReseed() {
         log.warn("=== RESET BDD : suppression de toutes les données ===");
 
-        // ── 1. Entités feuilles (références aux tables parentes) ──────────────
-        deleteAll("notifications");
-        deleteAll("audit_logs");
-        deleteAll("verification_tokens");
-        deleteAll("appointment_messages");
+        // ── 1. Tables feuilles sans dépendants ───────────────────────────────
+        deleteAll("notifications");          // → users, garages
+        deleteAll("audit_logs");             // standalone
+        deleteAll("verification_tokens");    // → users
+        deleteAll("reminder_history");       // standalone
+        deleteAll("appointment_messages");   // → appointments, users
+        deleteAll("magic_links");            // → clients, garages
+        deleteAll("internal_notes");         // → garages, users
+        deleteAll("automation_settings");    // → garages
+        deleteAll("inspection_templates");   // → garages
 
-        // ── 2. Lignes de documents (cascade depuis les parents) ───────────────
-        deleteAll("invoice_lines");
-        deleteAll("invoices");
-        deleteAll("quote_lines");
-        deleteAll("quotes");
-        deleteAll("repair_order_lines");
-        deleteAll("inspection_report_items");
-        deleteAll("inspection_reports");
-        deleteAll("repair_orders");
+        // ── 2. Lignes de documents ────────────────────────────────────────────
+        deleteAll("invoice_lines");          // → invoices
+        deleteAll("quote_lines");            // → quotes
+        deleteAll("repair_order_lines");     // → repair_orders
+        deleteAll("inspection_report_items"); // → inspection_reports, garage_services, workshop_catalog_items
 
-        // ── 3. Rendez-vous et réservations ────────────────────────────────────
-        deleteAll("appointments");
-        deleteAll("slot_reservations");
+        // ── 3. Documents (ordre imposé par les FK croisées) ───────────────────
+        deleteAll("invoices");               // → repair_orders, quotes, clients, garages
+        deleteAll("inspection_reports");     // → repair_orders
+        deleteAll("quotes");                 // → repair_orders, appointments, clients, vehicles, garages
+        deleteAll("repair_orders");          // → appointments, clients, vehicles, users, garages
 
-        // ── 4. Planning garage ────────────────────────────────────────────────
-        deleteAll("closure_days");
-        deleteAll("availabilities");
+        // ── 4. Rendez-vous et réservations ────────────────────────────────────
+        deleteAll("appointments");           // → clients, vehicles, garage_services, users, garages
+        deleteAll("slot_reservations");      // → garages
 
-        // ── 5. Catalogue / services ───────────────────────────────────────────
-        deleteAll("workshop_catalog_items");
-        deleteAll("garage_services");
+        // ── 5. Planning garage ────────────────────────────────────────────────
+        deleteAll("closure_days");           // → garages
+        deleteAll("availabilities");         // → garages
 
-        // ── 6. Véhicules ──────────────────────────────────────────────────────
-        deleteAll("vehicles");
+        // ── 6. Catalogue / services ───────────────────────────────────────────
+        deleteAll("workshop_catalog_items"); // → garages
+        deleteAll("garage_services");        // → garages
 
-        // ── 7. Demandes atelier ───────────────────────────────────────────────
-        deleteAll("workshop_creation_requests");
+        // ── 7. Véhicules ──────────────────────────────────────────────────────
+        deleteAll("vehicles");               // → clients, garages
 
-        // ── 8. Clients (cascade sur junction client_garages) ─────────────────
-        deleteAll("client_garages");
-        deleteAll("clients");
+        // ── 8. Demandes atelier ───────────────────────────────────────────────
+        deleteAll("workshop_creation_requests"); // standalone / → garages
 
-        // ── 9. Utilisateurs / Garages (dépendance circulaire) ─────────────────
-        // Les utilisateurs ont une FK nullable vers les garages :
-        // on coupe le lien avant de supprimer les garages, puis les users.
+        // ── 9. Clients (junction d'abord) ─────────────────────────────────────
+        deleteAll("client_garages");         // → clients, garages (CASCADE)
+        deleteAll("clients");                // → users
+
+        // ── 10. Utilisateurs / Garages (dépendance circulaire) ────────────────
+        // users.garage_id est nullable : on coupe le lien avant de supprimer les garages.
         jdbcTemplate.update("UPDATE users SET garage_id = NULL");
         deleteAll("garages");
         deleteAll("users");
 
         log.warn("=== RESET BDD : toutes les données supprimées ===");
 
-        // ── 10. Ré-injection des données de test ──────────────────────────────
+        // ── 11. Ré-injection des données de test ──────────────────────────────
         dataSeeder.seedData();
     }
 
