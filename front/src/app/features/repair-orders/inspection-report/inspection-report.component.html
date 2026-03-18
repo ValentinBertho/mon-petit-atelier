@@ -23,15 +23,22 @@
       <h3 class="category-title">{{ group.label }}</h3>
       @for (item of group.items; track $index) {
         <div class="inspection-item" [class.item-orange]="item.status === 'ORANGE'" [class.item-red]="item.status === 'RED'">
-          <div class="item-label">
-            <input type="text" class="form-control form-control-sm" [(ngModel)]="item.label" placeholder="Point d'inspection" />
+
+          <!-- Ligne 1 : libellé + bouton supprimer -->
+          <div class="item-header">
+            <input type="text" class="form-control form-control-sm item-label-input" [(ngModel)]="item.label" placeholder="Point d'inspection" />
+            <button type="button" class="btn-remove-item" (click)="removeItem(items.indexOf(item))" title="Supprimer">✕</button>
           </div>
+
+          <!-- Ligne 2 : pills de statut (pleine largeur sur mobile) -->
           <div class="item-status-pills">
             @for (opt of statusOptions; track opt.value) {
               <button type="button" class="status-pill" [class.active]="item.status === opt.value" [attr.data-status]="opt.value"
                 (click)="setStatus(item, opt.value)">{{ opt.label }}</button>
             }
           </div>
+
+          <!-- Ligne 3 : notes & devis (si orange ou rouge) -->
           @if (item.status !== 'GREEN') {
             <div class="item-notes">
               <input type="text" class="form-control form-control-sm" [(ngModel)]="item.notes"
@@ -42,7 +49,7 @@
               </label>
             </div>
 
-            <!-- Link to catalog item or service for better quote -->
+            <!-- Lien prestation / pièce pour le devis -->
             @if (item.includeInQuote && (services.length > 0 || catalogItems.length > 0)) {
               <div class="item-link-panel">
                 <span class="link-panel-label">Lier au devis :</span>
@@ -73,14 +80,13 @@
               </div>
             }
           }
-          <button type="button" class="btn-remove-item" (click)="removeItem(items.indexOf(item))">✕</button>
         </div>
       }
       <button type="button" class="btn btn-ghost btn-sm" (click)="addItem(group.category)">+ Ajouter un point</button>
     </div>
   }
 
-  <!-- Add new category -->
+  <!-- Ajouter hors catégorie -->
   <div class="card">
     <h3>Ajouter un point hors catégorie</h3>
     <div class="add-item-row">

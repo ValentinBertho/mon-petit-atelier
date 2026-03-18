@@ -59,3 +59,49 @@
   padding-top: 12px;
   border-top: 1px solid #E5E7EB;
 }
+
+// ---------------------------------------------------------------------------
+// Mobile — chaque item devient une carte verticale
+// ---------------------------------------------------------------------------
+@media (max-width: 640px) {
+  .template-item {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    background: #F9FAFB;
+    border: 1px solid #E5E7EB;
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  .item-actions {
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .btn-icon {
+    min-height: 40px;
+    min-width: 40px;
+    padding: 0;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+  }
+
+  .template-add-row {
+    gap: 8px;
+
+    .btn {
+      flex: 1 1 calc(50% - 8px); // 2 boutons par ligne
+      text-align: center;
+      min-height: 40px;
+    }
+  }
+
+  .template-footer .btn {
+    width: 100%;
+    min-height: 44px;
+    font-size: 15px;
+  }
+}
