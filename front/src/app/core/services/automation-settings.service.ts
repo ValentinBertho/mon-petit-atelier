@@ -4,16 +4,24 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
 export interface AutomationSettings {
-  sendAppointmentConfirmationEmail: boolean;
-  sendAppointmentReminderJ1: boolean;
-  sendAppointmentReminderH2: boolean;
-  sendQuoteOnCreation: boolean;
-  sendQuoteFollowup: boolean;
-  sendInvoiceOnCreation: boolean;
-  sendInvoiceUnpaidReminder: boolean;
-  sendMotReminder: boolean;
+  // Rendez-vous
+  appointmentConfirmationEmail: boolean;
+  appointmentReminderJ1: boolean;
+  appointmentReminderH2: boolean;
+  appointmentCancellationNotifyGarage: boolean;
+  appointmentCancellationSuggestSlots: boolean;
+  // Devis
+  quoteAutoSendOnCreation: boolean;
+  quoteFollowupJ2: boolean;
+  quoteFollowupJ5: boolean;
+  // Factures
+  invoiceAutoSendOnCreation: boolean;
+  invoiceUnpaidReminderJ3: boolean;
+  invoiceUnpaidReminderJ7: boolean;
+  invoiceUnpaidReminderJ14: boolean;
+  // CT
+  motReminderEnabled: boolean;
   motReminderDaysBefore: number;
-  suggestSlotsOnClientCancel: boolean;
 }
 
 @Injectable({ providedIn: 'root' })

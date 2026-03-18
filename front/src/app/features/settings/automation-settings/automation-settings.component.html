@@ -15,7 +15,7 @@
     <!-- Rendez-vous -->
     <div class="card settings-card">
       <div class="card-header">
-        <h2><i class="fas fa-calendar-check"></i> Rendez-vous</h2>
+        <h2>Rendez-vous</h2>
       </div>
       <div class="card-body">
         <div class="toggle-row">
@@ -24,7 +24,7 @@
             <p>Envoie un email au client dès qu'un RDV est confirmé, avec un lien magic pour annuler.</p>
           </div>
           <label class="toggle-switch">
-            <input type="checkbox" [(ngModel)]="settings.sendAppointmentConfirmationEmail">
+            <input type="checkbox" [(ngModel)]="settings.appointmentConfirmationEmail">
             <span class="slider"></span>
           </label>
         </div>
@@ -35,7 +35,7 @@
             <p>Rappel automatique la veille du rendez-vous à 8h00.</p>
           </div>
           <label class="toggle-switch">
-            <input type="checkbox" [(ngModel)]="settings.sendAppointmentReminderJ1">
+            <input type="checkbox" [(ngModel)]="settings.appointmentReminderJ1">
             <span class="slider"></span>
           </label>
         </div>
@@ -46,7 +46,7 @@
             <p>Rappel automatique 2 heures avant le rendez-vous.</p>
           </div>
           <label class="toggle-switch">
-            <input type="checkbox" [(ngModel)]="settings.sendAppointmentReminderH2">
+            <input type="checkbox" [(ngModel)]="settings.appointmentReminderH2">
             <span class="slider"></span>
           </label>
         </div>
@@ -57,7 +57,7 @@
             <p>Quand un client annule son RDV, lui envoyer des créneaux disponibles par email.</p>
           </div>
           <label class="toggle-switch">
-            <input type="checkbox" [(ngModel)]="settings.suggestSlotsOnClientCancel">
+            <input type="checkbox" [(ngModel)]="settings.appointmentCancellationSuggestSlots">
             <span class="slider"></span>
           </label>
         </div>
@@ -67,7 +67,7 @@
     <!-- Devis -->
     <div class="card settings-card">
       <div class="card-header">
-        <h2><i class="fas fa-file-alt"></i> Devis</h2>
+        <h2>Devis</h2>
       </div>
       <div class="card-body">
         <div class="toggle-row">
@@ -76,7 +76,7 @@
             <p>Envoie le devis par email au client dès qu'il est créé (statut DRAFT → SENT automatiquement).</p>
           </div>
           <label class="toggle-switch">
-            <input type="checkbox" [(ngModel)]="settings.sendQuoteOnCreation">
+            <input type="checkbox" [(ngModel)]="settings.quoteAutoSendOnCreation">
             <span class="slider"></span>
           </label>
         </div>
@@ -87,7 +87,7 @@
             <p>Envoie une relance J+2 puis J+5 après l'envoi si le devis n'est pas encore accepté.</p>
           </div>
           <label class="toggle-switch">
-            <input type="checkbox" [(ngModel)]="settings.sendQuoteFollowup">
+            <input type="checkbox" [(ngModel)]="quoteFollowup">
             <span class="slider"></span>
           </label>
         </div>
@@ -97,7 +97,7 @@
     <!-- Factures -->
     <div class="card settings-card">
       <div class="card-header">
-        <h2><i class="fas fa-file-invoice-dollar"></i> Factures</h2>
+        <h2>Factures</h2>
       </div>
       <div class="card-body">
         <div class="toggle-row">
@@ -106,7 +106,7 @@
             <p>Envoie la facture par email au client dès qu'elle est créée.</p>
           </div>
           <label class="toggle-switch">
-            <input type="checkbox" [(ngModel)]="settings.sendInvoiceOnCreation">
+            <input type="checkbox" [(ngModel)]="settings.invoiceAutoSendOnCreation">
             <span class="slider"></span>
           </label>
         </div>
@@ -117,7 +117,7 @@
             <p>Envoie des relances automatiques J+3, J+7, J+14 pour les factures non réglées.</p>
           </div>
           <label class="toggle-switch">
-            <input type="checkbox" [(ngModel)]="settings.sendInvoiceUnpaidReminder">
+            <input type="checkbox" [(ngModel)]="invoiceUnpaidReminder">
             <span class="slider"></span>
           </label>
         </div>
@@ -127,7 +127,7 @@
     <!-- Contrôle technique -->
     <div class="card settings-card">
       <div class="card-header">
-        <h2><i class="fas fa-car"></i> Contrôle Technique</h2>
+        <h2>Contrôle Technique</h2>
       </div>
       <div class="card-body">
         <div class="toggle-row">
@@ -136,12 +136,12 @@
             <p>Envoie un rappel au client avant l'échéance du contrôle technique.</p>
           </div>
           <label class="toggle-switch">
-            <input type="checkbox" [(ngModel)]="settings.sendMotReminder">
+            <input type="checkbox" [(ngModel)]="settings.motReminderEnabled">
             <span class="slider"></span>
           </label>
         </div>
 
-        @if (settings.sendMotReminder) {
+        @if (settings.motReminderEnabled) {
           <div class="field-row">
             <label>Nombre de jours avant l'échéance</label>
             <input
