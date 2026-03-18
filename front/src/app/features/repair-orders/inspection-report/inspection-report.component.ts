@@ -68,7 +68,8 @@ export class InspectionReportComponent implements OnInit {
 
   get groupedItems(): { category: InspectionItemCategory; label: string; items: InspectionReportItem[] }[] {
     return this.categories.map(cat => ({
-      ...cat,
+      category: cat.value,
+      label: cat.label,
       items: this.items.filter(item => item.category === cat.value)
     })).filter(g => g.items.length > 0);
   }
