@@ -10,8 +10,12 @@ import com.monpetitatelier.entity.enums.InspectionItemStatus;
 import com.monpetitatelier.entity.enums.QuoteStatus;
 import com.monpetitatelier.exception.BadRequestException;
 import com.monpetitatelier.exception.ResourceNotFoundException;
+import com.monpetitatelier.entity.GarageService;
+import com.monpetitatelier.entity.WorkshopCatalogItem;
+import com.monpetitatelier.repository.GarageServiceRepository;
 import com.monpetitatelier.repository.InspectionReportRepository;
 import com.monpetitatelier.repository.RepairOrderRepository;
+import com.monpetitatelier.repository.WorkshopCatalogItemRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +33,8 @@ public class InspectionReportService {
 
     private final InspectionReportRepository inspectionReportRepository;
     private final RepairOrderRepository repairOrderRepository;
+    private final GarageServiceRepository garageServiceRepository;
+    private final WorkshopCatalogItemRepository catalogItemRepository;
     private final QuoteService quoteService;
     private final EmailService emailService;
 
@@ -55,6 +61,8 @@ public class InspectionReportService {
                         .photoUrl(itemReq.getPhotoUrl())
                         .includeInQuote(itemReq.isIncludeInQuote())
                         .sortOrder(itemReq.getSortOrder() > 0 ? itemReq.getSortOrder() : order2)
+                        .garageServiceId(itemReq.getServiceId())
+                        .catalogItemId(itemReq.getCatalogItemId())
                         .build();
                 report.getItems().add(item);
                 order2++;
@@ -141,33 +149,64 @@ public class InspectionReportService {
                 .notes("Devis généré depuis le rapport d'inspection OR " + ro.getOrderNumber())
                 .build();
 
+        BigDecimal defaultTva = ro.getGarage().getDefaultTvaRate() != null
+                ? ro.getGarage().getDefaultTvaRate() : new BigDecimal("20");
+
         for (InspectionReportItem item : itemsForQuote) {
-            String label = switch (item.getStatus()) {
+            String prefix = switch (item.getStatus()) {
                 case ORANGE -> "⚠️ ";
                 case RED    -> "🔴 ";
                 default     -> "";
-            } + item.getLabel();
-            String description = item.getNotes() != null && !item.getNotes().isBlank()
-                    ? label + " - " + item.getNotes()
-                    : label;
+            };
+            String description = prefix + item.getLabel();
+            if (item.getNotes() != null && !item.getNotes().isBlank()) {
+                description += " — " + item.getNotes();
+            }
 
-            BigDecimal zero = BigDecimal.ZERO;
+            BigDecimal unitPrice = BigDecimal.ZERO;
+            BigDecimal tva = defaultTva;
+            String lineType = "OTHER";
+
+            // Use linked catalog item price/details if available
+            if (item.getCatalogItemId() != null) {
+                WorkshopCatalogItem catalogItem = catalogItemRepository.findById(item.getCatalogItemId()).orElse(null);
+                if (catalogItem != null) {
+                    unitPrice = catalogItem.getDefaultPriceHt();
+                    tva = catalogItem.getTvaRate();
+                    lineType = catalogItem.getLineType();
+                }
+            } else if (item.getGarageServiceId() != null) {
+                GarageService svc = garageServiceRepository.findById(item.getGarageServiceId()).orElse(null);
+                if (svc != null && svc.getEstimatedPrice() != null) {
+                    unitPrice = svc.getEstimatedPrice();
+                    lineType = "LABOR";
+                }
+            }
+
+            BigDecimal totalHt = unitPrice;
+            BigDecimal totalTtc = unitPrice.multiply(BigDecimal.ONE.add(tva.divide(new BigDecimal("100"))));
+
             QuoteLine line = QuoteLine.builder()
                     .quote(quote)
                     .description(description)
                     .quantity(1)
-                    .unitPriceHt(zero)
-                    .tvaRate(ro.getGarage().getDefaultTvaRate() != null ? ro.getGarage().getDefaultTvaRate() : new BigDecimal("20"))
-                    .totalHt(zero)
-                    .totalTtc(zero)
-                    .lineType("OTHER")
+                    .unitPriceHt(unitPrice)
+                    .tvaRate(tva)
+                    .totalHt(totalHt)
+                    .totalTtc(totalTtc)
+                    .lineType(lineType)
                     .build();
             quote.getLines().add(line);
         }
 
-        quote.setTotalHt(BigDecimal.ZERO);
-        quote.setTotalTva(BigDecimal.ZERO);
-        quote.setTotalTtc(BigDecimal.ZERO);
+        BigDecimal totalHt = quote.getLines().stream()
+                .map(QuoteLine::getTotalHt).reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal totalTtc = quote.getLines().stream()
+                .map(QuoteLine::getTotalTtc).reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        quote.setTotalHt(totalHt);
+        quote.setTotalTva(totalTtc.subtract(totalHt));
+        quote.setTotalTtc(totalTtc);
 
         quoteService.createQuote(garageId, quote);
         return toResponse(report);
@@ -202,6 +241,16 @@ public class InspectionReportService {
     }
 
     private InspectionReportItemResponse toItemResponse(InspectionReportItem item) {
+        String serviceName = null;
+        if (item.getGarageServiceId() != null) {
+            serviceName = garageServiceRepository.findById(item.getGarageServiceId())
+                    .map(GarageService::getName).orElse(null);
+        }
+        String catalogItemName = null;
+        if (item.getCatalogItemId() != null) {
+            catalogItemName = catalogItemRepository.findById(item.getCatalogItemId())
+                    .map(WorkshopCatalogItem::getName).orElse(null);
+        }
         return InspectionReportItemResponse.builder()
                 .id(item.getId())
                 .category(item.getCategory().name())
@@ -211,6 +260,10 @@ public class InspectionReportService {
                 .photoUrl(item.getPhotoUrl())
                 .includeInQuote(item.isIncludeInQuote())
                 .sortOrder(item.getSortOrder())
+                .serviceId(item.getGarageServiceId())
+                .serviceName(serviceName)
+                .catalogItemId(item.getCatalogItemId())
+                .catalogItemName(catalogItemName)
                 .createdAt(item.getCreatedAt())
                 .build();
     }

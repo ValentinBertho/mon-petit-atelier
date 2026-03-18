@@ -32,14 +32,47 @@
                 (click)="setStatus(item, opt.value)">{{ opt.label }}</button>
             }
           </div>
-          <div class="item-notes" *ngIf="item.status !== 'GREEN'">
-            <input type="text" class="form-control form-control-sm" [(ngModel)]="item.notes"
-              placeholder="Précisez le problème…" />
-            <label class="checkbox-label">
-              <input type="checkbox" [(ngModel)]="item.includeInQuote" />
-              Inclure dans le devis
-            </label>
-          </div>
+          @if (item.status !== 'GREEN') {
+            <div class="item-notes">
+              <input type="text" class="form-control form-control-sm" [(ngModel)]="item.notes"
+                placeholder="Précisez le problème…" />
+              <label class="checkbox-label">
+                <input type="checkbox" [(ngModel)]="item.includeInQuote" />
+                Inclure dans le devis
+              </label>
+            </div>
+
+            <!-- Link to catalog item or service for better quote -->
+            @if (item.includeInQuote && (services.length > 0 || catalogItems.length > 0)) {
+              <div class="item-link-panel">
+                <span class="link-panel-label">Lier au devis :</span>
+                @if (item.serviceId || item.catalogItemId) {
+                  <span class="linked-tag">{{ getLinkedLabel(item) }}</span>
+                  <button type="button" class="btn-unlink" (click)="clearLink(item)" title="Retirer le lien">✕</button>
+                } @else {
+                  @if (services.length > 0) {
+                    <select class="form-control form-control-sm link-select"
+                            (change)="linkService(item, $any($event.target).value)">
+                      <option value="">🔧 Prestation…</option>
+                      @for (svc of services; track svc.id) {
+                        <option [value]="svc.id">{{ svc.name }}{{ svc.estimatedPrice ? ' — ' + svc.estimatedPrice + ' €' : '' }}</option>
+                      }
+                    </select>
+                  }
+                  @if (catalogItems.length > 0) {
+                    <select class="form-control form-control-sm link-select"
+                            (change)="linkCatalogItem(item, $any($event.target).value)">
+                      <option value="">🔩 Pièce / Fourniture…</option>
+                      @for (cat of catalogItems; track cat.id) {
+                        <option [value]="cat.id">{{ cat.name }} — {{ cat.defaultPriceHt }} € HT</option>
+                      }
+                    </select>
+                  }
+                  <span class="link-hint">ou laissez vide pour saisir manuellement</span>
+                }
+              </div>
+            }
+          }
           <button type="button" class="btn-remove-item" (click)="removeItem(items.indexOf(item))">✕</button>
         </div>
       }

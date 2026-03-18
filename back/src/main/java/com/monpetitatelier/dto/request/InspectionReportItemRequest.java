@@ -27,4 +27,8 @@ public class InspectionReportItemRequest {
     private boolean includeInQuote;
 
     private int sortOrder;
+
+    private java.util.UUID serviceId;
+
+    private java.util.UUID catalogItemId;
 }

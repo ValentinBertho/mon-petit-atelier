@@ -43,3 +43,9 @@ databaseChangeLog:
 
   - include:
       file: db/changelog/changes/018-add-mileage-payment-inspection.yaml
+
+  - include:
+      file: db/changelog/changes/019-inspection-template.yaml
+
+  - include:
+      file: db/changelog/changes/020-inspection-item-catalog-links.yaml

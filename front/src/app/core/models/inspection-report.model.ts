@@ -24,6 +24,10 @@ export interface InspectionReportItem {
   photoUrl?: string;
   includeInQuote: boolean;
   sortOrder: number;
+  serviceId?: string;
+  serviceName?: string;
+  catalogItemId?: string;
+  catalogItemName?: string;
   createdAt?: string;
 }
 
@@ -52,4 +56,6 @@ export interface InspectionReportItemRequest {
   photoUrl?: string;
   includeInQuote: boolean;
   sortOrder: number;
+  serviceId?: string;
+  catalogItemId?: string;
 }

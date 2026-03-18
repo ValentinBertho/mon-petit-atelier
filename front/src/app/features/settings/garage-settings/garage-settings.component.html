@@ -25,6 +25,7 @@
     <button class="tab-btn" [class.active]="activeTab === 'availabilities'" (click)="setTab('availabilities')" type="button">Disponibilités</button>
     <button class="tab-btn" [class.active]="activeTab === 'closures'" (click)="setTab('closures')" type="button">Fermetures</button>
     <button class="tab-btn" [class.active]="activeTab === 'automations'" (click)="setTab('automations')" type="button">Automatisations</button>
+    <button class="tab-btn" [class.active]="activeTab === 'inspection-template'" (click)="setTab('inspection-template')" type="button">Template contrôle</button>
   </div>
 
   <div *ngIf="activeTab === 'info'" class="card">
@@ -274,5 +275,15 @@
 
   <div *ngIf="activeTab === 'automations'" class="embedded-settings">
     <app-automation-settings></app-automation-settings>
+  </div>
+
+  <div *ngIf="activeTab === 'inspection-template'" class="card">
+    <div class="card-header"><h3>Template de contrôle technique</h3></div>
+    <p class="text-muted" style="padding: 0 20px 8px; font-size: 13px;">
+      Définissez les points d'inspection qui seront pré-remplis à l'ouverture de chaque nouveau rapport de contrôle.
+    </p>
+    <div style="padding: 0 20px 20px;">
+      <app-inspection-template-settings></app-inspection-template-settings>
+    </div>
   </div>
 </div>

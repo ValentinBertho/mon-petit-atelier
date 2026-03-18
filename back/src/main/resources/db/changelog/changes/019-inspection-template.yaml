@@ -1,0 +1,48 @@
+databaseChangeLog:
+  - changeSet:
+      id: 019-create-inspection-templates
+      author: claude
+      changes:
+        - createTable:
+            tableName: inspection_templates
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: garage_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_inspection_template_garage
+                    references: garages(id)
+                    deleteCascade: true
+              - column:
+                  name: category
+                  type: VARCHAR(30)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: label
+                  type: VARCHAR(200)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sort_order
+                  type: INTEGER
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false

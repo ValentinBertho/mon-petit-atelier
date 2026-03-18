@@ -11,12 +11,14 @@ import { MechanicSettingsComponent } from '../mechanic-settings/mechanic-setting
 import { AvailabilitySettingsComponent } from '../availability-settings/availability-settings.component';
 import { ClosureDaysComponent } from '../closure-days/closure-days.component';
 import { AutomationSettingsComponent } from '../automation-settings/automation-settings.component';
+import { InspectionTemplateSettingsComponent } from '../inspection-template-settings/inspection-template-settings.component';
 
 @Component({
   selector: 'app-garage-settings',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink, QRCodeModule,
-    MechanicSettingsComponent, AvailabilitySettingsComponent, ClosureDaysComponent, AutomationSettingsComponent],
+    MechanicSettingsComponent, AvailabilitySettingsComponent, ClosureDaysComponent,
+    AutomationSettingsComponent, InspectionTemplateSettingsComponent],
   templateUrl: './garage-settings.component.html',
   styleUrl: './garage-settings.component.scss'
 })
