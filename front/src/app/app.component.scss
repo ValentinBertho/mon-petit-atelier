@@ -783,6 +783,8 @@ $sidebar-width: 252px;
   flex: 1;
   overflow-y: auto;
   overflow-x: clip;
+  -webkit-overflow-scrolling: touch; // momentum scroll on iOS
+  overscroll-behavior-y: contain;    // prevent bounce bleeding to parent
   padding: 24px 28px;
   background: var(--bg);
 }
