@@ -13,6 +13,14 @@
   max-width: 100vw;
 }
 
+// Pages publiques (vitrine garage, portail client…) — scroll autonome
+.public-layout {
+  height: 100vh;
+  overflow-y: auto;
+  overscroll-behavior: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 // ---------------------------------------------------------------------------
 // Sidebar — Forge Dark
 // ---------------------------------------------------------------------------
