@@ -3,6 +3,8 @@
 }
 
 @if (!loading) {
+
+  <!-- En-tête -->
   <div class="inspection-header card">
     <a [routerLink]="['/repair-orders', repairOrderId]" class="back-link">← OR</a>
     <h1>Rapport d'inspection</h1>
@@ -11,38 +13,53 @@
     }
   </div>
 
+  <!-- Notes générales -->
   <div class="card">
     <h3>Notes générales</h3>
     <textarea class="form-control" [(ngModel)]="notes" rows="2"
       placeholder="Observations générales sur le véhicule…"></textarea>
   </div>
 
-  <!-- Items by category -->
+  <!-- Items par catégorie -->
   @for (group of groupedItems; track group.category) {
     <div class="card inspection-category-card">
-      <h3 class="category-title">{{ group.label }}</h3>
+
+      <!-- En-tête de catégorie avec compteur d'alertes -->
+      <div class="category-header">
+        <h3 class="category-title">{{ group.label }}</h3>
+        @if (countAlerts(group.items) > 0) {
+          <span class="category-alert-badge">{{ countAlerts(group.items) }}</span>
+        }
+      </div>
+
       @for (item of group.items; track $index) {
-        <div class="inspection-item" [class.item-orange]="item.status === 'ORANGE'" [class.item-red]="item.status === 'RED'">
+        <div class="inspection-item"
+             [class.item-orange]="item.status === 'ORANGE'"
+             [class.item-red]="item.status === 'RED'">
 
           <!-- Ligne 1 : libellé + bouton supprimer -->
           <div class="item-header">
-            <input type="text" class="form-control form-control-sm item-label-input" [(ngModel)]="item.label" placeholder="Point d'inspection" />
-            <button type="button" class="btn-remove-item" (click)="removeItem(items.indexOf(item))" title="Supprimer">✕</button>
+            <input type="text" class="form-control form-control-sm item-label-input"
+                   [(ngModel)]="item.label" placeholder="Point d'inspection" />
+            <button type="button" class="btn-remove-item"
+                    (click)="removeItem(items.indexOf(item))" title="Supprimer">✕</button>
           </div>
 
-          <!-- Ligne 2 : pills de statut (pleine largeur sur mobile) -->
+          <!-- Ligne 2 : pills de statut -->
           <div class="item-status-pills">
             @for (opt of statusOptions; track opt.value) {
-              <button type="button" class="status-pill" [class.active]="item.status === opt.value" [attr.data-status]="opt.value"
-                (click)="setStatus(item, opt.value)">{{ opt.label }}</button>
+              <button type="button" class="status-pill"
+                      [class.active]="item.status === opt.value"
+                      [attr.data-status]="opt.value"
+                      (click)="setStatus(item, opt.value)">{{ opt.label }}</button>
             }
           </div>
 
-          <!-- Ligne 3 : notes & devis (si orange ou rouge) -->
+          <!-- Ligne 3 : notes & devis (si problème détecté) -->
           @if (item.status !== 'GREEN') {
             <div class="item-notes">
-              <input type="text" class="form-control form-control-sm" [(ngModel)]="item.notes"
-                placeholder="Précisez le problème…" />
+              <input type="text" class="form-control form-control-sm"
+                     [(ngModel)]="item.notes" placeholder="Précisez le problème…" />
               <label class="checkbox-label">
                 <input type="checkbox" [(ngModel)]="item.includeInQuote" />
                 Inclure dans le devis
@@ -55,14 +72,17 @@
                 <span class="link-panel-label">Lier au devis :</span>
                 @if (item.serviceId || item.catalogItemId) {
                   <span class="linked-tag">{{ getLinkedLabel(item) }}</span>
-                  <button type="button" class="btn-unlink" (click)="clearLink(item)" title="Retirer le lien">✕</button>
+                  <button type="button" class="btn-unlink"
+                          (click)="clearLink(item)" title="Retirer le lien">✕</button>
                 } @else {
                   @if (services.length > 0) {
                     <select class="form-control form-control-sm link-select"
                             (change)="linkService(item, $any($event.target).value)">
                       <option value="">🔧 Prestation…</option>
                       @for (svc of services; track svc.id) {
-                        <option [value]="svc.id">{{ svc.name }}{{ svc.estimatedPrice ? ' — ' + svc.estimatedPrice + ' €' : '' }}</option>
+                        <option [value]="svc.id">
+                          {{ svc.name }}{{ svc.estimatedPrice ? ' — ' + svc.estimatedPrice + ' €' : '' }}
+                        </option>
                       }
                     </select>
                   }
@@ -80,9 +100,11 @@
               </div>
             }
           }
+
         </div>
       }
-      <button type="button" class="btn btn-ghost btn-sm" (click)="addItem(group.category)">+ Ajouter un point</button>
+      <button type="button" class="btn btn-ghost btn-sm add-point-btn"
+              (click)="addItem(group.category)">+ Ajouter un point</button>
     </div>
   }
 
@@ -91,25 +113,31 @@
     <h3>Ajouter un point hors catégorie</h3>
     <div class="add-item-row">
       @for (cat of categories; track cat.value) {
-        <button type="button" class="btn btn-ghost btn-sm" (click)="addItem(cat.value)">+ {{ cat.label }}</button>
+        <button type="button" class="btn btn-ghost btn-sm" (click)="addItem(cat.value)">
+          + {{ cat.label }}
+        </button>
       }
     </div>
   </div>
 
-  <!-- Actions -->
-  <div class="detail-actions">
+  <!-- Espace pour que la sticky-bar ne masque pas le dernier contenu -->
+  <div class="sticky-spacer"></div>
+
+  <!-- Barre d'actions sticky (reste visible au-dessus de la bottom-nav) -->
+  <div class="sticky-actions">
     <button class="btn btn-primary" (click)="saveReport()" [disabled]="saving">
-      {{ saving ? 'Enregistrement...' : 'Enregistrer le rapport' }}
+      {{ saving ? 'Enregistrement…' : '💾 Enregistrer' }}
     </button>
     @if (report?.id) {
       <button class="btn btn-secondary" (click)="sendToClient()" [disabled]="sendingEmail">
-        {{ sendingEmail ? 'Envoi...' : '📧 Envoyer au client' }}
+        {{ sendingEmail ? 'Envoi…' : '📧 Envoyer au client' }}
       </button>
     }
     @if (hasOrangeOrRed && report?.id) {
       <button class="btn btn-warning" (click)="generateQuote()" [disabled]="generatingQuote">
-        {{ generatingQuote ? 'Création...' : '📋 Devis en un clic' }}
+        {{ generatingQuote ? 'Création…' : '📋 Devis en un clic' }}
       </button>
     }
   </div>
+
 }

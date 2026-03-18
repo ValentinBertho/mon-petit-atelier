@@ -1041,25 +1041,38 @@ $sidebar-width: 252px;
     display: flex;
   }
 
-  // Hide desktop top header on mobile
+  // ── Top header mobile (PWA) ─────────────────────────────────────────────
+  // Affiché sur mobile — son fond crée un backdrop solide derrière la barre
+  // de statut iOS (black-translucent). Le safe-area-inset-top pousse le
+  // contenu sous les icônes de statut sans les masquer.
   .top-header {
-    display: none;
+    display: flex;
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-top: env(safe-area-inset-top, 0px);
+    height: calc(50px + env(safe-area-inset-top, 0px));
+    min-height: calc(50px + env(safe-area-inset-top, 0px));
   }
+
+  // Le hamburger est inutile : la bottom-nav a déjà le bouton "Menu"
+  .mobile-menu-btn { display: none; }
+
+  // Afficher le nom de l'appli dans la barre top
+  .header-brand-mobile { display: block; }
+
+  // Avatar uniquement (nom + chevron cachés → gain d'espace)
+  .header-user-name,
+  .dropdown-arrow { display: none; }
 
   // Show bottom nav
   .bottom-nav {
     display: flex;
   }
 
-  // Content fills full height, no top header offset
+  // Contenu : le top-header gère le safe-area-top, bottom-nav gère le bas
   .main-content {
-    // top: safe-area (notch) + 16px breathing room
-    // bottom: bottom-nav height + safe-area + 20px so buttons are never hidden
-    padding:
-      calc(env(safe-area-inset-top, 0px) + 16px)
-      16px
-      calc(62px + env(safe-area-inset-bottom, 0px) + 24px);
-    overflow-x: clip; // clip instead of hidden — doesn't create a new stacking context
+    padding: 16px 16px calc(62px + env(safe-area-inset-bottom, 0px) + 24px);
+    overflow-x: clip;
   }
 
   // Always show logout button on mobile (no hover on touch)
