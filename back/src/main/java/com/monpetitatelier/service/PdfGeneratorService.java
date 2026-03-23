@@ -11,11 +11,15 @@ import com.monpetitatelier.entity.*;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
 import java.io.ByteArrayOutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Base64;
 import java.util.Map;
 
@@ -26,6 +30,12 @@ public class PdfGeneratorService {
 
     private final TemplateEngine templateEngine;
     private final AppProperties appProperties;
+
+    @Value("${app.upload.dir:uploads}")
+    private String uploadDir;
+
+    @Value("${app.upload.base-url:/api/uploads}")
+    private String uploadBaseUrl;
 
     public byte[] generateRepairOrderPdf(RepairOrder repairOrder) {
         try {
@@ -47,6 +57,8 @@ public class PdfGeneratorService {
             context.setVariable("totalLabor", repairOrder.getTotalLabor());
             context.setVariable("totalAmount", repairOrder.getTotalAmount());
             context.setVariable("clientSignatureUrl", repairOrder.getClientSignatureUrl());
+            context.setVariable("logoDataUrl", resolveLogoDataUrl(
+                    repairOrder.getGarage() != null ? repairOrder.getGarage().getLogoUrl() : null));
 
             // Render HTML
             String html = templateEngine.process("pdf/repair-order", context);
@@ -74,6 +86,8 @@ public class PdfGeneratorService {
             context.setVariable("totalHt", quote.getTotalHt());
             context.setVariable("totalTva", quote.getTotalTva());
             context.setVariable("totalTtc", quote.getTotalTtc());
+            context.setVariable("logoDataUrl", resolveLogoDataUrl(
+                    quote.getGarage() != null ? quote.getGarage().getLogoUrl() : null));
 
             // Render HTML
             String html = templateEngine.process("pdf/quote", context);
@@ -107,6 +121,8 @@ public class PdfGeneratorService {
             String qrCodeDataUrl = generateQrCodeDataUrl(portalUrl, 160);
             context.setVariable("qrCodeDataUrl", qrCodeDataUrl);
             context.setVariable("portalUrl", portalUrl);
+            context.setVariable("logoDataUrl", resolveLogoDataUrl(
+                    invoice.getGarage() != null ? invoice.getGarage().getLogoUrl() : null));
 
             // Render HTML
             String html = templateEngine.process("pdf/invoice", context);
@@ -115,6 +131,40 @@ public class PdfGeneratorService {
             return convertHtmlToPdf(html);
         } catch (Exception e) {
             throw new RuntimeException("Error generating invoice PDF", e);
+        }
+    }
+
+    /**
+     * Converts a garage logoUrl (relative /api/uploads/... path) to a base64 data URL
+     * so openhtmltopdf can embed it without needing to resolve HTTP requests.
+     * Returns null if the logo cannot be loaded (PDF is still generated without it).
+     */
+    private String resolveLogoDataUrl(String logoUrl) {
+        if (logoUrl == null || logoUrl.isBlank()) return null;
+        try {
+            // Strip the /api/uploads prefix to get just the filename
+            String prefix = uploadBaseUrl.endsWith("/") ? uploadBaseUrl : uploadBaseUrl + "/";
+            String filename;
+            if (logoUrl.startsWith(prefix)) {
+                filename = logoUrl.substring(prefix.length());
+            } else if (logoUrl.contains("/")) {
+                filename = logoUrl.substring(logoUrl.lastIndexOf('/') + 1);
+            } else {
+                filename = logoUrl;
+            }
+            Path filePath = Paths.get(uploadDir, filename);
+            if (!Files.exists(filePath)) return null;
+            byte[] imageBytes = Files.readAllBytes(filePath);
+            String extension = filename.contains(".") ? filename.substring(filename.lastIndexOf('.') + 1).toLowerCase() : "png";
+            String mimeType = switch (extension) {
+                case "jpg", "jpeg" -> "image/jpeg";
+                case "webp" -> "image/webp";
+                default -> "image/png";
+            };
+            return "data:" + mimeType + ";base64," + Base64.getEncoder().encodeToString(imageBytes);
+        } catch (Exception e) {
+            log.warn("Impossible de charger le logo pour le PDF : {}", e.getMessage());
+            return null;
         }
     }
 

@@ -96,7 +96,7 @@
         <table class="header-table">
             <tr>
                 <td class="garage-brand">
-                    <img th:if="${garage.logoUrl}" th:src="${garage.logoUrl}" alt="Logo" style="max-height:60px;max-width:180px;margin-bottom:8px;display:block;" />
+                    <img th:if="${logoDataUrl}" th:src="${logoDataUrl}" alt="Logo" style="max-height:60px;max-width:180px;margin-bottom:8px;display:block;" />
                     <div class="garage-name" th:text="${garage.name}">Mon Garage</div>
                     <div class="garage-tag">Atelier automobile</div>
                     <div class="garage-meta">
