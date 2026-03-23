@@ -1,0 +1,28 @@
+databaseChangeLog:
+  - changeSet:
+      id: 023-add-legal-fields-to-garages
+      author: dev
+      changes:
+        - addColumn:
+            tableName: garages
+            columns:
+              - column:
+                  name: tva_intracommunautaire
+                  type: varchar(30)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: rcs
+                  type: varchar(50)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: rcs_city
+                  type: varchar(100)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: capital_social
+                  type: varchar(50)
+                  constraints:
+                    nullable: true

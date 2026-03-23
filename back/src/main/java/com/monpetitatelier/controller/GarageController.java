@@ -43,6 +43,10 @@ public class GarageController {
                 .logoUrl(request.getLogoUrl())
                 .subscriptionPlan(request.getSubscriptionPlan())
                 .defaultTvaRate(request.getDefaultTvaRate())
+                .tvaIntracommunautaire(request.getTvaIntracommunautaire())
+                .rcs(request.getRcs())
+                .rcsCity(request.getRcsCity())
+                .capitalSocial(request.getCapitalSocial())
                 .build();
 
         garage.setAllowedTvaRatesList(request.getAllowedTvaRates());
@@ -73,6 +77,10 @@ public class GarageController {
                 .logoUrl(request.getLogoUrl())
                 .subscriptionPlan(request.getSubscriptionPlan())
                 .defaultTvaRate(request.getDefaultTvaRate())
+                .tvaIntracommunautaire(request.getTvaIntracommunautaire())
+                .rcs(request.getRcs())
+                .rcsCity(request.getRcsCity())
+                .capitalSocial(request.getCapitalSocial())
                 .build();
 
         garage.setAllowedTvaRatesList(request.getAllowedTvaRates());
@@ -145,6 +153,10 @@ public class GarageController {
                 .subscriptionPlan(garage.getSubscriptionPlan())
                 .defaultTvaRate(garage.getDefaultTvaRate())
                 .allowedTvaRates(garage.getAllowedTvaRatesList())
+                .tvaIntracommunautaire(garage.getTvaIntracommunautaire())
+                .rcs(garage.getRcs())
+                .rcsCity(garage.getRcsCity())
+                .capitalSocial(garage.getCapitalSocial())
                 .createdAt(garage.getCreatedAt())
                 .build();
     }

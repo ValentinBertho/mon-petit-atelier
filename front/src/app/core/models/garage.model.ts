@@ -18,6 +18,10 @@ export interface Garage {
   subscriptionPlan: string;
   defaultTvaRate: number;
   allowedTvaRates: number[];
+  tvaIntracommunautaire?: string;
+  rcs?: string;
+  rcsCity?: string;
+  capitalSocial?: string;
   createdAt: string;
 }
 

@@ -70,7 +70,11 @@ export class GarageSettingsComponent implements OnInit {
       email: ['', Validators.email],
       description: [''],
       defaultTvaRate: [20, [Validators.required, Validators.min(0)]],
-      allowedTvaRatesInput: ['20,10,5.5,0', Validators.required]
+      allowedTvaRatesInput: ['20,10,5.5,0', Validators.required],
+      tvaIntracommunautaire: [''],
+      rcs: [''],
+      rcsCity: [''],
+      capitalSocial: ['']
     });
 
     this.serviceForm = this.fb.group({
