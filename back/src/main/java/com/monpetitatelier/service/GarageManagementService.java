@@ -89,6 +89,18 @@ public class GarageManagementService {
         if (updates.getAllowedTvaRates() != null) {
             garage.setAllowedTvaRates(updates.getAllowedTvaRates());
         }
+        if (updates.getTvaIntracommunautaire() != null) {
+            garage.setTvaIntracommunautaire(updates.getTvaIntracommunautaire());
+        }
+        if (updates.getRcs() != null) {
+            garage.setRcs(updates.getRcs());
+        }
+        if (updates.getRcsCity() != null) {
+            garage.setRcsCity(updates.getRcsCity());
+        }
+        if (updates.getCapitalSocial() != null) {
+            garage.setCapitalSocial(updates.getCapitalSocial());
+        }
 
         return garageRepository.save(garage);
     }

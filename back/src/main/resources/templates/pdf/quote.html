@@ -248,6 +248,12 @@
             <span th:if="${garage.addressLine2}" th:text="${' — ' + garage.addressLine2}"></span>
             — <span th:text="${garage.zipCode + ' ' + garage.city}"></span>
         </div>
+        <div th:if="${not #strings.isEmpty(garage.tvaIntracommunautaire)}">
+            TVA intracommunautaire : <span th:text="${garage.tvaIntracommunautaire}"></span>
+        </div>
+        <div th:if="${not #strings.isEmpty(garage.rcs)}">
+            RCS <span th:if="${not #strings.isEmpty(garage.rcsCity)}" th:text="${garage.rcsCity + ' '}"></span><span th:text="${garage.rcs}"></span><span th:if="${not #strings.isEmpty(garage.capitalSocial)}"> — Capital social : <span th:text="${garage.capitalSocial}"></span></span>
+        </div>
     </div>
 
 </div>

@@ -48,5 +48,13 @@ public class GarageResponse {
 
     private List<BigDecimal> allowedTvaRates;
 
+    private String tvaIntracommunautaire;
+
+    private String rcs;
+
+    private String rcsCity;
+
+    private String capitalSocial;
+
     private LocalDateTime createdAt;
 }

@@ -39,4 +39,12 @@ public class GarageRequest {
     private BigDecimal defaultTvaRate;
 
     private List<BigDecimal> allowedTvaRates;
+
+    private String tvaIntracommunautaire;
+
+    private String rcs;
+
+    private String rcsCity;
+
+    private String capitalSocial;
 }

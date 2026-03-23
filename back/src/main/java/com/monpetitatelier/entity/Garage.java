@@ -72,6 +72,18 @@ public class Garage extends BaseEntity {
     @Builder.Default
     private String allowedTvaRates = "20.00,10.00,5.50,0.00";
 
+    @Column(name = "tva_intracommunautaire")
+    private String tvaIntracommunautaire;
+
+    @Column(name = "rcs")
+    private String rcs;
+
+    @Column(name = "rcs_city")
+    private String rcsCity;
+
+    @Column(name = "capital_social")
+    private String capitalSocial;
+
     @OneToMany(mappedBy = "garage", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<User> users = new ArrayList<>();
