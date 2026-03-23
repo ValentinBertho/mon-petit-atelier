@@ -17,6 +17,8 @@ import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
 import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -135,16 +137,20 @@ public class PdfGeneratorService {
     }
 
     /**
-     * Converts a garage logoUrl (relative /api/uploads/... path) to a base64 data URL
-     * so openhtmltopdf can embed it without needing to resolve HTTP requests.
-     * Returns null if the logo cannot be loaded (PDF is still generated without it).
+     * Converts a garage logoUrl to a base64 data URL so openhtmltopdf can embed it.
+     * Strategy:
+     *   1. Extract the filename and try to read from the local upload directory (fastest).
+     *   2. If the file is not found locally AND the logoUrl is an absolute HTTP(S) URL,
+     *      fetch the image over HTTP (handles production environments where the upload dir
+     *      is a Docker volume mapped to a different path, or a CDN URL).
+     * Returns null if the logo cannot be loaded — the PDF is still generated without it.
      */
     private String resolveLogoDataUrl(String logoUrl) {
         if (logoUrl == null || logoUrl.isBlank()) return null;
         try {
-            // Strip the /api/uploads prefix to get just the filename
-            String prefix = uploadBaseUrl.endsWith("/") ? uploadBaseUrl : uploadBaseUrl + "/";
+            // Determine the filename (last path segment)
             String filename;
+            String prefix = uploadBaseUrl.endsWith("/") ? uploadBaseUrl : uploadBaseUrl + "/";
             if (logoUrl.startsWith(prefix)) {
                 filename = logoUrl.substring(prefix.length());
             } else if (logoUrl.contains("/")) {
@@ -152,18 +158,40 @@ public class PdfGeneratorService {
             } else {
                 filename = logoUrl;
             }
-            Path filePath = Paths.get(uploadDir, filename);
-            if (!Files.exists(filePath)) return null;
-            byte[] imageBytes = Files.readAllBytes(filePath);
-            String extension = filename.contains(".") ? filename.substring(filename.lastIndexOf('.') + 1).toLowerCase() : "png";
+
+            String extension = filename.contains(".")
+                    ? filename.substring(filename.lastIndexOf('.') + 1).toLowerCase() : "png";
             String mimeType = switch (extension) {
                 case "jpg", "jpeg" -> "image/jpeg";
                 case "webp" -> "image/webp";
                 default -> "image/png";
             };
-            return "data:" + mimeType + ";base64," + Base64.getEncoder().encodeToString(imageBytes);
+
+            // 1. Try local filesystem first
+            Path filePath = Paths.get(uploadDir, filename);
+            if (Files.exists(filePath)) {
+                byte[] bytes = Files.readAllBytes(filePath);
+                return "data:" + mimeType + ";base64," + Base64.getEncoder().encodeToString(bytes);
+            }
+
+            // 2. Fallback: fetch via HTTP (absolute URL or reconstruct from localhost)
+            String fetchUrl;
+            if (logoUrl.startsWith("http://") || logoUrl.startsWith("https://")) {
+                fetchUrl = logoUrl;
+            } else {
+                // Relative URL → reconstruct as localhost
+                String contextPath = "/api";
+                String relativePath = logoUrl.startsWith(contextPath)
+                        ? logoUrl.substring(contextPath.length()) : logoUrl;
+                fetchUrl = "http://localhost:8080" + contextPath + relativePath;
+            }
+            try (InputStream in = URI.create(fetchUrl).toURL().openStream()) {
+                byte[] bytes = in.readAllBytes();
+                return "data:" + mimeType + ";base64," + Base64.getEncoder().encodeToString(bytes);
+            }
+
         } catch (Exception e) {
-            log.warn("Impossible de charger le logo pour le PDF : {}", e.getMessage());
+            log.warn("Impossible de charger le logo pour le PDF (url={}) : {}", logoUrl, e.getMessage());
             return null;
         }
     }
