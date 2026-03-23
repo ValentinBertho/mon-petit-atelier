@@ -319,8 +319,11 @@
   font-weight: 600;
   color: #111827;
   text-decoration: none;
+}
 
-  a& { color: var(--primary); &:hover { text-decoration: underline; } }
+a.tl-title {
+  color: var(--primary);
+  &:hover { text-decoration: underline; }
 }
 
 .tl-sub {
