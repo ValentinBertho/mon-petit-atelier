@@ -52,3 +52,6 @@ databaseChangeLog:
 
   - include:
       file: db/changelog/changes/021-add-vehicle-dates-to-repair-orders.yaml
+
+  - include:
+      file: db/changelog/changes/022-create-push-subscriptions.yaml

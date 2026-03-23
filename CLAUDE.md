@@ -186,10 +186,10 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (mars 2026 — v0.3.0 / frontend 1.2.0)
+### État actuel (mars 2026 — v0.4.0 / frontend 1.3.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- 17 migrations Liquibase appliquées (001 → 017)
+- 22 migrations Liquibase appliquées (001 → 022)
 - Toutes les fonctionnalités core implémentées
 
 ### Dernières évolutions significatives
@@ -203,6 +203,12 @@ mon-petit-atelier/
 - **Duplication de devis** : bouton "Dupliquer" disponible sur la fiche détail d'un devis (quel que soit son statut)
 - **Portail client** : stat-cards cliquables vers les sections correspondantes ; items RDV liés à la fiche détail
 - **Page vitrine garage** : refonte complète — bande de confiance, contacts cliquables (tel/mailto/maps), bouton "Réserver" par prestation, mise en valeur du jour courant dans les horaires, footer d'informations légales
+- **Mode flashcard rapport d'inspection** : inspection item par item en mode plein écran, validation GREEN/ORANGE/RED, progression visible
+- **Photos sur les items d'inspection** : capture photo depuis l'appareil, thumbnail dans l'item, envoyé avec le rapport
+- **Push notifications** : VAPID WebPush backend (nl.martijndwars:web-push), migration 022 `push_subscriptions`, `PushNotificationService`, envoi lors de chaque `notifyGarageStaff`, abonnement automatique à la connexion
+- **Historique véhicule unifié** : timeline consolidée (OR + RDV + factures) chronologique dans la fiche véhicule
+- **Logo garage** : upload dans les paramètres, affiché dans les 3 templates PDF (facture, devis, OR)
+- **Upload de fichiers** : `FileUploadController` (POST `/upload`), service statique, `FileUploadService` Angular
 
 ### Points d'attention connus
 

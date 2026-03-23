@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterOutlet, RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { AuthService } from './core/services/auth.service';
 import { NotificationService } from './core/services/notification.service';
+import { PushNotificationService } from './core/services/push-notification.service';
 import { Notification } from './core/models/notification.model';
 import { AuthResponse } from './core/models/user.model';
 import { ToastContainerComponent } from './shared/components/toast/toast.component';
@@ -21,6 +22,7 @@ export class AppComponent implements OnInit, OnDestroy {
   authService = inject(AuthService);
   private router = inject(Router);
   private notificationService = inject(NotificationService);
+  private pushService = inject(PushNotificationService);
 
   mobileSidebarOpen = false;
   userDropdownOpen = false;
@@ -63,6 +65,7 @@ export class AppComponent implements OnInit, OnDestroy {
       if (user) {
         this.loadUnreadCount();
         this.startPolling();
+        this.pushService.subscribeIfSupported();
       } else {
         this.unreadCount = 0;
         this.stopPolling();

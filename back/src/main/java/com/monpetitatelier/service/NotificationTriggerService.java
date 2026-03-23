@@ -6,6 +6,7 @@ import com.monpetitatelier.entity.enums.NotificationType;
 import com.monpetitatelier.entity.enums.RepairOrderStatus;
 import com.monpetitatelier.entity.enums.UserRole;
 import com.monpetitatelier.repository.UserRepository;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -25,6 +26,7 @@ public class NotificationTriggerService {
     private final NotificationService notificationService;
     private final EmailService emailService;
     private final UserRepository userRepository;
+    private final PushNotificationService pushNotificationService;
 
     private static final DateTimeFormatter DATE_FMT =
             DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -305,6 +307,12 @@ public class NotificationTriggerService {
                     log.warn("Failed to notify garage staff user={}: {}", user.getId(), e.getMessage());
                 }
             }
+        }
+        // Also send push notification to all subscribed devices of this garage
+        try {
+            pushNotificationService.sendToGarageStaff(garage.getId(), title, message);
+        } catch (Exception e) {
+            log.warn("Push notification échoué pour garage={}: {}", garage.getId(), e.getMessage());
         }
     }
 

@@ -8,6 +8,7 @@ import { InspectionReportService } from '../../../core/services/inspection-repor
 import { GarageService } from '../../../core/services/garage.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../shared/components/toast/toast.service';
+import { FileUploadService } from '../../../core/services/file-upload.service';
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
 import {
   InspectionReport,
@@ -32,6 +33,7 @@ export class InspectionReportComponent implements OnInit {
   private garageService = inject(GarageService);
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
+  private fileUploadService = inject(FileUploadService);
 
   repairOrderId = '';
   garageId = '';
@@ -257,6 +259,66 @@ export class InspectionReportComponent implements OnInit {
 
   countAlerts(items: InspectionReportItem[]): number {
     return items.filter(i => i.status === 'ORANGE' || i.status === 'RED').length;
+  }
+
+  // ── Flashcard mode ────────────────────────────────────────────────────────
+  flashcardMode = false;
+  flashcardIndex = 0;
+
+  get flashcardItem(): InspectionReportItem | null {
+    return this.items[this.flashcardIndex] ?? null;
+  }
+
+  startFlashcard(): void {
+    this.flashcardIndex = 0;
+    this.flashcardMode = true;
+  }
+
+  closeFlashcard(): void {
+    this.flashcardMode = false;
+  }
+
+  flashcardSetStatus(status: InspectionItemStatus): void {
+    const item = this.flashcardItem;
+    if (!item) return;
+    this.setStatus(item, status);
+    if (status === 'GREEN') {
+      this.flashcardNext();
+    }
+  }
+
+  flashcardNext(): void {
+    if (this.flashcardIndex < this.items.length - 1) {
+      this.flashcardIndex++;
+    } else {
+      this.flashcardMode = false;
+      this.toastService.success('Inspection terminée !');
+    }
+  }
+
+  flashcardPrev(): void {
+    if (this.flashcardIndex > 0) this.flashcardIndex--;
+  }
+
+  // ── Photo upload ──────────────────────────────────────────────────────────
+  uploadingPhotoIndex: number | null = null;
+
+  uploadPhoto(item: InspectionReportItem, event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    const idx = this.items.indexOf(item);
+    this.uploadingPhotoIndex = idx;
+    this.fileUploadService.upload(file).subscribe({
+      next: (url) => {
+        item.photoUrl = url;
+        this.uploadingPhotoIndex = null;
+      },
+      error: () => {
+        this.uploadingPhotoIndex = null;
+        this.toastService.error('Erreur lors de l\'upload de la photo.');
+      }
+    });
   }
 
   getCategoryLabel(cat: string): string {

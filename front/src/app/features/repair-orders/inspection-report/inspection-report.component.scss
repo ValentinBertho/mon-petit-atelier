@@ -228,6 +228,64 @@
 // Bouton "+ Ajouter un point" (bas de chaque catégorie)
 .add-point-btn { margin-top: 4px; }
 
+// Photo upload
+.item-photo-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.btn-photo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  background: #F3F4F6;
+  border: 1.5px dashed #D1D5DB;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12px;
+  color: #6B7280;
+  transition: all 0.15s;
+
+  &:hover { border-color: #9CA3AF; background: #E5E7EB; }
+  &.uploading { opacity: 0.6; cursor: wait; }
+}
+
+.photo-preview {
+  position: relative;
+  display: inline-flex;
+  border-radius: 8px;
+  overflow: hidden;
+
+  .photo-thumb {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1.5px solid #E5E7EB;
+  }
+
+  .btn-remove-photo {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    background: rgba(0,0,0,0.6);
+    border: none;
+    color: white;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    font-size: 9px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+}
+
 // Boutons d'ajout hors catégorie
 .add-item-row {
   display: flex;
@@ -348,5 +406,128 @@
       white-space: nowrap;
       padding: 0 10px;
     }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Mode flashcard
+// ---------------------------------------------------------------------------
+.flashcard-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: #111827;
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+}
+
+.flashcard-close {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px 8px;
+}
+
+.btn-close-flashcard {
+  background: rgba(255,255,255,0.1);
+  border: none;
+  color: #9CA3AF;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  cursor: pointer;
+  &:hover { color: white; }
+}
+
+.flashcard-progress {
+  font-size: 13px;
+  color: #6B7280;
+  font-weight: 600;
+}
+
+.flashcard-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 24px 16px;
+  gap: 16px;
+}
+
+.flashcard-category {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: #6B7280;
+}
+
+.flashcard-label {
+  font-size: 28px;
+  font-weight: 700;
+  color: white;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.flashcard-photo {
+  width: 100%;
+  max-width: 360px;
+  max-height: 200px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 2px solid #374151;
+}
+
+.flashcard-notes {
+  width: 100%;
+  max-width: 400px;
+  background: #1F2937;
+  border-color: #374151;
+  color: white;
+  &::placeholder { color: #6B7280; }
+}
+
+.flashcard-actions {
+  display: flex;
+  gap: 10px;
+  padding: 0 16px 16px;
+}
+
+.fc-btn {
+  flex: 1;
+  min-height: 56px;
+  border: none;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.1s;
+  &:active { transform: scale(0.97); }
+
+  &.fc-green  { background: #22C55E; color: white; }
+  &.fc-orange { background: #F59E0B; color: white; }
+  &.fc-red    { background: #EF4444; color: white; }
+}
+
+.flashcard-nav {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 16px 16px;
+  gap: 8px;
+
+  .btn { color: #9CA3AF; }
+}
+
+.flashcard-progress-bar {
+  height: 4px;
+  background: #1F2937;
+
+  .flashcard-progress-fill {
+    height: 100%;
+    background: #22C55E;
+    transition: width 0.3s;
   }
 }

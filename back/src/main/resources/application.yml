@@ -44,6 +44,13 @@ app:
     resend-base-url: ${RESEND_BASE_URL:https://api.resend.com}
   frontend:
     url: ${FRONTEND_URL:http://localhost:4200}
+  upload:
+    dir: ${UPLOAD_DIR:uploads}
+    base-url: ${UPLOAD_BASE_URL:/api/uploads}
+  push:
+    vapid-public-key: ${VAPID_PUBLIC_KEY:BJVPS4lAvVmygXWdVuojOp8XuRTxheVRFg8dAjRSpd6X5IDf5OXTuV6EE-lVhQilx6mvdxv_PPWHspkluTccox0}
+    vapid-private-key: ${VAPID_PRIVATE_KEY:ps2Tc9j1PGFyv2DS0uemoRgSWUiT1oOzgpp2y2J_JIs}
+    subject: ${PUSH_SUBJECT:mailto:noreply@monpetitatelier.com}
 
 # Actuator - endpoints secured in SecurityConfig (health+info public, rest ADMIN-only)
 management:
