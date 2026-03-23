@@ -6,6 +6,7 @@ import { QRCodeModule } from 'angularx-qrcode';
 import { GarageService } from '../../../core/services/garage.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../shared/components/toast/toast.service';
+import { FileUploadService } from '../../../core/services/file-upload.service';
 import { Garage, GarageServiceModel, WorkshopCatalogItem } from '../../../core/models/garage.model';
 import { MechanicSettingsComponent } from '../mechanic-settings/mechanic-settings.component';
 import { AvailabilitySettingsComponent } from '../availability-settings/availability-settings.component';
@@ -27,6 +28,7 @@ export class GarageSettingsComponent implements OnInit {
   private garageService = inject(GarageService);
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
+  private fileUploadService = inject(FileUploadService);
 
   form!: FormGroup;
   serviceForm!: FormGroup;
@@ -43,6 +45,8 @@ export class GarageSettingsComponent implements OnInit {
 
   error = '';
   success = '';
+
+  uploadingLogo = false;
 
   editingServiceId: string | null = null;
   showServiceForm = false;
@@ -171,6 +175,7 @@ export class GarageSettingsComponent implements OnInit {
     this.garageService
       .updateGarage(garageId, {
         ...raw,
+        logoUrl: this.garage?.logoUrl,
         allowedTvaRates: this.allowedTvaRates
       })
       .subscribe({
@@ -187,6 +192,34 @@ export class GarageSettingsComponent implements OnInit {
           this.toastService.error(err.error?.message || 'Erreur lors de la mise à jour.');
         }
       });
+  }
+
+  uploadLogo(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    this.uploadingLogo = true;
+    this.fileUploadService.upload(file).subscribe({
+      next: (url) => {
+        this.uploadingLogo = false;
+        const garageId = this.authService.getGarageId();
+        if (!garageId || !this.garage) return;
+        this.garageService.updateGarage(garageId, { ...this.form.value, logoUrl: url, allowedTvaRates: this.allowedTvaRates }).subscribe({
+          next: (g) => { this.garage = g; this.toastService.success('Logo mis à jour.'); },
+          error: () => this.toastService.error('Erreur lors de la sauvegarde du logo.')
+        });
+      },
+      error: () => { this.uploadingLogo = false; this.toastService.error('Erreur lors de l\'upload du logo.'); }
+    });
+  }
+
+  removeLogo(): void {
+    const garageId = this.authService.getGarageId();
+    if (!garageId || !this.garage) return;
+    this.garageService.updateGarage(garageId, { ...this.form.value, logoUrl: null, allowedTvaRates: this.allowedTvaRates }).subscribe({
+      next: (g) => { this.garage = g; this.toastService.success('Logo supprimé.'); },
+      error: () => this.toastService.error('Erreur lors de la suppression du logo.')
+    });
   }
 
   setTab(tab: 'info' | 'services' | 'catalog' | 'mechanics' | 'availabilities' | 'closures' | 'automations' | 'inspection-template'): void {

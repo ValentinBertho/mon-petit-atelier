@@ -146,26 +146,13 @@
 
 
 
+  <!-- Historique unifié timeline -->
   <div class="card">
-    <div class="card-header"><h3>Historique consolidé véhicule</h3></div>
-    <div class="text-sm">
-      <p><strong>RDV:</strong> {{ history.appointments?.length || 0 }} · <strong>OR:</strong> {{ history.repairOrders?.length || 0 }} · <strong>Factures:</strong> {{ history.invoices?.length || 0 }}</p>
-      @if (history.appointments?.length) {
-        <p>Dernier RDV: {{ history.appointments[0].date | date:'dd/MM/yyyy HH:mm' }} - {{ history.appointments[0].service }}</p>
-      }
-      @if (history.invoices?.length) {
-        <p>Dernière facture: {{ history.invoices[0].invoiceNumber }} ({{ history.invoices[0].totalTtc | currency:'EUR' }})</p>
-      }
-    </div>
-  </div>
-
-  <!-- Repair Orders History -->
-  <div class="card history-card">
     <div class="card-header">
-      <h3>
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-        Historique des réparations ({{ repairOrders.length }})
-      </h3>
+      <h3>Historique</h3>
+      @if (!loadingHistory) {
+        <span class="text-muted text-sm">{{ timeline.length }} événement(s)</span>
+      }
     </div>
 
     @if (loadingHistory) {
@@ -176,39 +163,40 @@
     }
 
     @if (!loadingHistory) {
-      @if (repairOrders.length > 0) {
-        <div class="history-list">
-          @for (ro of repairOrders; track ro.id) {
-            <div class="history-item">
-              <div class="history-item-header">
-                <div>
-                  <a [routerLink]="['/repair-orders', ro.id]" class="history-item-title">OR {{ ro.orderNumber }}</a>
-                  <p class="history-item-date">{{ formatDate(ro.createdAt) }}</p>
+      @if (timeline.length > 0) {
+        <div class="timeline">
+          @for (event of timeline; track $index) {
+            <div class="tl-item" [attr.data-type]="event.type">
+              <div class="tl-dot"></div>
+              <div class="tl-content">
+                <div class="tl-header">
+                  <div>
+                    @if (event.link) {
+                      <a [routerLink]="event.link" class="tl-title">{{ event.title }}</a>
+                    } @else {
+                      <span class="tl-title">{{ event.title }}</span>
+                    }
+                    @if (event.subtitle) {
+                      <span class="tl-sub">{{ event.subtitle }}</span>
+                    }
+                  </div>
+                  <div class="tl-right">
+                    <span class="tl-date">{{ formatShortDate(event.date) }}</span>
+                    @if (event.amount != null && event.amount > 0) {
+                      <span class="tl-amount">{{ event.amount | number:'1.2-2' }} €</span>
+                    }
+                  </div>
                 </div>
-                <span class="status-badge" [ngClass]="getStatusClass(ro.status)">{{ getStatusLabel(ro.status) }}</span>
-              </div>
-              @if (ro.description) {
-                <p class="history-item-description">{{ ro.description }}</p>
-              }
-              <div class="history-item-footer">
-                <span class="history-item-info">
-                  @if (ro.mileageAtEntry) {
-                    🔢 {{ ro.mileageAtEntry | number }} km
-                  }
-                  @if (ro.laborHours) {
-                    · {{ ro.laborHours }}h M.O.
-                  }
-                </span>
-                <span class="history-item-amount">{{ ro.totalAmount | number:'1.2-2' }} €</span>
+                @if (event.meta) {
+                  <span class="tl-meta">{{ event.meta }}</span>
+                }
               </div>
             </div>
           }
         </div>
       } @else {
-        <div class="empty-state">
-          <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-          <h3>Aucune réparation</h3>
-          <p>Ce véhicule n'a pas encore d'ordre de réparation.</p>
+        <div class="empty-state" style="padding: 32px 16px;">
+          <p class="text-muted">Aucun historique pour ce véhicule.</p>
         </div>
       }
     }

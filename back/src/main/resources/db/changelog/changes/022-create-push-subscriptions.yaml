@@ -1,0 +1,43 @@
+databaseChangeLog:
+  - changeSet:
+      id: 022-create-push-subscriptions
+      author: system
+      changes:
+        - createTable:
+            tableName: push_subscriptions
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_push_sub_user
+                    references: users(id)
+                    deleteCascade: true
+              - column:
+                  name: endpoint
+                  type: VARCHAR(512)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: p256dh
+                  type: VARCHAR(256)
+              - column:
+                  name: auth_key
+                  type: VARCHAR(64)
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  defaultValueComputed: NOW()
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+                  defaultValueComputed: NOW()

@@ -162,6 +162,28 @@
         </div>
       </div>
 
+      <!-- Logo du garage -->
+      <div class="form-group logo-section">
+        <label>Logo du garage</label>
+        <div class="logo-upload-area">
+          @if (garage?.logoUrl) {
+            <div class="logo-preview">
+              <img [src]="garage!.logoUrl" alt="Logo" class="logo-img" />
+              <button type="button" class="btn btn-sm btn-ghost" (click)="removeLogo()">Supprimer</button>
+            </div>
+          } @else {
+            <div class="logo-placeholder">
+              <span>Aucun logo</span>
+            </div>
+          }
+          <label class="btn btn-secondary btn-sm logo-upload-btn" [class.uploading]="uploadingLogo">
+            <input type="file" accept="image/*" (change)="uploadLogo($event)" style="display:none" [disabled]="uploadingLogo" />
+            {{ uploadingLogo ? '⏳ Upload…' : '📂 Changer le logo' }}
+          </label>
+          <small class="text-secondary">Formats : JPG, PNG, WebP. Affiché sur les PDF.</small>
+        </div>
+      </div>
+
       <div class="form-actions">
         <button type="submit" class="btn btn-primary" [disabled]="saving || form.invalid">
           {{ saving ? 'Enregistrement...' : 'Enregistrer les modifications' }}

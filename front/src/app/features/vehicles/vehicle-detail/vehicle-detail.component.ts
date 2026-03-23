@@ -1,4 +1,16 @@
 import { Component, OnInit, inject } from '@angular/core';
+
+interface TimelineEvent {
+  type: 'repair' | 'appointment' | 'invoice';
+  date: string;
+  title: string;
+  subtitle: string;
+  status: string;
+  link?: any[];
+  amount?: number;
+  meta?: string;
+}
+
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { VehicleService } from '../../../core/services/vehicle.service';
@@ -111,6 +123,46 @@ export class VehicleDetailComponent implements OnInit {
       month: '2-digit',
       year: 'numeric'
     });
+  }
+
+  get timeline(): TimelineEvent[] {
+    const events: TimelineEvent[] = [];
+
+    for (const ro of this.repairOrders) {
+      events.push({
+        type: 'repair',
+        date: ro.createdAt,
+        title: `OR ${ro.orderNumber}`,
+        subtitle: ro.description || '',
+        status: ro.status,
+        link: ['/repair-orders', ro.id],
+        amount: ro.totalAmount,
+        meta: ro.mileageAtEntry ? `${ro.mileageAtEntry.toLocaleString('fr-FR')} km` : undefined
+      });
+    }
+
+    for (const appt of (this.history.appointments || [])) {
+      events.push({
+        type: 'appointment',
+        date: appt.date || appt.startTime,
+        title: appt.service || 'Rendez-vous',
+        subtitle: appt.status || '',
+        status: appt.status
+      });
+    }
+
+    for (const inv of (this.history.invoices || [])) {
+      events.push({
+        type: 'invoice',
+        date: inv.createdAt || inv.date,
+        title: `Facture ${inv.invoiceNumber}`,
+        subtitle: inv.status || '',
+        status: inv.status,
+        amount: inv.totalTtc
+      });
+    }
+
+    return events.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   }
 
   isOverdue(dateStr: string): boolean {

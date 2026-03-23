@@ -2,6 +2,45 @@
   <app-spinner [center]="true" message="Chargement du rapport..."></app-spinner>
 }
 
+<!-- ── Flashcard mode ──────────────────────────────────────────────────── -->
+@if (flashcardMode && flashcardItem) {
+  <div class="flashcard-overlay">
+    <div class="flashcard-close">
+      <button type="button" class="btn-close-flashcard" (click)="closeFlashcard()">✕ Quitter</button>
+      <span class="flashcard-progress">{{ flashcardIndex + 1 }} / {{ items.length }}</span>
+    </div>
+
+    <div class="flashcard-body">
+      <div class="flashcard-category">{{ getCategoryLabel(flashcardItem.category) }}</div>
+      <div class="flashcard-label">{{ flashcardItem.label || 'Point d\'inspection' }}</div>
+
+      @if (flashcardItem.photoUrl) {
+        <img [src]="flashcardItem.photoUrl" class="flashcard-photo" alt="Photo" />
+      }
+
+      @if (flashcardItem.status === 'ORANGE' || flashcardItem.status === 'RED') {
+        <input type="text" class="form-control flashcard-notes"
+               [(ngModel)]="flashcardItem.notes" placeholder="Précisez le problème…" />
+      }
+    </div>
+
+    <div class="flashcard-actions">
+      <button type="button" class="fc-btn fc-green" (click)="flashcardSetStatus('GREEN')">✅ Bon état</button>
+      <button type="button" class="fc-btn fc-orange" (click)="flashcardSetStatus('ORANGE')">⚠️ Surveiller</button>
+      <button type="button" class="fc-btn fc-red" (click)="flashcardSetStatus('RED')">🔴 Attention</button>
+    </div>
+
+    <div class="flashcard-nav">
+      <button type="button" class="btn btn-ghost btn-sm" (click)="flashcardPrev()" [disabled]="flashcardIndex === 0">← Précédent</button>
+      <button type="button" class="btn btn-ghost btn-sm" (click)="flashcardNext()">{{ flashcardIndex < items.length - 1 ? 'Suivant →' : 'Terminer' }}</button>
+    </div>
+
+    <div class="flashcard-progress-bar">
+      <div class="flashcard-progress-fill" [style.width.%]="((flashcardIndex + 1) / items.length) * 100"></div>
+    </div>
+  </div>
+}
+
 @if (!loading) {
 
   <!-- En-tête -->
@@ -11,6 +50,10 @@
     @if (report?.sentAt) {
       <span class="badge badge-PAID">Envoyé le {{ report!.sentAt | date:'dd/MM/yyyy HH:mm' }}</span>
     }
+    <button type="button" class="btn btn-secondary btn-sm ms-auto"
+            (click)="startFlashcard()" [disabled]="items.length === 0">
+      ⚡ Mode flashcard
+    </button>
   </div>
 
   <!-- Notes générales -->
@@ -55,7 +98,7 @@
             }
           </div>
 
-          <!-- Ligne 3 : notes & devis (si problème détecté) -->
+          <!-- Ligne 3 : notes, photo & devis (si problème détecté) -->
           @if (item.status !== 'GREEN') {
             <div class="item-notes">
               <input type="text" class="form-control form-control-sm"
@@ -65,6 +108,26 @@
                 <span class="toggle-check"></span>
                 Inclure dans le devis
               </label>
+            </div>
+
+            <!-- Photo upload -->
+            <div class="item-photo-row">
+              @if (item.photoUrl) {
+                <div class="photo-preview">
+                  <img [src]="item.photoUrl" class="photo-thumb" alt="Photo" />
+                  <button type="button" class="btn-remove-photo" (click)="item.photoUrl = undefined" title="Supprimer la photo">✕</button>
+                </div>
+              } @else {
+                <label class="btn-photo" [class.uploading]="uploadingPhotoIndex === items.indexOf(item)">
+                  <input type="file" accept="image/*" capture="environment"
+                         (change)="uploadPhoto(item, $event)" style="display:none" />
+                  @if (uploadingPhotoIndex === items.indexOf(item)) {
+                    <span>⏳ Envoi…</span>
+                  } @else {
+                    <span>📷 Photo</span>
+                  }
+                </label>
+              }
             </div>
 
             <!-- Lien prestation / pièce pour le devis -->
