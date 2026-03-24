@@ -184,6 +184,19 @@
         </button>
       </div>
 
+      <!-- Templates de prestations -->
+      <div class="catalog-row" *ngIf="templates.length > 0">
+        <div class="catalog-row-inner">
+          <select class="form-control catalog-select" [(ngModel)]="selectedTemplateId" [ngModelOptions]="{standalone: true}">
+            <option value="">Appliquer un template…</option>
+            <option *ngFor="let t of templates" [value]="t.id">{{ t.name }}</option>
+          </select>
+          <button type="button" class="btn btn-secondary catalog-add-btn" (click)="applyTemplate()" [disabled]="!selectedTemplateId">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+        </div>
+      </div>
+
       <!-- Catalogue rapide -->
       <div class="catalog-row" *ngIf="catalogItems.length > 0">
         <div class="catalog-row-inner">

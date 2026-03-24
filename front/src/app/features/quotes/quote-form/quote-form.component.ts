@@ -8,6 +8,7 @@ import { ClientService } from '../../../core/services/client.service';
 import { VehicleService } from '../../../core/services/vehicle.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { GarageService } from '../../../core/services/garage.service';
+import { RepairOrderTemplateService, RepairOrderTemplate } from '../../../core/services/repair-order-template.service';
 import { Client } from '../../../core/models/client.model';
 import { Vehicle } from '../../../core/models/vehicle.model';
 import { WorkshopCatalogItem } from '../../../core/models/garage.model';
@@ -27,6 +28,7 @@ export class QuoteFormComponent implements OnInit {
   private clientService = inject(ClientService);
   private vehicleService = inject(VehicleService);
   private garageService = inject(GarageService);
+  private templateService = inject(RepairOrderTemplateService);
   private authService = inject(AuthService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
@@ -39,6 +41,8 @@ export class QuoteFormComponent implements OnInit {
   clients: Client[] = [];
   vehicles: Vehicle[] = [];
   catalogItems: WorkshopCatalogItem[] = [];
+  templates: RepairOrderTemplate[] = [];
+  selectedTemplateId = '';
   tvaOptions: number[] = [20, 10, 5.5, 0];
   defaultTvaRate = 20;
   saving = false;
@@ -103,6 +107,7 @@ export class QuoteFormComponent implements OnInit {
 
     this.garageService.getGarage(garageId).subscribe({ next: (garage) => { this.defaultTvaRate = garage.defaultTvaRate ?? 20; this.tvaOptions = garage.allowedTvaRates?.length ? garage.allowedTvaRates : this.tvaOptions; } });
     this.garageService.getCatalogItems(garageId).subscribe({ next: (items) => this.catalogItems = items });
+    this.templateService.getTemplates(garageId).subscribe({ next: (t) => this.templates = t });
 
     this.clientService.getClients(garageId, 0, 1000).subscribe({
       next: (data) => {
@@ -160,6 +165,19 @@ export class QuoteFormComponent implements OnInit {
   addLine(): void { this.lines.push(this.fb.group({ description: ['', Validators.required], quantity: [1, [Validators.required, Validators.min(1)]], unitPriceHt: [0, [Validators.required, Validators.min(0)]], tvaRate: [this.defaultTvaRate, Validators.required], lineType: ['PART', Validators.required] })); }
   addFromCatalog(item: WorkshopCatalogItem): void { this.lines.push(this.fb.group({ description: [item.name, Validators.required], quantity: [1, [Validators.required, Validators.min(1)]], unitPriceHt: [item.defaultPriceHt, [Validators.required, Validators.min(0)]], tvaRate: [item.tvaRate ?? this.defaultTvaRate, Validators.required], lineType: [item.lineType || 'PART', Validators.required] })); }
   addSelectedCatalog(): void { const item = this.catalogItems.find(x => x.id === this.selectedCatalogItemId); if (!item) return; this.addFromCatalog(item); this.selectedCatalogItemId = ""; }
+
+  applyTemplate(): void {
+    const tpl = this.templates.find(t => t.id === this.selectedTemplateId);
+    if (!tpl) return;
+    tpl.lines.forEach(l => this.lines.push(this.fb.group({
+      description: [l.description, Validators.required],
+      quantity: [l.quantity ?? 1, [Validators.required, Validators.min(1)]],
+      unitPriceHt: [l.unitPrice ?? 0, [Validators.required, Validators.min(0)]],
+      tvaRate: [l.tvaRate ?? this.defaultTvaRate, Validators.required],
+      lineType: [l.lineType || 'PART', Validators.required]
+    })));
+    this.selectedTemplateId = '';
+  }
   removeLine(index: number): void { this.lines.removeAt(index); }
   getLineHt(index: number): number { const l = this.lines.at(index); return (l.get('quantity')?.value || 0) * (l.get('unitPriceHt')?.value || 0); }
   getLineTtc(index: number): number { const ht = this.getLineHt(index); const tva = this.lines.at(index).get('tvaRate')?.value || 0; return ht * (1 + tva / 100); }
