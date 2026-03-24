@@ -40,7 +40,7 @@
               <tr><th>Désignation</th><th>Qté</th><th>PU HT</th><th>Type</th></tr>
             </thead>
             <tbody>
-              @for (l of t.lines; track $index) {
+              @for (l of t.lines; track l) {
                 <tr>
                   <td>{{ l.description }}</td>
                   <td>{{ l.quantity }}</td>
@@ -71,7 +71,7 @@
 
     <h3 style="margin-top:24px;">Lignes de prestations</h3>
 
-    @for (line of formLines; track $index; let i = $index) {
+    @for (line of formLines; track line; let i = $index) {
       <div class="line-row">
         <input type="text" class="form-control" [(ngModel)]="line.description" placeholder="Désignation">
         <input type="number" class="form-control form-control-sm" [(ngModel)]="line.quantity" min="1" placeholder="Qté">

@@ -186,6 +186,7 @@ public class PdfGeneratorService {
             }
 
             log.warn("Logo file not found: checked local path={} (logoUrl={})", filePath, logoUrl);
+            return null;
 
         } catch (Exception e) {
             log.warn("Impossible de charger le logo pour le PDF (url={}) : {}", logoUrl, e.getMessage());
