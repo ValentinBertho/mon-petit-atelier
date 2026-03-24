@@ -30,6 +30,10 @@ public class FileUploadController {
             return ResponseEntity.badRequest().body(Map.of("error", "Fichier vide"));
         }
 
+        if (file.getSize() > 5 * 1024 * 1024) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Fichier trop volumineux (max 5 Mo)"));
+        }
+
         String contentType = file.getContentType();
         if (contentType == null || !contentType.startsWith("image/")) {
             return ResponseEntity.badRequest().body(Map.of("error", "Seules les images sont acceptées"));
@@ -41,7 +45,7 @@ public class FileUploadController {
                 : ".jpg";
 
         String filename = UUID.randomUUID() + extension;
-        Path uploadPath = Paths.get(uploadDir);
+        Path uploadPath = Paths.get(uploadDir).toAbsolutePath();
         Files.createDirectories(uploadPath);
         Files.copy(file.getInputStream(), uploadPath.resolve(filename));
 

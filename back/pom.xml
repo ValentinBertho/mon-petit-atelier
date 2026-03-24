@@ -13,7 +13,7 @@
 
     <groupId>com.monpetitatelier</groupId>
     <artifactId>mon-petit-atelier</artifactId>
-    <version>0.5.0-SNAPSHOT</version>
+    <version>0.6.0-SNAPSHOT</version>
     <name>Mon Petit Atelier</name>
     <description>Plateforme SaaS de gestion pour garages automobiles</description>
 
@@ -196,6 +196,13 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
+        <!-- Sentry error monitoring -->
+        <dependency>
+            <groupId>io.sentry</groupId>
+            <artifactId>sentry-spring-boot-starter-jakarta</artifactId>
+            <version>7.8.0</version>
         </dependency>
 
         <!-- Dev tools -->

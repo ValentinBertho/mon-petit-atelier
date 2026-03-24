@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (mars 2026 — v0.5.0 / frontend 1.4.0)
+### État actuel (mars 2026 — v0.6.0 / frontend 1.5.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - 25 migrations Liquibase appliquées (001 → 025)
@@ -213,6 +213,9 @@ mon-petit-atelier/
 - **Templates de prestations** : entité `RepairOrderTemplate` + `RepairOrderTemplateLine`, gestion dans `Paramètres > Templates OR` (`/settings/or-templates`), application dans le formulaire OR via dropdown "Appliquer un template"
 - **Relance entretien périodique** : scheduler quotidien à 10h30 (`sendMaintenanceReminders`) basé sur `vehicle.nextServiceDate`, configurable dans `Paramètres > Automatisations` (toggle + nombre de jours), email dédié `sendMaintenanceReminderEmail`
 - **Vue journée du garage** : endpoint `GET /garages/{id}/dashboard/day-overview?date=YYYY-MM-DD` retournant RDV du jour + OR actifs, page Angular `/jour` accessible depuis le tableau de bord
+- **Rate limiting** : `RateLimitingFilter` couvre auth (5/min), /upload (10/min), booking (10/min), public (30/min) — fenêtre glissante de 60 s en mémoire
+- **Sentry** : monitoring erreurs backend (`sentry-spring-boot-starter-jakarta 7.8.0`) et frontend (`@sentry/angular 8`), DSN à configurer via `SENTRY_DSN` (back) et `environment.sentryDsn` (front)
+- **Upload sécurisé** : limite 5 Mo par fichier (Spring multipart + guard explicite dans `FileUploadController`), seules les images acceptées
 
 ### Points d'attention connus
 

@@ -167,28 +167,25 @@ public class PdfGeneratorService {
                 default -> "image/png";
             };
 
-            // 1. Try local filesystem first
-            Path filePath = Paths.get(uploadDir, filename);
+            // 1. Try local filesystem first (use absolute path for reliability in Docker)
+            Path filePath = Paths.get(uploadDir).toAbsolutePath().resolve(filename);
+            log.debug("Looking for logo at: {}", filePath);
             if (Files.exists(filePath)) {
                 byte[] bytes = Files.readAllBytes(filePath);
+                log.debug("Logo loaded from local filesystem: {}", filePath);
                 return "data:" + mimeType + ";base64," + Base64.getEncoder().encodeToString(bytes);
             }
 
-            // 2. Fallback: fetch via HTTP (absolute URL or reconstruct from localhost)
-            String fetchUrl;
+            // 2. Fallback: fetch via HTTP only when logoUrl is an absolute URL
             if (logoUrl.startsWith("http://") || logoUrl.startsWith("https://")) {
-                fetchUrl = logoUrl;
-            } else {
-                // Relative URL → reconstruct as localhost
-                String contextPath = "/api";
-                String relativePath = logoUrl.startsWith(contextPath)
-                        ? logoUrl.substring(contextPath.length()) : logoUrl;
-                fetchUrl = "http://localhost:8080" + contextPath + relativePath;
+                try (InputStream in = URI.create(logoUrl).toURL().openStream()) {
+                    byte[] bytes = in.readAllBytes();
+                    log.debug("Logo loaded via HTTP: {}", logoUrl);
+                    return "data:" + mimeType + ";base64," + Base64.getEncoder().encodeToString(bytes);
+                }
             }
-            try (InputStream in = URI.create(fetchUrl).toURL().openStream()) {
-                byte[] bytes = in.readAllBytes();
-                return "data:" + mimeType + ";base64," + Base64.getEncoder().encodeToString(bytes);
-            }
+
+            log.warn("Logo file not found: checked local path={} (logoUrl={})", filePath, logoUrl);
 
         } catch (Exception e) {
             log.warn("Impossible de charger le logo pour le PDF (url={}) : {}", logoUrl, e.getMessage());

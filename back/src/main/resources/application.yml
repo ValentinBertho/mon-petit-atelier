@@ -18,6 +18,11 @@ spring:
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
 
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
   jackson:
     serialization:
       write-dates-as-timestamps: false
@@ -51,6 +56,12 @@ app:
     vapid-public-key: ${VAPID_PUBLIC_KEY:BJVPS4lAvVmygXWdVuojOp8XuRTxheVRFg8dAjRSpd6X5IDf5OXTuV6EE-lVhQilx6mvdxv_PPWHspkluTccox0}
     vapid-private-key: ${VAPID_PRIVATE_KEY:ps2Tc9j1PGFyv2DS0uemoRgSWUiT1oOzgpp2y2J_JIs}
     subject: ${PUSH_SUBJECT:mailto:noreply@monpetitatelier.com}
+
+sentry:
+  dsn: ${SENTRY_DSN:}
+  traces-sample-rate: 0.2
+  environment: ${SPRING_PROFILES_ACTIVE:dev}
+  enable-tracing: true
 
 # Actuator - endpoints secured in SecurityConfig (health+info public, rest ADMIN-only)
 management:
