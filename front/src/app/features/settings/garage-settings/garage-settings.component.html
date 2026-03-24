@@ -26,6 +26,7 @@
     <button class="tab-btn" [class.active]="activeTab === 'closures'" (click)="setTab('closures')" type="button">Fermetures</button>
     <button class="tab-btn" [class.active]="activeTab === 'automations'" (click)="setTab('automations')" type="button">Automatisations</button>
     <button class="tab-btn" [class.active]="activeTab === 'inspection-template'" (click)="setTab('inspection-template')" type="button">Template contrôle</button>
+    <button class="tab-btn" [class.active]="activeTab === 'or-templates'" (click)="setTab('or-templates')" type="button">Templates OR</button>
   </div>
 
   <div *ngIf="activeTab === 'info'" class="card">
@@ -331,5 +332,9 @@
     <div style="padding: 0 20px 20px;">
       <app-inspection-template-settings></app-inspection-template-settings>
     </div>
+  </div>
+
+  <div *ngIf="activeTab === 'or-templates'">
+    <app-or-template-settings></app-or-template-settings>
   </div>
 </div>

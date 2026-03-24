@@ -71,6 +71,18 @@
 
     <h3 style="margin-top:24px;">Lignes de prestations</h3>
 
+    @if (catalogItems.length > 0) {
+      <div class="catalog-picker">
+        <select class="form-control" [(ngModel)]="selectedCatalogItemId">
+          <option value="">Piocher dans le catalogue atelier…</option>
+          @for (item of catalogItems; track item.id) {
+            <option [value]="item.id">{{ item.name }} · {{ item.defaultPriceHt | number:'1.2-2' }} € HT</option>
+          }
+        </select>
+        <button type="button" class="btn btn-secondary" (click)="addFromCatalog()" [disabled]="!selectedCatalogItemId">Ajouter</button>
+      </div>
+    }
+
     @for (line of formLines; track line; let i = $index) {
       <div class="line-row">
         <input type="text" class="form-control" [(ngModel)]="line.description" placeholder="Désignation">

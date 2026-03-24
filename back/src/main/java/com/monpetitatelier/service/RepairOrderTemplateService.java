@@ -21,10 +21,12 @@ public class RepairOrderTemplateService {
     private final RepairOrderTemplateRepository templateRepository;
     private final GarageRepository garageRepository;
 
+    @Transactional(readOnly = true)
     public List<RepairOrderTemplate> listByGarage(UUID garageId) {
         return templateRepository.findByGarageIdOrderByName(garageId);
     }
 
+    @Transactional(readOnly = true)
     public RepairOrderTemplate getById(UUID id, UUID garageId) {
         return templateRepository.findByIdAndGarageId(id, garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("RepairOrderTemplate", "id", id));
