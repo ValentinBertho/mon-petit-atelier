@@ -57,4 +57,6 @@ public class GarageResponse {
     private String capitalSocial;
 
     private LocalDateTime createdAt;
+
+    private boolean onboardingCompleted;
 }

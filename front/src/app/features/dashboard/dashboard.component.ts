@@ -1,8 +1,9 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { RouterLink, Router } from '@angular/router';
 import { DashboardService } from '../../core/services/dashboard.service';
 import { AuthService } from '../../core/services/auth.service';
+import { GarageService } from '../../core/services/garage.service';
 import { DashboardStats } from '../../core/models/dashboard.model';
 import { ReminderItem, ReminderService } from '../../core/services/reminder.service';
 import {
@@ -31,7 +32,9 @@ import {
 export class DashboardComponent implements OnInit {
   private dashboardService = inject(DashboardService);
   private authService = inject(AuthService);
+  private garageService = inject(GarageService);
   private reminderService = inject(ReminderService);
+  private router = inject(Router);
 
   stats: DashboardStats | null = null;
   loading = true;
@@ -40,7 +43,21 @@ export class DashboardComponent implements OnInit {
   sendingReminders = false;
 
   ngOnInit(): void {
-    this.loadDashboard();
+    const garageId = this.authService.getGarageId();
+    if (garageId) {
+      this.garageService.getGarage(garageId).subscribe({
+        next: (garage) => {
+          if (!garage.onboardingCompleted) {
+            this.router.navigate(['/onboarding']);
+          } else {
+            this.loadDashboard();
+          }
+        },
+        error: () => this.loadDashboard()
+      });
+    } else {
+      this.loadDashboard();
+    }
   }
 
   loadDashboard(): void {

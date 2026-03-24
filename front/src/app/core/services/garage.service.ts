@@ -61,5 +61,9 @@ export class GarageService {
   deleteCatalogItem(garageId: string, itemId: string): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/garages/${garageId}/catalog-items/${itemId}`);
   }
+
+  completeOnboarding(garageId: string): Observable<Garage> {
+    return this.http.post<Garage>(`${this.apiUrl}/garages/${garageId}/complete-onboarding`, {});
+  }
 }
 

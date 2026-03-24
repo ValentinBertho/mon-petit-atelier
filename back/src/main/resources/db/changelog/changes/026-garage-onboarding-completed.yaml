@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: 026-garage-onboarding-completed
+      author: claude
+      changes:
+        - addColumn:
+            tableName: garages
+            columns:
+              - column:
+                  name: onboarding_completed
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false

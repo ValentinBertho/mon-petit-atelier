@@ -84,6 +84,10 @@ public class Garage extends BaseEntity {
     @Column(name = "capital_social")
     private String capitalSocial;
 
+    @Column(name = "onboarding_completed", nullable = false)
+    @Builder.Default
+    private boolean onboardingCompleted = false;
+
     @OneToMany(mappedBy = "garage", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<User> users = new ArrayList<>();
