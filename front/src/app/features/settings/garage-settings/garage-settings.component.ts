@@ -227,7 +227,7 @@ export class GarageSettingsComponent implements OnInit {
     });
   }
 
-  setTab(tab: 'info' | 'services' | 'catalog' | 'mechanics' | 'availabilities' | 'closures' | 'automations' | 'inspection-template'): void {
+  setTab(tab: 'info' | 'services' | 'catalog' | 'mechanics' | 'availabilities' | 'closures' | 'automations' | 'inspection-template' | 'or-templates'): void {
     this.activeTab = tab;
   }
 

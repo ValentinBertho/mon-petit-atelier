@@ -186,13 +186,19 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (mars 2026 — v0.6.0 / frontend 1.5.0)
+### État actuel (mars 2026 — v0.7.0 / frontend 1.6.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - 25 migrations Liquibase appliquées (001 → 025)
 - Toutes les fonctionnalités core implémentées
 
 ### Dernières évolutions significatives
+
+- **Landing page publique** : page d'accueil marketing complète (`/`) avec hero, features grid, pricing 3 plans, FAQ accordéon, footer — route `''` remplacée (n'est plus un redirect vers `/login`)
+- **Page CGU** : conditions générales d'utilisation à `/cgu` (`public/legal/cgu.component.ts`), accessible depuis la landing et le footer
+- **Page d'inscription** : formulaire professionnel à `/inscription` (`public/inscription/`) avec layout 2 colonnes, validation CGU, success screen — remplace le lien "Créer un compte" dans le login
+
+### Anciennes évolutions
 
 - **Verrouillage des devis** : un devis ne peut plus être modifié une fois en statut `SENT`, `REFUSED` ou `EXPIRED` (uniquement `DRAFT` est éditable)
 - **SearchableSelectComponent** : composant de sélection avec filtre intégré (`app-searchable-select`), utilisé pour la sélection client dans les formulaires de RDV, devis et OR
