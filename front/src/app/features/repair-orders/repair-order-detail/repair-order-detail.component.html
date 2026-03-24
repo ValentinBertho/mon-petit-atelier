@@ -60,6 +60,7 @@
     @if (canEditRepairOrder()) {
       <button class="btn btn-ghost" (click)="goToEditRepairOrder()">Modifier l'OR</button>
     }
+    <button class="btn btn-ghost" (click)="duplicateRepairOrder()" [disabled]="duplicating">Dupliquer</button>
     <button class="btn btn-ghost" (click)="downloadPdf()">PDF</button>
   </div>
 
@@ -81,6 +82,7 @@
       @if (canEditRepairOrder()) {
         <button class="btn btn-ghost" (click)="goToEditRepairOrder()">Modifier l'OR</button>
       }
+      <button class="btn btn-ghost" (click)="duplicateRepairOrder()" [disabled]="duplicating">Dupliquer</button>
       <button class="btn btn-ghost" (click)="downloadPdf()">PDF</button>
     </div>
   </details>

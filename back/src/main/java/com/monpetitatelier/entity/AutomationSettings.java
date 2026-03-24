@@ -75,4 +75,13 @@ public class AutomationSettings extends BaseEntity {
     @Column(name = "mot_reminder_days_before", nullable = false)
     @Builder.Default
     private int motReminderDaysBefore = 30;
+
+    // ── Relance entretien périodique ──────────────────────────────────────────
+    @Column(name = "maintenance_reminder_enabled", nullable = false)
+    @Builder.Default
+    private boolean maintenanceReminderEnabled = true;
+
+    @Column(name = "maintenance_reminder_days_before", nullable = false)
+    @Builder.Default
+    private int maintenanceReminderDaysBefore = 30;
 }

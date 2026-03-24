@@ -1,0 +1,97 @@
+<div class="page-header">
+  <div>
+    <h1>Templates d'OR</h1>
+    <p class="subtitle">Créez des modèles de prestations pré-remplis pour accélérer la saisie de vos ordres de réparation.</p>
+  </div>
+  @if (!showForm) {
+    <button class="btn btn-primary" (click)="openCreate()">+ Nouveau template</button>
+  }
+</div>
+
+@if (loading) {
+  <app-spinner [center]="true"></app-spinner>
+}
+
+@if (!loading && !showForm) {
+  @if (templates.length === 0) {
+    <div class="empty-state">
+      <p>Aucun template pour l'instant. Créez un modèle pour pré-remplir rapidement vos OR.</p>
+    </div>
+  }
+
+  <div class="template-list">
+    @for (t of templates; track t.id) {
+      <div class="card template-card">
+        <div class="template-card__header">
+          <div>
+            <strong>{{ t.name }}</strong>
+            @if (t.description) {
+              <p class="template-card__desc">{{ t.description }}</p>
+            }
+          </div>
+          <div class="template-card__actions">
+            <button class="btn btn-sm btn-secondary" (click)="openEdit(t)">Modifier</button>
+            <button class="btn btn-sm btn-danger" (click)="deleteTemplate(t)">Supprimer</button>
+          </div>
+        </div>
+        @if (t.lines.length > 0) {
+          <table class="template-lines-table">
+            <thead>
+              <tr><th>Désignation</th><th>Qté</th><th>PU HT</th><th>Type</th></tr>
+            </thead>
+            <tbody>
+              @for (l of t.lines; track $index) {
+                <tr>
+                  <td>{{ l.description }}</td>
+                  <td>{{ l.quantity }}</td>
+                  <td>{{ l.unitPrice | currency:'EUR':'symbol':'1.2-2' }}</td>
+                  <td>{{ lineTypeLabels[l.lineType] || l.lineType }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    }
+  </div>
+}
+
+@if (showForm) {
+  <div class="card template-form-card">
+    <h2>{{ editingId ? 'Modifier le template' : 'Nouveau template' }}</h2>
+
+    <div class="form-group">
+      <label>Nom du template *</label>
+      <input type="text" class="form-control" [(ngModel)]="formName" placeholder="Ex: Vidange + filtres">
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <input type="text" class="form-control" [(ngModel)]="formDescription" placeholder="Description courte (optionnelle)">
+    </div>
+
+    <h3 style="margin-top:24px;">Lignes de prestations</h3>
+
+    @for (line of formLines; track $index; let i = $index) {
+      <div class="line-row">
+        <input type="text" class="form-control" [(ngModel)]="line.description" placeholder="Désignation">
+        <input type="number" class="form-control form-control-sm" [(ngModel)]="line.quantity" min="1" placeholder="Qté">
+        <input type="number" class="form-control form-control-sm" [(ngModel)]="line.unitPrice" min="0" step="0.01" placeholder="PU HT">
+        <select class="form-control form-control-sm" [(ngModel)]="line.lineType">
+          <option value="PART">Pièce</option>
+          <option value="LABOR">M.O.</option>
+          <option value="OTHER">Autre</option>
+        </select>
+        <button class="btn btn-sm btn-danger" (click)="removeLine(i)">✕</button>
+      </div>
+    }
+
+    <button class="btn btn-secondary" style="margin-top:8px;" (click)="addLine()">+ Ajouter une ligne</button>
+
+    <div class="form-actions">
+      <button class="btn btn-ghost" (click)="cancelForm()">Annuler</button>
+      <button class="btn btn-primary" (click)="saveTemplate()" [disabled]="saving">
+        {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+    </div>
+  </div>
+}

@@ -2,13 +2,20 @@ package com.monpetitatelier.controller;
 
 import com.monpetitatelier.dto.response.AppointmentResponse;
 import com.monpetitatelier.dto.response.DashboardResponse;
+import com.monpetitatelier.dto.response.DayOverviewResponse;
 import com.monpetitatelier.entity.Appointment;
+import com.monpetitatelier.entity.RepairOrder;
+import com.monpetitatelier.entity.enums.RepairOrderStatus;
+import com.monpetitatelier.repository.AppointmentRepository;
+import com.monpetitatelier.repository.RepairOrderRepository;
 import com.monpetitatelier.service.DashboardService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -20,6 +27,8 @@ import java.util.stream.Collectors;
 public class DashboardController {
 
     private final DashboardService dashboardService;
+    private final AppointmentRepository appointmentRepository;
+    private final RepairOrderRepository repairOrderRepository;
 
     @GetMapping
     public ResponseEntity<DashboardResponse> getDashboard(@PathVariable UUID garageId) {
@@ -45,6 +54,46 @@ public class DashboardController {
                 .repairOrderRevenue(stats.repairOrderRevenue())
                 .quoteRevenue(stats.quoteRevenue())
                 .miscRevenue(stats.miscRevenue())
+                .build();
+
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/day-overview")
+    public ResponseEntity<DayOverviewResponse> getDayOverview(@PathVariable UUID garageId,
+                                                               @RequestParam(required = false) String date) {
+        LocalDate day = date != null ? LocalDate.parse(date) : LocalDate.now();
+        LocalDateTime start = day.atStartOfDay();
+        LocalDateTime end = day.atTime(23, 59, 59);
+
+        List<Appointment> appointments = appointmentRepository.findByGarageIdAndStartTimeBetween(garageId, start, end);
+
+        List<RepairOrder> activeOrders = repairOrderRepository.findByGarageId(garageId).stream()
+                .filter(ro -> ro.getStatus() == RepairOrderStatus.DRAFT
+                        || ro.getStatus() == RepairOrderStatus.IN_PROGRESS
+                        || ro.getStatus() == RepairOrderStatus.WAITING_PARTS)
+                .collect(Collectors.toList());
+
+        List<DayOverviewResponse.RepairOrderSummary> orderSummaries = activeOrders.stream()
+                .map(ro -> DayOverviewResponse.RepairOrderSummary.builder()
+                        .id(ro.getId().toString())
+                        .orderNumber(ro.getOrderNumber())
+                        .status(ro.getStatus().name())
+                        .description(ro.getDescription())
+                        .clientFullName(ro.getClient() != null
+                                ? ro.getClient().getFirstName() + " " + ro.getClient().getLastName() : null)
+                        .vehicleInfo(ro.getVehicle() != null
+                                ? ro.getVehicle().getBrand() + " " + ro.getVehicle().getModel()
+                                        + " - " + ro.getVehicle().getRegistrationNumber() : null)
+                        .mechanicFullName(ro.getMechanic() != null
+                                ? ro.getMechanic().getFirstName() + " " + ro.getMechanic().getLastName() : null)
+                        .createdAt(ro.getCreatedAt())
+                        .build())
+                .collect(Collectors.toList());
+
+        DayOverviewResponse response = DayOverviewResponse.builder()
+                .appointments(appointments.stream().map(this::mapToAppointmentResponse).collect(Collectors.toList()))
+                .activeRepairOrders(orderSummaries)
                 .build();
 
         return ResponseEntity.ok(response);

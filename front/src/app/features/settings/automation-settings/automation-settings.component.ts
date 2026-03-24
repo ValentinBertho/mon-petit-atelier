@@ -31,7 +31,9 @@ export class AutomationSettingsComponent implements OnInit {
     invoiceUnpaidReminderJ7: true,
     invoiceUnpaidReminderJ14: true,
     motReminderEnabled: true,
-    motReminderDaysBefore: 30
+    motReminderDaysBefore: 30,
+    maintenanceReminderEnabled: true,
+    maintenanceReminderDaysBefore: 30
   };
 
   loading = false;

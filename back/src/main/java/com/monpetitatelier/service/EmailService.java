@@ -494,6 +494,29 @@ public class EmailService {
         sendEmail(to, subject, html);
     }
 
+    /** Rappel entretien / révision périodique. */
+    public void sendMaintenanceReminderEmail(String to, String firstName, String garageName,
+                                             String vehicleInfo, String serviceDate, String bookingUrl, int daysLeft) {
+        String subject = "Entretien périodique à prévoir - " + vehicleInfo;
+        String urgencyText = daysLeft <= 7 ? "dans " + daysLeft + " jour(s)" : "le " + serviceDate;
+        String html = getEmailTemplate()
+                .replace("{{title}}", "Rappel d'entretien périodique")
+                .replace("{{preheader}}", "L'entretien de votre véhicule est à prévoir prochainement")
+                .replace("{{content}}", String.format("""
+                        <p>Bonjour <strong>%s</strong>,</p>
+                        <p>L'entretien périodique de votre véhicule est prévu <strong>%s</strong>. Pensez à planifier votre révision !</p>
+                        <div class="warning-card">
+                            <div class="info-row"><span class="label">Véhicule</span><span class="value">%s</span></div>
+                            <div class="info-row"><span class="label">Date d'entretien prévue</span><span class="value">%s</span></div>
+                        </div>
+                        <div class="btn-wrapper">
+                            <a href="%s" class="btn" target="_blank">Prendre rendez-vous</a>
+                        </div>
+                        <p style="font-size:13px;color:#6B7280;text-align:center;">%s se fera un plaisir de vous accueillir.</p>
+                        """, firstName, urgencyText, vehicleInfo, serviceDate, bookingUrl, garageName));
+        sendEmail(to, subject, html);
+    }
+
     /** Relance devis avant expiration. */
     public void sendQuoteExpirationReminderEmail(String to, String firstName, String garageName,
                                                   String quoteNumber, String totalTtc, String expiryDate,

@@ -173,6 +173,14 @@ public class RepairOrderController {
         return ResponseEntity.ok(mapToResponse(order));
     }
 
+    @PostMapping("/{id}/duplicate")
+    @Transactional
+    public ResponseEntity<RepairOrderResponse> duplicateRepairOrder(@PathVariable UUID garageId,
+                                                                     @PathVariable UUID id) {
+        RepairOrder duplicated = repairOrderService.duplicateRepairOrder(id, garageId);
+        return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(duplicated));
+    }
+
     @PostMapping("/from-appointment/{appointmentId}")
     @Transactional
     public ResponseEntity<RepairOrderResponse> createFromAppointment(@PathVariable UUID garageId,

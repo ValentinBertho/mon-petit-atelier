@@ -22,6 +22,9 @@ export interface AutomationSettings {
   // CT
   motReminderEnabled: boolean;
   motReminderDaysBefore: number;
+  // Entretien périodique
+  maintenanceReminderEnabled: boolean;
+  maintenanceReminderDaysBefore: number;
 }
 
 @Injectable({ providedIn: 'root' })

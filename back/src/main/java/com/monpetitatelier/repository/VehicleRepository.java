@@ -43,6 +43,10 @@ public interface VehicleRepository extends JpaRepository<Vehicle, UUID> {
     @Query("SELECT v FROM Vehicle v WHERE v.archived = false AND v.nextMotDate = :targetDate AND v.client IS NOT NULL")
     List<Vehicle> findByNextMotDate(@Param("targetDate") LocalDate targetDate);
 
+    /** Vehicles with next service date exactly on the target date (for maintenance reminder). */
+    @Query("SELECT v FROM Vehicle v WHERE v.archived = false AND v.nextServiceDate = :targetDate AND v.client IS NOT NULL")
+    List<Vehicle> findByNextServiceDate(@Param("targetDate") LocalDate targetDate);
+
     /** Count vehicles for a garage with CT due within the next [from, to] range. */
     @Query("SELECT COUNT(v) FROM Vehicle v WHERE v.garage.id = :garageId AND v.archived = false AND v.nextMotDate BETWEEN :from AND :to")
     long countByGarageIdAndNextMotDateBetween(@Param("garageId") UUID garageId,

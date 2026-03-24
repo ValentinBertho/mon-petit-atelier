@@ -1,0 +1,84 @@
+<div class="page-header">
+  <div>
+    <h1>Vue journée</h1>
+    <p class="subtitle">{{ getDateLabel() }}</p>
+  </div>
+  <div class="day-nav">
+    <input type="date" class="form-control" [(ngModel)]="selectedDate" (change)="load()">
+    @if (!isToday()) {
+      <button class="btn btn-secondary" (click)="goToToday()">Aujourd'hui</button>
+    }
+  </div>
+</div>
+
+@if (loading) {
+  <app-spinner [center]="true" message="Chargement..."></app-spinner>
+}
+
+@if (!loading && overview) {
+  <div class="day-grid">
+
+    <!-- Colonne rendez-vous -->
+    <div class="day-col">
+      <div class="day-col__header">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <span>Rendez-vous du jour</span>
+        <span class="day-col__count">{{ overview.appointments.length }}</span>
+      </div>
+
+      @if (overview.appointments.length === 0) {
+        <div class="empty-card">Aucun rendez-vous ce jour.</div>
+      }
+
+      @for (apt of overview.appointments; track apt.id) {
+        <a [routerLink]="['/appointments', apt.id]" class="day-item">
+          <div class="day-item__time">{{ formatTime(apt.startTime) }}</div>
+          <div class="day-item__body">
+            <div class="day-item__name">{{ apt.clientFullName || '—' }}</div>
+            <div class="day-item__sub">{{ apt.vehicleInfo || apt.serviceName || '—' }}</div>
+            @if (apt.mechanicFullName) {
+              <div class="day-item__mechanic">{{ apt.mechanicFullName }}</div>
+            }
+          </div>
+          <div class="day-item__status">
+            <app-badge [status]="apt.status">{{ aptStatusLabels[apt.status] || apt.status }}</app-badge>
+          </div>
+        </a>
+      }
+    </div>
+
+    <!-- Colonne OR actifs -->
+    <div class="day-col">
+      <div class="day-col__header">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+        </svg>
+        <span>OR actifs</span>
+        <span class="day-col__count">{{ overview.activeRepairOrders.length }}</span>
+      </div>
+
+      @if (overview.activeRepairOrders.length === 0) {
+        <div class="empty-card">Aucun ordre de réparation actif.</div>
+      }
+
+      @for (or of overview.activeRepairOrders; track or.id) {
+        <a [routerLink]="['/repair-orders', or.id]" class="day-item">
+          <div class="day-item__or-number">{{ or.orderNumber }}</div>
+          <div class="day-item__body">
+            <div class="day-item__name">{{ or.clientFullName || '—' }}</div>
+            <div class="day-item__sub">{{ or.vehicleInfo || or.description || '—' }}</div>
+            @if (or.mechanicFullName) {
+              <div class="day-item__mechanic">{{ or.mechanicFullName }}</div>
+            }
+          </div>
+          <div class="day-item__status">
+            <app-badge [status]="or.status">{{ orStatusLabels[or.status] || or.status }}</app-badge>
+          </div>
+        </a>
+      }
+    </div>
+
+  </div>
+}

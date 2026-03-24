@@ -27,4 +27,7 @@ public class AutomationSettingsResponse {
     // CT
     private boolean motReminderEnabled;
     private int motReminderDaysBefore;
+    // Entretien périodique
+    private boolean maintenanceReminderEnabled;
+    private int maintenanceReminderDaysBefore;
 }

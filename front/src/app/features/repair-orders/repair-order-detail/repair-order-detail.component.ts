@@ -31,6 +31,7 @@ export class RepairOrderDetailComponent implements OnInit {
   loading = true;
   updatingStatus = false;
   creatingInvoice = false;
+  duplicating = false;
   showSignatureModal = false;
   showMessageModal = false;
   messageText = '';
@@ -115,6 +116,17 @@ export class RepairOrderDetailComponent implements OnInit {
     this.repairOrderService.sendMessage(garageId, this.repairOrder.id, this.messageText.trim()).subscribe({
       next: () => { this.sendingMessage = false; this.closeMessageModal(); this.toastService.success('Message envoyé au client.'); },
       error: () => { this.sendingMessage = false; this.toastService.error('Erreur lors de l\'envoi du message.'); }
+    });
+  }
+
+  duplicateRepairOrder(): void {
+    if (!this.repairOrder) return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.duplicating = true;
+    this.repairOrderService.duplicateRepairOrder(garageId, this.repairOrder.id).subscribe({
+      next: (copy) => { this.toastService.success('OR dupliqué.'); this.router.navigate(['/repair-orders', copy.id]); },
+      error: () => { this.duplicating = false; this.toastService.error('Erreur lors de la duplication.'); }
     });
   }
 

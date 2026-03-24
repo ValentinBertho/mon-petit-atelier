@@ -25,6 +25,11 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
+    path: 'jour',
+    loadComponent: () => import('./features/dashboard/day-overview/day-overview.component').then(m => m.DayOverviewComponent),
+    canActivate: [authGuard]
+  },
+  {
     path: 'clients',
     canActivate: [authGuard],
     children: [
@@ -124,7 +129,8 @@ export const routes: Routes = [
       { path: 'availabilities', loadComponent: () => import('./features/settings/availability-settings/availability-settings.component').then(m => m.AvailabilitySettingsComponent) },
       { path: 'closure-days', loadComponent: () => import('./features/settings/closure-days/closure-days.component').then(m => m.ClosureDaysComponent) },
       { path: 'mechanics', loadComponent: () => import('./features/settings/mechanic-settings/mechanic-settings.component').then(m => m.MechanicSettingsComponent) },
-      { path: 'automations', loadComponent: () => import('./features/settings/automation-settings/automation-settings.component').then(m => m.AutomationSettingsComponent) }
+      { path: 'automations', loadComponent: () => import('./features/settings/automation-settings/automation-settings.component').then(m => m.AutomationSettingsComponent) },
+      { path: 'or-templates', loadComponent: () => import('./features/settings/or-template-settings/or-template-settings.component').then(m => m.OrTemplateSettingsComponent) }
     ]
   },
   // Client portal routes

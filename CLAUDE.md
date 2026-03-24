@@ -186,10 +186,10 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (mars 2026 — v0.4.0 / frontend 1.3.0)
+### État actuel (mars 2026 — v0.5.0 / frontend 1.4.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- 22 migrations Liquibase appliquées (001 → 022)
+- 25 migrations Liquibase appliquées (001 → 025)
 - Toutes les fonctionnalités core implémentées
 
 ### Dernières évolutions significatives
@@ -209,6 +209,10 @@ mon-petit-atelier/
 - **Historique véhicule unifié** : timeline consolidée (OR + RDV + factures) chronologique dans la fiche véhicule
 - **Logo garage** : upload dans les paramètres, affiché dans les 3 templates PDF (facture, devis, OR)
 - **Upload de fichiers** : `FileUploadController` (POST `/upload`), service statique, `FileUploadService` Angular
+- **Duplication d'OR** : bouton "Dupliquer" disponible sur la fiche détail d'un OR (quel que soit son statut), crée un nouvel OR DRAFT avec les mêmes lignes
+- **Templates de prestations** : entité `RepairOrderTemplate` + `RepairOrderTemplateLine`, gestion dans `Paramètres > Templates OR` (`/settings/or-templates`), application dans le formulaire OR via dropdown "Appliquer un template"
+- **Relance entretien périodique** : scheduler quotidien à 10h30 (`sendMaintenanceReminders`) basé sur `vehicle.nextServiceDate`, configurable dans `Paramètres > Automatisations` (toggle + nombre de jours), email dédié `sendMaintenanceReminderEmail`
+- **Vue journée du garage** : endpoint `GET /garages/{id}/dashboard/day-overview?date=YYYY-MM-DD` retournant RDV du jour + OR actifs, page Angular `/jour` accessible depuis le tableau de bord
 
 ### Points d'attention connus
 

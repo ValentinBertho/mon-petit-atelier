@@ -156,6 +156,38 @@
       </div>
     </div>
 
+    <!-- Entretien périodique -->
+    <div class="card settings-card">
+      <div class="card-header">
+        <h2>Entretien périodique</h2>
+      </div>
+      <div class="card-body">
+        <div class="toggle-row">
+          <div class="toggle-label">
+            <strong>Rappel entretien / révision</strong>
+            <p>Envoie un rappel au client avant la date d'entretien prévisionnelle définie dans la fiche véhicule ou depuis un OR.</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" [(ngModel)]="settings.maintenanceReminderEnabled">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        @if (settings.maintenanceReminderEnabled) {
+          <div class="field-row">
+            <label>Nombre de jours avant la date d'entretien</label>
+            <input
+              type="number"
+              class="form-control form-control-sm"
+              [(ngModel)]="settings.maintenanceReminderDaysBefore"
+              min="1"
+              max="365"
+              style="max-width:100px;">
+          </div>
+        }
+      </div>
+    </div>
+
   </div>
 
   <div class="save-bar">

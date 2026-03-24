@@ -50,6 +50,8 @@ public class AutomationSettingsService {
         settings.setInvoiceUnpaidReminderJ14(patch.isInvoiceUnpaidReminderJ14());
         settings.setMotReminderEnabled(patch.isMotReminderEnabled());
         settings.setMotReminderDaysBefore(patch.getMotReminderDaysBefore());
+        settings.setMaintenanceReminderEnabled(patch.isMaintenanceReminderEnabled());
+        settings.setMaintenanceReminderDaysBefore(patch.getMaintenanceReminderDaysBefore());
         return settingsRepository.save(settings);
     }
 }

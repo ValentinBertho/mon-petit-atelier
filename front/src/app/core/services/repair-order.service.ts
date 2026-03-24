@@ -59,6 +59,10 @@ export class RepairOrderService {
     return this.http.post<void>(`${this.apiUrl}/garages/${garageId}/repair-orders/${id}/message`, { message });
   }
 
+  duplicateRepairOrder(garageId: string, id: string): Observable<RepairOrder> {
+    return this.http.post<RepairOrder>(`${this.apiUrl}/garages/${garageId}/repair-orders/${id}/duplicate`, null);
+  }
+
   downloadPdf(garageId: string, id: string): Observable<Blob> {
     return this.http.get(`${this.apiUrl}/garages/${garageId}/repair-orders/${id}/pdf`, {
       responseType: 'blob'

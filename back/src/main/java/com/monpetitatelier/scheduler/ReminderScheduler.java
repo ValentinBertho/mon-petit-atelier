@@ -201,6 +201,41 @@ public class ReminderScheduler {
         }
     }
 
+    // ── Maintenance / entretien périodique reminder (10:30) ──────────────────
+    @Scheduled(cron = "0 30 10 * * *")
+    public void sendMaintenanceReminders() {
+        for (int daysLeft = 1; daysLeft <= 31; daysLeft++) {
+            LocalDate targetDate = LocalDate.now().plusDays(daysLeft);
+            List<Vehicle> vehicles = vehicleRepository.findByNextServiceDate(targetDate);
+            for (Vehicle v : vehicles) {
+                try {
+                    if (v.getClient() == null || v.getClient().getEmail() == null) continue;
+                    if (v.getGarage() == null) continue;
+
+                    AutomationSettings settings = getSettings(v.getGarage().getId());
+                    if (!settings.isMaintenanceReminderEnabled()) continue;
+                    if (settings.getMaintenanceReminderDaysBefore() != daysLeft) continue;
+                    if (alreadySent("MAINTENANCE_J" + daysLeft, "VEHICLE", v.getId())) continue;
+
+                    String vehicleInfo = (v.getBrand() != null ? v.getBrand() + " " : "")
+                            + (v.getModel() != null ? v.getModel() + " " : "")
+                            + (v.getRegistrationNumber() != null ? "(" + v.getRegistrationNumber() + ")" : "");
+                    String serviceDate = targetDate.format(DATE_FMT);
+                    String bookingUrl = appProperties().getUrl() + "/garage/" + v.getGarage().getSlug();
+
+                    emailService.sendMaintenanceReminderEmail(
+                            v.getClient().getEmail(),
+                            v.getClient().getFirstName() != null ? v.getClient().getFirstName() : "Client",
+                            v.getGarage().getName(),
+                            vehicleInfo, serviceDate, bookingUrl, daysLeft);
+                    markSent("MAINTENANCE_J" + daysLeft, "VEHICLE", v.getId());
+                } catch (Exception e) {
+                    log.error("Failed maintenance reminder for vehicle={}", v.getId(), e);
+                }
+            }
+        }
+    }
+
     // ── MOT / CT reminder (10:00) ─────────────────────────────────────────────
     @Scheduled(cron = "0 0 10 * * *")
     public void sendMotReminders() {

@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - changeSet:
+      id: 025-add-maintenance-reminder-to-automation-settings
+      author: dev
+      changes:
+        - addColumn:
+            tableName: automation_settings
+            columns:
+              - column:
+                  name: maintenance_reminder_enabled
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: maintenance_reminder_days_before
+                  type: integer
+                  defaultValueNumeric: 30
+                  constraints:
+                    nullable: false

@@ -44,6 +44,8 @@ public class AutomationSettingsController {
                 .invoiceUnpaidReminderJ14(request.isInvoiceUnpaidReminderJ14())
                 .motReminderEnabled(request.isMotReminderEnabled())
                 .motReminderDaysBefore(request.getMotReminderDaysBefore())
+                .maintenanceReminderEnabled(request.isMaintenanceReminderEnabled())
+                .maintenanceReminderDaysBefore(request.getMaintenanceReminderDaysBefore())
                 .build();
         AutomationSettings updated = service.update(garageId, patch);
         return ResponseEntity.ok(toResponse(updated));
@@ -66,6 +68,8 @@ public class AutomationSettingsController {
                 .invoiceUnpaidReminderJ14(s.isInvoiceUnpaidReminderJ14())
                 .motReminderEnabled(s.isMotReminderEnabled())
                 .motReminderDaysBefore(s.getMotReminderDaysBefore())
+                .maintenanceReminderEnabled(s.isMaintenanceReminderEnabled())
+                .maintenanceReminderDaysBefore(s.getMaintenanceReminderDaysBefore())
                 .build();
     }
 }

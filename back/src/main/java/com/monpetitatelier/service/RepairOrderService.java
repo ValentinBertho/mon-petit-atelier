@@ -207,6 +207,42 @@ public class RepairOrderService {
      * Propagates mileage, next CT date, and next service date from the OR to the vehicle.
      * Only updates a field when a non-null value is present on the order.
      */
+    @Transactional
+    public RepairOrder duplicateRepairOrder(UUID id, UUID garageId) {
+        RepairOrder original = getRepairOrderById(id, garageId);
+
+        RepairOrder copy = RepairOrder.builder()
+                .garage(original.getGarage())
+                .client(original.getClient())
+                .vehicle(original.getVehicle())
+                .mechanic(original.getMechanic())
+                .status(RepairOrderStatus.DRAFT)
+                .description(original.getDescription())
+                .notes(original.getNotes())
+                .laborHours(original.getLaborHours())
+                .hourlyRate(original.getHourlyRate())
+                .build();
+
+        if (original.getLines() != null) {
+            for (RepairOrderLine line : original.getLines()) {
+                RepairOrderLine newLine = RepairOrderLine.builder()
+                        .description(line.getDescription())
+                        .quantity(line.getQuantity())
+                        .unitPrice(line.getUnitPrice())
+                        .tvaRate(line.getTvaRate())
+                        .totalHt(line.getTotalHt())
+                        .totalTtc(line.getTotalTtc())
+                        .totalPrice(line.getTotalPrice())
+                        .lineType(line.getLineType())
+                        .repairOrder(copy)
+                        .build();
+                copy.getLines().add(newLine);
+            }
+        }
+
+        return createRepairOrder(garageId, copy);
+    }
+
     private void updateVehicleFromOrder(RepairOrder order) {
         Vehicle vehicle = order.getVehicle();
         boolean changed = false;
