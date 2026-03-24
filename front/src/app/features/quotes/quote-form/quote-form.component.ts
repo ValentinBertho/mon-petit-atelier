@@ -177,6 +177,7 @@ export class QuoteFormComponent implements OnInit {
       lineType: [l.lineType || 'PART', Validators.required]
     })));
     this.selectedTemplateId = '';
+    this.toastService.success(`Template "${tpl.name}" appliqué.`);
   }
   removeLine(index: number): void { this.lines.removeAt(index); }
   getLineHt(index: number): number { const l = this.lines.at(index); return (l.get('quantity')?.value || 0) * (l.get('unitPriceHt')?.value || 0); }
