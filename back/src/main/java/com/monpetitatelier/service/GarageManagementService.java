@@ -149,6 +149,13 @@ public class GarageManagementService {
                 .orElseThrow(() -> new ResourceNotFoundException("GarageService", "id", serviceId));
     }
 
+    @Transactional
+    public Garage markOnboardingComplete(UUID garageId) {
+        Garage garage = getGarageById(garageId);
+        garage.setOnboardingCompleted(true);
+        return garageRepository.save(garage);
+    }
+
     private String generateSlug(String name) {
         String baseSlug = name.toLowerCase()
                 .replaceAll("[^a-z0-9\\s-]", "")

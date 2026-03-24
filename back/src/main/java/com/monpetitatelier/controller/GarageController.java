@@ -157,8 +157,15 @@ public class GarageController {
                 .rcs(garage.getRcs())
                 .rcsCity(garage.getRcsCity())
                 .capitalSocial(garage.getCapitalSocial())
+                .onboardingCompleted(garage.isOnboardingCompleted())
                 .createdAt(garage.getCreatedAt())
                 .build();
+    }
+
+    @PostMapping("/{id}/complete-onboarding")
+    public ResponseEntity<GarageResponse> completeOnboarding(@PathVariable UUID id) {
+        Garage updated = garageManagementService.markOnboardingComplete(id);
+        return ResponseEntity.ok(mapToGarageResponse(updated));
     }
 
     // ── Inspection template ───────────────────────────────────────────────────

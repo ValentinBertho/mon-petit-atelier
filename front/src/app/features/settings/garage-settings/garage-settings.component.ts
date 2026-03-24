@@ -13,13 +13,14 @@ import { AvailabilitySettingsComponent } from '../availability-settings/availabi
 import { ClosureDaysComponent } from '../closure-days/closure-days.component';
 import { AutomationSettingsComponent } from '../automation-settings/automation-settings.component';
 import { InspectionTemplateSettingsComponent } from '../inspection-template-settings/inspection-template-settings.component';
+import { OrTemplateSettingsComponent } from '../or-template-settings/or-template-settings.component';
 
 @Component({
   selector: 'app-garage-settings',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink, QRCodeModule,
     MechanicSettingsComponent, AvailabilitySettingsComponent, ClosureDaysComponent,
-    AutomationSettingsComponent, InspectionTemplateSettingsComponent],
+    AutomationSettingsComponent, InspectionTemplateSettingsComponent, OrTemplateSettingsComponent],
   templateUrl: './garage-settings.component.html',
   styleUrl: './garage-settings.component.scss'
 })
@@ -54,7 +55,7 @@ export class GarageSettingsComponent implements OnInit {
   editingCatalogId: string | null = null;
   showCatalogForm = false;
 
-  activeTab: 'info' | 'services' | 'catalog' | 'mechanics' | 'availabilities' | 'closures' | 'automations' | 'inspection-template' = 'info';
+  activeTab: 'info' | 'services' | 'catalog' | 'mechanics' | 'availabilities' | 'closures' | 'automations' | 'inspection-template' | 'or-templates' = 'info';
   lineTypes = ['PART', 'LABOR', 'OTHER'];
 
   ngOnInit(): void {
@@ -226,7 +227,7 @@ export class GarageSettingsComponent implements OnInit {
     });
   }
 
-  setTab(tab: 'info' | 'services' | 'catalog' | 'mechanics' | 'availabilities' | 'closures' | 'automations' | 'inspection-template'): void {
+  setTab(tab: 'info' | 'services' | 'catalog' | 'mechanics' | 'availabilities' | 'closures' | 'automations' | 'inspection-template' | 'or-templates'): void {
     this.activeTab = tab;
   }
 

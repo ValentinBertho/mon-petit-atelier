@@ -52,6 +52,19 @@
   margin-bottom: 8px;
 }
 
+.catalog-picker {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  background: var(--bg-subtle, #f9fafb);
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 6px;
+
+  select { flex: 1; }
+}
+
 .form-actions {
   display: flex;
   gap: 12px;

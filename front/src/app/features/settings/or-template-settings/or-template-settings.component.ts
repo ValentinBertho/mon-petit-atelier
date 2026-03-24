@@ -2,9 +2,11 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RepairOrderTemplateService, RepairOrderTemplate, RepairOrderTemplateLine } from '../../../core/services/repair-order-template.service';
+import { GarageService } from '../../../core/services/garage.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
+import { WorkshopCatalogItem } from '../../../core/models/garage.model';
 
 @Component({
   selector: 'app-or-template-settings',
@@ -15,10 +17,13 @@ import { SpinnerComponent } from '../../../shared/components/spinner/spinner.com
 })
 export class OrTemplateSettingsComponent implements OnInit {
   private templateService = inject(RepairOrderTemplateService);
+  private garageService = inject(GarageService);
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
 
   templates: RepairOrderTemplate[] = [];
+  catalogItems: WorkshopCatalogItem[] = [];
+  selectedCatalogItemId = '';
   loading = false;
   saving = false;
 
@@ -32,6 +37,7 @@ export class OrTemplateSettingsComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadTemplates();
+    this.loadCatalog();
   }
 
   loadTemplates(): void {
@@ -42,6 +48,28 @@ export class OrTemplateSettingsComponent implements OnInit {
       next: (t) => { this.templates = t; this.loading = false; },
       error: () => { this.loading = false; this.toastService.error('Erreur lors du chargement des templates.'); }
     });
+  }
+
+  loadCatalog(): void {
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.garageService.getCatalogItems(garageId).subscribe({
+      next: (items) => { this.catalogItems = items.filter(i => i.active); },
+      error: () => {}
+    });
+  }
+
+  addFromCatalog(): void {
+    const item = this.catalogItems.find(c => c.id === this.selectedCatalogItemId);
+    if (!item) return;
+    this.formLines.push({
+      description: item.name,
+      quantity: 1,
+      unitPrice: item.defaultPriceHt,
+      tvaRate: item.tvaRate,
+      lineType: item.lineType
+    });
+    this.selectedCatalogItemId = '';
   }
 
   openCreate(): void {

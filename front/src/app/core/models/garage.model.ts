@@ -22,6 +22,7 @@ export interface Garage {
   rcs?: string;
   rcsCity?: string;
   capitalSocial?: string;
+  onboardingCompleted: boolean;
   createdAt: string;
 }
 
