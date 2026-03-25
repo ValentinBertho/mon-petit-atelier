@@ -40,6 +40,7 @@ public class DatabaseResetService {
         deleteAll("invoice_lines");          // → invoices
         deleteAll("quote_lines");            // → quotes
         deleteAll("repair_order_lines");     // → repair_orders
+        deleteAll("repair_order_template_lines"); // → repair_order_templates
         deleteAll("inspection_report_items"); // → inspection_reports, garage_services, workshop_catalog_items
 
         // ── 3. Documents (ordre imposé par les FK croisées) ───────────────────
@@ -63,14 +64,17 @@ public class DatabaseResetService {
         // ── 7. Véhicules ──────────────────────────────────────────────────────
         deleteAll("vehicles");               // → clients, garages
 
-        // ── 8. Demandes atelier ───────────────────────────────────────────────
+        // ── 8. Templates OR ───────────────────────────────────────────────────
+        deleteAll("repair_order_templates");  // → garages
+
+        // ── 9. Demandes atelier ───────────────────────────────────────────────
         deleteAll("workshop_creation_requests"); // standalone / → garages
 
-        // ── 9. Clients (junction d'abord) ─────────────────────────────────────
+        // ── 10. Clients (junction d'abord) ────────────────────────────────────
         deleteAll("client_garages");         // → clients, garages (CASCADE)
         deleteAll("clients");                // → users
 
-        // ── 10. Utilisateurs / Garages (dépendance circulaire) ────────────────
+        // ── 11. Utilisateurs / Garages (dépendance circulaire) ────────────────
         // users.garage_id est nullable : on coupe le lien avant de supprimer les garages.
         jdbcTemplate.update("UPDATE users SET garage_id = NULL");
         deleteAll("garages");
@@ -78,7 +82,7 @@ public class DatabaseResetService {
 
         log.warn("=== RESET BDD : toutes les données supprimées ===");
 
-        // ── 11. Ré-injection des données de test ──────────────────────────────
+        // ── 12. Ré-injection des données de test ──────────────────────────────
         dataSeeder.seedData();
     }
 
