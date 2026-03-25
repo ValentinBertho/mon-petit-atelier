@@ -16,7 +16,7 @@
     img { display: block; max-width: 100%; height: auto; }
 
     :root {
-      --orange:    #e85c0d;
+      --orange:    #E8531A;
       --orange-lt: #ff7a35;
       --orange-bg: #fff4ee;
       --dark:      #0f172a;
@@ -25,8 +25,8 @@
       --border:    #e2e8f0;
       --green:     #16a34a;
       --green-bg:  #f0fdf4;
-      --blue:      #2563eb;
-      --blue-bg:   #eff6ff;
+      --blue:      #E8531A;
+      --blue-bg:   #FEE8DD;
       --purple:    #7c3aed;
       --purple-bg: #f5f3ff;
       --shadow:    0 4px 20px rgba(0,0,0,.07);
@@ -160,17 +160,17 @@
     .status-pill .dot { width:7px; height:7px; border-radius:50%; }
     .status-pill.pending  { background:#fef3c7; color:#92400e; }
     .status-pill.pending  .dot { background:#f59e0b; }
-    .status-pill.confirmed{ background:var(--blue-bg); color:#1d4ed8; }
+    .status-pill.confirmed{ background:var(--blue-bg); color:#CC4414; }
     .status-pill.confirmed .dot { background:var(--blue); }
-    .status-pill.inprogress { background:#e0f2fe; color:#0369a1; }
-    .status-pill.inprogress .dot { background:#0284c7; }
+    .status-pill.inprogress { background:#FFF0EA; color:#CC4414; }
+    .status-pill.inprogress .dot { background:#E8531A; }
     .status-pill.done { background:var(--green-bg); color:#15803d; }
     .status-pill.done .dot { background:var(--green); }
     .status-pill.cancelled { background:#fee2e2; color:#991b1b; }
     .status-pill.cancelled .dot { background:#ef4444; }
     .status-pill.draft  { background:var(--light); color:var(--mid); border:1px solid var(--border); }
     .status-pill.draft  .dot { background:var(--mid); }
-    .status-pill.sent   { background:var(--blue-bg); color:#1d4ed8; }
+    .status-pill.sent   { background:var(--blue-bg); color:#CC4414; }
     .status-pill.sent   .dot { background:var(--blue); }
     .status-pill.accepted{ background:var(--green-bg); color:#15803d; }
     .status-pill.accepted .dot { background:var(--green); }
@@ -343,11 +343,7 @@
 <section class="cover">
   <div class="cover-inner">
     <div class="cover-logo">
-      <div class="logo-box">🔧</div>
-      <div>
-        <div class="logo-name">Mon Petit Atelier</div>
-        <div class="logo-sub">Gestion d'atelier</div>
-      </div>
+      <img src="../front/src/assets/images/logo.png" alt="Mon Petit Atelier" style="height:72px;width:auto;" />
     </div>
     <div class="doc-badge">📗 Guide d'utilisation — Atelier</div>
     <h1>Maîtrisez chaque<br><span>module au quotidien.</span></h1>
@@ -367,7 +363,7 @@
       <div class="mod-chip"><div class="icon">🔔</div><div class="label">Notifications</div></div>
       <div class="mod-chip"><div class="icon">⚙️</div><div class="label">Paramètres</div></div>
     </div>
-    <div class="cover-meta">Mon Petit Atelier · Guide d'utilisation v0.3.0 · Mars 2026</div>
+    <div class="cover-meta">Mon Petit Atelier · Guide d'utilisation v0.8.0 · Mars 2026</div>
   </div>
 </section>
 
@@ -1494,7 +1490,7 @@
 </section>
 
 <footer>
-  Mon Petit Atelier &copy; 2026 — Guide d'utilisation v0.3.0 · Mars 2026 · Document confidentiel
+  Mon Petit Atelier &copy; 2026 — Guide d'utilisation v0.8.0 · Mars 2026 · Développé par Valentin BERTHO · valentin.bertho@gmail.com
 </footer>
 
 <div class="lb" id="lb" role="dialog" aria-modal="true">
