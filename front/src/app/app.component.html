@@ -14,7 +14,7 @@
 
     <!-- Brand -->
     <div class="sidebar-brand">
-      <div class="brand-mark"></div>
+      <img src="assets/images/logo.png" alt="Mon Petit Atelier" class="brand-logo-img" />
       <div class="brand-info">
         <div class="brand-text">Mon Petit Atelier</div>
         <div class="brand-tagline">Gestion d'atelier</div>
@@ -319,6 +319,13 @@
     <router-outlet></router-outlet>
   </div>
 </ng-template>
+
+<!-- Bouton support flottant -->
+<a href="mailto:valentin.bertho@gmail.com?subject=[Support] " class="support-fab" title="Signaler un bug ou poser une question">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+  </svg>
+</a>
 
 <!-- Toast Notifications -->
 <app-toast-container></app-toast-container>

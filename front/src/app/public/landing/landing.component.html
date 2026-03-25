@@ -4,17 +4,12 @@
   <header class="topbar">
     <div class="container topbar__inner">
       <a routerLink="/" class="brand">
-        <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
-          <rect width="32" height="32" rx="8" fill="#1e3a5f"/>
-          <path d="M8 24V12l8-4 8 4v12l-8 4-8-4z" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>
-          <path d="M16 8v20M8 12l8 4 8-4" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>
-        </svg>
-        <span>Mon Petit Atelier</span>
+        <img src="assets/images/logo.png" alt="Mon Petit Atelier" />
       </a>
       <nav class="topbar__nav">
         <a href="#fonctionnalites">Fonctionnalités</a>
-        <a href="#tarifs">Tarifs</a>
         <a href="#faq">FAQ</a>
+        <a href="#support">Support</a>
       </nav>
       <div class="topbar__actions">
         <a routerLink="/login" class="btn btn-ghost">Connexion</a>
@@ -27,7 +22,7 @@
   <section class="hero">
     <div class="container hero__inner">
       <div class="hero__text">
-        <span class="badge-pill">Nouveau — Essai 30 jours gratuit</span>
+        <span class="badge-pill">Beta — Accès gratuit pendant la phase de test</span>
         <h1>Le logiciel de gestion conçu pour les garages indépendants</h1>
         <p class="hero__sub">
           Rendez-vous en ligne, ordres de réparation, devis, facturation PDF et portail client —
@@ -35,7 +30,10 @@
         </p>
         <div class="hero__cta">
           <a routerLink="/inscription" class="btn btn-primary btn-lg">Démarrer gratuitement</a>
-          <a href="#fonctionnalites" class="btn btn-ghost btn-lg">Voir les fonctionnalités</a>
+          <a href="#fonctionnalites" class="btn btn-ghost btn-lg">
+            Voir les fonctionnalités
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </a>
         </div>
         <p class="hero__reassurance">
           Aucune carte bancaire requise &nbsp;·&nbsp; Activation sous 24h &nbsp;·&nbsp; Sans engagement
@@ -133,41 +131,6 @@
     </div>
   </section>
 
-  <!-- ── PRICING ── -->
-  <section class="pricing" id="tarifs">
-    <div class="container">
-      <div class="section-header">
-        <h2>Des tarifs clairs, sans surprise</h2>
-        <p>Commencez gratuitement. Évoluez quand vous êtes prêt.</p>
-      </div>
-      <div class="pricing__grid">
-        @for (p of pricing; track p.name) {
-          <div class="pricing-card" [class.pricing-card--highlight]="p.highlight">
-            @if (p.highlight) {
-              <div class="pricing-card__popular">Le plus populaire</div>
-            }
-            <div class="pricing-card__name">{{ p.name }}</div>
-            <div class="pricing-card__price">
-              <span class="pricing-card__amount">{{ p.price }}</span>
-              <span class="pricing-card__period">/ {{ p.period }}</span>
-            </div>
-            <ul class="pricing-card__features">
-              @for (feat of p.features; track feat) {
-                <li>
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                  {{ feat }}
-                </li>
-              }
-            </ul>
-            <a routerLink="/inscription" class="btn" [class.btn-primary]="p.highlight" [class.btn-secondary]="!p.highlight">
-              {{ p.cta }}
-            </a>
-          </div>
-        }
-      </div>
-    </div>
-  </section>
-
   <!-- ── FAQ ── -->
   <section class="faq" id="faq">
     <div class="container faq__inner">
@@ -190,12 +153,67 @@
     </div>
   </section>
 
+  <!-- ── SUPPORT ── -->
+  <section class="support" id="support">
+    <div class="container support__inner">
+      <div class="section-header">
+        <h2>Signaler un bug ou poser une question</h2>
+        <p>Valentin BERTHO vous répond personnellement. C'est une vraie personne, pas un bot.</p>
+      </div>
+      <div class="support-card">
+        @if (!supportSent) {
+          <div class="support-card__types">
+            <button [class.active]="supportType === 'question'" (click)="supportType = 'question'">
+              💬 Poser une question
+            </button>
+            <button [class.active]="supportType === 'bug'" (click)="supportType = 'bug'">
+              🐛 Signaler un bug
+            </button>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Votre nom</label>
+              <input type="text" class="form-control" [(ngModel)]="supportName" placeholder="Jean Dupont" />
+            </div>
+            <div class="form-group">
+              <label>Votre email</label>
+              <input type="email" class="form-control" [(ngModel)]="supportEmail" placeholder="vous@exemple.fr" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>{{ supportType === 'bug' ? 'Décrivez le bug rencontré' : 'Votre question' }} <span style="color:#ef4444">*</span></label>
+            <textarea class="form-control" [(ngModel)]="supportMessage"
+              [placeholder]="supportType === 'bug' ? 'Décrivez ce qui s\'est passé, sur quelle page, ce que vous faisiez…' : 'Posez votre question librement…'"
+              rows="4"></textarea>
+          </div>
+
+          <button class="btn btn-primary support-submit" (click)="submitSupport()" [disabled]="!supportMessage.trim()">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            Envoyer à Valentin
+          </button>
+        } @else {
+          <div class="support-card__sent">
+            <div class="sent-icon">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+            </div>
+            <h3>Message envoyé !</h3>
+            <p>Votre email s'est ouvert. Envoyez-le et Valentin vous répondra rapidement.</p>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
   <!-- ── FINAL CTA ── -->
   <section class="final-cta">
     <div class="container final-cta__inner">
       <h2>Prêt à simplifier votre quotidien ?</h2>
       <p>Rejoignez les garages qui ont dit stop à la gestion papier.</p>
-      <a routerLink="/inscription" class="btn btn-primary btn-lg">Démarrer l'essai gratuit — 30 jours offerts</a>
+      <a routerLink="/inscription" class="btn btn-primary btn-lg">Démarrer l'essai gratuit — c'est gratuit</a>
     </div>
   </section>
 
@@ -203,11 +221,7 @@
   <footer class="footer">
     <div class="container footer__inner">
       <div class="footer__brand">
-        <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
-          <rect width="32" height="32" rx="8" fill="#1e3a5f"/>
-          <path d="M8 24V12l8-4 8 4v12l-8 4-8-4z" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>
-          <path d="M16 8v20M8 12l8 4 8-4" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>
-        </svg>
+        <img src="assets/images/logo.png" alt="Mon Petit Atelier" />
         <span>Mon Petit Atelier</span>
       </div>
       <div class="footer__links">
@@ -216,6 +230,10 @@
         <a routerLink="/inscription">S'inscrire</a>
         <a routerLink="/login">Connexion</a>
       </div>
+      <p class="footer__contact">
+        Développé par Valentin BERTHO &nbsp;·&nbsp;
+        <a href="mailto:valentin.bertho@gmail.com">valentin.bertho&#64;gmail.com</a>
+      </p>
       <p class="footer__copy">© {{ currentYear }} Mon Petit Atelier. Tous droits réservés.</p>
     </div>
   </footer>

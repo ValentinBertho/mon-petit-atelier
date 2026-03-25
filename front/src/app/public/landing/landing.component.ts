@@ -1,16 +1,18 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-landing',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, FormsModule],
   templateUrl: './landing.component.html',
   styleUrl: './landing.component.scss'
 })
 export class LandingComponent {
   currentYear = new Date().getFullYear();
+
   features = [
     {
       icon: `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
@@ -48,7 +50,7 @@ export class LandingComponent {
     {
       step: '1',
       title: 'Créez votre atelier',
-      description: 'Remplissez le formulaire d\'inscription. Nous activons votre compte sous 24h et vous accompagnons dans la configuration initiale.'
+      description: 'Remplissez le formulaire d\'inscription. Votre accès est activé sous 24h et vous êtes accompagné dans la configuration initiale.'
     },
     {
       step: '2',
@@ -59,51 +61,6 @@ export class LandingComponent {
       step: '3',
       title: 'Gérez au quotidien',
       description: 'Planning, OR, devis, factures — tout depuis une seule interface, sur ordinateur comme sur mobile.'
-    }
-  ];
-
-  pricing = [
-    {
-      name: 'Découverte',
-      price: 'Gratuit',
-      period: '1 mois',
-      highlight: false,
-      cta: 'Commencer gratuitement',
-      features: [
-        'Toutes les fonctionnalités incluses',
-        'Jusqu\'à 50 rendez-vous',
-        'Support par email',
-        'Sans engagement'
-      ]
-    },
-    {
-      name: 'Atelier',
-      price: '49 €',
-      period: 'par mois HT',
-      highlight: true,
-      cta: 'Démarrer l\'essai gratuit',
-      features: [
-        'Rendez-vous illimités',
-        'Portail client inclus',
-        'Rappels automatiques',
-        'Rapports PDF illimités',
-        'Support prioritaire',
-        'Sans engagement'
-      ]
-    },
-    {
-      name: 'Multi-techniciens',
-      price: '79 €',
-      period: 'par mois HT',
-      highlight: false,
-      cta: 'Demander un accès',
-      features: [
-        'Tout le plan Atelier',
-        'Jusqu\'à 5 techniciens',
-        'Planning mécaniciens',
-        'Statistiques avancées',
-        'Onboarding personnalisé'
-      ]
     }
   ];
 
@@ -118,11 +75,11 @@ export class LandingComponent {
     },
     {
       q: 'Puis-je importer mes clients existants ?',
-      a: 'Oui. Nous vous accompagnons lors de l\'onboarding pour importer vos fiches clients et véhicules depuis votre ancien outil.'
+      a: 'Oui. Valentin vous accompagne lors de l\'onboarding pour importer vos fiches clients et véhicules depuis votre ancien outil.'
     },
     {
       q: 'Y a-t-il un engagement de durée ?',
-      a: 'Aucun. Vous pouvez résilier à tout moment depuis vos paramètres. Pas de frais cachés.'
+      a: 'Aucun. Vous pouvez arrêter à tout moment. Pas de frais cachés, pas de contrat.'
     }
   ];
 
@@ -130,5 +87,26 @@ export class LandingComponent {
 
   toggleFaq(i: number): void {
     this.openFaq = this.openFaq === i ? null : i;
+  }
+
+  // ── Support form ─────────────────────────────────────────────────────────
+  supportType: 'bug' | 'question' = 'question';
+  supportName = '';
+  supportEmail = '';
+  supportMessage = '';
+  supportSent = false;
+
+  submitSupport(): void {
+    if (!this.supportMessage.trim()) return;
+    const subject = encodeURIComponent(
+      this.supportType === 'bug'
+        ? `[Bug] ${this.supportMessage.substring(0, 60)}`
+        : `[Question] ${this.supportMessage.substring(0, 60)}`
+    );
+    const body = encodeURIComponent(
+      `De : ${this.supportName || 'Anonyme'} (${this.supportEmail || 'non renseigné'})\n\n${this.supportMessage}`
+    );
+    window.location.href = `mailto:valentin.bertho@gmail.com?subject=${subject}&body=${body}`;
+    this.supportSent = true;
   }
 }
