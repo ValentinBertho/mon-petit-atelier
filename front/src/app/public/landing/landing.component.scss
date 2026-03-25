@@ -1,7 +1,7 @@
 // ── Variables ──────────────────────────────────────────────────────────────
-$primary: #1e3a5f;
-$accent: #2563eb;
-$accent-light: #dbeafe;
+$primary: #1E3A8A;        // Bleu logo / app --secondary
+$accent:  #E8531A;        // Orange app --primary
+$accent-light: #FEE8DD;   // Orange clair
 $text: #0f172a;
 $text-muted: #64748b;
 $border: #e2e8f0;
@@ -82,7 +82,7 @@ $white: #fff;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 14px 0;
+    padding: 12px 0;
   }
 }
 
@@ -94,6 +94,11 @@ $white: #fff;
   font-size: 16px;
   color: $text;
   text-decoration: none;
+
+  img {
+    height: 40px;
+    width: auto;
+  }
 }
 
 .topbar__nav {
@@ -119,7 +124,7 @@ $white: #fff;
 // ── Hero ───────────────────────────────────────────────────────────────────
 .hero {
   padding: 64px 0 72px;
-  background: linear-gradient(135deg, #f0f4ff 0%, $white 60%);
+  background: linear-gradient(135deg, #fff5f0 0%, $white 60%);
 
   &__inner {
     display: grid;
@@ -207,7 +212,7 @@ $white: #fff;
   align-items: center;
   gap: 2px;
 
-  &--highlight { background: #eff6ff; }
+  &--highlight { background: $accent-light; }
 }
 
 .mock__num {
@@ -319,8 +324,9 @@ $white: #fff;
   transition: box-shadow 0.15s, transform 0.15s;
 
   &:hover {
-    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    box-shadow: 0 4px 20px rgba(232, 83, 26, 0.1);
     transform: translateY(-2px);
+    border-color: rgba($accent, 0.3);
   }
 
   &__icon {
@@ -398,101 +404,6 @@ $white: #fff;
   }
 }
 
-// ── Pricing ────────────────────────────────────────────────────────────────
-.pricing {
-  padding: 80px 0;
-  background: $white;
-
-  &__grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 24px;
-    max-width: 960px;
-    margin: 0 auto;
-
-    @media (min-width: 760px) { grid-template-columns: repeat(3, 1fr); }
-  }
-}
-
-.pricing-card {
-  border: 2px solid $border;
-  border-radius: 14px;
-  padding: 32px 28px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  position: relative;
-  background: $white;
-
-  &--highlight {
-    border-color: $accent;
-    box-shadow: 0 4px 24px rgba(37,99,235,0.15);
-  }
-
-  &__popular {
-    position: absolute;
-    top: -14px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: $accent;
-    color: $white;
-    font-size: 12px;
-    font-weight: 700;
-    padding: 4px 16px;
-    border-radius: 999px;
-    white-space: nowrap;
-  }
-
-  &__name {
-    font-weight: 700;
-    font-size: 15px;
-    color: $text-muted;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-
-  &__price {
-    line-height: 1;
-  }
-
-  &__amount {
-    font-size: 32px;
-    font-weight: 800;
-    color: $text;
-  }
-
-  &__period {
-    font-size: 14px;
-    color: $text-muted;
-    margin-left: 4px;
-  }
-
-  &__features {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    flex: 1;
-
-    li {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 14px;
-      color: $text-muted;
-
-      svg { color: #22c55e; flex-shrink: 0; }
-    }
-  }
-
-  .btn {
-    width: 100%;
-    justify-content: center;
-  }
-}
-
 // ── FAQ ────────────────────────────────────────────────────────────────────
 .faq {
   padding: 80px 0;
@@ -544,6 +455,128 @@ $white: #fff;
     font-size: 14px;
     color: $text-muted;
     line-height: 1.65;
+  }
+}
+
+// ── Support ────────────────────────────────────────────────────────────────
+.support {
+  padding: 80px 0;
+  background: $white;
+
+  &__inner {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+}
+
+.support-card {
+  background: $bg;
+  border: 1px solid $border;
+  border-radius: 14px;
+  padding: 36px;
+
+  @media (max-width: 600px) { padding: 24px; }
+
+  &__types {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 24px;
+
+    button {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: 2px solid $border;
+      background: $white;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      color: $text-muted;
+      transition: all 0.15s;
+
+      &.active {
+        border-color: $accent;
+        color: $accent;
+        background: $accent-light;
+      }
+    }
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: $text;
+    }
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+
+    @media (max-width: 500px) { grid-template-columns: 1fr; }
+  }
+
+  .form-control {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid $border;
+    border-radius: 8px;
+    font-size: 14px;
+    color: $text;
+    background: $white;
+    transition: border-color 0.15s;
+    box-sizing: border-box;
+    font-family: inherit;
+
+    &:focus {
+      outline: none;
+      border-color: $accent;
+      box-shadow: 0 0 0 3px rgba($accent, 0.1);
+    }
+
+    &::placeholder { color: #cbd5e1; }
+  }
+
+  textarea.form-control { resize: vertical; min-height: 100px; }
+
+  .support-submit {
+    margin-top: 8px;
+  }
+
+  &__sent {
+    text-align: center;
+    padding: 24px 0;
+
+    .sent-icon {
+      width: 56px;
+      height: 56px;
+      background: #dcfce7;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      color: #16a34a;
+    }
+
+    h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0 0 8px;
+    }
+
+    p {
+      font-size: 14px;
+      color: $text-muted;
+      margin: 0;
+    }
   }
 }
 
@@ -602,10 +635,17 @@ $white: #fff;
   &__brand {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     font-weight: 700;
     color: $white;
     font-size: 15px;
+
+    img {
+      height: 36px;
+      width: auto;
+      filter: brightness(0) invert(1);
+      opacity: 0.9;
+    }
   }
 
   &__links {
@@ -625,5 +665,17 @@ $white: #fff;
   &__copy {
     font-size: 12px;
     margin: 0;
+  }
+
+  &__contact {
+    font-size: 13px;
+    color: rgba($white, 0.5);
+    margin: 0;
+
+    a {
+      color: rgba($white, 0.7);
+      text-decoration: none;
+      &:hover { color: $white; }
+    }
   }
 }

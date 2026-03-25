@@ -51,25 +51,11 @@ $sidebar-width: 252px;
   border-bottom: 1px solid var(--sidebar-border);
 }
 
-.brand-mark {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, var(--primary) 0%, #FF7A45 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.brand-logo-img {
+  height: 36px;
+  width: auto;
   flex-shrink: 0;
-  box-shadow: 0 4px 14px rgba(232, 83, 26, 0.45);
-  position: relative;
-
-  &::after {
-    content: '';
-    display: block;
-    width: 17px;
-    height: 17px;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z'/%3E%3C/svg%3E") center / contain no-repeat;
-  }
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,0.3));
 }
 
 .brand-text {
@@ -1088,5 +1074,34 @@ $sidebar-width: 252px;
   // Show explicit logout button on mobile
   .sidebar-logout-btn {
     display: flex;
+  }
+}
+
+// ── Support FAB ──────────────────────────────────────────────────────────────
+.support-fab {
+  position: fixed;
+  bottom: 88px;
+  right: 20px;
+  z-index: 300;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--sidebar-bg);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+  text-decoration: none;
+  transition: transform 0.15s, box-shadow 0.15s;
+  border: 1px solid rgba(255,255,255,0.1);
+
+  &:hover {
+    transform: scale(1.08);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+  }
+
+  @media (min-width: 769px) {
+    bottom: 24px;
   }
 }
