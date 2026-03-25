@@ -1,7 +1,8 @@
 // ── Variables ──────────────────────────────────────────────────────────────
-$primary: #1E3A8A;        // Bleu logo / app --secondary
-$accent:  #E8531A;        // Orange app --primary
+$primary: #E8531A;        // Orange Forge
+$primary-dark: #CC4414;   // Orange foncé
 $accent-light: #FEE8DD;   // Orange clair
+$accent:  #E8531A;
 $text: #0f172a;
 $text-muted: #64748b;
 $border: #e2e8f0;
@@ -96,7 +97,7 @@ $white: #fff;
   text-decoration: none;
 
   img {
-    height: 52px;
+    height: 68px;
     width: auto;
   }
 }
@@ -583,7 +584,7 @@ $white: #fff;
 // ── Final CTA ──────────────────────────────────────────────────────────────
 .final-cta {
   padding: 80px 0;
-  background: linear-gradient(135deg, $primary 0%, $accent 100%);
+  background: linear-gradient(135deg, #1C1917 0%, $primary 100%);
   color: $white;
   text-align: center;
 

@@ -19,16 +19,16 @@
   outline: none;
 
   &:hover {
-    border-color: #93c5fd;
-    background: #f0f9ff;
+    border-color: #F4956A;
+    background: #FFF5F0;
   }
 
   &.selected {
-    border-color: #2563eb;
-    background: #eff6ff;
+    border-color: #E8531A;
+    background: #FEE8DD;
 
     .vehicle-card-icon {
-      color: #2563eb;
+      color: #E8531A;
     }
   }
 }
@@ -58,7 +58,7 @@
 }
 
 .vehicle-card-check {
-  color: #2563eb;
+  color: #E8531A;
   flex-shrink: 0;
 }
 
@@ -67,8 +67,8 @@
   align-items: center;
   gap: 6px;
   background: none;
-  border: 1.5px dashed #93c5fd;
-  color: #2563eb;
+  border: 1.5px dashed #F4956A;
+  color: #E8531A;
   font-size: 14px;
   font-weight: 500;
   padding: 10px 16px;
@@ -80,7 +80,7 @@
   transition: background 0.15s;
 
   &:hover {
-    background: #eff6ff;
+    background: #FEE8DD;
   }
 }
 

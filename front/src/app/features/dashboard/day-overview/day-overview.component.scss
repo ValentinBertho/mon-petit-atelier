@@ -38,7 +38,7 @@
 
   &__count {
     margin-left: auto;
-    background: var(--color-primary, #3b82f6);
+    background: var(--color-primary, #E8531A);
     color: white;
     border-radius: 999px;
     padding: 2px 8px;
@@ -63,13 +63,13 @@
 
   &:hover {
     box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-    border-color: var(--color-primary, #3b82f6);
+    border-color: var(--color-primary, #E8531A);
   }
 
   &__time {
     font-size: 14px;
     font-weight: 700;
-    color: var(--color-primary, #3b82f6);
+    color: var(--color-primary, #E8531A);
     text-align: center;
   }
 
