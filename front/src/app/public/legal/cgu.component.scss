@@ -17,6 +17,8 @@
   font-size: 15px;
   color: #0f172a;
   text-decoration: none;
+
+  img { height: 40px; width: auto; }
 }
 
 .container {
@@ -29,7 +31,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #2563eb;
+  color: #E8531A;
   text-decoration: none;
   font-size: 14px;
   font-weight: 500;
@@ -94,7 +96,7 @@
   }
 
   a {
-    color: #2563eb;
+    color: #E8531A;
     text-decoration: none;
     &:hover { text-decoration: underline; }
   }
@@ -126,15 +128,15 @@
   transition: background 0.15s, border-color 0.15s, color 0.15s;
 
   &-primary {
-    background: #2563eb;
+    background: #E8531A;
     color: #fff;
-    border-color: #2563eb;
-    &:hover { background: #1d4ed8; border-color: #1d4ed8; }
+    border-color: #E8531A;
+    &:hover { background: #CC4414; border-color: #CC4414; }
   }
   &-secondary {
     background: #fff;
     color: #0f172a;
     border-color: #e2e8f0;
-    &:hover { border-color: #2563eb; color: #2563eb; }
+    &:hover { border-color: #E8531A; color: #E8531A; }
   }
 }

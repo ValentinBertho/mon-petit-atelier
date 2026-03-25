@@ -1,7 +1,7 @@
 // Variables
-$primary: #2563eb;
-$primary-dark: #1d4ed8;
-$primary-light: #dbeafe;
+$primary: #E8531A;
+$primary-dark: #CC4414;
+$primary-light: #FEE8DD;
 $text-dark: #1e293b;
 $text-medium: #475569;
 $text-light: #94a3b8;
@@ -122,7 +122,7 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
 
 // Hero
 .hero {
-  background: linear-gradient(135deg, $primary 0%, $primary-dark 100%);
+  background: linear-gradient(135deg, #1E3A8A 0%, #152d6e 100%);
   color: $bg-white;
   padding: 64px 20px;
   text-align: center;
