@@ -93,7 +93,7 @@ export class OrTemplateSettingsComponent implements OnInit {
   }
 
   addLine(): void {
-    this.formLines.push({ description: '', quantity: 1, unitPrice: 0, lineType: 'PART' });
+    this.formLines.push({ description: '', quantity: 1, unitPrice: 0, tvaRate: 20, lineType: 'PART' });
   }
 
   removeLine(i: number): void {

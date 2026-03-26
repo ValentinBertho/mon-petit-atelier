@@ -1,79 +1,547 @@
-.template-list {
+// ---------------------------------------------------------------------------
+// OR Template Settings — aligned with OR Form design system
+// ---------------------------------------------------------------------------
+
+// ── Template list ─────────────────────────────────────────────────────────────
+.tpl-list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-}
-
-.template-card {
-  &__header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 12px;
-    margin-bottom: 12px;
-  }
-  &__desc {
-    color: var(--text-muted);
-    font-size: 13px;
-    margin: 4px 0 0;
-  }
-  &__actions {
-    display: flex;
-    gap: 8px;
-    flex-shrink: 0;
-  }
-}
-
-.template-lines-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-
-  th, td {
-    padding: 6px 10px;
-    text-align: left;
-    border-bottom: 1px solid var(--border-color, #e5e7eb);
-  }
-  th {
-    color: var(--text-muted);
-    font-weight: 500;
-  }
-}
-
-.template-form-card {
+  gap: 14px;
   max-width: 760px;
 }
 
-.line-row {
-  display: grid;
-  grid-template-columns: 1fr 80px 100px 100px 36px;
-  gap: 8px;
-  align-items: center;
-  margin-bottom: 8px;
+.tpl-card {
+  background: var(--bg-raised);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  transition: box-shadow var(--duration) var(--ease), border-color var(--duration) var(--ease);
+
+  &:hover {
+    box-shadow: var(--shadow-md);
+    border-color: rgba(232, 83, 26, 0.2);
+  }
 }
 
-.catalog-picker {
+.tpl-card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+}
+
+.tpl-card-icon {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: var(--radius-md);
+  background: var(--primary-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary);
+  flex-shrink: 0;
+
+  svg { width: 18px; height: 18px; }
+
+  &.tpl-card-icon--blue {
+    background: var(--info-bg);
+    color: var(--info);
+  }
+}
+
+.tpl-card-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.tpl-card-name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0 0 3px 0;
+  font-family: 'Poppins', sans-serif;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.tpl-card-desc {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  margin: 0;
+  line-height: 1.4;
+}
+
+.tpl-card-btns {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.tpl-icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease);
+
+  svg { width: 15px; height: 15px; }
+
+  &:hover {
+    background: var(--bg-sunken);
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  &--danger:hover {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border-color: var(--danger-border);
+  }
+}
+
+// ── Lines chips (in template list view) ───────────────────────────────────────
+.tpl-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 0 16px 16px;
+}
+
+.tpl-line-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  background: var(--bg-sunken);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+.tpl-line-type {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  flex-shrink: 0;
+  letter-spacing: 0.01em;
+
+  &.type-part {
+    background: var(--info-bg);
+    color: var(--info);
+  }
+  &.type-labor {
+    background: var(--accent-light);
+    color: var(--accent-hover);
+  }
+  &.type-other {
+    background: var(--bg-raised);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+  }
+}
+
+.tpl-line-desc {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tpl-line-meta {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.tpl-no-lines {
+  padding: 0 16px 14px;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  font-style: italic;
+  margin: 0;
+}
+
+// ── Empty state ────────────────────────────────────────────────────────────────
+.tpl-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 48px 24px;
+  text-align: center;
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-xl);
+  max-width: 760px;
+}
+
+.tpl-empty-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-xl);
+  background: var(--bg-sunken);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+
+  svg { width: 28px; height: 28px; }
+}
+
+.tpl-empty p {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  margin: 0;
+  font-weight: 500;
+}
+
+.tpl-empty-sub {
+  font-size: var(--text-xs) !important;
+  color: var(--text-muted) !important;
+  font-weight: 400 !important;
+}
+
+// ── Form card ──────────────────────────────────────────────────────────────────
+.tpl-form-card {
+  background: var(--bg-raised);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  max-width: 760px;
+}
+
+.tpl-form-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+
+  h2 {
+    font-size: 1.1875rem;
+    font-weight: 700;
+    color: var(--text);
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+  }
+}
+
+// ── Section header (lignes) ────────────────────────────────────────────────────
+.tpl-section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 24px 0 14px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.tpl-section-title {
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.02em;
+  flex: 1;
+}
+
+.tpl-add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border: 1.5px solid var(--primary);
+  border-radius: var(--radius-full);
+  background: var(--primary-light);
+  color: var(--primary);
+  font-family: inherit;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--duration-fast) var(--ease);
+
+  svg { width: 13px; height: 13px; flex-shrink: 0; }
+
+  &:hover { background: rgba(232, 83, 26, 0.14); }
+  &:active { transform: scale(0.97); }
+}
+
+// ── Catalogue quick-add ────────────────────────────────────────────────────────
+.catalog-row { margin-bottom: 14px; }
+
+.catalog-row-inner {
   display: flex;
   gap: 8px;
   align-items: center;
-  margin-bottom: 12px;
-  padding: 10px 12px;
-  background: var(--bg-subtle, #f9fafb);
-  border: 1px solid var(--border-color, #e5e7eb);
-  border-radius: 6px;
-
-  select { flex: 1; }
 }
 
-.form-actions {
+.catalog-select { flex: 1; min-width: 0; }
+
+.catalog-add-btn {
+  min-width: 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  flex-shrink: 0;
+
+  svg { width: 18px; height: 18px; }
+}
+
+// ── Lines list ─────────────────────────────────────────────────────────────────
+.lines-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+// ── Line card (same UX as OR form) ─────────────────────────────────────────────
+.line-card {
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--bg);
+  transition: border-color var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
+
+  &:focus-within {
+    border-color: rgba(232, 83, 26, 0.4);
+    box-shadow: 0 0 0 3px var(--primary-ring);
+  }
+}
+
+.line-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: var(--bg-sunken);
+  border-bottom: 1px solid var(--border);
+  gap: 8px;
+}
+
+.line-type-pills {
+  display: flex;
+  gap: 4px;
+}
+
+.line-type-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-raised);
+  border: 1.5px solid var(--border);
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease);
+  white-space: nowrap;
+  user-select: none;
+  font-family: inherit;
+  line-height: 1;
+  -webkit-tap-highlight-color: transparent;
+
+  &.active {
+    background: var(--primary-light);
+    color: var(--primary);
+    border-color: rgba(232, 83, 26, 0.35);
+    font-weight: 700;
+  }
+
+  &:hover:not(.active) {
+    background: var(--bg-sunken);
+    border-color: var(--border-strong);
+  }
+
+  &:active { transform: scale(0.93); }
+}
+
+.line-delete-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: var(--radius);
+  transition: background var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+
+  svg { width: 16px; height: 16px; }
+
+  &:hover {
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+
+  &:active { transform: scale(0.94); }
+}
+
+.lc-body .form-group {
+  padding: 10px 12px 0;
+  margin-bottom: 0;
+}
+
+.line-fields {
+  display: grid;
+  grid-template-columns: 80px 1fr 100px;
+  grid-template-areas: "qty price tva";
+  gap: 0 8px;
+  padding: 4px 12px 12px;
+  align-items: end;
+
+  .form-group {
+    padding: 4px 0 0;
+    margin-bottom: 0;
+
+    label {
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      display: block;
+    }
+  }
+}
+
+.line-field-qty   { grid-area: qty; }
+.line-field-price { grid-area: price; }
+.line-field-tva   { grid-area: tva; }
+
+.input-addon {
+  display: flex;
+  align-items: stretch;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: border-color var(--duration-fast) var(--ease), box-shadow var(--duration-fast) var(--ease);
+
+  &:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-ring);
+  }
+
+  .form-control {
+    border: none;
+    border-radius: 0;
+    flex: 1;
+    min-width: 0;
+
+    &:focus { box-shadow: none; border: none; }
+  }
+}
+
+.input-addon-text {
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  background: var(--bg-sunken);
+  border-left: 1.5px solid var(--border);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+// ── Lines empty state ──────────────────────────────────────────────────────────
+.lines-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 28px 16px;
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+
+.lines-empty-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-xl);
+  background: var(--bg-sunken);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+
+  svg { width: 22px; height: 22px; }
+}
+
+.lines-empty p {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  margin: 0;
+}
+
+// ── Form actions ───────────────────────────────────────────────────────────────
+.tpl-form-actions {
   display: flex;
   gap: 12px;
   justify-content: flex-end;
   margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
 }
 
-.empty-state {
-  color: var(--text-muted);
-  padding: 32px 0;
-  text-align: center;
+.required { color: var(--danger); margin-left: 2px; }
+
+// ── Responsive ─────────────────────────────────────────────────────────────────
+@media (max-width: 520px) {
+  .tpl-card-header { flex-wrap: wrap; }
+
+  .tpl-card-btns {
+    width: 100%;
+    justify-content: flex-end;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+    margin-top: 2px;
+  }
+
+  .tpl-form-card { padding: 16px; }
+
+  .line-fields {
+    grid-template-columns: 70px 1fr 86px;
+    gap: 0 6px;
+    padding: 4px 10px 10px;
+  }
+
+  .lc-body .form-group { padding: 8px 10px 0; }
+
+  .line-card-head { padding: 8px 10px; }
+
+  .tpl-form-actions {
+    flex-direction: column-reverse;
+    gap: 8px;
+
+    .btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
 }

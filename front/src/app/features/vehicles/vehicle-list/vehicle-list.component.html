@@ -62,105 +62,89 @@
   @if (filteredVehicles.length > 0) {
     <div class="vehicle-grid">
       @for (v of filteredVehicles; track v.id) {
-        <app-card [hover]="true" class="vehicle-card">
-          <div class="vehicle-card-content">
-            <div class="vehicle-card-header">
-              <div class="vehicle-icon">{{ getVehicleIcon(v.vehicleType) }}</div>
-              <div class="vehicle-info">
-                <h3 class="vehicle-registration">{{ v.registrationNumber }}</h3>
-                <p class="vehicle-brand-model">
-                  @if (v.brand || v.model) {
-                    {{ v.brand }} {{ v.model }}
-                  } @else {
-                    <span class="text-muted">Non renseigné</span>
-                  }
-                </p>
-              </div>
-            </div>
-
-            <div class="vehicle-details">
-              @if (v.year) {
-                <div class="detail-item">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="10"/>
-                    <polyline points="12 6 12 12 16 14"/>
-                  </svg>
-                  <span>{{ v.year }}</span>
-                </div>
-              }
-              @if (v.fuelType) {
-                <div class="detail-item">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M3 2h13a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/>
-                    <path d="M18 8h3a2 2 0 0 1 2 2v3a1 1 0 0 1-1 1h-1"/>
-                    <path d="M18 15v3"/>
-                  </svg>
-                  <span>{{ v.fuelType }}</span>
-                </div>
-              }
-              @if (v.mileage) {
-                <div class="detail-item">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="10"/>
-                    <path d="M12 6v6l4 2"/>
-                  </svg>
-                  <span>{{ formatMileage(v.mileage) }}</span>
-                </div>
-              }
-            </div>
-
-            @if (v.clientFullName) {
-              <div class="vehicle-client">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                  <circle cx="12" cy="7" r="4"/>
-                </svg>
-                <a [routerLink]="['/clients', v.clientId]" class="client-link">{{ v.clientFullName }}</a>
-              </div>
-            }
-
-            @if (v.nextMotDate) {
-              <div class="vehicle-mot" [class.mot-overdue]="isMotOverdue(v.nextMotDate)">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect x="3" y="4" width="18" height="18" rx="2"/>
-                  <line x1="16" y1="2" x2="16" y2="6"/>
-                  <line x1="8" y1="2" x2="8" y2="6"/>
-                  <line x1="3" y1="10" x2="21" y2="10"/>
-                </svg>
-                <span>
-                  Prochain CT : {{ formatDate(v.nextMotDate) }}
-                  @if (isMotOverdue(v.nextMotDate)) {
-                    <strong class="text-danger">⚠️ Expiré</strong>
-                  }
-                </span>
-              </div>
-            }
-
-            <div class="vehicle-card-actions">
-              <a [routerLink]="['/vehicles', v.id]" class="btn btn-sm btn-secondary">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                  <circle cx="12" cy="12" r="3"/>
-                </svg>
-                Voir
-              </a>
-              <a [routerLink]="['/vehicles', v.id, 'edit']" class="btn btn-sm btn-ghost">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                </svg>
-                Modifier
-              </a>
-              <button class="btn btn-sm btn-ghost text-warning" (click)="archiveVehicle(v)">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                  <polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/>
-                  <line x1="10" y1="12" x2="14" y2="12"/>
-                </svg>
-                Archiver
-              </button>
+        <div class="vehicle-card" [class.vehicle-card--cycle]="v.vehicleType === 'CYCLE'">
+          <!-- Top band -->
+          <div class="vc-top">
+            <div class="vc-icon">{{ getVehicleIcon(v.vehicleType) }}</div>
+            <div class="vc-identity">
+              <div class="plate">{{ v.registrationNumber }}</div>
+              <p class="vc-brand">
+                @if (v.brand || v.model) {
+                  {{ v.brand }} {{ v.model }}
+                } @else {
+                  <span class="text-muted">Marque / modèle non renseigné</span>
+                }
+              </p>
             </div>
           </div>
-        </app-card>
+
+          <!-- Details chips -->
+          <div class="vc-details">
+            @if (v.year) {
+              <span class="vc-chip">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                {{ v.year }}
+              </span>
+            }
+            @if (v.fuelType) {
+              <span class="vc-chip vc-chip--fuel">{{ v.fuelType }}</span>
+            }
+            @if (v.mileage) {
+              <span class="vc-chip">{{ formatMileage(v.mileage) }}</span>
+            }
+          </div>
+
+          <!-- Client link -->
+          @if (v.clientFullName) {
+            <div class="vc-client">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+              <a [routerLink]="['/clients', v.clientId]" class="vc-client-link">{{ v.clientFullName }}</a>
+            </div>
+          }
+
+          <!-- CT alert -->
+          @if (v.nextMotDate) {
+            <div class="vc-mot" [class.vc-mot--overdue]="isMotOverdue(v.nextMotDate)">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2"/>
+                <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+              CT · {{ formatDate(v.nextMotDate) }}
+              @if (isMotOverdue(v.nextMotDate)) {
+                <span class="vc-mot-overdue">Expiré</span>
+              }
+            </div>
+          }
+
+          <!-- Actions -->
+          <div class="vc-actions">
+            <a [routerLink]="['/vehicles', v.id]" class="btn btn-sm btn-secondary">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              Voir
+            </a>
+            <a [routerLink]="['/vehicles', v.id, 'edit']" class="btn btn-sm btn-ghost">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+              </svg>
+              Modifier
+            </a>
+            <button class="btn btn-sm btn-ghost vc-archive-btn" (click)="archiveVehicle(v)">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/>
+                <line x1="10" y1="12" x2="14" y2="12"/>
+              </svg>
+              Archiver
+            </button>
+          </div>
+        </div>
       }
     </div>
   }
@@ -211,31 +195,29 @@
     @if (!loadingArchived && archivedVehicles.length > 0) {
       <div class="vehicle-grid">
         @for (v of archivedVehicles; track v.id) {
-          <app-card class="vehicle-card archived-card">
-            <div class="vehicle-card-content">
-              <div class="vehicle-card-header">
-                <div class="vehicle-icon">{{ getVehicleIcon(v.vehicleType) }}</div>
-                <div class="vehicle-info">
-                  <h3 class="vehicle-registration">{{ v.registrationNumber }}</h3>
-                  <p class="vehicle-brand-model">{{ v.brand }} {{ v.model }}</p>
-                  @if (v.clientFullName) {
-                    <span class="text-secondary" style="font-size:0.85rem">{{ v.clientFullName }}</span>
-                  }
-                  @if (v.archivedAt) {
-                    <span class="archived-date">Archivé le {{ v.archivedAt | date:'dd/MM/yyyy' }}</span>
-                  }
-                </div>
-              </div>
-              <div class="vehicle-card-actions">
-                <button class="btn btn-sm btn-secondary" (click)="restoreVehicle(v)">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/>
-                  </svg>
-                  Restaurer
-                </button>
+          <div class="vehicle-card vehicle-card--archived">
+            <div class="vc-top">
+              <div class="vc-icon">{{ getVehicleIcon(v.vehicleType) }}</div>
+              <div class="vc-identity">
+                <div class="plate plate--archived">{{ v.registrationNumber }}</div>
+                <p class="vc-brand">{{ v.brand }} {{ v.model }}</p>
+                @if (v.clientFullName) {
+                  <span class="vc-archived-sub">{{ v.clientFullName }}</span>
+                }
+                @if (v.archivedAt) {
+                  <span class="vc-archived-sub">Archivé le {{ v.archivedAt | date:'dd/MM/yyyy' }}</span>
+                }
               </div>
             </div>
-          </app-card>
+            <div class="vc-actions">
+              <button class="btn btn-sm btn-secondary" (click)="restoreVehicle(v)">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/>
+                </svg>
+                Restaurer
+              </button>
+            </div>
+          </div>
         }
       </div>
     }
