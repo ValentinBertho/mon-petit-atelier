@@ -3,6 +3,7 @@
 }
 
 @if (!loading && repairOrder) {
+  <div class="detail-page">
   <div class="detail-header card">
     <a routerLink="/repair-orders" class="back-link">← OR</a>
     <h1 class="detail-number">{{ repairOrder.orderNumber }}</h1>
@@ -110,4 +111,5 @@
       </button>
     </div>
   </app-modal>
+  </div>
 }

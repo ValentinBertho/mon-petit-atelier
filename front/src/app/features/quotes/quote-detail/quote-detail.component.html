@@ -3,6 +3,7 @@
 }
 
 @if (!loading && quote) {
+  <div class="detail-page">
   <div class="detail-header card">
     <a routerLink="/quotes" class="back-link">← Devis</a>
     <h1 class="detail-number">{{ quote.quoteNumber }}</h1>
@@ -107,4 +108,5 @@
       <button class="btn btn-success" (click)="confirmQuoteWithSignature()">Valider le devis</button>
     </div>
   </app-modal>
+  </div>
 }

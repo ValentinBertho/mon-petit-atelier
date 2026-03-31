@@ -6,14 +6,14 @@ import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 import { AppointmentService } from '../../../core/services/appointment.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Appointment } from '../../../core/models/appointment.model';
-import { BadgeComponent, SpinnerComponent, CardComponent } from '../../../shared/components';
+import { BadgeComponent, SpinnerComponent } from '../../../shared/components';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { MechanicService } from '../../../core/services/mechanic.service';
 
 @Component({
   selector: 'app-appointment-calendar',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, DragDropModule, BadgeComponent, SpinnerComponent, CardComponent],
+  imports: [CommonModule, FormsModule, RouterLink, DragDropModule, BadgeComponent, SpinnerComponent],
   templateUrl: './appointment-calendar.component.html',
   styleUrl: './appointment-calendar.component.scss'
 })

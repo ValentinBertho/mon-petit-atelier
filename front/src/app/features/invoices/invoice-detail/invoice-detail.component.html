@@ -3,6 +3,7 @@
 }
 
 @if (!loading && invoice) {
+  <div class="detail-page">
   <div class="detail-header card">
     <a routerLink="/invoices" class="back-link">← Factures</a>
     <h1 class="detail-number">{{ invoice.invoiceNumber }}</h1>
@@ -107,4 +108,5 @@
       <button class="btn btn-success" (click)="confirmPayment()" [disabled]="updatingStatus">Confirmer</button>
     </div>
   </app-modal>
+  </div>
 }

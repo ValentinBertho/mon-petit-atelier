@@ -8,11 +8,12 @@ import { ClientService } from '../../../core/services/client.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { GarageService } from '../../../core/services/garage.service';
 import { Client } from '../../../core/models/client.model';
+import { SpinnerComponent } from '../../../shared/components';
 
 @Component({
   selector: 'app-vehicle-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterLink, SpinnerComponent],
   templateUrl: './vehicle-form.component.html',
   styleUrl: './vehicle-form.component.scss'
 })
