@@ -3,6 +3,7 @@
 }
 
 @if (!loading && order) {
+  <div class="detail-page">
   <!-- Header -->
   <div class="pord-header card">
     <a routerLink="/mon-espace/reparations" class="back-link">
@@ -127,6 +128,7 @@
       <button class="btn btn-primary" (click)="downloadPdf()">Télécharger le PDF</button>
     </div>
   </details>
+  </div>
 }
 
 @if (!loading && !order) {

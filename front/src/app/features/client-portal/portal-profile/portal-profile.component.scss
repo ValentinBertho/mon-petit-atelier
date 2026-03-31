@@ -1,3 +1,40 @@
+.profile-page { max-width: 760px; margin: 0 auto; }
+
+.af-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.af-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+  border: 1.5px solid var(--border);
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: background var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+  flex-shrink: 0;
+
+  svg { width: 18px; height: 18px; }
+  &:hover { background: var(--bg-sunken); color: var(--text); }
+}
+
+.af-title h1 {
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  margin: 0;
+}
+
 .profile-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -3,6 +3,7 @@
 }
 
 @if (!loading && quote) {
+  <div class="detail-page">
   <!-- Header -->
   <div class="pqd-header card">
     <a routerLink="/mon-espace/devis" class="back-link">
@@ -161,6 +162,7 @@
       <button class="btn btn-ghost" (click)="downloadPdf()">Télécharger le PDF</button>
     </div>
   </details>
+  </div>
 }
 
 @if (!loading && !quote) {

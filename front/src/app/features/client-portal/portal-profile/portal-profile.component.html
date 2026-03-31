@@ -1,7 +1,13 @@
-<div class="page-header">
-  <h1>Mon profil</h1>
+<div class="profile-page">
+<div class="af-header">
+  <a routerLink="/mon-espace" class="af-back" aria-label="Retour">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+  </a>
+  <div class="af-title">
+    <h1>Mon profil</h1>
+  </div>
   @if (!editing) {
-    <button class="btn btn-primary" (click)="startEdit()">Modifier</button>
+    <button class="btn btn-sm btn-primary" (click)="startEdit()" style="margin-left:auto;flex-shrink:0;">Modifier</button>
   }
 </div>
 
@@ -141,3 +147,4 @@
     </div>
   }
 }
+</div><!-- /.profile-page -->

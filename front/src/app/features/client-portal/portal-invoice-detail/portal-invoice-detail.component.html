@@ -3,6 +3,7 @@
 }
 
 @if (!loading && invoice) {
+  <div class="detail-page">
   <!-- Header -->
   <div class="pid-header card">
     <a routerLink="/mon-espace/factures" class="back-link">
@@ -119,6 +120,7 @@
       <button class="btn btn-primary" (click)="downloadPdf()">Télécharger le PDF</button>
     </div>
   </details>
+  </div>
 }
 
 @if (!loading && !invoice) {

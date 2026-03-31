@@ -3,6 +3,7 @@
 }
 
 @if (!loading && appointment) {
+  <div class="detail-page">
   <div class="apt-detail-header card">
     <a routerLink="/appointments" class="back-link">← RDV</a>
     <div class="apt-header-title-row">
@@ -109,6 +110,7 @@
 
   <details class="card collapsible-card" open>
     <summary>Messagerie client</summary>
+
     <div class="card-content">
       <div class="messages-container">
         @if (messages.length === 0) {
@@ -136,4 +138,5 @@
       </div>
     </div>
   </details>
+  </div>
 }

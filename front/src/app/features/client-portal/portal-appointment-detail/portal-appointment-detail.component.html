@@ -1,19 +1,14 @@
-<div class="page-header">
-  <div class="header-left">
-    <button class="btn btn-ghost" (click)="backToList()">
-      <i class="fas fa-arrow-left"></i>
-      Retour
-    </button>
+<div class="detail-page">
+<div class="af-header">
+  <button class="af-back" (click)="backToList()" aria-label="Retour">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <div class="af-title">
     <h1>Détail du rendez-vous</h1>
   </div>
-  <div class="header-actions">
-    @if (appointment && canCancel()) {
-      <button class="btn btn-danger" (click)="openCancelModal()">
-        <i class="fas fa-times"></i>
-        Annuler ce rendez-vous
-      </button>
-    }
-  </div>
+  @if (appointment && canCancel()) {
+    <button class="btn btn-sm btn-danger" (click)="openCancelModal()" style="margin-left:auto;flex-shrink:0;">Annuler</button>
+  }
 </div>
 
 @if (loading) {
@@ -181,6 +176,8 @@
     }
   </div>
 }
+
+</div><!-- /.detail-page -->
 
 <!-- Cancel confirmation modal -->
 @if (showCancelModal) {

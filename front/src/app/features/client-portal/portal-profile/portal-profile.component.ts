@@ -1,12 +1,13 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { ClientPortalService } from '../../../core/services/client-portal.service';
 
 @Component({
   selector: 'app-portal-profile',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './portal-profile.component.html',
   styleUrl: './portal-profile.component.scss'
 })
