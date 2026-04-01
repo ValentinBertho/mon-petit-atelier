@@ -40,6 +40,7 @@ export class InvoiceListComponent implements OnInit {
     { label: 'Toutes', value: 'ALL' },
     { label: 'Brouillon', value: 'DRAFT' },
     { label: 'Émise', value: 'ISSUED' },
+    { label: 'Acompte versé', value: 'PARTIALLY_PAID' },
     { label: 'Payée', value: 'PAID' },
     { label: 'En retard', value: 'OVERDUE' },
     { label: 'Annulée', value: 'CANCELLED' }
@@ -48,6 +49,7 @@ export class InvoiceListComponent implements OnInit {
   readonly statusLabels: Record<string, string> = {
     DRAFT: 'Brouillon',
     ISSUED: 'Émise',
+    PARTIALLY_PAID: 'Acompte versé',
     PAID: 'Payée',
     OVERDUE: 'En retard',
     CANCELLED: 'Annulée'

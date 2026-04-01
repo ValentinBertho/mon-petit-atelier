@@ -120,6 +120,14 @@ public class AuthService {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void sendFirstConnectionEmail(String email) {
         User user = getCurrentUser(email);
+        sendFirstConnectionEmail(user);
+    }
+
+    @Transactional
+    public void sendFirstConnectionEmail(User user) {
+        if (user == null) {
+            throw new IllegalArgumentException("User is required");
+        }
 
         // Create verification token (valid for 24 hours)
         VerificationToken token = verificationTokenService.createToken(user, TokenType.FIRST_CONNECTION, 24);

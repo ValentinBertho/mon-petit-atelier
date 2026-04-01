@@ -292,6 +292,10 @@
   animation: modalIn 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+.appt-modal-grabber {
+  display: none;
+}
+
 @keyframes backdropIn {
   from { opacity: 0; }
   to   { opacity: 1; }
@@ -498,25 +502,108 @@
     height: 40px;
   }
 
+  .appt-modal {
+    inset: auto 0 0 0;
+    width: 100vw;
+    height: min(92vh, 760px);
+    max-height: 92vh;
+    border-radius: 16px 16px 0 0;
+    border-width: 1px 0 0 0;
+    transform: none;
+    animation: modalSheetIn 180ms ease-out;
+  }
+
+  .appt-modal-grabber {
+    display: block;
+    width: 42px;
+    height: 5px;
+    border-radius: 999px;
+    background: #d1d5db;
+    margin: 8px auto 0;
+  }
+
+  .appt-modal-header {
+    padding: 10px 14px 12px;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .appt-modal-title h3 {
+    font-size: 1rem;
+  }
+
+  .appt-modal-title p {
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+
+  .appt-modal-close {
+    width: 36px;
+    height: 36px;
+  }
+
+  .appt-modal-body {
+    padding: 12px 14px;
+    gap: 12px;
+  }
+
   .detail-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .appt-modal-section {
+    padding: 12px;
+  }
+
+  .assign-row {
+    flex-direction: column;
+    align-items: stretch;
+
+    .btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
+  .doc-links {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: thin;
+  }
+
+  .appt-modal-footer {
+    position: sticky;
+    bottom: 0;
+    padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+    flex-direction: column;
+    gap: 10px;
+
+    .btn {
+      width: 100%;
+      justify-content: center;
+    }
   }
 }
 
 @media (max-width: 480px) {
-  .appt-modal {
-    width: calc(100vw - 16px);
-    max-height: calc(100vh - 32px);
+  .appt-modal-backdrop {
+    background: rgba(17, 24, 39, 0.52);
   }
 
   .detail-grid {
     grid-template-columns: 1fr;
   }
+}
 
-  .appt-modal-footer {
-    flex-direction: column;
-
-    .btn { width: 100%; justify-content: center; }
+@keyframes modalSheetIn {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
   }
 }
 .assign-row { display:flex; gap:.5rem; align-items:center; }

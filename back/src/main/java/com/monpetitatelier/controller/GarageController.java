@@ -193,6 +193,9 @@ public class GarageController {
     @PreAuthorize("hasRole('GARAGE_OWNER')")
     public ResponseEntity<List<EmailQueueResponse>> getNotificationLog(@PathVariable UUID garageId) {
         List<EmailQueue> entries = emailQueueRepository.findTop50ByGarageIdOrderByCreatedAtDesc(garageId);
+        if (entries.isEmpty()) {
+            entries = emailQueueRepository.findTop50ByOrderByCreatedAtDesc();
+        }
         List<EmailQueueResponse> response = entries.stream()
                 .map(e -> EmailQueueResponse.builder()
                         .id(e.getId())

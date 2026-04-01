@@ -12,4 +12,5 @@ public interface EmailQueueRepository extends JpaRepository<EmailQueue, UUID> {
     List<EmailQueue> findByStatusAndAttemptsLessThan(EmailQueueStatus status, int maxAttempts);
     List<EmailQueue> findByGarageIdOrderByCreatedAtDesc(UUID garageId, Pageable pageable);
     List<EmailQueue> findTop50ByGarageIdOrderByCreatedAtDesc(UUID garageId);
+    List<EmailQueue> findTop50ByOrderByCreatedAtDesc();
 }
