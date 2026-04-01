@@ -119,6 +119,10 @@ export class InvoiceDetailComponent implements OnInit {
 
   confirmDeposit(): void {
     if (!this.invoice || !this.depositAmount) return;
+    if (this.depositAmount > this.remainingAmount) {
+      this.toastService.error('Le montant de l’acompte ne peut pas dépasser le reste à payer.');
+      return;
+    }
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
     this.updatingStatus = true;
@@ -194,6 +198,11 @@ export class InvoiceDetailComponent implements OnInit {
       OVERDUE: ['PAID', 'CANCELLED']
     };
     return (transitions[this.invoice.status] || []).includes(status);
+  }
+
+  get remainingAmount(): number {
+    if (!this.invoice) return 0;
+    return Math.max(0, this.invoice.totalTtc - (this.invoice.depositAmount || 0));
   }
 
   downloadPdf(): void {

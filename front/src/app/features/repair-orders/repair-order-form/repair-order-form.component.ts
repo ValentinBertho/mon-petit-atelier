@@ -159,6 +159,7 @@ export class RepairOrderFormComponent implements OnInit {
     const vehicle = this.vehicles.find(v => v.id === vehicleId);
     if (vehicle) {
       this.form.patchValue({
+        mileageAtEntry: vehicle.mileage ?? null,
         nextMotDate: vehicle.nextMotDate || null,
         nextServiceDate: vehicle.nextServiceDate || null
       });

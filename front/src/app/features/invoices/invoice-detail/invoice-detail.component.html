@@ -118,7 +118,7 @@
     <p class="modal-hint">Si l'acompte couvre la totalité du montant, la facture sera automatiquement marquée payée.</p>
     <div class="form-group">
       <label>Montant de l'acompte (€) *</label>
-      <input type="number" class="form-control" [(ngModel)]="depositAmount" min="0.01" [max]="invoice.totalTtc" step="0.01" placeholder="Ex: 150.00" />
+      <input type="number" class="form-control" [(ngModel)]="depositAmount" min="0.01" [max]="remainingAmount" step="0.01" placeholder="Ex: 150.00" />
     </div>
     <div class="form-group">
       <label>Mode de paiement</label>
@@ -130,7 +130,7 @@
     </div>
     <div modal-footer>
       <button class="btn btn-ghost" (click)="closeDepositModal()">Annuler</button>
-      <button class="btn btn-primary" (click)="confirmDeposit()" [disabled]="updatingStatus || !depositAmount">Enregistrer</button>
+      <button class="btn btn-primary" (click)="confirmDeposit()" [disabled]="updatingStatus || !depositAmount || depositAmount > remainingAmount">Enregistrer</button>
     </div>
   </app-modal>
 

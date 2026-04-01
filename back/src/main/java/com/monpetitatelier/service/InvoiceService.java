@@ -4,6 +4,7 @@ import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.Invoice;
 import com.monpetitatelier.entity.enums.InvoiceStatus;
 import com.monpetitatelier.entity.enums.PaymentMethod;
+import com.monpetitatelier.exception.BadRequestException;
 import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.repository.InvoiceRepository;
@@ -64,6 +65,9 @@ public class InvoiceService {
     @Transactional
     public Invoice applyDeposit(UUID id, UUID garageId, BigDecimal depositAmount, String paymentMethod) {
         Invoice invoice = getInvoiceById(id, garageId);
+        if (depositAmount == null || depositAmount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new BadRequestException("Le montant de l'acompte doit être supérieur à 0.");
+        }
         if (invoice.getStatus() != InvoiceStatus.ISSUED
                 && invoice.getStatus() != InvoiceStatus.OVERDUE
                 && invoice.getStatus() != InvoiceStatus.PARTIALLY_PAID) {
@@ -71,6 +75,10 @@ public class InvoiceService {
         }
         BigDecimal existing = invoice.getDepositAmount() != null ? invoice.getDepositAmount() : BigDecimal.ZERO;
         BigDecimal newTotal = existing.add(depositAmount);
+        if (invoice.getTotalTtc() != null && newTotal.compareTo(invoice.getTotalTtc()) > 0) {
+            BigDecimal remaining = invoice.getTotalTtc().subtract(existing);
+            throw new BadRequestException("Le montant de l'acompte dépasse le reste à payer (" + remaining + " €).");
+        }
         invoice.setDepositAmount(newTotal);
         if (newTotal.compareTo(invoice.getTotalTtc()) >= 0) {
             invoice.setStatus(InvoiceStatus.PAID);

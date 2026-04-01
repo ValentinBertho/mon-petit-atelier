@@ -1,5 +1,6 @@
 package com.monpetitatelier.service;
 
+import com.monpetitatelier.config.AppProperties;
 import com.monpetitatelier.entity.*;
 import com.monpetitatelier.entity.enums.AppointmentStatus;
 import com.monpetitatelier.entity.enums.MessageSender;
@@ -28,6 +29,8 @@ public class NotificationTriggerService {
     private final EmailService emailService;
     private final UserRepository userRepository;
     private final PushNotificationService pushNotificationService;
+    private final PdfGeneratorService pdfGeneratorService;
+    private final AppProperties appProperties;
 
     private static final DateTimeFormatter DATE_FMT =
             DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -65,9 +68,11 @@ public class NotificationTriggerService {
         if (client.getEmail() != null && !client.getEmail().isBlank()) {
             String firstName = client.getFirstName() != null ? client.getFirstName() : "Client";
             try {
-                emailService.sendInvoiceIssuedEmail(
+                String viewLink = appProperties.getUrl() + "/mon-espace/factures/" + invoice.getId();
+                byte[] pdfBytes = pdfGeneratorService.generateInvoicePdf(invoice);
+                emailService.sendInvoiceWithPdfEmail(
                         client.getEmail(), firstName, garageName,
-                        invoiceNumber, totalTtc, dueDate);
+                        invoiceNumber, totalTtc, dueDate, viewLink, pdfBytes);
             } catch (Exception e) {
                 log.warn("Email invoice non envoyé à {} : {}", client.getEmail(), e.getMessage());
             }
