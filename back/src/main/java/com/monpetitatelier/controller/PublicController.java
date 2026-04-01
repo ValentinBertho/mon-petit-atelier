@@ -16,6 +16,7 @@ import com.monpetitatelier.repository.WorkshopCreationRequestRepository;
 import com.monpetitatelier.service.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -32,6 +33,7 @@ import java.util.stream.Collectors;
 @RequestMapping("/public")
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
+@Slf4j
 public class PublicController {
 
     private final GarageManagementService garageManagementService;
@@ -309,7 +311,11 @@ public class PublicController {
         client.setUser(savedUser);
         clientRepository.save(client);
 
-        try { authService.sendFirstConnectionEmail(client.getEmail()); } catch (Exception ignored) {}
+        try {
+            authService.sendFirstConnectionEmail(savedUser);
+        } catch (Exception ex) {
+            log.warn("Failed to send first-connection email for user {}", savedUser.getEmail(), ex);
+        }
 
         try {
             String formattedDate = appointment.getStartTime()
@@ -317,7 +323,9 @@ public class PublicController {
             emailService.sendAppointmentConfirmationEmail(client.getEmail(), client.getFirstName(),
                     garage.getName(), formattedDate,
                     appointment.getService() != null ? appointment.getService().getName() : "Service");
-        } catch (Exception ignored) {}
+        } catch (Exception ex) {
+            log.warn("Failed to send appointment confirmation email for {}", client.getEmail(), ex);
+        }
     }
 
     private AppointmentResponse mapToAppointmentResponse(Appointment appointment) {

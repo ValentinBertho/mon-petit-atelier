@@ -22,6 +22,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.LinkedHashMap;
@@ -61,19 +62,24 @@ public class EmailService {
     @Async
     public void sendEmailWithAttachment(String to, String subject, String htmlContent,
                                         byte[] attachmentBytes, String attachmentFilename) {
+        EmailQueue queueEntry = createQueueEntry(to, subject, htmlContent);
+
         if (!mailProperties.isEnabled()) {
             logEmail(to, subject, htmlContent);
+            markQueueEntryAsSent(queueEntry);
             return;
         }
 
         String provider = mailProperties.getProvider() != null ? mailProperties.getProvider().toLowerCase() : "smtp";
         if ("resend".equals(provider)) {
             sendWithResend(to, subject, htmlContent, attachmentBytes, attachmentFilename);
+            markQueueEntryAsSent(queueEntry);
             return;
         }
 
         if (mailSender == null) {
             logEmail(to, subject, htmlContent);
+            markQueueEntryAsSent(queueEntry);
             return;
         }
 
@@ -88,14 +94,46 @@ public class EmailService {
                 helper.addAttachment(attachmentFilename, new ByteArrayDataSource(attachmentBytes, "application/pdf"));
             }
             mailSender.send(message);
+            markQueueEntryAsSent(queueEntry);
             log.info("✅ Email sent successfully to: {} via SMTP", to);
         } catch (MessagingException e) {
+            markQueueEntryAsFailed(queueEntry, e);
             log.error("❌ Failed to send SMTP email to: {}", to, e);
             throw new RuntimeException("Failed to send email", e);
         } catch (Exception e) {
+            markQueueEntryAsFailed(queueEntry, e);
             log.error("❌ Unexpected error sending SMTP email to: {}", to, e);
             throw new RuntimeException("Unexpected error sending email", e);
         }
+    }
+
+    private EmailQueue createQueueEntry(String to, String subject, String htmlContent) {
+        return emailQueueRepository.save(EmailQueue.builder()
+                .recipient(to)
+                .subject(subject)
+                .body(htmlContent)
+                .status(EmailQueueStatus.PENDING)
+                .attempts(0)
+                .build());
+    }
+
+    private void markQueueEntryAsSent(EmailQueue entry) {
+        entry.setStatus(EmailQueueStatus.SENT);
+        entry.setAttempts(1);
+        entry.setSentAt(LocalDateTime.now());
+        entry.setErrorMessage(null);
+        emailQueueRepository.save(entry);
+    }
+
+    private void markQueueEntryAsFailed(EmailQueue entry, Exception e) {
+        entry.setStatus(EmailQueueStatus.FAILED);
+        entry.setAttempts(entry.getAttempts() + 1);
+        String message = e.getMessage();
+        if (message != null && message.length() > 1000) {
+            message = message.substring(0, 1000);
+        }
+        entry.setErrorMessage(message);
+        emailQueueRepository.save(entry);
     }
 
     private void logEmail(String to, String subject, String htmlContent) {
