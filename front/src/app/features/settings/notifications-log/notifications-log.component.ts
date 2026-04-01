@@ -7,11 +7,11 @@ import { environment } from '../../../../environments/environment';
 
 export interface EmailQueueEntry {
   id: string;
-  recipientEmail: string;
+  recipient: string;
   subject: string;
   status: 'PENDING' | 'SENT' | 'FAILED';
   attempts: number;
-  lastError?: string;
+  errorMessage?: string;
   sentAt?: string;
   createdAt: string;
 }

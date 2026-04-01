@@ -32,16 +32,16 @@
             @for (entry of entries; track entry.id) {
               <tr [class.row-failed]="entry.status === 'FAILED'">
                 <td class="col-date">{{ entry.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
-                <td class="col-email">{{ entry.recipientEmail }}</td>
+                <td class="col-email">{{ entry.recipient }}</td>
                 <td class="col-subject">{{ entry.subject }}</td>
                 <td class="col-status">
                   <span [class]="getStatusClass(entry.status)">{{ getStatusLabel(entry.status) }}</span>
                 </td>
                 <td class="col-attempts">{{ entry.attempts }}</td>
               </tr>
-              @if (entry.lastError) {
+              @if (entry.errorMessage) {
                 <tr class="row-error-detail">
-                  <td colspan="5" class="error-detail">⚠ {{ entry.lastError }}</td>
+                  <td colspan="5" class="error-detail">⚠ {{ entry.errorMessage }}</td>
                 </tr>
               }
             }
