@@ -67,3 +67,8 @@ databaseChangeLog:
 
   - include:
       file: db/changelog/changes/026-garage-onboarding-completed.yaml
+
+  - include:
+      file: db/changelog/changes/027-create-email-queue.yaml
+  - include:
+      file: db/changelog/changes/028-client-emailoptout-invoice-deposit-quote-signature.yaml

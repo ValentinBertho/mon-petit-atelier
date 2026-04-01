@@ -40,6 +40,8 @@ public interface QuoteRepository extends JpaRepository<Quote, UUID> {
 
     List<Quote> findByStatusAndValidUntil(QuoteStatus status, LocalDate validUntil);
 
+    List<Quote> findByStatusAndValidUntilBefore(QuoteStatus status, LocalDate date);
+
     /** Quotes in SENT status sent at a specific day (for J+2, J+5 followups). */
     @Query("SELECT q FROM Quote q WHERE q.status = 'SENT' AND q.sentAt IS NOT NULL AND CAST(q.sentAt AS date) = :sentDate")
     List<Quote> findSentOn(@Param("sentDate") LocalDate sentDate);

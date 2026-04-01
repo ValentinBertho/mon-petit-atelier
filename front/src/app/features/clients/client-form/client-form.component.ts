@@ -45,7 +45,8 @@ export class ClientFormComponent implements OnInit {
       zipCode: ['', [Validators.pattern(/^[0-9]{5}$/)]],
       city: [''],
       notes: [''],
-      consentGiven: [true]
+      consentGiven: [true],
+      emailOptOut: [false]
     });
 
     this.vehicleForm = this.fb.group({

@@ -164,6 +164,54 @@
   border-width: 2px;
 }
 
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--border, #e5e7eb);
+
+  .toggle-label {
+    flex: 1;
+    p { margin: 4px 0 0; font-size: 0.85rem; color: var(--text-secondary, #6b7280); }
+  }
+}
+
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+
+  input { opacity: 0; width: 0; height: 0; }
+
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: #d1d5db;
+    border-radius: 24px;
+    cursor: pointer;
+    transition: background 0.2s;
+
+    &:before {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.2s;
+    }
+  }
+
+  input:checked + .slider { background: #ef4444; }
+  input:checked + .slider:before { transform: translateX(20px); }
+}
+
 @media (max-width: 768px) {
   .form-actions {
     flex-direction: column;

@@ -82,6 +82,13 @@ public class Client extends BaseEntity {
     @Column(name = "archived_at")
     private LocalDateTime archivedAt;
 
+    @Column(name = "email_opt_out")
+    @Builder.Default
+    private boolean emailOptOut = false;
+
+    @Column(name = "unsubscribe_token", length = 64)
+    private String unsubscribeToken;
+
     // New many-to-many relationship with Garage
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(

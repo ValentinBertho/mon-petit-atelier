@@ -137,7 +137,8 @@ export const routes: Routes = [
       { path: 'closure-days', loadComponent: () => import('./features/settings/closure-days/closure-days.component').then(m => m.ClosureDaysComponent) },
       { path: 'mechanics', loadComponent: () => import('./features/settings/mechanic-settings/mechanic-settings.component').then(m => m.MechanicSettingsComponent) },
       { path: 'automations', loadComponent: () => import('./features/settings/automation-settings/automation-settings.component').then(m => m.AutomationSettingsComponent) },
-      { path: 'or-templates', loadComponent: () => import('./features/settings/or-template-settings/or-template-settings.component').then(m => m.OrTemplateSettingsComponent) }
+      { path: 'or-templates', loadComponent: () => import('./features/settings/or-template-settings/or-template-settings.component').then(m => m.OrTemplateSettingsComponent) },
+      { path: 'notifications-log', loadComponent: () => import('./features/settings/notifications-log/notifications-log.component').then(m => m.NotificationsLogComponent) }
     ]
   },
   // Client portal routes

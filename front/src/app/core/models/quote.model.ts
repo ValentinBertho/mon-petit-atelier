@@ -8,6 +8,8 @@ export interface Quote {
   totalTtc: number;
   notes: string;
   clientSignatureUrl?: string;
+  signedAt?: string;
+  signatureIp?: string;
   repairOrderNumber: string;
   repairOrderId: string;
   linkedInvoiceNumber: string;

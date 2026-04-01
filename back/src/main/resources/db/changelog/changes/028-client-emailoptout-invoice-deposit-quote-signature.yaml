@@ -1,0 +1,35 @@
+databaseChangeLog:
+  - changeSet:
+      id: 028-client-emailoptout-invoice-deposit-quote-signature
+      author: claude
+      changes:
+        - addColumn:
+            tableName: clients
+            columns:
+              - column:
+                  name: email_opt_out
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: unsubscribe_token
+                  type: varchar(64)
+        - addColumn:
+            tableName: invoices
+            columns:
+              - column:
+                  name: deposit_amount
+                  type: decimal(10, 2)
+        - addColumn:
+            tableName: quotes
+            columns:
+              - column:
+                  name: signature_ip
+                  type: varchar(45)
+              - column:
+                  name: signature_user_agent
+                  type: varchar(500)
+              - column:
+                  name: signed_at
+                  type: timestamp

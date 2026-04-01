@@ -38,6 +38,8 @@ export class AutomationSettingsComponent implements OnInit {
 
   loading = false;
   saving = false;
+  testEmailTarget = '';
+  sendingTest: string | null = null;
 
   // Grouped toggle: quote followup (controls J2 + J5 together)
   get quoteFollowup(): boolean {
@@ -77,6 +79,19 @@ export class AutomationSettingsComponent implements OnInit {
       error: () => {
         this.loading = false;
       }
+    });
+  }
+
+  sendTestEmail(templateType: string): void {
+    const garageId = this.authService.getGarageId();
+    if (!garageId || !this.testEmailTarget.trim()) {
+      this.toastService.error('Saisissez une adresse email de test.');
+      return;
+    }
+    this.sendingTest = templateType;
+    this.settingsService.sendTestEmail(garageId, templateType, this.testEmailTarget.trim()).subscribe({
+      next: () => { this.sendingTest = null; this.toastService.success('Email de test envoyé.'); },
+      error: () => { this.sendingTest = null; this.toastService.error('Erreur lors de l\'envoi de l\'email de test.'); }
     });
   }
 

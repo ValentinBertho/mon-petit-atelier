@@ -109,6 +109,26 @@
   }
 }
 
+.test-email-card .card-body {
+  padding: 20px;
+}
+
+.test-email-hint {
+  font-size: 0.875rem;
+  color: var(--text-secondary, #6b7280);
+  margin: 0 0 12px;
+}
+
+.test-email-row {
+  margin-bottom: 16px;
+}
+
+.test-buttons-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .save-bar {
   position: sticky;
   bottom: 0;

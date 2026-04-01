@@ -4,9 +4,11 @@ import com.monpetitatelier.dto.request.AutomationSettingsRequest;
 import com.monpetitatelier.dto.response.AutomationSettingsResponse;
 import com.monpetitatelier.entity.AutomationSettings;
 import com.monpetitatelier.service.AutomationSettingsService;
+import com.monpetitatelier.service.EmailService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,6 +20,7 @@ import java.util.UUID;
 public class AutomationSettingsController {
 
     private final AutomationSettingsService service;
+    private final EmailService emailService;
 
     @GetMapping
     public ResponseEntity<AutomationSettingsResponse> get(@PathVariable UUID garageId) {
@@ -49,6 +52,16 @@ public class AutomationSettingsController {
                 .build();
         AutomationSettings updated = service.update(garageId, patch);
         return ResponseEntity.ok(toResponse(updated));
+    }
+
+    @PostMapping("/test-email")
+    @PreAuthorize("hasRole('GARAGE_OWNER')")
+    public ResponseEntity<Void> sendTestEmail(
+            @PathVariable UUID garageId,
+            @RequestParam String templateType,
+            @RequestParam String recipientEmail) {
+        emailService.sendTestEmail(recipientEmail, templateType);
+        return ResponseEntity.ok().build();
     }
 
     private AutomationSettingsResponse toResponse(AutomationSettings s) {

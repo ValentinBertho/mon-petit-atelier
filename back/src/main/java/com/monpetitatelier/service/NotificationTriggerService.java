@@ -2,6 +2,7 @@ package com.monpetitatelier.service;
 
 import com.monpetitatelier.entity.*;
 import com.monpetitatelier.entity.enums.AppointmentStatus;
+import com.monpetitatelier.entity.enums.MessageSender;
 import com.monpetitatelier.entity.enums.NotificationType;
 import com.monpetitatelier.entity.enums.RepairOrderStatus;
 import com.monpetitatelier.entity.enums.UserRole;
@@ -147,8 +148,13 @@ public class NotificationTriggerService {
                 && client.getEmail() != null && !client.getEmail().isBlank()) {
             String firstName = client.getFirstName() != null ? client.getFirstName() : "Client";
             try {
-                emailService.sendAppointmentConfirmationEmail(
-                        client.getEmail(), firstName, garageName, appointmentDate, serviceName);
+                if (newStatus == AppointmentStatus.CANCELLED) {
+                    emailService.sendAppointmentCancelledByGarageEmail(
+                            client.getEmail(), firstName, garageName, appointmentDate, serviceName);
+                } else {
+                    emailService.sendAppointmentConfirmationEmail(
+                            client.getEmail(), firstName, garageName, appointmentDate, serviceName);
+                }
             } catch (Exception e) {
                 log.warn("Email RDV non envoyé à {} : {}", client.getEmail(), e.getMessage());
             }
@@ -314,6 +320,190 @@ public class NotificationTriggerService {
         } catch (Exception e) {
             log.warn("Push notification échoué pour garage={}: {}", garage.getId(), e.getMessage());
         }
+    }
+
+    // -----------------------------------------------------------------------
+    // Quote accepted / refused
+    // -----------------------------------------------------------------------
+
+    public void notifyQuoteAccepted(Quote quote) {
+        if (quote.getClient() == null) return;
+        Client client = quote.getClient();
+        String garageName = quote.getGarage() != null ? quote.getGarage().getName() : "Le garage";
+        String quoteNumber = quote.getQuoteNumber();
+        String totalTtc = quote.getTotalTtc() != null ? String.format("%.2f", quote.getTotalTtc()) : "0.00";
+
+        if (client.getUser() != null) {
+            Notification notification = Notification.builder()
+                    .type(NotificationType.QUOTE_ACCEPTED)
+                    .title("Devis accepté")
+                    .message(String.format("Votre acceptation du devis %s (%s €) a bien été enregistrée par %s.",
+                            quoteNumber, totalTtc, garageName))
+                    .user(client.getUser())
+                    .garage(quote.getGarage())
+                    .sentByEmail(true)
+                    .build();
+            notificationService.createNotification(notification);
+        }
+
+        if (emailService.canEmailClient(client)) {
+            String firstName = client.getFirstName() != null ? client.getFirstName() : "Client";
+            try {
+                emailService.sendQuoteAcceptedConfirmationEmail(
+                        client.getEmail(), firstName, garageName, quoteNumber, totalTtc);
+            } catch (Exception e) {
+                log.warn("Email devis accepté non envoyé à {} : {}", client.getEmail(), e.getMessage());
+            }
+        }
+
+        notifyGarageQuoteAccepted(quote);
+    }
+
+    public void notifyQuoteRefused(Quote quote) {
+        if (quote.getClient() == null) return;
+        Client client = quote.getClient();
+        String garageName = quote.getGarage() != null ? quote.getGarage().getName() : "Le garage";
+
+        if (emailService.canEmailClient(client)) {
+            String firstName = client.getFirstName() != null ? client.getFirstName() : "Client";
+            try {
+                emailService.sendQuoteRefusedConfirmationEmail(
+                        client.getEmail(), firstName, garageName, quote.getQuoteNumber());
+            } catch (Exception e) {
+                log.warn("Email devis refusé non envoyé à {} : {}", client.getEmail(), e.getMessage());
+            }
+        }
+
+        notifyGarageQuoteRefused(quote);
+    }
+
+    private void notifyGarageQuoteRefused(Quote quote) {
+        if (quote.getGarage() == null) return;
+        Garage garage = quote.getGarage();
+        String clientName = quote.getClient() != null
+                ? quote.getClient().getFirstName() + " " + quote.getClient().getLastName()
+                : "Un client";
+
+        notifyGarageStaff(garage, NotificationType.QUOTE_REFUSED,
+                "Devis refusé",
+                String.format("%s a refusé le devis %s.", clientName, quote.getQuoteNumber()));
+    }
+
+    // -----------------------------------------------------------------------
+    // Invoice paid
+    // -----------------------------------------------------------------------
+
+    public void notifyInvoicePaid(Invoice invoice) {
+        if (invoice.getClient() == null) return;
+        Client client = invoice.getClient();
+        String garageName = invoice.getGarage() != null ? invoice.getGarage().getName() : "Le garage";
+        String invoiceNumber = invoice.getInvoiceNumber();
+        String totalTtc = invoice.getTotalTtc() != null ? String.format("%.2f", invoice.getTotalTtc()) : "0.00";
+        String paymentDate = invoice.getPaymentDate() != null
+                ? invoice.getPaymentDate().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                : java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+
+        if (client.getUser() != null) {
+            Notification notification = Notification.builder()
+                    .type(NotificationType.INVOICE_PAID)
+                    .title("Paiement enregistré")
+                    .message(String.format("Votre règlement de la facture %s (%s €) a été enregistré.", invoiceNumber, totalTtc))
+                    .user(client.getUser())
+                    .garage(invoice.getGarage())
+                    .sentByEmail(true)
+                    .build();
+            notificationService.createNotification(notification);
+        }
+
+        if (emailService.canEmailClient(client)) {
+            String firstName = client.getFirstName() != null ? client.getFirstName() : "Client";
+            try {
+                emailService.sendInvoicePaidReceiptEmail(
+                        client.getEmail(), firstName, garageName, invoiceNumber, totalTtc, paymentDate);
+            } catch (Exception e) {
+                log.warn("Email facture payée non envoyé à {} : {}", client.getEmail(), e.getMessage());
+            }
+        }
+
+        notifyGarageInvoicePaid(invoice);
+    }
+
+    private void notifyGarageInvoicePaid(Invoice invoice) {
+        if (invoice.getGarage() == null) return;
+        Garage garage = invoice.getGarage();
+        String clientName = invoice.getClient() != null
+                ? invoice.getClient().getFirstName() + " " + invoice.getClient().getLastName()
+                : "Un client";
+        String totalTtc = invoice.getTotalTtc() != null ? String.format("%.2f", invoice.getTotalTtc()) : "0.00";
+
+        notifyGarageStaff(garage, NotificationType.INVOICE_PAID,
+                "Facture réglée",
+                String.format("%s a réglé la facture %s (%s €).", clientName, invoice.getInvoiceNumber(), totalTtc));
+    }
+
+    // -----------------------------------------------------------------------
+    // Messages
+    // -----------------------------------------------------------------------
+
+    public void notifyClientNewMessageFromGarage(AppointmentMessage message) {
+        if (message.getSender() != MessageSender.GARAGE) return;
+        Appointment appointment = message.getAppointment();
+        if (appointment == null || appointment.getClient() == null) return;
+        Client client = appointment.getClient();
+
+        if (!emailService.canEmailClient(client)) return;
+
+        String garageName = appointment.getGarage() != null ? appointment.getGarage().getName() : "Le garage";
+        String appointmentDate = appointment.getStartTime() != null
+                ? appointment.getStartTime().format(DATETIME_FMT) : "-";
+        String firstName = client.getFirstName() != null ? client.getFirstName() : "Client";
+
+        try {
+            emailService.sendNewMessageFromGarageEmail(
+                    client.getEmail(), firstName, garageName, message.getMessage(), appointmentDate);
+        } catch (Exception e) {
+            log.warn("Email nouveau message non envoyé à {} : {}", client.getEmail(), e.getMessage());
+        }
+    }
+
+    public void notifyGarageNewMessageFromClient(AppointmentMessage message) {
+        if (message.getSender() != MessageSender.CLIENT) return;
+        Appointment appointment = message.getAppointment();
+        if (appointment == null || appointment.getGarage() == null) return;
+
+        String clientName = appointment.getClient() != null
+                ? appointment.getClient().getFirstName() + " " + appointment.getClient().getLastName()
+                : "Un client";
+
+        notifyGarageStaff(appointment.getGarage(), NotificationType.NEW_MESSAGE,
+                "Nouveau message de " + clientName,
+                String.format("%s vous a envoyé un message.", clientName));
+    }
+
+    // -----------------------------------------------------------------------
+    // Quote expired notification to garage
+    // -----------------------------------------------------------------------
+
+    public void notifyGarageQuoteExpired(Quote quote) {
+        if (quote.getGarage() == null) return;
+
+        notifyGarageStaff(quote.getGarage(), NotificationType.QUOTE_EXPIRED,
+                "Devis expiré : " + quote.getQuoteNumber(),
+                String.format("Le devis %s a expiré.", quote.getQuoteNumber()));
+    }
+
+    // -----------------------------------------------------------------------
+    // New client notification to garage
+    // -----------------------------------------------------------------------
+
+    public void notifyGarageNewClient(Client client, Garage garage) {
+        if (garage == null) return;
+
+        String clientName = client.getFirstName() + " " + client.getLastName();
+
+        notifyGarageStaff(garage, NotificationType.NEW_CLIENT,
+                "Nouveau client : " + clientName,
+                String.format("Un nouveau client vient de s'inscrire : %s.", clientName));
     }
 
     // -----------------------------------------------------------------------

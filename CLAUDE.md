@@ -186,14 +186,22 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (mars 2026 — v0.11.0 / frontend 1.10.0)
+### État actuel (avril 2026 — v0.12.0 / frontend 1.11.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- 25 migrations Liquibase appliquées (001 → 025)
+- 27 migrations Liquibase appliquées (001 → 027 + 028)
 - Toutes les fonctionnalités core implémentées
 
 ### Dernières évolutions significatives
 
+- **Système de notifications complet** : 7 nouveaux emails clients (annulation par le garage, devis accepté/refusé, véhicule prêt, facture payée, nouveau message, RDV confirmé) + 5 nouvelles push notifications garage (devis refusé, facture payée, nouveau message, devis expiré, nouveau client). `NotificationTriggerService` centralisé.
+- **File d'emails (EmailQueue)** : table `email_queue` (migration 027) avec statuts PENDING/SENT/FAILED, retry jusqu'à 3 fois toutes les 60s via `ReminderScheduler.processEmailQueue`. `NotificationScheduler.java` supprimé (dupliquait sans idempotence).
+- **Acompte sur facture** : statut `PARTIALLY_PAID` (migration 028), champ `depositAmount` sur `Invoice`, endpoint `PATCH /invoices/{id}/deposit`, UI "Enregistrer un acompte" dans la fiche facture avec solde restant calculé.
+- **Signature électronique légale** : champs `signatureIp`, `signatureUserAgent`, `signedAt` sur `Quote` (migration 028), capturés à l'acceptation du devis. Affichage dans la fiche devis pour audit.
+- **Opt-out email RGPD** : champ `emailOptOut` + `unsubscribeToken` sur `Client` (migration 028), toggle dans le formulaire client, endpoint GET `/public/unsubscribe?token=xxx`.
+- **Journal des notifications** : onglet "Journal emails" dans Paramètres — liste les 50 derniers emails envoyés avec statut, destinataire, sujet, tentatives. Endpoint `GET /garages/{id}/notification-log`.
+- **Test emails** : section dédiée dans Paramètres > Automatisations — 9 boutons par template (confirmation RDV, rappel, annulation, devis, facture, véhicule prêt, entretien…).
+- **Layout UX** : modal overlay pour agenda, formulaires centrés max-width 760px, back button, detail pages centrées, portail client unifié, Vercel Analytics + Speed Insights.
 - **Logo & identité visuelle** : logo `assets/images/logo.png` intégré dans la sidebar, la page de login, la landing, l'inscription. Thème couleur unifié sur toutes les pages publiques (primaire `#E8531A`, secondaire `#1E3A8A`). Contact : Valentin BERTHO / valentin.bertho@gmail.com
 - **Support intégré** : section "Signaler un bug / Poser une question" sur la landing page (`#support`) + bouton FAB flottant `.support-fab` dans l'app — les deux ouvrent un email vers valentin.bertho@gmail.com
 - **Landing simplifiée** : section pricing supprimée, badge "Beta", navigation mise à jour (Fonctionnalités / FAQ / Support)

@@ -41,6 +41,7 @@ public class ClientPortalController {
     private final QuoteRepository quoteRepository;
     private final InvoiceRepository invoiceRepository;
     private final GarageRepository garageRepository;
+    private final AppointmentMessageRepository appointmentMessageRepository;
     private final AppointmentMessageService messageService;
     private final PdfGeneratorService pdfGeneratorService;
     private final PasswordEncoder passwordEncoder;
@@ -645,6 +646,13 @@ public class ClientPortalController {
 
         AppointmentMessageResponse message = messageService.createMessage(
                 appointmentId, request, MessageSender.CLIENT, null);
+        // Notify garage staff of new message from client
+        try {
+            appointmentMessageRepository.findById(message.getId()).ifPresent(
+                    msg -> notificationTriggerService.notifyGarageNewMessageFromClient(msg));
+        } catch (Exception e) {
+            // non-blocking
+        }
         return ResponseEntity.status(201).body(message);
     }
 

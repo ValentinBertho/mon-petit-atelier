@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
@@ -39,5 +39,12 @@ export class AutomationSettingsService {
 
   updateSettings(garageId: string, settings: AutomationSettings): Observable<AutomationSettings> {
     return this.http.put<AutomationSettings>(`${this.apiUrl}/garages/${garageId}/automation-settings`, settings);
+  }
+
+  sendTestEmail(garageId: string, templateType: string, recipientEmail: string): Observable<void> {
+    const params = new HttpParams()
+      .set('templateType', templateType)
+      .set('recipientEmail', recipientEmail);
+    return this.http.post<void>(`${this.apiUrl}/garages/${garageId}/automation-settings/test-email`, null, { params });
   }
 }

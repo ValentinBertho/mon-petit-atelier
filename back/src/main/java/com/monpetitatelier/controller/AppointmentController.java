@@ -18,7 +18,9 @@ import com.monpetitatelier.repository.RepairOrderRepository;
 import com.monpetitatelier.repository.UserRepository;
 import com.monpetitatelier.dto.request.AppointmentMessageRequest;
 import com.monpetitatelier.dto.response.AppointmentMessageResponse;
+import com.monpetitatelier.entity.AppointmentMessage;
 import com.monpetitatelier.entity.enums.MessageSender;
+import com.monpetitatelier.repository.AppointmentMessageRepository;
 import com.monpetitatelier.security.UserPrincipal;
 import com.monpetitatelier.service.AppointmentMessageService;
 import com.monpetitatelier.service.AppointmentService;
@@ -52,6 +54,7 @@ public class AppointmentController {
 
     private final AppointmentService appointmentService;
     private final AppointmentMessageService messageService;
+    private final AppointmentMessageRepository appointmentMessageRepository;
     private final ClientService clientService;
     private final GarageManagementService garageManagementService;
     private final VehicleService vehicleService;
@@ -275,6 +278,13 @@ public class AppointmentController {
 
         AppointmentMessageResponse message = messageService.createMessage(
                 appointmentId, request, MessageSender.GARAGE, user);
+        // Notify client of new message from garage
+        try {
+            appointmentMessageRepository.findById(message.getId()).ifPresent(
+                    msg -> notificationTriggerService.notifyClientNewMessageFromGarage(msg));
+        } catch (Exception e) {
+            // non-blocking
+        }
         return ResponseEntity.status(HttpStatus.CREATED).body(message);
     }
 

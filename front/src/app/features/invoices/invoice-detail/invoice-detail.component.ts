@@ -28,11 +28,14 @@ export class InvoiceDetailComponent implements OnInit {
   updatingStatus = false;
   sendingEmail = false;
   showPaymentModal = false;
+  showDepositModal = false;
   showMessageModal = false;
   messageText = '';
   sendingMessage = false;
   paymentMethod = 'CB';
   paymentDate = new Date().toISOString().split('T')[0];
+  depositAmount: number | null = null;
+  depositPaymentMethod = 'CB';
   paymentMethods = [
     { value: 'CB', label: 'Carte bancaire' },
     { value: 'VIREMENT', label: 'Virement' },
@@ -42,10 +45,11 @@ export class InvoiceDetailComponent implements OnInit {
 
   readonly statusLabels: Record<string, string> = {
     DRAFT: 'Brouillon',
-    ISSUED: 'Emise',
-    PAID: 'Payee',
+    ISSUED: 'Émise',
+    PAID: 'Payée',
+    PARTIALLY_PAID: 'Acompte versé',
     OVERDUE: 'En retard',
-    CANCELLED: 'Annulee'
+    CANCELLED: 'Annulée'
   };
 
   ngOnInit(): void {
@@ -88,6 +92,25 @@ export class InvoiceDetailComponent implements OnInit {
 
   openPaymentModal(): void { this.paymentDate = new Date().toISOString().split('T')[0]; this.showPaymentModal = true; }
   closePaymentModal(): void { this.showPaymentModal = false; }
+
+  openDepositModal(): void { this.depositAmount = null; this.depositPaymentMethod = 'CB'; this.showDepositModal = true; }
+  closeDepositModal(): void { this.showDepositModal = false; }
+
+  confirmDeposit(): void {
+    if (!this.invoice || !this.depositAmount) return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.updatingStatus = true;
+    this.invoiceService.applyDeposit(garageId, this.invoice.id, this.depositAmount, this.depositPaymentMethod).subscribe({
+      next: (updated) => {
+        this.invoice = updated;
+        this.updatingStatus = false;
+        this.closeDepositModal();
+        this.toastService.success(updated.status === 'PAID' ? 'Facture entièrement soldée.' : 'Acompte enregistré.');
+      },
+      error: () => { this.updatingStatus = false; this.toastService.error('Erreur lors de l\'enregistrement de l\'acompte.'); }
+    });
+  }
 
   confirmPayment(): void {
     if (!this.invoice) return;
