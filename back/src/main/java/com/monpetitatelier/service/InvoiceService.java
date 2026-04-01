@@ -64,11 +64,15 @@ public class InvoiceService {
     @Transactional
     public Invoice applyDeposit(UUID id, UUID garageId, BigDecimal depositAmount, String paymentMethod) {
         Invoice invoice = getInvoiceById(id, garageId);
-        if (invoice.getStatus() != InvoiceStatus.ISSUED && invoice.getStatus() != InvoiceStatus.OVERDUE) {
-            throw new IllegalStateException("Deposit only allowed on ISSUED or OVERDUE invoices");
+        if (invoice.getStatus() != InvoiceStatus.ISSUED
+                && invoice.getStatus() != InvoiceStatus.OVERDUE
+                && invoice.getStatus() != InvoiceStatus.PARTIALLY_PAID) {
+            throw new IllegalStateException("Deposit only allowed on ISSUED, OVERDUE or PARTIALLY_PAID invoices");
         }
-        invoice.setDepositAmount(depositAmount);
-        if (depositAmount.compareTo(invoice.getTotalTtc()) >= 0) {
+        BigDecimal existing = invoice.getDepositAmount() != null ? invoice.getDepositAmount() : BigDecimal.ZERO;
+        BigDecimal newTotal = existing.add(depositAmount);
+        invoice.setDepositAmount(newTotal);
+        if (newTotal.compareTo(invoice.getTotalTtc()) >= 0) {
             invoice.setStatus(InvoiceStatus.PAID);
             invoice.setPaymentMethod(paymentMethod != null ? PaymentMethod.valueOf(paymentMethod) : null);
             invoice.setPaymentDate(LocalDate.now());
