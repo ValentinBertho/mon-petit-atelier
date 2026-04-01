@@ -29,6 +29,7 @@ export class InvoiceDetailComponent implements OnInit {
   sendingEmail = false;
   showPaymentModal = false;
   showDepositModal = false;
+  showSettleModal = false;
   showMessageModal = false;
   messageText = '';
   sendingMessage = false;
@@ -95,6 +96,26 @@ export class InvoiceDetailComponent implements OnInit {
 
   openDepositModal(): void { this.depositAmount = null; this.depositPaymentMethod = 'CB'; this.showDepositModal = true; }
   closeDepositModal(): void { this.showDepositModal = false; }
+
+  openSettleModal(): void { this.depositPaymentMethod = 'CB'; this.showSettleModal = true; }
+  closeSettleModal(): void { this.showSettleModal = false; }
+
+  confirmSettle(): void {
+    if (!this.invoice) return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    const remaining = this.invoice.totalTtc - (this.invoice.depositAmount || 0);
+    this.updatingStatus = true;
+    this.invoiceService.applyDeposit(garageId, this.invoice.id, remaining, this.depositPaymentMethod).subscribe({
+      next: (updated) => {
+        this.invoice = updated;
+        this.updatingStatus = false;
+        this.closeSettleModal();
+        this.toastService.success('Facture soldée.');
+      },
+      error: () => { this.updatingStatus = false; this.toastService.error('Erreur lors du solde de la facture.'); }
+    });
+  }
 
   confirmDeposit(): void {
     if (!this.invoice || !this.depositAmount) return;

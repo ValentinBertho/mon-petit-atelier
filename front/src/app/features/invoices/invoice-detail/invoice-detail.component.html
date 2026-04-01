@@ -72,6 +72,9 @@
     @if (invoice.status === 'ISSUED' || invoice.status === 'OVERDUE' || invoice.status === 'PARTIALLY_PAID') {
       <button class="btn btn-ghost" (click)="openDepositModal()" [disabled]="updatingStatus">💰 Enregistrer un acompte</button>
     }
+    @if (invoice.status === 'PARTIALLY_PAID') {
+      <button class="btn btn-success detail-action-primary" (click)="openSettleModal()" [disabled]="updatingStatus">✅ Solder la facture</button>
+    }
     <button class="btn btn-ghost" (click)="openMessageModal()">✉️ Message client</button>
     <button class="btn btn-ghost" (click)="downloadPdf()">PDF</button>
   </div>
@@ -87,6 +90,9 @@
       }
       @if (invoice.status === 'ISSUED' || invoice.status === 'OVERDUE' || invoice.status === 'PARTIALLY_PAID') {
         <button class="btn btn-ghost" (click)="openDepositModal()" [disabled]="updatingStatus">💰 Acompte</button>
+      }
+      @if (invoice.status === 'PARTIALLY_PAID') {
+        <button class="btn btn-success" (click)="openSettleModal()" [disabled]="updatingStatus">✅ Solder</button>
       }
       <button class="btn btn-ghost" (click)="openMessageModal()">✉️ Message client</button>
       <button class="btn btn-ghost" (click)="downloadPdf()">PDF</button>
@@ -125,6 +131,33 @@
     <div modal-footer>
       <button class="btn btn-ghost" (click)="closeDepositModal()">Annuler</button>
       <button class="btn btn-primary" (click)="confirmDeposit()" [disabled]="updatingStatus || !depositAmount">Enregistrer</button>
+    </div>
+  </app-modal>
+
+  <app-modal [isOpen]="showSettleModal" title="Solder la facture" (close)="closeSettleModal()" [size]="'sm'">
+    @if (invoice) {
+      <div class="deposit-summary" style="margin-bottom:16px;">
+        <div class="deposit-row">
+          <span>Acompte déjà versé</span>
+          <strong>{{ invoice.depositAmount | currency:'EUR':'symbol':'1.2-2' }}</strong>
+        </div>
+        <div class="deposit-row">
+          <span>Reste à payer</span>
+          <strong class="deposit-remaining">{{ (invoice.totalTtc - (invoice.depositAmount || 0)) | currency:'EUR':'symbol':'1.2-2' }}</strong>
+        </div>
+      </div>
+    }
+    <div class="form-group">
+      <label>Mode de paiement du solde</label>
+      <select class="form-control" [(ngModel)]="depositPaymentMethod">
+        @for (pm of paymentMethods; track pm.value) {
+          <option [value]="pm.value">{{ pm.label }}</option>
+        }
+      </select>
+    </div>
+    <div modal-footer>
+      <button class="btn btn-ghost" (click)="closeSettleModal()">Annuler</button>
+      <button class="btn btn-success" (click)="confirmSettle()" [disabled]="updatingStatus">Solder et marquer payée</button>
     </div>
   </app-modal>
 
