@@ -3,6 +3,7 @@ package com.monpetitatelier.service;
 import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.Invoice;
 import com.monpetitatelier.entity.enums.InvoiceStatus;
+import com.monpetitatelier.entity.enums.PaymentMethod;
 import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.repository.InvoiceRepository;
@@ -69,7 +70,7 @@ public class InvoiceService {
         invoice.setDepositAmount(depositAmount);
         if (depositAmount.compareTo(invoice.getTotalTtc()) >= 0) {
             invoice.setStatus(InvoiceStatus.PAID);
-            invoice.setPaymentMethod(paymentMethod);
+            invoice.setPaymentMethod(paymentMethod != null ? PaymentMethod.valueOf(paymentMethod) : null);
             invoice.setPaymentDate(LocalDate.now());
         } else {
             invoice.setStatus(InvoiceStatus.PARTIALLY_PAID);

@@ -129,13 +129,17 @@ public class QuoteService {
     }
 
     @Transactional
-    public Quote updateQuoteStatus(UUID id, UUID garageId, QuoteStatus status, String clientSignatureDataUrl) {
+    public Quote updateQuoteStatus(UUID id, UUID garageId, QuoteStatus status, String clientSignatureDataUrl,
+                                    String signatureIp, String signatureUserAgent) {
         Quote quote = getQuoteById(id, garageId);
         if (status == QuoteStatus.ACCEPTED && (clientSignatureDataUrl == null || clientSignatureDataUrl.isBlank())) {
             throw new BadRequestException("La signature client est obligatoire pour valider le devis");
         }
         if (status == QuoteStatus.ACCEPTED) {
             quote.setClientSignatureUrl(clientSignatureDataUrl);
+            quote.setSignatureIp(signatureIp);
+            quote.setSignatureUserAgent(signatureUserAgent);
+            quote.setSignedAt(java.time.LocalDateTime.now());
         }
         quote.setStatus(status);
         return quoteRepository.save(quote);
