@@ -70,6 +70,9 @@ public class VehicleService {
         if (updates.getVehicleType() != null) {
             vehicle.setVehicleType(updates.getVehicleType());
         }
+        if (updates.getSerialNumber() != null) {
+            vehicle.setSerialNumber(updates.getSerialNumber());
+        }
         if (updates.getBrand() != null) {
             vehicle.setBrand(updates.getBrand());
         }

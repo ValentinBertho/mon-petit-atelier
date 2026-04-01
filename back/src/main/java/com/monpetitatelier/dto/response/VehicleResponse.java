@@ -22,6 +22,8 @@ public class VehicleResponse {
 
     private VehicleType vehicleType;
 
+    private String serialNumber;
+
     private String brand;
 
     private String model;

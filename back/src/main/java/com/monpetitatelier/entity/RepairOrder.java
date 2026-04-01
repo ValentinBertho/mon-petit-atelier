@@ -56,8 +56,7 @@ public class RepairOrder extends BaseEntity {
     @Column(name = "next_service_date")
     private java.time.LocalDate nextServiceDate;
 
-    @Lob
-    @Column(name = "client_signature_url")
+    @Column(name = "client_signature_url", columnDefinition = "TEXT")
     private String clientSignatureUrl;
 
     @ManyToOne(fetch = FetchType.LAZY)

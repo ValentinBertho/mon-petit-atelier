@@ -41,8 +41,7 @@ public class Quote extends BaseEntity {
     @Column(length = 2000)
     private String notes;
 
-    @Lob
-    @Column(name = "client_signature_url")
+    @Column(name = "client_signature_url", columnDefinition = "TEXT")
     private String clientSignatureUrl;
 
     @Column(name = "sent_at")

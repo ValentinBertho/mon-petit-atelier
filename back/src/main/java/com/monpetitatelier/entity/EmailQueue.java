@@ -24,7 +24,6 @@ public class EmailQueue extends BaseEntity {
     private String subject;
 
     @Column(name = "body", nullable = false, columnDefinition = "TEXT")
-    @Lob
     private String body;
 
     @Enumerated(EnumType.STRING)

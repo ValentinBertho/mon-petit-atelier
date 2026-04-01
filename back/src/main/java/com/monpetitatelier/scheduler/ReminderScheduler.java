@@ -12,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import com.monpetitatelier.config.AppProperties;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -318,6 +319,7 @@ public class ReminderScheduler {
 
     // ── Email queue processor (every 60s) ────────────────────────────────────
     @Scheduled(fixedDelay = 60000)
+    @Transactional
     public void processEmailQueue() {
         List<EmailQueue> pending = emailQueueRepository.findByStatusAndAttemptsLessThan(
                 EmailQueueStatus.PENDING, 3);

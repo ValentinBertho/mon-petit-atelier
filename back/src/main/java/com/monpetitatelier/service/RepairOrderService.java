@@ -11,20 +11,15 @@ import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.repository.RepairOrderRepository;
 import com.monpetitatelier.repository.VehicleRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Lazy;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.Locale;
 import java.util.UUID;
 
 @Service
@@ -35,12 +30,9 @@ public class RepairOrderService {
     private final GarageRepository garageRepository;
     private final VehicleRepository vehicleRepository;
 
-    @Lazy
-    @Autowired
-    private RepairOrderService self;
-
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd");
 
+    @Transactional
     public RepairOrder createRepairOrder(UUID garageId, RepairOrder order) {
         Garage garage = garageRepository.findById(garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
@@ -54,23 +46,9 @@ public class RepairOrderService {
             updateVehicleFromOrder(order);
         }
 
-        final int maxRetries = 5;
-        for (int attempt = 0; attempt < maxRetries; attempt++) {
-            try {
-                // Each attempt runs in its own transaction so a failed attempt
-                // does not leave the connection in an aborted state for the retry.
-                return self.saveWithGeneratedNumber(garageId, order);
-            } catch (DataIntegrityViolationException ex) {
-                if (!isOrderNumberUniqueViolation(ex) || attempt == maxRetries - 1) {
-                    throw ex;
-                }
-            }
-        }
-
-        throw new IllegalStateException("Unable to generate a unique repair order number");
+        return saveWithGeneratedNumber(garageId, order);
     }
 
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public RepairOrder saveWithGeneratedNumber(UUID garageId, RepairOrder order) {
         order.setOrderNumber(generateOrderNumber(garageId));
         return repairOrderRepository.saveAndFlush(order);
@@ -175,11 +153,6 @@ public class RepairOrderService {
         order.setTotalParts(totalParts);
         order.setTotalLabor(totalLabor);
         order.setTotalAmount(totalParts.add(totalLabor));
-    }
-
-    private boolean isOrderNumberUniqueViolation(DataIntegrityViolationException ex) {
-        String message = ex.getMessage();
-        return message != null && message.toLowerCase(Locale.ROOT).contains("repair_orders_order_number_key");
     }
 
     private String generateOrderNumber(UUID garageId) {

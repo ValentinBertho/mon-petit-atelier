@@ -1,6 +1,7 @@
 package com.monpetitatelier.dto.request;
 
 import com.monpetitatelier.entity.enums.VehicleType;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -9,12 +10,15 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 @Data
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class VehicleRequest {
 
     @NotBlank
     private String registrationNumber;
 
     private VehicleType vehicleType;
+
+    private String serialNumber;
 
     private String brand;
 
