@@ -12,6 +12,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -57,6 +58,23 @@ public class InvoiceService {
 
     public List<Invoice> getClientInvoices(UUID clientId) {
         return invoiceRepository.findByClientId(clientId);
+    }
+
+    @Transactional
+    public Invoice applyDeposit(UUID id, UUID garageId, BigDecimal depositAmount, String paymentMethod) {
+        Invoice invoice = getInvoiceById(id, garageId);
+        if (invoice.getStatus() != InvoiceStatus.ISSUED && invoice.getStatus() != InvoiceStatus.OVERDUE) {
+            throw new IllegalStateException("Deposit only allowed on ISSUED or OVERDUE invoices");
+        }
+        invoice.setDepositAmount(depositAmount);
+        if (depositAmount.compareTo(invoice.getTotalTtc()) >= 0) {
+            invoice.setStatus(InvoiceStatus.PAID);
+            invoice.setPaymentMethod(paymentMethod);
+            invoice.setPaymentDate(LocalDate.now());
+        } else {
+            invoice.setStatus(InvoiceStatus.PARTIALLY_PAID);
+        }
+        return invoiceRepository.save(invoice);
     }
 
     private String generateInvoiceNumber(UUID garageId) {

@@ -51,6 +51,8 @@ public class InvoiceResponse {
 
     private String quoteNumber;
 
+    private BigDecimal depositAmount;
+
     private LocalDate paymentDate;
 
     private String paymentMethod;

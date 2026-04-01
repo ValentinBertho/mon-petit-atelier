@@ -43,6 +43,8 @@ public interface ClientRepository extends JpaRepository<Client, UUID>, JpaSpecif
 
     Optional<Client> findByEmail(String email);
 
+    Optional<Client> findByUnsubscribeToken(String token);
+
     Optional<Client> findByPhone(String phone);
 
     @Query("SELECT DISTINCT c FROM Client c JOIN c.vehicles v WHERE v.registrationNumber = :registrationNumber")

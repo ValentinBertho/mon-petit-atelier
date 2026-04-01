@@ -1,5 +1,6 @@
 package com.monpetitatelier.controller;
 
+import com.monpetitatelier.dto.request.DepositRequest;
 import com.monpetitatelier.dto.request.InvoiceRequest;
 import com.monpetitatelier.dto.request.InvoiceStatusUpdateRequest;
 import com.monpetitatelier.dto.response.InvoiceLineResponse;
@@ -178,8 +179,31 @@ public class InvoiceController {
         if (status == InvoiceStatus.PAID && body != null) {
             if (body.getPaymentMethod() != null) invoice.setPaymentMethod(body.getPaymentMethod());
             if (body.getPaymentDate() != null) invoice.setPaymentDate(body.getPaymentDate());
-            else if (status == InvoiceStatus.PAID && invoice.getPaymentDate() == null) {
+            else if (invoice.getPaymentDate() == null) {
                 invoice.setPaymentDate(java.time.LocalDate.now());
+            }
+        }
+        if (status == InvoiceStatus.PAID) {
+            try {
+                notificationTriggerService.notifyInvoicePaid(invoice);
+            } catch (Exception e) {
+                // non-blocking
+            }
+        }
+        return ResponseEntity.ok(mapToResponse(invoice));
+    }
+
+    @PatchMapping("/{id}/deposit")
+    @Transactional
+    public ResponseEntity<InvoiceResponse> applyDeposit(@PathVariable UUID garageId,
+                                                        @PathVariable UUID id,
+                                                        @RequestBody DepositRequest req) {
+        Invoice invoice = invoiceService.applyDeposit(id, garageId, req.getDepositAmount(), req.getPaymentMethod());
+        if (invoice.getStatus() == InvoiceStatus.PAID) {
+            try {
+                notificationTriggerService.notifyInvoicePaid(invoice);
+            } catch (Exception e) {
+                // non-blocking
             }
         }
         return ResponseEntity.ok(mapToResponse(invoice));
@@ -345,6 +369,7 @@ public class InvoiceController {
                 .quoteNumber(invoice.getQuote() != null ? invoice.getQuote().getQuoteNumber() : null)
                 .paymentDate(invoice.getPaymentDate())
                 .paymentMethod(invoice.getPaymentMethod() != null ? invoice.getPaymentMethod().name() : null)
+                .depositAmount(invoice.getDepositAmount())
                 .lines(lineResponses)
                 .createdAt(invoice.getCreatedAt())
                 .build();

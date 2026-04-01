@@ -3,6 +3,8 @@ package com.monpetitatelier.controller;
 import com.monpetitatelier.dto.request.AdHocMessageRequest;
 import com.monpetitatelier.dto.request.QuoteRequest;
 import com.monpetitatelier.dto.request.StatusUpdateRequest;
+import com.monpetitatelier.service.NotificationTriggerService;
+import jakarta.servlet.http.HttpServletRequest;
 import com.monpetitatelier.dto.response.QuoteLineResponse;
 import com.monpetitatelier.dto.response.QuoteResponse;
 import com.monpetitatelier.entity.Appointment;
@@ -59,6 +61,7 @@ public class QuoteController {
     private final GarageManagementService garageManagementService;
     private final EmailService emailService;
     private final MagicLinkService magicLinkService;
+    private final NotificationTriggerService notificationTriggerService;
 
     @GetMapping
     public ResponseEntity<Page<QuoteResponse>> listQuotes(@PathVariable UUID garageId,
@@ -178,8 +181,29 @@ public class QuoteController {
     public ResponseEntity<QuoteResponse> updateStatus(@PathVariable UUID garageId,
                                                       @PathVariable UUID id,
                                                       @RequestParam QuoteStatus status,
-                                                      @RequestBody(required = false) StatusUpdateRequest request) {
-        Quote quote = quoteService.updateQuoteStatus(id, garageId, status, request != null ? request.getClientSignatureDataUrl() : null);
+                                                      @RequestBody(required = false) StatusUpdateRequest request,
+                                                      HttpServletRequest httpRequest) {
+        String signatureIp = null;
+        String signatureUserAgent = null;
+        if (status == QuoteStatus.ACCEPTED) {
+            String forwarded = httpRequest.getHeader("X-Forwarded-For");
+            signatureIp = (forwarded != null && !forwarded.isBlank())
+                    ? forwarded.split(",")[0].trim()
+                    : httpRequest.getRemoteAddr();
+            signatureUserAgent = httpRequest.getHeader("User-Agent");
+        }
+        Quote quote = quoteService.updateQuoteStatus(id, garageId, status,
+                request != null ? request.getClientSignatureDataUrl() : null,
+                signatureIp, signatureUserAgent);
+        try {
+            if (status == QuoteStatus.ACCEPTED) {
+                notificationTriggerService.notifyQuoteAccepted(quote);
+            } else if (status == QuoteStatus.REFUSED) {
+                notificationTriggerService.notifyQuoteRefused(quote);
+            }
+        } catch (Exception e) {
+            log.warn("Notification devis non envoyée pour quote={}: {}", quote.getId(), e.getMessage());
+        }
         return ResponseEntity.ok(mapToResponse(quote));
     }
 

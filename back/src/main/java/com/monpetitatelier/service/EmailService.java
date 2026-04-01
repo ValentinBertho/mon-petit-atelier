@@ -3,6 +3,10 @@ package com.monpetitatelier.service;
 import com.monpetitatelier.config.AppProperties;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.monpetitatelier.config.MailProperties;
+import com.monpetitatelier.entity.Client;
+import com.monpetitatelier.entity.EmailQueue;
+import com.monpetitatelier.entity.enums.EmailQueueStatus;
+import com.monpetitatelier.repository.EmailQueueRepository;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import jakarta.mail.util.ByteArrayDataSource;
@@ -33,17 +37,20 @@ public class EmailService {
     private final AppProperties appProperties;
     private final ObjectMapper objectMapper;
     private final HttpClient httpClient = HttpClient.newHttpClient();
+    private final EmailQueueRepository emailQueueRepository;
 
     public EmailService(
             @org.springframework.beans.factory.annotation.Autowired(required = false) JavaMailSender mailSender,
             MailProperties mailProperties,
             AppProperties appProperties,
-            ObjectMapper objectMapper
+            ObjectMapper objectMapper,
+            EmailQueueRepository emailQueueRepository
     ) {
         this.mailSender = mailSender;
         this.mailProperties = mailProperties;
         this.appProperties = appProperties;
         this.objectMapper = objectMapper;
+        this.emailQueueRepository = emailQueueRepository;
     }
 
     @Async
@@ -1090,5 +1097,181 @@ public class EmailService {
             tips.append("<li>%d v&eacute;hicule(s) sans passage depuis plus d&apos;un an &mdash; une relance peut g&eacute;n&eacute;rer du CA.</li>".formatted(inactiveVehicles));
         tips.append("</ul></div>");
         return tips.toString();
+    }
+
+    /** Notification au client que son RDV a été annulé par le garage. */
+    public void sendAppointmentCancelledByGarageEmail(String to, String firstName, String garageName,
+                                                       String appointmentDate, String serviceName) {
+        String subject = "Votre rendez-vous a été annulé - " + garageName;
+        String html = getEmailTemplate()
+                .replace("{{title}}", "Rendez-vous annulé")
+                .replace("{{preheader}}", garageName + " a annulé votre rendez-vous")
+                .replace("{{content}}", String.format("""
+                        <p>Bonjour <strong>%s</strong>,</p>
+                        <p>Nous sommes désolés de vous informer que votre rendez-vous chez <strong>%s</strong> a dû être annulé.</p>
+                        <div class="warning-card">
+                            <div class="info-row"><span class="label">Date &amp; heure</span><span class="value">%s</span></div>
+                            <div class="info-row"><span class="label">Prestation</span><span class="value">%s</span></div>
+                        </div>
+                        <p>Nous vous invitons à prendre un nouveau rendez-vous à votre convenance.</p>
+                        <div class="btn-wrapper">
+                            <a href="%s" class="btn" target="_blank">Reprendre rendez-vous</a>
+                        </div>
+                        <p style="font-size:13px;color:#6B7280;text-align:center;">Nous nous excusons pour la gêne occasionnée.</p>
+                        """, firstName, garageName, appointmentDate, serviceName, appProperties.getUrl()));
+        sendEmail(to, subject, html);
+    }
+
+    /** Confirmation au client que son acceptation de devis a bien été enregistrée. */
+    public void sendQuoteAcceptedConfirmationEmail(String to, String firstName, String garageName,
+                                                    String quoteNumber, String totalTtc) {
+        String subject = "Devis " + quoteNumber + " accepté - " + garageName;
+        String html = getEmailTemplate()
+                .replace("{{title}}", "Devis accepté !")
+                .replace("{{preheader}}", "Votre acceptation a bien été enregistrée")
+                .replace("{{content}}", String.format("""
+                        <p class="greeting">Bonjour %s !</p>
+                        <p>Votre acceptation du devis <strong>%s</strong> a bien été enregistrée par <strong>%s</strong>.</p>
+                        <div class="success-card">
+                            <div class="info-row"><span class="label">Numéro de devis</span><span class="value">%s</span></div>
+                            <div class="info-row"><span class="label">Montant TTC</span><span class="value"><strong>%s €</strong></span></div>
+                        </div>
+                        <p>Le garage va prendre contact avec vous pour planifier les travaux.</p>
+                        <div class="btn-wrapper">
+                            <a href="%s/mon-espace/devis" class="btn" target="_blank">Voir mes devis</a>
+                        </div>
+                        """, firstName, quoteNumber, garageName, quoteNumber, totalTtc, appProperties.getUrl()));
+        sendEmail(to, subject, html);
+    }
+
+    /** Confirmation au client que son refus de devis a bien été enregistré. */
+    public void sendQuoteRefusedConfirmationEmail(String to, String firstName, String garageName,
+                                                   String quoteNumber) {
+        String subject = "Devis " + quoteNumber + " refusé - " + garageName;
+        String html = getEmailTemplate()
+                .replace("{{title}}", "Refus de devis enregistré")
+                .replace("{{preheader}}", "Votre refus a bien été pris en compte")
+                .replace("{{content}}", String.format("""
+                        <p>Bonjour <strong>%s</strong>,</p>
+                        <p>Votre refus du devis <strong>%s</strong> a bien été pris en compte par <strong>%s</strong>.</p>
+                        <div class="info-card">
+                            <div class="info-row"><span class="label">Numéro de devis</span><span class="value">%s</span></div>
+                            <div class="info-row"><span class="label">Statut</span><span class="value">Refusé</span></div>
+                        </div>
+                        <p>N'hésitez pas à nous contacter si vous souhaitez obtenir un nouveau devis ou si vous avez des questions.</p>
+                        <div class="btn-wrapper">
+                            <a href="%s/mon-espace/devis" class="btn" target="_blank">Voir mes devis</a>
+                        </div>
+                        """, firstName, quoteNumber, garageName, quoteNumber, appProperties.getUrl()));
+        sendEmail(to, subject, html);
+    }
+
+    /** Notification "véhicule prêt" au client lorsqu'un OR est clôturé. */
+    public void sendVehicleReadyEmail(String to, String firstName, String garageName,
+                                       String orderNumber, String vehicleInfo) {
+        String subject = "Votre véhicule est prêt - " + garageName;
+        String html = getEmailTemplate()
+                .replace("{{title}}", "Votre véhicule est prêt !")
+                .replace("{{preheader}}", "Vos travaux sont terminés, vous pouvez récupérer votre véhicule")
+                .replace("{{content}}", String.format("""
+                        <p class="greeting">Bonne nouvelle, %s !</p>
+                        <p>Les travaux sur votre véhicule sont terminés. Vous pouvez venir le récupérer chez <strong>%s</strong>.</p>
+                        <div class="success-card">
+                            <div class="info-row"><span class="label">Véhicule</span><span class="value">%s</span></div>
+                            <div class="info-row"><span class="label">Référence OR</span><span class="value">%s</span></div>
+                        </div>
+                        <p>N'hésitez pas à contacter le garage si vous avez des questions sur les travaux réalisés.</p>
+                        <div class="btn-wrapper">
+                            <a href="%s/mon-espace/reparations" class="btn" target="_blank">Voir les détails</a>
+                        </div>
+                        """, firstName, garageName, vehicleInfo, orderNumber, appProperties.getUrl()));
+        sendEmail(to, subject, html);
+    }
+
+    /** Reçu de paiement au client après règlement d'une facture. */
+    public void sendInvoicePaidReceiptEmail(String to, String firstName, String garageName,
+                                             String invoiceNumber, String totalTtc, String paymentDate) {
+        String subject = "Paiement reçu - Facture " + invoiceNumber;
+        String html = getEmailTemplate()
+                .replace("{{title}}", "Paiement confirmé")
+                .replace("{{preheader}}", "Votre règlement a bien été enregistré")
+                .replace("{{content}}", String.format("""
+                        <p class="greeting">Merci, %s !</p>
+                        <p>Votre règlement pour la facture <strong>%s</strong> émise par <strong>%s</strong> a bien été enregistré.</p>
+                        <div class="success-card">
+                            <div class="info-row"><span class="label">Numéro de facture</span><span class="value">%s</span></div>
+                            <div class="info-row"><span class="label">Montant réglé</span><span class="value"><strong>%s €</strong></span></div>
+                            <div class="info-row"><span class="label">Date de paiement</span><span class="value">%s</span></div>
+                        </div>
+                        <div class="btn-wrapper">
+                            <a href="%s/mon-espace/factures" class="btn" target="_blank">Voir ma facture</a>
+                        </div>
+                        <p style="font-size:13px;color:#6B7280;text-align:center;">Merci pour votre confiance !</p>
+                        """, firstName, invoiceNumber, garageName, invoiceNumber, totalTtc, paymentDate, appProperties.getUrl()));
+        sendEmail(to, subject, html);
+    }
+
+    /** Notification au client d'un nouveau message envoyé par le garage. */
+    public void sendNewMessageFromGarageEmail(String to, String firstName, String garageName,
+                                               String messageContent, String appointmentDate) {
+        String subject = "Nouveau message de " + garageName;
+        String html = getEmailTemplate()
+                .replace("{{title}}", "Nouveau message")
+                .replace("{{preheader}}", garageName + " vous a envoyé un message")
+                .replace("{{content}}", String.format("""
+                        <p>Bonjour <strong>%s</strong>,</p>
+                        <p><strong>%s</strong> vous a envoyé un message concernant votre rendez-vous du <strong>%s</strong> :</p>
+                        <div class="info-card">
+                            <p style="font-size:15px;color:#111827;font-style:italic;margin:0;">"%s"</p>
+                        </div>
+                        <div class="btn-wrapper">
+                            <a href="%s/mon-espace/rendez-vous" class="btn" target="_blank">Voir le message</a>
+                        </div>
+                        """, firstName, garageName, appointmentDate, messageContent, appProperties.getUrl()));
+        sendEmail(to, subject, html);
+    }
+
+    /** Enregistre un email dans la file d'attente plutôt que de l'envoyer directement. */
+    public void enqueueEmail(java.util.UUID garageId, String to, String subject, String htmlContent) {
+        EmailQueue entry = EmailQueue.builder()
+                .garageId(garageId)
+                .recipient(to)
+                .subject(subject)
+                .body(htmlContent)
+                .status(EmailQueueStatus.PENDING)
+                .build();
+        emailQueueRepository.save(entry);
+    }
+
+    /** Envoi brut d'un email HTML (utilisé par le processeur de file d'attente). */
+    public void sendRawEmail(String to, String subject, String htmlBody) {
+        sendEmail(to, subject, htmlBody);
+    }
+
+    /** Vérifie si un client peut recevoir des emails (pas de désinscription). */
+    public boolean canEmailClient(Client client) {
+        return client.getEmail() != null && !client.getEmail().isBlank() && !client.isEmailOptOut();
+    }
+
+    /** Construit le lien de désinscription pour un client. */
+    public String buildUnsubscribeLink(Client client, String appUrl) {
+        if (client.getUnsubscribeToken() == null || client.getUnsubscribeToken().isBlank()) {
+            return "";
+        }
+        return appUrl + "/public/unsubscribe?token=" + client.getUnsubscribeToken();
+    }
+
+    /** Envoie un email de test basé sur un type de template. */
+    public void sendTestEmail(String recipientEmail, String templateType) {
+        String subject = "[Test] Template : " + templateType;
+        String html = """
+                <div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:24px;border:1px solid #e5e7eb;border-radius:8px;">
+                  <h2 style="color:#E8531A;">Email de test — %s</h2>
+                  <p>Ceci est un email de test envoyé depuis les paramètres d'automatisation de Mon Petit Atelier.</p>
+                  <p><strong>Template testé :</strong> %s</p>
+                  <p style="color:#6b7280;font-size:12px;">Cet email a été généré automatiquement. Vous pouvez l'ignorer.</p>
+                </div>
+                """.formatted(templateType, templateType);
+        sendEmail(recipientEmail, subject, html);
     }
 }

@@ -190,6 +190,53 @@
 
   </div>
 
+  <!-- Test emails -->
+  <div class="card settings-card test-email-card">
+    <div class="card-header">
+      <h2>Tester les templates d'email</h2>
+    </div>
+    <div class="card-body">
+      <p class="test-email-hint">Saisissez une adresse email, puis cliquez sur le bouton du template à tester.</p>
+      <div class="test-email-row">
+        <input
+          type="email"
+          class="form-control"
+          [(ngModel)]="testEmailTarget"
+          placeholder="votre@email.com"
+          style="max-width:300px;" />
+      </div>
+      <div class="test-buttons-grid">
+        <button class="btn btn-ghost btn-sm" (click)="sendTestEmail('APPOINTMENT_CONFIRMATION')" [disabled]="sendingTest !== null">
+          {{ sendingTest === 'APPOINTMENT_CONFIRMATION' ? '⏳' : '✉️' }} Confirmation RDV
+        </button>
+        <button class="btn btn-ghost btn-sm" (click)="sendTestEmail('APPOINTMENT_REMINDER')" [disabled]="sendingTest !== null">
+          {{ sendingTest === 'APPOINTMENT_REMINDER' ? '⏳' : '✉️' }} Rappel RDV
+        </button>
+        <button class="btn btn-ghost btn-sm" (click)="sendTestEmail('APPOINTMENT_CANCELLED')" [disabled]="sendingTest !== null">
+          {{ sendingTest === 'APPOINTMENT_CANCELLED' ? '⏳' : '✉️' }} Annulation RDV
+        </button>
+        <button class="btn btn-ghost btn-sm" (click)="sendTestEmail('QUOTE_SENT')" [disabled]="sendingTest !== null">
+          {{ sendingTest === 'QUOTE_SENT' ? '⏳' : '✉️' }} Envoi devis
+        </button>
+        <button class="btn btn-ghost btn-sm" (click)="sendTestEmail('QUOTE_ACCEPTED')" [disabled]="sendingTest !== null">
+          {{ sendingTest === 'QUOTE_ACCEPTED' ? '⏳' : '✉️' }} Devis accepté
+        </button>
+        <button class="btn btn-ghost btn-sm" (click)="sendTestEmail('INVOICE_SENT')" [disabled]="sendingTest !== null">
+          {{ sendingTest === 'INVOICE_SENT' ? '⏳' : '✉️' }} Envoi facture
+        </button>
+        <button class="btn btn-ghost btn-sm" (click)="sendTestEmail('INVOICE_PAID')" [disabled]="sendingTest !== null">
+          {{ sendingTest === 'INVOICE_PAID' ? '⏳' : '✉️' }} Facture payée
+        </button>
+        <button class="btn btn-ghost btn-sm" (click)="sendTestEmail('VEHICLE_READY')" [disabled]="sendingTest !== null">
+          {{ sendingTest === 'VEHICLE_READY' ? '⏳' : '✉️' }} Véhicule prêt
+        </button>
+        <button class="btn btn-ghost btn-sm" (click)="sendTestEmail('MAINTENANCE_REMINDER')" [disabled]="sendingTest !== null">
+          {{ sendingTest === 'MAINTENANCE_REMINDER' ? '⏳' : '✉️' }} Rappel entretien
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div class="save-bar">
     <button class="btn btn-primary" (click)="save()" [disabled]="saving">
       {{ saving ? 'Enregistrement...' : 'Enregistrer les paramètres' }}

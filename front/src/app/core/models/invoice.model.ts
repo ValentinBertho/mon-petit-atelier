@@ -18,6 +18,7 @@ export interface Invoice {
   appointmentId?: string;
   paymentDate?: string;
   paymentMethod?: string;
+  depositAmount?: number;
   lines: InvoiceLine[];
   createdAt: string;
 }

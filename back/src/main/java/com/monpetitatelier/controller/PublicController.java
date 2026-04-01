@@ -235,6 +235,16 @@ public class PublicController {
         return ResponseEntity.noContent().build();
     }
 
+    @GetMapping("/unsubscribe")
+    @Transactional
+    public ResponseEntity<String> unsubscribe(@RequestParam String token) {
+        clientRepository.findByUnsubscribeToken(token).ifPresent(client -> {
+            client.setEmailOptOut(true);
+            clientRepository.save(client);
+        });
+        return ResponseEntity.ok("Vous avez bien été désabonné des emails automatiques.");
+    }
+
     // ---- Private helpers ----
 
     private Client findOrCreateClient(SlotReservation reservation, Garage garage) {

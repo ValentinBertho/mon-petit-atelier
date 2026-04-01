@@ -44,6 +44,22 @@
     }
   </div>
 
+  @if (quote.status === 'ACCEPTED' && quote.signedAt) {
+    <div class="card signature-audit">
+      <h3>Signature électronique</h3>
+      <div class="sig-row">
+        <span class="sig-label">Signé le</span>
+        <span>{{ quote.signedAt | date:'dd/MM/yyyy à HH:mm' }}</span>
+      </div>
+      @if (quote.signatureIp) {
+        <div class="sig-row">
+          <span class="sig-label">Adresse IP</span>
+          <span class="sig-ip">{{ quote.signatureIp }}</span>
+        </div>
+      }
+    </div>
+  }
+
   <div class="detail-actions">
     @if (quote.status === 'DRAFT') {
       <button class="btn btn-primary detail-action-primary" (click)="sendByEmail()" [disabled]="sendingEmail">{{ sendingEmail ? 'Envoi...' : 'Envoyer le devis' }}</button>

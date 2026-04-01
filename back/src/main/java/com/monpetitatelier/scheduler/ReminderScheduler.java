@@ -1,6 +1,7 @@
 package com.monpetitatelier.scheduler;
 
 import com.monpetitatelier.entity.*;
+import com.monpetitatelier.entity.enums.EmailQueueStatus;
 import com.monpetitatelier.entity.enums.MagicLinkType;
 import com.monpetitatelier.entity.enums.QuoteStatus;
 import com.monpetitatelier.entity.enums.UserRole;
@@ -47,6 +48,7 @@ public class ReminderScheduler {
     private final MagicLinkService magicLinkService;
     private final ReminderHistoryRepository reminderHistoryRepository;
     private final AppProperties appPropertiesBean;
+    private final EmailQueueRepository emailQueueRepository;
 
     private static final DateTimeFormatter DATETIME_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy 'à' HH:mm");
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -310,6 +312,46 @@ public class ReminderScheduler {
                 log.info("Weekly health report sent to {} for garage={}", owner.getEmail(), garage.getId());
             } catch (Exception e) {
                 log.error("Failed weekly health report for garage={}", garage.getId(), e);
+            }
+        }
+    }
+
+    // ── Email queue processor (every 60s) ────────────────────────────────────
+    @Scheduled(fixedDelay = 60000)
+    public void processEmailQueue() {
+        List<EmailQueue> pending = emailQueueRepository.findByStatusAndAttemptsLessThan(
+                EmailQueueStatus.PENDING, 3);
+        for (EmailQueue entry : pending) {
+            try {
+                emailService.sendRawEmail(entry.getRecipient(), entry.getSubject(), entry.getBody());
+                entry.setStatus(EmailQueueStatus.SENT);
+                entry.setSentAt(java.time.LocalDateTime.now());
+            } catch (Exception e) {
+                entry.setAttempts(entry.getAttempts() + 1);
+                entry.setErrorMessage(e.getMessage());
+                if (entry.getAttempts() >= 3) {
+                    entry.setStatus(EmailQueueStatus.FAILED);
+                }
+            }
+            emailQueueRepository.save(entry);
+        }
+    }
+
+    // ── Quote expired notification (daily 09:00) ──────────────────────────────
+    @Scheduled(cron = "0 0 9 * * *")
+    public void notifyGarageExpiredQuotes() {
+        List<Quote> expiredQuotes = quoteRepository.findByStatusAndValidUntilBefore(
+                QuoteStatus.SENT, LocalDate.now());
+        for (Quote quote : expiredQuotes) {
+            if (!alreadySent("QUOTE_EXPIRED", "QUOTE", quote.getId())) {
+                try {
+                    quote.setStatus(QuoteStatus.EXPIRED);
+                    quoteRepository.save(quote);
+                    notificationTriggerService.notifyGarageQuoteExpired(quote);
+                    markSent("QUOTE_EXPIRED", "QUOTE", quote.getId());
+                } catch (Exception e) {
+                    log.error("Error processing expired quote {}: {}", quote.getId(), e.getMessage());
+                }
             }
         }
     }

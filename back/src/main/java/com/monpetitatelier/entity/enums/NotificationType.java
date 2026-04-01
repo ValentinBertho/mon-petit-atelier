@@ -16,5 +16,8 @@ public enum NotificationType {
     INVOICE_ISSUED,
     INVOICE_PAID,
     MAINTENANCE_REMINDER,
-    MOT_REMINDER
+    MOT_REMINDER,
+    QUOTE_EXPIRED,
+    NEW_MESSAGE,
+    NEW_CLIENT
 }

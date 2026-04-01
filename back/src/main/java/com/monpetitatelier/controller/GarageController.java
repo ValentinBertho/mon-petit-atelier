@@ -3,17 +3,21 @@ package com.monpetitatelier.controller;
 import com.monpetitatelier.dto.request.GarageRequest;
 import com.monpetitatelier.dto.request.GarageServiceRequest;
 import com.monpetitatelier.dto.request.InspectionTemplateRequest;
+import com.monpetitatelier.dto.response.EmailQueueResponse;
 import com.monpetitatelier.dto.response.GarageResponse;
 import com.monpetitatelier.dto.response.GarageServiceResponse;
 import com.monpetitatelier.dto.response.InspectionTemplateResponse;
+import com.monpetitatelier.entity.EmailQueue;
 import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.GarageService;
+import com.monpetitatelier.repository.EmailQueueRepository;
 import com.monpetitatelier.service.GarageManagementService;
 import com.monpetitatelier.service.InspectionTemplateService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -27,6 +31,7 @@ public class GarageController {
 
     private final GarageManagementService garageManagementService;
     private final InspectionTemplateService inspectionTemplateService;
+    private final EmailQueueRepository emailQueueRepository;
 
     @PostMapping
     public ResponseEntity<GarageResponse> createGarage(@Valid @RequestBody GarageRequest request) {
@@ -180,6 +185,27 @@ public class GarageController {
             @PathVariable UUID garageId,
             @RequestBody @Valid InspectionTemplateRequest request) {
         return ResponseEntity.ok(inspectionTemplateService.saveTemplate(garageId, request));
+    }
+
+    // ── Notification log ─────────────────────────────────────────────────────
+
+    @GetMapping("/{garageId}/notification-log")
+    @PreAuthorize("hasRole('GARAGE_OWNER')")
+    public ResponseEntity<List<EmailQueueResponse>> getNotificationLog(@PathVariable UUID garageId) {
+        List<EmailQueue> entries = emailQueueRepository.findTop50ByGarageIdOrderByCreatedAtDesc(garageId);
+        List<EmailQueueResponse> response = entries.stream()
+                .map(e -> EmailQueueResponse.builder()
+                        .id(e.getId())
+                        .recipient(e.getRecipient())
+                        .subject(e.getSubject())
+                        .status(e.getStatus())
+                        .attempts(e.getAttempts())
+                        .errorMessage(e.getErrorMessage())
+                        .sentAt(e.getSentAt())
+                        .createdAt(e.getCreatedAt())
+                        .build())
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(response);
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────

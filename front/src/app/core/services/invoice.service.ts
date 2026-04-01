@@ -57,6 +57,10 @@ export class InvoiceService {
     return this.http.post<void>(`${this.apiUrl}/garages/${garageId}/invoices/${id}/message`, { message });
   }
 
+  applyDeposit(garageId: string, id: string, depositAmount: number, paymentMethod: string): Observable<Invoice> {
+    return this.http.patch<Invoice>(`${this.apiUrl}/garages/${garageId}/invoices/${id}/deposit`, { depositAmount, paymentMethod });
+  }
+
   downloadPdf(garageId: string, id: string): Observable<Blob> {
     return this.http.get(`${this.apiUrl}/garages/${garageId}/invoices/${id}/pdf`, {
       responseType: 'blob'

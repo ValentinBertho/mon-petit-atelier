@@ -181,6 +181,16 @@
           placeholder="Notes visibles uniquement par l'equipe du garage..."
         ></textarea>
       </div>
+      <div class="toggle-row">
+        <div class="toggle-label">
+          <label for="emailOptOut"><strong>Désabonnement emails</strong></label>
+          <p>Le client ne recevra plus aucun email automatique (rappels, devis, factures…).</p>
+        </div>
+        <label class="toggle-switch">
+          <input id="emailOptOut" type="checkbox" formControlName="emailOptOut">
+          <span class="slider"></span>
+        </label>
+      </div>
     </div>
 
     <!-- Vehicle section (create mode only) -->

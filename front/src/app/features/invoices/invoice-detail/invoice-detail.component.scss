@@ -285,3 +285,27 @@
   flex-shrink: 0;
   max-width: 100%;
 }
+
+.deposit-summary {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.deposit-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+}
+
+.deposit-amount { color: var(--text); }
+.deposit-remaining { color: #e8531a; }
+
+.modal-hint {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+}

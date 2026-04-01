@@ -14,13 +14,15 @@ import { ClosureDaysComponent } from '../closure-days/closure-days.component';
 import { AutomationSettingsComponent } from '../automation-settings/automation-settings.component';
 import { InspectionTemplateSettingsComponent } from '../inspection-template-settings/inspection-template-settings.component';
 import { OrTemplateSettingsComponent } from '../or-template-settings/or-template-settings.component';
+import { NotificationsLogComponent } from '../notifications-log/notifications-log.component';
 
 @Component({
   selector: 'app-garage-settings',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink, QRCodeModule,
     MechanicSettingsComponent, AvailabilitySettingsComponent, ClosureDaysComponent,
-    AutomationSettingsComponent, InspectionTemplateSettingsComponent, OrTemplateSettingsComponent],
+    AutomationSettingsComponent, InspectionTemplateSettingsComponent, OrTemplateSettingsComponent,
+    NotificationsLogComponent],
   templateUrl: './garage-settings.component.html',
   styleUrl: './garage-settings.component.scss'
 })

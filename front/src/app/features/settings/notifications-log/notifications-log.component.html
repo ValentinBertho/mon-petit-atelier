@@ -1,0 +1,53 @@
+<div class="page-header">
+  <div>
+    <h1>Journal des notifications</h1>
+    <p class="subtitle">50 dernières notifications email envoyées par le système</p>
+  </div>
+</div>
+
+@if (loading) {
+  <app-spinner [center]="true" message="Chargement..."></app-spinner>
+}
+
+@if (!loading) {
+  @if (entries.length === 0) {
+    <div class="card empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8l7.89 5.26a2 2 0 0 0 2.22 0L21 8M5 19h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2z"/></svg>
+      <p>Aucune notification envoyée pour l'instant.</p>
+    </div>
+  } @else {
+    <div class="card">
+      <div class="log-table-wrapper">
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Destinataire</th>
+              <th>Sujet</th>
+              <th>Statut</th>
+              <th>Tentatives</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (entry of entries; track entry.id) {
+              <tr [class.row-failed]="entry.status === 'FAILED'">
+                <td class="col-date">{{ entry.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+                <td class="col-email">{{ entry.recipient }}</td>
+                <td class="col-subject">{{ entry.subject }}</td>
+                <td class="col-status">
+                  <span [class]="getStatusClass(entry.status)">{{ getStatusLabel(entry.status) }}</span>
+                </td>
+                <td class="col-attempts">{{ entry.attempts }}</td>
+              </tr>
+              @if (entry.errorMessage) {
+                <tr class="row-error-detail">
+                  <td colspan="5" class="error-detail">⚠ {{ entry.errorMessage }}</td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+}

@@ -48,6 +48,15 @@ public class Quote extends BaseEntity {
     @Column(name = "sent_at")
     private LocalDateTime sentAt;
 
+    @Column(name = "signature_ip", length = 45)
+    private String signatureIp;
+
+    @Column(name = "signature_user_agent", length = 500)
+    private String signatureUserAgent;
+
+    @Column(name = "signed_at")
+    private java.time.LocalDateTime signedAt;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "garage_id", nullable = false)
     private Garage garage;

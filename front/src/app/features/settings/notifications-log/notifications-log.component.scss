@@ -1,0 +1,81 @@
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 48px 24px;
+  color: var(--text-secondary);
+
+  svg {
+    width: 40px;
+    height: 40px;
+    opacity: 0.4;
+  }
+
+  p { margin: 0; font-size: 0.95rem; }
+}
+
+.log-table-wrapper {
+  overflow-x: auto;
+}
+
+.log-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+
+  thead tr {
+    border-bottom: 1.5px solid var(--border);
+  }
+
+  th {
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+
+  .row-failed td { background: rgba(239, 68, 68, 0.04); }
+
+  .row-error-detail td {
+    background: rgba(239, 68, 68, 0.06);
+    border-bottom: 1px solid var(--border);
+    padding: 6px 14px;
+  }
+}
+
+.error-detail {
+  font-size: 0.8rem;
+  color: #dc2626;
+  font-style: italic;
+}
+
+.col-date { white-space: nowrap; color: var(--text-secondary); }
+.col-email { font-weight: 500; }
+.col-subject { color: var(--text); }
+.col-attempts { text-align: center; color: var(--text-secondary); }
+
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.badge-SENT { background: #dcfce7; color: #166534; }
+.badge-PENDING { background: #fef9c3; color: #854d0e; }
+.badge-FAILED { background: #fee2e2; color: #991b1b; }
