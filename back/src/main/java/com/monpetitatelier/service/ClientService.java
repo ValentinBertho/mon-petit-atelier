@@ -138,6 +138,7 @@ public class ClientService {
         if (updates.getNotes() != null) {
             client.setNotes(updates.getNotes());
         }
+        client.setEmailOptOut(updates.isEmailOptOut());
 
         return clientRepository.save(client);
     }

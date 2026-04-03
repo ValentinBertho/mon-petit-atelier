@@ -77,6 +77,7 @@ public class ClientController {
                 .city(request.getCity())
                 .notes(request.getNotes())
                 .consentGiven(request.isConsentGiven())
+                .emailOptOut(request.isEmailOptOut())
                 .build();
 
         ClientService.ClientCreationResult result = clientService.createClient(garageId, client);
@@ -101,6 +102,7 @@ public class ClientController {
                 .city(request.getCity())
                 .notes(request.getNotes())
                 .consentGiven(request.isConsentGiven())
+                .emailOptOut(request.isEmailOptOut())
                 .build();
 
         Client updated = clientService.updateClient(id, garageId, client);

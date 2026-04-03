@@ -1,9 +1,11 @@
 package com.monpetitatelier.dto.request;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 @Data
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class ClientRequest {
 
     @NotBlank
@@ -25,4 +27,7 @@ public class ClientRequest {
     private String notes;
 
     private boolean consentGiven;
+
+    private boolean emailOptOut;
 }
+
