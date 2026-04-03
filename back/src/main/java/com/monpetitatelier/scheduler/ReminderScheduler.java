@@ -10,6 +10,8 @@ import com.monpetitatelier.service.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import com.monpetitatelier.config.AppProperties;
+import com.monpetitatelier.exception.EmailSendException;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -319,15 +321,22 @@ public class ReminderScheduler {
 
     // ── Email queue processor (every 60s) ────────────────────────────────────
     @Scheduled(fixedDelay = 60000)
-    @Transactional
     public void processEmailQueue() {
+        // Limite à 20 par run pour éviter le rate-limit Resend (5 req/s)
         List<EmailQueue> pending = emailQueueRepository.findByStatusAndAttemptsLessThan(
-                EmailQueueStatus.PENDING, 3);
+                EmailQueueStatus.PENDING, 3, PageRequest.of(0, 20));
         for (EmailQueue entry : pending) {
             try {
                 emailService.sendRawEmail(entry.getRecipient(), entry.getSubject(), entry.getBody());
                 entry.setStatus(EmailQueueStatus.SENT);
                 entry.setSentAt(java.time.LocalDateTime.now());
+            } catch (EmailSendException e) {
+                entry.setAttempts(entry.getAttempts() + 1);
+                entry.setErrorMessage(e.getMessage());
+                // Erreur permanente (403, 422…) : pas la peine de réessayer
+                if (e.isPermanent() || entry.getAttempts() >= 3) {
+                    entry.setStatus(EmailQueueStatus.FAILED);
+                }
             } catch (Exception e) {
                 entry.setAttempts(entry.getAttempts() + 1);
                 entry.setErrorMessage(e.getMessage());

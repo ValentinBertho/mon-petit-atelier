@@ -3,6 +3,7 @@ package com.monpetitatelier.service;
 import com.monpetitatelier.config.AppProperties;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.monpetitatelier.config.MailProperties;
+import com.monpetitatelier.exception.EmailSendException;
 import com.monpetitatelier.entity.Client;
 import com.monpetitatelier.entity.EmailQueue;
 import com.monpetitatelier.entity.enums.EmailQueueStatus;
@@ -187,10 +188,12 @@ public class EmailService {
             }
 
             log.error("❌ Resend email failed (status={}): {}", status, response.body());
-            throw new RuntimeException("Failed to send email via Resend");
+            throw new EmailSendException(status, "Resend API error " + status);
+        } catch (EmailSendException e) {
+            throw e;
         } catch (Exception e) {
             log.error("❌ Unexpected error sending Resend email to: {}", to, e);
-            throw new RuntimeException("Unexpected error sending Resend email", e);
+            throw new EmailSendException(0, "Unexpected error sending Resend email: " + e.getMessage());
         }
     }
 
