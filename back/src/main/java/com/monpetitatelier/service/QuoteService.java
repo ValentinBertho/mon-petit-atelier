@@ -30,7 +30,7 @@ public class QuoteService {
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd");
 
     @Transactional
-    public Quote createQuote(UUID garageId, Quote quote) {
+    public synchronized Quote createQuote(UUID garageId, Quote quote) {
         Garage garage = garageRepository.findById(garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
 

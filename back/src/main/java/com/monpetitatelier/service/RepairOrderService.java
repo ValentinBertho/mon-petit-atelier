@@ -33,7 +33,7 @@ public class RepairOrderService {
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd");
 
     @Transactional
-    public RepairOrder createRepairOrder(UUID garageId, RepairOrder order) {
+    public synchronized RepairOrder createRepairOrder(UUID garageId, RepairOrder order) {
         Garage garage = garageRepository.findById(garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
 

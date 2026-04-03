@@ -1281,9 +1281,32 @@ public class EmailService {
         emailQueueRepository.save(entry);
     }
 
-    /** Envoi brut d'un email HTML (utilisé par le processeur de file d'attente). */
+    /** Envoi brut d'un email HTML (utilisé par le processeur de file d'attente).
+     *  N'utilise PAS createQueueEntry pour éviter la création d'entrées dupliquées. */
     public void sendRawEmail(String to, String subject, String htmlBody) {
-        sendEmail(to, subject, htmlBody);
+        if (!mailProperties.isEnabled()) {
+            return;
+        }
+        String provider = mailProperties.getProvider() != null ? mailProperties.getProvider().toLowerCase() : "smtp";
+        if ("resend".equals(provider)) {
+            sendWithResend(to, subject, htmlBody, null, null);
+            return;
+        }
+        if (mailSender == null) {
+            return;
+        }
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+            helper.setFrom(mailProperties.getFrom(), mailProperties.getFromName());
+            helper.setTo(to);
+            helper.setSubject(subject);
+            helper.setText(htmlBody, true);
+            mailSender.send(message);
+            log.info("✅ Email sent successfully to: {} via SMTP (queue)", to);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to send email", e);
+        }
     }
 
     /** Vérifie si un client peut recevoir des emails (pas de désinscription). */

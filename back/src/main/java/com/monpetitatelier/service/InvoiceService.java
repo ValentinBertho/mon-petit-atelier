@@ -30,7 +30,7 @@ public class InvoiceService {
     private static final DateTimeFormatter MONTH_FORMAT = DateTimeFormatter.ofPattern("yyyyMM");
 
     @Transactional
-    public Invoice createInvoice(UUID garageId, Invoice invoice) {
+    public synchronized Invoice createInvoice(UUID garageId, Invoice invoice) {
         Garage garage = garageRepository.findById(garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
 
