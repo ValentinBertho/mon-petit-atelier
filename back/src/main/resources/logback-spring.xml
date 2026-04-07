@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
 
+    <!-- Lit betterstack.token depuis application.yml (lui-même lu depuis la variable Railway BETTERSTACK_TOKEN) -->
+    <springProperty name="BETTERSTACK_TOKEN" source="betterstack.token" defaultValue=""/>
+
     <!-- ═══════════════════════════════════════════════
          APPENDER : Console (tous les profils)
     ═══════════════════════════════════════════════ -->
