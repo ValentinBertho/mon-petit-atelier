@@ -48,6 +48,9 @@ public class PublicController {
     private final SlotReservationService slotReservationService;
     private final SlotReservationRepository slotReservationRepository;
     private final WorkshopCreationRequestRepository workshopCreationRequestRepository;
+    private final SmsService smsService;
+    private final AutomationSettingsService automationSettingsService;
+    private final NotificationTriggerService notificationTriggerService;
 
 
 
@@ -189,17 +192,30 @@ public class PublicController {
         // Find or create vehicle
         Vehicle vehicle = null;
         if (reservation.getRegistrationNumber() != null && !reservation.getRegistrationNumber().isBlank()) {
-            vehicle = vehicleService.findByRegistrationNumber(reservation.getRegistrationNumber())
-                    .orElseGet(() -> {
-                        Vehicle newVehicle = Vehicle.builder()
-                                .registrationNumber(reservation.getRegistrationNumber())
-                                .brand(reservation.getVehicleBrand())
-                                .model(reservation.getVehicleModel())
-                                .client(client)
-                                .garage(garage)
-                                .build();
-                        return vehicleService.createVehicle(garage.getId(), newVehicle);
-                    });
+            java.util.Optional<Vehicle> existingVehicle = vehicleService.findByRegistrationNumber(reservation.getRegistrationNumber());
+            if (existingVehicle.isPresent()) {
+                Vehicle found = existingVehicle.get();
+                // Si la plaque appartient à un autre client, vérifier que l'email correspond
+                if (found.getClient() != null && !found.getClient().getId().equals(client.getId())) {
+                    String vehicleClientEmail = found.getClient().getEmail();
+                    String reservationEmail = reservation.getEmail();
+                    if (vehicleClientEmail == null || reservationEmail == null
+                            || !vehicleClientEmail.equalsIgnoreCase(reservationEmail)) {
+                        throw new com.monpetitatelier.exception.ConflictException(
+                                "Cette plaque est déjà enregistrée avec un autre compte. Veuillez utiliser l'adresse email associée à ce véhicule.");
+                    }
+                }
+                vehicle = found;
+            } else {
+                Vehicle newVehicle = Vehicle.builder()
+                        .registrationNumber(reservation.getRegistrationNumber())
+                        .brand(reservation.getVehicleBrand())
+                        .model(reservation.getVehicleModel())
+                        .client(client)
+                        .garage(garage)
+                        .build();
+                vehicle = vehicleService.createVehicle(garage.getId(), newVehicle);
+            }
         }
 
         // Get service
@@ -218,6 +234,9 @@ public class PublicController {
                 .build();
 
         Appointment saved = appointmentService.createAppointment(garage.getId(), appointment);
+
+        // Notifie le garage du nouveau RDV (push + in-app)
+        try { notificationTriggerService.notifyGarageNewAppointment(saved); } catch (Exception ignored) {}
 
         // Handle first-connection email + appointment confirmation
         handleClientAuthentication(client, saved, garage);
@@ -293,6 +312,17 @@ public class PublicController {
         if (existingUser.isPresent()) {
             client.setUser(existingUser.get());
             clientRepository.save(client);
+            // Email de confirmation manquant dans ce cas — ajouté
+            try {
+                String formattedDate = appointment.getStartTime()
+                        .format(DateTimeFormatter.ofPattern("dd/MM/yyyy à HH:mm"));
+                emailService.sendAppointmentConfirmationEmail(client.getEmail(), client.getFirstName(),
+                        garage.getName(), formattedDate,
+                        appointment.getService() != null ? appointment.getService().getName() : "Service");
+            } catch (Exception ex) {
+                log.warn("Failed to send confirmation email for {}", client.getEmail(), ex);
+            }
+            sendSmsConfirmationIfEnabled(client, appointment, garage);
             return;
         }
 
@@ -325,6 +355,27 @@ public class PublicController {
                     appointment.getService() != null ? appointment.getService().getName() : "Service");
         } catch (Exception ex) {
             log.warn("Failed to send appointment confirmation email for {}", client.getEmail(), ex);
+        }
+
+        sendSmsConfirmationIfEnabled(client, appointment, garage);
+    }
+
+    private void sendSmsConfirmationIfEnabled(Client client, Appointment appointment, Garage garage) {
+        if (client.getPhone() == null || client.getPhone().isBlank()) return;
+        try {
+            AutomationSettings settings = automationSettingsService.getOrCreateSettings(garage.getId());
+            if (!settings.isSmsEnabled() || !settings.isSmsConfirmation()) return;
+
+            String date = appointment.getStartTime().format(DateTimeFormatter.ofPattern("dd/MM/yyyy à HH:mm"));
+            String service = appointment.getService() != null ? appointment.getService().getName() : "Prestation";
+            String message = String.format(
+                    "RDV confirmé le %s chez %s — %s. Contact : %s",
+                    date, garage.getName(), service,
+                    garage.getPhone() != null ? garage.getPhone() : ""
+            );
+            smsService.sendSms(client.getPhone(), message);
+        } catch (Exception ex) {
+            log.warn("Failed to send SMS confirmation for client {}", client.getId(), ex);
         }
     }
 

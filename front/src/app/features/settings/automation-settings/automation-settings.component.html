@@ -43,7 +43,7 @@
         <div class="toggle-row">
           <div class="toggle-label">
             <strong>Rappel H-2</strong>
-            <p>Rappel automatique 2 heures avant le rendez-vous.</p>
+            <p>Rappel automatique 2 heures avant le rendez-vous. Désactivé par défaut — utile surtout pour les RDV matinaux où le J-1 est loin.</p>
           </div>
           <label class="toggle-switch">
             <input type="checkbox" [(ngModel)]="settings.appointmentReminderH2">
@@ -185,6 +185,51 @@
               style="max-width:100px;">
           </div>
         }
+      </div>
+    </div>
+
+    <!-- SMS (Twilio) -->
+    <div class="card settings-card">
+      <div class="card-header">
+        <h2>SMS</h2>
+      </div>
+      <div class="card-body">
+
+        <div class="toggle-row">
+          <div class="toggle-label">
+            <strong>Activer les SMS</strong>
+            <p>Nécessite un compte Twilio configuré (variables TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM_NUMBER sur le serveur).</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" [(ngModel)]="settings.smsEnabled">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        @if (settings.smsEnabled) {
+          <div class="toggle-row">
+            <div class="toggle-label">
+              <strong>SMS de confirmation de RDV</strong>
+              <p>Envoie un SMS au client dès qu'il prend rendez-vous en ligne.</p>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" [(ngModel)]="settings.smsConfirmation">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-label">
+              <strong>SMS de rappel J-1</strong>
+              <p>Envoie un SMS de rappel la veille du rendez-vous à 8h00.</p>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" [(ngModel)]="settings.smsReminderJ1">
+              <span class="slider"></span>
+            </label>
+          </div>
+        }
+
       </div>
     </div>
 

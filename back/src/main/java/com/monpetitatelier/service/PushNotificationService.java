@@ -68,7 +68,11 @@ public class PushNotificationService {
         List<PushSubscription> subscriptions = pushSubscriptionRepository.findByGarageId(garageId);
         if (subscriptions.isEmpty()) return;
 
-        String payload = "{\"title\":\"" + escapeJson(title) + "\",\"body\":\"" + escapeJson(body) + "\"}";
+        // Angular ngsw-worker.js requires the "notification" wrapper to display browser notifications
+        String payload = String.format(
+                "{\"notification\":{\"title\":\"%s\",\"body\":\"%s\",\"icon\":\"/assets/images/logo.png\",\"badge\":\"/assets/images/logo.png\"}}",
+                escapeJson(title), escapeJson(body)
+        );
 
         try {
             PushService pushService = new PushService(vapidPublicKey, vapidPrivateKey, vapidSubject);

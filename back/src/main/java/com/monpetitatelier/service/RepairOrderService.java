@@ -126,6 +126,12 @@ public class RepairOrderService {
         return repairOrderRepository.save(order);
     }
 
+    @Transactional
+    public RepairOrder recalculateAndSave(RepairOrder order) {
+        calculateTotals(order);
+        return repairOrderRepository.save(order);
+    }
+
     public void calculateTotals(RepairOrder order) {
         BigDecimal totalParts = BigDecimal.ZERO;
         BigDecimal totalLabor = BigDecimal.ZERO;

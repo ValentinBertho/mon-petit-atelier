@@ -258,6 +258,8 @@ public class RepairOrderController {
             }
         }
 
+        // Recalcule totalParts + totalLabor + totalAmount maintenant que les lignes sont copiées
+        repairOrderService.recalculateAndSave(saved);
         quoteRepository.save(quote);
 
 

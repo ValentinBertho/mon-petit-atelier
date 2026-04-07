@@ -72,3 +72,7 @@ databaseChangeLog:
       file: db/changelog/changes/027-create-email-queue.yaml
   - include:
       file: db/changelog/changes/028-client-emailoptout-invoice-deposit-quote-signature.yaml
+  - include:
+      file: db/changelog/changes/029-add-sms-to-automation-settings.yaml
+  - include:
+      file: db/changelog/changes/030-cleanup-automation-settings.yaml

@@ -1,0 +1,26 @@
+databaseChangeLog:
+  - changeSet:
+      id: 029-add-sms-to-automation-settings
+      author: system
+      changes:
+        - addColumn:
+            tableName: automation_settings
+            columns:
+              - column:
+                  name: sms_enabled
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sms_reminder_j1
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sms_confirmation
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
