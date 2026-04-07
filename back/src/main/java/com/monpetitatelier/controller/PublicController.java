@@ -50,6 +50,7 @@ public class PublicController {
     private final WorkshopCreationRequestRepository workshopCreationRequestRepository;
     private final SmsService smsService;
     private final AutomationSettingsService automationSettingsService;
+    private final NotificationTriggerService notificationTriggerService;
 
 
 
@@ -233,6 +234,9 @@ public class PublicController {
                 .build();
 
         Appointment saved = appointmentService.createAppointment(garage.getId(), appointment);
+
+        // Notifie le garage du nouveau RDV (push + in-app)
+        try { notificationTriggerService.notifyGarageNewAppointment(saved); } catch (Exception ignored) {}
 
         // Handle first-connection email + appointment confirmation
         handleClientAuthentication(client, saved, garage);
