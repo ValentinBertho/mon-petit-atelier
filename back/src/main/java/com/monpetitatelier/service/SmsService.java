@@ -37,28 +37,31 @@ public class SmsService {
      */
     public void sendSms(String toNumber, String message) {
         if (!smsEnabled) {
+            log.debug("[SMS] SMS désactivés (SMS_ENABLED=false) — non envoyé à {}", toNumber);
             return;
         }
         if (accountSid == null || accountSid.isBlank()
                 || authToken == null || authToken.isBlank()
                 || fromNumber == null || fromNumber.isBlank()) {
-            log.warn("SMS non envoyé : credentials Twilio manquants (TWILIO_ACCOUNT_SID / TWILIO_AUTH_TOKEN / TWILIO_FROM_NUMBER)");
+            log.warn("[SMS] Credentials Twilio manquants (TWILIO_ACCOUNT_SID / TWILIO_AUTH_TOKEN / TWILIO_FROM_NUMBER) — non envoyé à {}", toNumber);
             return;
         }
         if (toNumber == null || toNumber.isBlank()) {
+            log.warn("[SMS] Numéro destinataire vide — message non envoyé");
             return;
         }
 
+        log.info("[SMS →{}] Envoi en cours…", toNumber);
         try {
             Twilio.init(accountSid, authToken);
-            Message.creator(
+            Message msg = Message.creator(
                     new PhoneNumber(toNumber),
                     new PhoneNumber(fromNumber),
                     message
             ).create();
-            log.debug("SMS envoyé à {}", toNumber);
+            log.info("[SMS] ✓ Envoyé → {} (sid={})", toNumber, msg.getSid());
         } catch (Exception e) {
-            log.warn("Échec envoi SMS à {} : {}", toNumber, e.getMessage());
+            log.warn("[SMS] ✗ Échec envoi → {}: {}", toNumber, e.getMessage());
         }
     }
 }

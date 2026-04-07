@@ -9,6 +9,7 @@ import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.repository.InvoiceRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -22,6 +23,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class InvoiceService {
 
     private final InvoiceRepository invoiceRepository;
@@ -39,7 +41,9 @@ public class InvoiceService {
         invoice.setStatus(InvoiceStatus.DRAFT);
         invoice.setIssueDate(LocalDate.now());
 
-        return invoiceRepository.save(invoice);
+        Invoice saved = invoiceRepository.save(invoice);
+        log.info("[FACTURE] Créée {} garage={}", saved.getInvoiceNumber(), garageId);
+        return saved;
     }
 
     public Invoice getInvoiceById(UUID id, UUID garageId) {
@@ -55,7 +59,9 @@ public class InvoiceService {
     public Invoice updateInvoiceStatus(UUID id, UUID garageId, InvoiceStatus status) {
         Invoice invoice = getInvoiceById(id, garageId);
         invoice.setStatus(status);
-        return invoiceRepository.save(invoice);
+        Invoice saved = invoiceRepository.save(invoice);
+        log.info("[FACTURE] Statut {} → {} garage={}", saved.getInvoiceNumber(), status, garageId);
+        return saved;
     }
 
     public List<Invoice> getClientInvoices(UUID clientId) {
@@ -87,7 +93,10 @@ public class InvoiceService {
         } else {
             invoice.setStatus(InvoiceStatus.PARTIALLY_PAID);
         }
-        return invoiceRepository.save(invoice);
+        Invoice saved = invoiceRepository.save(invoice);
+        log.info("[FACTURE] Acompte {} €→ {} total={} € status={} garage={}",
+                depositAmount, saved.getInvoiceNumber(), saved.getDepositAmount(), saved.getStatus(), garageId);
+        return saved;
     }
 
     private String generateInvoiceNumber(UUID garageId) {

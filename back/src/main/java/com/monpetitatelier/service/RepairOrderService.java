@@ -11,6 +11,7 @@ import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.repository.RepairOrderRepository;
 import com.monpetitatelier.repository.VehicleRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -24,6 +25,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class RepairOrderService {
 
     private final RepairOrderRepository repairOrderRepository;
@@ -46,7 +48,9 @@ public class RepairOrderService {
             updateVehicleFromOrder(order);
         }
 
-        return saveWithGeneratedNumber(garageId, order);
+        RepairOrder saved = saveWithGeneratedNumber(garageId, order);
+        log.info("[OR] Créé {} garage={}", saved.getOrderNumber(), garageId);
+        return saved;
     }
 
     public RepairOrder saveWithGeneratedNumber(UUID garageId, RepairOrder order) {
@@ -58,6 +62,7 @@ public class RepairOrderService {
     public void deleteRepairOrder(UUID id, UUID garageId) {
         RepairOrder order = getRepairOrderById(id, garageId);
         repairOrderRepository.delete(order);
+        log.info("[OR] Supprimé id={} garage={}", id, garageId);
     }
 
     public RepairOrder getRepairOrderById(UUID id, UUID garageId) {
@@ -123,7 +128,9 @@ public class RepairOrderService {
             order.setClientSignatureUrl(clientSignatureDataUrl);
         }
         order.setStatus(status);
-        return repairOrderRepository.save(order);
+        RepairOrder saved = repairOrderRepository.save(order);
+        log.info("[OR] Statut {} → {} garage={}", saved.getOrderNumber(), status, garageId);
+        return saved;
     }
 
     @Transactional

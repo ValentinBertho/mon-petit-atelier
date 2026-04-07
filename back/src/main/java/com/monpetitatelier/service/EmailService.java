@@ -63,15 +63,18 @@ public class EmailService {
     @Async
     public void sendEmailWithAttachment(String to, String subject, String htmlContent,
                                         byte[] attachmentBytes, String attachmentFilename) {
+        log.info("[EMAIL →{}] \"{}\"", to, subject);
         EmailQueue queueEntry = createQueueEntry(to, subject, htmlContent);
 
         if (!mailProperties.isEnabled()) {
+            log.warn("[EMAIL] mail.enabled=false — email non envoyé (mode dev/test)");
             logEmail(to, subject, htmlContent);
             markQueueEntryAsSent(queueEntry);
             return;
         }
 
         String provider = mailProperties.getProvider() != null ? mailProperties.getProvider().toLowerCase() : "smtp";
+        log.info("[EMAIL] provider={}", provider);
         if ("resend".equals(provider)) {
             sendWithResend(to, subject, htmlContent, attachmentBytes, attachmentFilename);
             markQueueEntryAsSent(queueEntry);
@@ -79,6 +82,7 @@ public class EmailService {
         }
 
         if (mailSender == null) {
+            log.warn("[EMAIL] mailSender null et provider≠resend — email non envoyé");
             logEmail(to, subject, htmlContent);
             markQueueEntryAsSent(queueEntry);
             return;
@@ -154,7 +158,7 @@ public class EmailService {
                                 byte[] attachmentBytes, String attachmentFilename) {
         try {
             if (mailProperties.getResendApiKey() == null || mailProperties.getResendApiKey().isBlank()) {
-                log.warn("Resend provider configured but RESEND_API_KEY is missing. Falling back to log-only mode.");
+                log.warn("[EMAIL] RESEND_API_KEY manquant — email non envoyé (mode log seulement)");
                 logEmail(to, subject, htmlContent);
                 return;
             }
@@ -172,6 +176,7 @@ public class EmailService {
                 payload.put("attachments", List.of(attachment));
             }
 
+            log.info("[EMAIL] Appel Resend API → from={} to={}", buildFromAddress(), to);
             String body = objectMapper.writeValueAsString(payload);
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(mailProperties.getResendBaseUrl() + "/emails"))
@@ -183,16 +188,16 @@ public class EmailService {
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             int status = response.statusCode();
             if (status >= 200 && status < 300) {
-                log.info("✅ Email sent successfully to: {} via Resend", to);
+                log.info("[EMAIL] ✓ Envoyé via Resend → {} (HTTP {})", to, status);
                 return;
             }
 
-            log.error("❌ Resend email failed (status={}): {}", status, response.body());
+            log.error("[EMAIL] ✗ Resend a refusé l'envoi (HTTP {}) → {}", status, response.body());
             throw new EmailSendException(status, "Resend API error " + status);
         } catch (EmailSendException e) {
             throw e;
         } catch (Exception e) {
-            log.error("❌ Unexpected error sending Resend email to: {}", to, e);
+            log.error("[EMAIL] ✗ Erreur inattendue lors de l'envoi Resend → {}: {}", to, e.getMessage(), e);
             throw new EmailSendException(0, "Unexpected error sending Resend email: " + e.getMessage());
         }
     }
