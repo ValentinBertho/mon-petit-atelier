@@ -84,4 +84,20 @@ public class AutomationSettings extends BaseEntity {
     @Column(name = "maintenance_reminder_days_before", nullable = false)
     @Builder.Default
     private int maintenanceReminderDaysBefore = 30;
+
+    // ── SMS (Twilio) ──────────────────────────────────────────────────────────
+    /** Interrupteur principal SMS — false par défaut (Twilio doit être configuré) */
+    @Column(name = "sms_enabled", nullable = false)
+    @Builder.Default
+    private boolean smsEnabled = false;
+
+    /** Envoie un SMS de rappel la veille du RDV (J-1) */
+    @Column(name = "sms_reminder_j1", nullable = false)
+    @Builder.Default
+    private boolean smsReminderJ1 = true;
+
+    /** Envoie un SMS de confirmation immédiatement après la prise de RDV en ligne */
+    @Column(name = "sms_confirmation", nullable = false)
+    @Builder.Default
+    private boolean smsConfirmation = true;
 }

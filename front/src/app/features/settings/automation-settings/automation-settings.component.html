@@ -188,6 +188,51 @@
       </div>
     </div>
 
+    <!-- SMS (Twilio) -->
+    <div class="card settings-card">
+      <div class="card-header">
+        <h2>SMS</h2>
+      </div>
+      <div class="card-body">
+
+        <div class="toggle-row">
+          <div class="toggle-label">
+            <strong>Activer les SMS</strong>
+            <p>Nécessite un compte Twilio configuré (variables TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM_NUMBER sur le serveur).</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" [(ngModel)]="settings.smsEnabled">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        @if (settings.smsEnabled) {
+          <div class="toggle-row">
+            <div class="toggle-label">
+              <strong>SMS de confirmation de RDV</strong>
+              <p>Envoie un SMS au client dès qu'il prend rendez-vous en ligne.</p>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" [(ngModel)]="settings.smsConfirmation">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-label">
+              <strong>SMS de rappel J-1</strong>
+              <p>Envoie un SMS de rappel la veille du rendez-vous à 8h00.</p>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" [(ngModel)]="settings.smsReminderJ1">
+              <span class="slider"></span>
+            </label>
+          </div>
+        }
+
+      </div>
+    </div>
+
   </div>
 
   <!-- Test emails -->

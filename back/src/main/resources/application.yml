@@ -56,6 +56,12 @@ app:
     vapid-public-key: ${VAPID_PUBLIC_KEY:BJVPS4lAvVmygXWdVuojOp8XuRTxheVRFg8dAjRSpd6X5IDf5OXTuV6EE-lVhQilx6mvdxv_PPWHspkluTccox0}
     vapid-private-key: ${VAPID_PRIVATE_KEY:ps2Tc9j1PGFyv2DS0uemoRgSWUiT1oOzgpp2y2J_JIs}
     subject: ${PUSH_SUBJECT:mailto:noreply@monpetitatelier.com}
+  sms:
+    enabled: ${SMS_ENABLED:false}
+    twilio:
+      account-sid: ${TWILIO_ACCOUNT_SID:}
+      auth-token: ${TWILIO_AUTH_TOKEN:}
+      from-number: ${TWILIO_FROM_NUMBER:}
 
 sentry:
   dsn: ${SENTRY_DSN:}

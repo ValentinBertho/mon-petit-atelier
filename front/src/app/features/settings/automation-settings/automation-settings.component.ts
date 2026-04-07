@@ -33,7 +33,10 @@ export class AutomationSettingsComponent implements OnInit {
     motReminderEnabled: true,
     motReminderDaysBefore: 30,
     maintenanceReminderEnabled: true,
-    maintenanceReminderDaysBefore: 30
+    maintenanceReminderDaysBefore: 30,
+    smsEnabled: false,
+    smsReminderJ1: true,
+    smsConfirmation: true
   };
 
   loading = false;

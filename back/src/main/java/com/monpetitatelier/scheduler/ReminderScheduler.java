@@ -48,6 +48,7 @@ public class ReminderScheduler {
     private final AutomationSettingsService automationSettingsService;
     private final NotificationTriggerService notificationTriggerService;
     private final EmailService emailService;
+    private final SmsService smsService;
     private final MagicLinkService magicLinkService;
     private final ReminderHistoryRepository reminderHistoryRepository;
     private final AppProperties appPropertiesBean;
@@ -72,6 +73,22 @@ public class ReminderScheduler {
 
                 notificationTriggerService.notifyAppointmentReminder(a);
                 markSent("RDV_J1", "APPOINTMENT", a.getId());
+
+                // SMS J-1 si activé
+                if (settings.isSmsEnabled() && settings.isSmsReminderJ1()
+                        && a.getClient() != null && a.getClient().getPhone() != null) {
+                    try {
+                        String date = a.getStartTime().format(DATETIME_FMT);
+                        String service = a.getService() != null ? a.getService().getName() : "Prestation";
+                        String msg = String.format(
+                                "Rappel RDV demain %s chez %s — %s. Tél : %s",
+                                date, a.getGarage().getName(), service,
+                                a.getGarage().getPhone() != null ? a.getGarage().getPhone() : "");
+                        smsService.sendSms(a.getClient().getPhone(), msg);
+                    } catch (Exception smsEx) {
+                        log.warn("Failed SMS J-1 for appointment={}", a.getId(), smsEx);
+                    }
+                }
             } catch (Exception e) {
                 log.error("Failed J-1 reminder for appointment={}", a.getId(), e);
             }

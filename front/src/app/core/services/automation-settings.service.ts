@@ -25,6 +25,10 @@ export interface AutomationSettings {
   // Entretien périodique
   maintenanceReminderEnabled: boolean;
   maintenanceReminderDaysBefore: number;
+  // SMS (Twilio)
+  smsEnabled: boolean;
+  smsReminderJ1: boolean;
+  smsConfirmation: boolean;
 }
 
 @Injectable({ providedIn: 'root' })

@@ -105,7 +105,12 @@ public class VehicleService {
     }
 
     public java.util.Optional<Vehicle> findByRegistrationNumber(String registrationNumber) {
-        return vehicleRepository.findByCleanedRegistrationNumber(registrationNumber);
+        if (registrationNumber == null || registrationNumber.isBlank()) {
+            return java.util.Optional.empty();
+        }
+        String cleaned = registrationNumber
+                .replace("-", "").replace(".", "").replace(" ", "").toUpperCase();
+        return vehicleRepository.findByCleanedRegistrationNumber(cleaned);
     }
 
     @Transactional
