@@ -59,9 +59,16 @@ app:
 
 sentry:
   dsn: ${SENTRY_DSN:}
-  traces-sample-rate: 0.2
   environment: ${SPRING_PROFILES_ACTIVE:dev}
-  enable-tracing: true
+  # 10% des transactions tracées en prod (100% = trop de volume, trop cher)
+  traces-sample-rate: 0.1
+  # Envoie les infos de la requête HTTP (headers, IP) — utile pour débugger
+  send-default-pii: true
+  # Active l'envoi des logs Spring vers Sentry (niveau WARN et ERROR uniquement)
+  logs:
+    enabled: true
+    minimum-breadcrumb-level: info
+    minimum-event-level: warn
 
 # Actuator - endpoints secured in SecurityConfig (health+info public, rest ADMIN-only)
 management:
