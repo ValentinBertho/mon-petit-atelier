@@ -12,12 +12,10 @@ export interface AutomationSettings {
   appointmentCancellationSuggestSlots: boolean;
   // Devis
   quoteAutoSendOnCreation: boolean;
-  quoteFollowupJ2: boolean;
-  quoteFollowupJ5: boolean;
+  quoteFollowupJ2: boolean; // relance J+2 + rappels expiration J-7 et J-1
   // Factures
   invoiceAutoSendOnCreation: boolean;
   invoiceUnpaidReminderJ3: boolean;
-  invoiceUnpaidReminderJ7: boolean;
   invoiceUnpaidReminderJ14: boolean;
   // CT
   motReminderEnabled: boolean;

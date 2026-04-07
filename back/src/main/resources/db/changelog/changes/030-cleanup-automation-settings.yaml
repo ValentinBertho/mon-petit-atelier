@@ -1,0 +1,26 @@
+databaseChangeLog:
+  - changeSet:
+      id: 030-cleanup-automation-settings
+      author: system
+      changes:
+        # Supprime quote_followup_j5 : redondant avec les rappels d'expiration J-7/J-1
+        - dropColumn:
+            tableName: automation_settings
+            columnName: quote_followup_j5
+
+        # Supprime invoice_unpaid_reminder_j7 : peu de valeur entre J+3 et J+14
+        - dropColumn:
+            tableName: automation_settings
+            columnName: invoice_unpaid_reminder_j7
+
+        # Passe appointment_reminder_h2 en opt-in (false par défaut)
+        - update:
+            tableName: automation_settings
+            columns:
+              - column:
+                  name: appointment_reminder_h2
+                  value: false
+        - addDefaultValue:
+            tableName: automation_settings
+            columnName: appointment_reminder_h2
+            defaultValueBoolean: false

@@ -20,15 +20,13 @@ export class AutomationSettingsComponent implements OnInit {
   settings: AutomationSettings = {
     appointmentConfirmationEmail: true,
     appointmentReminderJ1: true,
-    appointmentReminderH2: true,
+    appointmentReminderH2: false,
     appointmentCancellationNotifyGarage: true,
     appointmentCancellationSuggestSlots: true,
     quoteAutoSendOnCreation: false,
     quoteFollowupJ2: true,
-    quoteFollowupJ5: true,
     invoiceAutoSendOnCreation: true,
     invoiceUnpaidReminderJ3: true,
-    invoiceUnpaidReminderJ7: true,
     invoiceUnpaidReminderJ14: true,
     motReminderEnabled: true,
     motReminderDaysBefore: 30,
@@ -44,24 +42,18 @@ export class AutomationSettingsComponent implements OnInit {
   testEmailTarget = '';
   sendingTest: string | null = null;
 
-  // Grouped toggle: quote followup (controls J2 + J5 together)
   get quoteFollowup(): boolean {
-    return this.settings.quoteFollowupJ2 || this.settings.quoteFollowupJ5;
+    return this.settings.quoteFollowupJ2;
   }
   set quoteFollowup(val: boolean) {
     this.settings.quoteFollowupJ2 = val;
-    this.settings.quoteFollowupJ5 = val;
   }
 
-  // Grouped toggle: invoice unpaid reminders (controls J3 + J7 + J14 together)
   get invoiceUnpaidReminder(): boolean {
-    return this.settings.invoiceUnpaidReminderJ3
-      || this.settings.invoiceUnpaidReminderJ7
-      || this.settings.invoiceUnpaidReminderJ14;
+    return this.settings.invoiceUnpaidReminderJ3 || this.settings.invoiceUnpaidReminderJ14;
   }
   set invoiceUnpaidReminder(val: boolean) {
     this.settings.invoiceUnpaidReminderJ3 = val;
-    this.settings.invoiceUnpaidReminderJ7 = val;
     this.settings.invoiceUnpaidReminderJ14 = val;
   }
 

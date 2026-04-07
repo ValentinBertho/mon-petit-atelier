@@ -129,17 +129,17 @@ public class ReminderScheduler {
         log.info("RDV H-2 reminders sent for {} appointments", appointments.size());
     }
 
-    // ── Quote expiration J-7, J-3, J-1 (09:00) ──────────────────────────────
+    // ── Quote expiration J-7 et J-1 uniquement (09:00) ───────────────────────
     @Scheduled(cron = "0 0 9 * * *")
     public void sendQuoteExpirationReminders() {
-        int[] thresholds = {7, 3, 1};
+        int[] thresholds = {7, 1}; // J-3 supprimé : redondant entre J-7 et J-1
         for (int daysLeft : thresholds) {
             LocalDate targetDate = LocalDate.now().plusDays(daysLeft);
             List<Quote> quotes = quoteRepository.findByStatusAndValidUntil(QuoteStatus.SENT, targetDate);
             for (Quote q : quotes) {
                 try {
                     AutomationSettings settings = getSettings(q.getGarage().getId());
-                    if (!settings.isQuoteFollowupJ5()) continue; // reuse followup toggle for expiry too
+                    if (!settings.isQuoteFollowupJ2()) continue;
                     if (alreadySent("QUOTE_EXP_J" + daysLeft, "QUOTE", q.getId())) continue;
 
                     notificationTriggerService.notifyQuoteExpirationReminder(q, daysLeft);
@@ -151,44 +151,41 @@ public class ReminderScheduler {
         }
     }
 
-    // ── Quote follow-up J+2, J+5 after sent (09:30) ──────────────────────────
+    // ── Quote follow-up J+2 uniquement (09:30) ───────────────────────────────
     @Scheduled(cron = "0 30 9 * * *")
     public void sendQuoteFollowups() {
-        int[] dayOffsets = {2, 5};
-        for (int days : dayOffsets) {
-            LocalDate sentOn = LocalDate.now().minusDays(days);
-            List<Quote> quotes = quoteRepository.findSentOn(sentOn);
-            for (Quote q : quotes) {
-                try {
-                    if (q.getClient() == null || q.getClient().getEmail() == null) continue;
-                    AutomationSettings settings = getSettings(q.getGarage().getId());
-                    boolean enabled = days == 2 ? settings.isQuoteFollowupJ2() : settings.isQuoteFollowupJ5();
-                    if (!enabled) continue;
-                    if (alreadySent("QUOTE_FOLLOWUP_J" + days, "QUOTE", q.getId())) continue;
+        // J+5 supprimé : trop proche des rappels d'expiration J-7/J-1, effet spam
+        LocalDate sentOn = LocalDate.now().minusDays(2);
+        List<Quote> quotes = quoteRepository.findSentOn(sentOn);
+        for (Quote q : quotes) {
+            try {
+                if (q.getClient() == null || q.getClient().getEmail() == null) continue;
+                AutomationSettings settings = getSettings(q.getGarage().getId());
+                if (!settings.isQuoteFollowupJ2()) continue;
+                if (alreadySent("QUOTE_FOLLOWUP_J2", "QUOTE", q.getId())) continue;
 
-                    String signLink = magicLinkService.createMagicLink(
-                            MagicLinkType.SIGN_QUOTE, q.getId(),
-                            q.getClient(), q.getGarage(), 72);
-                    String totalTtc = q.getTotalTtc() != null ? String.format("%.2f", q.getTotalTtc()) : "0.00";
-                    String validUntil = q.getValidUntil() != null ? q.getValidUntil().format(DATE_FMT) : "-";
+                String signLink = magicLinkService.createMagicLink(
+                        MagicLinkType.SIGN_QUOTE, q.getId(),
+                        q.getClient(), q.getGarage(), 72);
+                String totalTtc = q.getTotalTtc() != null ? String.format("%.2f", q.getTotalTtc()) : "0.00";
+                String validUntil = q.getValidUntil() != null ? q.getValidUntil().format(DATE_FMT) : "-";
 
-                    emailService.sendQuoteFollowupEmail(
-                            q.getClient().getEmail(),
-                            q.getClient().getFirstName() != null ? q.getClient().getFirstName() : "Client",
-                            q.getGarage().getName(),
-                            q.getQuoteNumber(), totalTtc, validUntil, signLink, days);
-                    markSent("QUOTE_FOLLOWUP_J" + days, "QUOTE", q.getId());
-                } catch (Exception e) {
-                    log.error("Failed quote followup J+{} for quote={}", days, q.getId(), e);
-                }
+                emailService.sendQuoteFollowupEmail(
+                        q.getClient().getEmail(),
+                        q.getClient().getFirstName() != null ? q.getClient().getFirstName() : "Client",
+                        q.getGarage().getName(),
+                        q.getQuoteNumber(), totalTtc, validUntil, signLink, 2);
+                markSent("QUOTE_FOLLOWUP_J2", "QUOTE", q.getId());
+            } catch (Exception e) {
+                log.error("Failed quote followup J+2 for quote={}", q.getId(), e);
             }
         }
     }
 
-    // ── Invoice unpaid reminders J+3, J+7, J+14 (08:30) ─────────────────────
+    // ── Invoice unpaid reminders J+3 et J+14 (08:30) ────────────────────────
     @Scheduled(cron = "0 30 8 * * *")
     public void sendInvoiceUnpaidReminders() {
-        int[] days = {3, 7, 14};
+        int[] days = {3, 14}; // J+7 supprimé : peu de valeur ajoutée entre J+3 et J+14
         for (int d : days) {
             LocalDate sentOn = LocalDate.now().minusDays(d);
             List<Invoice> invoices = invoiceRepository.findUnpaidSentOn(sentOn);
@@ -196,11 +193,9 @@ public class ReminderScheduler {
                 try {
                     if (inv.getClient() == null || inv.getClient().getEmail() == null) continue;
                     AutomationSettings settings = getSettings(inv.getGarage().getId());
-                    boolean enabled = switch (d) {
-                        case 3  -> settings.isInvoiceUnpaidReminderJ3();
-                        case 7  -> settings.isInvoiceUnpaidReminderJ7();
-                        default -> settings.isInvoiceUnpaidReminderJ14();
-                    };
+                    boolean enabled = d == 3
+                            ? settings.isInvoiceUnpaidReminderJ3()
+                            : settings.isInvoiceUnpaidReminderJ14();
                     if (!enabled) continue;
                     if (alreadySent("INVOICE_UNPAID_J" + d, "INVOICE", inv.getId())) continue;
 

@@ -351,15 +351,8 @@ public class NotificationTriggerService {
             notificationService.createNotification(notification);
         }
 
-        if (emailService.canEmailClient(client)) {
-            String firstName = client.getFirstName() != null ? client.getFirstName() : "Client";
-            try {
-                emailService.sendQuoteAcceptedConfirmationEmail(
-                        client.getEmail(), firstName, garageName, quoteNumber, totalTtc);
-            } catch (Exception e) {
-                log.warn("Email devis accepté non envoyé à {} : {}", client.getEmail(), e.getMessage());
-            }
-        }
+        // Email de confirmation "devis accepté" supprimé : le client vient de signer,
+        // il sait déjà. La notification in-app ci-dessus suffit.
 
         notifyGarageQuoteAccepted(quote);
     }

@@ -27,7 +27,7 @@ public class AutomationSettings extends BaseEntity {
 
     @Column(name = "appointment_reminder_h2", nullable = false)
     @Builder.Default
-    private boolean appointmentReminderH2 = true;
+    private boolean appointmentReminderH2 = false; // opt-in : utile uniquement pour RDV matinaux
 
     @Column(name = "appointment_cancellation_notify_garage", nullable = false)
     @Builder.Default
@@ -42,13 +42,11 @@ public class AutomationSettings extends BaseEntity {
     @Builder.Default
     private boolean quoteAutoSendOnCreation = false;
 
+    /** Relance J+2 après envoi + rappels d'expiration J-7 et J-1 */
     @Column(name = "quote_followup_j2", nullable = false)
     @Builder.Default
     private boolean quoteFollowupJ2 = true;
-
-    @Column(name = "quote_followup_j5", nullable = false)
-    @Builder.Default
-    private boolean quoteFollowupJ5 = true;
+    // quote_followup_j5 supprimé : redondant avec les rappels d'expiration
 
     // ── Factures ──────────────────────────────────────────────────────────────
     @Column(name = "invoice_auto_send_on_creation", nullable = false)
@@ -59,9 +57,7 @@ public class AutomationSettings extends BaseEntity {
     @Builder.Default
     private boolean invoiceUnpaidReminderJ3 = true;
 
-    @Column(name = "invoice_unpaid_reminder_j7", nullable = false)
-    @Builder.Default
-    private boolean invoiceUnpaidReminderJ7 = true;
+    // invoice_unpaid_reminder_j7 supprimé : peu de valeur entre J+3 et J+14
 
     @Column(name = "invoice_unpaid_reminder_j14", nullable = false)
     @Builder.Default
