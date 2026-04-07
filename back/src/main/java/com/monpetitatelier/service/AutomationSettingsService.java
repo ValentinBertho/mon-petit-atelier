@@ -43,11 +43,12 @@ public class AutomationSettingsService {
         settings.setAppointmentCancellationSuggestSlots(patch.isAppointmentCancellationSuggestSlots());
         settings.setQuoteAutoSendOnCreation(patch.isQuoteAutoSendOnCreation());
         settings.setQuoteFollowupJ2(patch.isQuoteFollowupJ2());
-        settings.setQuoteFollowupJ5(patch.isQuoteFollowupJ5());
         settings.setInvoiceAutoSendOnCreation(patch.isInvoiceAutoSendOnCreation());
         settings.setInvoiceUnpaidReminderJ3(patch.isInvoiceUnpaidReminderJ3());
-        settings.setInvoiceUnpaidReminderJ7(patch.isInvoiceUnpaidReminderJ7());
         settings.setInvoiceUnpaidReminderJ14(patch.isInvoiceUnpaidReminderJ14());
+        settings.setSmsEnabled(patch.isSmsEnabled());
+        settings.setSmsReminderJ1(patch.isSmsReminderJ1());
+        settings.setSmsConfirmation(patch.isSmsConfirmation());
         settings.setMotReminderEnabled(patch.isMotReminderEnabled());
         settings.setMotReminderDaysBefore(patch.getMotReminderDaysBefore());
         settings.setMaintenanceReminderEnabled(patch.isMaintenanceReminderEnabled());

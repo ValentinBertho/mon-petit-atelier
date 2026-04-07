@@ -9,17 +9,15 @@ public class AutomationSettingsRequest {
     // RDV
     private boolean appointmentConfirmationEmail = true;
     private boolean appointmentReminderJ1 = true;
-    private boolean appointmentReminderH2 = true;
+    private boolean appointmentReminderH2 = false;
     private boolean appointmentCancellationNotifyGarage = true;
     private boolean appointmentCancellationSuggestSlots = true;
     // Devis
     private boolean quoteAutoSendOnCreation = false;
     private boolean quoteFollowupJ2 = true;
-    private boolean quoteFollowupJ5 = true;
     // Factures
     private boolean invoiceAutoSendOnCreation = true;
     private boolean invoiceUnpaidReminderJ3 = true;
-    private boolean invoiceUnpaidReminderJ7 = true;
     private boolean invoiceUnpaidReminderJ14 = true;
     // CT
     private boolean motReminderEnabled = true;
@@ -27,4 +25,8 @@ public class AutomationSettingsRequest {
     // Entretien périodique
     private boolean maintenanceReminderEnabled = true;
     private int maintenanceReminderDaysBefore = 30;
+    // SMS
+    private boolean smsEnabled = false;
+    private boolean smsReminderJ1 = true;
+    private boolean smsConfirmation = true;
 }

@@ -40,15 +40,16 @@ public class AutomationSettingsController {
                 .appointmentCancellationSuggestSlots(request.isAppointmentCancellationSuggestSlots())
                 .quoteAutoSendOnCreation(request.isQuoteAutoSendOnCreation())
                 .quoteFollowupJ2(request.isQuoteFollowupJ2())
-                .quoteFollowupJ5(request.isQuoteFollowupJ5())
                 .invoiceAutoSendOnCreation(request.isInvoiceAutoSendOnCreation())
                 .invoiceUnpaidReminderJ3(request.isInvoiceUnpaidReminderJ3())
-                .invoiceUnpaidReminderJ7(request.isInvoiceUnpaidReminderJ7())
                 .invoiceUnpaidReminderJ14(request.isInvoiceUnpaidReminderJ14())
                 .motReminderEnabled(request.isMotReminderEnabled())
                 .motReminderDaysBefore(request.getMotReminderDaysBefore())
                 .maintenanceReminderEnabled(request.isMaintenanceReminderEnabled())
                 .maintenanceReminderDaysBefore(request.getMaintenanceReminderDaysBefore())
+                .smsEnabled(request.isSmsEnabled())
+                .smsReminderJ1(request.isSmsReminderJ1())
+                .smsConfirmation(request.isSmsConfirmation())
                 .build();
         AutomationSettings updated = service.update(garageId, patch);
         return ResponseEntity.ok(toResponse(updated));
@@ -74,15 +75,16 @@ public class AutomationSettingsController {
                 .appointmentCancellationSuggestSlots(s.isAppointmentCancellationSuggestSlots())
                 .quoteAutoSendOnCreation(s.isQuoteAutoSendOnCreation())
                 .quoteFollowupJ2(s.isQuoteFollowupJ2())
-                .quoteFollowupJ5(s.isQuoteFollowupJ5())
                 .invoiceAutoSendOnCreation(s.isInvoiceAutoSendOnCreation())
                 .invoiceUnpaidReminderJ3(s.isInvoiceUnpaidReminderJ3())
-                .invoiceUnpaidReminderJ7(s.isInvoiceUnpaidReminderJ7())
                 .invoiceUnpaidReminderJ14(s.isInvoiceUnpaidReminderJ14())
                 .motReminderEnabled(s.isMotReminderEnabled())
                 .motReminderDaysBefore(s.getMotReminderDaysBefore())
                 .maintenanceReminderEnabled(s.isMaintenanceReminderEnabled())
                 .maintenanceReminderDaysBefore(s.getMaintenanceReminderDaysBefore())
+                .smsEnabled(s.isSmsEnabled())
+                .smsReminderJ1(s.isSmsReminderJ1())
+                .smsConfirmation(s.isSmsConfirmation())
                 .build();
     }
 }
