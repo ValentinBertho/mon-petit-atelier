@@ -9,6 +9,7 @@ import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.repository.QuoteRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -22,6 +23,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class QuoteService {
 
     private final QuoteRepository quoteRepository;
@@ -39,13 +41,16 @@ public class QuoteService {
         quote.setStatus(QuoteStatus.DRAFT);
         calculateQuoteTotals(quote);
 
-        return quoteRepository.save(quote);
+        Quote saved = quoteRepository.save(quote);
+        log.info("[DEVIS] Créé {} garage={}", saved.getQuoteNumber(), garageId);
+        return saved;
     }
 
     @Transactional
     public void deleteQuote(UUID id, UUID garageId) {
         Quote quote = getQuoteById(id, garageId);
         quoteRepository.delete(quote);
+        log.info("[DEVIS] Supprimé id={} garage={}", id, garageId);
     }
 
     public Quote getQuoteById(UUID id, UUID garageId) {
@@ -125,7 +130,9 @@ public class QuoteService {
             quote.setStatus(QuoteStatus.SENT);
         }
         quote.setSentAt(java.time.LocalDateTime.now());
-        return quoteRepository.save(quote);
+        Quote saved = quoteRepository.save(quote);
+        log.info("[DEVIS] Envoyé {} garage={}", saved.getQuoteNumber(), garageId);
+        return saved;
     }
 
     @Transactional
@@ -142,7 +149,9 @@ public class QuoteService {
             quote.setSignedAt(java.time.LocalDateTime.now());
         }
         quote.setStatus(status);
-        return quoteRepository.save(quote);
+        Quote saved = quoteRepository.save(quote);
+        log.info("[DEVIS] Statut mis à jour {} → {} garage={}", saved.getQuoteNumber(), status, garageId);
+        return saved;
     }
 
     public void calculateQuoteTotals(Quote quote) {

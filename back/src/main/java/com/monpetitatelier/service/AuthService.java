@@ -10,6 +10,7 @@ import com.monpetitatelier.repository.UserRepository;
 import com.monpetitatelier.security.JwtTokenProvider;
 import com.monpetitatelier.security.UserPrincipal;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -23,6 +24,7 @@ import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class AuthService {
 
     private String normalizeToken(String tokenString) {
@@ -53,7 +55,9 @@ public class AuthService {
                 .enabled(true)
                 .build();
 
-        return userRepository.save(user);
+        User saved = userRepository.save(user);
+        log.info("[AUTH] Inscription → {} rôle={}", email, role);
+        return saved;
     }
 
     public Map<String, String> login(String email, String password) {
@@ -70,6 +74,7 @@ public class AuthService {
         tokens.put("token", token);
         tokens.put("refreshToken", refreshToken);
 
+        log.info("[AUTH] Connexion → {}", email);
         return tokens;
     }
 
@@ -161,6 +166,7 @@ public class AuthService {
         User user = token.getUser();
         user.setPassword(passwordEncoder.encode(newPassword));
         userRepository.save(user);
+        log.info("[AUTH] Mot de passe réinitialisé → {}", user.getEmail());
 
         // Mark token as used
         verificationTokenService.markTokenAsUsed(token);

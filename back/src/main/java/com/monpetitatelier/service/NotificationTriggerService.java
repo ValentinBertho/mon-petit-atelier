@@ -43,6 +43,7 @@ public class NotificationTriggerService {
     public void notifyInvoiceIssued(Invoice invoice) {
         if (invoice.getClient() == null) return;
         Client client = invoice.getClient();
+        log.info("[NOTIF] notifyInvoiceIssued → client={} invoice={}", client.getEmail(), invoice.getInvoiceNumber());
         String garageName = invoice.getGarage() != null ? invoice.getGarage().getName() : "Le garage";
         String invoiceNumber = invoice.getInvoiceNumber();
         String totalTtc = invoice.getTotalTtc() != null
@@ -85,6 +86,7 @@ public class NotificationTriggerService {
     public void notifyRepairOrderStatusChanged(RepairOrder order, RepairOrderStatus newStatus) {
         if (order.getClient() == null) return;
         Client client = order.getClient();
+        log.info("[NOTIF] notifyRepairOrderStatusChanged → or={} status={} client={}", order.getOrderNumber(), newStatus, client.getEmail());
         String garageName = order.getGarage() != null ? order.getGarage().getName() : "Le garage";
         String orderNumber = order.getOrderNumber();
         String statusLabel = translateRepairOrderStatus(newStatus);
@@ -122,6 +124,7 @@ public class NotificationTriggerService {
     public void notifyAppointmentStatusChanged(Appointment appointment, AppointmentStatus newStatus) {
         if (appointment.getClient() == null) return;
         Client client = appointment.getClient();
+        log.info("[NOTIF] notifyAppointmentStatusChanged → rdv={} status={} client={}", appointment.getId(), newStatus, client.getEmail());
         String garageName = appointment.getGarage() != null ? appointment.getGarage().getName() : "Le garage";
         String appointmentDate = appointment.getStartTime() != null
                 ? appointment.getStartTime().format(DATETIME_FMT) : "-";
@@ -172,6 +175,7 @@ public class NotificationTriggerService {
     public void notifyAppointmentReminder(Appointment appointment) {
         if (appointment.getClient() == null) return;
         Client client = appointment.getClient();
+        log.info("[NOTIF] notifyAppointmentReminder → rdv={} client={}", appointment.getId(), client.getEmail());
         String garageName = appointment.getGarage() != null ? appointment.getGarage().getName() : "Le garage";
         String appointmentDate = appointment.getStartTime() != null
                 ? appointment.getStartTime().format(DATETIME_FMT) : "-";
@@ -209,6 +213,7 @@ public class NotificationTriggerService {
     public void notifyQuoteExpirationReminder(Quote quote, int daysLeft) {
         if (quote.getClient() == null) return;
         Client client = quote.getClient();
+        log.info("[NOTIF] notifyQuoteExpirationReminder → devis={} daysLeft={} client={}", quote.getQuoteNumber(), daysLeft, client.getEmail());
         String garageName = quote.getGarage() != null ? quote.getGarage().getName() : "Le garage";
         String quoteNumber = quote.getQuoteNumber();
         String totalTtc = quote.getTotalTtc() != null
@@ -253,6 +258,7 @@ public class NotificationTriggerService {
     public void notifyGarageNewAppointment(Appointment appointment) {
         if (appointment.getGarage() == null) return;
         Garage garage = appointment.getGarage();
+        log.info("[NOTIF] notifyGarageNewAppointment → garage={} rdv={}", garage.getName(), appointment.getId());
         String clientName = appointment.getClient() != null
                 ? appointment.getClient().getFirstName() + " " + appointment.getClient().getLastName()
                 : "Nouveau client";
@@ -334,6 +340,7 @@ public class NotificationTriggerService {
     public void notifyQuoteAccepted(Quote quote) {
         if (quote.getClient() == null) return;
         Client client = quote.getClient();
+        log.info("[NOTIF] notifyQuoteAccepted → devis={} client={}", quote.getQuoteNumber(), client.getEmail());
         String garageName = quote.getGarage() != null ? quote.getGarage().getName() : "Le garage";
         String quoteNumber = quote.getQuoteNumber();
         String totalTtc = quote.getTotalTtc() != null ? String.format("%.2f", quote.getTotalTtc()) : "0.00";
@@ -360,6 +367,7 @@ public class NotificationTriggerService {
     public void notifyQuoteRefused(Quote quote) {
         if (quote.getClient() == null) return;
         Client client = quote.getClient();
+        log.info("[NOTIF] notifyQuoteRefused → devis={} client={}", quote.getQuoteNumber(), client.getEmail());
         String garageName = quote.getGarage() != null ? quote.getGarage().getName() : "Le garage";
 
         if (emailService.canEmailClient(client)) {
@@ -394,6 +402,7 @@ public class NotificationTriggerService {
     public void notifyInvoicePaid(Invoice invoice) {
         if (invoice.getClient() == null) return;
         Client client = invoice.getClient();
+        log.info("[NOTIF] notifyInvoicePaid → facture={} client={}", invoice.getInvoiceNumber(), client.getEmail());
         String garageName = invoice.getGarage() != null ? invoice.getGarage().getName() : "Le garage";
         String invoiceNumber = invoice.getInvoiceNumber();
         String totalTtc = invoice.getTotalTtc() != null ? String.format("%.2f", invoice.getTotalTtc()) : "0.00";

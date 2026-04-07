@@ -1,15 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
 
-    <!-- Console (tous les profils — Railway capture stdout et le forward à BetterStack via Log Drain) -->
+    <!--
+        Console appender — Railway capture stdout et le forward à BetterStack via Log Drain.
+        Format : timestamp | level | logger court | message
+    -->
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
-            <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%logger{30}] %msg%n</pattern>
         </encoder>
     </appender>
 
-    <!-- Ton code applicatif : INFO -->
+    <!-- Application : INFO (write ops, notifications, email/SMS) -->
     <logger name="com.monpetitatelier" level="INFO" additivity="false">
+        <appender-ref ref="CONSOLE"/>
+    </logger>
+
+    <!-- Spring Web : WARN (pas de log de chaque requête HTTP en INFO) -->
+    <logger name="org.springframework.web" level="WARN" additivity="false">
         <appender-ref ref="CONSOLE"/>
     </logger>
 
@@ -27,7 +35,12 @@
         <appender-ref ref="CONSOLE"/>
     </logger>
 
-    <!-- Root logger : WARN pour tout le reste (frameworks) -->
+    <!-- Async executor : ERROR pour voir les exceptions des @Async -->
+    <logger name="org.springframework.scheduling" level="ERROR" additivity="false">
+        <appender-ref ref="CONSOLE"/>
+    </logger>
+
+    <!-- Root logger : WARN pour tout le reste (librairies tierces) -->
     <root level="WARN">
         <appender-ref ref="CONSOLE"/>
     </root>

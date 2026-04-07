@@ -14,6 +14,7 @@ import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.repository.GarageServiceRepository;
 import com.monpetitatelier.repository.SlotReservationRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +28,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class AppointmentService {
 
     private final AppointmentRepository appointmentRepository;
@@ -202,7 +204,9 @@ public class AppointmentService {
         }
 
         appointment.setStatus(AppointmentStatus.PENDING);
-        return appointmentRepository.save(appointment);
+        Appointment saved = appointmentRepository.save(appointment);
+        log.info("[RDV] Créé id={} garage={}", saved.getId(), garageId);
+        return saved;
     }
 
     @Transactional
@@ -214,6 +218,7 @@ public class AppointmentService {
                     "Impossible de confirmer un rendez-vous avec le statut : " + appointment.getStatus());
         }
         appointment.setStatus(AppointmentStatus.CONFIRMED);
+        log.info("[RDV] Confirmé id={}", id);
         return appointmentRepository.save(appointment);
     }
 
@@ -226,6 +231,7 @@ public class AppointmentService {
                     "Impossible de démarrer un rendez-vous avec le statut : " + appointment.getStatus());
         }
         appointment.setStatus(AppointmentStatus.IN_PROGRESS);
+        log.info("[RDV] Démarré id={}", id);
         return appointmentRepository.save(appointment);
     }
 
@@ -238,6 +244,7 @@ public class AppointmentService {
                     "Impossible de terminer un rendez-vous avec le statut : " + appointment.getStatus());
         }
         appointment.setStatus(AppointmentStatus.COMPLETED);
+        log.info("[RDV] Terminé id={}", id);
         return appointmentRepository.save(appointment);
     }
 
@@ -251,6 +258,7 @@ public class AppointmentService {
                     "Impossible d'annuler un rendez-vous avec le statut : " + appointment.getStatus());
         }
         appointment.setStatus(AppointmentStatus.CANCELLED);
+        log.info("[RDV] Annulé id={}", id);
         return appointmentRepository.save(appointment);
     }
 
