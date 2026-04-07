@@ -18,11 +18,9 @@ public class AutomationSettingsResponse {
     // Devis
     private boolean quoteAutoSendOnCreation;
     private boolean quoteFollowupJ2;
-    private boolean quoteFollowupJ5;
     // Factures
     private boolean invoiceAutoSendOnCreation;
     private boolean invoiceUnpaidReminderJ3;
-    private boolean invoiceUnpaidReminderJ7;
     private boolean invoiceUnpaidReminderJ14;
     // CT
     private boolean motReminderEnabled;
@@ -30,4 +28,8 @@ public class AutomationSettingsResponse {
     // Entretien périodique
     private boolean maintenanceReminderEnabled;
     private int maintenanceReminderDaysBefore;
+    // SMS
+    private boolean smsEnabled;
+    private boolean smsReminderJ1;
+    private boolean smsConfirmation;
 }

@@ -363,7 +363,7 @@ public class PublicController {
     private void sendSmsConfirmationIfEnabled(Client client, Appointment appointment, Garage garage) {
         if (client.getPhone() == null || client.getPhone().isBlank()) return;
         try {
-            AutomationSettings settings = automationSettingsService.getOrCreateSettings(garage.getId());
+            AutomationSettings settings = automationSettingsService.getOrCreateForGarage(garage.getId());
             if (!settings.isSmsEnabled() || !settings.isSmsConfirmation()) return;
 
             String date = appointment.getStartTime().format(DateTimeFormatter.ofPattern("dd/MM/yyyy à HH:mm"));
