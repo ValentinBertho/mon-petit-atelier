@@ -1,0 +1,64 @@
+name: Database Backup
+
+on:
+  schedule:
+    - cron: '0 3 * * *' # Chaque jour à 3h UTC (4h en France heure d'hiver, 5h en été)
+  workflow_dispatch: # Permet de lancer manuellement depuis GitHub Actions
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y postgresql-client
+
+      - name: Install AWS CLI
+        run: pip install awscli --quiet
+
+      - name: Dump database
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          FILENAME="backup-$(date +%Y-%m-%d).sql.gz"
+          pg_dump "$DATABASE_URL" | gzip > "$FILENAME"
+          echo "FILENAME=$FILENAME" >> $GITHUB_ENV
+          echo "Backup créé : $FILENAME ($(du -sh $FILENAME | cut -f1))"
+
+      - name: Upload to Backblaze B2
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+        run: |
+          aws s3 cp "$FILENAME" \
+            "s3://${{ secrets.B2_BUCKET }}/daily/$FILENAME" \
+            --endpoint-url "https://${{ secrets.B2_ENDPOINT }}"
+          echo "Upload terminé : s3://${{ secrets.B2_BUCKET }}/daily/$FILENAME"
+
+      - name: Delete backups older than 30 days
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+        run: |
+          CUTOFF=$(date -d '30 days ago' +%Y-%m-%d)
+          echo "Suppression des backups antérieurs au $CUTOFF..."
+
+          aws s3 ls "s3://${{ secrets.B2_BUCKET }}/daily/" \
+            --endpoint-url "https://${{ secrets.B2_ENDPOINT }}" | \
+          awk '{print $4}' | while read FILE; do
+            FILEDATE=$(echo "$FILE" | grep -oP '\d{4}-\d{2}-\d{2}' || true)
+            if [[ -n "$FILEDATE" && "$FILEDATE" < "$CUTOFF" ]]; then
+              echo "Suppression de $FILE"
+              aws s3 rm "s3://${{ secrets.B2_BUCKET }}/daily/$FILE" \
+                --endpoint-url "https://${{ secrets.B2_ENDPOINT }}"
+            fi
+          done
+          echo "Nettoyage terminé."
+
+      - name: Summary
+        run: |
+          echo "✅ Backup du $(date +%Y-%m-%d) terminé avec succès"
+          echo "📦 Fichier : $FILENAME"
+          echo "☁️  Destination : s3://${{ secrets.B2_BUCKET }}/daily/"
