@@ -308,6 +308,7 @@ public class PublicController {
                         garage.getName(), formattedDate,
                         appointment.getService() != null ? appointment.getService().getName() : "Service");
             } catch (Exception ignored) {}
+            sendSmsConfirmationIfEnabled(client, appointment, garage);
             return;
         }
 
