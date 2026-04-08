@@ -118,7 +118,9 @@ public class RepairOrderService {
         }
 
         calculateTotals(order);
-        return repairOrderRepository.save(order);
+        RepairOrder saved = repairOrderRepository.save(order);
+        log.info("[OR] Mis à jour {} garage={}", saved.getOrderNumber(), garageId);
+        return saved;
     }
 
     @Transactional

@@ -332,7 +332,9 @@ public class AppointmentService {
             throw new SlotNotAvailableException("Ce créneau n'est plus disponible.");
         }
 
-        return appointmentRepository.save(appointment);
+        Appointment saved = appointmentRepository.save(appointment);
+        log.info("[RDV] Mis à jour id={} garage={}", id, garageId);
+        return saved;
     }
 
     @Transactional
@@ -340,6 +342,7 @@ public class AppointmentService {
         Appointment appointment = appointmentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", id));
         appointmentRepository.delete(appointment);
+        log.info("[RDV] Supprimé id={}", id);
     }
 
     private DayOfWeekFlag mapDayOfWeek(DayOfWeek dayOfWeek) {

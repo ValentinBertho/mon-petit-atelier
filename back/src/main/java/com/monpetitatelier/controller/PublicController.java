@@ -181,6 +181,7 @@ public class PublicController {
     public ResponseEntity<AppointmentResponse> confirmBooking(@PathVariable String slug,
                                                                @Valid @RequestBody ConfirmBookingRequest request) {
         Garage garage = garageManagementService.getGarageBySlug(slug);
+        log.info("[RDV] Confirmation réservation → garage={} session={}", garage.getId(), request.getSessionToken());
 
         // Verify OTP and mark reservation as confirmed
         SlotReservation reservation = slotReservationService.confirmReservation(
@@ -272,9 +273,11 @@ public class PublicController {
         if (reservation.getEmail() != null && !reservation.getEmail().isBlank()) {
             java.util.Optional<Client> existing = clientService.findByEmail(reservation.getEmail());
             if (existing.isPresent()) {
+                log.info("[RDV] Client existant trouvé id={} email={} garage={}", existing.get().getId(), reservation.getEmail(), garage.getId());
                 return clientService.associateGarageToClient(existing.get().getId(), garage.getId());
             }
         }
+        log.info("[RDV] Nouveau client → email={} garage={}", reservation.getEmail(), garage.getId());
         Client newClient = Client.builder()
                 .firstName(reservation.getFirstName())
                 .lastName(reservation.getLastName())
@@ -361,13 +364,20 @@ public class PublicController {
     }
 
     private void sendSmsConfirmationIfEnabled(Client client, Appointment appointment, Garage garage) {
-
-        log.info("[SMS] Send SMS for {}", client.getPhone());
-
-        if (client.getPhone() == null || client.getPhone().isBlank()) return;
+        if (client.getPhone() == null || client.getPhone().isBlank()) {
+            log.debug("[SMS] Pas de numéro de téléphone pour le client {} — SMS ignoré", client.getId());
+            return;
+        }
         try {
             AutomationSettings settings = automationSettingsService.getOrCreateForGarage(garage.getId());
-            if (!settings.isSmsEnabled() || !settings.isSmsConfirmation()) return;
+            if (!settings.isSmsEnabled()) {
+                log.info("[SMS] SMS désactivés dans les paramètres du garage {} — confirmation RDV non envoyée", garage.getId());
+                return;
+            }
+            if (!settings.isSmsConfirmation()) {
+                log.info("[SMS] SMS de confirmation RDV désactivé dans les paramètres du garage {} — non envoyé", garage.getId());
+                return;
+            }
 
             String date = appointment.getStartTime().format(DateTimeFormatter.ofPattern("dd/MM/yyyy à HH:mm"));
             String service = appointment.getService() != null ? appointment.getService().getName() : "Prestation";
@@ -376,9 +386,10 @@ public class PublicController {
                     date, garage.getName(), service,
                     garage.getPhone() != null ? garage.getPhone() : ""
             );
+            log.info("[SMS] Envoi confirmation RDV → client={} tel={} rdv={}", client.getId(), client.getPhone(), appointment.getId());
             smsService.sendSms(client.getPhone(), message);
         } catch (Exception ex) {
-            log.warn("Failed to send SMS confirmation for client {}", client.getId(), ex);
+            log.warn("[SMS] Échec confirmation RDV → client={}", client.getId(), ex);
         }
     }
 

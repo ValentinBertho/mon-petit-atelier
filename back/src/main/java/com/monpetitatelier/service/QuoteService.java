@@ -85,7 +85,9 @@ public class QuoteService {
         }
 
         calculateQuoteTotals(quote);
-        return quoteRepository.save(quote);
+        Quote saved = quoteRepository.save(quote);
+        log.info("[DEVIS] Mis à jour {} garage={}", saved.getQuoteNumber(), garageId);
+        return saved;
     }
 
     @Transactional
@@ -120,7 +122,9 @@ public class QuoteService {
             }
         }
         calculateQuoteTotals(copy);
-        return quoteRepository.save(copy);
+        Quote saved = quoteRepository.save(copy);
+        log.info("[DEVIS] Dupliqué {} → {} garage={}", original.getQuoteNumber(), saved.getQuoteNumber(), garageId);
+        return saved;
     }
 
     @Transactional
