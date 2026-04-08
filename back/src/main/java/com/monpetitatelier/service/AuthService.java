@@ -130,6 +130,9 @@ public class AuthService {
 
     @Transactional
     public void sendFirstConnectionEmail(User user) {
+
+        log.info("Send first-connection email for user {}", user.getEmail());
+
         if (user == null) {
             throw new IllegalArgumentException("User is required");
         }

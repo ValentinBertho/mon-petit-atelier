@@ -37,7 +37,7 @@ public class SmsService {
      */
     public void sendSms(String toNumber, String message) {
         if (!smsEnabled) {
-            log.debug("[SMS] SMS désactivés (SMS_ENABLED=false) — non envoyé à {}", toNumber);
+            log.info("[SMS] SMS désactivés (SMS_ENABLED=false) — non envoyé à {}", toNumber);
             return;
         }
         if (accountSid == null || accountSid.isBlank()
