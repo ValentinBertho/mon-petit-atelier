@@ -11,6 +11,7 @@ import com.monpetitatelier.repository.ClientRepository;
 import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -23,6 +24,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class ClientService {
 
     private final ClientRepository clientRepository;
@@ -35,6 +37,9 @@ public class ClientService {
 
     @Transactional
     public ClientCreationResult createClient(UUID garageId, Client client) {
+
+        log.info("Client creation for {}", client.getEmail());
+
         Garage garage = garageRepository.findById(garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
 
@@ -87,6 +92,9 @@ public class ClientService {
         User savedUser = userRepository.save(newUser);
         client.setUser(savedUser);
         clientRepository.save(client);
+
+        log.info("Client created {}", client.getEmail());
+
         try { authService.sendFirstConnectionEmail(client.getEmail()); } catch (Exception ignored) {}
     }
 
