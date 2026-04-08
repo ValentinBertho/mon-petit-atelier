@@ -361,6 +361,9 @@ public class PublicController {
     }
 
     private void sendSmsConfirmationIfEnabled(Client client, Appointment appointment, Garage garage) {
+
+        log.info("[SMS] Send SMS for {}", client.getPhone());
+
         if (client.getPhone() == null || client.getPhone().isBlank()) return;
         try {
             AutomationSettings settings = automationSettingsService.getOrCreateForGarage(garage.getId());

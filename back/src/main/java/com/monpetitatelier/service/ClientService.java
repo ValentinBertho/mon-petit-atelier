@@ -93,9 +93,11 @@ public class ClientService {
         client.setUser(savedUser);
         clientRepository.save(client);
 
-        log.info("Client created {}", client.getEmail());
+        log.info("[CLIENT] Client created {}", client.getEmail());
 
-        try { authService.sendFirstConnectionEmail(client.getEmail()); } catch (Exception ignored) {}
+        try { authService.sendFirstConnectionEmail(client.getEmail()); } catch (Exception ignored) {
+            log.error("[CLIENT] Failed to send first connection email for {}", client.getEmail(), ignored);
+        }
     }
 
     public Client getClientById(UUID id, UUID garageId) {
