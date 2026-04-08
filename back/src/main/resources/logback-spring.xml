@@ -1,48 +1,73 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
 
-    <!--
-        Console appender — Railway capture stdout et le forward à BetterStack via Log Drain.
-        Format : timestamp | level | logger court | message
-    -->
+    <!-- Lit betterstack.token depuis application.yml (lui-même lu depuis la variable Railway BETTERSTACK_TOKEN) -->
+    <springProperty name="BETTERSTACK_TOKEN" source="betterstack.token" defaultValue=""/>
+
+    <!-- ═══════════════════════════════════════════════
+         APPENDER : Console (tous les profils)
+    ═══════════════════════════════════════════════ -->
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
-            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%logger{30}] %msg%n</pattern>
+            <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
         </encoder>
     </appender>
 
-    <!-- Application : INFO (write ops, notifications, email/SMS) -->
+    <!-- ═══════════════════════════════════════════════
+         APPENDER : BetterStack (profil prod uniquement)
+    ═══════════════════════════════════════════════ -->
+    <springProfile name="prod">
+        <appender name="BETTERSTACK" class="com.logtail.logback.LogtailAppender">
+            <sourceToken>${BETTERSTACK_TOKEN}</sourceToken>
+            <mdcFields>userId,garageId,requestId</mdcFields>
+        </appender>
+
+        <!-- Async pour ne pas bloquer les threads applicatifs -->
+        <appender name="ASYNC_BETTERSTACK" class="ch.qos.logback.classic.AsyncAppender">
+            <appender-ref ref="BETTERSTACK"/>
+            <queueSize>512</queueSize>
+            <discardingThreshold>0</discardingThreshold>
+            <includeCallerData>false</includeCallerData>
+        </appender>
+    </springProfile>
+
+    <!-- ═══════════════════════════════════════════════
+         NIVEAUX DE LOG PAR PACKAGE
+    ═══════════════════════════════════════════════ -->
+    <!-- Ton code applicatif : INFO en prod, DEBUG en dev -->
     <logger name="com.monpetitatelier" level="INFO" additivity="false">
         <appender-ref ref="CONSOLE"/>
+        <springProfile name="prod">
+            <appender-ref ref="ASYNC_BETTERSTACK"/>
+        </springProfile>
     </logger>
 
-    <!-- Spring Web : WARN (pas de log de chaque requête HTTP en INFO) -->
-    <logger name="org.springframework.web" level="WARN" additivity="false">
-        <appender-ref ref="CONSOLE"/>
-    </logger>
-
-    <!-- Spring Security : WARN uniquement -->
+    <!-- Spring Security : WARN uniquement (trop verbeux sinon) -->
     <logger name="org.springframework.security" level="WARN" additivity="false">
         <appender-ref ref="CONSOLE"/>
+        <springProfile name="prod">
+            <appender-ref ref="ASYNC_BETTERSTACK"/>
+        </springProfile>
     </logger>
 
-    <!-- Hibernate SQL : OFF en prod -->
+    <!-- Hibernate SQL : OFF en prod, DEBUG si besoin en dev -->
     <logger name="org.hibernate.SQL" level="OFF"/>
     <logger name="org.hibernate.type.descriptor.sql" level="OFF"/>
 
     <!-- Liquibase : INFO pour voir les migrations au démarrage -->
     <logger name="liquibase" level="INFO" additivity="false">
         <appender-ref ref="CONSOLE"/>
+        <springProfile name="prod">
+            <appender-ref ref="ASYNC_BETTERSTACK"/>
+        </springProfile>
     </logger>
 
-    <!-- Async executor : ERROR pour voir les exceptions des @Async -->
-    <logger name="org.springframework.scheduling" level="ERROR" additivity="false">
-        <appender-ref ref="CONSOLE"/>
-    </logger>
-
-    <!-- Root logger : WARN pour tout le reste (librairies tierces) -->
+    <!-- Root logger : WARN pour tout le reste (frameworks) -->
     <root level="WARN">
         <appender-ref ref="CONSOLE"/>
+        <springProfile name="prod">
+            <appender-ref ref="ASYNC_BETTERSTACK"/>
+        </springProfile>
     </root>
 
 </configuration>
