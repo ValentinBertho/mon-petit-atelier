@@ -95,8 +95,8 @@ public class ClientService {
 
         log.info("[CLIENT] Client created {}", client.getEmail());
 
-        try { authService.sendFirstConnectionEmail(client.getEmail()); } catch (Exception ignored) {
-            log.error("[CLIENT] Failed to send first connection email for {}", client.getEmail(), ignored);
+        try { authService.sendFirstConnectionEmail(client.getEmail()); } catch (Exception ex) {
+            log.error("[CLIENT] Failed to send first connection email for {}", client.getEmail(), ex);
         }
     }
 
