@@ -66,7 +66,8 @@ public class AppointmentService {
         int durationMinutes = service.getDurationMinutes();
 
         // 4. For each availability window, generate slots and filter by capacity
-        List<TimeSlot> availableSlots = new ArrayList<>();
+        // Use a LinkedHashSet to deduplicate slots with the same startTime across overlapping windows
+        java.util.LinkedHashMap<LocalDateTime, TimeSlot> slotMap = new java.util.LinkedHashMap<>();
         LocalDateTime now = LocalDateTime.now();
 
         for (Availability availability : availabilities) {
@@ -78,12 +79,12 @@ public class AppointmentService {
                 LocalDateTime start = LocalDateTime.of(date, slotStart);
                 LocalDateTime end = start.plusMinutes(durationMinutes);
 
-                // Skip past slots
-                if (end.isAfter(now)) {
+                // Skip past slots and already-seen start times
+                if (end.isAfter(now) && !slotMap.containsKey(start)) {
                     long confirmed = appointmentRepository.countOverlapping(garageId, start, end);
                     long held = slotReservationRepository.countActiveHolds(garageId, start, end, now);
                     if ((confirmed + held) < maxConcurrent) {
-                        availableSlots.add(new TimeSlot(start, end));
+                        slotMap.put(start, new TimeSlot(start, end));
                     }
                 }
 
@@ -91,7 +92,7 @@ public class AppointmentService {
             }
         }
 
-        return availableSlots;
+        return new ArrayList<>(slotMap.values());
     }
 
     /**

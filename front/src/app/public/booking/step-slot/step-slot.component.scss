@@ -65,13 +65,18 @@
 }
 
 .no-slots {
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 240px;
   padding: 32px 20px;
   background: $bg-white;
   border: 1px solid $border-color;
   border-radius: $radius-md;
 
-  p {
+  > p {
     color: $text-medium;
     margin: 0;
     font-size: 0.95rem;
@@ -79,9 +84,82 @@
 }
 
 .no-slots-hint {
-  margin-top: 8px !important;
   font-size: 0.85rem !important;
   color: $text-light !important;
+  margin: 0 !important;
+}
+
+.nearest-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: $text-medium;
+  font-size: 0.9rem;
+
+  p { margin: 0; }
+}
+
+.nearest-slots {
+  width: 100%;
+  animation: fadeSlideIn 0.2s ease;
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.nearest-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: $text-medium;
+  text-align: center;
+  margin: 0 0 12px 0;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.nearest-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.nearest-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 10px 14px;
+  min-width: 84px;
+  background: $bg-white;
+  border: 2px solid $border-color;
+  border-radius: $radius-sm;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s ease;
+
+  &:hover {
+    border-color: $primary;
+    background: $primary-light;
+
+    .nearest-time { color: $primary-dark; }
+  }
+}
+
+.nearest-date {
+  font-size: 0.75rem;
+  color: $text-medium;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.nearest-time {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: $primary;
 }
 
 @media (max-width: 640px) {

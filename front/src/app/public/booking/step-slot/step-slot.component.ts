@@ -71,7 +71,15 @@ export class StepSlotComponent implements OnInit {
       this.bookingState.state.serviceId
     ).subscribe({
       next: (slots) => {
-        this.slots = slots.filter(s => s.available);
+        const now = new Date();
+        const seen = new Set<string>();
+        this.slots = slots.filter(s => {
+          if (!s.available) return false;
+          if (seen.has(s.startTime)) return false;
+          if (this.isSlotInPast(s.startTime)) return false;
+          seen.add(s.startTime);
+          return true;
+        });
         this.loading = false;
         this.slotsLoaded = true;
         if (this.slots.length === 0) {
@@ -107,6 +115,7 @@ export class StepSlotComponent implements OnInit {
   }
 
   selectNearestSlot(nearest: NearestSlot): void {
+    if (this.isSlotInPast(nearest.startTime)) return;
     this.selectedDate = nearest.date.substring(0, 10);
     this.selectedSlot = { startTime: nearest.startTime, endTime: nearest.endTime, available: true };
     this.nearestSlots = [];
@@ -127,7 +136,22 @@ export class StepSlotComponent implements OnInit {
   }
 
   selectSlot(slot: TimeSlot): void {
-    this.selectedSlot = slot;
+    if (!this.isSlotInPast(slot.startTime)) {
+      this.selectedSlot = slot;
+    }
+  }
+
+  private isSlotInPast(startTime: string): boolean {
+    const now = new Date();
+    if (startTime.includes('T')) {
+      return new Date(startTime) < now;
+    }
+    // Format HH:mm — combine with selectedDate
+    if (!this.selectedDate) return false;
+    const [h, m] = startTime.split(':').map(Number);
+    const d = new Date(this.selectedDate + 'T00:00:00');
+    d.setHours(h, m, 0, 0);
+    return d < now;
   }
 
   isSelected(slot: TimeSlot): boolean {
