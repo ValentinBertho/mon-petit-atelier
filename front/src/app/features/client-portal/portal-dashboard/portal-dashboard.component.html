@@ -10,6 +10,21 @@
     }
   </div>
 
+  <!-- Proactive alerts -->
+  @if (getAlerts().length > 0) {
+    <div class="alerts-section">
+      @for (alert of getAlerts(); track alert.message) {
+        <div class="alert-banner" [class.alert-urgent]="alert.type === 'urgent'" [class.alert-info]="alert.type === 'info'">
+          <span class="alert-icon">{{ alert.icon }}</span>
+          <span class="alert-message">{{ alert.message }}</span>
+          @if (alert.link) {
+            <a [routerLink]="alert.link" class="alert-action">Voir →</a>
+          }
+        </div>
+      }
+    </div>
+  }
+
   <!-- Stats -->
   <div class="stats-grid">
     <a routerLink="/mon-espace/vehicules" class="stat-card stat-card-link">

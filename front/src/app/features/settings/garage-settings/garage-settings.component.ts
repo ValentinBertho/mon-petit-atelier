@@ -57,7 +57,8 @@ export class GarageSettingsComponent implements OnInit {
   editingCatalogId: string | null = null;
   showCatalogForm = false;
 
-  activeTab: 'info' | 'services' | 'catalog' | 'mechanics' | 'availabilities' | 'closures' | 'automations' | 'inspection-template' | 'or-templates' | 'notifications-log' = 'info';
+  activeTab: 'info' | 'services' | 'catalog' | 'mechanics' | 'availabilities' | 'closures' | 'automations' | 'inspection-template' | 'or-templates' | 'notifications-log' | 'rgpd' = 'info';
+  downloadingRgpd = false;
   lineTypes = ['PART', 'LABOR', 'OTHER'];
 
   ngOnInit(): void {
@@ -77,7 +78,10 @@ export class GarageSettingsComponent implements OnInit {
       tvaIntracommunautaire: [''],
       rcs: [''],
       rcsCity: [''],
-      capitalSocial: ['']
+      capitalSocial: [''],
+      iban: [''],
+      bic: [''],
+      certifications: ['']
     });
 
     this.serviceForm = this.fb.group({
@@ -229,8 +233,25 @@ export class GarageSettingsComponent implements OnInit {
     });
   }
 
-  setTab(tab: 'info' | 'services' | 'catalog' | 'mechanics' | 'availabilities' | 'closures' | 'automations' | 'inspection-template' | 'or-templates' | 'notifications-log'): void {
+  setTab(tab: 'info' | 'services' | 'catalog' | 'mechanics' | 'availabilities' | 'closures' | 'automations' | 'inspection-template' | 'or-templates' | 'notifications-log' | 'rgpd'): void {
     this.activeTab = tab;
+  }
+
+  downloadRgpdRegister(): void {
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.downloadingRgpd = true;
+    this.garageService.downloadRgpdRegister(garageId).subscribe({
+      next: (blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'registre-rgpd.pdf'; a.click();
+        window.URL.revokeObjectURL(url);
+        this.downloadingRgpd = false;
+        this.toastService.success('Registre RGPD téléchargé.');
+      },
+      error: () => { this.downloadingRgpd = false; this.toastService.error('Erreur lors de la génération du registre.'); }
+    });
   }
 
   addService(): void {

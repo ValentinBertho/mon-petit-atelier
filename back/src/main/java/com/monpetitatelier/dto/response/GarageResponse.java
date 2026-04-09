@@ -59,4 +59,10 @@ public class GarageResponse {
     private LocalDateTime createdAt;
 
     private boolean onboardingCompleted;
+
+    private String iban;
+
+    private String bic;
+
+    private String certifications;
 }

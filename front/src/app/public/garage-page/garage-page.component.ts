@@ -1,7 +1,8 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule, DOCUMENT } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Meta, Title } from '@angular/platform-browser';
+import { DomSanitizer, Meta, SafeResourceUrl, Title } from '@angular/platform-browser';
 import { GarageService } from '../../core/services/garage.service';
 import { GaragePublic, GarageServiceModel } from '../../core/models/garage.model';
 import { Availability } from '../../core/models/appointment.model';
@@ -9,7 +10,7 @@ import { Availability } from '../../core/models/appointment.model';
 @Component({
   selector: 'app-garage-page',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './garage-page.component.html',
   styleUrl: './garage-page.component.scss'
 })
@@ -19,11 +20,21 @@ export class GaragePageComponent implements OnInit, OnDestroy {
   error = false;
   slug = '';
 
+  // Contact form
+  contactName = '';
+  contactEmail = '';
+  contactPhone = '';
+  contactMessage = '';
+  sendingContact = false;
+  contactSent = false;
+  contactError = '';
+
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private garageService = inject(GarageService);
   private titleService = inject(Title);
   private metaService = inject(Meta);
+  private sanitizer = inject(DomSanitizer);
   private document = inject(DOCUMENT);
 
   private jsonLdScript: HTMLScriptElement | null = null;
@@ -187,6 +198,54 @@ export class GaragePageComponent implements OnInit, OnDestroy {
     if (!this.garage) return '#';
     const query = encodeURIComponent(`${this.garage.addressLine1}, ${this.garage.zipCode} ${this.garage.city}`);
     return `https://maps.google.com/maps?q=${query}`;
+  }
+
+  getMapsEmbedUrl(): SafeResourceUrl {
+    if (!this.garage?.addressLine1) return '';
+    const q = encodeURIComponent(`${this.garage.addressLine1}, ${this.garage.zipCode} ${this.garage.city}`);
+    return this.sanitizer.bypassSecurityTrustResourceUrl(`https://maps.google.com/maps?q=${q}&output=embed`);
+  }
+
+  getCertificationsList(): string[] {
+    if (!this.garage?.certifications) return [];
+    return this.garage.certifications.split(',').map(c => c.trim()).filter(c => c.length > 0);
+  }
+
+  sendContactForm(): void {
+    if (!this.contactName.trim() || !this.contactEmail.trim() || !this.contactMessage.trim()) return;
+    this.sendingContact = true;
+    this.contactError = '';
+    this.garageService.sendContactForm(this.slug, {
+      name: this.contactName,
+      email: this.contactEmail,
+      phone: this.contactPhone || undefined,
+      message: this.contactMessage
+    }).subscribe({
+      next: () => {
+        this.sendingContact = false;
+        this.contactSent = true;
+        this.contactName = '';
+        this.contactEmail = '';
+        this.contactPhone = '';
+        this.contactMessage = '';
+      },
+      error: () => {
+        this.sendingContact = false;
+        this.contactError = 'Une erreur est survenue. Veuillez réessayer.';
+      }
+    });
+  }
+
+  shareGarage(): void {
+    if (navigator.share) {
+      navigator.share({
+        title: this.garage?.name || 'Garage en ligne',
+        text: `Prenez rendez-vous en ligne chez ${this.garage?.name}`,
+        url: window.location.href
+      });
+    } else {
+      navigator.clipboard.writeText(window.location.href);
+    }
   }
 
   navigateToBooking(): void {

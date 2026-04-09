@@ -5,9 +5,11 @@ import com.monpetitatelier.entity.Notification;
 import com.monpetitatelier.security.UserPrincipal;
 import com.monpetitatelier.service.NotificationService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.util.List;
 import java.util.UUID;
@@ -19,6 +21,11 @@ import java.util.stream.Collectors;
 public class NotificationController {
 
     private final NotificationService notificationService;
+
+    @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public SseEmitter streamNotifications(@AuthenticationPrincipal UserPrincipal userPrincipal) {
+        return notificationService.createEmitter(userPrincipal.getId());
+    }
 
     @GetMapping
     public ResponseEntity<List<NotificationResponse>> getNotifications(

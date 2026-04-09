@@ -76,7 +76,8 @@
     }
     <button class="btn btn-ghost" (click)="openMessageModal()">✉️ Message client</button>
     <button class="btn btn-ghost" (click)="duplicateQuote()" [disabled]="duplicatingQuote">{{ duplicatingQuote ? 'Duplication...' : 'Dupliquer' }}</button>
-    <button class="btn btn-ghost" (click)="downloadPdf()">PDF</button>
+    <button class="btn btn-ghost" (click)="previewPdf()" [disabled]="loadingPreview" title="Aperçu PDF">👁 Aperçu</button>
+    <button class="btn btn-ghost" (click)="downloadPdf()">⬇ PDF</button>
   </div>
 
   <details class="mobile-actions-fab">
@@ -124,5 +125,20 @@
       <button class="btn btn-success" (click)="confirmQuoteWithSignature()">Valider le devis</button>
     </div>
   </app-modal>
+  <!-- PDF Preview modal -->
+  @if (showPdfPreview && pdfPreviewUrl) {
+    <div class="pdf-preview-overlay" (click)="closePdfPreview()">
+      <div class="pdf-preview-modal" (click)="$event.stopPropagation()">
+        <div class="pdf-preview-header">
+          <span>Aperçu — {{ quote?.quoteNumber }}</span>
+          <div class="pdf-preview-actions">
+            <button class="btn btn-ghost btn-sm" (click)="downloadPdf()">⬇ Télécharger</button>
+            <button class="btn btn-ghost btn-sm" (click)="closePdfPreview()">✕ Fermer</button>
+          </div>
+        </div>
+        <iframe [src]="pdfPreviewUrl" class="pdf-preview-frame"></iframe>
+      </div>
+    </div>
+  }
   </div>
 }

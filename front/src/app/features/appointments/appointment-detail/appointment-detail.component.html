@@ -128,6 +128,12 @@
         }
       </div>
 
+      <div class="message-templates">
+        @for (tpl of messageTemplates; track tpl) {
+          <button class="msg-tpl-btn" (click)="newMessage = tpl" type="button">{{ tpl }}</button>
+        }
+      </div>
+
       <div class="message-form">
         <textarea
           class="form-control"

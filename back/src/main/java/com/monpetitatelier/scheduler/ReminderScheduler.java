@@ -2,6 +2,7 @@ package com.monpetitatelier.scheduler;
 
 import com.monpetitatelier.entity.*;
 import com.monpetitatelier.entity.enums.EmailQueueStatus;
+import com.monpetitatelier.entity.enums.InvoiceStatus;
 import com.monpetitatelier.entity.enums.MagicLinkType;
 import com.monpetitatelier.entity.enums.QuoteStatus;
 import com.monpetitatelier.entity.enums.UserRole;
@@ -357,6 +358,28 @@ public class ReminderScheduler {
                 }
             }
             emailQueueRepository.save(entry);
+        }
+    }
+
+    // ── Mark overdue invoices (daily 07:00) ──────────────────────────────────
+    @Scheduled(cron = "0 0 7 * * *")
+    @Transactional
+    public void markOverdueInvoices() {
+        List<Invoice> overdueInvoices = invoiceRepository.findByStatusInAndDueDateBefore(
+                List.of(InvoiceStatus.ISSUED, InvoiceStatus.SENT), LocalDate.now());
+        int count = 0;
+        for (Invoice invoice : overdueInvoices) {
+            try {
+                invoice.setStatus(InvoiceStatus.OVERDUE);
+                invoiceRepository.save(invoice);
+                count++;
+                log.info("[FACTURE] Passée en OVERDUE {} (échéance {})", invoice.getInvoiceNumber(), invoice.getDueDate());
+            } catch (Exception e) {
+                log.error("[FACTURE] Erreur lors du passage en OVERDUE pour id={}: {}", invoice.getId(), e.getMessage());
+            }
+        }
+        if (count > 0) {
+            log.info("[SCHEDULER] {} facture(s) passée(s) en OVERDUE", count);
         }
     }
 

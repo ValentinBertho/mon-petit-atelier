@@ -100,6 +100,21 @@
     </div>
   </section>
 
+  <!-- Certifications / Labels -->
+  <section class="section certifications-section" *ngIf="getCertificationsList().length > 0">
+    <div class="container">
+      <h2 class="section-title">Nos certifications & labels</h2>
+      <div class="certif-list">
+        <span class="certif-badge" *ngFor="let c of getCertificationsList()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          {{ c }}
+        </span>
+      </div>
+    </div>
+  </section>
+
   <!-- Opening Hours Section -->
   <section class="section hours-section" *ngIf="sortedAvailabilities.length > 0">
     <div class="container">
@@ -112,6 +127,27 @@
           </span>
           <span class="hours-time">{{ formatTime(availability.startTime) }} – {{ formatTime(availability.endTime) }}</span>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Google Maps embed -->
+  <section class="section map-section" *ngIf="garage.addressLine1">
+    <div class="container">
+      <h2 class="section-title">Nous trouver</h2>
+      <div class="map-wrapper">
+        <iframe
+          [src]="getMapsEmbedUrl()"
+          width="100%"
+          height="300"
+          style="border:0;border-radius:12px;"
+          allowfullscreen=""
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+        <a [href]="getMapsUrl()" target="_blank" rel="noopener noreferrer" class="map-open-link">
+          Ouvrir dans Google Maps →
+        </a>
       </div>
     </div>
   </section>
@@ -164,6 +200,45 @@
     </div>
   </section>
 
+  <!-- Contact Form Section -->
+  <section class="section contact-form-section" *ngIf="garage.email">
+    <div class="container">
+      <h2 class="section-title">Envoyer un message</h2>
+      <div class="contact-form-card" *ngIf="!contactSent">
+        <div class="alert-error" *ngIf="contactError">{{ contactError }}</div>
+        <div class="form-row">
+          <div class="cform-group">
+            <label>Votre nom *</label>
+            <input class="cform-input" [(ngModel)]="contactName" placeholder="Jean Dupont" />
+          </div>
+          <div class="cform-group">
+            <label>Votre e-mail *</label>
+            <input class="cform-input" [(ngModel)]="contactEmail" type="email" placeholder="jean@example.com" />
+          </div>
+        </div>
+        <div class="cform-group">
+          <label>Téléphone</label>
+          <input class="cform-input" [(ngModel)]="contactPhone" placeholder="06 12 34 56 78" />
+        </div>
+        <div class="cform-group">
+          <label>Message *</label>
+          <textarea class="cform-input" [(ngModel)]="contactMessage" rows="4" placeholder="Votre message..."></textarea>
+        </div>
+        <button class="btn-cta"
+                (click)="sendContactForm()"
+                [disabled]="sendingContact || !contactName.trim() || !contactEmail.trim() || !contactMessage.trim()">
+          {{ sendingContact ? 'Envoi...' : 'Envoyer le message' }}
+        </button>
+      </div>
+      <div class="contact-success" *ngIf="contactSent">
+        <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+        <p><strong>Message envoyé !</strong><br>L'équipe vous répondra dans les meilleurs délais.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- Bottom CTA -->
   <section class="section cta-section">
     <div class="container cta-container">
@@ -171,6 +246,13 @@
       <p>Réservez votre créneau en quelques clics, disponible 24h/24</p>
       <button class="btn-cta" (click)="navigateToBooking()">
         Prendre rendez-vous
+      </button>
+      <button class="btn-share" (click)="shareGarage()" title="Partager cette page">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+        </svg>
+        Partager
       </button>
     </div>
   </section>

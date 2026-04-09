@@ -246,6 +246,90 @@
 }
 
 
+.progress-card {
+  margin-bottom: var(--sp-4);
+}
+
+.progress-label {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+  font-weight: 600;
+}
+
+.progress-steps {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.progress-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.step-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid #d1d5db;
+  background: #fff;
+  transition: all 0.2s;
+}
+
+.step-label {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.progress-step.done .step-dot {
+  background: #1d853a;
+  border-color: #1d853a;
+}
+
+.progress-step.done .step-label {
+  color: #1d853a;
+}
+
+.progress-step.active .step-dot {
+  background: #E8531A;
+  border-color: #E8531A;
+  box-shadow: 0 0 0 4px rgba(232, 83, 26, .2);
+}
+
+.progress-step.active .step-label {
+  color: #E8531A;
+  font-weight: 700;
+}
+
+.progress-connector {
+  flex: 1;
+  height: 2px;
+  background: #d1d5db;
+  margin-bottom: 22px;
+  transition: background 0.2s;
+}
+
+.progress-connector.done {
+  background: #1d853a;
+}
+
+.waiting-parts-banner {
+  margin-top: 12px;
+  padding: 8px 12px;
+  background: #FEF9C3;
+  border: 1px solid #FDE047;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: #713F12;
+}
+
 .workflow-card { padding: var(--sp-3); margin-bottom: var(--sp-4); }
 .workflow-stepper { display:grid; gap:var(--sp-2); }
 .workflow-stepper-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }

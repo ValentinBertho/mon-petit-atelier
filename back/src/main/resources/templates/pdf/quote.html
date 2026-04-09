@@ -9,16 +9,16 @@
         .page { padding: 28px 30px; }
 
         /* Header */
-        .header { margin-bottom: 30px; padding-bottom: 22px; border-bottom: 2.5px solid #2563EB; }
+        .header { margin-bottom: 30px; padding-bottom: 22px; border-bottom: 2.5px solid #E8531A; }
         .header-table { width: 100%; border-collapse: collapse; }
         .header-table td { vertical-align: top; }
         .garage-brand { width: 55%; }
-        .garage-name { font-size: 20pt; font-weight: 700; color: #2563EB; letter-spacing: -0.5px; line-height: 1.1; }
-        .garage-tag { display: inline-block; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 4px; padding: 2px 8px; font-size: 7.5pt; font-weight: 600; color: #1D4ED8; text-transform: uppercase; letter-spacing: 0.8px; margin-top: 6px; }
+        .garage-name { font-size: 20pt; font-weight: 700; color: #E8531A; letter-spacing: -0.5px; line-height: 1.1; }
+        .garage-tag { display: inline-block; background: #FFF4EE; border: 1px solid #FDBA74; border-radius: 4px; padding: 2px 8px; font-size: 7.5pt; font-weight: 600; color: #C2410C; text-transform: uppercase; letter-spacing: 0.8px; margin-top: 6px; }
         .garage-meta { margin-top: 10px; font-size: 8pt; color: #6B7280; line-height: 1.6; }
         .doc-info { width: 45%; text-align: right; }
         .doc-type { font-size: 28pt; font-weight: 800; color: #1F2937; letter-spacing: -1px; line-height: 1; }
-        .doc-number { margin-top: 6px; font-size: 11pt; font-weight: 700; color: #2563EB; }
+        .doc-number { margin-top: 6px; font-size: 11pt; font-weight: 700; color: #E8531A; }
         .doc-date { font-size: 8.5pt; color: #6B7280; margin-top: 3px; }
         .status-badge { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 20px; font-size: 8pt; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; background: #F3F4F6; color: #374151; border: 1px solid #D1D5DB; }
 
@@ -26,8 +26,8 @@
         .parties { margin-bottom: 26px; }
         .parties-table { width: 100%; border-collapse: separate; border-spacing: 14px 0; }
         .party-cell { width: 50%; vertical-align: top; }
-        .party-box { background: #FAFAFA; border: 1px solid #E5E7EB; border-top: 3px solid #2563EB; border-radius: 6px; padding: 14px 16px; }
-        .party-label { font-size: 7.5pt; font-weight: 700; color: #2563EB; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+        .party-box { background: #FAFAFA; border: 1px solid #E5E7EB; border-top: 3px solid #E8531A; border-radius: 6px; padding: 14px 16px; }
+        .party-label { font-size: 7.5pt; font-weight: 700; color: #E8531A; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
         .party-name { font-size: 11pt; font-weight: 700; color: #111827; margin-bottom: 5px; }
         .party-detail { font-size: 8.5pt; color: #4B5563; line-height: 1.65; }
 
@@ -45,11 +45,11 @@
 
         /* Items table */
         .items-table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 8.5pt; }
-        .items-table thead tr { background: #1E3A8A; color: #ffffff; }
+        .items-table thead tr { background: #9A3412; color: #ffffff; }
         .items-table thead th { padding: 9px 10px; text-align: left; font-size: 7.5pt; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; }
         .items-table thead th.r { text-align: right; white-space: nowrap; }
         .items-table tbody tr { border-bottom: 1px solid #F3F4F6; }
-        .items-table tbody tr:nth-child(even) { background: #F0F9FF; }
+        .items-table tbody tr:nth-child(even) { background: #FFF4EE; }
         .items-table tbody td { padding: 9px 10px; color: #374151; vertical-align: top; }
         .items-table tbody td.r { text-align: right; white-space: nowrap; }
         .line-type { font-size: 7pt; color: #6B7280; font-style: italic; display: block; margin-top: 2px; }
@@ -61,7 +61,7 @@
         .totals-table .t-label { text-align: left; color: #4B5563; }
         .totals-table .t-amount { text-align: right; font-weight: 600; color: #1F2937; }
         .totals-table tr.sub { background: #F9FAFB; border-bottom: 1px solid #E5E7EB; }
-        .totals-table tr.grand { background: #2563EB; }
+        .totals-table tr.grand { background: #E8531A; }
         .totals-table tr.grand td { color: #ffffff; font-size: 11pt; font-weight: 700; padding: 10px 14px; }
         .clear { clear: both; }
 
@@ -79,7 +79,7 @@
         /* Footer */
         .footer { margin-top: 36px; padding-top: 14px; border-top: 1px solid #E5E7EB; text-align: center; font-size: 7pt; color: #9CA3AF; line-height: 1.7; }
 
-        @page { margin: 18mm; }
+        @page { margin: 18mm; @bottom-right { content: "Page " counter(page) " / " counter(pages); font-family: 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif; font-size: 7pt; color: #9CA3AF; } }
     </style>
 </head>
 <body>
@@ -236,6 +236,27 @@
             <div>• Prix exprimés en euros TTC — TVA applicable selon législation en vigueur</div>
             <div>• Le professionnel est engagé par ce devis après acceptation écrite du client</div>
         </div>
+    </div>
+
+    <!-- QR Code — Client Portal -->
+    <div th:if="${qrCodeDataUrl != null}" style="margin:22px 0;padding:14px 16px;background:#FFF4EE;border:1px solid #FDBA74;border-radius:8px;overflow:hidden;">
+        <table style="width:100%;border-collapse:collapse;">
+            <tr>
+                <td style="vertical-align:middle;padding-right:16px;width:84px;">
+                    <img th:src="${qrCodeDataUrl}" alt="QR Code portail client" width="80" height="80"
+                         style="display:block;border:3px solid #ffffff;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.12);" />
+                </td>
+                <td style="vertical-align:middle;">
+                    <div style="font-size:10pt;font-weight:700;color:#C2410C;margin-bottom:4px;">
+                        Acceptez ce devis en ligne
+                    </div>
+                    <div style="font-size:8.5pt;color:#9A3412;line-height:1.55;">
+                        Scannez le QR code pour accéder à votre espace client, consulter ce devis et l'accepter directement en ligne.
+                    </div>
+                    <div style="margin-top:5px;font-size:8pt;color:#4B5563;" th:text="${portalUrl}"></div>
+                </td>
+            </tr>
+        </table>
     </div>
 
     <!-- Footer -->

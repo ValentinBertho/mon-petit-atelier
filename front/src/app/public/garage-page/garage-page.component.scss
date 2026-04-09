@@ -540,6 +540,142 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
   }
 }
 
+// Certifications badges
+.certif-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.certif-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #FFF4EE;
+  border: 1px solid #FDBA74;
+  color: $primary-dark;
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+
+// Maps
+.map-wrapper {
+  position: relative;
+
+  iframe {
+    width: 100%;
+    height: 300px;
+    border: 0;
+    border-radius: $radius-md;
+  }
+}
+
+.map-open-link {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 0.875rem;
+  color: $primary;
+  text-decoration: none;
+  font-weight: 500;
+
+  &:hover { text-decoration: underline; }
+}
+
+// Contact form
+.contact-form-card {
+  background: $bg-white;
+  border: 1px solid $border-color;
+  border-radius: $radius-md;
+  padding: 28px;
+  max-width: 640px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+
+  @media (max-width: 600px) { grid-template-columns: 1fr; }
+}
+
+.cform-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+
+  label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: $text-medium;
+  }
+}
+
+.cform-input {
+  padding: 10px 14px;
+  border: 1px solid $border-color;
+  border-radius: $radius-sm;
+  font-size: 0.9rem;
+  color: $text-dark;
+  transition: border-color .2s;
+
+  &:focus {
+    outline: none;
+    border-color: $primary;
+  }
+}
+
+textarea.cform-input {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.contact-success {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: #F0FDF4;
+  border: 1px solid #BBF7D0;
+  border-radius: $radius-md;
+  padding: 20px 24px;
+  color: #166534;
+  max-width: 480px;
+}
+
+.alert-error {
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  color: #991B1B;
+  padding: 10px 14px;
+  border-radius: $radius-sm;
+  font-size: 0.875rem;
+  margin-bottom: 16px;
+}
+
+// Share button
+.btn-share {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 24px;
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.4);
+  color: #fff;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all .2s;
+
+  &:hover {
+    background: rgba(255,255,255,0.25);
+  }
+}
+
 // Responsive
 @media (max-width: 640px) {
   .hero {

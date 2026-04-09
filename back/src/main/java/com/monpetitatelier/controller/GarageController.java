@@ -11,11 +11,15 @@ import com.monpetitatelier.entity.EmailQueue;
 import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.GarageService;
 import com.monpetitatelier.repository.EmailQueueRepository;
+import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.service.GarageManagementService;
 import com.monpetitatelier.service.InspectionTemplateService;
+import com.monpetitatelier.service.PdfGeneratorService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -32,6 +36,8 @@ public class GarageController {
     private final GarageManagementService garageManagementService;
     private final InspectionTemplateService inspectionTemplateService;
     private final EmailQueueRepository emailQueueRepository;
+    private final GarageRepository garageRepository;
+    private final PdfGeneratorService pdfGeneratorService;
 
     @PostMapping
     public ResponseEntity<GarageResponse> createGarage(@Valid @RequestBody GarageRequest request) {
@@ -162,6 +168,9 @@ public class GarageController {
                 .rcs(garage.getRcs())
                 .rcsCity(garage.getRcsCity())
                 .capitalSocial(garage.getCapitalSocial())
+                .iban(garage.getIban())
+                .bic(garage.getBic())
+                .certifications(garage.getCertifications())
                 .onboardingCompleted(garage.isOnboardingCompleted())
                 .createdAt(garage.getCreatedAt())
                 .build();
@@ -209,6 +218,20 @@ public class GarageController {
                         .build())
                 .collect(Collectors.toList());
         return ResponseEntity.ok(response);
+    }
+
+    // ── RGPD register ────────────────────────────────────────────────────────
+
+    @GetMapping(value = "/{garageId}/rgpd-register", produces = MediaType.APPLICATION_PDF_VALUE)
+    @PreAuthorize("hasRole('GARAGE_OWNER')")
+    public ResponseEntity<byte[]> downloadRgpdRegister(@PathVariable UUID garageId) {
+        Garage garage = garageRepository.findById(garageId)
+                .orElseThrow(() -> new RuntimeException("Garage not found"));
+        byte[] pdf = pdfGeneratorService.generateRgpdRegisterPdf(garage);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_PDF);
+        headers.setContentDispositionFormData("attachment", "registre-rgpd.pdf");
+        return ResponseEntity.ok().headers(headers).body(pdf);
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────

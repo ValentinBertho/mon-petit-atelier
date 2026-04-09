@@ -2,6 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { InvoiceService } from '../../../core/services/invoice.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Invoice } from '../../../core/models/invoice.model';
@@ -19,6 +20,7 @@ import { ToastService } from '../../../shared/components/toast/toast.service';
 export class InvoiceDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private sanitizer = inject(DomSanitizer);
   private invoiceService = inject(InvoiceService);
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
@@ -231,5 +233,33 @@ export class InvoiceDetailComponent implements OnInit {
 
   printInvoice(): void {
     window.print();
+  }
+
+  showPdfPreview = false;
+  pdfPreviewUrl: SafeResourceUrl | null = null;
+  private rawPdfBlobUrl: string | null = null;
+  loadingPreview = false;
+
+  previewPdf(): void {
+    if (!this.invoice) return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.loadingPreview = true;
+    this.invoiceService.downloadPdf(garageId, this.invoice.id).subscribe({
+      next: (blob) => {
+        if (this.rawPdfBlobUrl) URL.revokeObjectURL(this.rawPdfBlobUrl);
+        this.rawPdfBlobUrl = URL.createObjectURL(blob);
+        this.pdfPreviewUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.rawPdfBlobUrl);
+        this.showPdfPreview = true;
+        this.loadingPreview = false;
+      },
+      error: () => { this.loadingPreview = false; this.toastService.error('Impossible de charger le PDF.'); }
+    });
+  }
+
+  closePdfPreview(): void {
+    this.showPdfPreview = false;
+    if (this.rawPdfBlobUrl) { URL.revokeObjectURL(this.rawPdfBlobUrl); this.rawPdfBlobUrl = null; }
+    this.pdfPreviewUrl = null;
   }
 }

@@ -277,6 +277,29 @@ $sidebar-width: 252px;
   }
 }
 
+.sidebar-legal-links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 0 4px;
+  justify-content: center;
+}
+
+.sidebar-legal-link {
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.35);
+  text-decoration: none;
+  transition: color 0.15s;
+
+  &:hover { color: rgba(255,255,255,0.7); }
+}
+
+.sidebar-legal-sep {
+  color: rgba(255,255,255,0.2);
+  font-size: 0.72rem;
+}
+
 .sidebar-user {
   display: flex;
   align-items: center;

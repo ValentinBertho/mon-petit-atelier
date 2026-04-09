@@ -18,8 +18,11 @@ import { RouterLink } from '@angular/router';
             </p>
           </div>
           <div class="cookie-actions">
+            <button class="btn btn-secondary" (click)="declineCookies()">
+              Refuser
+            </button>
             <button class="btn btn-primary" (click)="acceptCookies()">
-              J'accepte
+              Accepter
             </button>
           </div>
         </div>
@@ -105,6 +108,16 @@ import { RouterLink } from '@angular/router';
           background: #5568d3;
         }
       }
+
+      &.btn-secondary {
+        background: #f1f5f9;
+        color: #475569;
+        border: 1px solid #e2e8f0;
+
+        &:hover {
+          background: #e2e8f0;
+        }
+      }
     }
   `]
 })
@@ -112,19 +125,20 @@ export class CookieBannerComponent implements OnInit {
   showBanner = false;
 
   ngOnInit(): void {
-    // Check if user has already accepted cookies
-    const cookiesAccepted = localStorage.getItem('cookiesAccepted');
-    if (!cookiesAccepted) {
-      // Show banner after a small delay
-      setTimeout(() => {
-        this.showBanner = true;
-      }, 1000);
+    const cookiesChoice = localStorage.getItem('cookiesAccepted');
+    if (!cookiesChoice) {
+      setTimeout(() => { this.showBanner = true; }, 1000);
     }
   }
 
   acceptCookies(): void {
     localStorage.setItem('cookiesAccepted', 'true');
     localStorage.setItem('cookiesAcceptedDate', new Date().toISOString());
+    this.showBanner = false;
+  }
+
+  declineCookies(): void {
+    localStorage.setItem('cookiesAccepted', 'declined');
     this.showBanner = false;
   }
 }

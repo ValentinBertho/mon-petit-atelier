@@ -22,6 +22,9 @@ export interface Garage {
   rcs?: string;
   rcsCity?: string;
   capitalSocial?: string;
+  iban?: string;
+  bic?: string;
+  certifications?: string;
   onboardingCompleted: boolean;
   createdAt: string;
 }
@@ -38,6 +41,7 @@ export interface GaragePublic {
   logoUrl: string;
   services: GarageServiceModel[];
   availabilities: Availability[];
+  certifications?: string;
 }
 
 export interface GarageServiceModel {

@@ -37,6 +37,9 @@ public interface InvoiceRepository extends JpaRepository<Invoice, UUID> {
 
     List<Invoice> findByGarageIdAndStatusInAndDueDateBefore(UUID garageId, List<InvoiceStatus> statuses, LocalDate dueDate);
 
+    /** Cross-garage: find all ISSUED/SENT invoices past their due date (for OVERDUE scheduler). */
+    List<Invoice> findByStatusInAndDueDateBefore(List<InvoiceStatus> statuses, LocalDate dueDate);
+
     @Query("SELECT i.invoiceNumber FROM Invoice i WHERE i.garage.id = :garageId AND i.invoiceNumber LIKE :pattern ORDER BY i.invoiceNumber DESC")
     List<String> findInvoiceNumbersByGarageIdAndPattern(@Param("garageId") UUID garageId, @Param("pattern") String pattern);
 

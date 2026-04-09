@@ -158,6 +158,7 @@ export const routes: Routes = [
       { path: 'devis/:id', loadComponent: () => import('./features/client-portal/portal-quote-detail/portal-quote-detail.component').then(m => m.PortalQuoteDetailComponent) },
       { path: 'factures', loadComponent: () => import('./features/client-portal/portal-invoices/portal-invoices.component').then(m => m.PortalInvoicesComponent) },
       { path: 'factures/:id', loadComponent: () => import('./features/client-portal/portal-invoice-detail/portal-invoice-detail.component').then(m => m.PortalInvoiceDetailComponent) },
+      { path: 'documents', loadComponent: () => import('./features/client-portal/portal-documents/portal-documents.component').then(m => m.PortalDocumentsComponent) },
       { path: 'profil', loadComponent: () => import('./features/client-portal/portal-profile/portal-profile.component').then(m => m.PortalProfileComponent) },
       { path: 'preferences', loadComponent: () => import('./features/client-portal/portal-preferences/portal-preferences.component').then(m => m.PortalPreferencesComponent) }
     ]

@@ -102,6 +102,18 @@
         ></textarea>
       </div>
 
+      <!-- RGPD consent -->
+      <div class="form-group rgpd-consent">
+        <label class="rgpd-label">
+          <input type="checkbox" [(ngModel)]="rgpdConsent" name="rgpdConsent" />
+          <span>
+            J'accepte que mes données personnelles soient utilisées pour la gestion de ce rendez-vous,
+            conformément à la
+            <a href="/legal/privacy-policy" target="_blank" rel="noopener noreferrer">politique de confidentialité</a>. *
+          </span>
+        </label>
+      </div>
+
       <!-- Error message -->
       <div class="error-banner" *ngIf="errorMessage">
         {{ errorMessage }}

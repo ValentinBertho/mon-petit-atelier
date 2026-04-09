@@ -65,5 +65,13 @@ export class GarageService {
   completeOnboarding(garageId: string): Observable<Garage> {
     return this.http.post<Garage>(`${this.apiUrl}/garages/${garageId}/complete-onboarding`, {});
   }
+
+  sendContactForm(slug: string, form: { name: string; email: string; phone?: string; subject?: string; message: string }): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/public/garages/${slug}/contact`, form);
+  }
+
+  downloadRgpdRegister(garageId: string): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/garages/${garageId}/rgpd-register`, { responseType: 'blob' });
+  }
 }
 

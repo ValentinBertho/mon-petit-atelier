@@ -76,3 +76,5 @@ databaseChangeLog:
       file: db/changelog/changes/029-add-sms-to-automation-settings.yaml
   - include:
       file: db/changelog/changes/030-cleanup-automation-settings.yaml
+  - include:
+      file: db/changelog/changes/031-add-iban-bic-certifications-to-garages.yaml

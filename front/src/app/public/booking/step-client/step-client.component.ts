@@ -25,6 +25,7 @@ export class StepClientComponent implements OnInit {
   email = '';
   phone = '';
   clientNotes = '';
+  rgpdConsent = false;
 
   loading = false;
   errorMessage = '';
@@ -68,7 +69,8 @@ export class StepClientComponent implements OnInit {
       && this.lastName.trim().length > 0
       && this.email.trim().length > 0
       && this.phone.trim().length > 0
-      && this.isValidEmail(this.email);
+      && this.isValidEmail(this.email)
+      && this.rgpdConsent;
   }
 
   private isValidEmail(email: string): boolean {

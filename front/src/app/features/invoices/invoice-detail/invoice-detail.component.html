@@ -76,7 +76,8 @@
       <button class="btn btn-success detail-action-primary" (click)="openSettleModal()" [disabled]="updatingStatus">✅ Solder la facture</button>
     }
     <button class="btn btn-ghost" (click)="openMessageModal()">✉️ Message client</button>
-    <button class="btn btn-ghost" (click)="downloadPdf()">PDF</button>
+    <button class="btn btn-ghost" (click)="previewPdf()" [disabled]="loadingPreview" title="Aperçu PDF">👁 Aperçu</button>
+    <button class="btn btn-ghost" (click)="downloadPdf()">⬇ PDF</button>
   </div>
 
   <details class="mobile-actions-fab">
@@ -179,5 +180,20 @@
       <button class="btn btn-success" (click)="confirmPayment()" [disabled]="updatingStatus">Confirmer</button>
     </div>
   </app-modal>
+
+  @if (showPdfPreview && pdfPreviewUrl) {
+    <div class="pdf-preview-overlay" (click)="closePdfPreview()">
+      <div class="pdf-preview-modal" (click)="$event.stopPropagation()">
+        <div class="pdf-preview-header">
+          <span>Aperçu — {{ invoice?.invoiceNumber }}</span>
+          <div class="pdf-preview-actions">
+            <button class="btn btn-ghost btn-sm" (click)="downloadPdf()">⬇ Télécharger</button>
+            <button class="btn btn-ghost btn-sm" (click)="closePdfPreview()">✕ Fermer</button>
+          </div>
+        </div>
+        <iframe [src]="pdfPreviewUrl" class="pdf-preview-frame"></iframe>
+      </div>
+    </div>
+  }
   </div>
 }

@@ -145,8 +145,23 @@ export class PortalAppointmentDetailComponent implements OnInit {
   }
 
   canCancel(): boolean {
-    return this.appointment &&
-      !['CANCELLED', 'COMPLETED'].includes(this.appointment.status);
+    if (!this.appointment) return false;
+    if (['CANCELLED', 'COMPLETED'].includes(this.appointment.status)) return false;
+    // Allow cancellation only if appointment is more than 24h away
+    const startTime = new Date(this.appointment.startTime);
+    const hoursUntil = (startTime.getTime() - Date.now()) / 3_600_000;
+    return hoursUntil > 24;
+  }
+
+  getCancellationBlockedReason(): string | null {
+    if (!this.appointment) return null;
+    if (['CANCELLED', 'COMPLETED'].includes(this.appointment.status)) return null;
+    const startTime = new Date(this.appointment.startTime);
+    const hoursUntil = (startTime.getTime() - Date.now()) / 3_600_000;
+    if (hoursUntil <= 24) {
+      return 'L\'annulation n\'est plus possible moins de 24h avant le rendez-vous. Contactez directement le garage.';
+    }
+    return null;
   }
 
   openCancelModal(): void {

@@ -101,6 +101,15 @@ public class GarageManagementService {
         if (updates.getCapitalSocial() != null) {
             garage.setCapitalSocial(updates.getCapitalSocial());
         }
+        if (updates.getIban() != null) {
+            garage.setIban(updates.getIban());
+        }
+        if (updates.getBic() != null) {
+            garage.setBic(updates.getBic());
+        }
+        if (updates.getCertifications() != null) {
+            garage.setCertifications(updates.getCertifications());
+        }
 
         return garageRepository.save(garage);
     }

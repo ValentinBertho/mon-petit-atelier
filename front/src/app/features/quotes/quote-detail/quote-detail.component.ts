@@ -2,6 +2,7 @@ import { Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core'
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { QuoteService } from '../../../core/services/quote.service';
 import { RepairOrderService } from '../../../core/services/repair-order.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -22,6 +23,7 @@ export class QuoteDetailComponent implements OnInit {
 
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private sanitizer = inject(DomSanitizer);
   private quoteService = inject(QuoteService);
   private repairOrderService = inject(RepairOrderService);
   private authService = inject(AuthService);
@@ -187,5 +189,34 @@ export class QuoteDetailComponent implements OnInit {
       window.URL.revokeObjectURL(url);
       this.toastService.success('PDF téléchargé.');
     }, () => this.toastService.error('Erreur lors du téléchargement.'));
+  }
+
+  // PDF inline preview
+  showPdfPreview = false;
+  pdfPreviewUrl: SafeResourceUrl | null = null;
+  private rawPdfBlobUrl: string | null = null;
+  loadingPreview = false;
+
+  previewPdf(): void {
+    if (!this.quote) return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.loadingPreview = true;
+    this.quoteService.downloadPdf(garageId, this.quote.id).subscribe({
+      next: (blob) => {
+        if (this.rawPdfBlobUrl) URL.revokeObjectURL(this.rawPdfBlobUrl);
+        this.rawPdfBlobUrl = URL.createObjectURL(blob);
+        this.pdfPreviewUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.rawPdfBlobUrl);
+        this.showPdfPreview = true;
+        this.loadingPreview = false;
+      },
+      error: () => { this.loadingPreview = false; this.toastService.error('Impossible de charger le PDF.'); }
+    });
+  }
+
+  closePdfPreview(): void {
+    this.showPdfPreview = false;
+    if (this.rawPdfBlobUrl) { URL.revokeObjectURL(this.rawPdfBlobUrl); this.rawPdfBlobUrl = null; }
+    this.pdfPreviewUrl = null;
   }
 }

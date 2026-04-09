@@ -84,6 +84,16 @@ public class Garage extends BaseEntity {
     @Column(name = "capital_social")
     private String capitalSocial;
 
+    @Column(name = "iban")
+    private String iban;
+
+    @Column(name = "bic")
+    private String bic;
+
+    /** Comma-separated list of certifications/badges displayed on the public page. */
+    @Column(name = "certifications", length = 1000)
+    private String certifications;
+
     @Column(name = "onboarding_completed", nullable = false)
     @Builder.Default
     private boolean onboardingCompleted = false;

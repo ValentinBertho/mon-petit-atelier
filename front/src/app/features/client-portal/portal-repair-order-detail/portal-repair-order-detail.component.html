@@ -44,6 +44,35 @@
   </div>
 
 
+  <!-- Progress bar -->
+  <div class="card progress-card">
+    <div class="progress-label">Avancement des travaux</div>
+    <div class="progress-steps">
+      <div class="progress-step" [class.done]="isStatusReached('IN_PROGRESS')" [class.active]="order.status === 'DRAFT'">
+        <div class="step-dot"></div>
+        <div class="step-label">Ouvert</div>
+      </div>
+      <div class="progress-connector" [class.done]="isStatusReached('IN_PROGRESS')"></div>
+      <div class="progress-step" [class.done]="isStatusReached('COMPLETED')" [class.active]="order.status === 'IN_PROGRESS' || order.status === 'WAITING_PARTS'">
+        <div class="step-dot"></div>
+        <div class="step-label">En cours</div>
+      </div>
+      <div class="progress-connector" [class.done]="isStatusReached('COMPLETED')"></div>
+      <div class="progress-step" [class.done]="isStatusReached('INVOICED')" [class.active]="order.status === 'COMPLETED'">
+        <div class="step-dot"></div>
+        <div class="step-label">Terminé</div>
+      </div>
+      <div class="progress-connector" [class.done]="order.status === 'INVOICED'"></div>
+      <div class="progress-step" [class.done]="order.status === 'INVOICED'" [class.active]="order.status === 'INVOICED'">
+        <div class="step-dot"></div>
+        <div class="step-label">Facturé</div>
+      </div>
+    </div>
+    @if (order.status === 'WAITING_PARTS') {
+      <div class="waiting-parts-banner">⏳ En attente de pièces — nos équipes reprennent dès que les pièces arrivent.</div>
+    }
+  </div>
+
   <!-- Description / Notes -->
   @if (order.description || order.notes) {
     <div class="card notes-card">

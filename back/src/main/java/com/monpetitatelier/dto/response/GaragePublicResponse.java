@@ -34,4 +34,7 @@ public class GaragePublicResponse {
     private List<GarageServiceResponse> services;
 
     private List<AvailabilityResponse> availabilities;
+
+    /** Comma-separated certifications/badges displayed on the public page. */
+    private String certifications;
 }

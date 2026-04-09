@@ -1,0 +1,23 @@
+databaseChangeLog:
+  - changeSet:
+      id: 031-add-iban-bic-certifications-to-garages
+      author: claude
+      changes:
+        - addColumn:
+            tableName: garages
+            columns:
+              - column:
+                  name: iban
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: bic
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: certifications
+                  type: VARCHAR(1000)
+                  constraints:
+                    nullable: true

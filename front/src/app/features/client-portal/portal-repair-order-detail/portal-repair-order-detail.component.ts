@@ -47,6 +47,17 @@ export class PortalRepairOrderDetailComponent implements OnInit {
     });
   }
 
+  private readonly statusOrder = ['DRAFT', 'IN_PROGRESS', 'WAITING_PARTS', 'COMPLETED', 'INVOICED'];
+
+  isStatusReached(status: string): boolean {
+    if (!this.order) return false;
+    const current = this.order.status;
+    // WAITING_PARTS is a sub-state of IN_PROGRESS for progress purposes
+    const normalize = (s: string) => s === 'WAITING_PARTS' ? 'IN_PROGRESS' : s;
+    const normalizedOrder = ['DRAFT', 'IN_PROGRESS', 'COMPLETED', 'INVOICED'];
+    return normalizedOrder.indexOf(normalize(current)) > normalizedOrder.indexOf(normalize(status));
+  }
+
   downloadPdf(): void {
     const id = this.route.snapshot.paramMap.get('id');
     if (!id) return;

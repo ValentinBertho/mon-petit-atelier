@@ -47,4 +47,10 @@ public class GarageRequest {
     private String rcsCity;
 
     private String capitalSocial;
+
+    private String iban;
+
+    private String bic;
+
+    private String certifications;
 }

@@ -114,6 +114,7 @@ public class PublicController {
                 .logoUrl(garage.getLogoUrl())
                 .services(services)
                 .availabilities(availabilities)
+                .certifications(garage.getCertifications())
                 .build();
 
         return ResponseEntity.ok(response);
@@ -392,6 +393,44 @@ public class PublicController {
         } catch (Exception ex) {
             log.warn("[SMS] Échec confirmation RDV → client={}", client.getId(), ex);
         }
+    }
+
+    @PostMapping("/garages/{slug}/contact")
+    @Transactional(readOnly = false)
+    public ResponseEntity<Void> sendContactForm(@PathVariable String slug,
+                                                @RequestBody @Valid com.monpetitatelier.dto.request.ContactFormRequest request) {
+        Garage garage = garageManagementService.getGarageBySlug(slug);
+        if (garage.getEmail() == null || garage.getEmail().isBlank()) {
+            return ResponseEntity.ok().build();
+        }
+
+        String html = "<div style=\"font-family:Arial,sans-serif;max-width:600px;margin:0 auto\">"
+                + "<h2 style=\"color:#E8531A\">Nouveau message via votre page de réservation</h2>"
+                + "<table style=\"width:100%\">"
+                + "<tr><td style=\"color:#6B7280;padding:4px 0;width:120px\"><b>Nom :</b></td><td>" + escapeHtml(request.getName()) + "</td></tr>"
+                + "<tr><td style=\"color:#6B7280;padding:4px 0\"><b>Email :</b></td><td>" + escapeHtml(request.getEmail()) + "</td></tr>"
+                + "<tr><td style=\"color:#6B7280;padding:4px 0\"><b>Téléphone :</b></td><td>" + (request.getPhone() != null ? escapeHtml(request.getPhone()) : "—") + "</td></tr>"
+                + "</table>"
+                + "<div style=\"margin-top:16px;padding:16px;background:#F9FAFB;border-radius:8px;border-left:4px solid #E8531A\">"
+                + "<b>Message :</b><br><br>" + escapeHtml(request.getMessage()).replace("\n", "<br>")
+                + "</div>"
+                + "<p style=\"color:#9CA3AF;font-size:12px;margin-top:24px\">Envoyé depuis votre page publique de prise de rendez-vous.</p>"
+                + "</div>";
+
+        // Build subject
+        String subject = "[Contact page] " + garage.getName()
+                + (request.getSubject() != null && !request.getSubject().isBlank()
+                   ? " — " + request.getSubject() : "");
+
+        emailService.sendEmail(garage.getEmail(), subject, html);
+        log.info("[CONTACT] Message reçu pour garage={} de={}", garage.getId(), request.getEmail());
+        return ResponseEntity.ok().build();
+    }
+
+    private static String escapeHtml(String s) {
+        if (s == null) return "";
+        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+                .replace("\"", "&quot;").replace("'", "&#39;");
     }
 
     private AppointmentResponse mapToAppointmentResponse(Appointment appointment) {

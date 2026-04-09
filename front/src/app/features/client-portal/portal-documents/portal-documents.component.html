@@ -1,0 +1,47 @@
+<div class="page-header">
+  <h1>Mes documents</h1>
+  <p class="subtitle">Devis, ordres de réparation et factures</p>
+</div>
+
+@if (loading) {
+  <app-spinner [center]="true" message="Chargement des documents..."></app-spinner>
+}
+
+@if (!loading) {
+  <div class="filter-bar">
+    <button class="filter-btn" [class.active]="filterType === 'ALL'" (click)="filterType = 'ALL'">Tout</button>
+    <button class="filter-btn" [class.active]="filterType === 'QUOTE'" (click)="filterType = 'QUOTE'">Devis</button>
+    <button class="filter-btn" [class.active]="filterType === 'REPAIR_ORDER'" (click)="filterType = 'REPAIR_ORDER'">OR</button>
+    <button class="filter-btn" [class.active]="filterType === 'INVOICE'" (click)="filterType = 'INVOICE'">Factures</button>
+  </div>
+
+  @if (filteredDocuments.length === 0) {
+    <div class="card empty-card">
+      <p>Aucun document trouvé.</p>
+    </div>
+  } @else {
+    <div class="documents-list">
+      @for (doc of filteredDocuments; track doc.id) {
+        <a [routerLink]="doc.route" class="doc-row card">
+          <div class="doc-type-badge type-{{ doc.type.toLowerCase().replace('_', '-') }}">
+            {{ typeLabels[doc.type] }}
+          </div>
+          <div class="doc-main">
+            <div class="doc-number">{{ doc.number }}</div>
+            @if (doc.description) {
+              <div class="doc-desc">{{ doc.description }}</div>
+            }
+            <div class="doc-date">{{ doc.date | date:'dd/MM/yyyy' }}</div>
+          </div>
+          <div class="doc-right">
+            @if (doc.amount != null) {
+              <div class="doc-amount">{{ doc.amount | currency:'EUR':'symbol':'1.2-2' }}</div>
+            }
+            <span class="doc-status status-{{ doc.status.toLowerCase() }}">{{ statusLabels[doc.status] || doc.status }}</span>
+          </div>
+          <div class="doc-arrow">→</div>
+        </a>
+      }
+    </div>
+  }
+}
