@@ -366,7 +366,7 @@ public class ReminderScheduler {
     @Transactional
     public void markOverdueInvoices() {
         List<Invoice> overdueInvoices = invoiceRepository.findByStatusInAndDueDateBefore(
-                List.of(InvoiceStatus.ISSUED, InvoiceStatus.SENT), LocalDate.now());
+                List.of(InvoiceStatus.ISSUED, InvoiceStatus.PARTIALLY_PAID), LocalDate.now());
         int count = 0;
         for (Invoice invoice : overdueInvoices) {
             try {

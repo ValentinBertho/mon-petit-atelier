@@ -217,7 +217,10 @@ public class PdfGeneratorService {
      */
     public byte[] generateRgpdRegisterPdf(Garage garage) {
         String garageName = garage.getName() != null ? escapeHtml(garage.getName()) : "Mon Garage";
-        String garageAddress = garage.getAddress() != null ? escapeHtml(garage.getAddress()) : "-";
+        String addrParts = java.util.stream.Stream.of(garage.getAddressLine1(), garage.getZipCode(), garage.getCity())
+                .filter(s -> s != null && !s.isBlank())
+                .collect(java.util.stream.Collectors.joining(", "));
+        String garageAddress = addrParts.isBlank() ? "-" : escapeHtml(addrParts);
         String garageEmail = garage.getEmail() != null ? escapeHtml(garage.getEmail()) : "-";
 
         String html = """
