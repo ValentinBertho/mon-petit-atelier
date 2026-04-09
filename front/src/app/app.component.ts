@@ -59,6 +59,8 @@ export class AppComponent implements OnInit, OnDestroy {
     if (this.isLoggedIn) {
       this.loadUnreadCount();
       this.startPolling();
+      const token = this.authService.getToken();
+      if (token) this.notificationService.connectSse(token);
     }
 
     this.authService.currentUser$.subscribe(user => {
@@ -66,15 +68,24 @@ export class AppComponent implements OnInit, OnDestroy {
         this.loadUnreadCount();
         this.startPolling();
         this.pushService.subscribeIfSupported();
+        const token = this.authService.getToken();
+        if (token) this.notificationService.connectSse(token);
       } else {
         this.unreadCount = 0;
         this.stopPolling();
+        this.notificationService.disconnectSse();
       }
+    });
+
+    // React to real-time SSE notifications
+    this.notificationService.sseNotification$.subscribe(() => {
+      this.loadUnreadCount();
     });
   }
 
   ngOnDestroy(): void {
     this.stopPolling();
+    this.notificationService.disconnectSse();
   }
 
   toggleMobileSidebar(): void {

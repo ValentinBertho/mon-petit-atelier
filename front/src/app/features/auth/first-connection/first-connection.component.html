@@ -1,78 +1,75 @@
 <div class="auth-split">
-  <!-- Left panel - Brand -->
+  <!-- Left brand panel -->
   <div class="auth-brand-panel">
     <div class="brand-content">
       <div class="brand-logo">
-        <svg viewBox="0 0 40 40" width="48" height="48" fill="none">
-          <rect width="40" height="40" rx="10" fill="rgba(255,255,255,0.15)"/>
+        <svg viewBox="0 0 40 40" width="44" height="44" fill="none">
+          <rect width="40" height="40" rx="10" fill="rgba(255,255,255,0.12)"/>
           <path d="M12 28V14l8-4 8 4v14l-8 4-8-4z" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>
           <path d="M20 10v22M12 14l8 4 8-4" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>
         </svg>
       </div>
       <h1 class="brand-title">Mon Petit Atelier</h1>
-      <p class="brand-tagline">Bienvenue ! Configurez votre compte</p>
+      <p class="brand-tagline">Activez votre compte pour accéder à votre espace de gestion.</p>
+      <div class="brand-steps">
+        <div class="brand-step"><div class="step-num">1</div><span>Définissez votre mot de passe</span></div>
+        <div class="brand-step"><div class="step-num">2</div><span>Accédez à votre tableau de bord</span></div>
+        <div class="brand-step"><div class="step-num">3</div><span>Configurez votre atelier</span></div>
+      </div>
     </div>
   </div>
 
-  <!-- Right panel - Form -->
+  <!-- Right form panel -->
   <div class="auth-form-panel">
     <div class="auth-form-wrapper">
+
       <!-- Validating token -->
-      <div *ngIf="validatingToken" class="text-center">
-        <div class="spinner spinner-lg"></div>
-        <p>Validation du lien...</p>
+      <div *ngIf="validatingToken" class="text-center" style="padding: 48px 0;">
+        <div class="spinner spinner-lg" style="margin: 0 auto 16px;"></div>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">Validation du lien...</p>
       </div>
 
       <!-- Token invalid -->
       <div *ngIf="!validatingToken && !tokenValid">
         <div class="auth-heading">
           <h2>Lien invalide</h2>
-          <p>Ce lien d'activation est invalide ou a expiré</p>
+          <p>Ce lien d'activation est invalide ou a expiré.</p>
         </div>
-
         <div class="alert alert-danger">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"/>
-            <line x1="15" y1="9" x2="9" y2="15"/>
-            <line x1="9" y1="9" x2="15" y2="15"/>
+            <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
           </svg>
           <span>{{ error }}</span>
         </div>
-
         <div class="auth-footer">
           <p><a routerLink="/auth/forgot-password">Demander un nouveau lien</a></p>
           <p><a routerLink="/login">Retour à la connexion</a></p>
         </div>
       </div>
 
-      <!-- Token valid - Set password form -->
+      <!-- Token valid — set password -->
       <div *ngIf="!validatingToken && tokenValid">
         <div class="auth-heading">
-          <h2>Bienvenue {{ userFirstName }} !</h2>
-          <p>Définissez votre mot de passe pour accéder à votre compte</p>
-          <p *ngIf="userEmail" style="font-size: 0.875rem; color: #6c757d;">{{ userEmail }}</p>
+          <h2>Bienvenue{{ userFirstName ? ', ' + userFirstName : '' }} !</h2>
+          <p>Définissez votre mot de passe pour accéder à votre espace.
+            <span *ngIf="userEmail" style="display:block; margin-top:4px; color:var(--primary); font-weight:500;">{{ userEmail }}</span>
+          </p>
         </div>
 
-        <!-- Success message -->
         <div class="alert alert-success" *ngIf="success">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-            <polyline points="22 4 12 14.01 9 11.01"/>
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
           </svg>
-          <span>Compte activé avec succès ! Redirection...</span>
+          <span>Compte activé ! Redirection vers le tableau de bord...</span>
         </div>
 
-        <!-- Error alert -->
         <div class="alert alert-danger" *ngIf="error">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"/>
-            <line x1="15" y1="9" x2="9" y2="15"/>
-            <line x1="9" y1="9" x2="15" y2="15"/>
+            <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
           </svg>
           <span>{{ error }}</span>
         </div>
 
-        <!-- Form -->
         <form (ngSubmit)="setPassword()" *ngIf="!success">
           <div class="form-group">
             <label for="password">Mot de passe</label>
@@ -102,7 +99,7 @@
             />
           </div>
 
-          <button type="submit" class="btn btn-primary btn-lg btn-block" [disabled]="loading">
+          <button type="submit" class="btn btn-primary btn-lg btn-block" [disabled]="loading" style="margin-top: var(--sp-6);">
             <span class="spinner spinner-sm" *ngIf="loading"></span>
             {{ loading ? 'Activation...' : 'Activer mon compte' }}
           </button>
@@ -112,6 +109,7 @@
           <p>Vous avez déjà un compte ? <a routerLink="/login">Se connecter</a></p>
         </div>
       </div>
+
     </div>
   </div>
 </div>

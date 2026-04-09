@@ -115,7 +115,7 @@ export class StepSlotComponent implements OnInit {
   }
 
   selectNearestSlot(nearest: NearestSlot): void {
-    if (this.isSlotInPast(nearest.startTime)) return;
+    if (this.isSlotInPast(nearest.startTime, nearest.date?.substring(0, 10))) return;
     this.selectedDate = nearest.date.substring(0, 10);
     this.selectedSlot = { startTime: nearest.startTime, endTime: nearest.endTime, available: true };
     this.nearestSlots = [];
@@ -141,15 +141,16 @@ export class StepSlotComponent implements OnInit {
     }
   }
 
-  private isSlotInPast(startTime: string): boolean {
+  private isSlotInPast(startTime: string, dateOverride?: string): boolean {
     const now = new Date();
     if (startTime.includes('T')) {
       return new Date(startTime) < now;
     }
-    // Format HH:mm — combine with selectedDate
-    if (!this.selectedDate) return false;
+    // Format HH:mm — combine with dateOverride or selectedDate
+    const dateStr = dateOverride || this.selectedDate;
+    if (!dateStr) return false;
     const [h, m] = startTime.split(':').map(Number);
-    const d = new Date(this.selectedDate + 'T00:00:00');
+    const d = new Date(dateStr + 'T00:00:00');
     d.setHours(h, m, 0, 0);
     return d < now;
   }

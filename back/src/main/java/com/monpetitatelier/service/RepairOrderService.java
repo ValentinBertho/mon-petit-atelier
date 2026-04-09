@@ -160,8 +160,10 @@ public class RepairOrderService {
             }
         }
 
-        // Also compute labor from hours and rate if provided
-        if (order.getLaborHours() != null && order.getHourlyRate() != null) {
+        // Also compute labor from hours and rate only if no explicit LABOR lines exist
+        boolean hasLaborLines = order.getLines() != null &&
+            order.getLines().stream().anyMatch(l -> "LABOR".equalsIgnoreCase(l.getLineType()));
+        if (!hasLaborLines && order.getLaborHours() != null && order.getHourlyRate() != null) {
             totalLabor = totalLabor.add(order.getLaborHours().multiply(order.getHourlyRate()));
         }
 

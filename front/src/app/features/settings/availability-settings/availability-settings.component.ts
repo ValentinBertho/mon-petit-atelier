@@ -6,6 +6,22 @@ import { AvailabilityService } from '../../../core/services/availability.service
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { Availability } from '../../../core/models/appointment.model';
+import { forkJoin, of } from 'rxjs';
+import { map } from 'rxjs/operators';
+
+interface TimeWindow {
+  id: string;        // empty string = not yet saved
+  startTime: string;
+  endTime: string;
+  slotDurationMinutes: number;
+}
+
+interface DayConfig {
+  dayOfWeek: string;
+  active: boolean;
+  windows: TimeWindow[];
+  deletedIds: string[];  // IDs to delete on save
+}
 
 @Component({
   selector: 'app-availability-settings',
@@ -19,30 +35,20 @@ export class AvailabilitySettingsComponent implements OnInit {
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
 
-  availabilities: Availability[] = [];
+  days: DayConfig[] = [];
   loading = true;
   saving = false;
   error = '';
   success = '';
 
-  daysOfWeek = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
-  dayLabels: Record<string, string> = {
-    MONDAY: 'Lundi',
-    TUESDAY: 'Mardi',
-    WEDNESDAY: 'Mercredi',
-    THURSDAY: 'Jeudi',
-    FRIDAY: 'Vendredi',
-    SATURDAY: 'Samedi',
-    SUNDAY: 'Dimanche'
+  readonly daysOfWeek = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
+  readonly dayLabels: Record<string, string> = {
+    MONDAY: 'Lundi', TUESDAY: 'Mardi', WEDNESDAY: 'Mercredi',
+    THURSDAY: 'Jeudi', FRIDAY: 'Vendredi', SATURDAY: 'Samedi', SUNDAY: 'Dimanche'
   };
-  dayAbbrevs: Record<string, string> = {
-    MONDAY: 'Lun',
-    TUESDAY: 'Mar',
-    WEDNESDAY: 'Mer',
-    THURSDAY: 'Jeu',
-    FRIDAY: 'Ven',
-    SATURDAY: 'Sam',
-    SUNDAY: 'Dim'
+  readonly dayAbbrevs: Record<string, string> = {
+    MONDAY: 'Lun', TUESDAY: 'Mar', WEDNESDAY: 'Mer',
+    THURSDAY: 'Jeu', FRIDAY: 'Ven', SATURDAY: 'Sam', SUNDAY: 'Dim'
   };
 
   ngOnInit(): void {
@@ -60,9 +66,27 @@ export class AvailabilitySettingsComponent implements OnInit {
     this.loading = true;
     this.availabilityService.getAvailabilities(garageId).subscribe({
       next: (data) => {
-        this.availabilities = this.daysOfWeek.map(day => {
-          const existing = data.find(availability => availability.dayOfWeek === day);
-          return existing ?? this.createDefaultAvailability(day);
+        this.days = this.daysOfWeek.map(day => {
+          const dayAvailabilities = data.filter(a => a.dayOfWeek === day);
+          if (dayAvailabilities.length === 0) {
+            return {
+              dayOfWeek: day,
+              active: false,
+              windows: [{ id: '', startTime: '08:00', endTime: '12:00', slotDurationMinutes: 30 }],
+              deletedIds: []
+            };
+          }
+          return {
+            dayOfWeek: day,
+            active: true,
+            windows: dayAvailabilities.map(a => ({
+              id: a.id || '',
+              startTime: a.startTime,
+              endTime: a.endTime,
+              slotDurationMinutes: a.slotDurationMinutes
+            })),
+            deletedIds: []
+          };
         });
         this.loading = false;
       },
@@ -73,56 +97,29 @@ export class AvailabilitySettingsComponent implements OnInit {
     });
   }
 
-  getAvailabilityForDay(day: string): Availability | undefined {
-    return this.availabilities.find(a => a.dayOfWeek === day);
-  }
-
-  toggleDay(day: string): void {
-    const avail = this.ensureAvailabilityForDay(day);
-    avail.active = !avail.active;
-  }
-
-  private ensureAvailabilityForDay(day: string): Availability {
-    const existing = this.getAvailabilityForDay(day);
-    if (existing) {
-      return existing;
+  toggleDay(day: DayConfig): void {
+    day.active = !day.active;
+    if (day.active && day.windows.length === 0) {
+      day.windows.push({ id: '', startTime: '08:00', endTime: '18:00', slotDurationMinutes: 30 });
     }
-
-    const availability = this.createDefaultAvailability(day);
-    this.availabilities.push(availability);
-    return availability;
   }
 
-  private createDefaultAvailability(day: string): Availability {
-    return {
-      id: '',
-      dayOfWeek: day,
-      startTime: '08:00',
-      endTime: '18:00',
-      slotDurationMinutes: 30,
-      active: false
-    };
+  addWindow(day: DayConfig): void {
+    // Default: afternoon slot (14:00–18:00) if morning already exists
+    const lastEnd = day.windows.length > 0 ? day.windows[day.windows.length - 1].endTime : '08:00';
+    const defaultStart = lastEnd >= '12:00' ? '14:00' : lastEnd;
+    day.windows.push({ id: '', startTime: defaultStart, endTime: '18:00', slotDurationMinutes: 30 });
   }
 
-  isActive(day: string): boolean {
-    return this.getAvailabilityForDay(day)?.active ?? false;
-  }
-
-  getStartTime(day: string): string {
-    return this.getAvailabilityForDay(day)?.startTime ?? '';
-  }
-
-  getEndTime(day: string): string {
-    return this.getAvailabilityForDay(day)?.endTime ?? '';
-  }
-
-  getSlotDuration(day: string): number {
-    return this.getAvailabilityForDay(day)?.slotDurationMinutes ?? 30;
-  }
-
-  formatTime(time: string): string {
-    if (!time) return '';
-    return time.substring(0, 5);
+  removeWindow(day: DayConfig, index: number): void {
+    const window = day.windows[index];
+    if (window.id) {
+      day.deletedIds.push(window.id);
+    }
+    day.windows.splice(index, 1);
+    if (day.windows.length === 0) {
+      day.active = false;
+    }
   }
 
   saveAvailabilities(): void {
@@ -136,12 +133,58 @@ export class AvailabilitySettingsComponent implements OnInit {
     this.error = '';
     this.success = '';
 
-    this.availabilityService.saveAvailabilities(garageId, this.availabilities).subscribe({
+    const requests: any[] = [];
+
+    for (const day of this.days) {
+      // Delete removed windows
+      for (const id of day.deletedIds) {
+        requests.push(this.availabilityService.deleteAvailability(garageId, id));
+      }
+
+      if (!day.active) {
+        // Delete all windows for inactive days
+        for (const window of day.windows) {
+          if (window.id) {
+            requests.push(this.availabilityService.deleteAvailability(garageId, window.id));
+          }
+        }
+        continue;
+      }
+
+      // Active day: upsert each window
+      for (const window of day.windows) {
+        const payload = {
+          dayOfWeek: day.dayOfWeek,
+          startTime: window.startTime,
+          endTime: window.endTime,
+          slotDurationMinutes: window.slotDurationMinutes
+        };
+        if (window.id) {
+          requests.push(this.availabilityService.updateAvailability(garageId, window.id, payload));
+        } else {
+          requests.push(
+            this.availabilityService.createAvailability(garageId, payload).pipe(
+              map(created => { window.id = created.id || ''; return created; })
+            )
+          );
+        }
+      }
+    }
+
+    if (requests.length === 0) {
+      this.saving = false;
+      this.toastService.success('Disponibilités enregistrées.');
+      return;
+    }
+
+    forkJoin(requests).subscribe({
       next: () => {
         this.saving = false;
+        // Reset deletedIds after successful save
+        this.days.forEach(d => d.deletedIds = []);
+        this.toastService.success('Disponibilités enregistrées.');
         this.success = 'Disponibilites mises a jour avec succes.';
         setTimeout(() => this.success = '', 4000);
-        this.toastService.success('Disponibilités enregistrées.');
       },
       error: (err) => {
         this.saving = false;
@@ -152,6 +195,11 @@ export class AvailabilitySettingsComponent implements OnInit {
   }
 
   get activeDaysCount(): number {
-    return this.availabilities.filter(a => a.active).length;
+    return this.days.filter(d => d.active).length;
+  }
+
+  // Legacy helper methods kept for template compatibility
+  isActive(dayOfWeek: string): boolean {
+    return this.days.find(d => d.dayOfWeek === dayOfWeek)?.active ?? false;
   }
 }

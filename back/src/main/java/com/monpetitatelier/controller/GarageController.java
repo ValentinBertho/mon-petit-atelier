@@ -92,6 +92,9 @@ public class GarageController {
                 .rcs(request.getRcs())
                 .rcsCity(request.getRcsCity())
                 .capitalSocial(request.getCapitalSocial())
+                .iban(request.getIban())
+                .bic(request.getBic())
+                .certifications(request.getCertifications())
                 .build();
 
         garage.setAllowedTvaRatesList(request.getAllowedTvaRates());

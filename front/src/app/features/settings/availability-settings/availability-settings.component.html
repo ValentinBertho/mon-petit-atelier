@@ -1,7 +1,7 @@
 <div class="page-header">
-  <h1>Disponibilites</h1>
+  <h1>Disponibilités</h1>
   <div class="actions">
-    <a routerLink="/settings/garage" class="btn btn-secondary">Retour aux parametres</a>
+    <a routerLink="/settings/garage" class="btn btn-secondary">Retour aux paramètres</a>
   </div>
 </div>
 
@@ -25,67 +25,84 @@
     </div>
 
     <p class="hint-text">
-      Configurez les jours et horaires ou vous acceptez des rendez-vous.
-      Desactivez un jour pour le marquer comme ferme.
+      Configurez vos créneaux disponibles. Vous pouvez ajouter plusieurs plages horaires par jour
+      (ex. matin 8h–12h et après-midi 14h–18h) pour gérer la pause déjeuner.
     </p>
 
     <div class="schedule-grid">
       <div
         class="day-row"
-        *ngFor="let day of daysOfWeek"
-        [class.day-inactive]="!isActive(day)"
+        *ngFor="let day of days"
+        [class.day-inactive]="!day.active"
       >
         <div class="day-toggle-area">
           <label class="toggle-label">
             <span class="toggle-switch">
               <input
                 type="checkbox"
-                [checked]="isActive(day)"
+                [checked]="day.active"
                 (change)="toggleDay(day)"
               />
               <span class="toggle-track"></span>
             </span>
-            <span class="day-label">{{ dayLabels[day] }}</span>
-            <span class="day-abbrev">{{ dayAbbrevs[day] }}</span>
+            <span class="day-label">{{ dayLabels[day.dayOfWeek] }}</span>
+            <span class="day-abbrev">{{ dayAbbrevs[day.dayOfWeek] }}</span>
           </label>
         </div>
 
-        <div class="day-config" *ngIf="getAvailabilityForDay(day) as avail">
-          <div class="time-fields" *ngIf="avail.active">
-            <div class="time-field">
-              <label class="time-field-label">Debut</label>
-              <input
-                type="time"
-                class="form-control time-input"
-                [(ngModel)]="avail.startTime"
-              />
-            </div>
-            <span class="time-separator">-</span>
-            <div class="time-field">
-              <label class="time-field-label">Fin</label>
-              <input
-                type="time"
-                class="form-control time-input"
-                [(ngModel)]="avail.endTime"
-              />
-            </div>
-            <div class="time-field slot-field">
-              <label class="time-field-label">Creneau</label>
-              <div class="slot-input-group">
-                <input
-                  type="number"
-                  class="form-control slot-input"
-                  [(ngModel)]="avail.slotDurationMinutes"
-                  min="15"
-                  step="15"
-                />
-                <span class="slot-unit">min</span>
+        <div class="day-config" *ngIf="day.active">
+          <div class="windows-list">
+            <div class="window-row" *ngFor="let win of day.windows; let i = index">
+              <div class="time-fields">
+                <div class="time-field">
+                  <label class="time-field-label">Début</label>
+                  <input
+                    type="time"
+                    class="form-control time-input"
+                    [(ngModel)]="win.startTime"
+                  />
+                </div>
+                <span class="time-separator">–</span>
+                <div class="time-field">
+                  <label class="time-field-label">Fin</label>
+                  <input
+                    type="time"
+                    class="form-control time-input"
+                    [(ngModel)]="win.endTime"
+                  />
+                </div>
+                <div class="time-field slot-field">
+                  <label class="time-field-label">Créneau</label>
+                  <div class="slot-input-group">
+                    <input
+                      type="number"
+                      class="form-control slot-input"
+                      [(ngModel)]="win.slotDurationMinutes"
+                      min="15"
+                      step="15"
+                    />
+                    <span class="slot-unit">min</span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  class="btn-remove-window"
+                  (click)="removeWindow(day, i)"
+                  *ngIf="day.windows.length > 1"
+                  title="Supprimer cette plage">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
               </div>
             </div>
           </div>
-          <div class="day-closed-label" *ngIf="!avail.active">
-            Ferme
-          </div>
+          <button type="button" class="btn-add-window" (click)="addWindow(day)">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Ajouter une plage
+          </button>
+        </div>
+
+        <div class="day-closed-label" *ngIf="!day.active">
+          Fermé
         </div>
       </div>
     </div>
