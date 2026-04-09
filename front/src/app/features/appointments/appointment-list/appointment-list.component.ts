@@ -1,13 +1,14 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AppointmentService } from '../../../core/services/appointment.service';
 import { RepairOrderService } from '../../../core/services/repair-order.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Appointment } from '../../../core/models/appointment.model';
 import { BadgeComponent, SpinnerComponent, CardComponent } from '../../../shared/components';
 import { ToastService } from '../../../shared/components/toast/toast.service';
+import { SwipeActionDirective } from '../../../shared/directives/swipe-action.directive';
 
 interface StatusTab {
   label: string;
@@ -23,7 +24,7 @@ interface PrimaryAction {
 @Component({
   selector: 'app-appointment-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, BadgeComponent, SpinnerComponent, CardComponent],
+  imports: [CommonModule, FormsModule, RouterLink, BadgeComponent, SpinnerComponent, CardComponent, SwipeActionDirective],
   templateUrl: './appointment-list.component.html',
   styleUrl: './appointment-list.component.scss'
 })
@@ -31,6 +32,7 @@ export class AppointmentListComponent implements OnInit {
   private appointmentService = inject(AppointmentService);
   private repairOrderService = inject(RepairOrderService);
   private authService = inject(AuthService);
+  private router = inject(Router);
   private toastService = inject(ToastService);
 
   appointments: Appointment[] = [];
@@ -113,6 +115,14 @@ export class AppointmentListComponent implements OnInit {
     if (action.key === 'confirm') this.confirmAppointment(appointment.id);
     if (action.key === 'start') this.startAppointment(appointment.id);
     if (action.key === 'complete') this.completeAppointment(appointment.id);
+  }
+
+  onSwipeLeft(appointment: Appointment): void {
+    this.runPrimaryAction(appointment);
+  }
+
+  onSwipeRight(appointment: Appointment): void {
+    this.router.navigate(['/appointments', appointment.id]);
   }
 
   getPrimaryAction(appointment: Appointment): PrimaryAction | null {

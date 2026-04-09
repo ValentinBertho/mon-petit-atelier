@@ -1,4 +1,159 @@
 // ---------------------------------------------------------------------------
+// Month mini-strip
+// ---------------------------------------------------------------------------
+.month-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.month-label {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: capitalize;
+  white-space: nowrap;
+  min-width: 110px;
+}
+
+.month-days {
+  display: flex;
+  gap: 2px;
+  flex-wrap: nowrap;
+}
+
+.month-day {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background 100ms, color 100ms;
+  flex-shrink: 0;
+
+  &:hover {
+    background: var(--bg-sunken);
+    color: var(--text);
+  }
+
+  &.today {
+    background: var(--primary);
+    color: #fff;
+    font-weight: 700;
+  }
+
+  &.in-week:not(.today) {
+    background: var(--primary-light);
+    color: var(--primary);
+    font-weight: 700;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Active Repair Orders section
+// ---------------------------------------------------------------------------
+.or-actifs-section {
+  margin-bottom: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.or-actifs-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--bg-raised);
+  border: none;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text);
+  text-align: left;
+  transition: background 120ms;
+
+  &:hover { background: var(--bg-sunken); }
+
+  span { flex: 1; }
+
+  svg:first-child { color: var(--primary); flex-shrink: 0; }
+}
+
+.or-actifs-chevron {
+  transition: transform 200ms ease;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  &.open { transform: rotate(180deg); }
+}
+
+.or-actifs-list {
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+}
+
+.or-actifs-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  text-decoration: none;
+  color: inherit;
+  gap: 12px;
+  transition: background 100ms;
+
+  &:last-child { border-bottom: none; }
+  &:hover { background: var(--bg-sunken); }
+}
+
+.or-actifs-item-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+
+  > span {
+    font-size: 0.8125rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.or-number {
+  font-weight: 700;
+  color: var(--text);
+  flex-shrink: 0;
+}
+
+.or-client {
+  color: var(--text-secondary);
+}
+
+.or-vehicle {
+  color: var(--text-muted);
+  font-size: 0.75rem !important;
+}
+
+// ---------------------------------------------------------------------------
 // Calendar controls
 // ---------------------------------------------------------------------------
 .calendar-controls {

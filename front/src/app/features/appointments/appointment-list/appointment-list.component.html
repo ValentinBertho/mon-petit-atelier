@@ -48,7 +48,16 @@
     @if (filteredAppointments.length > 0) {
       <div class="apt-list-mobile">
         @for (apt of filteredAppointments; track apt.id) {
-          <div class="apt-card">
+          <div class="apt-card"
+            appSwipeAction
+            (swipeLeft)="onSwipeLeft(apt)"
+            (swipeRight)="onSwipeRight(apt)">
+            @if (getPrimaryAction(apt)) {
+              <div class="swipe-hint">
+                <span class="swipe-hint-left" aria-hidden="true">← {{ getPrimaryAction(apt)?.label }}</span>
+                <span class="swipe-hint-right" aria-hidden="true">Détail →</span>
+              </div>
+            }
             <a [routerLink]="['/appointments', apt.id]" class="apt-card-main">
               <div class="apt-card-top">
                 <span class="apt-time">{{ apt.startTime | date:'HH:mm' }} - {{ apt.endTime | date:'HH:mm' }}</span>

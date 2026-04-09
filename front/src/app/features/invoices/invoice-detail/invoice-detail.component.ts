@@ -8,12 +8,13 @@ import { AuthService } from '../../../core/services/auth.service';
 import { Invoice } from '../../../core/models/invoice.model';
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
 import { ModalComponent } from '../../../shared/components/modal/modal.component';
+import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/breadcrumb/breadcrumb.component';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 
 @Component({
   selector: 'app-invoice-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, SpinnerComponent, ModalComponent],
+  imports: [CommonModule, FormsModule, RouterLink, SpinnerComponent, ModalComponent, BreadcrumbComponent],
   templateUrl: './invoice-detail.component.html',
   styleUrl: './invoice-detail.component.scss'
 })
@@ -27,6 +28,12 @@ export class InvoiceDetailComponent implements OnInit {
 
   invoice: Invoice | null = null;
   loading = true;
+
+  get breadcrumbs(): BreadcrumbItem[] {
+    const items: BreadcrumbItem[] = [{ label: 'Factures', link: '/invoices' }];
+    if (this.invoice) items.push({ label: this.invoice.invoiceNumber });
+    return items;
+  }
   updatingStatus = false;
   sendingEmail = false;
   showPaymentModal = false;

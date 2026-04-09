@@ -29,6 +29,24 @@
   </div>
 </div>
 
+<!-- Month mini-strip -->
+<div class="month-strip">
+  <div class="month-label">{{ formatMonthYear() }}</div>
+  <div class="month-days">
+    @for (day of monthDays; track formatDate(day)) {
+      <button
+        class="month-day"
+        [class.today]="isToday(day)"
+        [class.in-week]="isInCurrentWeek(day)"
+        (click)="jumpToWeekOf(day)"
+        [title]="day | date:'EEEE d MMM'"
+      >
+        {{ day.getDate() }}
+      </button>
+    }
+  </div>
+</div>
+
 <!-- Loading -->
 @if (loading) {
   <app-spinner [center]="true" message="Chargement du planning..."></app-spinner>
@@ -90,6 +108,39 @@
             <div class="day-empty">Aucun RDV</div>
           }
         </div>
+      </div>
+    }
+  </div>
+}
+
+<!-- Active repair orders section -->
+@if (activeRepairOrders.length > 0) {
+  <div class="or-actifs-section">
+    <button class="or-actifs-toggle" (click)="showActiveORs = !showActiveORs">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+      </svg>
+      <span>OR actifs ({{ activeRepairOrders.length }})</span>
+      <svg class="or-actifs-chevron" [class.open]="showActiveORs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 12 15 18 9"/>
+      </svg>
+    </button>
+    @if (showActiveORs) {
+      <div class="or-actifs-list">
+        @for (ro of activeRepairOrders; track ro.id) {
+          <a [routerLink]="['/repair-orders', ro.id]" class="or-actifs-item">
+            <div class="or-actifs-item-info">
+              <span class="or-number">{{ ro.orderNumber }}</span>
+              @if (ro.clientFullName) {
+                <span class="or-client">{{ ro.clientFullName }}</span>
+              }
+              @if (ro.vehicleInfo) {
+                <span class="or-vehicle">{{ ro.vehicleInfo }}</span>
+              }
+            </div>
+            <app-badge [status]="ro.status">{{ getORStatusLabel(ro.status) }}</app-badge>
+          </a>
+        }
       </div>
     }
   </div>

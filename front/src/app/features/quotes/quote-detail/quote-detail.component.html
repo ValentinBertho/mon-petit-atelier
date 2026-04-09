@@ -3,9 +3,9 @@
 }
 
 @if (!loading && quote) {
+  <app-breadcrumb [items]="breadcrumbs"></app-breadcrumb>
   <div class="detail-page">
   <div class="detail-header card">
-    <a routerLink="/quotes" class="back-link">← Devis</a>
     <h1 class="detail-number">{{ quote.quoteNumber }}</h1>
     <span [class]="getStatusBadgeClass(quote.status)">{{ getStatusLabel(quote.status) }}</span>
     <div class="detail-meta"><strong>{{ quote.clientFullName }}</strong></div>

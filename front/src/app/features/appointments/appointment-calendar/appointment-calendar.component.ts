@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 import { AppointmentService } from '../../../core/services/appointment.service';
+import { RepairOrderService } from '../../../core/services/repair-order.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Appointment } from '../../../core/models/appointment.model';
 import { BadgeComponent, SpinnerComponent } from '../../../shared/components';
@@ -19,6 +20,7 @@ import { MechanicService } from '../../../core/services/mechanic.service';
 })
 export class AppointmentCalendarComponent implements OnInit {
   private appointmentService = inject(AppointmentService);
+  private repairOrderService = inject(RepairOrderService);
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
   private mechanicService = inject(MechanicService);
@@ -33,10 +35,19 @@ export class AppointmentCalendarComponent implements OnInit {
   selectedMechanicId = "";
   selectedNewStartTime = "";
 
+  // Active repair orders
+  activeRepairOrders: any[] = [];
+  showActiveORs = false;
+
+  // Month strip
+  monthDays: Date[] = [];
+
   ngOnInit(): void {
     this.buildWeekDays();
+    this.buildMonthDays();
     this.loadAppointments();
     this.loadMechanics();
+    this.loadActiveRepairOrders();
   }
 
   private getMonday(d: Date): Date {
@@ -82,9 +93,21 @@ export class AppointmentCalendarComponent implements OnInit {
     });
   }
 
+  buildMonthDays(): void {
+    const year = this.currentWeekStart.getFullYear();
+    const month = this.currentWeekStart.getMonth();
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+    this.monthDays = [];
+    for (let d = new Date(firstDay); d <= lastDay; d.setDate(d.getDate() + 1)) {
+      this.monthDays.push(new Date(d));
+    }
+  }
+
   prevWeek(): void {
     this.currentWeekStart = new Date(this.currentWeekStart.getTime() - 7 * 86400000);
     this.buildWeekDays();
+    this.buildMonthDays();
     this.loadAppointments();
     this.loadMechanics();
   }
@@ -92,6 +115,7 @@ export class AppointmentCalendarComponent implements OnInit {
   nextWeek(): void {
     this.currentWeekStart = new Date(this.currentWeekStart.getTime() + 7 * 86400000);
     this.buildWeekDays();
+    this.buildMonthDays();
     this.loadAppointments();
     this.loadMechanics();
   }
@@ -99,8 +123,49 @@ export class AppointmentCalendarComponent implements OnInit {
   goToToday(): void {
     this.currentWeekStart = this.getMonday(new Date());
     this.buildWeekDays();
+    this.buildMonthDays();
     this.loadAppointments();
     this.loadMechanics();
+  }
+
+  jumpToWeekOf(day: Date): void {
+    this.currentWeekStart = this.getMonday(day);
+    this.buildWeekDays();
+    this.buildMonthDays();
+    this.loadAppointments();
+    this.loadMechanics();
+  }
+
+  loadActiveRepairOrders(): void {
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.repairOrderService.getRepairOrders(garageId, 0, 30).subscribe({
+      next: (data) => {
+        const items = data?.content || (Array.isArray(data) ? data : []);
+        this.activeRepairOrders = items.filter((ro: any) =>
+          ro.status === 'IN_PROGRESS' || ro.status === 'WAITING_PARTS' || ro.status === 'OPEN'
+        );
+        if (this.activeRepairOrders.length > 0) this.showActiveORs = true;
+      },
+      error: () => {}
+    });
+  }
+
+  isInCurrentWeek(day: Date): boolean {
+    const weekEnd = new Date(this.currentWeekStart.getTime() + 7 * 86400000 - 1);
+    return day >= this.currentWeekStart && day <= weekEnd;
+  }
+
+  getORStatusLabel(status: string): string {
+    const labels: Record<string, string> = {
+      OPEN: 'Ouvert', IN_PROGRESS: 'En cours', WAITING_PARTS: 'Attente pièces',
+      COMPLETED: 'Terminé', CANCELLED: 'Annulé', INVOICED: 'Facturé'
+    };
+    return labels[status] || status;
+  }
+
+  formatMonthYear(): string {
+    return this.currentWeekStart.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
   }
 
   getAppointmentsForDay(day: Date): Appointment[] {

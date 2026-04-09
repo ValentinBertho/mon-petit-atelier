@@ -68,6 +68,9 @@ export class GaragePageComponent implements OnInit, OnDestroy {
     this.metaService.removeTag('property="og:type"');
     this.metaService.removeTag('property="og:image"');
     this.metaService.removeTag('name="twitter:card"');
+    this.metaService.removeTag('name="twitter:title"');
+    this.metaService.removeTag('name="twitter:description"');
+    this.metaService.removeTag('name="twitter:image"');
     if (this.jsonLdScript) {
       this.jsonLdScript.remove();
     }
@@ -111,8 +114,13 @@ export class GaragePageComponent implements OnInit, OnDestroy {
       this.metaService.updateTag({ property: 'og:image', content: garage.logoUrl });
     }
 
-    // Twitter card
+    // Twitter Card
     this.metaService.updateTag({ name: 'twitter:card', content: 'summary' });
+    this.metaService.updateTag({ name: 'twitter:title', content: pageTitle });
+    this.metaService.updateTag({ name: 'twitter:description', content: description });
+    if (garage.logoUrl) {
+      this.metaService.updateTag({ name: 'twitter:image', content: garage.logoUrl });
+    }
 
     // JSON-LD structured data (LocalBusiness)
     this.injectJsonLd(garage, description);

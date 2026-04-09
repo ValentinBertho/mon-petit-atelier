@@ -3,9 +3,9 @@
 }
 
 @if (!loading && repairOrder) {
+  <app-breadcrumb [items]="breadcrumbs"></app-breadcrumb>
   <div class="detail-page">
   <div class="detail-header card">
-    <a routerLink="/repair-orders" class="back-link">← OR</a>
     <h1 class="detail-number">{{ repairOrder.orderNumber }}</h1>
     <span [class]="getStatusBadgeClass(repairOrder.status)">{{ getStatusLabel(repairOrder.status) }}</span>
     <div class="detail-meta"><strong>{{ repairOrder.clientFullName }}</strong></div>

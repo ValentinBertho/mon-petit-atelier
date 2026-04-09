@@ -10,6 +10,7 @@ import { MechanicService } from '../../../core/services/mechanic.service';
 import { Appointment } from '../../../core/models/appointment.model';
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
 import { BadgeComponent } from '../../../shared/components/badge/badge.component';
+import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/breadcrumb/breadcrumb.component';
 import { InternalNotesComponent } from '../../../shared/components/internal-notes/internal-notes.component';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 
@@ -30,13 +31,22 @@ interface NextAction {
 @Component({
   selector: 'app-appointment-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, SpinnerComponent, BadgeComponent, InternalNotesComponent],
+  imports: [CommonModule, RouterModule, FormsModule, SpinnerComponent, BadgeComponent, BreadcrumbComponent, InternalNotesComponent],
   templateUrl: './appointment-detail.component.html',
   styleUrls: ['./appointment-detail.component.scss']
 })
 export class AppointmentDetailComponent implements OnInit {
   appointment: Appointment | null = null;
   loading = true;
+
+  get breadcrumbs(): BreadcrumbItem[] {
+    const items: BreadcrumbItem[] = [{ label: 'Rendez-vous', link: '/appointments' }];
+    if (this.appointment) {
+      const d = new Date(this.appointment.startTime);
+      items.push({ label: `${this.appointment.clientFullName} — ${d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' })}` });
+    }
+    return items;
+  }
   error = '';
   creatingQuote = false;
   creatingRepairOrder = false;

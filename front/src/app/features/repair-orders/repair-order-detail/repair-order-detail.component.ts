@@ -9,12 +9,13 @@ import { AuthService } from '../../../core/services/auth.service';
 import { RepairOrder } from '../../../core/models/repair-order.model';
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
 import { ModalComponent } from '../../../shared/components/modal/modal.component';
+import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/breadcrumb/breadcrumb.component';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 
 @Component({
   selector: 'app-repair-order-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, SpinnerComponent, ModalComponent],
+  imports: [CommonModule, FormsModule, RouterLink, SpinnerComponent, ModalComponent, BreadcrumbComponent],
   templateUrl: './repair-order-detail.component.html',
   styleUrl: './repair-order-detail.component.scss'
 })
@@ -31,6 +32,12 @@ export class RepairOrderDetailComponent implements OnInit {
 
   repairOrder: RepairOrder | null = null;
   loading = true;
+
+  get breadcrumbs(): BreadcrumbItem[] {
+    const items: BreadcrumbItem[] = [{ label: 'Ordres de réparation', link: '/repair-orders' }];
+    if (this.repairOrder) items.push({ label: this.repairOrder.orderNumber });
+    return items;
+  }
   updatingStatus = false;
   creatingInvoice = false;
   duplicating = false;

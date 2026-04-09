@@ -1,6 +1,8 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { forkJoin } from 'rxjs';
+import { catchError, of } from 'rxjs';
 import { ClientPortalService } from '../../../core/services/client-portal.service';
 
 @Component({
@@ -14,18 +16,27 @@ export class PortalDashboardComponent implements OnInit {
   private portalService = inject(ClientPortalService);
 
   dashboard: any = null;
+  vehicles: any[] = [];
   loading = true;
 
   readonly statusLabels: Record<string, string> = {
-    PENDING: 'En attente', CONFIRMED: 'Confirme', IN_PROGRESS: 'En cours',
-    COMPLETED: 'Termine', CANCELLED: 'Annule',
-    WAITING_PARTS: 'Attente pieces', INVOICED: 'Facture',
-    DRAFT: 'Brouillon', ISSUED: 'Emise', PAID: 'Payee', OVERDUE: 'En retard'
+    PENDING: 'En attente', CONFIRMED: 'Confirmé', IN_PROGRESS: 'En cours',
+    COMPLETED: 'Terminé', CANCELLED: 'Annulé',
+    WAITING_PARTS: 'Attente pièces', INVOICED: 'Facturé',
+    DRAFT: 'Brouillon', ISSUED: 'Émise', PAID: 'Payée',
+    OVERDUE: 'En retard', PARTIALLY_PAID: 'Acompte versé'
   };
 
   ngOnInit(): void {
-    this.portalService.getDashboard().subscribe({
-      next: (data) => { this.dashboard = data; this.loading = false; },
+    forkJoin({
+      dashboard: this.portalService.getDashboard().pipe(catchError(() => of(null))),
+      vehicles: this.portalService.getVehicles().pipe(catchError(() => of([])))
+    }).subscribe({
+      next: ({ dashboard, vehicles }) => {
+        this.dashboard = dashboard;
+        this.vehicles = vehicles || [];
+        this.loading = false;
+      },
       error: () => { this.loading = false; }
     });
   }
@@ -33,7 +44,10 @@ export class PortalDashboardComponent implements OnInit {
   getAlerts(): { type: 'urgent' | 'info'; icon: string; message: string; link?: any[] }[] {
     if (!this.dashboard) return [];
     const alerts: { type: 'urgent' | 'info'; icon: string; message: string; link?: any[] }[] = [];
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
 
+    // Overdue invoices
     const overdueInvoices = (this.dashboard.unpaidInvoices || []).filter((inv: any) => inv.status === 'OVERDUE');
     if (overdueInvoices.length === 1) {
       alerts.push({ type: 'urgent', icon: '⚠️', message: `Vous avez une facture en retard de paiement (${overdueInvoices[0].invoiceNumber}).`, link: ['/mon-espace/factures', overdueInvoices[0].id] });
@@ -41,11 +55,39 @@ export class PortalDashboardComponent implements OnInit {
       alerts.push({ type: 'urgent', icon: '⚠️', message: `${overdueInvoices.length} factures sont en retard de paiement.`, link: ['/mon-espace/factures'] });
     }
 
+    // Repair orders waiting for parts
     const waitingOrders = (this.dashboard.activeRepairOrders || []).filter((ro: any) => ro.status === 'WAITING_PARTS');
     for (const ro of waitingOrders) {
       alerts.push({ type: 'info', icon: '🔧', message: `Votre véhicule (${ro.orderNumber}) est en attente de pièces. Vous serez notifié dès la reprise.`, link: ['/mon-espace/reparations', ro.id] });
     }
 
+    // Vehicle CT / service date alerts
+    for (const v of this.vehicles) {
+      const vehicleName = [v.brand, v.model].filter(Boolean).join(' ') || v.registrationNumber || 'Véhicule';
+      if (v.nextMotDate) {
+        const motDate = new Date(v.nextMotDate);
+        const diffDays = Math.ceil((motDate.getTime() - today.getTime()) / 86400000);
+        if (diffDays < 0) {
+          alerts.push({ type: 'urgent', icon: '🚨', message: `Contrôle technique dépassé pour ${vehicleName} (échéance : ${this.formatDate(motDate)}).`, link: ['/mon-espace/vehicules'] });
+        } else if (diffDays <= 60) {
+          alerts.push({ type: 'info', icon: '🔔', message: `Contrôle technique de ${vehicleName} dans ${diffDays} jour${diffDays > 1 ? 's' : ''} (${this.formatDate(motDate)}).`, link: ['/mon-espace/vehicules'] });
+        }
+      }
+      if (v.nextServiceDate) {
+        const serviceDate = new Date(v.nextServiceDate);
+        const diffDays = Math.ceil((serviceDate.getTime() - today.getTime()) / 86400000);
+        if (diffDays < 0) {
+          alerts.push({ type: 'urgent', icon: '🛠️', message: `Révision dépassée pour ${vehicleName} (échéance : ${this.formatDate(serviceDate)}).`, link: ['/mon-espace/vehicules'] });
+        } else if (diffDays <= 60) {
+          alerts.push({ type: 'info', icon: '🛠️', message: `Révision de ${vehicleName} dans ${diffDays} jour${diffDays > 1 ? 's' : ''} (${this.formatDate(serviceDate)}).`, link: ['/mon-espace/vehicules'] });
+        }
+      }
+    }
+
     return alerts;
+  }
+
+  private formatDate(d: Date): string {
+    return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
   }
 }

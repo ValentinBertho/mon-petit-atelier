@@ -19,10 +19,12 @@ import { AuthService } from '../../../core/services/auth.service';
 import { Vehicle } from '../../../core/models/vehicle.model';
 import { RepairOrder } from '../../../core/models/repair-order.model';
 
+import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/breadcrumb/breadcrumb.component';
+
 @Component({
   selector: 'app-vehicle-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, BreadcrumbComponent],
   templateUrl: './vehicle-detail.component.html',
   styleUrls: ['./vehicle-detail.component.scss']
 })
@@ -35,6 +37,15 @@ export class VehicleDetailComponent implements OnInit {
 
   vehicle: Vehicle | null = null;
   repairOrders: RepairOrder[] = [];
+
+  get breadcrumbs(): BreadcrumbItem[] {
+    const items: BreadcrumbItem[] = [{ label: 'Véhicules', link: '/vehicles' }];
+    if (this.vehicle) {
+      const label = [this.vehicle.brand, this.vehicle.model].filter(Boolean).join(' ') || this.vehicle.registrationNumber || 'Détail';
+      items.push({ label });
+    }
+    return items;
+  }
   history: any = { appointments: [], repairOrders: [], invoices: [] };
 
   loading = true;

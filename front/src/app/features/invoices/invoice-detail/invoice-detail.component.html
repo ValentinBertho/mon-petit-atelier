@@ -3,9 +3,9 @@
 }
 
 @if (!loading && invoice) {
+  <app-breadcrumb [items]="breadcrumbs"></app-breadcrumb>
   <div class="detail-page">
   <div class="detail-header card">
-    <a routerLink="/invoices" class="back-link">← Factures</a>
     <h1 class="detail-number">{{ invoice.invoiceNumber }}</h1>
     <span [class]="getStatusBadgeClass(invoice.status)">{{ getStatusLabel(invoice.status) }}</span>
     <div class="detail-meta"><strong>{{ invoice.clientFullName }}</strong></div>

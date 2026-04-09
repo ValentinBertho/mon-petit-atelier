@@ -44,6 +44,27 @@ table {
 .apt-list-mobile  { display: none; }
 .apt-list-desktop { display: block; }
 
+// ── Swipe hint bar (mobile only) ─────────────────────────────────────────────
+.swipe-hint {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .swipe-hint {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 14px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    background: var(--bg-sunken);
+    border-bottom: 1px solid var(--border);
+    user-select: none;
+    pointer-events: none;
+  }
+  .swipe-hint-left  { color: var(--primary); }
+  .swipe-hint-right { color: var(--text-muted); }
+}
+
 // ── Mobile appointment card ──────────────────────────────────────────────────
 .apt-card {
   background: var(--bg-raised);

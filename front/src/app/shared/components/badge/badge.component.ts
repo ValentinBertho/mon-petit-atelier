@@ -4,8 +4,8 @@ import { CommonModule } from '@angular/common';
 export type BadgeVariant =
   | 'pending' | 'confirmed' | 'in-progress' | 'completed' | 'cancelled'
   | 'draft' | 'sent' | 'accepted' | 'refused' | 'expired'
-  | 'issued' | 'paid' | 'overdue'
-  | 'invoiced' | 'waiting-parts'
+  | 'issued' | 'paid' | 'overdue' | 'partially-paid'
+  | 'invoiced' | 'waiting-parts' | 'open'
   | 'success' | 'warning' | 'danger' | 'info' | 'default';
 
 @Component({

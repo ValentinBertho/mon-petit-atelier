@@ -14,12 +14,13 @@ import { Quote } from '../../../core/models/quote.model';
 import { Invoice } from '../../../core/models/invoice.model';
 
 import { InternalNotesComponent } from '../../../shared/components/internal-notes/internal-notes.component';
+import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/breadcrumb/breadcrumb.component';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 
 @Component({
   selector: 'app-client-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, InternalNotesComponent],
+  imports: [CommonModule, RouterLink, InternalNotesComponent, BreadcrumbComponent],
   templateUrl: './client-detail.component.html',
   styleUrl: './client-detail.component.scss'
 })
@@ -36,6 +37,12 @@ export class ClientDetailComponent implements OnInit {
 
   client: Client | null = null;
   vehicles: Vehicle[] = [];
+
+  get breadcrumbs(): BreadcrumbItem[] {
+    const items: BreadcrumbItem[] = [{ label: 'Clients', link: '/clients' }];
+    if (this.client) items.push({ label: `${this.client.firstName} ${this.client.lastName}` });
+    return items;
+  }
   repairOrders: RepairOrder[] = [];
   quotes: Quote[] = [];
   invoices: Invoice[] = [];

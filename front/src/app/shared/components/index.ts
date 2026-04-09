@@ -1,4 +1,5 @@
 // Shared UI Components
+export * from './breadcrumb/breadcrumb.component';
 export * from './card/card.component';
 export * from './badge/badge.component';
 export * from './stat-card/stat-card.component';
