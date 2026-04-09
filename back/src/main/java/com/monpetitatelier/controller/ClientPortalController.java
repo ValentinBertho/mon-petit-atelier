@@ -138,20 +138,85 @@ public class ClientPortalController {
     public ResponseEntity<List<Map<String, Object>>> getVehicles(@AuthenticationPrincipal UserPrincipal principal) {
         Client client = getClientByUser(principal);
         List<Vehicle> vehicles = vehicleRepository.findByClientId(client.getId());
-        List<Map<String, Object>> result = vehicles.stream().map(v -> {
-            Map<String, Object> map = new LinkedHashMap<>();
-            map.put("id", v.getId());
-            map.put("registrationNumber", v.getRegistrationNumber());
-            map.put("brand", v.getBrand());
-            map.put("model", v.getModel());
-            map.put("year", v.getYear());
-            map.put("fuelType", v.getFuelType());
-            map.put("mileage", v.getMileage());
-            map.put("nextMotDate", v.getNextMotDate());
-            map.put("nextServiceDate", v.getNextServiceDate());
-            return map;
-        }).collect(Collectors.toList());
+        List<Map<String, Object>> result = vehicles.stream()
+                .filter(v -> !v.isArchived())
+                .map(this::buildVehicleMap)
+                .collect(Collectors.toList());
         return ResponseEntity.ok(result);
+    }
+
+    // POST /client-portal/vehicles - Create a new vehicle for the client
+    @PostMapping("/vehicles")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> createVehicle(@AuthenticationPrincipal UserPrincipal principal,
+                                                              @RequestBody Map<String, Object> request) {
+        Client client = getClientByUser(principal);
+        Garage garage = client.getGarages().stream().findFirst()
+                .orElseThrow(() -> new ResourceNotFoundException("Garage", "client", client.getId()));
+
+        Vehicle vehicle = new Vehicle();
+        vehicle.setClient(client);
+        vehicle.setGarage(garage);
+        applyVehicleFields(vehicle, request);
+
+        Vehicle saved = vehicleRepository.save(vehicle);
+        return ResponseEntity.status(HttpStatus.CREATED).body(buildVehicleMap(saved));
+    }
+
+    // PUT /client-portal/vehicles/{id} - Update a vehicle owned by the client
+    @PutMapping("/vehicles/{id}")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> updateVehicle(@AuthenticationPrincipal UserPrincipal principal,
+                                                              @PathVariable UUID id,
+                                                              @RequestBody Map<String, Object> request) {
+        Client client = getClientByUser(principal);
+        Vehicle vehicle = vehicleRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicle", "id", id));
+
+        if (!vehicle.getClient().getId().equals(client.getId())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("error", "Vous n'êtes pas autorisé à modifier ce véhicule"));
+        }
+
+        applyVehicleFields(vehicle, request);
+        Vehicle saved = vehicleRepository.save(vehicle);
+        return ResponseEntity.ok(buildVehicleMap(saved));
+    }
+
+    private void applyVehicleFields(Vehicle vehicle, Map<String, Object> request) {
+        if (request.containsKey("registrationNumber")) vehicle.setRegistrationNumber((String) request.get("registrationNumber"));
+        if (request.containsKey("serialNumber")) vehicle.setSerialNumber((String) request.get("serialNumber"));
+        if (request.containsKey("brand")) vehicle.setBrand((String) request.get("brand"));
+        if (request.containsKey("model")) vehicle.setModel((String) request.get("model"));
+        if (request.containsKey("year") && request.get("year") != null) vehicle.setYear(((Number) request.get("year")).intValue());
+        if (request.containsKey("fuelType")) vehicle.setFuelType((String) request.get("fuelType"));
+        if (request.containsKey("mileage") && request.get("mileage") != null) vehicle.setMileage(((Number) request.get("mileage")).intValue());
+        if (request.containsKey("notes")) vehicle.setNotes((String) request.get("notes"));
+        if (request.containsKey("vin")) vehicle.setVin((String) request.get("vin"));
+        if (request.containsKey("vehicleType") && request.get("vehicleType") != null) {
+            try { vehicle.setVehicleType(com.monpetitatelier.entity.enums.VehicleType.valueOf((String) request.get("vehicleType"))); } catch (IllegalArgumentException ignored) {}
+        }
+        if (request.containsKey("nextMotDate") && request.get("nextMotDate") != null && !((String) request.get("nextMotDate")).isBlank())
+            vehicle.setNextMotDate(LocalDate.parse((String) request.get("nextMotDate")));
+        if (request.containsKey("nextServiceDate") && request.get("nextServiceDate") != null && !((String) request.get("nextServiceDate")).isBlank())
+            vehicle.setNextServiceDate(LocalDate.parse((String) request.get("nextServiceDate")));
+    }
+
+    private Map<String, Object> buildVehicleMap(Vehicle v) {
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("id", v.getId());
+        map.put("vehicleType", v.getVehicleType() != null ? v.getVehicleType().name() : "AUTO");
+        map.put("registrationNumber", v.getRegistrationNumber());
+        map.put("serialNumber", v.getSerialNumber());
+        map.put("brand", v.getBrand());
+        map.put("model", v.getModel());
+        map.put("year", v.getYear());
+        map.put("fuelType", v.getFuelType());
+        map.put("mileage", v.getMileage());
+        map.put("notes", v.getNotes());
+        map.put("nextMotDate", v.getNextMotDate());
+        map.put("nextServiceDate", v.getNextServiceDate());
+        return map;
     }
 
     // PATCH /client-portal/vehicles/{id}/archive - Archive vehicle (soft delete by client)

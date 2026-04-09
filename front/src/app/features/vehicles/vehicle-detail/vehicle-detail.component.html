@@ -199,6 +199,11 @@
   </div>
 }
 
+<!-- Internal notes -->
+@if (!loading && vehicle) {
+  <app-internal-notes entityType="VEHICLE" [entityId]="vehicle.id"></app-internal-notes>
+}
+
 <!-- Not found -->
 @if (!loading && !vehicle && !error) {
   <div class="card">

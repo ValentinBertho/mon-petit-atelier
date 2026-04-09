@@ -85,12 +85,14 @@
       @if (currentUser?.role === 'GARAGE_OWNER') {
         <div class="nav-section-label">Gestion</div>
 
+        @if (hasMechanics) {
         <a class="nav-item" routerLink="/owner/planning-mecaniciens" routerLinkActive="active" (click)="closeMobileSidebar()">
           <span class="nav-icon">
             <svg viewBox="0 0 24 24"><path d="M3 21v-2a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v2"/><circle cx="8" cy="8" r="4"/><path d="M14 21v-2a4 4 0 0 1 4-4h2"/><circle cx="18" cy="8" r="3"/></svg>
           </span>
           <span class="nav-label">Planning m&#233;canos</span>
         </a>
+        }
 
         <a class="nav-item" routerLink="/owner/demandes-en-attente" routerLinkActive="active" (click)="closeMobileSidebar()">
           <span class="nav-icon">
@@ -326,11 +328,66 @@
 </ng-template>
 
 <!-- Bouton support flottant -->
-<a href="mailto:valentin.bertho@gmail.com?subject=[Support] " class="support-fab" title="Signaler un bug ou poser une question">
+@if (isLoggedIn && !isPublicRoute) {
+<button class="support-fab" (click)="openSupportPanel()" title="Aide & support" type="button">
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
   </svg>
-</a>
+</button>
+}
+
+<!-- Support panel -->
+@if (supportPanelOpen) {
+<div class="support-backdrop" (click)="closeSupportPanel()"></div>
+<div class="support-panel" [class.open]="supportPanelOpen">
+  <div class="support-panel-header">
+    <h3>Aide &amp; Support</h3>
+    <button class="support-panel-close" (click)="closeSupportPanel()" type="button">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
+  @if (!supportSent) {
+  <div class="support-panel-body">
+    <p class="support-intro">Une question ou un problème ? Envoyez-nous un message, nous vous répondrons rapidement.</p>
+
+    <div class="form-group">
+      <label>Type</label>
+      <select class="form-control" [(ngModel)]="supportForm.type" name="supportType">
+        <option value="bug">Signaler un bug</option>
+        <option value="question">Poser une question</option>
+        <option value="feature">Suggérer une amélioration</option>
+        <option value="other">Autre</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Sujet</label>
+      <input type="text" class="form-control" [(ngModel)]="supportForm.subject" name="supportSubject" placeholder="Ex. Erreur sur la page factures" />
+    </div>
+
+    <div class="form-group">
+      <label>Message</label>
+      <textarea class="form-control" [(ngModel)]="supportForm.message" name="supportMessage" rows="4" placeholder="Décrivez votre problème ou question..."></textarea>
+    </div>
+
+    <button class="btn btn-primary btn-block" type="button" (click)="sendSupport()" [disabled]="supportSending || !supportForm.subject || !supportForm.message">
+      <span class="spinner spinner-sm" *ngIf="supportSending"></span>
+      {{ supportSending ? 'Envoi...' : 'Envoyer le message' }}
+    </button>
+  </div>
+  } @else {
+  <div class="support-panel-body support-success">
+    <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--success, #16a34a); margin-bottom: 12px;">
+      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+    </svg>
+    <p><strong>Message envoyé !</strong></p>
+    <p>Nous vous répondrons à l'adresse e-mail de votre compte.</p>
+    <button class="btn btn-secondary" type="button" (click)="closeSupportPanel()" style="margin-top: 16px;">Fermer</button>
+  </div>
+  }
+</div>
+}
 
 <!-- Toast Notifications -->
 <app-toast-container></app-toast-container>

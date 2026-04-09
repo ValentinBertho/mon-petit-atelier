@@ -1118,6 +1118,7 @@ $sidebar-width: 252px;
   text-decoration: none;
   transition: transform 0.15s, box-shadow 0.15s;
   border: 1px solid rgba(255,255,255,0.1);
+  cursor: pointer;
 
   &:hover {
     transform: scale(1.08);
@@ -1127,4 +1128,115 @@ $sidebar-width: 252px;
   @media (min-width: 769px) {
     bottom: 24px;
   }
+}
+
+.support-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.3);
+  z-index: 399;
+  animation: fadeIn 0.2s ease;
+}
+
+.support-panel {
+  position: fixed;
+  bottom: 0;
+  right: 0;
+  width: 380px;
+  max-width: 100vw;
+  max-height: 90vh;
+  background: var(--bg);
+  border-radius: 16px 0 0 0;
+  box-shadow: -4px -4px 32px rgba(0,0,0,0.18);
+  z-index: 400;
+  display: flex;
+  flex-direction: column;
+  animation: slideInPanel 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  overflow: hidden;
+
+  @media (max-width: 480px) {
+    width: 100vw;
+    border-radius: 16px 16px 0 0;
+  }
+}
+
+@keyframes slideInPanel {
+  from { transform: translateY(20px); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.support-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+
+  h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    margin: 0;
+  }
+}
+
+.support-panel-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  &:hover { color: var(--text); background: var(--bg-sunken); }
+}
+
+.support-panel-body {
+  padding: 20px;
+  overflow-y: auto;
+  flex: 1;
+
+  .form-group {
+    margin-bottom: 14px;
+
+    label {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+  }
+
+  .btn-block {
+    width: 100%;
+    margin-top: 8px;
+    justify-content: center;
+  }
+}
+
+.support-intro {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+.support-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 20px;
+
+  p { color: var(--text-muted); font-size: 0.875rem; margin: 4px 0; }
+  p strong { color: var(--text); }
 }

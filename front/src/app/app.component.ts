@@ -1,34 +1,53 @@
 import { Component, HostListener, inject, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterOutlet, RouterLink, RouterLinkActive, Router } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
 import { AuthService } from './core/services/auth.service';
 import { NotificationService } from './core/services/notification.service';
 import { PushNotificationService } from './core/services/push-notification.service';
+import { MechanicService } from './core/services/mechanic.service';
+import { ToastService } from './shared/components/toast/toast.service';
 import { Notification } from './core/models/notification.model';
 import { AuthResponse } from './core/models/user.model';
 import { ToastContainerComponent } from './shared/components/toast/toast.component';
 import { CookieBannerComponent } from './shared/components/cookie-banner/cookie-banner.component';
 import { PwaInstallBannerComponent } from './shared/components/pwa-install-banner/pwa-install-banner.component';
 import { interval, Subscription } from 'rxjs';
+import { NavigationEnd } from '@angular/router';
+import { filter } from 'rxjs/operators';
+import { environment } from '../environments/environment';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, ToastContainerComponent, CookieBannerComponent, PwaInstallBannerComponent],
+  imports: [CommonModule, FormsModule, RouterOutlet, RouterLink, RouterLinkActive, ToastContainerComponent, CookieBannerComponent, PwaInstallBannerComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
 export class AppComponent implements OnInit, OnDestroy {
   authService = inject(AuthService);
   private router = inject(Router);
+  private http = inject(HttpClient);
   private notificationService = inject(NotificationService);
   private pushService = inject(PushNotificationService);
+  private mechanicService = inject(MechanicService);
+  private toastService = inject(ToastService);
 
   mobileSidebarOpen = false;
   userDropdownOpen = false;
   notificationPanelOpen = false;
   unreadCount = 0;
   recentNotifications: Notification[] = [];
+
+  // Mechanic planning visibility
+  hasMechanics = false;
+
+  // Support panel
+  supportPanelOpen = false;
+  supportSent = false;
+  supportSending = false;
+  supportForm = { type: 'bug', subject: '', message: '' };
 
   private pollSub?: Subscription;
 
@@ -61,6 +80,7 @@ export class AppComponent implements OnInit, OnDestroy {
       this.startPolling();
       const token = this.authService.getToken();
       if (token) this.notificationService.connectSse(token);
+      this.loadMechanicCount();
     }
 
     this.authService.currentUser$.subscribe(user => {
@@ -70,8 +90,10 @@ export class AppComponent implements OnInit, OnDestroy {
         this.pushService.subscribeIfSupported();
         const token = this.authService.getToken();
         if (token) this.notificationService.connectSse(token);
+        this.loadMechanicCount();
       } else {
         this.unreadCount = 0;
+        this.hasMechanics = false;
         this.stopPolling();
         this.notificationService.disconnectSse();
       }
@@ -80,6 +102,15 @@ export class AppComponent implements OnInit, OnDestroy {
     // React to real-time SSE notifications
     this.notificationService.sseNotification$.subscribe(() => {
       this.loadUnreadCount();
+    });
+
+    // Reload mechanic count when leaving settings (user may have added a mechanic)
+    this.router.events.pipe(
+      filter(e => e instanceof NavigationEnd)
+    ).subscribe((e: any) => {
+      if (this.currentUser?.role === 'GARAGE_OWNER' && (e.url?.includes('/settings') || e.previousNavigation?.finalUrl?.toString().includes('/settings'))) {
+        this.loadMechanicCount();
+      }
     });
   }
 
@@ -173,6 +204,42 @@ export class AppComponent implements OnInit, OnDestroy {
     this.router.navigate(['/login']);
   }
 
+  openSupportPanel(): void {
+    this.supportPanelOpen = true;
+    this.supportSent = false;
+    this.supportForm = { type: 'bug', subject: '', message: '' };
+  }
+
+  closeSupportPanel(): void {
+    this.supportPanelOpen = false;
+  }
+
+  sendSupport(): void {
+    if (!this.supportForm.subject || !this.supportForm.message) return;
+    this.supportSending = true;
+    const user = this.currentUser;
+    const typeLabels: Record<string, string> = { bug: 'Bug', question: 'Question', feature: 'Suggestion', other: 'Autre' };
+    const body = {
+      to: 'valentin.bertho@gmail.com',
+      subject: `[Support][${typeLabels[this.supportForm.type] || this.supportForm.type}] ${this.supportForm.subject}`,
+      html: `<p><b>De :</b> ${user?.firstName || ''} ${user?.lastName || ''} (${user?.email || ''})</p>
+             <p><b>Type :</b> ${typeLabels[this.supportForm.type] || this.supportForm.type}</p>
+             <p><b>Sujet :</b> ${this.supportForm.subject}</p>
+             <p><b>Message :</b></p><p>${this.supportForm.message.replace(/\n/g, '<br>')}</p>`
+    };
+    this.http.post(`${environment.apiUrl}/support/contact`, body).subscribe({
+      next: () => { this.supportSending = false; this.supportSent = true; },
+      error: () => {
+        this.supportSending = false;
+        // Fallback: open mailto
+        const subject = encodeURIComponent(body.subject);
+        const bodyText = encodeURIComponent(`${this.supportForm.message}\n\n-- ${user?.firstName} ${user?.lastName} (${user?.email})`);
+        window.open(`mailto:valentin.bertho@gmail.com?subject=${subject}&body=${bodyText}`);
+        this.supportSent = true;
+      }
+    });
+  }
+
   private loadUnreadCount(): void {
     this.notificationService.getUnreadCount().subscribe({
       next: (count) => this.unreadCount = count,
@@ -199,5 +266,16 @@ export class AppComponent implements OnInit, OnDestroy {
 
   private stopPolling(): void {
     this.pollSub?.unsubscribe();
+  }
+
+  private loadMechanicCount(): void {
+    const user = this.currentUser;
+    if (user?.role !== 'GARAGE_OWNER') return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.mechanicService.getMechanics(garageId).subscribe({
+      next: (list) => this.hasMechanics = list.length > 0,
+      error: () => this.hasMechanics = false
+    });
   }
 }
