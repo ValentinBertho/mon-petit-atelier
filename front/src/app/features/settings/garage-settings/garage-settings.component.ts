@@ -15,6 +15,7 @@ import { AutomationSettingsComponent } from '../automation-settings/automation-s
 import { InspectionTemplateSettingsComponent } from '../inspection-template-settings/inspection-template-settings.component';
 import { OrTemplateSettingsComponent } from '../or-template-settings/or-template-settings.component';
 import { NotificationsLogComponent } from '../notifications-log/notifications-log.component';
+import { MessageTemplatesSettingsComponent } from '../message-templates-settings/message-templates-settings.component';
 
 @Component({
   selector: 'app-garage-settings',
@@ -22,7 +23,7 @@ import { NotificationsLogComponent } from '../notifications-log/notifications-lo
   imports: [CommonModule, ReactiveFormsModule, RouterLink, QRCodeModule,
     MechanicSettingsComponent, AvailabilitySettingsComponent, ClosureDaysComponent,
     AutomationSettingsComponent, InspectionTemplateSettingsComponent, OrTemplateSettingsComponent,
-    NotificationsLogComponent],
+    NotificationsLogComponent, MessageTemplatesSettingsComponent],
   templateUrl: './garage-settings.component.html',
   styleUrl: './garage-settings.component.scss'
 })

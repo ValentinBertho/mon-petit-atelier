@@ -126,7 +126,8 @@ export const routes: Routes = [
       { path: 'users/:id/edit', loadComponent: () => import('./features/admin/admin-user-form/admin-user-form.component').then(m => m.AdminUserFormComponent) },
       { path: 'garages', loadComponent: () => import('./features/admin/admin-garages/admin-garages.component').then(m => m.AdminGaragesComponent) },
       { path: 'workshop-requests', loadComponent: () => import('./features/admin/admin-workshop-requests/admin-workshop-requests.component').then(m => m.AdminWorkshopRequestsComponent) },
-      { path: 'logs', loadComponent: () => import('./features/admin/admin-logs/admin-logs.component').then(m => m.AdminLogsComponent) }
+      { path: 'logs', loadComponent: () => import('./features/admin/admin-logs/admin-logs.component').then(m => m.AdminLogsComponent) },
+      { path: 'communications', loadComponent: () => import('./features/admin/admin-communications/admin-communications.component').then(m => m.AdminCommunicationsComponent) }
     ]
   },
   {

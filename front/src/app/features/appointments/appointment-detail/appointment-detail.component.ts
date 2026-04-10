@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -7,6 +7,7 @@ import { QuoteService } from '../../../core/services/quote.service';
 import { RepairOrderService } from '../../../core/services/repair-order.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { MechanicService } from '../../../core/services/mechanic.service';
+import { MessageTemplateService } from '../../../core/services/message-template.service';
 import { Appointment } from '../../../core/models/appointment.model';
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
 import { BadgeComponent } from '../../../shared/components/badge/badge.component';
@@ -56,14 +57,8 @@ export class AppointmentDetailComponent implements OnInit {
   messages: any[] = [];
   newMessage = '';
 
-  readonly messageTemplates = [
-    'Votre rendez-vous est confirmé. À bientôt !',
-    'Les travaux sont en cours sur votre véhicule.',
-    'Votre véhicule est prêt, vous pouvez venir le récupérer.',
-    'Nous avons besoin de pièces supplémentaires. Délai estimé : 2 à 3 jours.',
-    'Un devis vous a été envoyé par email, merci de le consulter.',
-    'Pouvez-vous nous rappeler au sujet de votre véhicule ?',
-  ];
+  private messageTemplateService = inject(MessageTemplateService);
+  get messageTemplates(): string[] { return this.messageTemplateService.getTemplates(); }
 
   constructor(
     private route: ActivatedRoute,

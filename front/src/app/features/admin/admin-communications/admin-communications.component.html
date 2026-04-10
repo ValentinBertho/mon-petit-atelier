@@ -1,0 +1,159 @@
+<div class="page-header">
+  <div>
+    <h1>Communications</h1>
+    <p class="subtitle">Journal des emails et SMS par garage</p>
+  </div>
+  <div class="actions">
+    <a routerLink="/admin/dashboard" class="btn btn-secondary">Retour</a>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="comm-tabs">
+  <button class="comm-tab" [class.active]="activeTab === 'email'" (click)="activeTab = 'email'" type="button">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+    Emails
+  </button>
+  <button class="comm-tab" [class.active]="activeTab === 'sms'" (click)="activeTab = 'sms'" type="button">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    SMS
+  </button>
+</div>
+
+<!-- EMAIL TAB -->
+@if (activeTab === 'email') {
+  <!-- Stats cards -->
+  @if (loadingStats) {
+    <app-spinner [center]="true"></app-spinner>
+  } @else {
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num">{{ totalEmailsThisMonth }}</div>
+      <div class="stat-lbl">Emails ce mois-ci</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">{{ totalEmailsSent }}</div>
+      <div class="stat-lbl">Envoyés (6 mois)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">{{ emailStats.length }}</div>
+      <div class="stat-lbl">Garages actifs</div>
+    </div>
+  </div>
+
+  <!-- Per-garage monthly table -->
+  <div class="card" style="margin-bottom: var(--sp-6);">
+    <div class="card-header"><h3>Compteurs par garage (6 derniers mois)</h3></div>
+    @if (emailStats.length === 0) {
+      <div class="empty-state"><p>Aucune donnée.</p></div>
+    } @else {
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Garage</th>
+            <th>Total 6 mois</th>
+            <th>Envoyés</th>
+            <th>Échecs</th>
+            @for (m of garageMonths; track m) {
+              <th>{{ m }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (g of emailStats; track g.garageId) {
+          <tr>
+            <td><strong>{{ g.garageName }}</strong></td>
+            <td>{{ g.totalLast6Months }}</td>
+            <td><span class="badge badge-COMPLETED">{{ g.sent }}</span></td>
+            <td><span class="badge" [class.badge-CANCELLED]="g.failed > 0">{{ g.failed }}</span></td>
+            @for (m of garageMonths; track m) {
+              <td>{{ g.perMonth?.[m] || 0 }}</td>
+            }
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </div>
+  }
+
+  <!-- Email log -->
+  <div class="card">
+    <div class="card-header">
+      <h3>Journal emails</h3>
+      <button class="btn btn-sm btn-ghost" (click)="loadEmailLog()" type="button">Rafraîchir</button>
+    </div>
+
+    <div class="log-filters">
+      <input type="text" class="form-control" [(ngModel)]="filterGarage" placeholder="Filtrer par garage ou destinataire..." style="max-width: 280px;" />
+      <select class="form-control" [(ngModel)]="filterStatus" style="max-width: 160px;">
+        <option value="">Tous les statuts</option>
+        <option value="SENT">Envoyé</option>
+        <option value="PENDING">En attente</option>
+        <option value="FAILED">Échec</option>
+      </select>
+    </div>
+
+    @if (loadingLog) {
+      <app-spinner [center]="true"></app-spinner>
+    } @else if (filteredLog.length === 0) {
+      <div class="empty-state"><p>Aucun email.</p></div>
+    } @else {
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Garage</th>
+            <th>Destinataire</th>
+            <th>Sujet</th>
+            <th>Statut</th>
+            <th>Essais</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (e of filteredLog; track e.id) {
+          <tr>
+            <td class="text-sm text-muted">{{ formatDate(e.createdAt) }}</td>
+            <td class="text-sm">{{ e.garageName }}</td>
+            <td class="text-sm">{{ e.recipient }}</td>
+            <td class="text-sm" style="max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ e.subject }}</td>
+            <td><span [class]="getStatusClass(e.status)">{{ getStatusLabel(e.status) }}</span></td>
+            <td class="text-sm text-muted">{{ e.attempts }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </div>
+}
+
+<!-- SMS TAB -->
+@if (activeTab === 'sms') {
+  <div class="card sms-placeholder">
+    <div class="empty-state">
+      <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="color: var(--text-muted); margin-bottom: 12px;">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+      <h3>SMS — Bientôt disponible</h3>
+      <p>L'envoi de SMS n'est pas encore activé sur la plateforme.<br>Le journal et les compteurs s'afficheront ici dès que le service sera opérationnel.</p>
+      <div class="sms-stats-preview">
+        <div class="stat-card">
+          <div class="stat-num">0</div>
+          <div class="stat-lbl">SMS ce mois-ci</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">0</div>
+          <div class="stat-lbl">SMS total</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">0,00 €</div>
+          <div class="stat-lbl">Coût estimé</div>
+        </div>
+      </div>
+    </div>
+  </div>
+}

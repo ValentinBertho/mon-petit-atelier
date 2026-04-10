@@ -32,7 +32,6 @@ export class MechanicSettingsComponent implements OnInit {
       firstName: ['', Validators.required],
       lastName: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(6)]],
       phone: ['']
     });
     this.loadMechanics();
@@ -72,7 +71,7 @@ export class MechanicSettingsComponent implements OnInit {
       next: () => {
         this.showForm = false;
         this.saving = false;
-        this.toastService.success('Mécanicien ajouté.');
+        this.toastService.success('Mécanicien ajouté. Un email lui a été envoyé pour créer son mot de passe.');
         this.loadMechanics();
       },
       error: (err: any) => {

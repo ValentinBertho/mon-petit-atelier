@@ -1,10 +1,14 @@
 package com.monpetitatelier.controller;
 
 import com.monpetitatelier.entity.User;
+import com.monpetitatelier.entity.VerificationToken;
+import com.monpetitatelier.entity.enums.TokenType;
 import com.monpetitatelier.entity.enums.UserRole;
 import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.repository.UserRepository;
+import com.monpetitatelier.service.EmailService;
+import com.monpetitatelier.service.VerificationTokenService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,6 +28,8 @@ public class MechanicController {
     private final UserRepository userRepository;
     private final GarageRepository garageRepository;
     private final PasswordEncoder passwordEncoder;
+    private final VerificationTokenService verificationTokenService;
+    private final EmailService emailService;
 
     @GetMapping
     public ResponseEntity<List<Map<String, Object>>> listMechanics(@PathVariable UUID garageId) {
@@ -38,9 +44,17 @@ public class MechanicController {
         var garage = garageRepository.findById(garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
 
+        // Check email not already taken
+        if (userRepository.findByEmail(request.get("email")).isPresent()) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("error", "Un compte avec cet email existe déjà"));
+        }
+
+        // Create mechanic with a locked temporary password — will be set via first-connection email
+        String tempPassword = passwordEncoder.encode(UUID.randomUUID().toString());
         User mechanic = User.builder()
                 .email(request.get("email"))
-                .password(passwordEncoder.encode(request.get("password")))
+                .password(tempPassword)
                 .firstName(request.get("firstName"))
                 .lastName(request.get("lastName"))
                 .phone(request.getOrDefault("phone", null))
@@ -50,6 +64,11 @@ public class MechanicController {
                 .build();
 
         User saved = userRepository.save(mechanic);
+
+        // Send first-connection email so the mechanic can set their own password
+        VerificationToken token = verificationTokenService.createToken(saved, TokenType.FIRST_CONNECTION, 72);
+        emailService.sendFirstConnectionEmail(saved.getEmail(), saved.getFirstName(), token.getToken());
+
         return ResponseEntity.status(HttpStatus.CREATED).body(mapMechanic(saved));
     }
 

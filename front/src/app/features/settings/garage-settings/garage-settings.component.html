@@ -22,6 +22,7 @@
       <span class="tab-count" *ngIf="catalogItems.length > 0">{{ catalogItems.length }}</span>
     </button>
     <button class="tab-btn" [class.active]="activeTab === 'mechanics'" (click)="setTab('mechanics')" type="button">Mécaniciens</button>
+    <button class="tab-btn" [class.active]="activeTab === 'msg-templates'" (click)="setTab('msg-templates')" type="button">Modèles de messages</button>
     <button class="tab-btn" [class.active]="activeTab === 'availabilities'" (click)="setTab('availabilities')" type="button">Disponibilités</button>
     <button class="tab-btn" [class.active]="activeTab === 'closures'" (click)="setTab('closures')" type="button">Fermetures</button>
     <button class="tab-btn" [class.active]="activeTab === 'automations'" (click)="setTab('automations')" type="button">Automatisations</button>
@@ -333,6 +334,10 @@
 
   <div *ngIf="activeTab === 'mechanics'" class="embedded-settings">
     <app-mechanic-settings></app-mechanic-settings>
+  </div>
+
+  <div *ngIf="activeTab === 'msg-templates'" class="embedded-settings">
+    <app-message-templates-settings></app-message-templates-settings>
   </div>
 
   <div *ngIf="activeTab === 'availabilities'" class="embedded-settings">

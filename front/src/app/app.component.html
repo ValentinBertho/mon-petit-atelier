@@ -140,6 +140,12 @@
           </span>
           <span class="nav-label">Demandes</span>
         </a>
+        <a class="nav-item" routerLink="/admin/communications" routerLinkActive="active" (click)="closeMobileSidebar()">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </span>
+          <span class="nav-label">Communications</span>
+        </a>
       }
 
       @if (currentUser && currentUser.role === 'GARAGE_OWNER') {

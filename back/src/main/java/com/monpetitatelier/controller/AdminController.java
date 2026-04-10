@@ -2,8 +2,10 @@ package com.monpetitatelier.controller;
 
 import com.monpetitatelier.dto.request.CreateGarageRequest;
 import com.monpetitatelier.entity.AuditLog;
+import com.monpetitatelier.entity.EmailQueue;
 import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.User;
+import com.monpetitatelier.repository.EmailQueueRepository;
 import com.monpetitatelier.entity.enums.GarageType;
 import com.monpetitatelier.entity.enums.UserRole;
 import com.monpetitatelier.exception.ResourceNotFoundException;
@@ -65,6 +67,7 @@ public class AdminController {
     private final AppointmentRepository appointmentRepository;
     private final AuditLogRepository auditLogRepository;
     private final DatabaseResetService databaseResetService;
+    private final EmailQueueRepository emailQueueRepository;
 
     /**
      * Remet à zéro toute la base de données et réinjecte les données de test.
@@ -591,5 +594,69 @@ public class AdminController {
     public ResponseEntity<Void> restoreVehicle(@PathVariable UUID garageId, @PathVariable UUID id) {
         vehicleService.restoreVehicle(id, garageId);
         return ResponseEntity.noContent().build();
+    }
+
+    // ── Communications: Email log ───────────────────────────────────────────
+
+    /** Last 200 email queue entries across all garages */
+    @GetMapping("/email-log")
+    public ResponseEntity<List<Map<String, Object>>> getEmailLog() {
+        List<EmailQueue> entries = emailQueueRepository.findAll(
+                org.springframework.data.domain.PageRequest.of(0, 200,
+                        org.springframework.data.domain.Sort.by("createdAt").descending())
+        ).getContent();
+
+        Map<UUID, String> garageNames = new java.util.HashMap<>();
+        garageRepository.findAll().forEach(g -> garageNames.put(g.getId(), g.getName()));
+
+        List<Map<String, Object>> result = entries.stream().map(e -> {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("id", e.getId());
+            m.put("garageId", e.getGarageId());
+            m.put("garageName", e.getGarageId() != null ? garageNames.getOrDefault(e.getGarageId(), "—") : "Système");
+            m.put("recipient", e.getRecipient());
+            m.put("subject", e.getSubject());
+            m.put("status", e.getStatus().name());
+            m.put("attempts", e.getAttempts());
+            m.put("sentAt", e.getSentAt());
+            m.put("createdAt", e.getCreatedAt());
+            return m;
+        }).collect(Collectors.toList());
+        return ResponseEntity.ok(result);
+    }
+
+    /** Monthly email counter per garage for the last 6 months */
+    @GetMapping("/email-stats")
+    public ResponseEntity<List<Map<String, Object>>> getEmailStats() {
+        List<Garage> garages = garageRepository.findAll();
+        List<EmailQueue> all = emailQueueRepository.findAll();
+        java.time.LocalDateTime sixMonthsAgo = java.time.LocalDateTime.now().minusMonths(6);
+
+        List<Map<String, Object>> result = garages.stream().map(g -> {
+            List<EmailQueue> garageEmails = all.stream()
+                    .filter(e -> g.getId().equals(e.getGarageId()))
+                    .filter(e -> e.getCreatedAt() != null && e.getCreatedAt().isAfter(sixMonthsAgo))
+                    .collect(Collectors.toList());
+
+            // Count per month (key: YYYY-MM)
+            Map<String, Long> perMonth = garageEmails.stream().collect(
+                Collectors.groupingBy(
+                    e -> e.getCreatedAt().getYear() + "-" + String.format("%02d", e.getCreatedAt().getMonthValue()),
+                    Collectors.counting()
+                )
+            );
+            long sentCount = garageEmails.stream().filter(e -> "SENT".equals(e.getStatus().name())).count();
+            long failedCount = garageEmails.stream().filter(e -> "FAILED".equals(e.getStatus().name())).count();
+
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("garageId", g.getId());
+            m.put("garageName", g.getName());
+            m.put("totalLast6Months", garageEmails.size());
+            m.put("sent", sentCount);
+            m.put("failed", failedCount);
+            m.put("perMonth", perMonth);
+            return m;
+        }).collect(Collectors.toList());
+        return ResponseEntity.ok(result);
     }
 }
