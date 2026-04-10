@@ -1100,40 +1100,33 @@ $sidebar-width: 252px;
   }
 }
 
-// ── Support FAB ──────────────────────────────────────────────────────────────
-.support-fab {
-  position: fixed;
-  bottom: 88px;
-  left: 16px;        /* Left side on mobile — ne cache pas les actions droite */
-  right: auto;
-  z-index: 300;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--sidebar-bg);
-  color: #fff;
+// ── Support sidebar button ────────────────────────────────────────────────────
+.sidebar-support-btn {
   display: flex;
   align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.25);
-  text-decoration: none;
-  transition: transform 0.15s, box-shadow 0.15s;
-  border: 1px solid rgba(255,255,255,0.1);
+  gap: 9px;
+  width: calc(100% - 16px);
+  margin: 4px 8px 0;
+  padding: 7px 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 9px;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 0.8125rem;
+  font-weight: 500;
   cursor: pointer;
-  opacity: 0.85;
+  transition: background 140ms ease, color 140ms ease;
+  text-align: left;
 
-  &:hover {
-    transform: scale(1.08);
-    box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+  svg {
+    flex-shrink: 0;
+    opacity: 0.6;
   }
 
-  @media (min-width: 769px) {
-    bottom: 24px;
-    left: auto;
-    right: 24px;
-    opacity: 1;
-    width: 44px;
-    height: 44px;
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.75);
+    svg { opacity: 1; }
   }
 }
 

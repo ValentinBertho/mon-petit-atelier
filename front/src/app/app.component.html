@@ -140,6 +140,12 @@
           </span>
           <span class="nav-label">Demandes</span>
         </a>
+        <a class="nav-item" routerLink="/admin/logs" routerLinkActive="active" (click)="closeMobileSidebar()">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          </span>
+          <span class="nav-label">Journal</span>
+        </a>
         <a class="nav-item" routerLink="/admin/communications" routerLinkActive="active" (click)="closeMobileSidebar()">
           <span class="nav-icon">
             <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
@@ -157,6 +163,16 @@
       </a>}
 
     </nav>
+
+    <!-- Support link — intégré à la sidebar, visible desktop et mobile via menu -->
+    @if (isLoggedIn) {
+    <button class="sidebar-support-btn" (click)="openSupportPanel(); closeMobileSidebar()" type="button">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+      Aide &amp; Support
+    </button>
+    }
 
     <!-- Footer / user -->
     <div class="sidebar-footer">
@@ -333,14 +349,6 @@
   </div>
 </ng-template>
 
-<!-- Bouton support flottant -->
-@if (isLoggedIn && !isPublicRoute) {
-<button class="support-fab" (click)="openSupportPanel()" title="Aide & support" type="button">
-  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
-  </svg>
-</button>
-}
 
 <!-- Support panel -->
 @if (supportPanelOpen) {
