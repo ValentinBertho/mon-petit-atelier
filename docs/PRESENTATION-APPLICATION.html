@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mon Petit Atelier — Présentation de l'application</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      color: #1a1a2e;
+      background: #ffffff;
+      line-height: 1.65;
+    }
+    img { display: block; max-width: 100%; height: auto; }
+    a { color: #E8531A; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    :root {
+      --orange:     #E8531A;
+      --orange-lt:  #ff7a35;
+      --orange-bg:  #fff4ee;
+      --dark:       #0f172a;
+      --dark-2:     #1e293b;
+      --navy:       #1E3A8A;
+      --mid:        #475569;
+      --light:      #f8fafc;
+      --border:     #e2e8f0;
+      --green:      #16a34a;
+      --green-bg:   #f0fdf4;
+      --shadow:     0 4px 24px rgba(0,0,0,.08);
+      --shadow-lg:  0 12px 48px rgba(0,0,0,.12);
+    }
+
+    .container  { max-width: 960px; margin: 0 auto; padding: 0 32px; }
+    .section    { padding: 80px 0; }
+    .section-alt{ background: var(--light); }
+
+    h1, h2, h3 { line-height: 1.25; }
+    h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 800; margin-bottom: 16px; color: var(--dark); }
+    h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; color: var(--dark); }
+    p  { color: var(--mid); margin-bottom: 16px; }
+    p:last-child { margin-bottom: 0; }
+
+    .tag {
+      display: inline-block;
+      background: var(--orange-bg);
+      color: var(--orange);
+      font-size: .75rem; font-weight: 700;
+      letter-spacing: .08em; text-transform: uppercase;
+      padding: 4px 12px; border-radius: 99px; margin-bottom: 14px;
+    }
+
+    /* ── COVER ── */
+    .cover {
+      background: var(--dark);
+      color: #fff;
+      padding: 96px 0 80px;
+      position: relative; overflow: hidden;
+    }
+    .cover::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 60% at 80% 20%, rgba(232,83,26,.22) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 40% at 10% 80%, rgba(30,58,138,.30) 0%, transparent 50%);
+    }
+    .cover-inner { position: relative; max-width: 960px; margin: 0 auto; padding: 0 32px; }
+    .cover-logo  { display: flex; align-items: center; gap: 14px; margin-bottom: 52px; }
+    .logo-box {
+      width: 48px; height: 48px; background: var(--orange);
+      border-radius: 12px; display: flex; align-items: center;
+      justify-content: center; font-size: 1.5rem;
+    }
+    .logo-name { font-size: 1.25rem; font-weight: 800; color: #fff; }
+    .logo-sub  { font-size: .7rem; color: rgba(255,255,255,.5); letter-spacing: .1em; text-transform: uppercase; }
+    .cover-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.14);
+      color: rgba(255,255,255,.75); font-size: .8rem; font-weight: 600;
+      padding: 6px 16px; border-radius: 99px; margin-bottom: 22px;
+    }
+    .cover h1 {
+      font-size: clamp(2rem, 5vw, 3rem); font-weight: 800;
+      letter-spacing: -.03em; color: #fff; margin-bottom: 20px; line-height: 1.15;
+    }
+    .cover h1 span { color: var(--orange-lt); }
+    .cover-lead {
+      font-size: 1.1rem; color: rgba(255,255,255,.7);
+      max-width: 560px; margin-bottom: 40px; line-height: 1.75;
+    }
+    .cover-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 56px; }
+    .cover-pill {
+      background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12);
+      color: rgba(255,255,255,.85); font-size: .83rem; font-weight: 500;
+      padding: 7px 16px; border-radius: 99px;
+    }
+    .cover-pill::before { content: '✓  '; color: var(--orange-lt); }
+    .cover-meta { border-top: 1px solid rgba(255,255,255,.1); padding-top: 28px; color: rgba(255,255,255,.35); font-size: .78rem; }
+
+    /* ── STATS ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 20px; margin-top: 48px;
+    }
+    .stat-card {
+      background: #fff; border: 1px solid var(--border);
+      border-radius: 16px; padding: 28px 24px;
+      text-align: center; box-shadow: var(--shadow);
+    }
+    .stat-num  { font-size: 2.2rem; font-weight: 800; color: var(--orange); line-height: 1; margin-bottom: 8px; }
+    .stat-label{ font-size: .85rem; color: var(--mid); font-weight: 500; }
+
+    /* ── PROBLEM / SOLUTION ── */
+    .prob-sol-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 28px; margin-top: 48px;
+    }
+    .prob-card {
+      background: #fff; border: 1px solid var(--border);
+      border-radius: 16px; padding: 28px;
+    }
+    .prob-card.prob { border-top: 3px solid #ef4444; }
+    .prob-card.sol  { border-top: 3px solid #22c55e; }
+    .prob-card h3   { margin-bottom: 18px; }
+    .prob-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .prob-list li { display: flex; gap: 10px; align-items: flex-start; font-size: .88rem; color: var(--mid); }
+    .prob-list li .icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+
+    /* ── FEATURES GRID ── */
+    .features-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px; margin-top: 48px;
+    }
+    .feature-card {
+      background: #fff; border: 1px solid var(--border);
+      border-radius: 16px; padding: 28px;
+      box-shadow: var(--shadow);
+    }
+    .feature-card-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      background: var(--orange-bg); display: flex; align-items: center;
+      justify-content: center; font-size: 1.5rem; margin-bottom: 16px;
+    }
+    .feature-card h3 { margin-bottom: 8px; }
+    .feature-list { list-style: none; margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .feature-list li { display: flex; gap: 8px; align-items: flex-start; font-size: .85rem; color: var(--mid); }
+    .feature-list li::before { content: '→'; color: var(--orange); font-weight: 700; flex-shrink: 0; }
+
+    /* ── WORKFLOW ── */
+    .workflow-steps {
+      display: grid; grid-template-columns: repeat(6, 1fr);
+      gap: 0; margin-top: 48px; position: relative;
+    }
+    .workflow-step { text-align: center; padding: 24px 12px; position: relative; }
+    .workflow-step:not(:last-child)::after {
+      content: '→';
+      position: absolute; right: -10px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.3rem; color: var(--orange); font-weight: 700;
+    }
+    .w-icon {
+      width: 52px; height: 52px; background: var(--orange-bg);
+      border: 2px solid var(--orange); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; margin: 0 auto 12px;
+    }
+    .w-num   { font-size: .68rem; font-weight: 700; color: var(--orange); letter-spacing: .08em; text-transform: uppercase; }
+    .w-label { font-size: .82rem; font-weight: 700; color: var(--dark); margin-top: 4px; }
+    .w-sub   { font-size: .72rem; color: var(--mid); margin-top: 3px; }
+
+    /* ── SCREENSHOTS ── */
+    .screenshots-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 20px; margin-top: 40px;
+    }
+    .screen-wrap {
+      border-radius: 12px; overflow: hidden;
+      box-shadow: var(--shadow-lg); border: 1px solid var(--border);
+    }
+    .screen-wrap img { width: 100%; display: block; }
+    .screen-caption {
+      font-size: .75rem; color: var(--mid);
+      text-align: center; margin-top: 8px; font-style: italic;
+    }
+
+    /* ── SECURITY ── */
+    .security-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px; margin-top: 40px;
+    }
+    .security-item {
+      background: var(--green-bg); border: 1px solid #bbf7d0;
+      border-radius: 12px; padding: 20px;
+    }
+    .security-item .sec-icon { font-size: 1.4rem; margin-bottom: 10px; }
+    .security-item h3 { font-size: .95rem; margin-bottom: 6px; color: #15803d; }
+    .security-item p  { font-size: .82rem; color: #166534; margin: 0; }
+
+    /* ── ROLES ── */
+    .roles-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px; margin-top: 40px;
+    }
+    .role-card {
+      background: #fff; border: 1px solid var(--border);
+      border-radius: 14px; padding: 24px; text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .role-icon { font-size: 2rem; margin-bottom: 12px; }
+    .role-name { font-size: 1rem; font-weight: 700; color: var(--dark); margin-bottom: 8px; }
+    .role-desc { font-size: .83rem; color: var(--mid); }
+
+    /* ── FOOTER ── */
+    .footer {
+      background: var(--dark); color: rgba(255,255,255,.5);
+      padding: 40px 0; margin-top: 0; text-align: center;
+    }
+    .footer .footer-logo { font-size: 1.1rem; font-weight: 800; color: #fff; margin-bottom: 8px; }
+    .footer a { color: var(--orange-lt); }
+    .footer p { color: rgba(255,255,255,.4); font-size: .82rem; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 700px) {
+      .prob-sol-grid, .screenshots-grid { grid-template-columns: 1fr; }
+      .workflow-steps { grid-template-columns: repeat(2, 1fr); }
+      .workflow-step:not(:last-child)::after { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════ COVER -->
+<section class="cover">
+  <div class="cover-inner">
+    <div class="cover-logo">
+      <div class="logo-box">🔧</div>
+      <div>
+        <div class="logo-name">Mon Petit Atelier</div>
+        <div class="logo-sub">Application SaaS · Garages indépendants</div>
+      </div>
+    </div>
+
+    <div class="cover-badge">📋 Présentation de l'application · v0.13.0</div>
+
+    <h1>La gestion complète de votre garage,<br><span>enfin simple et digitale</span></h1>
+    <p class="cover-lead">
+      Mon Petit Atelier centralise toutes les opérations de votre atelier : rendez-vous en ligne,
+      ordres de réparation, devis, facturation PDF, portail client et communications automatisées.
+      En un seul outil, disponible 24h/24.
+    </p>
+
+    <div class="cover-pills">
+      <span class="cover-pill">Réservation en ligne 24h/24</span>
+      <span class="cover-pill">Devis &amp; facturation PDF</span>
+      <span class="cover-pill">Portail client self-service</span>
+      <span class="cover-pill">Ordres de réparation</span>
+      <span class="cover-pill">Notifications automatiques</span>
+      <span class="cover-pill">Conforme RGPD</span>
+    </div>
+
+    <div class="cover-meta">
+      Version 0.13.0 — Avril 2026 &nbsp;|&nbsp; Contact : <a href="mailto:valentin.bertho@gmail.com" style="color:var(--orange-lt)">valentin.bertho@gmail.com</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════ CHIFFRES CLÉS -->
+<section class="section">
+  <div class="container">
+    <div class="tag">En chiffres</div>
+    <h2>Une plateforme complète, conçue pour les professionnels</h2>
+    <p>Mon Petit Atelier couvre l'intégralité du cycle de vie d'une intervention automobile,
+       de la prise de rendez-vous jusqu'à la clôture de la facture.</p>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-num">13+</div>
+        <div class="stat-label">Modules fonctionnels</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">24/7</div>
+        <div class="stat-label">Réservation en ligne</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">100%</div>
+        <div class="stat-label">Conformité RGPD</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">0</div>
+        <div class="stat-label">Logiciel à installer</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════ PROBLÈME / SOLUTION -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="tag">Problématique</div>
+    <h2>Avant Mon Petit Atelier, la gestion c'était ça…</h2>
+
+    <div class="prob-sol-grid">
+      <div class="prob-card prob">
+        <h3>❌ Les problèmes d'avant</h3>
+        <ul class="prob-list">
+          <li><span class="icon">📅</span> Agenda papier, doubles réservations, oublis</li>
+          <li><span class="icon">📞</span> Clients qui appellent en dehors des heures d'ouverture</li>
+          <li><span class="icon">🗂️</span> Devis sur Word, factures sur Excel, OR sur papier</li>
+          <li><span class="icon">📧</span> Aucune confirmation automatique envoyée au client</li>
+          <li><span class="icon">🔍</span> Historique client introuvable en cas de retour</li>
+          <li><span class="icon">💸</span> Factures impayées sans suivi ni relance automatique</li>
+          <li><span class="icon">🚗</span> Aucun suivi des révisions ou du contrôle technique</li>
+        </ul>
+      </div>
+      <div class="prob-card sol">
+        <h3>✅ Avec Mon Petit Atelier</h3>
+        <ul class="prob-list">
+          <li><span class="icon">🌐</span> Planning en ligne, créneaux calculés automatiquement</li>
+          <li><span class="icon">📲</span> Réservation 24h/24 via lien ou QR code</li>
+          <li><span class="icon">📄</span> Devis, OR et factures générés en PDF en un clic</li>
+          <li><span class="icon">🔔</span> Emails automatiques : confirmation, rappel, devis, facture</li>
+          <li><span class="icon">👤</span> Fiche client complète avec historique centralisé</li>
+          <li><span class="icon">💳</span> Suivi des paiements, acomptes et relances automatiques</li>
+          <li><span class="icon">⏰</span> Alertes entretien périodique par email au client</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ WORKFLOW -->
+<section class="section">
+  <div class="container">
+    <div class="tag">Flux de travail</div>
+    <h2>Du premier contact à la facture payée</h2>
+    <p>Mon Petit Atelier couvre l'intégralité du parcours d'une intervention en 6 étapes fluides et traçables.</p>
+
+    <div class="workflow-steps">
+      <div class="workflow-step">
+        <div class="w-icon">📅</div>
+        <div class="w-num">Étape 1</div>
+        <div class="w-label">Rendez-vous</div>
+        <div class="w-sub">En ligne ou manuel</div>
+      </div>
+      <div class="workflow-step">
+        <div class="w-icon">📋</div>
+        <div class="w-num">Étape 2</div>
+        <div class="w-label">Devis</div>
+        <div class="w-sub">PDF + validation client</div>
+      </div>
+      <div class="workflow-step">
+        <div class="w-icon">🔧</div>
+        <div class="w-num">Étape 3</div>
+        <div class="w-label">Ordre de réparation</div>
+        <div class="w-sub">Suivi en temps réel</div>
+      </div>
+      <div class="workflow-step">
+        <div class="w-icon">🔍</div>
+        <div class="w-num">Étape 4</div>
+        <div class="w-label">Inspection</div>
+        <div class="w-sub">Rapport avec photos</div>
+      </div>
+      <div class="workflow-step">
+        <div class="w-icon">🧾</div>
+        <div class="w-num">Étape 5</div>
+        <div class="w-label">Facturation</div>
+        <div class="w-sub">PDF conforme, acomptes</div>
+      </div>
+      <div class="workflow-step">
+        <div class="w-icon">✅</div>
+        <div class="w-num">Étape 6</div>
+        <div class="w-label">Clôture</div>
+        <div class="w-sub">Véhicule prêt, client notifié</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════ FONCTIONNALITÉS -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="tag">Fonctionnalités</div>
+    <h2>Tout ce dont votre garage a besoin</h2>
+    <p>Chaque module a été conçu pour correspondre aux besoins réels d'un garagiste indépendant.</p>
+
+    <div class="features-grid">
+
+      <div class="feature-card">
+        <div class="feature-card-icon">📅</div>
+        <h3>Rendez-vous intelligents</h3>
+        <p>Planning en temps réel, vue calendrier et vue liste.</p>
+        <ul class="feature-list">
+          <li>Réservation en ligne 24h/24 via lien ou QR code</li>
+          <li>Créneaux calculés selon la durée des prestations</li>
+          <li>Confirmation et rappel automatiques au client</li>
+          <li>Assignation à un mécanicien</li>
+          <li>Annulation avec notification email au client</li>
+        </ul>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-card-icon">👥</div>
+        <h3>Gestion des clients</h3>
+        <p>Annuaire centralisé avec historique complet de chaque client.</p>
+        <ul class="feature-list">
+          <li>Fiche client : coordonnées, véhicules, historique</li>
+          <li>Recherche instantanée par nom, email ou téléphone</li>
+          <li>Notes internes (non visibles par le client)</li>
+          <li>Gestion RGPD : opt-out email, droit à l'oubli</li>
+          <li>Portail client self-service par lien magique</li>
+        </ul>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-card-icon">🚗</div>
+        <h3>Parc de véhicules</h3>
+        <p>Fiche véhicule complète avec historique des interventions.</p>
+        <ul class="feature-list">
+          <li>Immatriculation, marque, modèle, carburant, kilométrage</li>
+          <li>Suivi contrôle technique et prochaine révision</li>
+          <li>Timeline chronologique des OR, RDV et factures</li>
+          <li>Support Auto et Moto</li>
+        </ul>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-card-icon">📋</div>
+        <h3>Devis professionnels</h3>
+        <p>Création, envoi et validation en ligne en quelques clics.</p>
+        <ul class="feature-list">
+          <li>Lignes main-d'œuvre et pièces détachées</li>
+          <li>Calcul automatique HT / TVA / TTC</li>
+          <li>Export PDF avec logo du garage</li>
+          <li>Acceptation en ligne avec signature électronique</li>
+          <li>Duplication et conversion en OR ou facture</li>
+        </ul>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-card-icon">🔧</div>
+        <h3>Ordres de réparation</h3>
+        <p>Suivi complet des interventions de l'ouverture à la clôture.</p>
+        <ul class="feature-list">
+          <li>Statuts : Brouillon → En cours → Terminé → Facturé</li>
+          <li>Templates de prestations pré-remplis</li>
+          <li>Rapport d'inspection en mode flashcard (photo)</li>
+          <li>PDF professionnel avec logo et détail des travaux</li>
+          <li>Duplication d'un OR existant</li>
+        </ul>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-card-icon">🧾</div>
+        <h3>Facturation</h3>
+        <p>Factures conformes à la législation française, gérées automatiquement.</p>
+        <ul class="feature-list">
+          <li>Numérotation séquentielle (ex : FACT-2026-0001)</li>
+          <li>Enregistrement d'acomptes avec solde restant dû</li>
+          <li>Statuts : Brouillon → Envoyée → Payée / Acompte</li>
+          <li>Relance automatique par email</li>
+          <li>Mentions légales obligatoires incluses</li>
+        </ul>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-card-icon">🌐</div>
+        <h3>Portail client</h3>
+        <p>Espace self-service accessible par lien magique, sans mot de passe.</p>
+        <ul class="feature-list">
+          <li>Consulter ses RDV, devis, OR et factures</li>
+          <li>Accepter ou refuser un devis en ligne</li>
+          <li>Télécharger les PDFs</li>
+          <li>Messagerie directe avec le garage</li>
+          <li>Gérer ses préférences de communication</li>
+        </ul>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-card-icon">🔔</div>
+        <h3>Communications automatisées</h3>
+        <p>Emails et notifications push envoyés au bon moment.</p>
+        <ul class="feature-list">
+          <li>Confirmation, rappel 24h, annulation RDV</li>
+          <li>Devis prêt, accepté ou refusé</li>
+          <li>Facture émise et payée</li>
+          <li>Véhicule prêt à récupérer</li>
+          <li>Relance entretien périodique configurable</li>
+        </ul>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-card-icon">📊</div>
+        <h3>Tableau de bord</h3>
+        <p>KPIs en temps réel pour piloter votre activité au quotidien.</p>
+        <ul class="feature-list">
+          <li>Chiffre d'affaires, RDV du jour, devis en attente</li>
+          <li>Vue journée détaillée avec OR actifs</li>
+          <li>Factures impayées et en retard</li>
+          <li>Journal des emails envoyés</li>
+        </ul>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-card-icon">⚙️</div>
+        <h3>Paramètres complets</h3>
+        <p>Configuration fine de chaque aspect de votre atelier.</p>
+        <ul class="feature-list">
+          <li>Horaires d'ouverture et jours de fermeture</li>
+          <li>Catalogue de services avec durée et tarif</li>
+          <li>Templates OR réutilisables</li>
+          <li>Templates de contrôle (rapport d'inspection)</li>
+          <li>Gestion des mécaniciens et de leurs accès</li>
+        </ul>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-card-icon">📱</div>
+        <h3>Responsive &amp; PWA</h3>
+        <p>Utilisable depuis n'importe quel appareil, sans installation.</p>
+        <ul class="feature-list">
+          <li>Interface adaptée mobile, tablette et desktop</li>
+          <li>Progressive Web App installable sur l'écran d'accueil</li>
+          <li>Notifications push sur navigateur</li>
+          <li>Réservation client optimisée mobile</li>
+        </ul>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-card-icon">🔐</div>
+        <h3>Sécurité &amp; RGPD</h3>
+        <p>Données protégées, conformité européenne garantie.</p>
+        <ul class="feature-list">
+          <li>Authentification JWT sécurisée</li>
+          <li>Isolation stricte des données par garage</li>
+          <li>Opt-out email, droit à l'oubli, export RGPD</li>
+          <li>Signature électronique légale sur les devis</li>
+          <li>Rate limiting et protection anti-abus</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════ CAPTURES D'ÉCRAN -->
+<section class="section">
+  <div class="container">
+    <div class="tag">Interface</div>
+    <h2>Une interface claire et professionnelle</h2>
+    <p>Conçue pour être prise en main rapidement, sans formation technique.</p>
+
+    <div class="screenshots-grid">
+      <div>
+        <div class="screen-wrap">
+          <img src="./CAPTURES PRODUIT/03-tableau-de-bord/dashboard-overview.png" alt="Tableau de bord" loading="lazy">
+        </div>
+        <div class="screen-caption">Tableau de bord — vue d'ensemble de l'activité du garage</div>
+      </div>
+      <div>
+        <div class="screen-wrap">
+          <img src="./CAPTURES PRODUIT/04-rendez-vous/appointments-planning-view.png" alt="Planning des rendez-vous" loading="lazy">
+        </div>
+        <div class="screen-caption">Planning — visualisation calendaire des rendez-vous</div>
+      </div>
+      <div>
+        <div class="screen-wrap">
+          <img src="./CAPTURES PRODUIT/07-ordres-de-reparation/or-detail.png" alt="Ordre de réparation" loading="lazy">
+        </div>
+        <div class="screen-caption">Ordre de réparation — suivi détaillé de l'intervention</div>
+      </div>
+      <div>
+        <div class="screen-wrap">
+          <img src="./CAPTURES PRODUIT/08-devis-facturation/invoice-pdf.png" alt="Facture PDF" loading="lazy">
+        </div>
+        <div class="screen-caption">Facture PDF — document conforme aux normes françaises</div>
+      </div>
+      <div>
+        <div class="screen-wrap">
+          <img src="./CAPTURES PRODUIT/09-portail-client/client-portal-home.png" alt="Portail client" loading="lazy">
+        </div>
+        <div class="screen-caption">Portail client — espace self-service accessible par lien magique</div>
+      </div>
+      <div>
+        <div class="screen-wrap">
+          <img src="./CAPTURES PRODUIT/10-reservation-publique/garage-page.png" alt="Page de réservation publique" loading="lazy">
+        </div>
+        <div class="screen-caption">Page publique — réservation en ligne pour les clients</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ RÔLES -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="tag">Utilisateurs</div>
+    <h2>Pensé pour chaque profil</h2>
+    <p>Mon Petit Atelier s'adapte au rôle de chaque utilisateur : du gérant au mécanicien, en passant par le client final.</p>
+
+    <div class="roles-grid">
+      <div class="role-card">
+        <div class="role-icon">🧑‍💼</div>
+        <div class="role-name">Propriétaire de garage</div>
+        <div class="role-desc">Accès complet : gestion, facturation, statistiques, paramètres, équipe.</div>
+      </div>
+      <div class="role-card">
+        <div class="role-icon">🔧</div>
+        <div class="role-name">Mécanicien</div>
+        <div class="role-desc">Vue sur son planning, ses interventions assignées et le statut des OR.</div>
+      </div>
+      <div class="role-card">
+        <div class="role-icon">👤</div>
+        <div class="role-name">Client du garage</div>
+        <div class="role-desc">Portail self-service : RDV, devis, factures, messagerie, véhicules.</div>
+      </div>
+      <div class="role-card">
+        <div class="role-icon">🛡️</div>
+        <div class="role-name">Admin plateforme</div>
+        <div class="role-desc">Supervision globale, gestion des garages et des utilisateurs.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ SÉCURITÉ -->
+<section class="section">
+  <div class="container">
+    <div class="tag">Sécurité &amp; Conformité</div>
+    <h2>Vos données sont en sécurité</h2>
+    <p>Mon Petit Atelier a été conçu avec la sécurité et la conformité RGPD au cœur de chaque fonctionnalité.</p>
+
+    <div class="security-grid">
+      <div class="security-item">
+        <div class="sec-icon">🔒</div>
+        <h3>Authentification sécurisée</h3>
+        <p>JWT HS512, expiration automatique, liens magiques pour les clients.</p>
+      </div>
+      <div class="security-item">
+        <div class="sec-icon">🏗️</div>
+        <h3>Isolation des données</h3>
+        <p>Cloisonnement strict multi-tenant : aucun garage n'accède aux données d'un autre.</p>
+      </div>
+      <div class="security-item">
+        <div class="sec-icon">🇪🇺</div>
+        <h3>Conformité RGPD</h3>
+        <p>Consentement, droit à l'oubli, opt-out email, anonymisation et export des données.</p>
+      </div>
+      <div class="security-item">
+        <div class="sec-icon">🛡️</div>
+        <h3>Protection anti-abus</h3>
+        <p>Rate limiting sur toutes les routes sensibles, protection force brute.</p>
+      </div>
+      <div class="security-item">
+        <div class="sec-icon">✍️</div>
+        <h3>Signature électronique</h3>
+        <p>IP, user-agent et horodatage capturés à l'acceptation d'un devis pour audit légal.</p>
+      </div>
+      <div class="security-item">
+        <div class="sec-icon">📡</div>
+        <h3>Monitoring des erreurs</h3>
+        <p>Sentry intégré (backend et frontend) pour un suivi proactif des incidents.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-logo">🔧 Mon Petit Atelier</div>
+    <p style="margin-top:8px">Application SaaS de gestion pour garages automobiles indépendants</p>
+    <p style="margin-top:16px">
+      Contact : <a href="mailto:valentin.bertho@gmail.com">valentin.bertho@gmail.com</a>
+      &nbsp;·&nbsp;
+      <a href="./GUIDE-ONBOARDING-ATELIER.html">Guide d'onboarding</a>
+      &nbsp;·&nbsp;
+      <a href="./GUIDE-UTILISATEUR.html">Guide utilisateur</a>
+    </p>
+    <p style="margin-top:20px">Version 0.13.0 — Avril 2026</p>
+  </div>
+</footer>
+
+</body>
+</html>
