@@ -1,3 +1,17 @@
+.embedded-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--sp-5);
+
+  h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+    margin: 0;
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Mobile / Desktop visibility toggles
 // ---------------------------------------------------------------------------

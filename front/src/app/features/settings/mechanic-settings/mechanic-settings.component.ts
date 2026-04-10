@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, Input, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -14,6 +14,8 @@ import { ToastService } from '../../../shared/components/toast/toast.service';
   styleUrl: './mechanic-settings.component.scss'
 })
 export class MechanicSettingsComponent implements OnInit {
+  @Input() embedded = false;
+
   private mechanicService = inject(MechanicService);
   private authService = inject(AuthService);
   private fb = inject(FormBuilder);

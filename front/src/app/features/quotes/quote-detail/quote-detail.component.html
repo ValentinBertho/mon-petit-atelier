@@ -104,7 +104,14 @@
 
   <app-modal [isOpen]="showMessageModal" title="Envoyer un message au client" (close)="closeMessageModal()" [size]="'md'">
     <p>Le message sera envoyé par email au client concernant le devis <strong>{{ quote.quoteNumber }}</strong>.</p>
-    <div class="form-group" style="margin-top:12px;">
+    @if (messageTemplates.length > 0) {
+    <div class="msg-templates">
+      @for (tpl of messageTemplates; track tpl) {
+        <button class="msg-tpl-btn" type="button" (click)="messageText = tpl">{{ tpl }}</button>
+      }
+    </div>
+    }
+    <div class="form-group" style="margin-top:8px;">
       <label>Message</label>
       <textarea class="form-control" [(ngModel)]="messageText" rows="4"
         placeholder="Ex : Votre devis est prêt, n'hésitez pas à nous contacter pour toute question…"></textarea>

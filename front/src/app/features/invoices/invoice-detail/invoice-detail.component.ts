@@ -10,6 +10,7 @@ import { SpinnerComponent } from '../../../shared/components/spinner/spinner.com
 import { ModalComponent } from '../../../shared/components/modal/modal.component';
 import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/breadcrumb/breadcrumb.component';
 import { ToastService } from '../../../shared/components/toast/toast.service';
+import { MessageTemplateService } from '../../../core/services/message-template.service';
 
 @Component({
   selector: 'app-invoice-detail',
@@ -25,6 +26,9 @@ export class InvoiceDetailComponent implements OnInit {
   private invoiceService = inject(InvoiceService);
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
+  private messageTemplateService = inject(MessageTemplateService);
+
+  get messageTemplates(): string[] { return this.messageTemplateService.getTemplates(); }
 
   invoice: Invoice | null = null;
   loading = true;

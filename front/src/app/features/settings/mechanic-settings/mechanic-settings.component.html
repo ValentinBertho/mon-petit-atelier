@@ -1,12 +1,23 @@
+@if (!embedded) {
 <div class="page-header">
-  <h1>Gestion des mecaniciens</h1>
+  <h1>Gestion des mécaniciens</h1>
   <div class="actions">
-    <a routerLink="/settings/garage" class="btn btn-secondary">Parametres</a>
+    <a routerLink="/settings/garage" class="btn btn-secondary">Paramètres</a>
     <button class="btn btn-primary" (click)="toggleForm()">
-      {{ showForm ? 'Annuler' : 'Ajouter un mecanicien' }}
+      {{ showForm ? 'Annuler' : 'Ajouter un mécanicien' }}
     </button>
   </div>
 </div>
+}
+
+@if (embedded) {
+<div class="embedded-header">
+  <h3>Mécaniciens</h3>
+  <button class="btn btn-primary btn-sm" (click)="toggleForm()" type="button">
+    {{ showForm ? 'Annuler' : '+ Ajouter un mécanicien' }}
+  </button>
+</div>
+}
 
 @if (loading) {
   <div class="loading"><div class="spinner"></div> Chargement...</div>

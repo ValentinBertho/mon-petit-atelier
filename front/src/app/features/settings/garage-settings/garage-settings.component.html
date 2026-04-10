@@ -333,7 +333,7 @@
   </div>
 
   <div *ngIf="activeTab === 'mechanics'" class="embedded-settings">
-    <app-mechanic-settings></app-mechanic-settings>
+    <app-mechanic-settings [embedded]="true"></app-mechanic-settings>
   </div>
 
   <div *ngIf="activeTab === 'msg-templates'" class="embedded-settings">
