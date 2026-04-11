@@ -28,4 +28,7 @@ public class AuthResponse {
     private UUID garageId;
 
     private UUID clientId;
+
+    /** Populated only for magic-link authentication — front-end redirect target. */
+    private String redirectUrl;
 }

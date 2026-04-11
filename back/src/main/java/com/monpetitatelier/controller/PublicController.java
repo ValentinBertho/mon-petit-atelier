@@ -51,6 +51,7 @@ public class PublicController {
     private final SmsService smsService;
     private final AutomationSettingsService automationSettingsService;
     private final NotificationTriggerService notificationTriggerService;
+    private final MagicLinkService magicLinkService;
 
 
 
@@ -266,6 +267,40 @@ public class PublicController {
             clientRepository.save(client);
         });
         return ResponseEntity.ok("Vous avez bien été désabonné des emails automatiques.");
+    }
+
+    /**
+     * Exchanges a magic-link token for a short-lived JWT.
+     * Called by the Angular /magic-link handler before navigating to the portal.
+     *
+     * GET /public/magic-link/auth?token=xxx
+     */
+    @GetMapping("/magic-link/auth")
+    @Transactional
+    public ResponseEntity<AuthResponse> authenticateWithMagicLink(@RequestParam String token) {
+        com.monpetitatelier.entity.MagicLink magicLink = magicLinkService.validateAndConsume(token);
+        if (magicLink == null) {
+            return ResponseEntity.status(HttpStatus.GONE).build(); // 410 — expired or already used
+        }
+
+        Client client = magicLink.getClient();
+        if (client == null || client.getEmail() == null || client.getEmail().isBlank()) {
+            return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).build();
+        }
+
+        User user = authService.findOrCreateUserForClient(client);
+
+        // Persist the newly-created user back on the client if needed
+        if (client.getUser() == null) {
+            client.setUser(user);
+            clientRepository.save(client);
+        }
+
+        String redirectUrl = magicLinkService.buildRedirectPath(magicLink.getLinkType(), magicLink.getTargetId());
+        AuthResponse response = authService.generateAuthResponseForUser(user, client.getId(), redirectUrl);
+
+        log.info("[MAGIC-LINK] Auth OK → client={} type={} redirect={}", client.getId(), magicLink.getLinkType(), redirectUrl);
+        return ResponseEntity.ok(response);
     }
 
     // ---- Private helpers ----
