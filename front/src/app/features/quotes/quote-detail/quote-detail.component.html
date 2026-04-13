@@ -137,7 +137,7 @@
     <div class="pdf-preview-overlay" (click)="closePdfPreview()">
       <div class="pdf-preview-modal" (click)="$event.stopPropagation()">
         <div class="pdf-preview-header">
-          <span>Aperçu — {{ quote?.quoteNumber }}</span>
+          <span>Aperçu — {{ quote.quoteNumber }}</span>
           <div class="pdf-preview-actions">
             <button class="btn btn-ghost btn-sm" (click)="downloadPdf()">⬇ Télécharger</button>
             <button class="btn btn-ghost btn-sm" (click)="closePdfPreview()">✕ Fermer</button>
