@@ -31,4 +31,5 @@ export interface AuthResponse {
   role: string;
   garageId: string;
   clientId: string;
+  redirectUrl?: string;
 }
