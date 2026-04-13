@@ -1,5 +1,7 @@
 package com.monpetitatelier.service;
 
+import com.monpetitatelier.dto.response.AuthResponse;
+import com.monpetitatelier.entity.Client;
 import com.monpetitatelier.entity.User;
 import com.monpetitatelier.entity.VerificationToken;
 import com.monpetitatelier.entity.enums.TokenType;
@@ -21,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -197,5 +200,47 @@ public class AuthService {
     @Transactional(readOnly = true)
     public VerificationToken validateTokenAndGetUser(String tokenString) {
         return verificationTokenService.validateToken(normalizeToken(tokenString));
+    }
+
+    /**
+     * Returns an existing User for the given client, or creates a minimal one
+     * (role CLIENT, random password) if none exists yet.
+     * Used by the magic-link authentication flow.
+     */
+    @Transactional
+    public User findOrCreateUserForClient(Client client) {
+        if (client.getUser() != null) {
+            return client.getUser();
+        }
+        User user = User.builder()
+                .email(client.getEmail())
+                .password(passwordEncoder.encode(UUID.randomUUID().toString()))
+                .firstName(client.getFirstName())
+                .lastName(client.getLastName())
+                .role(UserRole.CLIENT)
+                .enabled(true)
+                .build();
+        return userRepository.save(user);
+    }
+
+    /**
+     * Generates a full AuthResponse (JWT + user info) for a given User.
+     * Used by the magic-link authentication flow.
+     */
+    public AuthResponse generateAuthResponseForUser(User user, UUID clientId, String redirectUrl) {
+        UserPrincipal principal = UserPrincipal.create(user);
+        String token = jwtTokenProvider.generateToken(principal);
+        String refreshToken = jwtTokenProvider.generateRefreshToken(principal);
+
+        return AuthResponse.builder()
+                .token(token)
+                .refreshToken(refreshToken)
+                .email(user.getEmail())
+                .firstName(user.getFirstName())
+                .lastName(user.getLastName())
+                .role(user.getRole().name())
+                .clientId(clientId)
+                .redirectUrl(redirectUrl)
+                .build();
     }
 }

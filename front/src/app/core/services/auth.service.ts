@@ -78,6 +78,18 @@ export class AuthService {
     return this.http.get(`${this.apiUrl}/auth/validate-token/${encodeURIComponent(token.trim())}`);
   }
 
+  loginWithMagicLink(token: string): Observable<AuthResponse> {
+    return this.http.get<AuthResponse>(
+      `${this.apiUrl}/public/magic-link/auth?token=${encodeURIComponent(token)}`
+    ).pipe(
+      tap(response => this.storeAuth(response))
+    );
+  }
+
+  storeAuthPublic(response: AuthResponse): void {
+    this.storeAuth(response);
+  }
+
   private loadUserFromStorage(): void {
     const userJson = localStorage.getItem(this.USER_KEY);
     if (userJson) {

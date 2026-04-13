@@ -1,0 +1,37 @@
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f8fafc;font-family:sans-serif">
+  <div style="text-align:center;padding:48px 32px;background:#fff;border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,.08);max-width:420px;width:100%">
+
+    <!-- Loading -->
+    <ng-container *ngIf="status === 'loading'">
+      <div style="font-size:2.5rem;margin-bottom:16px">🔧</div>
+      <h2 style="font-size:1.25rem;font-weight:700;color:#1a1a2e;margin-bottom:8px">Connexion en cours…</h2>
+      <p style="color:#64748b;font-size:.9rem">Vous allez être redirigé vers votre espace client.</p>
+      <div style="margin-top:24px;display:inline-block;width:32px;height:32px;border:3px solid #e2e8f0;border-top-color:#E8531A;border-radius:50%;animation:spin .7s linear infinite"></div>
+    </ng-container>
+
+    <!-- Expired -->
+    <ng-container *ngIf="status === 'expired'">
+      <div style="font-size:2.5rem;margin-bottom:16px">⏰</div>
+      <h2 style="font-size:1.25rem;font-weight:700;color:#1a1a2e;margin-bottom:8px">Lien expiré</h2>
+      <p style="color:#64748b;font-size:.9rem;margin-bottom:24px">
+        Ce lien n'est plus valide. Contactez votre garage pour qu'il vous en envoie un nouveau.
+      </p>
+      <a href="/" style="display:inline-block;background:#E8531A;color:#fff;padding:10px 24px;border-radius:8px;font-weight:600;text-decoration:none;font-size:.9rem">Retour à l'accueil</a>
+    </ng-container>
+
+    <!-- Error -->
+    <ng-container *ngIf="status === 'error'">
+      <div style="font-size:2.5rem;margin-bottom:16px">❌</div>
+      <h2 style="font-size:1.25rem;font-weight:700;color:#1a1a2e;margin-bottom:8px">Lien invalide</h2>
+      <p style="color:#64748b;font-size:.9rem;margin-bottom:24px">
+        Ce lien de connexion est invalide ou a déjà été utilisé.
+      </p>
+      <a href="/" style="display:inline-block;background:#E8531A;color:#fff;padding:10px 24px;border-radius:8px;font-weight:600;text-decoration:none;font-size:.9rem">Retour à l'accueil</a>
+    </ng-container>
+
+  </div>
+</div>
+
+<style>
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>

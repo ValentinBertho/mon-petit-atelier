@@ -58,16 +58,21 @@ public class MagicLinkService {
                 .orElse(null);
     }
 
-    private String buildUrl(MagicLinkType type, UUID targetId, String token) {
-        String base = appProperties.getUrl();
+    /**
+     * Returns the redirect path (inside the client portal) for a given link type and target.
+     * Used by the magic-link auth endpoint to tell the front-end where to navigate after login.
+     */
+    public String buildRedirectPath(MagicLinkType type, UUID targetId) {
         return switch (type) {
-            case VIEW_QUOTE    -> base + "/devis/view?token=" + token;
-            case SIGN_QUOTE    -> base + "/devis/sign?token=" + token;
-            case VIEW_INVOICE  -> base + "/factures/view?token=" + token;
-            case VIEW_APPOINTMENT     -> base + "/rdv/view?token=" + token;
-            case CANCEL_APPOINTMENT   -> base + "/rdv/cancel?token=" + token;
-            case REBOOK_APPOINTMENT   -> base + "/booking?token=" + token;
+            case VIEW_QUOTE, SIGN_QUOTE -> "/mon-espace/devis/" + targetId;
+            case VIEW_INVOICE           -> "/mon-espace/factures/" + targetId;
+            case VIEW_APPOINTMENT, CANCEL_APPOINTMENT, REBOOK_APPOINTMENT -> "/mon-espace/rendez-vous/" + targetId;
         };
+    }
+
+    private String buildUrl(MagicLinkType type, UUID targetId, String token) {
+        // All magic links now point to the unified handler — the redirect is resolved server-side.
+        return appProperties.getUrl() + "/magic-link?token=" + token;
     }
 
     private String generateToken() {
