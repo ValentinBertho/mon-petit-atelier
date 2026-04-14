@@ -16,24 +16,25 @@ export class ModalComponent implements OnInit, OnDestroy {
   @Input() closeOnBackdropClick: boolean = true;
   @Output() close = new EventEmitter<void>();
 
+  private onViewportResize = (): void => {
+    if (!window.visualViewport) return;
+    const kbHeight = Math.max(0, window.innerHeight - window.visualViewport.offsetTop - window.visualViewport.height);
+    document.documentElement.style.setProperty('--keyboard-height', `${kbHeight}px`);
+  };
+
   ngOnInit(): void {
-    // Prevent body scroll when modal is open
-    if (this.isOpen) {
-      document.body.style.overflow = 'hidden';
+    if (typeof window !== 'undefined' && window.visualViewport) {
+      window.visualViewport.addEventListener('resize', this.onViewportResize);
+      window.visualViewport.addEventListener('scroll', this.onViewportResize);
     }
   }
 
   ngOnDestroy(): void {
-    // Restore body scroll
-    document.body.style.overflow = '';
-  }
-
-  ngOnChanges(): void {
-    if (this.isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
+    if (typeof window !== 'undefined' && window.visualViewport) {
+      window.visualViewport.removeEventListener('resize', this.onViewportResize);
+      window.visualViewport.removeEventListener('scroll', this.onViewportResize);
     }
+    document.documentElement.style.removeProperty('--keyboard-height');
   }
 
   onClose(): void {

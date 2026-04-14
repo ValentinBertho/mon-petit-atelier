@@ -109,6 +109,8 @@
   .modal-backdrop {
     padding: 0;
     align-items: flex-end;  // anchor to bottom
+    padding-bottom: var(--keyboard-height, 0px);
+    transition: padding-bottom 0.15s ease;
   }
 
   .modal-dialog {
