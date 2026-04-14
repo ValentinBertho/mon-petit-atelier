@@ -45,13 +45,12 @@
         "/api/clients/**",
         "/api/vehicles/**",
         "/api/appointments/**",
-        "/api/garages/**",
         "/api/dashboard/**"
       ],
       "cacheConfig": {
         "strategy": "freshness",
         "maxSize": 100,
-        "maxAge": "15m",
+        "maxAge": "5m",
         "timeout": "10s"
       }
     },

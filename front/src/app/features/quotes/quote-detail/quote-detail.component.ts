@@ -56,10 +56,17 @@ export class QuoteDetailComponent implements OnInit {
   readonly statusLabels: Record<string, string> = { DRAFT: 'Brouillon', SENT: 'Envoyé', ACCEPTED: 'Accepté', REFUSED: 'Refusé', EXPIRED: 'Expiré' };
 
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id');
-    const garageId = this.authService.getGarageId();
-    if (!id || !garageId) return;
-    this.quoteService.getQuote(garageId, id).subscribe({ next: (q) => { this.quote = q; this.loading = false; }, error: () => this.loading = false });
+    this.route.paramMap.subscribe(params => {
+      const id = params.get('id');
+      const garageId = this.authService.getGarageId();
+      if (!id || !garageId) return;
+      this.loading = true;
+      this.quote = null;
+      this.quoteService.getQuote(garageId, id).subscribe({
+        next: (q) => { this.quote = q; this.loading = false; },
+        error: () => this.loading = false
+      });
+    });
   }
 
   getStatusBadgeClass(status: string): string { return 'badge badge-' + status; }

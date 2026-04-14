@@ -144,8 +144,10 @@ html, body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  overflow: hidden;           // prevent iOS body bounce (rubber-band gap below bottom nav)
-  overscroll-behavior: none;  // belt-and-suspenders: no overscroll on html/body
+  // overflow: hidden retiré — empêchait position:fixed bottom:0 d'atteindre
+  // le bord physique sur iOS, rendant env(safe-area-inset-bottom) inopérant.
+  // Le rubber-banding est contenu par overscroll-behavior seul.
+  overscroll-behavior: none;
   max-width: 100vw;
 }
 
