@@ -82,3 +82,5 @@ databaseChangeLog:
       file: db/changelog/changes/032-per-garage-client-archiving.yaml
   - include:
       file: db/changelog/changes/033-add-important-flag-to-internal-notes.yaml
+  - include:
+      file: db/changelog/changes/034-inspection-item-catalog-links.yaml

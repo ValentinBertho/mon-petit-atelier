@@ -3,16 +3,14 @@ package com.monpetitatelier.service;
 import com.monpetitatelier.dto.request.InspectionReportItemRequest;
 import com.monpetitatelier.dto.request.InspectionReportRequest;
 import com.monpetitatelier.dto.response.InspectionReportItemResponse;
+import com.monpetitatelier.dto.response.InspectionReportItemResponse.CatalogItemRef;
 import com.monpetitatelier.dto.response.InspectionReportResponse;
 import com.monpetitatelier.entity.*;
-import com.monpetitatelier.entity.enums.InspectionItemCategory;
 import com.monpetitatelier.entity.enums.InspectionItemStatus;
 import com.monpetitatelier.entity.enums.QuoteStatus;
 import com.monpetitatelier.exception.BadRequestException;
 import com.monpetitatelier.exception.ResourceNotFoundException;
-import com.monpetitatelier.entity.GarageService;
 import com.monpetitatelier.entity.WorkshopCatalogItem;
-import com.monpetitatelier.repository.GarageServiceRepository;
 import com.monpetitatelier.repository.InspectionReportRepository;
 import com.monpetitatelier.repository.RepairOrderRepository;
 import com.monpetitatelier.repository.WorkshopCatalogItemRepository;
@@ -33,10 +31,10 @@ public class InspectionReportService {
 
     private final InspectionReportRepository inspectionReportRepository;
     private final RepairOrderRepository repairOrderRepository;
-    private final GarageServiceRepository garageServiceRepository;
     private final WorkshopCatalogItemRepository catalogItemRepository;
     private final QuoteService quoteService;
     private final EmailService emailService;
+    private final PdfGeneratorService pdfGeneratorService;
 
     @Transactional
     public InspectionReportResponse createOrUpdate(UUID garageId, UUID repairOrderId, InspectionReportRequest request) {
@@ -50,8 +48,9 @@ public class InspectionReportService {
         report.getItems().clear();
 
         if (request.getItems() != null) {
-            int order2 = 0;
+            int idx = 0;
             for (InspectionReportItemRequest itemReq : request.getItems()) {
+                List<UUID> ids = itemReq.getCatalogItemIds() != null ? itemReq.getCatalogItemIds() : Collections.emptyList();
                 InspectionReportItem item = InspectionReportItem.builder()
                         .report(report)
                         .category(itemReq.getCategory())
@@ -60,12 +59,11 @@ public class InspectionReportService {
                         .notes(itemReq.getNotes())
                         .photoUrl(itemReq.getPhotoUrl())
                         .includeInQuote(itemReq.isIncludeInQuote())
-                        .sortOrder(itemReq.getSortOrder() > 0 ? itemReq.getSortOrder() : order2)
-                        .garageServiceId(itemReq.getServiceId())
-                        .catalogItemId(itemReq.getCatalogItemId())
+                        .sortOrder(itemReq.getSortOrder() > 0 ? itemReq.getSortOrder() : idx)
+                        .catalogItemIds(ids)
                         .build();
                 report.getItems().add(item);
-                order2++;
+                idx++;
             }
         }
 
@@ -104,13 +102,17 @@ public class InspectionReportService {
                 ? ro.getVehicle().getBrand() + " " + ro.getVehicle().getModel() + " - " + ro.getVehicle().getRegistrationNumber()
                 : "Véhicule inconnu";
 
+        // Generate PDF
+        byte[] pdfBytes = pdfGeneratorService.generateInspectionReportPdf(report);
+
         emailService.sendInspectionReportEmail(
                 ro.getClient().getEmail(),
                 ro.getClient().getFirstName(),
                 ro.getGarage().getName(),
                 ro.getOrderNumber(),
                 vehicleInfo,
-                itemResponses
+                itemResponses,
+                pdfBytes
         );
 
         report.setSentAt(LocalDateTime.now());
@@ -158,45 +160,52 @@ public class InspectionReportService {
                 case RED    -> "🔴 ";
                 default     -> "";
             };
-            String description = prefix + item.getLabel();
+            String baseDescription = prefix + item.getLabel();
             if (item.getNotes() != null && !item.getNotes().isBlank()) {
-                description += " — " + item.getNotes();
+                baseDescription += " — " + item.getNotes();
             }
 
-            BigDecimal unitPrice = BigDecimal.ZERO;
-            BigDecimal tva = defaultTva;
-            String lineType = "OTHER";
-
-            // Use linked catalog item price/details if available
-            if (item.getCatalogItemId() != null) {
-                WorkshopCatalogItem catalogItem = catalogItemRepository.findById(item.getCatalogItemId()).orElse(null);
-                if (catalogItem != null) {
-                    unitPrice = catalogItem.getDefaultPriceHt();
-                    tva = catalogItem.getTvaRate();
-                    lineType = catalogItem.getLineType();
+            if (!item.getCatalogItemIds().isEmpty()) {
+                // One quote line per linked catalog item
+                for (UUID catId : item.getCatalogItemIds()) {
+                    WorkshopCatalogItem catalogItem = catalogItemRepository.findById(catId).orElse(null);
+                    BigDecimal unitPrice = BigDecimal.ZERO;
+                    BigDecimal tva = defaultTva;
+                    String lineType = "OTHER";
+                    String description = baseDescription;
+                    if (catalogItem != null) {
+                        unitPrice = catalogItem.getDefaultPriceHt();
+                        tva = catalogItem.getTvaRate();
+                        lineType = catalogItem.getLineType();
+                        description = baseDescription + " [" + catalogItem.getName() + "]";
+                    }
+                    BigDecimal totalHt = unitPrice;
+                    BigDecimal totalTtc = unitPrice.multiply(BigDecimal.ONE.add(tva.divide(new BigDecimal("100"))));
+                    quote.getLines().add(QuoteLine.builder()
+                            .quote(quote)
+                            .description(description)
+                            .quantity(1)
+                            .unitPriceHt(unitPrice)
+                            .tvaRate(tva)
+                            .totalHt(totalHt)
+                            .totalTtc(totalTtc)
+                            .lineType(lineType)
+                            .build());
                 }
-            } else if (item.getGarageServiceId() != null) {
-                GarageService svc = garageServiceRepository.findById(item.getGarageServiceId()).orElse(null);
-                if (svc != null && svc.getEstimatedPrice() != null) {
-                    unitPrice = svc.getEstimatedPrice();
-                    lineType = "LABOR";
-                }
+            } else {
+                // No linked item — create a line with zero price
+                BigDecimal totalTtc = BigDecimal.ZERO.multiply(BigDecimal.ONE.add(defaultTva.divide(new BigDecimal("100"))));
+                quote.getLines().add(QuoteLine.builder()
+                        .quote(quote)
+                        .description(baseDescription)
+                        .quantity(1)
+                        .unitPriceHt(BigDecimal.ZERO)
+                        .tvaRate(defaultTva)
+                        .totalHt(BigDecimal.ZERO)
+                        .totalTtc(totalTtc)
+                        .lineType("OTHER")
+                        .build());
             }
-
-            BigDecimal totalHt = unitPrice;
-            BigDecimal totalTtc = unitPrice.multiply(BigDecimal.ONE.add(tva.divide(new BigDecimal("100"))));
-
-            QuoteLine line = QuoteLine.builder()
-                    .quote(quote)
-                    .description(description)
-                    .quantity(1)
-                    .unitPriceHt(unitPrice)
-                    .tvaRate(tva)
-                    .totalHt(totalHt)
-                    .totalTtc(totalTtc)
-                    .lineType(lineType)
-                    .build();
-            quote.getLines().add(line);
         }
 
         BigDecimal totalHt = quote.getLines().stream()
@@ -210,6 +219,15 @@ public class InspectionReportService {
 
         quoteService.createQuote(garageId, quote);
         return toResponse(report);
+    }
+
+    public byte[] generatePdf(UUID garageId, UUID reportId) {
+        InspectionReport report = inspectionReportRepository.findById(reportId)
+                .orElseThrow(() -> new ResourceNotFoundException("InspectionReport", "id", reportId));
+        if (!report.getRepairOrder().getGarage().getId().equals(garageId)) {
+            throw new ResourceNotFoundException("InspectionReport", "id", reportId);
+        }
+        return pdfGeneratorService.generateInspectionReportPdf(report);
     }
 
     private InspectionReportResponse toResponse(InspectionReport report) {
@@ -241,16 +259,16 @@ public class InspectionReportService {
     }
 
     private InspectionReportItemResponse toItemResponse(InspectionReportItem item) {
-        String serviceName = null;
-        if (item.getGarageServiceId() != null) {
-            serviceName = garageServiceRepository.findById(item.getGarageServiceId())
-                    .map(GarageService::getName).orElse(null);
-        }
-        String catalogItemName = null;
-        if (item.getCatalogItemId() != null) {
-            catalogItemName = catalogItemRepository.findById(item.getCatalogItemId())
-                    .map(WorkshopCatalogItem::getName).orElse(null);
-        }
+        List<CatalogItemRef> catalogItems = item.getCatalogItemIds().stream()
+                .map(id -> {
+                    WorkshopCatalogItem cat = catalogItemRepository.findById(id).orElse(null);
+                    return CatalogItemRef.builder()
+                            .id(id)
+                            .name(cat != null ? cat.getName() : "Article supprimé")
+                            .build();
+                })
+                .collect(Collectors.toList());
+
         return InspectionReportItemResponse.builder()
                 .id(item.getId())
                 .category(item.getCategory().name())
@@ -260,10 +278,7 @@ public class InspectionReportService {
                 .photoUrl(item.getPhotoUrl())
                 .includeInQuote(item.isIncludeInQuote())
                 .sortOrder(item.getSortOrder())
-                .serviceId(item.getGarageServiceId())
-                .serviceName(serviceName)
-                .catalogItemId(item.getCatalogItemId())
-                .catalogItemName(catalogItemName)
+                .catalogItems(catalogItems)
                 .createdAt(item.getCreatedAt())
                 .build();
     }

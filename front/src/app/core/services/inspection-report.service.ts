@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { InspectionReport, InspectionReportRequest } from '../models/inspection-report.model';
 import { environment } from '../../../environments/environment';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 @Injectable({ providedIn: 'root' })
 export class InspectionReportService {
@@ -34,6 +35,13 @@ export class InspectionReportService {
     return this.http.post<InspectionReport>(
       `${this.apiUrl}/garages/${garageId}/repair-orders/${repairOrderId}/inspection/${reportId}/generate-quote`,
       null
+    );
+  }
+
+  downloadPdf(garageId: string, repairOrderId: string, reportId: string): Observable<Blob> {
+    return this.http.get(
+      `${this.apiUrl}/garages/${garageId}/repair-orders/${repairOrderId}/inspection/${reportId}/pdf`,
+      { responseType: 'blob' }
     );
   }
 }

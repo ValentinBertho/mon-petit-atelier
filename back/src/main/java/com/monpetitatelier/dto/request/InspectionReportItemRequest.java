@@ -7,6 +7,10 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
 @Data
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class InspectionReportItemRequest {
@@ -28,7 +32,5 @@ public class InspectionReportItemRequest {
 
     private int sortOrder;
 
-    private java.util.UUID serviceId;
-
-    private java.util.UUID catalogItemId;
+    private List<UUID> catalogItemIds = new ArrayList<>();
 }

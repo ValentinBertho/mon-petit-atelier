@@ -15,9 +15,10 @@ import {
   InspectionReportItem,
   InspectionItemCategory,
   InspectionItemStatus,
-  INSPECTION_CATEGORIES
+  INSPECTION_CATEGORIES,
+  CatalogItemRef
 } from '../../../core/models/inspection-report.model';
-import { GarageServiceModel, WorkshopCatalogItem } from '../../../core/models/garage.model';
+import { WorkshopCatalogItem } from '../../../core/models/garage.model';
 
 @Component({
   selector: 'app-inspection-report',
@@ -42,19 +43,19 @@ export class InspectionReportComponent implements OnInit {
   saving = false;
   sendingEmail = false;
   generatingQuote = false;
+  downloadingPdf = false;
 
   notes = '';
   items: InspectionReportItem[] = [];
 
-  // Catalog data for linking
-  services: GarageServiceModel[] = [];
+  // Only catalog items (no services)
   catalogItems: WorkshopCatalogItem[] = [];
 
   readonly categories = INSPECTION_CATEGORIES;
-  readonly statusOptions: { value: InspectionItemStatus; label: string; color: string }[] = [
-    { value: 'GREEN',  label: '✅ Bon état',    color: 'green' },
-    { value: 'ORANGE', label: '⚠️ À surveiller', color: 'orange' },
-    { value: 'RED',    label: '🔴 Attention',    color: 'red' },
+  readonly statusOptions: { value: InspectionItemStatus; label: string }[] = [
+    { value: 'GREEN',  label: '✅ Bon état' },
+    { value: 'ORANGE', label: '⚠️ À surveiller' },
+    { value: 'RED',    label: '🔴 Attention' },
   ];
 
   get groupedItems(): { category: InspectionItemCategory; label: string; items: InspectionReportItem[] }[] {
@@ -74,19 +75,20 @@ export class InspectionReportComponent implements OnInit {
     this.garageId = this.authService.getGarageId() || '';
     if (!this.repairOrderId || !this.garageId) { this.loading = false; return; }
 
-    // Load report + catalog data in parallel
     forkJoin({
       report: this.inspectionService.getReport(this.garageId, this.repairOrderId).pipe(catchError(() => of(null))),
-      services: this.garageService.getServices(this.garageId).pipe(catchError(() => of([]))),
       catalog: this.garageService.getCatalogItems(this.garageId).pipe(catchError(() => of([]))),
     }).subscribe({
-      next: ({ report, services, catalog }) => {
-        this.services = (services as GarageServiceModel[]).filter(s => s.active);
+      next: ({ report, catalog }) => {
         this.catalogItems = (catalog as WorkshopCatalogItem[]).filter(c => c.active);
         if (report) {
           this.report = report;
           this.notes = report.notes || '';
-          this.items = report.items.map((item, idx) => ({ ...item, sortOrder: idx }));
+          this.items = report.items.map((item, idx) => ({
+            ...item,
+            catalogItems: item.catalogItems || [],
+            sortOrder: idx
+          }));
           this.loading = false;
         } else {
           this.loadTemplateItems();
@@ -106,6 +108,7 @@ export class InspectionReportComponent implements OnInit {
             status: 'GREEN' as InspectionItemStatus,
             notes: '',
             includeInQuote: false,
+            catalogItems: [],
             sortOrder: idx
           }));
         } else {
@@ -145,12 +148,13 @@ export class InspectionReportComponent implements OnInit {
       status: 'GREEN' as InspectionItemStatus,
       notes: '',
       includeInQuote: false,
+      catalogItems: [],
       sortOrder: idx
     }));
   }
 
   addItem(category: InspectionItemCategory): void {
-    this.items.push({ category, label: '', status: 'GREEN', notes: '', includeInQuote: false, sortOrder: this.items.length });
+    this.items.push({ category, label: '', status: 'GREEN', notes: '', includeInQuote: false, catalogItems: [], sortOrder: this.items.length });
   }
 
   removeItem(index: number): void {
@@ -164,37 +168,26 @@ export class InspectionReportComponent implements OnInit {
     }
   }
 
-  linkService(item: InspectionReportItem, serviceId: string): void {
-    if (!serviceId) {
-      item.serviceId = undefined;
-      item.serviceName = undefined;
-      return;
-    }
-    const svc = this.services.find(s => s.id === serviceId);
-    item.serviceId = serviceId;
-    item.serviceName = svc?.name;
-    item.catalogItemId = undefined;
-    item.catalogItemName = undefined;
-  }
+  // ── Catalog item multi-link ───────────────────────────────────────────────
 
-  linkCatalogItem(item: InspectionReportItem, catalogItemId: string): void {
-    if (!catalogItemId) {
-      item.catalogItemId = undefined;
-      item.catalogItemName = undefined;
-      return;
-    }
+  addCatalogItem(item: InspectionReportItem, catalogItemId: string): void {
+    if (!catalogItemId) return;
+    if (!item.catalogItems) item.catalogItems = [];
+    if (item.catalogItems.some(c => c.id === catalogItemId)) return; // already added
     const cat = this.catalogItems.find(c => c.id === catalogItemId);
-    item.catalogItemId = catalogItemId;
-    item.catalogItemName = cat?.name;
-    item.serviceId = undefined;
-    item.serviceName = undefined;
+    if (cat) {
+      item.catalogItems.push({ id: cat.id, name: cat.name });
+    }
   }
 
-  clearLink(item: InspectionReportItem): void {
-    item.serviceId = undefined;
-    item.serviceName = undefined;
-    item.catalogItemId = undefined;
-    item.catalogItemName = undefined;
+  removeCatalogItem(item: InspectionReportItem, catalogItemId: string): void {
+    if (!item.catalogItems) return;
+    item.catalogItems = item.catalogItems.filter(c => c.id !== catalogItemId);
+  }
+
+  availableCatalogItems(item: InspectionReportItem): WorkshopCatalogItem[] {
+    const linked = (item.catalogItems || []).map(c => c.id);
+    return this.catalogItems.filter(c => !linked.includes(c.id));
   }
 
   saveReport(): void {
@@ -209,8 +202,7 @@ export class InspectionReportComponent implements OnInit {
         photoUrl: item.photoUrl,
         includeInQuote: item.includeInQuote,
         sortOrder: idx,
-        serviceId: item.serviceId || undefined,
-        catalogItemId: item.catalogItemId || undefined
+        catalogItemIds: (item.catalogItems || []).map(c => c.id)
       }))
     }).subscribe({
       next: (saved) => {
@@ -232,7 +224,7 @@ export class InspectionReportComponent implements OnInit {
       next: (updated) => {
         this.report = updated;
         this.sendingEmail = false;
-        this.toastService.success('Rapport envoyé au client par email.');
+        this.toastService.success('Rapport envoyé au client avec le PDF en pièce jointe.');
       },
       error: () => {
         this.sendingEmail = false;
@@ -247,12 +239,33 @@ export class InspectionReportComponent implements OnInit {
     this.inspectionService.generateQuote(this.garageId, this.repairOrderId, this.report.id).subscribe({
       next: () => {
         this.generatingQuote = false;
-        this.toastService.success('Devis créé depuis le rapport. Retrouvez-le dans la liste des devis.');
+        this.toastService.success('Devis créé depuis le rapport.');
         this.router.navigate(['/quotes']);
       },
       error: (err) => {
         this.generatingQuote = false;
         this.toastService.error(err.error?.message || 'Erreur lors de la création du devis.');
+      }
+    });
+  }
+
+  downloadPdf(): void {
+    if (!this.report?.id) { this.toastService.error('Enregistrez d\'abord le rapport.'); return; }
+    this.downloadingPdf = true;
+    this.inspectionService.downloadPdf(this.garageId, this.repairOrderId, this.report.id).subscribe({
+      next: (blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Rapport-inspection-${this.report!.repairOrderNumber}.pdf`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+        this.downloadingPdf = false;
+        this.toastService.success('PDF téléchargé.');
+      },
+      error: () => {
+        this.downloadingPdf = false;
+        this.toastService.error('Erreur lors du téléchargement.');
       }
     });
   }
@@ -323,11 +336,5 @@ export class InspectionReportComponent implements OnInit {
 
   getCategoryLabel(cat: string): string {
     return this.categories.find(c => c.value === cat)?.label || cat;
-  }
-
-  getLinkedLabel(item: InspectionReportItem): string {
-    if (item.serviceName) return '🔧 ' + item.serviceName;
-    if (item.catalogItemName) return '🔩 ' + item.catalogItemName;
-    return '';
   }
 }

@@ -11,6 +11,8 @@ import com.monpetitatelier.entity.*;
 import com.monpetitatelier.entity.enums.InspectionItemStatus;
 import com.monpetitatelier.repository.InspectionReportRepository;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
+import lombok.AllArgsConstructor;
+import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -24,7 +26,10 @@ import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.Base64;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -152,6 +157,92 @@ public class PdfGeneratorService {
         } catch (Exception e) {
             throw new RuntimeException("Error generating invoice PDF", e);
         }
+    }
+
+    // ─── Inner DTOs used only by the Thymeleaf template ───────────────────────
+
+    @Data @AllArgsConstructor
+    public static class InspectionItemView {
+        private String label;
+        private String status;
+        private String notes;
+        private String photoDataUrl;
+    }
+
+    @Data @AllArgsConstructor
+    public static class InspectionCategoryGroup {
+        private String label;
+        private List<InspectionItemView> items;
+    }
+
+    // ──────────────────────────────────────────────────────────────────────────
+
+    public byte[] generateInspectionReportPdf(InspectionReport report) {
+        try {
+            RepairOrder ro = report.getRepairOrder();
+            Context context = new Context();
+            context.setVariable("orderNumber", ro.getOrderNumber());
+            context.setVariable("createdAt", report.getCreatedAt());
+            context.setVariable("sentAt", report.getSentAt());
+            context.setVariable("garage", ro.getGarage());
+            context.setVariable("client", ro.getClient());
+            context.setVariable("vehicle", ro.getVehicle());
+            context.setVariable("generalNotes", report.getNotes());
+            context.setVariable("logoDataUrl", resolveLogoDataUrl(
+                    ro.getGarage() != null ? ro.getGarage().getLogoUrl() : null));
+
+            // Count by status
+            long countGreen  = report.getItems().stream().filter(i -> i.getStatus() == InspectionItemStatus.GREEN).count();
+            long countOrange = report.getItems().stream().filter(i -> i.getStatus() == InspectionItemStatus.ORANGE).count();
+            long countRed    = report.getItems().stream().filter(i -> i.getStatus() == InspectionItemStatus.RED).count();
+            context.setVariable("countGreen",  countGreen);
+            context.setVariable("countOrange", countOrange);
+            context.setVariable("countRed",    countRed);
+
+            // Group items by category preserving insertion order
+            Map<String, InspectionCategoryGroup> groupMap = new LinkedHashMap<>();
+            List<InspectionReportItem> sortedItems = report.getItems().stream()
+                    .sorted(java.util.Comparator.comparingInt(InspectionReportItem::getSortOrder))
+                    .toList();
+
+            for (InspectionReportItem item : sortedItems) {
+                String cat = item.getCategory().name();
+                String catLabel = categoryLabel(cat);
+                groupMap.computeIfAbsent(cat, k -> new InspectionCategoryGroup(catLabel, new ArrayList<>()));
+
+                String photoDataUrl = null;
+                if (item.getPhotoUrl() != null && !item.getPhotoUrl().isBlank()) {
+                    photoDataUrl = resolveLogoDataUrl(item.getPhotoUrl()); // reuse same helper
+                }
+
+                groupMap.get(cat).getItems().add(new InspectionItemView(
+                        item.getLabel(),
+                        item.getStatus().name(),
+                        item.getNotes(),
+                        photoDataUrl
+                ));
+            }
+            context.setVariable("categoryGroups", new ArrayList<>(groupMap.values()));
+
+            String html = templateEngine.process("pdf/inspection-report", context);
+            return convertHtmlToPdf(html);
+        } catch (Exception e) {
+            throw new RuntimeException("Error generating inspection report PDF", e);
+        }
+    }
+
+    private String categoryLabel(String category) {
+        return switch (category) {
+            case "TIRES"      -> "Pneumatiques";
+            case "BRAKES"     -> "Freinage";
+            case "LIGHTING"   -> "Éclairage";
+            case "BODYWORK"   -> "Carrosserie";
+            case "FLUIDS"     -> "Niveaux & Fluides";
+            case "SUSPENSION" -> "Suspension";
+            case "WINDSHIELD" -> "Vitrage";
+            case "BATTERY"    -> "Batterie";
+            default           -> "Autre";
+        };
     }
 
     /**

@@ -5,6 +5,8 @@ import com.monpetitatelier.dto.response.InspectionReportResponse;
 import com.monpetitatelier.service.InspectionReportService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -52,5 +54,16 @@ public class InspectionReportController {
                                                                     @PathVariable UUID reportId) {
         InspectionReportResponse report = inspectionReportService.generateQuoteFromReport(garageId, reportId);
         return ResponseEntity.ok(report);
+    }
+
+    @GetMapping("/{reportId}/pdf")
+    public ResponseEntity<byte[]> downloadPdf(@PathVariable UUID garageId,
+                                               @PathVariable UUID repairOrderId,
+                                               @PathVariable UUID reportId) {
+        byte[] pdf = inspectionReportService.generatePdf(garageId, reportId);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"Rapport-inspection.pdf\"")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(pdf);
     }
 }

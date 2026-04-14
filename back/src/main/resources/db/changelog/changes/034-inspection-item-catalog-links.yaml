@@ -1,0 +1,40 @@
+databaseChangeLog:
+  - changeSet:
+      id: 034-inspection-item-catalog-links
+      author: claude
+      changes:
+        - createTable:
+            tableName: inspection_item_catalog_links
+            columns:
+              - column:
+                  name: inspection_item_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: catalog_item_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: inspection_item_catalog_links
+            columnNames: inspection_item_id, catalog_item_id
+            constraintName: pk_inspection_item_catalog_links
+        - addForeignKeyConstraint:
+            baseTableName: inspection_item_catalog_links
+            baseColumnNames: inspection_item_id
+            referencedTableName: inspection_report_items
+            referencedColumnNames: id
+            constraintName: fk_catalog_links_item
+            onDelete: CASCADE
+        - sql:
+            sql: >
+              INSERT INTO inspection_item_catalog_links (inspection_item_id, catalog_item_id)
+              SELECT id, catalog_item_id FROM inspection_report_items
+              WHERE catalog_item_id IS NOT NULL
+        - dropColumn:
+            tableName: inspection_report_items
+            columnName: catalog_item_id
+        - dropColumn:
+            tableName: inspection_report_items
+            columnName: garage_service_id

@@ -15,6 +15,11 @@ export const INSPECTION_CATEGORIES: { value: InspectionItemCategory; label: stri
   { value: 'OTHER',      label: 'Autre' },
 ];
 
+export interface CatalogItemRef {
+  id: string;
+  name: string;
+}
+
 export interface InspectionReportItem {
   id?: string;
   category: InspectionItemCategory;
@@ -24,10 +29,8 @@ export interface InspectionReportItem {
   photoUrl?: string;
   includeInQuote: boolean;
   sortOrder: number;
-  serviceId?: string;
-  serviceName?: string;
-  catalogItemId?: string;
-  catalogItemName?: string;
+  /** Multiple catalog items linked for quote pre-fill */
+  catalogItems?: CatalogItemRef[];
   createdAt?: string;
 }
 
@@ -56,6 +59,5 @@ export interface InspectionReportItemRequest {
   photoUrl?: string;
   includeInQuote: boolean;
   sortOrder: number;
-  serviceId?: string;
-  catalogItemId?: string;
+  catalogItemIds: string[];
 }

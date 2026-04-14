@@ -5,6 +5,10 @@ import com.monpetitatelier.entity.enums.InspectionItemStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
 @Entity
 @Table(name = "inspection_report_items")
 @Getter
@@ -43,11 +47,11 @@ public class InspectionReportItem extends BaseEntity {
     @Builder.Default
     private int sortOrder = 0;
 
-    /** Optional link to a garage service (for quote pre-filling). */
-    @Column(name = "garage_service_id")
-    private java.util.UUID garageServiceId;
-
-    /** Optional link to a workshop catalog item (for quote pre-filling). */
+    /** Linked workshop catalog items (for quote pre-filling). Multiple allowed. */
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "inspection_item_catalog_links",
+            joinColumns = @JoinColumn(name = "inspection_item_id"))
     @Column(name = "catalog_item_id")
-    private java.util.UUID catalogItemId;
+    @Builder.Default
+    private List<UUID> catalogItemIds = new ArrayList<>();
 }

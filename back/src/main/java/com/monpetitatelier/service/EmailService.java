@@ -668,10 +668,11 @@ public class EmailService {
         sendEmail(to, subject, htmlContent);
     }
 
-    /** Email d'envoi du rapport d'inspection au client. */
+    /** Email d'envoi du rapport d'inspection au client (avec PDF en pièce jointe). */
     public void sendInspectionReportEmail(String to, String firstName, String garageName,
                                            String orderNumber, String vehicleInfo,
-                                           java.util.List<com.monpetitatelier.dto.response.InspectionReportItemResponse> items) {
+                                           java.util.List<com.monpetitatelier.dto.response.InspectionReportItemResponse> items,
+                                           byte[] pdfBytes) {
         String subject = "Rapport d'inspection de votre véhicule - " + garageName;
 
         StringBuilder itemsHtml = new StringBuilder();
@@ -724,7 +725,7 @@ public class EmailService {
                         </div>
                         """, firstName, garageName, vehicleInfo, orderNumber,
                         itemsHtml.toString(), appProperties.getUrl()));
-        sendEmail(to, subject, htmlContent);
+        sendEmailWithAttachment(to, subject, htmlContent, pdfBytes, "Rapport-inspection-" + orderNumber + ".pdf");
     }
 
     private String getCategoryLabel(String category) {

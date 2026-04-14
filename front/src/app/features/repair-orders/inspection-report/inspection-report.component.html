@@ -2,7 +2,7 @@
   <app-spinner [center]="true" message="Chargement du rapport..."></app-spinner>
 }
 
-<!-- ── Flashcard mode ──────────────────────────────────────────────────── -->
+<!-- ── Flashcard mode ──────────────────────────────────────────────────────── -->
 @if (flashcardMode && flashcardItem) {
   <div class="flashcard-overlay">
     <div class="flashcard-close">
@@ -98,7 +98,27 @@
             }
           </div>
 
-          <!-- Ligne 3 : notes, photo & devis (si problème détecté) -->
+          <!-- Photo upload (disponible pour tous les statuts) -->
+          <div class="item-photo-row">
+            @if (item.photoUrl) {
+              <div class="photo-preview">
+                <img [src]="item.photoUrl" class="photo-thumb" alt="Photo" />
+                <button type="button" class="btn-remove-photo" (click)="item.photoUrl = undefined" title="Supprimer la photo">✕</button>
+              </div>
+            } @else {
+              <label class="btn-photo" [class.uploading]="uploadingPhotoIndex === items.indexOf(item)">
+                <input type="file" accept="image/*" capture="environment"
+                       (change)="uploadPhoto(item, $event)" style="display:none" />
+                @if (uploadingPhotoIndex === items.indexOf(item)) {
+                  <span>⏳ Envoi…</span>
+                } @else {
+                  <span>📷 Photo</span>
+                }
+              </label>
+            }
+          </div>
+
+          <!-- Notes & devis (si problème détecté) -->
           @if (item.status !== 'GREEN') {
             <div class="item-notes">
               <input type="text" class="form-control form-control-sm"
@@ -110,56 +130,31 @@
               </label>
             </div>
 
-            <!-- Photo upload -->
-            <div class="item-photo-row">
-              @if (item.photoUrl) {
-                <div class="photo-preview">
-                  <img [src]="item.photoUrl" class="photo-thumb" alt="Photo" />
-                  <button type="button" class="btn-remove-photo" (click)="item.photoUrl = undefined" title="Supprimer la photo">✕</button>
-                </div>
-              } @else {
-                <label class="btn-photo" [class.uploading]="uploadingPhotoIndex === items.indexOf(item)">
-                  <input type="file" accept="image/*" capture="environment"
-                         (change)="uploadPhoto(item, $event)" style="display:none" />
-                  @if (uploadingPhotoIndex === items.indexOf(item)) {
-                    <span>⏳ Envoi…</span>
-                  } @else {
-                    <span>📷 Photo</span>
-                  }
-                </label>
-              }
-            </div>
-
-            <!-- Lien prestation / pièce pour le devis -->
-            @if (item.includeInQuote && (services.length > 0 || catalogItems.length > 0)) {
+            <!-- Pièces liées au devis (multi-sélection) -->
+            @if (item.includeInQuote && catalogItems.length > 0) {
               <div class="item-link-panel">
-                <span class="link-panel-label">Lier au devis :</span>
-                @if (item.serviceId || item.catalogItemId) {
-                  <span class="linked-tag">{{ getLinkedLabel(item) }}</span>
-                  <button type="button" class="btn-unlink"
-                          (click)="clearLink(item)" title="Retirer le lien">✕</button>
-                } @else {
-                  @if (services.length > 0) {
-                    <select class="form-control form-control-sm link-select"
-                            (change)="linkService(item, $any($event.target).value)">
-                      <option value="">🔧 Prestation…</option>
-                      @for (svc of services; track svc.id) {
-                        <option [value]="svc.id">
-                          {{ svc.name }}{{ svc.estimatedPrice ? ' — ' + svc.estimatedPrice + ' €' : '' }}
-                        </option>
-                      }
-                    </select>
+                <span class="link-panel-label">🔩 Pièces / Fournitures liées :</span>
+
+                <!-- Tags des pièces déjà ajoutées -->
+                <div class="linked-tags-row">
+                  @for (cat of (item.catalogItems || []); track cat.id) {
+                    <span class="linked-tag">
+                      {{ cat.name }}
+                      <button type="button" class="btn-unlink-tag"
+                              (click)="removeCatalogItem(item, cat.id)" title="Retirer">✕</button>
+                    </span>
                   }
-                  @if (catalogItems.length > 0) {
-                    <select class="form-control form-control-sm link-select"
-                            (change)="linkCatalogItem(item, $any($event.target).value)">
-                      <option value="">🔩 Pièce / Fourniture…</option>
-                      @for (cat of catalogItems; track cat.id) {
-                        <option [value]="cat.id">{{ cat.name }} — {{ cat.defaultPriceHt }} € HT</option>
-                      }
-                    </select>
-                  }
-                  <span class="link-hint">ou laissez vide pour saisir manuellement</span>
+                </div>
+
+                <!-- Dropdown pour ajouter une pièce -->
+                @if (availableCatalogItems(item).length > 0) {
+                  <select class="form-control form-control-sm link-select"
+                          (change)="addCatalogItem(item, $any($event.target).value); $any($event.target).value = ''">
+                    <option value="">+ Ajouter une pièce…</option>
+                    @for (cat of availableCatalogItems(item); track cat.id) {
+                      <option [value]="cat.id">{{ cat.name }} — {{ cat.defaultPriceHt }} € HT</option>
+                    }
+                  </select>
                 }
               </div>
             }
@@ -187,7 +182,7 @@
   <!-- Espace pour que la sticky-bar ne masque pas le dernier contenu -->
   <div class="sticky-spacer"></div>
 
-  <!-- Barre d'actions sticky (reste visible au-dessus de la bottom-nav) -->
+  <!-- Barre d'actions sticky -->
   <div class="sticky-actions">
     <button class="btn btn-primary" (click)="saveReport()" [disabled]="saving">
       {{ saving ? 'Enregistrement…' : '💾 Enregistrer' }}
@@ -195,6 +190,9 @@
     @if (report?.id) {
       <button class="btn btn-secondary" (click)="sendToClient()" [disabled]="sendingEmail">
         {{ sendingEmail ? 'Envoi…' : '📧 Envoyer au client' }}
+      </button>
+      <button class="btn btn-ghost" (click)="downloadPdf()" [disabled]="downloadingPdf" title="Télécharger le PDF">
+        {{ downloadingPdf ? '⏳' : '⬇ PDF' }}
       </button>
     }
     @if (hasOrangeOrRed && report?.id) {

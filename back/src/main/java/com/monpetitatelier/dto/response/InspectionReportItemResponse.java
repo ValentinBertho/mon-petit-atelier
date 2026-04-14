@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Data
@@ -22,9 +23,15 @@ public class InspectionReportItemResponse {
     private String photoUrl;
     private boolean includeInQuote;
     private int sortOrder;
-    private UUID serviceId;
-    private String serviceName;
-    private UUID catalogItemId;
-    private String catalogItemName;
+    private List<CatalogItemRef> catalogItems;
     private LocalDateTime createdAt;
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class CatalogItemRef {
+        private UUID id;
+        private String name;
+    }
 }
