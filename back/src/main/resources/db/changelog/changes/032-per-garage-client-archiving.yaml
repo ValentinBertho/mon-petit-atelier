@@ -1,0 +1,34 @@
+databaseChangeLog:
+  - changeSet:
+      id: 032-per-garage-client-archiving
+      author: claude
+      changes:
+        - createTable:
+            tableName: client_archived_garages
+            columns:
+              - column:
+                  name: client_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_cag_client
+                    references: clients(id)
+                    deleteCascade: true
+              - column:
+                  name: garage_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_cag_garage
+                    references: garages(id)
+                    deleteCascade: true
+              - column:
+                  name: archived_at
+                  type: timestamp
+                  defaultValueComputed: NOW()
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: client_archived_garages
+            columnNames: client_id, garage_id
+            constraintName: pk_client_archived_garages

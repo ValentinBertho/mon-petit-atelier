@@ -21,6 +21,9 @@ public class GdprService {
     private final AppointmentRepository appointmentRepository;
     private final VehicleRepository vehicleRepository;
     private final UserRepository userRepository;
+    private final MagicLinkRepository magicLinkRepository;
+    private final PushSubscriptionRepository pushSubscriptionRepository;
+    private final NotificationRepository notificationRepository;
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
@@ -153,15 +156,24 @@ public class GdprService {
     }
 
     /**
-     * Right to be forgotten (GDPR Article 17)
-     * Anonymizes personal data while keeping transaction history for legal requirements
+     * Right to be forgotten — GDPR Article 17.
+     *
+     * <p>Strategy:
+     * <ol>
+     *   <li>Anonymize the Client record (personal data replaced with placeholders)</li>
+     *   <li>Delete all vehicles belonging to the client (physical objects = personal data)</li>
+     *   <li>Delete magic links / push subscriptions / in-app notifications</li>
+     *   <li>Disable the user account</li>
+     *   <li>Quotes, invoices and repair orders retain their financial data but the client
+     *       reference now points to the anonymized record — required for accounting retention</li>
+     * </ol>
      */
     @Transactional
     public void anonymizeClient(UUID clientId) {
         Client client = clientRepository.findById(clientId)
                 .orElseThrow(() -> new IllegalArgumentException("Client not found"));
 
-        // Anonymize personal data
+        // 1. Anonymize personal data on the Client record
         String anonymizedId = "ANONYMIZED_" + clientId.toString().substring(0, 8);
         client.setFirstName("Anonymisé");
         client.setLastName(anonymizedId);
@@ -172,58 +184,56 @@ public class GdprService {
         client.setCity(null);
         client.setNotes("Compte anonymisé sur demande RGPD");
         client.setAnonymized(true);
+        client.setEmailOptOut(true);
         client.setConsentWithdrawnDate(LocalDateTime.now());
         client.setMarketingConsent(false);
+        client.setUnsubscribeToken(null);
 
-        // Disconnect from user account
-        if (client.getUser() != null) {
-            User user = client.getUser();
+        // 2. Delete vehicles (physical objects containing personal data)
+        List<Vehicle> vehicles = vehicleRepository.findByClientId(clientId);
+        if (!vehicles.isEmpty()) {
+            vehicleRepository.deleteAll(vehicles);
+            log.info("GDPR: deleted {} vehicle(s) for client {}", vehicles.size(), clientId);
+        }
+
+        // 3. Delete all magic links associated with this client
+        List<MagicLink> magicLinks = magicLinkRepository.findByTargetId(clientId);
+        if (!magicLinks.isEmpty()) {
+            magicLinkRepository.deleteAll(magicLinks);
+            log.info("GDPR: deleted {} magic link(s) for client {}", magicLinks.size(), clientId);
+        }
+
+        // 4. Delete push subscriptions, clear in-app notifications, and disable user account
+        User user = client.getUser();
+        if (user != null) {
+            List<PushSubscription> pushSubs = pushSubscriptionRepository.findByUser(user);
+            if (!pushSubs.isEmpty()) {
+                pushSubscriptionRepository.deleteAll(pushSubs);
+            }
+
+            // Detach notifications from user rather than deleting (preserve audit trail)
+            notificationRepository.clearUserReference(user.getId());
+
+            // 5. Disconnect and disable the user account
             client.setUser(null);
-            // Optionally disable or delete the user account
             user.setEnabled(false);
             userRepository.save(user);
         }
 
         clientRepository.save(client);
-        log.info("Client anonymized: {}", clientId);
+        log.warn("GDPR: client {} fully anonymized", clientId);
     }
 
     /**
      * Permanently delete client account (GDPR Article 17)
-     * Only allowed if no legal obligation to retain data
+     * Delegates to anonymizeClient which handles the full cleanup.
+     * Financial records (invoices, quotes, repair orders) are retained per
+     * French accounting law but reference the anonymized client.
      */
     @Transactional
     public void deleteClientAccount(UUID clientId) {
-        Client client = clientRepository.findById(clientId)
-                .orElseThrow(() -> new IllegalArgumentException("Client not found"));
-
-        // Check if client has any appointments (legal requirement to keep records)
-        long appointmentCount = appointmentRepository.findAll().stream()
-                .filter(appt -> appt.getClient() != null && appt.getClient().getId().equals(clientId))
-                .count();
-
-        if (appointmentCount > 0) {
-            // If there are appointments, we must anonymize instead of delete
-            throw new IllegalStateException(
-                    "Cannot delete account with existing appointments. Account will be anonymized instead for legal compliance."
-            );
-        }
-
-        // Disconnect from user account
-        if (client.getUser() != null) {
-            User user = client.getUser();
-            client.setUser(null);
-            clientRepository.save(client); // Save to break relationship
-            userRepository.delete(user);
-        }
-
-        // Delete vehicles
-        List<Vehicle> vehicles = vehicleRepository.findByClientId(clientId);
-        vehicleRepository.deleteAll(vehicles);
-
-        // Delete client
-        clientRepository.delete(client);
-        log.warn("Client account permanently deleted: {}", clientId);
+        anonymizeClient(clientId);
+        log.warn("GDPR: deleteClientAccount completed for client {}", clientId);
     }
 
     private String formatDate(LocalDateTime date) {

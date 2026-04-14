@@ -177,8 +177,8 @@ public class ClientController {
                 .notes(client.getNotes())
                 .vehicleCount(client.getVehicles() != null ? client.getVehicles().size() : 0)
                 .createdAt(client.getCreatedAt())
-                .archived(client.isArchived())
-                .archivedAt(client.getArchivedAt())
+                .archived(false)
+                .emailOptOut(client.isEmailOptOut())
                 .build();
     }
 
@@ -193,7 +193,7 @@ public class ClientController {
                 .vehicleCount(client.getVehicles() != null ? client.getVehicles().size() : 0)
                 .createdAt(client.getCreatedAt())
                 .archived(true)
-                .archivedAt(client.getArchivedAt())
+                .emailOptOut(client.isEmailOptOut())
                 .build();
     }
 

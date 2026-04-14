@@ -186,13 +186,18 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (avril 2026 — v0.13.0 / frontend 1.13.0)
+### État actuel (avril 2026 — v0.15.0 / frontend 1.15.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- 27 migrations Liquibase appliquées (001 → 027 + 028)
+- 32 migrations Liquibase appliquées (001 → 032)
 - Toutes les fonctionnalités core implémentées
 
 ### Dernières évolutions significatives
+
+- **RGPD complet** : `GdprService.anonymizeClient` supprime véhicules, magic links, push subscriptions, détache les notifications ; `deleteClientAccount` délègue à `anonymizeClient`. Endpoint `DELETE /client-portal/vehicles/{id}` pour suppression définitive d'un véhicule par le client. Devis/factures/OR conservés mais référencent le client anonymisé (obligation comptable).
+- **Archivage client par atelier** : migration 032 `client_archived_garages`, archivage per-garage (un atelier ne peut qu'archiver un client pour sa propre vue ; les autres ateliers du même client ne sont pas affectés). Requêtes JPQL mises à jour dans `ClientRepository`.
+- **Opt-out email corrigé** : `ClientResponse` inclut maintenant `emailOptOut` (le formulaire de modification chargeait toujours `false`). `NotificationTriggerService` utilise `canEmailClient()` systématiquement (invoice issued, OR status changed, appointment status, appointment reminder, quote expiration).
+- **Messagerie mobile** : refonte complète de la section messagerie dans la fiche RDV — bulles de conversation, chips en défilement horizontal (plus de troncature), zone de composition compacte avec bouton d'envoi rond, auto-scroll vers le bas.
 
 - **Système de notifications complet** : 7 nouveaux emails clients (annulation par le garage, devis accepté/refusé, véhicule prêt, facture payée, nouveau message, RDV confirmé) + 5 nouvelles push notifications garage (devis refusé, facture payée, nouveau message, devis expiré, nouveau client). `NotificationTriggerService` centralisé.
 - **File d'emails (EmailQueue)** : table `email_queue` (migration 027) avec statuts PENDING/SENT/FAILED, retry jusqu'à 3 fois toutes les 60s via `ReminderScheduler.processEmailQueue`. `NotificationScheduler.java` supprimé (dupliquait sans idempotence).

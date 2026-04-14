@@ -239,6 +239,24 @@ public class ClientPortalController {
         return ResponseEntity.ok(Map.of("message", "Véhicule archivé avec succès"));
     }
 
+    // DELETE /client-portal/vehicles/{id} - Permanently delete a vehicle (GDPR — client only)
+    @DeleteMapping("/vehicles/{id}")
+    @Transactional
+    public ResponseEntity<Map<String, String>> deleteVehicle(@AuthenticationPrincipal UserPrincipal principal,
+                                                              @PathVariable UUID id) {
+        Client client = getClientByUser(principal);
+        Vehicle vehicle = vehicleRepository.findById(id)
+                .orElseThrow(() -> new com.monpetitatelier.exception.ResourceNotFoundException("Vehicle", "id", id));
+
+        if (!vehicle.getClient().getId().equals(client.getId())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("error", "Vous n'êtes pas autorisé à supprimer ce véhicule"));
+        }
+
+        vehicleRepository.delete(vehicle);
+        return ResponseEntity.ok(Map.of("message", "Véhicule supprimé définitivement"));
+    }
+
     // GET /client-portal/appointments
     @GetMapping("/appointments")
     public ResponseEntity<List<Map<String, Object>>> getAppointments(@AuthenticationPrincipal UserPrincipal principal) {

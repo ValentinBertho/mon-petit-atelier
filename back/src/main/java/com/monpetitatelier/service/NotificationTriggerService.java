@@ -66,7 +66,7 @@ public class NotificationTriggerService {
         }
 
         // Email
-        if (client.getEmail() != null && !client.getEmail().isBlank()) {
+        if (emailService.canEmailClient(client)) {
             String firstName = client.getFirstName() != null ? client.getFirstName() : "Client";
             try {
                 String viewLink = appProperties.getUrl() + "/mon-espace/factures/" + invoice.getId();
@@ -106,7 +106,7 @@ public class NotificationTriggerService {
         }
 
         // Email
-        if (client.getEmail() != null && !client.getEmail().isBlank()) {
+        if (emailService.canEmailClient(client)) {
             String firstName = client.getFirstName() != null ? client.getFirstName() : "Client";
             try {
                 emailService.sendRepairOrderStatusChangedEmail(
@@ -153,7 +153,7 @@ public class NotificationTriggerService {
 
         // Email only for meaningful status changes
         if ((newStatus == AppointmentStatus.CONFIRMED || newStatus == AppointmentStatus.CANCELLED)
-                && client.getEmail() != null && !client.getEmail().isBlank()) {
+                && emailService.canEmailClient(client)) {
             String firstName = client.getFirstName() != null ? client.getFirstName() : "Client";
             try {
                 if (newStatus == AppointmentStatus.CANCELLED) {
@@ -196,7 +196,7 @@ public class NotificationTriggerService {
         }
 
         // Email
-        if (client.getEmail() != null && !client.getEmail().isBlank()) {
+        if (emailService.canEmailClient(client)) {
             String firstName = client.getFirstName() != null ? client.getFirstName() : "Client";
             try {
                 emailService.sendAppointmentReminderEmail(
@@ -236,7 +236,7 @@ public class NotificationTriggerService {
         }
 
         // Email
-        if (client.getEmail() != null && !client.getEmail().isBlank()) {
+        if (emailService.canEmailClient(client)) {
             String firstName = client.getFirstName() != null ? client.getFirstName() : "Client";
             try {
                 emailService.sendQuoteExpirationReminderEmail(

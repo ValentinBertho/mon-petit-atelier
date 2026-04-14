@@ -41,4 +41,6 @@ public class ClientResponse {
     private boolean archived;
 
     private LocalDateTime archivedAt;
+
+    private boolean emailOptOut;
 }

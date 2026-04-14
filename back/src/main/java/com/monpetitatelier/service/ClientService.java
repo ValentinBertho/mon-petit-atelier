@@ -192,29 +192,25 @@ public class ClientService {
     @Transactional
     public Client archiveClient(UUID id, UUID garageId) {
         Client client = getClientById(id, garageId);
-        client.setArchived(true);
-        client.setArchivedAt(java.time.LocalDateTime.now());
+        Garage garage = garageRepository.findById(garageId)
+                .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
+        client.getArchivedByGarages().add(garage);
         return clientRepository.save(client);
     }
 
     @Transactional
     public Client restoreClient(UUID id, UUID garageId) {
+        // Use findByIdAndGarageId since the client IS in this garage but archived
         Client client = clientRepository.findByIdAndGarageId(id, garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Client", "id", id));
-        client.setArchived(false);
-        client.setArchivedAt(null);
+        Garage garage = garageRepository.findById(garageId)
+                .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
+        client.getArchivedByGarages().remove(garage);
         return clientRepository.save(client);
     }
 
     public List<Client> getArchivedClients(UUID garageId) {
         return clientRepository.findArchivedByGarageId(garageId);
-    }
-
-    @Transactional
-    public void hardDeleteClient(UUID id, UUID garageId) {
-        Client client = clientRepository.findByIdAndGarageId(id, garageId)
-                .orElseThrow(() -> new ResourceNotFoundException("Client", "id", id));
-        clientRepository.delete(client);
     }
 
     public CheckClientResponse checkClientExists(String email, String phone, String registrationNumber) {

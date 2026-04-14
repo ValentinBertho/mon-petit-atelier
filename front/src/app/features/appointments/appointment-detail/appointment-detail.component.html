@@ -111,36 +111,44 @@
   <details class="card collapsible-card" open>
     <summary>Messagerie client</summary>
 
-    <div class="card-content">
-      <div class="messages-container">
+    <div class="card-content messaging-card">
+      <!-- Message thread -->
+      <div class="messages-thread" #messagesThread>
         @if (messages.length === 0) {
           <p class="no-messages">Aucun message pour le moment.</p>
         } @else {
           @for (m of messages; track m.id) {
-            <div class="message" [class.message-client]="m.sender === 'CLIENT'" [class.message-garage]="m.sender !== 'CLIENT'">
-              <div class="message-header">
-                <strong>{{ m.sender === 'CLIENT' ? 'Client' : 'Atelier' }}</strong>
-                <span class="message-time">{{ m.createdAt | date:'dd/MM HH:mm' }}</span>
+            <div class="msg-bubble" [class.msg-bubble--client]="m.sender === 'CLIENT'" [class.msg-bubble--garage]="m.sender !== 'CLIENT'">
+              <div class="msg-meta">
+                <span class="msg-sender">{{ m.sender === 'CLIENT' ? 'Client' : 'Atelier' }}</span>
+                <span class="msg-time">{{ m.createdAt | date:'dd/MM HH:mm' }}</span>
               </div>
-              <div class="message-content">{{ m.message }}</div>
+              <div class="msg-text">{{ m.message }}</div>
             </div>
           }
         }
       </div>
 
-      <div class="message-templates">
-        @for (tpl of messageTemplates; track tpl) {
-          <button class="msg-tpl-btn" (click)="newMessage = tpl" type="button">{{ tpl }}</button>
-        }
-      </div>
+      <!-- Quick-reply chips (horizontal scroll) -->
+      @if (messageTemplates.length > 0) {
+        <div class="msg-chips">
+          @for (tpl of messageTemplates; track tpl) {
+            <button class="msg-chip" (click)="newMessage = tpl" type="button">{{ tpl }}</button>
+          }
+        </div>
+      }
 
-      <div class="message-form">
+      <!-- Compose row -->
+      <div class="msg-compose">
         <textarea
-          class="form-control"
-          rows="3"
+          class="msg-input"
+          rows="2"
           [(ngModel)]="newMessage"
-          placeholder="Écrire au client..."></textarea>
-        <button class="btn btn-primary" (click)="sendMessage()" [disabled]="!newMessage.trim()">Envoyer</button>
+          placeholder="Écrire au client…"
+          (keydown.enter)="$event.shiftKey ? null : (sendMessage(); $event.preventDefault())"></textarea>
+        <button class="msg-send-btn" (click)="sendMessage()" [disabled]="!newMessage.trim()" type="button">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
       </div>
     </div>
   </details>

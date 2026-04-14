@@ -99,6 +99,16 @@ public class Client extends BaseEntity {
     @Builder.Default
     private Set<Garage> garages = new HashSet<>();
 
+    // Garages that have archived this client (per-garage archiving)
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "client_archived_garages",
+            joinColumns = @JoinColumn(name = "client_id"),
+            inverseJoinColumns = @JoinColumn(name = "garage_id")
+    )
+    @Builder.Default
+    private Set<Garage> archivedByGarages = new HashSet<>();
+
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;

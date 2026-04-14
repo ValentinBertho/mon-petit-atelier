@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, AfterViewChecked, ViewChild, ElementRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -36,7 +36,9 @@ interface NextAction {
   templateUrl: './appointment-detail.component.html',
   styleUrls: ['./appointment-detail.component.scss']
 })
-export class AppointmentDetailComponent implements OnInit {
+export class AppointmentDetailComponent implements OnInit, AfterViewChecked {
+  @ViewChild('messagesThread') private messagesThread?: ElementRef<HTMLElement>;
+  private shouldScrollMessages = false;
   appointment: Appointment | null = null;
   loading = true;
 
@@ -110,9 +112,24 @@ export class AppointmentDetailComponent implements OnInit {
     });
   }
 
+  ngAfterViewChecked(): void {
+    if (this.shouldScrollMessages) {
+      this.scrollMessagesToBottom();
+      this.shouldScrollMessages = false;
+    }
+  }
+
+  private scrollMessagesToBottom(): void {
+    const el = this.messagesThread?.nativeElement;
+    if (el) el.scrollTop = el.scrollHeight;
+  }
+
   loadMessages(garageId: string, appointmentId: string): void {
     this.appointmentService.getAppointmentMessages(garageId, appointmentId).subscribe({
-      next: (messages) => this.messages = messages || [],
+      next: (messages) => {
+        this.messages = messages || [];
+        this.shouldScrollMessages = true;
+      },
       error: () => this.messages = []
     });
   }
@@ -126,6 +143,7 @@ export class AppointmentDetailComponent implements OnInit {
       next: (message) => {
         this.messages.push(message);
         this.newMessage = '';
+        this.shouldScrollMessages = true;
         this.toastService.success('Message envoyé.');
       }
     });

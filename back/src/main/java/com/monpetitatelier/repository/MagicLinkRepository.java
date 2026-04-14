@@ -13,4 +13,5 @@ import java.util.UUID;
 public interface MagicLinkRepository extends JpaRepository<MagicLink, UUID> {
     Optional<MagicLink> findByToken(String token);
     List<MagicLink> findByLinkTypeAndTargetId(MagicLinkType linkType, UUID targetId);
+    List<MagicLink> findByTargetId(UUID targetId);
 }
