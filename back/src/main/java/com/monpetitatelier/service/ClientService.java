@@ -4,6 +4,7 @@ import com.monpetitatelier.dto.response.CheckClientResponse;
 import com.monpetitatelier.entity.Client;
 import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.User;
+import com.monpetitatelier.entity.enums.MagicLinkType;
 import com.monpetitatelier.entity.enums.UserRole;
 import com.monpetitatelier.exception.ConflictException;
 import com.monpetitatelier.exception.ResourceNotFoundException;
@@ -32,6 +33,8 @@ public class ClientService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuthService authService;
+    private final MagicLinkService magicLinkService;
+    private final EmailService emailService;
 
     public record ClientCreationResult(Client client, boolean wasExisting) {}
 
@@ -95,8 +98,14 @@ public class ClientService {
 
         log.info("[CLIENT] Client created {}", client.getEmail());
 
-        try { authService.sendFirstConnectionEmail(savedUser); } catch (Exception ex) {
-            log.error("[CLIENT] Failed to send first connection email for {}", client.getEmail(), ex);
+        try {
+            Garage garage = client.getGarages().stream().findFirst().orElse(null);
+            String garageName = garage != null ? garage.getName() : "votre garage";
+            String magicLinkUrl = magicLinkService.createMagicLink(
+                    MagicLinkType.WELCOME, client.getId(), client, garage, 48);
+            emailService.sendClientWelcomeEmail(client.getEmail(), client.getFirstName(), garageName, magicLinkUrl);
+        } catch (Exception ex) {
+            log.error("[CLIENT] Failed to send welcome email for {}", client.getEmail(), ex);
         }
     }
 

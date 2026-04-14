@@ -211,6 +211,61 @@ public class EmailService {
         return fromName + " <" + from + ">";
     }
 
+    public void sendClientWelcomeEmail(String to, String firstName, String garageName, String magicLinkUrl) {
+        String subject = "Bienvenue sur votre espace client — " + garageName;
+        String htmlContent = buildClientWelcomeEmail(firstName, garageName, magicLinkUrl);
+        sendEmail(to, subject, htmlContent);
+    }
+
+    private String buildClientWelcomeEmail(String firstName, String garageName, String magicLinkUrl) {
+        return """
+            <!DOCTYPE html>
+            <html lang="fr">
+            <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Bienvenue sur votre espace client</title></head>
+            <body style="margin:0;padding:0;background:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+              <table width="100%%" cellpadding="0" cellspacing="0" style="padding:40px 16px;">
+                <tr><td align="center">
+                  <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%%;">
+                    <tr><td style="text-align:center;padding-bottom:32px;">
+                      <div style="font-size:24px;font-weight:700;color:#E8531A;">Mon Petit Atelier</div>
+                    </td></tr>
+                    <tr><td style="background:#fff;border-radius:16px;padding:48px 40px;box-shadow:0 1px 3px rgba(0,0,0,.1);">
+                      <h1 style="margin:0 0 8px;font-size:28px;font-weight:700;color:#1e293b;">Bienvenue, %s !</h1>
+                      <p style="margin:0 0 24px;font-size:16px;color:#64748b;">
+                        <strong>%s</strong> vient de créer votre espace client sur Mon Petit Atelier.
+                        Retrouvez-y tous vos rendez-vous, devis, ordres de réparation et factures.
+                      </p>
+                      <div style="background:#f8fafc;border-radius:12px;padding:24px;margin-bottom:32px;">
+                        <p style="margin:0 0 12px;font-size:14px;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:.5px;">VOTRE ESPACE CONTIENT</p>
+                        <ul style="margin:0;padding-left:20px;color:#475569;font-size:15px;line-height:2;">
+                          <li>Vos rendez-vous et leur statut</li>
+                          <li>Vos devis et ordres de réparation</li>
+                          <li>Vos factures et historique véhicule</li>
+                          <li>Vos préférences de communication</li>
+                        </ul>
+                      </div>
+                      <div style="text-align:center;margin-bottom:32px;">
+                        <a href="%s" style="display:inline-block;background:#E8531A;color:#fff;text-decoration:none;font-size:16px;font-weight:600;padding:16px 40px;border-radius:10px;">
+                          Accéder à mon espace client
+                        </a>
+                        <p style="margin:16px 0 0;font-size:13px;color:#94a3b8;">
+                          Ce lien est valable 48h. Un nouveau lien vous sera envoyé à chaque communication de votre garage.
+                        </p>
+                      </div>
+                      <hr style="border:none;border-top:1px solid #e2e8f0;margin:0 0 24px;">
+                      <p style="margin:0;font-size:13px;color:#94a3b8;text-align:center;">
+                        Si vous n'avez pas de rendez-vous avec <strong>%s</strong>, vous pouvez ignorer cet email.
+                      </p>
+                    </td></tr>
+                  </table>
+                </td></tr>
+              </table>
+            </body>
+            </html>
+            """.formatted(firstName, garageName, magicLinkUrl, garageName);
+    }
+
     public void sendFirstConnectionEmail(String to, String firstName, String token) {
         String resetLink = appProperties.getUrl() + "/auth/first-connection?token=" + token;
         String subject = "Bienvenue - Définissez votre mot de passe";

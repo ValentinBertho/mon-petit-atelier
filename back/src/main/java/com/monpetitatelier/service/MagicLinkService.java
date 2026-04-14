@@ -67,6 +67,7 @@ public class MagicLinkService {
             case VIEW_QUOTE, SIGN_QUOTE -> "/mon-espace/devis/" + targetId;
             case VIEW_INVOICE           -> "/mon-espace/factures/" + targetId;
             case VIEW_APPOINTMENT, CANCEL_APPOINTMENT, REBOOK_APPOINTMENT -> "/mon-espace/rendez-vous/" + targetId;
+            case WELCOME                -> "/mon-espace";
         };
     }
 
