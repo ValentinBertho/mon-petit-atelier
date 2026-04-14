@@ -289,6 +289,13 @@ export class AppointmentDetailComponent implements OnInit, AfterViewChecked {
     });
   }
 
+  handleEnterKey(event: KeyboardEvent): void {
+    if (!event.shiftKey) {
+      event.preventDefault();
+      this.sendMessage();
+    }
+  }
+
   cancelAppointment(): void {
     if (!this.appointment || !confirm('Annuler ce rendez-vous ?')) return;
     const garageId = this.authService.getGarageId();

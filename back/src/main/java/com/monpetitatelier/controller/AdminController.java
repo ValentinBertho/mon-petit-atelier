@@ -68,6 +68,7 @@ public class AdminController {
     private final AuditLogRepository auditLogRepository;
     private final DatabaseResetService databaseResetService;
     private final EmailQueueRepository emailQueueRepository;
+    private final com.monpetitatelier.service.GdprService gdprService;
 
     /**
      * Remet à zéro toute la base de données et réinjecte les données de test.
@@ -555,7 +556,7 @@ public class AdminController {
     @DeleteMapping("/garages/{garageId}/clients/{id}")
     @Transactional
     public ResponseEntity<Void> hardDeleteClient(@PathVariable UUID garageId, @PathVariable UUID id) {
-        clientService.hardDeleteClient(id, garageId);
+        gdprService.anonymizeClient(id);
         return ResponseEntity.noContent().build();
     }
 
