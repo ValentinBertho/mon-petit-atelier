@@ -71,15 +71,7 @@ export class LandingComponent {
     },
     {
       q: 'Mes données sont-elles sécurisées ?',
-      a: 'Oui. Vos données sont hébergées en France, chiffrées en transit et au repos. Nous sommes conformes RGPD.'
-    },
-    {
-      q: 'Puis-je importer mes clients existants ?',
-      a: 'Oui. Valentin vous accompagne lors de l\'onboarding pour importer vos fiches clients et véhicules depuis votre ancien outil.'
-    },
-    {
-      q: 'Y a-t-il un engagement de durée ?',
-      a: 'Aucun. Vous pouvez arrêter à tout moment. Pas de frais cachés, pas de contrat.'
+      a: 'Oui. Vos données sont hébergées en Europe, chiffrées en transit et au repos. Nous sommes conformes RGPD.'
     }
   ];
 
