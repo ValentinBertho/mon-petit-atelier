@@ -1,83 +1,218 @@
-.internal-notes-card {
-  summary {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
+// ---------------------------------------------------------------------------
+// Internal Notes component
+// ---------------------------------------------------------------------------
 
-  .notes-badge-hint {
-    margin-left: auto;
-    font-size: 11px;
-    color: #9CA3AF;
-    font-weight: 400;
-    font-style: italic;
-  }
+.internal-notes-card summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
+.notes-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  background: var(--primary);
+  color: #fff;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.notes-badge-hint {
+  margin-left: auto;
+  font-size: 11px;
+  color: #9CA3AF;
+  font-weight: 400;
+  font-style: italic;
+}
+
+// ---------------------------------------------------------------------------
+// Compose form
+// ---------------------------------------------------------------------------
+.note-form {
+  margin-bottom: 14px;
+}
+
+.note-form-input {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.note-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+// ---------------------------------------------------------------------------
+// Notes list
+// ---------------------------------------------------------------------------
 .notes-loading,
 .notes-empty {
   color: #9CA3AF;
   font-size: 13px;
-  margin: 0 0 12px;
+  margin: 0 0 8px;
 }
 
 .notes-list {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-bottom: 12px;
 }
 
+// ---------------------------------------------------------------------------
+// Note item
+// ---------------------------------------------------------------------------
 .note-item {
   background: #FFFBEB;
   border: 1px solid #FDE68A;
+  border-left: 3px solid #FCD34D;
   border-radius: 8px;
   padding: 10px 12px;
 
-  .note-header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 4px;
-  }
-
-  .note-author {
-    font-weight: 600;
-    font-size: 12px;
-    color: #92400E;
-  }
-
-  .note-date {
-    font-size: 11px;
-    color: #9CA3AF;
-    flex: 1;
-  }
-
-  .note-delete-btn {
-    background: none;
-    border: none;
-    cursor: pointer;
-    color: #9CA3AF;
-    font-size: 16px;
-    line-height: 1;
-    padding: 0 4px;
-    &:hover { color: #EF4444; }
-  }
-
-  .note-content {
-    margin: 0;
-    font-size: 13px;
-    color: #374151;
-    white-space: pre-wrap;
+  &--important {
+    background: #FFF7ED;
+    border-color: #FDBA74;
+    border-left-color: #F97316;
   }
 }
 
-.note-form {
+.note-header {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 8px;
-  align-items: flex-start;
+  margin-bottom: 6px;
+}
 
-  textarea {
-    flex: 1;
+.note-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.note-important-star {
+  color: #F97316;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.note-author {
+  font-weight: 600;
+  font-size: 12px;
+  color: #92400E;
+  white-space: nowrap;
+}
+
+.note-date {
+  font-size: 11px;
+  color: #9CA3AF;
+  white-space: nowrap;
+}
+
+.note-edited {
+  font-size: 10px;
+  color: #D1D5DB;
+  font-style: italic;
+}
+
+// ---------------------------------------------------------------------------
+// Actions (right side of header)
+// ---------------------------------------------------------------------------
+.note-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.note-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #9CA3AF;
+  font-size: 14px;
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  padding: 0;
+  transition: background 0.12s, color 0.12s;
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.06);
+    color: #374151;
+  }
+
+  &--active {
+    color: #F97316;
+    &:hover { color: #EA580C; }
+  }
+
+  &--danger:hover {
+    background: rgba(239, 68, 68, 0.1);
+    color: #EF4444;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Note body
+// ---------------------------------------------------------------------------
+.note-content {
+  margin: 0;
+  font-size: 13px;
+  color: #374151;
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+
+// ---------------------------------------------------------------------------
+// Edit mode
+// ---------------------------------------------------------------------------
+.note-edit-input {
+  width: 100%;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.note-edit-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.note-edit-actions {
+  display: flex;
+  gap: 6px;
+}
+
+// ---------------------------------------------------------------------------
+// Important checkbox toggle (shared by form and edit mode)
+// ---------------------------------------------------------------------------
+.note-important-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: #6B7280;
+  cursor: pointer;
+  user-select: none;
+
+  input[type="checkbox"] {
+    accent-color: var(--primary);
+    width: 14px;
+    height: 14px;
+    cursor: pointer;
   }
 }

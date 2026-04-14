@@ -15,6 +15,7 @@ public class InternalNoteResponse {
     private UUID entityId;
     private String content;
     private String authorName;
+    private boolean important;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

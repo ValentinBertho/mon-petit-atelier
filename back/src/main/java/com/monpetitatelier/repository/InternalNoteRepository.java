@@ -11,5 +11,5 @@ import java.util.UUID;
 @Repository
 public interface InternalNoteRepository extends JpaRepository<InternalNote, UUID> {
     List<InternalNote> findByEntityTypeAndEntityIdOrderByCreatedAtDesc(NoteEntityType entityType, UUID entityId);
-    List<InternalNote> findByGarageIdAndEntityTypeAndEntityIdOrderByCreatedAtDesc(UUID garageId, NoteEntityType entityType, UUID entityId);
+    List<InternalNote> findByGarageIdAndEntityTypeAndEntityIdOrderByImportantDescCreatedAtDesc(UUID garageId, NoteEntityType entityType, UUID entityId);
 }

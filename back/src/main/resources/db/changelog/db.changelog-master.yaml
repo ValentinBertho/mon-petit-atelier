@@ -80,3 +80,5 @@ databaseChangeLog:
       file: db/changelog/changes/031-add-iban-bic-certifications-to-garages.yaml
   - include:
       file: db/changelog/changes/032-per-garage-client-archiving.yaml
+  - include:
+      file: db/changelog/changes/033-add-important-flag-to-internal-notes.yaml

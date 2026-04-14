@@ -9,13 +9,14 @@ import { Invoice } from '../../../core/models/invoice.model';
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
 import { ModalComponent } from '../../../shared/components/modal/modal.component';
 import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/breadcrumb/breadcrumb.component';
+import { InternalNotesComponent } from '../../../shared/components/internal-notes/internal-notes.component';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { MessageTemplateService } from '../../../core/services/message-template.service';
 
 @Component({
   selector: 'app-invoice-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, SpinnerComponent, ModalComponent, BreadcrumbComponent],
+  imports: [CommonModule, FormsModule, RouterLink, SpinnerComponent, ModalComponent, BreadcrumbComponent, InternalNotesComponent],
   templateUrl: './invoice-detail.component.html',
   styleUrl: './invoice-detail.component.scss'
 })

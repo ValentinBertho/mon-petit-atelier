@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: 033-add-important-flag-to-internal-notes
+      author: claude
+      changes:
+        - addColumn:
+            tableName: internal_notes
+            columns:
+              - column:
+                  name: important
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false

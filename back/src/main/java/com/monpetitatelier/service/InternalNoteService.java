@@ -24,11 +24,11 @@ public class InternalNoteService {
     private final UserRepository userRepository;
 
     public List<InternalNote> getNotes(UUID garageId, NoteEntityType entityType, UUID entityId) {
-        return noteRepository.findByGarageIdAndEntityTypeAndEntityIdOrderByCreatedAtDesc(garageId, entityType, entityId);
+        return noteRepository.findByGarageIdAndEntityTypeAndEntityIdOrderByImportantDescCreatedAtDesc(garageId, entityType, entityId);
     }
 
     @Transactional
-    public InternalNote create(UUID garageId, NoteEntityType entityType, UUID entityId, String content, UUID authorId) {
+    public InternalNote create(UUID garageId, NoteEntityType entityType, UUID entityId, String content, UUID authorId, boolean important) {
         Garage garage = garageRepository.findById(garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
         User author = authorId != null
@@ -40,7 +40,20 @@ public class InternalNoteService {
                 .entityId(entityId)
                 .content(content)
                 .author(author)
+                .important(important)
                 .build();
+        return noteRepository.save(note);
+    }
+
+    @Transactional
+    public InternalNote update(UUID noteId, UUID garageId, String content, boolean important) {
+        InternalNote note = noteRepository.findById(noteId)
+                .orElseThrow(() -> new ResourceNotFoundException("InternalNote", "id", noteId));
+        if (!note.getGarage().getId().equals(garageId)) {
+            throw new ResourceNotFoundException("InternalNote", "id", noteId);
+        }
+        note.setContent(content);
+        note.setImportant(important);
         return noteRepository.save(note);
     }
 

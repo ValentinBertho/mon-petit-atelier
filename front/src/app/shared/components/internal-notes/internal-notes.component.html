@@ -1,42 +1,89 @@
 <details class="card collapsible-card internal-notes-card">
   <summary>
-    <i class="fas fa-lock" style="font-size:12px;margin-right:4px;opacity:.6;"></i>
-    Notes internes ({{ notes.length }})
+    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    Notes internes
+    @if (notes.length > 0) {
+      <span class="notes-count-badge">{{ notes.length }}</span>
+    }
     <span class="notes-badge-hint">Visible uniquement par le garage</span>
   </summary>
-  <div class="card-content">
-    @if (loading) {
-      <p class="notes-loading">Chargement...</p>
-    } @else {
-      <div class="notes-list">
-        @if (notes.length === 0) {
-          <p class="notes-empty">Aucune note interne.</p>
-        }
-        @for (note of notes; track note.id) {
-          <div class="note-item">
-            <div class="note-header">
-              <span class="note-author">{{ note.authorName }}</span>
-              <span class="note-date">{{ note.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
-              <button class="note-delete-btn" (click)="deleteNote(note.id)" title="Supprimer">×</button>
-            </div>
-            <p class="note-content">{{ note.content }}</p>
-          </div>
-        }
-      </div>
 
-      <div class="note-form">
-        <textarea
-          class="form-control"
-          rows="2"
-          placeholder="Ajouter une note interne..."
-          [(ngModel)]="newNote"
-          [disabled]="saving"></textarea>
+  <div class="card-content">
+    <!-- Compose -->
+    <div class="note-form">
+      <textarea
+        class="form-control note-form-input"
+        rows="2"
+        placeholder="Ajouter une note interne…"
+        [(ngModel)]="newNote"
+        [disabled]="saving"></textarea>
+      <div class="note-form-footer">
+        <label class="note-important-toggle">
+          <input type="checkbox" [(ngModel)]="newNoteImportant">
+          <span>Important</span>
+        </label>
         <button
           class="btn btn-sm btn-secondary"
           (click)="addNote()"
           [disabled]="!newNote.trim() || saving">
-          {{ saving ? 'Enregistrement...' : 'Ajouter' }}
+          {{ saving ? '…' : 'Ajouter' }}
         </button>
+      </div>
+    </div>
+
+    @if (loading) {
+      <p class="notes-loading">Chargement…</p>
+    } @else {
+      <div class="notes-list">
+        @if (notes.length === 0) {
+          <p class="notes-empty">Aucune note interne pour le moment.</p>
+        }
+        @for (note of notes; track note.id) {
+          <div class="note-item" [class.note-item--important]="note.important">
+            @if (editingNoteId === note.id) {
+              <!-- Edit mode -->
+              <textarea class="form-control note-edit-input" [(ngModel)]="editContent" rows="3"></textarea>
+              <div class="note-edit-footer">
+                <label class="note-important-toggle">
+                  <input type="checkbox" [(ngModel)]="editImportant">
+                  <span>Important</span>
+                </label>
+                <div class="note-edit-actions">
+                  <button class="btn btn-sm btn-primary" (click)="saveEdit(note)">Enregistrer</button>
+                  <button class="btn btn-sm btn-ghost" (click)="cancelEdit()">Annuler</button>
+                </div>
+              </div>
+            } @else {
+              <!-- Read mode -->
+              <div class="note-header">
+                <div class="note-meta">
+                  @if (note.important) {
+                    <span class="note-important-star" title="Note importante">★</span>
+                  }
+                  <span class="note-author">{{ note.authorName || 'Équipe' }}</span>
+                  <span class="note-date">{{ note.createdAt | date:'dd/MM/yy HH:mm' }}</span>
+                  @if (note.updatedAt && note.updatedAt !== note.createdAt) {
+                    <span class="note-edited">(modifié)</span>
+                  }
+                </div>
+                <div class="note-actions">
+                  <button
+                    class="note-action-btn"
+                    [class.note-action-btn--active]="note.important"
+                    (click)="toggleImportant(note)"
+                    [title]="note.important ? 'Retirer importance' : 'Marquer important'">
+                    {{ note.important ? '★' : '☆' }}
+                  </button>
+                  <button class="note-action-btn" (click)="startEdit(note)" title="Modifier">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  </button>
+                  <button class="note-action-btn note-action-btn--danger" (click)="deleteNote(note.id)" title="Supprimer">×</button>
+                </div>
+              </div>
+              <p class="note-content">{{ note.content }}</p>
+            }
+          </div>
+        }
       </div>
     }
   </div>

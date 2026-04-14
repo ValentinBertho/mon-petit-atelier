@@ -89,6 +89,10 @@
     </div>
   </details>
 
+  @if (repairOrder.id) {
+    <app-internal-notes entityType="REPAIR_ORDER" [entityId]="repairOrder.id"></app-internal-notes>
+  }
+
   <app-modal [isOpen]="showSignatureModal" title="Signature client (optionnelle)" (close)="closeSignatureModal()" [size]="'md'">
     <p>Recueillez la signature du client si souhaité.</p>
     <canvas #signatureCanvas class="signature-canvas" (pointerdown)="startDrawing($event)" (pointermove)="draw($event)" (pointerup)="stopDrawing()" (pointerleave)="stopDrawing()"></canvas>

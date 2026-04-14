@@ -9,7 +9,9 @@ export interface InternalNote {
   entityType: string;
   entityId: string;
   authorName: string;
+  important: boolean;
   createdAt: string;
+  updatedAt: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -25,12 +27,17 @@ export class InternalNoteService {
     return this.http.get<InternalNote[]>(`${this.apiUrl}/garages/${garageId}/notes`, { params });
   }
 
-  createNote(garageId: string, entityType: string, entityId: string, content: string): Observable<InternalNote> {
+  createNote(garageId: string, entityType: string, entityId: string, content: string, important = false): Observable<InternalNote> {
     return this.http.post<InternalNote>(`${this.apiUrl}/garages/${garageId}/notes`, {
       entityType,
       entityId,
-      content
+      content,
+      important
     });
+  }
+
+  updateNote(garageId: string, noteId: string, content: string, important: boolean): Observable<InternalNote> {
+    return this.http.patch<InternalNote>(`${this.apiUrl}/garages/${garageId}/notes/${noteId}`, { content, important });
   }
 
   deleteNote(garageId: string, noteId: string): Observable<void> {

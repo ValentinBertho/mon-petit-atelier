@@ -102,6 +102,10 @@
     </div>
   </details>
 
+  @if (quote.id) {
+    <app-internal-notes entityType="QUOTE" [entityId]="quote.id"></app-internal-notes>
+  }
+
   <app-modal [isOpen]="showMessageModal" title="Envoyer un message au client" (close)="closeMessageModal()" [size]="'md'">
     <p>Le message sera envoyé par email au client concernant le devis <strong>{{ quote.quoteNumber }}</strong>.</p>
     @if (messageTemplates.length > 0) {

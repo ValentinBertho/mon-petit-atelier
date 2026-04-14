@@ -1,6 +1,7 @@
 package com.monpetitatelier.controller;
 
 import com.monpetitatelier.dto.request.InternalNoteRequest;
+import com.monpetitatelier.dto.request.InternalNoteUpdateRequest;
 import com.monpetitatelier.dto.response.InternalNoteResponse;
 import com.monpetitatelier.entity.InternalNote;
 import com.monpetitatelier.entity.enums.NoteEntityType;
@@ -45,8 +46,19 @@ public class InternalNoteController {
                 request.getEntityType(),
                 request.getEntityId(),
                 request.getContent(),
-                principal != null ? principal.getId() : null);
+                principal != null ? principal.getId() : null,
+                request.isImportant());
         return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(note));
+    }
+
+    @PatchMapping("/{noteId}")
+    @Transactional
+    public ResponseEntity<InternalNoteResponse> updateNote(
+            @PathVariable UUID garageId,
+            @PathVariable UUID noteId,
+            @Valid @RequestBody InternalNoteUpdateRequest request) {
+        InternalNote note = noteService.update(noteId, garageId, request.getContent(), request.isImportant());
+        return ResponseEntity.ok(toResponse(note));
     }
 
     @DeleteMapping("/{noteId}")
@@ -66,6 +78,7 @@ public class InternalNoteController {
                 .entityId(note.getEntityId())
                 .content(note.getContent())
                 .authorName(authorName)
+                .important(note.isImportant())
                 .createdAt(note.getCreatedAt())
                 .updatedAt(note.getUpdatedAt())
                 .build();
