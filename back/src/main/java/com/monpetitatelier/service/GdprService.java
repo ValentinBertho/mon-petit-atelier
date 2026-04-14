@@ -192,6 +192,9 @@ public class GdprService {
         // 2. Delete vehicles (physical objects containing personal data)
         List<Vehicle> vehicles = vehicleRepository.findByClientId(clientId);
         if (!vehicles.isEmpty()) {
+            // Null-out vehicle FK on appointments first to avoid constraint violation
+            List<UUID> vehicleIds = vehicles.stream().map(Vehicle::getId).collect(Collectors.toList());
+            appointmentRepository.clearVehicleReferences(vehicleIds);
             vehicleRepository.deleteAll(vehicles);
             log.info("GDPR: deleted {} vehicle(s) for client {}", vehicles.size(), clientId);
         }

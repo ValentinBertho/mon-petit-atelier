@@ -5,8 +5,7 @@ import com.monpetitatelier.entity.enums.AppointmentStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -64,4 +63,9 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID> 
     /** Next available confirmed/pending appointments for a garage, used for slot suggestion on cancellation. */
     @Query("SELECT a FROM Appointment a WHERE a.garage.id = :garageId AND a.status NOT IN ('CANCELLED') AND a.startTime >= :from ORDER BY a.startTime ASC")
     List<Appointment> findUpcomingByGarage(@Param("garageId") UUID garageId, @Param("from") LocalDateTime from, Pageable pageable);
+
+    /** GDPR: null-out vehicle references before vehicle deletion to avoid FK constraint violations. */
+    @Modifying
+    @Query("UPDATE Appointment a SET a.vehicle = null WHERE a.vehicle.id IN :vehicleIds")
+    void clearVehicleReferences(@Param("vehicleIds") List<UUID> vehicleIds);
 }

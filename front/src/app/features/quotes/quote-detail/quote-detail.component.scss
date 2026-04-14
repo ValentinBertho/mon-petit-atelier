@@ -308,6 +308,40 @@
 .doc-pill { padding:.35rem .6rem; border:1px solid #d1d5db; border-radius:999px; text-decoration:none; color:inherit; font-size:.82rem; }
 .doc-pill.active { background:#111827; border-color:#111827; color:#fff; }
 
+// Message template chips inside modal
+.msg-templates {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: var(--sp-3);
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+.msg-tpl-btn {
+  flex-shrink: 0;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  white-space: nowrap;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  &:hover, &:active {
+    background: rgba(232, 83, 26, 0.06);
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+}
+
 
 .detail-title-row .badge,
 .detail-title-row app-badge {
