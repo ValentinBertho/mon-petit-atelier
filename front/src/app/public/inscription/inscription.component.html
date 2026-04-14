@@ -212,6 +212,17 @@
               </span>
             </label>
 
+            <label class="cgu-check">
+              <input type="checkbox" [(ngModel)]="dpaAccepted" name="dpaAccepted" />
+              <span>
+                En tant que responsable du traitement des données de mes clients,
+                j'accepte les conditions de l'<strong>Accord de traitement des données (DPA)</strong>
+                conformément à l'article 28 du RGPD. Mon Petit Atelier agit comme
+                sous-traitant et traite ces données uniquement selon mes instructions.
+                Contact DPA : <a href="mailto:valentin.bertho@gmail.com" target="_blank">valentin.bertho&#64;gmail.com</a>
+              </span>
+            </label>
+
             <button type="submit" class="btn btn-primary btn-block" [disabled]="loading">
               @if (loading) {
                 <svg class="spinner" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"/><path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"/></svg>

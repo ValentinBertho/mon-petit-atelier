@@ -25,6 +25,7 @@ export class InscriptionComponent {
   };
 
   cgAccepted = false;
+  dpaAccepted = false;
   loading = false;
   success = false;
   error = '';
@@ -36,6 +37,10 @@ export class InscriptionComponent {
     }
     if (!this.cgAccepted) {
       this.error = 'Vous devez accepter les Conditions Générales d\'Utilisation pour continuer.';
+      return;
+    }
+    if (!this.dpaAccepted) {
+      this.error = 'Vous devez accepter l\'Accord de traitement des données (DPA) pour continuer.';
       return;
     }
 
