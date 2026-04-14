@@ -41,7 +41,8 @@ export class QuoteListComponent implements OnInit {
     { label: 'Envoyé', value: 'SENT' },
     { label: 'Accepté', value: 'ACCEPTED' },
     { label: 'Refusé', value: 'REFUSED' },
-    { label: 'Expiré', value: 'EXPIRED' }
+    { label: 'Expiré', value: 'EXPIRED' },
+    { label: 'Annulé', value: 'CANCELLED' }
   ];
 
   readonly statusLabels: Record<string, string> = {
@@ -49,7 +50,8 @@ export class QuoteListComponent implements OnInit {
     SENT: 'Envoyé',
     ACCEPTED: 'Accepté',
     REFUSED: 'Refusé',
-    EXPIRED: 'Expiré'
+    EXPIRED: 'Expiré',
+    CANCELLED: 'Annulé'
   };
 
   ngOnInit(): void {
@@ -76,7 +78,9 @@ export class QuoteListComponent implements OnInit {
 
   get filteredQuotes(): Quote[] {
     let result = this.quotes;
-    if (this.activeFilter !== 'ALL') {
+    if (this.activeFilter === 'ALL') {
+      result = result.filter(q => q.status !== 'CANCELLED');
+    } else {
       result = result.filter(q => q.status === this.activeFilter);
     }
     if (this.searchQuery.trim()) {
@@ -95,7 +99,7 @@ export class QuoteListComponent implements OnInit {
   }
 
   getFilterCount(status: string): number {
-    if (status === 'ALL') return this.quotes.length;
+    if (status === 'ALL') return this.quotes.filter(q => q.status !== 'CANCELLED').length;
     return this.quotes.filter(q => q.status === status).length;
   }
 

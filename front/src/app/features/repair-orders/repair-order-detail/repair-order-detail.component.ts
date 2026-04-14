@@ -54,6 +54,11 @@ export class RepairOrderDetailComponent implements OnInit {
 
   readonly statusLabels: Record<string, string> = { DRAFT: 'Brouillon', IN_PROGRESS: 'En cours', WAITING_PARTS: 'Attente pièces', COMPLETED: 'Terminé', INVOICED: 'Facturé', CANCELLED: 'Annulé' };
 
+  cancelRepairOrder(): void {
+    if (!confirm('Annuler cet ordre de réparation ? Il sera masqué de la liste principale.')) return;
+    this.updateStatus('CANCELLED');
+  }
+
   ngOnInit(): void {
     this.route.paramMap.subscribe(params => {
       const id = params.get('id');

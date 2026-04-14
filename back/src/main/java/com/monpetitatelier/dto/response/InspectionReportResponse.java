@@ -24,4 +24,6 @@ public class InspectionReportResponse {
     private LocalDateTime sentAt;
     private List<InspectionReportItemResponse> items;
     private LocalDateTime createdAt;
+    /** Set only when the response is returned from generate-quote, null otherwise. */
+    private UUID createdQuoteId;
 }

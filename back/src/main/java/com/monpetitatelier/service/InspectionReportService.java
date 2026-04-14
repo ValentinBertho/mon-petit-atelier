@@ -217,8 +217,11 @@ public class InspectionReportService {
         quote.setTotalTva(totalTtc.subtract(totalHt));
         quote.setTotalTtc(totalTtc);
 
-        quoteService.createQuote(garageId, quote);
-        return toResponse(report);
+        Quote savedQuote = quoteService.createQuote(garageId, quote);
+
+        InspectionReportResponse response = toResponse(report);
+        response.setCreatedQuoteId(savedQuote.getId());
+        return response;
     }
 
     public byte[] generatePdf(UUID garageId, UUID reportId) {

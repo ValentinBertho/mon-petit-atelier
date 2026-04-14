@@ -54,7 +54,12 @@ export class QuoteDetailComponent implements OnInit {
   sendingMessage = false;
   private drawing = false;
 
-  readonly statusLabels: Record<string, string> = { DRAFT: 'Brouillon', SENT: 'Envoyé', ACCEPTED: 'Accepté', REFUSED: 'Refusé', EXPIRED: 'Expiré' };
+  readonly statusLabels: Record<string, string> = { DRAFT: 'Brouillon', SENT: 'Envoyé', ACCEPTED: 'Accepté', REFUSED: 'Refusé', EXPIRED: 'Expiré', CANCELLED: 'Annulé' };
+
+  cancelQuote(): void {
+    if (!confirm('Annuler ce devis ? Il sera masqué de la liste principale.')) return;
+    this.updateStatus('CANCELLED');
+  }
 
   ngOnInit(): void {
     this.route.paramMap.subscribe(params => {

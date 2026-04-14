@@ -64,6 +64,9 @@
     <button class="btn btn-ghost" (click)="duplicateRepairOrder()" [disabled]="duplicating">Dupliquer</button>
     <button class="btn btn-ghost" (click)="previewPdf()" [disabled]="loadingPreview" title="Aperçu PDF">👁 Aperçu</button>
     <button class="btn btn-ghost" (click)="downloadPdf()">⬇ PDF</button>
+    @if (repairOrder.status === 'DRAFT' || repairOrder.status === 'IN_PROGRESS' || repairOrder.status === 'WAITING_PARTS') {
+      <button class="btn btn-ghost" style="color:var(--danger)" (click)="cancelRepairOrder()" [disabled]="updatingStatus">Annuler l'OR</button>
+    }
   </div>
 
   <details class="mobile-actions-fab">
@@ -86,6 +89,9 @@
       }
       <button class="btn btn-ghost" (click)="duplicateRepairOrder()" [disabled]="duplicating">Dupliquer</button>
       <button class="btn btn-ghost" (click)="downloadPdf()">PDF</button>
+      @if (repairOrder.status === 'DRAFT' || repairOrder.status === 'IN_PROGRESS' || repairOrder.status === 'WAITING_PARTS') {
+        <button class="btn btn-ghost" style="color:var(--danger)" (click)="cancelRepairOrder()" [disabled]="updatingStatus">Annuler l'OR</button>
+      }
     </div>
   </details>
 

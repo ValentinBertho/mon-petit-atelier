@@ -77,7 +77,9 @@ export class RepairOrderListComponent implements OnInit {
 
   get filteredOrders(): RepairOrder[] {
     let result = this.repairOrders;
-    if (this.activeFilter !== 'ALL') {
+    if (this.activeFilter === 'ALL') {
+      result = result.filter(ro => ro.status !== 'CANCELLED');
+    } else {
       result = result.filter(ro => ro.status === this.activeFilter);
     }
     if (this.searchQuery.trim()) {
@@ -96,7 +98,7 @@ export class RepairOrderListComponent implements OnInit {
   }
 
   getFilterCount(status: string): number {
-    if (status === 'ALL') return this.repairOrders.length;
+    if (status === 'ALL') return this.repairOrders.filter(ro => ro.status !== 'CANCELLED').length;
     return this.repairOrders.filter(ro => ro.status === status).length;
   }
 

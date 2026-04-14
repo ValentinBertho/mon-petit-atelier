@@ -173,6 +173,7 @@ public class PdfGeneratorService {
     public static class InspectionCategoryGroup {
         private String label;
         private List<InspectionItemView> items;
+        private long alertCount;
     }
 
     // ──────────────────────────────────────────────────────────────────────────
@@ -208,19 +209,23 @@ public class PdfGeneratorService {
             for (InspectionReportItem item : sortedItems) {
                 String cat = item.getCategory().name();
                 String catLabel = categoryLabel(cat);
-                groupMap.computeIfAbsent(cat, k -> new InspectionCategoryGroup(catLabel, new ArrayList<>()));
+                groupMap.computeIfAbsent(cat, k -> new InspectionCategoryGroup(catLabel, new ArrayList<>(), 0));
 
                 String photoDataUrl = null;
                 if (item.getPhotoUrl() != null && !item.getPhotoUrl().isBlank()) {
                     photoDataUrl = resolveLogoDataUrl(item.getPhotoUrl()); // reuse same helper
                 }
 
-                groupMap.get(cat).getItems().add(new InspectionItemView(
+                InspectionCategoryGroup group = groupMap.get(cat);
+                group.getItems().add(new InspectionItemView(
                         item.getLabel(),
                         item.getStatus().name(),
                         item.getNotes(),
                         photoDataUrl
                 ));
+                if (item.getStatus() == InspectionItemStatus.ORANGE || item.getStatus() == InspectionItemStatus.RED) {
+                    group.setAlertCount(group.getAlertCount() + 1);
+                }
             }
             context.setVariable("categoryGroups", new ArrayList<>(groupMap.values()));
 

@@ -44,6 +44,8 @@ export interface InspectionReport {
   sentAt?: string;
   items: InspectionReportItem[];
   createdAt: string;
+  /** Only present in response from generate-quote */
+  createdQuoteId?: string;
 }
 
 export interface InspectionReportRequest {

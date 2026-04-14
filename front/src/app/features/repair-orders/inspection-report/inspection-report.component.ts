@@ -2,6 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { InspectionReportService } from '../../../core/services/inspection-report.service';
@@ -30,6 +31,7 @@ import { WorkshopCatalogItem } from '../../../core/models/garage.model';
 export class InspectionReportComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private sanitizer = inject(DomSanitizer);
   private inspectionService = inject(InspectionReportService);
   private garageService = inject(GarageService);
   private authService = inject(AuthService);
@@ -237,10 +239,14 @@ export class InspectionReportComponent implements OnInit {
     if (!this.report?.id) { this.toastService.error('Enregistrez d\'abord le rapport.'); return; }
     this.generatingQuote = true;
     this.inspectionService.generateQuote(this.garageId, this.repairOrderId, this.report.id).subscribe({
-      next: () => {
+      next: (resp) => {
         this.generatingQuote = false;
         this.toastService.success('Devis créé depuis le rapport.');
-        this.router.navigate(['/quotes']);
+        if (resp.createdQuoteId) {
+          this.router.navigate(['/quotes', resp.createdQuoteId]);
+        } else {
+          this.router.navigate(['/quotes']);
+        }
       },
       error: (err) => {
         this.generatingQuote = false;
@@ -336,5 +342,32 @@ export class InspectionReportComponent implements OnInit {
 
   getCategoryLabel(cat: string): string {
     return this.categories.find(c => c.value === cat)?.label || cat;
+  }
+
+  // ── PDF Preview ───────────────────────────────────────────────────────────
+  showPdfPreview = false;
+  pdfPreviewUrl: SafeResourceUrl | null = null;
+  private rawPdfBlobUrl: string | null = null;
+  loadingPreview = false;
+
+  previewPdf(): void {
+    if (!this.report?.id) { this.toastService.error('Enregistrez d\'abord le rapport.'); return; }
+    this.loadingPreview = true;
+    this.inspectionService.downloadPdf(this.garageId, this.repairOrderId, this.report.id).subscribe({
+      next: (blob) => {
+        if (this.rawPdfBlobUrl) URL.revokeObjectURL(this.rawPdfBlobUrl);
+        this.rawPdfBlobUrl = URL.createObjectURL(blob);
+        this.pdfPreviewUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.rawPdfBlobUrl);
+        this.showPdfPreview = true;
+        this.loadingPreview = false;
+      },
+      error: () => { this.loadingPreview = false; this.toastService.error('Impossible de charger le PDF.'); }
+    });
+  }
+
+  closePdfPreview(): void {
+    this.showPdfPreview = false;
+    if (this.rawPdfBlobUrl) { URL.revokeObjectURL(this.rawPdfBlobUrl); this.rawPdfBlobUrl = null; }
+    this.pdfPreviewUrl = null;
   }
 }

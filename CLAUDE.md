@@ -186,13 +186,17 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (avril 2026 — v0.15.0 / frontend 1.15.0)
+### État actuel (avril 2026 — v0.18.0 / frontend 1.18.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - 32 migrations Liquibase appliquées (001 → 032)
 - Toutes les fonctionnalités core implémentées
 
 ### Dernières évolutions significatives
+
+- **Rapport d'inspection amélioré** : PDF professionnel généré et joint à l'email client (OpenHtmlToPdf, template `inspection-report.html` avec bandeau gradient bleu/orange, stats couleur, tableau par catégorie). Aperçu PDF inline depuis la fiche OR. Photos uploadables pour tous les statuts (plus seulement non-GREEN). Liaison devis : suppression du dropdown "Prestations", sélection multiple de pièces catalogue (`@ElementCollection` junction table `inspection_item_catalog_links`, migration 034). Après génération de devis depuis rapport, redirection automatique vers le devis créé.
+- **Annulation douce (soft-cancel)** : statut `CANCELLED` ajouté à `QuoteStatus`. Bouton "Annuler le devis" sur la fiche devis (DRAFT/SENT) et "Annuler l'OR" sur la fiche OR (DRAFT/IN_PROGRESS/WAITING_PARTS). Les enregistrements annulés sont masqués du filtre "Tous" dans les listes — accessibles via l'onglet "Annulé".
+- **Aperçu PDF portail client** : bouton "Aperçu PDF" sur les 3 pages détail du portail client (facture, devis, OR) — ouvre un overlay iframe comme dans le back-office.
 
 - **RGPD complet** : `GdprService.anonymizeClient` supprime véhicules, magic links, push subscriptions, détache les notifications ; `deleteClientAccount` délègue à `anonymizeClient`. Endpoint `DELETE /client-portal/vehicles/{id}` pour suppression définitive d'un véhicule par le client. Devis/factures/OR conservés mais référencent le client anonymisé (obligation comptable).
 - **Archivage client par atelier** : migration 032 `client_archived_garages`, archivage per-garage (un atelier ne peut qu'archiver un client pour sa propre vue ; les autres ateliers du même client ne sont pas affectés). Requêtes JPQL mises à jour dans `ClientRepository`.

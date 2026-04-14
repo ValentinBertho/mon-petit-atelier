@@ -5,5 +5,6 @@ public enum QuoteStatus {
     SENT,
     ACCEPTED,
     REFUSED,
-    EXPIRED
+    EXPIRED,
+    CANCELLED
 }

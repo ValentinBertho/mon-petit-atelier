@@ -146,18 +146,33 @@
 
   <!-- Action -->
   <div class="pord-actions">
-    <button class="btn btn-primary pord-pdf-btn" (click)="downloadPdf()">
-      Télécharger le PDF
-    </button>
+    <button class="btn btn-ghost" (click)="previewPdf()">👁 Aperçu PDF</button>
+    <button class="btn btn-primary pord-pdf-btn" (click)="downloadPdf()">⬇ Télécharger le PDF</button>
   </div>
 
   <details class="mobile-actions-fab">
     <summary class="mobile-actions-fab-trigger" aria-label="Actions">⚡</summary>
     <div class="mobile-actions-fab-panel">
-      <button class="btn btn-primary" (click)="downloadPdf()">Télécharger le PDF</button>
+      <button class="btn btn-ghost" (click)="previewPdf()">👁 Aperçu PDF</button>
+      <button class="btn btn-primary" (click)="downloadPdf()">⬇ Télécharger le PDF</button>
     </div>
   </details>
   </div>
+
+  @if (showPdfPreview && pdfPreviewUrl) {
+    <div class="pdf-preview-overlay" (click)="closePdfPreview()">
+      <div class="pdf-preview-modal" (click)="$event.stopPropagation()">
+        <div class="pdf-preview-header">
+          <span>Aperçu — OR {{ order.orderNumber }}</span>
+          <div class="pdf-preview-actions">
+            <button class="btn btn-ghost btn-sm" (click)="downloadPdf()">⬇ Télécharger</button>
+            <button class="btn btn-ghost btn-sm" (click)="closePdfPreview()">✕ Fermer</button>
+          </div>
+        </div>
+        <iframe [src]="pdfPreviewUrl" class="pdf-preview-frame"></iframe>
+      </div>
+    </div>
+  }
 }
 
 @if (!loading && !order) {

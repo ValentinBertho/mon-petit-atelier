@@ -1,6 +1,7 @@
 import { Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, ActivatedRoute } from '@angular/router';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ClientPortalService } from '../../../core/services/client-portal.service';
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
 import { ModalComponent } from '../../../shared/components/modal/modal.component';
@@ -17,6 +18,7 @@ export class PortalQuoteDetailComponent implements OnInit {
 
   private portalService = inject(ClientPortalService);
   private route = inject(ActivatedRoute);
+  private sanitizer = inject(DomSanitizer);
 
   quote: any = null;
   loading = true;
@@ -24,13 +26,18 @@ export class PortalQuoteDetailComponent implements OnInit {
   showSignatureModal = false;
   private drawing = false;
 
+  showPdfPreview = false;
+  pdfPreviewUrl: SafeResourceUrl | null = null;
+  private rawPdfBlobUrl: string | null = null;
+
   readonly statusLabels: Record<string, string> = {
     DRAFT: 'Brouillon',
     SENT: 'Envoyé',
     SIGNED: 'Signé',
     ACCEPTED: 'Accepté',
     REFUSED: 'Refusé',
-    EXPIRED: 'Expiré'
+    EXPIRED: 'Expiré',
+    CANCELLED: 'Annulé'
   };
 
   ngOnInit(): void {
@@ -51,9 +58,7 @@ export class PortalQuoteDetailComponent implements OnInit {
     setTimeout(() => this.initCanvas(), 0);
   }
 
-  closeSignatureModal(): void {
-    this.showSignatureModal = false;
-  }
+  closeSignatureModal(): void { this.showSignatureModal = false; }
 
   private initCanvas(): void {
     const canvas = this.signatureCanvas?.nativeElement;
@@ -140,5 +145,24 @@ export class PortalQuoteDetailComponent implements OnInit {
         window.URL.revokeObjectURL(url);
       }
     });
+  }
+
+  previewPdf(): void {
+    const id = this.route.snapshot.paramMap.get('id');
+    if (!id) return;
+    this.portalService.downloadQuotePdf(id).subscribe({
+      next: (blob) => {
+        if (this.rawPdfBlobUrl) URL.revokeObjectURL(this.rawPdfBlobUrl);
+        this.rawPdfBlobUrl = URL.createObjectURL(blob);
+        this.pdfPreviewUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.rawPdfBlobUrl);
+        this.showPdfPreview = true;
+      }
+    });
+  }
+
+  closePdfPreview(): void {
+    this.showPdfPreview = false;
+    if (this.rawPdfBlobUrl) { URL.revokeObjectURL(this.rawPdfBlobUrl); this.rawPdfBlobUrl = null; }
+    this.pdfPreviewUrl = null;
   }
 }

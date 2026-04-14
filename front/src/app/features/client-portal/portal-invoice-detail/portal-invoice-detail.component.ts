@@ -1,6 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, ActivatedRoute } from '@angular/router';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ClientPortalService } from '../../../core/services/client-portal.service';
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
 
@@ -14,41 +15,40 @@ import { SpinnerComponent } from '../../../shared/components/spinner/spinner.com
 export class PortalInvoiceDetailComponent implements OnInit {
   private portalService = inject(ClientPortalService);
   private route = inject(ActivatedRoute);
+  private sanitizer = inject(DomSanitizer);
 
   invoice: any = null;
   loading = true;
 
+  showPdfPreview = false;
+  pdfPreviewUrl: SafeResourceUrl | null = null;
+  private rawPdfBlobUrl: string | null = null;
+
   readonly statusLabels: Record<string, string> = {
     DRAFT: 'Brouillon',
-    ISSUED: 'Emise',
-    PAID: 'Payee',
-    OVERDUE: 'En retard'
+    ISSUED: 'Émise',
+    PAID: 'Payée',
+    PARTIALLY_PAID: 'Acompte versé',
+    OVERDUE: 'En retard',
+    CANCELLED: 'Annulée'
   };
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
-    if (id) {
-      this.loadInvoice(id);
-    }
+    if (id) this.loadInvoice(id);
   }
 
   loadInvoice(id: string): void {
     this.loading = true;
     this.portalService.getInvoice(id).subscribe({
-      next: (data) => {
-        this.invoice = data;
-        this.loading = false;
-      },
-      error: () => {
-        this.loading = false;
-      }
+      next: (data) => { this.invoice = data; this.loading = false; },
+      error: () => { this.loading = false; }
     });
   }
 
   downloadPdf(): void {
     const id = this.route.snapshot.paramMap.get('id');
     if (!id) return;
-
     this.portalService.downloadInvoicePdf(id).subscribe({
       next: (blob) => {
         const url = window.URL.createObjectURL(blob);
@@ -59,11 +59,26 @@ export class PortalInvoiceDetailComponent implements OnInit {
         a.click();
         document.body.removeChild(a);
         window.URL.revokeObjectURL(url);
-      },
-      error: (err) => {
-        console.error('Error downloading PDF:', err);
-        alert('Erreur lors du téléchargement du PDF');
       }
     });
+  }
+
+  previewPdf(): void {
+    const id = this.route.snapshot.paramMap.get('id');
+    if (!id) return;
+    this.portalService.downloadInvoicePdf(id).subscribe({
+      next: (blob) => {
+        if (this.rawPdfBlobUrl) URL.revokeObjectURL(this.rawPdfBlobUrl);
+        this.rawPdfBlobUrl = URL.createObjectURL(blob);
+        this.pdfPreviewUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.rawPdfBlobUrl);
+        this.showPdfPreview = true;
+      }
+    });
+  }
+
+  closePdfPreview(): void {
+    this.showPdfPreview = false;
+    if (this.rawPdfBlobUrl) { URL.revokeObjectURL(this.rawPdfBlobUrl); this.rawPdfBlobUrl = null; }
+    this.pdfPreviewUrl = null;
   }
 }

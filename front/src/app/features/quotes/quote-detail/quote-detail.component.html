@@ -78,6 +78,9 @@
     <button class="btn btn-ghost" (click)="duplicateQuote()" [disabled]="duplicatingQuote">{{ duplicatingQuote ? 'Duplication...' : 'Dupliquer' }}</button>
     <button class="btn btn-ghost" (click)="previewPdf()" [disabled]="loadingPreview" title="Aperçu PDF">👁 Aperçu</button>
     <button class="btn btn-ghost" (click)="downloadPdf()">⬇ PDF</button>
+    @if (quote.status === 'DRAFT' || quote.status === 'SENT') {
+      <button class="btn btn-ghost" style="color:var(--danger)" (click)="cancelQuote()" [disabled]="updatingStatus">Annuler le devis</button>
+    }
   </div>
 
   <details class="mobile-actions-fab">
@@ -99,6 +102,9 @@
       <button class="btn btn-ghost" (click)="openMessageModal()">✉️ Message client</button>
       <button class="btn btn-ghost" (click)="duplicateQuote()" [disabled]="duplicatingQuote">{{ duplicatingQuote ? 'Duplication...' : 'Dupliquer' }}</button>
       <button class="btn btn-ghost" (click)="downloadPdf()">PDF</button>
+      @if (quote.status === 'DRAFT' || quote.status === 'SENT') {
+        <button class="btn btn-ghost" style="color:var(--danger)" (click)="cancelQuote()" [disabled]="updatingStatus">Annuler le devis</button>
+      }
     </div>
   </details>
 

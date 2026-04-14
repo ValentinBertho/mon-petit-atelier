@@ -191,6 +191,9 @@
       <button class="btn btn-secondary" (click)="sendToClient()" [disabled]="sendingEmail">
         {{ sendingEmail ? 'Envoi…' : '📧 Envoyer au client' }}
       </button>
+      <button class="btn btn-ghost" (click)="previewPdf()" [disabled]="loadingPreview" title="Aperçu PDF">
+        {{ loadingPreview ? '⏳' : '👁 Aperçu' }}
+      </button>
       <button class="btn btn-ghost" (click)="downloadPdf()" [disabled]="downloadingPdf" title="Télécharger le PDF">
         {{ downloadingPdf ? '⏳' : '⬇ PDF' }}
       </button>
@@ -201,5 +204,21 @@
       </button>
     }
   </div>
+
+  <!-- PDF Preview Overlay -->
+  @if (showPdfPreview && pdfPreviewUrl) {
+    <div class="pdf-preview-overlay" (click)="closePdfPreview()">
+      <div class="pdf-preview-modal" (click)="$event.stopPropagation()">
+        <div class="pdf-preview-header">
+          <span>Aperçu — Rapport d'inspection</span>
+          <div class="pdf-preview-actions">
+            <button class="btn btn-ghost btn-sm" (click)="downloadPdf()">⬇ Télécharger</button>
+            <button class="btn btn-ghost btn-sm" (click)="closePdfPreview()">✕ Fermer</button>
+          </div>
+        </div>
+        <iframe [src]="pdfPreviewUrl" class="pdf-preview-frame"></iframe>
+      </div>
+    </div>
+  }
 
 }
