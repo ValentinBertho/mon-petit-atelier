@@ -54,10 +54,17 @@ export class RepairOrderDetailComponent implements OnInit {
   readonly statusLabels: Record<string, string> = { DRAFT: 'Brouillon', IN_PROGRESS: 'En cours', WAITING_PARTS: 'Attente pièces', COMPLETED: 'Terminé', INVOICED: 'Facturé', CANCELLED: 'Annulé' };
 
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id');
-    const garageId = this.authService.getGarageId();
-    if (!id || !garageId) return;
-    this.repairOrderService.getRepairOrder(garageId, id).subscribe({ next: (ro) => { this.repairOrder = ro; this.loading = false; }, error: () => this.loading = false });
+    this.route.paramMap.subscribe(params => {
+      const id = params.get('id');
+      const garageId = this.authService.getGarageId();
+      if (!id || !garageId) return;
+      this.loading = true;
+      this.repairOrder = null;
+      this.repairOrderService.getRepairOrder(garageId, id).subscribe({
+        next: (ro) => { this.repairOrder = ro; this.loading = false; },
+        error: () => this.loading = false
+      });
+    });
   }
 
   getStatusBadgeClass(status: string): string { return 'badge badge-' + status; }
