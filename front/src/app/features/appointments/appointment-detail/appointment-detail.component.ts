@@ -289,8 +289,8 @@ export class AppointmentDetailComponent implements OnInit, AfterViewChecked {
     });
   }
 
-  handleEnterKey(event: KeyboardEvent): void {
-    if (!event.shiftKey) {
+  handleEnterKey(event: Event): void {
+    if (!(event as KeyboardEvent).shiftKey) {
       event.preventDefault();
       this.sendMessage();
     }
