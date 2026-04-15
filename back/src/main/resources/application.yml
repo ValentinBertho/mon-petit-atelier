@@ -52,6 +52,16 @@ app:
   upload:
     dir: ${UPLOAD_DIR:uploads}
     base-url: ${UPLOAD_BASE_URL:/api/uploads}
+  push:
+    vapid-public-key: ${VAPID_PUBLIC_KEY:BJVPS4lAvVmygXWdVuojOp8XuRTxheVRFg8dAjRSpd6X5IDf5OXTuV6EE-lVhQilx6mvdxv_PPWHspkluTccox0}
+    vapid-private-key: ${VAPID_PRIVATE_KEY:ps2Tc9j1PGFyv2DS0uemoRgSWUiT1oOzgpp2y2J_JIs}
+    subject: ${PUSH_SUBJECT:mailto:noreply@monpetitatelier.com}
+  sms:
+    enabled: ${SMS_ENABLED:false}
+    twilio:
+      account-sid: ${TWILIO_ACCOUNT_SID:}
+      auth-token: ${TWILIO_AUTH_TOKEN:}
+      from-number: ${TWILIO_FROM_NUMBER:}
 
 # Storage backend — set STORAGE_TYPE=s3 in production to use S3-compatible object storage
 # Leave unset (or set to "local") to keep using the local filesystem (development default)
@@ -67,16 +77,6 @@ storage:
     # Railway example : https://pub-<id>.r2.dev
     # AWS example     : https://<bucket>.s3.<region>.amazonaws.com
     public-url: ${S3_PUBLIC_URL:}
-  push:
-    vapid-public-key: ${VAPID_PUBLIC_KEY:BJVPS4lAvVmygXWdVuojOp8XuRTxheVRFg8dAjRSpd6X5IDf5OXTuV6EE-lVhQilx6mvdxv_PPWHspkluTccox0}
-    vapid-private-key: ${VAPID_PRIVATE_KEY:ps2Tc9j1PGFyv2DS0uemoRgSWUiT1oOzgpp2y2J_JIs}
-    subject: ${PUSH_SUBJECT:mailto:noreply@monpetitatelier.com}
-  sms:
-    enabled: ${SMS_ENABLED:false}
-    twilio:
-      account-sid: ${TWILIO_ACCOUNT_SID:}
-      auth-token: ${TWILIO_AUTH_TOKEN:}
-      from-number: ${TWILIO_FROM_NUMBER:}
 
 sentry:
   dsn: ${SENTRY_DSN:}
