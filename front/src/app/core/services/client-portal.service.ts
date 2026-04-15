@@ -126,6 +126,16 @@ export class ClientPortalService {
     });
   }
 
+  getRepairOrderInspectionReport(id: string): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/repair-orders/${id}/inspection-report`);
+  }
+
+  downloadInspectionReportPdf(id: string): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/repair-orders/${id}/inspection-report/pdf`, {
+      responseType: 'blob'
+    });
+  }
+
   bookAppointment(slug: string, request: ClientBookingRequest): Observable<any> {
     return this.http.post<any>(`${this.apiUrl}/garages/${slug}/book`, request);
   }

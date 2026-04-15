@@ -19,10 +19,15 @@ export class PortalRepairOrderDetailComponent implements OnInit {
 
   order: any = null;
   loading = true;
+  inspectionReport: any = null;
 
   showPdfPreview = false;
   pdfPreviewUrl: SafeResourceUrl | null = null;
   private rawPdfBlobUrl: string | null = null;
+
+  showInspectionPdfPreview = false;
+  inspectionPdfPreviewUrl: SafeResourceUrl | null = null;
+  private rawInspectionPdfBlobUrl: string | null = null;
 
   readonly statusLabels: Record<string, string> = {
     DRAFT: 'Brouillon',
@@ -41,7 +46,14 @@ export class PortalRepairOrderDetailComponent implements OnInit {
   loadOrder(id: string): void {
     this.loading = true;
     this.portalService.getRepairOrder(id).subscribe({
-      next: (data) => { this.order = data; this.loading = false; },
+      next: (data) => {
+        this.order = data;
+        this.loading = false;
+        this.portalService.getRepairOrderInspectionReport(id).subscribe({
+          next: (report) => { this.inspectionReport = report; },
+          error: () => { /* no report yet */ }
+        });
+      },
       error: () => { this.loading = false; }
     });
   }
@@ -89,5 +101,45 @@ export class PortalRepairOrderDetailComponent implements OnInit {
     this.showPdfPreview = false;
     if (this.rawPdfBlobUrl) { URL.revokeObjectURL(this.rawPdfBlobUrl); this.rawPdfBlobUrl = null; }
     this.pdfPreviewUrl = null;
+  }
+
+  readonly statusItemLabels: Record<string, string> = {
+    GREEN: 'Bon état', ORANGE: 'À surveiller', RED: 'Attention requise', NA: 'N/A'
+  };
+
+  previewInspectionPdf(): void {
+    const id = this.route.snapshot.paramMap.get('id');
+    if (!id) return;
+    this.portalService.downloadInspectionReportPdf(id).subscribe({
+      next: (blob) => {
+        if (this.rawInspectionPdfBlobUrl) URL.revokeObjectURL(this.rawInspectionPdfBlobUrl);
+        this.rawInspectionPdfBlobUrl = URL.createObjectURL(blob);
+        this.inspectionPdfPreviewUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.rawInspectionPdfBlobUrl);
+        this.showInspectionPdfPreview = true;
+      }
+    });
+  }
+
+  downloadInspectionPdf(): void {
+    const id = this.route.snapshot.paramMap.get('id');
+    if (!id) return;
+    this.portalService.downloadInspectionReportPdf(id).subscribe({
+      next: (blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Rapport-inspection-${this.order.orderNumber}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+      }
+    });
+  }
+
+  closeInspectionPdfPreview(): void {
+    this.showInspectionPdfPreview = false;
+    if (this.rawInspectionPdfBlobUrl) { URL.revokeObjectURL(this.rawInspectionPdfBlobUrl); this.rawInspectionPdfBlobUrl = null; }
+    this.inspectionPdfPreviewUrl = null;
   }
 }

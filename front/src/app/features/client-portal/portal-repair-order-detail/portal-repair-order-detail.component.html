@@ -144,6 +144,41 @@
     </div>
   }
 
+  <!-- Rapport d'inspection -->
+  @if (inspectionReport) {
+    <div class="card inspection-report-card">
+      <div class="ir-header">
+        <div class="ir-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Rapport d'inspection
+        </div>
+        <span class="ir-sent-badge">Envoyé le {{ inspectionReport.sentAt | date:'dd/MM/yyyy' }}</span>
+      </div>
+
+      @if (inspectionReport.notes) {
+        <p class="ir-notes">{{ inspectionReport.notes }}</p>
+      }
+
+      <div class="ir-items">
+        @for (item of inspectionReport.items; track item.label) {
+          <div class="ir-item ir-item--{{ item.status.toLowerCase() }}">
+            <div class="ir-item-dot"></div>
+            <div class="ir-item-body">
+              <span class="ir-item-label">{{ item.label }}</span>
+              @if (item.notes) { <span class="ir-item-notes">{{ item.notes }}</span> }
+            </div>
+            <span class="ir-item-badge ir-badge--{{ item.status.toLowerCase() }}">{{ statusItemLabels[item.status] }}</span>
+          </div>
+        }
+      </div>
+
+      <div class="ir-actions">
+        <button class="btn btn-ghost btn-sm" (click)="previewInspectionPdf()">👁 Aperçu PDF</button>
+        <button class="btn btn-secondary btn-sm" (click)="downloadInspectionPdf()">⬇ Télécharger</button>
+      </div>
+    </div>
+  }
+
   <!-- Action -->
   <div class="pord-actions">
     <button class="btn btn-ghost" (click)="previewPdf()">👁 Aperçu PDF</button>
@@ -173,6 +208,21 @@
       </div>
     </div>
   }
+}
+
+@if (showInspectionPdfPreview && inspectionPdfPreviewUrl) {
+  <div class="pdf-preview-overlay" (click)="closeInspectionPdfPreview()">
+    <div class="pdf-preview-modal" (click)="$event.stopPropagation()">
+      <div class="pdf-preview-header">
+        <span>Rapport d'inspection — OR {{ order.orderNumber }}</span>
+        <div class="pdf-preview-actions">
+          <button class="btn btn-ghost btn-sm" (click)="downloadInspectionPdf()">⬇ Télécharger</button>
+          <button class="btn btn-ghost btn-sm" (click)="closeInspectionPdfPreview()">✕ Fermer</button>
+        </div>
+      </div>
+      <iframe [src]="inspectionPdfPreviewUrl" class="pdf-preview-frame"></iframe>
+    </div>
+  </div>
 }
 
 @if (!loading && !order) {

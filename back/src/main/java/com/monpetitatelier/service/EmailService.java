@@ -671,75 +671,24 @@ public class EmailService {
     /** Email d'envoi du rapport d'inspection au client (avec PDF en pièce jointe). */
     public void sendInspectionReportEmail(String to, String firstName, String garageName,
                                            String orderNumber, String vehicleInfo,
-                                           java.util.List<com.monpetitatelier.dto.response.InspectionReportItemResponse> items,
                                            byte[] pdfBytes) {
         String subject = "Rapport d'inspection de votre véhicule - " + garageName;
-
-        StringBuilder itemsHtml = new StringBuilder();
-        String currentCategory = "";
-        for (var item : items) {
-            if (!item.getCategory().equals(currentCategory)) {
-                if (!currentCategory.isEmpty()) itemsHtml.append("</div>");
-                currentCategory = item.getCategory();
-                String catLabel = getCategoryLabel(currentCategory);
-                itemsHtml.append(String.format("<p style='font-weight:600;color:#6B7280;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;margin:16px 0 6px;'>%s</p><div>", catLabel));
-            }
-            String color = switch (item.getStatus()) {
-                case "GREEN"  -> "#22C55E";
-                case "ORANGE" -> "#F59E0B";
-                case "RED"    -> "#EF4444";
-                default       -> "#9CA3AF";
-            };
-            String statusLabel = switch (item.getStatus()) {
-                case "GREEN"  -> "✅ Bon état";
-                case "ORANGE" -> "⚠️ À surveiller";
-                case "RED"    -> "🔴 Attention requise";
-                default       -> item.getStatus();
-            };
-            itemsHtml.append(String.format("""
-                    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #F3F4F6;">
-                        <span style="color:#374151;font-size:14px;">%s%s</span>
-                        <span style="color:%s;font-weight:600;font-size:13px;">%s</span>
-                    </div>
-                    """,
-                    item.getLabel(),
-                    (item.getNotes() != null && !item.getNotes().isBlank()) ? "<br><span style='font-size:12px;color:#9CA3AF;'>" + item.getNotes() + "</span>" : "",
-                    color, statusLabel));
-        }
-        if (!currentCategory.isEmpty()) itemsHtml.append("</div>");
-
         String htmlContent = getEmailTemplate()
                 .replace("{{title}}", "Rapport d'inspection")
                 .replace("{{preheader}}", "Rapport d'inspection de votre véhicule par " + garageName)
                 .replace("{{content}}", String.format("""
                         <p>Bonjour <strong>%s</strong>,</p>
-                        <p><strong>%s</strong> a réalisé un rapport d'inspection complet de votre véhicule.</p>
+                        <p><strong>%s</strong> a réalisé un rapport d'inspection complet de votre véhicule. Vous trouverez le rapport détaillé en pièce jointe de cet email.</p>
                         <div class="info-card">
                             <div class="info-row"><span class="label">Véhicule</span><span class="value">%s</span></div>
                             <div class="info-row"><span class="label">Référence OR</span><span class="value">%s</span></div>
                         </div>
-                        <h3 style="font-size:16px;font-weight:700;color:#111827;margin:24px 0 12px;">Résultats de l'inspection</h3>
-                        %s
                         <div class="btn-wrapper">
-                            <a href="%s/mon-espace/reparations" class="btn" target="_blank">Voir les détails</a>
+                            <a href="%s/mon-espace/reparations" class="btn" target="_blank">Consulter mon espace client</a>
                         </div>
-                        """, firstName, garageName, vehicleInfo, orderNumber,
-                        itemsHtml.toString(), appProperties.getUrl()));
+                        <p style="font-size:12px;color:#9CA3AF;text-align:center;margin-top:8px;">Le rapport complet est joint en pièce jointe (PDF).</p>
+                        """, firstName, garageName, vehicleInfo, orderNumber, appProperties.getUrl()));
         sendEmailWithAttachment(to, subject, htmlContent, pdfBytes, "Rapport-inspection-" + orderNumber + ".pdf");
-    }
-
-    private String getCategoryLabel(String category) {
-        return switch (category) {
-            case "TIRES"      -> "Pneumatiques";
-            case "BRAKES"     -> "Freinage";
-            case "LIGHTING"   -> "Éclairage";
-            case "BODYWORK"   -> "Carrosserie";
-            case "FLUIDS"     -> "Niveaux";
-            case "SUSPENSION" -> "Suspension";
-            case "WINDSHIELD" -> "Vitrage";
-            case "BATTERY"    -> "Batterie";
-            default           -> "Autre";
-        };
     }
 
     private String buildFirstConnectionEmail(String firstName, String resetLink) {

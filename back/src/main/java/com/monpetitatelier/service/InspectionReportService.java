@@ -93,11 +93,6 @@ public class InspectionReportService {
             throw new BadRequestException("Le client n'a pas d'adresse email");
         }
 
-        List<InspectionReportItemResponse> itemResponses = report.getItems().stream()
-                .sorted((a, b) -> Integer.compare(a.getSortOrder(), b.getSortOrder()))
-                .map(this::toItemResponse)
-                .collect(Collectors.toList());
-
         String vehicleInfo = ro.getVehicle() != null
                 ? ro.getVehicle().getBrand() + " " + ro.getVehicle().getModel() + " - " + ro.getVehicle().getRegistrationNumber()
                 : "Véhicule inconnu";
@@ -111,7 +106,6 @@ public class InspectionReportService {
                 ro.getGarage().getName(),
                 ro.getOrderNumber(),
                 vehicleInfo,
-                itemResponses,
                 pdfBytes
         );
 

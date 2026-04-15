@@ -42,6 +42,7 @@ public class ClientPortalController {
     private final InvoiceRepository invoiceRepository;
     private final GarageRepository garageRepository;
     private final AppointmentMessageRepository appointmentMessageRepository;
+    private final com.monpetitatelier.repository.InspectionReportRepository inspectionReportRepository;
     private final AppointmentMessageService messageService;
     private final PdfGeneratorService pdfGeneratorService;
     private final PasswordEncoder passwordEncoder;
@@ -573,6 +574,62 @@ public class ClientPortalController {
         }
 
         return ResponseEntity.ok(map);
+    }
+
+    // GET /client-portal/repair-orders/{id}/inspection-report - Get inspection report (only if sent)
+    @GetMapping("/repair-orders/{id}/inspection-report")
+    public ResponseEntity<Map<String, Object>> getInspectionReport(@AuthenticationPrincipal UserPrincipal principal,
+                                                                    @PathVariable UUID id) {
+        Client client = getClientByUser(principal);
+        RepairOrder order = repairOrderRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("RepairOrder", "id", id));
+        if (!order.getClient().getId().equals(client.getId()))
+            throw new ResourceNotFoundException("RepairOrder", "id", id);
+
+        return inspectionReportRepository.findByRepairOrderId(id)
+                .filter(r -> r.getSentAt() != null)
+                .map(r -> {
+                    Map<String, Object> map = new LinkedHashMap<>();
+                    map.put("id", r.getId());
+                    map.put("sentAt", r.getSentAt());
+                    map.put("notes", r.getNotes());
+                    List<Map<String, Object>> items = r.getItems().stream()
+                            .sorted(java.util.Comparator.comparingInt(
+                                    com.monpetitatelier.entity.InspectionReportItem::getSortOrder))
+                            .map(item -> {
+                                Map<String, Object> m = new LinkedHashMap<>();
+                                m.put("category", item.getCategory().name());
+                                m.put("label", item.getLabel());
+                                m.put("status", item.getStatus().name());
+                                m.put("notes", item.getNotes());
+                                return m;
+                            }).collect(Collectors.toList());
+                    map.put("items", items);
+                    return ResponseEntity.ok(map);
+                })
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    // GET /client-portal/repair-orders/{id}/inspection-report/pdf
+    @GetMapping("/repair-orders/{id}/inspection-report/pdf")
+    public ResponseEntity<byte[]> getInspectionReportPdf(@AuthenticationPrincipal UserPrincipal principal,
+                                                          @PathVariable UUID id) {
+        Client client = getClientByUser(principal);
+        RepairOrder order = repairOrderRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("RepairOrder", "id", id));
+        if (!order.getClient().getId().equals(client.getId()))
+            throw new ResourceNotFoundException("RepairOrder", "id", id);
+
+        return inspectionReportRepository.findByRepairOrderId(id)
+                .filter(r -> r.getSentAt() != null)
+                .map(report -> {
+                    byte[] pdf = pdfGeneratorService.generateInspectionReportPdf(report);
+                    return ResponseEntity.ok()
+                            .header("Content-Type", "application/pdf")
+                            .header("Content-Disposition", "inline; filename=\"rapport-inspection.pdf\"")
+                            .body(pdf);
+                })
+                .orElse(ResponseEntity.notFound().build());
     }
 
     // PATCH /client-portal/quotes/{id}/status - Accept or refuse a quote (with optional signature)
