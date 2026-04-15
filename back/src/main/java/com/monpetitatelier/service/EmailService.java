@@ -836,7 +836,7 @@ public class EmailService {
                             line-height: 1.7;
                         }
                         .wrapper {
-                            width: 100%%;
+                            width: 100%;
                             padding: 48px 16px 56px;
                             background-color: #ECEEF2;
                         }
@@ -850,7 +850,7 @@ public class EmailService {
                         }
                         /* ── Header ── */
                         .header {
-                            background: linear-gradient(140deg, #C94010 0%%, #E8531A 45%%, #FF7A45 80%%, #FF9560 100%%);
+                            background: linear-gradient(140deg, #C94010 0%, #E8531A 45%, #FF7A45 80%, #FF9560 100%);
                             padding: 40px 44px 36px;
                             text-align: center;
                             position: relative;
@@ -862,7 +862,7 @@ public class EmailService {
                             top: -50px; right: -50px;
                             width: 200px; height: 200px;
                             background: rgba(255,255,255,0.07);
-                            border-radius: 50%%;
+                            border-radius: 50%;
                         }
                         .header::after {
                             content: '';
@@ -870,7 +870,7 @@ public class EmailService {
                             bottom: -70px; left: -40px;
                             width: 220px; height: 220px;
                             background: rgba(255,255,255,0.04);
-                            border-radius: 50%%;
+                            border-radius: 50%;
                         }
                         .brand-logo {
                             display: inline-flex;
@@ -1036,7 +1036,7 @@ public class EmailService {
                         .btn {
                             display: inline-block;
                             padding: 15px 40px;
-                            background: linear-gradient(135deg, #D94E18 0%%, #E8531A 50%%, #FF6B35 100%%);
+                            background: linear-gradient(135deg, #D94E18 0%, #E8531A 50%, #FF6B35 100%);
                             color: #ffffff !important;
                             text-decoration: none;
                             font-size: 15.5px;
@@ -1070,7 +1070,7 @@ public class EmailService {
                         /* ── Divider ── */
                         .divider {
                             height: 1px;
-                            background: linear-gradient(to right, transparent, #E5E7EB 30%%, #E5E7EB 70%%, transparent);
+                            background: linear-gradient(to right, transparent, #E5E7EB 30%, #E5E7EB 70%, transparent);
                             margin: 28px 0;
                         }
                         /* ── Footer ── */

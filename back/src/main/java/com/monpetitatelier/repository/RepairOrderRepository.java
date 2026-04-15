@@ -36,4 +36,8 @@ public interface RepairOrderRepository extends JpaRepository<RepairOrder, UUID> 
 
     @Query("SELECT COUNT(r) FROM RepairOrder r WHERE r.garage.id = :garageId AND r.status = :status")
     long countByGarageIdAndStatus(@Param("garageId") UUID garageId, @Param("status") com.monpetitatelier.entity.enums.RepairOrderStatus status);
+
+    @org.springframework.data.jpa.repository.Modifying
+    @Query("UPDATE RepairOrder r SET r.vehicle = null WHERE r.vehicle.id IN :vehicleIds")
+    void clearVehicleReferences(@Param("vehicleIds") List<UUID> vehicleIds);
 }

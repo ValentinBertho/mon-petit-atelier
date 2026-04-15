@@ -20,6 +20,7 @@ public class GdprService {
     private final ClientRepository clientRepository;
     private final AppointmentRepository appointmentRepository;
     private final VehicleRepository vehicleRepository;
+    private final com.monpetitatelier.repository.RepairOrderRepository repairOrderRepository;
     private final UserRepository userRepository;
     private final MagicLinkRepository magicLinkRepository;
     private final PushSubscriptionRepository pushSubscriptionRepository;
@@ -192,9 +193,10 @@ public class GdprService {
         // 2. Delete vehicles (physical objects containing personal data)
         List<Vehicle> vehicles = vehicleRepository.findByClientId(clientId);
         if (!vehicles.isEmpty()) {
-            // Null-out vehicle FK on appointments first to avoid constraint violation
+            // Null-out vehicle FK on appointments and repair orders before deleting
             List<UUID> vehicleIds = vehicles.stream().map(Vehicle::getId).collect(Collectors.toList());
             appointmentRepository.clearVehicleReferences(vehicleIds);
+            repairOrderRepository.clearVehicleReferences(vehicleIds);
             vehicleRepository.deleteAll(vehicles);
             log.info("GDPR: deleted {} vehicle(s) for client {}", vehicles.size(), clientId);
         }
