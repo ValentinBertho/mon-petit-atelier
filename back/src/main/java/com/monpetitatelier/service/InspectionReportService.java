@@ -224,6 +224,7 @@ public class InspectionReportService {
         return response;
     }
 
+    @Transactional(readOnly = true)
     public byte[] generatePdf(UUID garageId, UUID reportId) {
         InspectionReport report = inspectionReportRepository.findById(reportId)
                 .orElseThrow(() -> new ResourceNotFoundException("InspectionReport", "id", reportId));
