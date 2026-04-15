@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, ElementRef, Input, OnInit, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { InternalNoteService, InternalNote } from '../../../core/services/internal-note.service';
@@ -15,6 +15,7 @@ import { ToastService } from '../toast/toast.service';
 export class InternalNotesComponent implements OnInit {
   @Input() entityType!: string;
   @Input() entityId!: string;
+  @ViewChild('detailsEl') detailsEl?: ElementRef<HTMLDetailsElement>;
 
   private noteService = inject(InternalNoteService);
   private authService = inject(AuthService);
@@ -43,6 +44,9 @@ export class InternalNotesComponent implements OnInit {
       next: (notes) => {
         this.notes = notes;
         this.loading = false;
+        if (notes.length > 0) {
+          setTimeout(() => { if (this.detailsEl) this.detailsEl.nativeElement.open = true; });
+        }
       },
       error: () => { this.loading = false; }
     });

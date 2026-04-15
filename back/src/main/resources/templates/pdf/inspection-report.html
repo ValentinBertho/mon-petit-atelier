@@ -161,9 +161,9 @@
                          alt="Logo" style="max-height:55px;max-width:160px;margin-bottom:10px;display:block;border-radius:4px;" />
                     <div class="garage-name" th:text="${garage.name}">Mon Garage</div>
                     <div class="garage-meta">
-                        <span th:if="${garage.siret}">SIRET : <span th:text="${garage.siret}"></span> &nbsp;·&nbsp;</span>
+                        <span th:if="${garage.siret}">SIRET : <span th:text="${garage.siret}"></span> &#160;·&#160;</span>
                         <span th:if="${garage.phone}" th:text="${garage.phone}"></span>
-                        <span th:if="${garage.phone != null and garage.email != null}"> &nbsp;·&nbsp; </span>
+                        <span th:if="${garage.phone != null and garage.email != null}"> &#160;·&#160; </span>
                         <span th:if="${garage.email}" th:text="${garage.email}"></span>
                         <br th:if="${garage.addressLine1}" />
                         <span th:if="${garage.addressLine1}"
