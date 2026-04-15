@@ -1404,10 +1404,27 @@ table {
   max-width: 260px;
   overflow: hidden;
   text-overflow: ellipsis;
+  flex-shrink: 0;
 
   &:hover {
     background: var(--primary-light);
     color: var(--primary);
     border-color: var(--primary);
+  }
+}
+
+@media (max-width: 768px) {
+  .msg-templates {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+
+    &::-webkit-scrollbar { display: none; }
+  }
+
+  .msg-tpl-btn {
+    max-width: 200px;
   }
 }

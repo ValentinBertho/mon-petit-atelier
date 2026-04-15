@@ -27,6 +27,7 @@ public class InternalNoteController {
     private final InternalNoteService noteService;
 
     @GetMapping
+    @Transactional(readOnly = true)
     public ResponseEntity<List<InternalNoteResponse>> getNotes(
             @PathVariable UUID garageId,
             @RequestParam NoteEntityType entityType,

@@ -108,8 +108,8 @@
 @media (max-width: 768px) {
   .modal-backdrop {
     padding: 0;
-    align-items: flex-end;  // anchor to bottom
-    padding-bottom: var(--keyboard-height, 0px);
+    align-items: flex-end;
+    padding-bottom: calc(var(--keyboard-height, 0px) + 62px + env(safe-area-inset-bottom, 0px));
     transition: padding-bottom 0.15s ease;
   }
 
