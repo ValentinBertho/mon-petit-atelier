@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Invoice, InvoiceRequest } from '../models/invoice.model';
+import { Invoice, InvoiceRequest, CreditNoteRequest } from '../models/invoice.model';
 import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
@@ -67,7 +67,15 @@ export class InvoiceService {
     });
   }
 
-  createCreditNote(garageId: string, invoiceId: string): Observable<Invoice> {
-    return this.http.post<Invoice>(`${this.apiUrl}/garages/${garageId}/invoices/${invoiceId}/credit-note`, null);
+  createCreditNote(garageId: string, invoiceId: string, req?: CreditNoteRequest): Observable<Invoice> {
+    return this.http.post<Invoice>(`${this.apiUrl}/garages/${garageId}/invoices/${invoiceId}/credit-note`, req || null);
+  }
+
+  issueInvoice(garageId: string, id: string): Observable<Invoice> {
+    return this.http.post<Invoice>(`${this.apiUrl}/garages/${garageId}/invoices/${id}/issue`, null);
+  }
+
+  cancelInvoice(garageId: string, id: string): Observable<Invoice> {
+    return this.http.post<Invoice>(`${this.apiUrl}/garages/${garageId}/invoices/${id}/cancel`, null);
   }
 }

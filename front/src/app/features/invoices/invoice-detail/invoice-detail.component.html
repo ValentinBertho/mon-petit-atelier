@@ -6,7 +6,7 @@
   <app-breadcrumb [items]="breadcrumbs"></app-breadcrumb>
   <div class="detail-page">
   <div class="detail-header card">
-    <h1 class="detail-number">{{ invoice.invoiceNumber }}</h1>
+    <h1 class="detail-number">{{ invoice.invoiceNumber || (invoice.type === 'CREDIT_NOTE' ? 'Avoir — brouillon' : 'Facture — brouillon') }}</h1>
     @if (invoice.type === 'CREDIT_NOTE') {
       <span class="badge badge-CREDIT_NOTE">Avoir</span>
     } @else {
@@ -78,7 +78,15 @@
 
   <div class="detail-actions">
     @if (invoice.status === 'DRAFT') {
-      <button class="btn btn-primary detail-action-primary" (click)="sendByEmail()" [disabled]="sendingEmail">{{ sendingEmail ? 'Envoi...' : 'Envoyer la facture' }}</button>
+      <button class="btn btn-primary detail-action-primary" (click)="sendByEmail()" [disabled]="sendingEmail || issuingInvoice">
+        {{ sendingEmail ? 'Envoi...' : (invoice.type === 'CREDIT_NOTE' ? 'Envoyer l\'avoir' : 'Envoyer la facture') }}
+      </button>
+      <button class="btn btn-ghost" (click)="issueWithoutEmail()" [disabled]="sendingEmail || issuingInvoice" title="Finaliser sans envoyer par email">
+        ✓ Finaliser sans email
+      </button>
+      <button class="btn btn-ghost btn-danger-ghost" (click)="cancelDraft()" [disabled]="cancellingInvoice">
+        🗑 Annuler le brouillon
+      </button>
     }
     @if (canTransitionTo('PAID')) {
       <button class="btn btn-success detail-action-primary" (click)="openPaymentModal()" [disabled]="updatingStatus">Marquer payée</button>
@@ -89,9 +97,11 @@
     @if (invoice.status === 'PARTIALLY_PAID') {
       <button class="btn btn-success detail-action-primary" (click)="openSettleModal()" [disabled]="updatingStatus">✅ Solder la facture</button>
     }
-    <button class="btn btn-ghost" (click)="openMessageModal()">✉️ Message client</button>
-    <button class="btn btn-ghost" (click)="previewPdf()" [disabled]="loadingPreview" title="Aperçu PDF">👁 Aperçu</button>
-    <button class="btn btn-ghost" (click)="downloadPdf()">⬇ PDF</button>
+    @if (invoice.status !== 'DRAFT') {
+      <button class="btn btn-ghost" (click)="openMessageModal()">✉️ Message client</button>
+      <button class="btn btn-ghost" (click)="previewPdf()" [disabled]="loadingPreview" title="Aperçu PDF">👁 Aperçu</button>
+      <button class="btn btn-ghost" (click)="downloadPdf()">⬇ PDF</button>
+    }
     @if (canEmitCreditNote) {
       <button class="btn btn-ghost btn-danger-ghost" (click)="openCreditNoteModal()" [disabled]="creatingCreditNote">↩ Émettre un avoir</button>
     }
@@ -101,7 +111,9 @@
     <summary class="mobile-actions-fab-trigger" aria-label="Actions">⚡</summary>
     <div class="mobile-actions-fab-panel">
       @if (invoice.status === 'DRAFT') {
-        <button class="btn btn-primary" (click)="sendByEmail()" [disabled]="sendingEmail">{{ sendingEmail ? 'Envoi...' : 'Envoyer la facture' }}</button>
+        <button class="btn btn-primary" (click)="sendByEmail()" [disabled]="sendingEmail || issuingInvoice">{{ sendingEmail ? 'Envoi...' : 'Envoyer' }}</button>
+        <button class="btn btn-ghost" (click)="issueWithoutEmail()" [disabled]="issuingInvoice">✓ Finaliser</button>
+        <button class="btn btn-ghost btn-danger-ghost" (click)="cancelDraft()" [disabled]="cancellingInvoice">🗑 Annuler</button>
       }
       @if (canTransitionTo('PAID')) {
         <button class="btn btn-success" (click)="openPaymentModal()" [disabled]="updatingStatus">Marquer payée</button>
@@ -112,8 +124,10 @@
       @if (invoice.status === 'PARTIALLY_PAID') {
         <button class="btn btn-success" (click)="openSettleModal()" [disabled]="updatingStatus">✅ Solder</button>
       }
-      <button class="btn btn-ghost" (click)="openMessageModal()">✉️ Message client</button>
-      <button class="btn btn-ghost" (click)="downloadPdf()">PDF</button>
+      @if (invoice.status !== 'DRAFT') {
+        <button class="btn btn-ghost" (click)="openMessageModal()">✉️ Message</button>
+        <button class="btn btn-ghost" (click)="downloadPdf()">PDF</button>
+      }
       @if (canEmitCreditNote) {
         <button class="btn btn-ghost" (click)="openCreditNoteModal()">↩ Avoir</button>
       }
@@ -212,13 +226,88 @@
     </div>
   </app-modal>
 
-  <app-modal [isOpen]="showCreditNoteModal" title="Émettre un avoir" (close)="closeCreditNoteModal()" [size]="'sm'">
-    <p>Vous allez créer un avoir pour la facture <strong>{{ invoice.invoiceNumber }}</strong> d'un montant de <strong>{{ invoice.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</strong>.</p>
-    <p style="margin-top:10px;color:var(--text-secondary);font-size:0.875rem;">L'avoir sera créé en brouillon avec les mêmes lignes que la facture. Vous pourrez ensuite l'envoyer au client.</p>
+  <app-modal [isOpen]="showCreditNoteModal" title="Émettre un avoir" (close)="closeCreditNoteModal()" [size]="'md'">
+    <p class="modal-hint">Avoir pour la facture <strong>{{ invoice.invoiceNumber }}</strong> — {{ invoice.totalTtc | currency:'EUR':'symbol':'1.2-2' }} TTC</p>
+
+    <!-- Mode selector -->
+    <div class="cn-mode-toggle">
+      <button type="button" class="cn-mode-btn" [class.active]="creditNoteMode === 'FULL'" (click)="creditNoteMode = 'FULL'">
+        ↩ Avoir total
+      </button>
+      <button type="button" class="cn-mode-btn" [class.active]="creditNoteMode === 'PARTIAL'" (click)="creditNoteMode = 'PARTIAL'">
+        ✂ Avoir partiel
+      </button>
+      <button type="button" class="cn-mode-btn" [class.active]="creditNoteMode === 'FREE'" (click)="creditNoteMode = 'FREE'">
+        ✏ Montant libre
+      </button>
+    </div>
+
+    @if (creditNoteMode === 'FULL') {
+      <p style="font-size:0.875rem;color:var(--text-secondary);margin-bottom:12px;">
+        Un avoir sera créé avec <strong>l'intégralité des lignes</strong> de la facture pour un montant total de <strong>{{ invoice.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</strong>.
+      </p>
+    }
+
+    @if (creditNoteMode === 'PARTIAL') {
+      <p style="font-size:0.875rem;color:var(--text-secondary);margin-bottom:12px;">Sélectionnez les lignes à créditer et ajustez les quantités si besoin.</p>
+      @for (line of invoice.lines; track line.id) {
+        <div class="cn-partial-line">
+          <label class="cn-check-label">
+            <input type="checkbox" [(ngModel)]="partialLineSelection[line.id].selected" />
+            <span class="cn-line-desc">{{ line.description }}</span>
+          </label>
+          @if (partialLineSelection[line.id]?.selected) {
+            <div class="cn-qty-input">
+              <label style="font-size:0.75rem;color:var(--text-muted);">Qté</label>
+              <input type="number" class="form-control" style="width:70px;"
+                [(ngModel)]="partialLineSelection[line.id].quantity"
+                [placeholder]="'' + line.quantity"
+                min="1" [max]="line.quantity" />
+            </div>
+          }
+          <span class="cn-line-amount">{{ line.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</span>
+        </div>
+      }
+    }
+
+    @if (creditNoteMode === 'FREE') {
+      <p style="font-size:0.875rem;color:var(--text-secondary);margin-bottom:12px;">Définissez librement le montant (geste commercial, remise partielle, etc.).</p>
+      <div class="form-group">
+        <label>Libellé</label>
+        <input type="text" class="form-control" [(ngModel)]="freeDescription" placeholder="Ex : Remboursement partiel prestation…" />
+      </div>
+      <div style="display:flex;gap:12px;">
+        <div class="form-group" style="flex:1;">
+          <label>Montant HT (€) *</label>
+          <input type="number" class="form-control" [(ngModel)]="freeAmountHt" min="0.01" step="0.01" placeholder="0.00" />
+        </div>
+        <div class="form-group" style="width:110px;">
+          <label>TVA (%)</label>
+          <select class="form-control" [(ngModel)]="freeTvaRate">
+            <option [ngValue]="20">20%</option>
+            <option [ngValue]="10">10%</option>
+            <option [ngValue]="5.5">5.5%</option>
+            <option [ngValue]="0">0%</option>
+          </select>
+        </div>
+      </div>
+      @if (freeAmountHt) {
+        <p style="font-size:0.85rem;color:var(--text-secondary);margin-top:-4px;margin-bottom:8px;">
+          Total TTC : <strong>{{ (freeAmountHt * (1 + freeTvaRate / 100)) | currency:'EUR':'symbol':'1.2-2' }}</strong>
+        </p>
+      }
+    }
+
+    <div class="form-group" style="margin-top:12px;">
+      <label>Motif / Notes (optionnel)</label>
+      <textarea class="form-control" [(ngModel)]="creditNoteNotes" rows="2" placeholder="Ex : Retour produit, erreur de facturation…"></textarea>
+    </div>
+    <p style="font-size:0.8rem;color:var(--text-muted);margin-top:8px;">L'avoir sera créé en brouillon. Vous pourrez ensuite l'envoyer au client.</p>
+
     <div modal-footer>
       <button class="btn btn-ghost" (click)="closeCreditNoteModal()">Annuler</button>
       <button class="btn btn-danger" (click)="confirmCreateCreditNote()" [disabled]="creatingCreditNote">
-        {{ creatingCreditNote ? 'Création...' : 'Confirmer l\'avoir' }}
+        {{ creatingCreditNote ? 'Création...' : 'Émettre l\'avoir' }}
       </button>
     </div>
   </app-modal>

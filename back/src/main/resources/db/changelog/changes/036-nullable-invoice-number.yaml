@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: 036-nullable-invoice-number
+      author: system
+      comment: "Rend invoice_number nullable pour que le numero definitif soit attribue au moment de l'emission (DRAFT -> ISSUED), pas a la creation. Prerequis de conformite art. 242 nonies A CGI (chronologie continue sans trou)."
+      changes:
+        - dropNotNullConstraint:
+            tableName: invoices
+            columnName: invoice_number

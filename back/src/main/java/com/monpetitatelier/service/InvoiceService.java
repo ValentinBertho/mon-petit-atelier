@@ -35,17 +35,47 @@ public class InvoiceService {
     private static final DateTimeFormatter MONTH_FORMAT = DateTimeFormatter.ofPattern("yyyyMM");
 
     @Transactional
-    public synchronized Invoice createInvoice(UUID garageId, Invoice invoice) {
+    public Invoice createInvoice(UUID garageId, Invoice invoice) {
         Garage garage = garageRepository.findById(garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
 
         invoice.setGarage(garage);
-        invoice.setInvoiceNumber(generateInvoiceNumber(garageId));
+        // No number yet — assigned at issueInvoice() (DRAFT → ISSUED)
+        invoice.setInvoiceNumber(null);
         invoice.setStatus(InvoiceStatus.DRAFT);
-        invoice.setIssueDate(LocalDate.now());
+        invoice.setIssueDate(null);
 
         Invoice saved = invoiceRepository.save(invoice);
-        log.info("[FACTURE] Créée {} garage={}", saved.getInvoiceNumber(), garageId);
+        log.info("[FACTURE] Brouillon créé id={} garage={}", saved.getId(), garageId);
+        return saved;
+    }
+
+    @Transactional
+    public synchronized Invoice issueInvoice(UUID id, UUID garageId) {
+        Invoice invoice = getInvoiceById(id, garageId);
+        if (invoice.getStatus() != InvoiceStatus.DRAFT) {
+            throw new BadRequestException("Seul un brouillon peut être finalisé (statut actuel : " + invoice.getStatus() + ").");
+        }
+        String number = invoice.getType() == InvoiceType.CREDIT_NOTE
+                ? generateCreditNoteNumber(garageId)
+                : generateInvoiceNumber(garageId);
+        invoice.setInvoiceNumber(number);
+        invoice.setIssueDate(LocalDate.now());
+        invoice.setStatus(InvoiceStatus.ISSUED);
+        Invoice saved = invoiceRepository.save(invoice);
+        log.info("[FACTURE] Émise {} garage={}", saved.getInvoiceNumber(), garageId);
+        return saved;
+    }
+
+    @Transactional
+    public Invoice cancelDraftInvoice(UUID id, UUID garageId) {
+        Invoice invoice = getInvoiceById(id, garageId);
+        if (invoice.getStatus() != InvoiceStatus.DRAFT) {
+            throw new BadRequestException("Seul un brouillon peut être annulé. Pour annuler une facture émise, émettez un avoir.");
+        }
+        invoice.setStatus(InvoiceStatus.CANCELLED);
+        Invoice saved = invoiceRepository.save(invoice);
+        log.info("[FACTURE] Brouillon annulé id={} garage={}", saved.getId(), garageId);
         return saved;
     }
 
@@ -103,7 +133,8 @@ public class InvoiceService {
     }
 
     @Transactional
-    public synchronized Invoice createCreditNote(UUID invoiceId, UUID garageId) {
+    public synchronized Invoice createCreditNote(UUID invoiceId, UUID garageId,
+                                                  com.monpetitatelier.dto.request.CreditNoteRequest req) {
         Invoice original = getInvoiceById(invoiceId, garageId);
 
         if (original.getStatus() == InvoiceStatus.DRAFT || original.getStatus() == InvoiceStatus.CANCELLED) {
@@ -116,6 +147,10 @@ public class InvoiceService {
             throw new BadRequestException("Un avoir existe déjà pour cette facture.");
         }
 
+        String mode = (req != null && req.getMode() != null) ? req.getMode() : "FULL";
+        String customNotes = (req != null && req.getNotes() != null) ? req.getNotes()
+                : "Avoir pour la facture " + original.getInvoiceNumber();
+
         Invoice creditNote = Invoice.builder()
                 .type(InvoiceType.CREDIT_NOTE)
                 .creditNoteForInvoice(original)
@@ -124,11 +159,61 @@ public class InvoiceService {
                 .dueDate(LocalDate.now())
                 .client(original.getClient())
                 .garage(original.getGarage())
-                .notes("Avoir pour la facture " + original.getInvoiceNumber())
+                .notes(customNotes)
                 .build();
 
-        if (original.getLines() != null && !original.getLines().isEmpty()) {
-            List<InvoiceLine> creditLines = original.getLines().stream()
+        List<InvoiceLine> creditLines;
+
+        if ("FREE".equals(mode) && req != null && req.getFreeAmountHt() != null) {
+            BigDecimal ht = req.getFreeAmountHt().negate().abs().negate();
+            BigDecimal tva = req.getFreeTvaRate() != null ? req.getFreeTvaRate() : BigDecimal.ZERO;
+            BigDecimal tvaAmount = ht.abs().multiply(tva).divide(BigDecimal.valueOf(100), 2, java.math.RoundingMode.HALF_UP).negate();
+            BigDecimal ttc = ht.add(tvaAmount);
+            creditLines = List.of(InvoiceLine.builder()
+                    .description(req.getFreeDescription() != null ? req.getFreeDescription() : "Avoir")
+                    .quantity(-1)
+                    .unitPriceHt(req.getFreeAmountHt())
+                    .tvaRate(tva)
+                    .totalHt(ht)
+                    .totalTtc(ttc)
+                    .invoice(creditNote)
+                    .build());
+            creditNote.setTotalHt(ht);
+            creditNote.setTotalTva(tvaAmount);
+            creditNote.setTotalTtc(ttc);
+
+        } else if ("PARTIAL".equals(mode) && req != null && req.getLines() != null && !req.getLines().isEmpty()) {
+            java.util.Map<java.util.UUID, InvoiceLine> lineById = original.getLines().stream()
+                    .collect(Collectors.toMap(l -> l.getId(), l -> l));
+            creditLines = req.getLines().stream()
+                    .filter(lr -> lr.getOriginalLineId() != null && lineById.containsKey(lr.getOriginalLineId()))
+                    .map(lr -> {
+                        InvoiceLine orig = lineById.get(lr.getOriginalLineId());
+                        int qty = lr.getQuantity() != null ? Math.abs(lr.getQuantity()) : Math.abs(orig.getQuantity());
+                        BigDecimal unitHt = orig.getUnitPriceHt() != null ? orig.getUnitPriceHt() : BigDecimal.ZERO;
+                        BigDecimal tva = orig.getTvaRate() != null ? orig.getTvaRate() : BigDecimal.ZERO;
+                        BigDecimal totalHt = unitHt.multiply(BigDecimal.valueOf(qty)).negate();
+                        BigDecimal tvaAmt = totalHt.abs().multiply(tva).divide(BigDecimal.valueOf(100), 2, java.math.RoundingMode.HALF_UP).negate();
+                        return InvoiceLine.builder()
+                                .description(orig.getDescription())
+                                .quantity(-qty)
+                                .unitPriceHt(unitHt)
+                                .tvaRate(tva)
+                                .totalHt(totalHt)
+                                .totalTtc(totalHt.add(tvaAmt))
+                                .invoice(creditNote)
+                                .build();
+                    })
+                    .collect(Collectors.toList());
+            BigDecimal totalHt = creditLines.stream().map(InvoiceLine::getTotalHt).reduce(BigDecimal.ZERO, BigDecimal::add);
+            BigDecimal totalTtc = creditLines.stream().map(InvoiceLine::getTotalTtc).reduce(BigDecimal.ZERO, BigDecimal::add);
+            creditNote.setTotalHt(totalHt);
+            creditNote.setTotalTva(totalTtc.subtract(totalHt));
+            creditNote.setTotalTtc(totalTtc);
+
+        } else {
+            // FULL mode (default)
+            creditLines = original.getLines() != null ? original.getLines().stream()
                     .map(line -> InvoiceLine.builder()
                             .description(line.getDescription())
                             .quantity(-Math.abs(line.getQuantity()))
@@ -138,16 +223,17 @@ public class InvoiceService {
                             .totalTtc(line.getTotalTtc() != null ? line.getTotalTtc().negate() : BigDecimal.ZERO)
                             .invoice(creditNote)
                             .build())
-                    .collect(Collectors.toList());
-            creditNote.setLines(creditLines);
+                    .collect(Collectors.toList()) : List.of();
             creditNote.setTotalHt(original.getTotalHt() != null ? original.getTotalHt().negate() : BigDecimal.ZERO);
             creditNote.setTotalTtc(original.getTotalTtc() != null ? original.getTotalTtc().negate() : BigDecimal.ZERO);
             creditNote.setTotalTva(original.getTotalTva() != null ? original.getTotalTva().negate() : BigDecimal.ZERO);
         }
 
-        creditNote.setInvoiceNumber(generateCreditNoteNumber(garageId));
+        creditNote.setLines(creditLines);
+        // Number assigned at issue time (POST /{id}/issue or send-email)
+        creditNote.setInvoiceNumber(null);
         Invoice saved = invoiceRepository.save(creditNote);
-        log.info("[AVOIR] Créé {} pour facture {} garage={}", saved.getInvoiceNumber(), original.getInvoiceNumber(), garageId);
+        log.info("[AVOIR] Brouillon créé id={} pour facture {} mode={} garage={}", saved.getId(), original.getInvoiceNumber(), mode, garageId);
         return saved;
     }
 

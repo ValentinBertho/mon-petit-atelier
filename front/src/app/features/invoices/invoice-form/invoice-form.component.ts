@@ -1,110 +1,214 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormGroup, FormArray, Validators, FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { switchMap, of } from 'rxjs';
 import { InvoiceService } from '../../../core/services/invoice.service';
-import { AuthService } from '../../../core/services/auth.service';
 import { ClientService } from '../../../core/services/client.service';
+import { AuthService } from '../../../core/services/auth.service';
+import { GarageService } from '../../../core/services/garage.service';
+import { RepairOrderTemplateService, RepairOrderTemplate } from '../../../core/services/repair-order-template.service';
+import { Client } from '../../../core/models/client.model';
+import { WorkshopCatalogItem } from '../../../core/models/garage.model';
 import { ToastService } from '../../../shared/components/toast/toast.service';
-import { InvoiceLineRequest } from '../../../core/models/invoice.model';
+import { SearchableSelectComponent, SelectOption } from '../../../shared/components/searchable-select/searchable-select.component';
 
 @Component({
   selector: 'app-invoice-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterLink, SearchableSelectComponent],
   templateUrl: './invoice-form.component.html',
   styleUrl: './invoice-form.component.scss'
 })
 export class InvoiceFormComponent implements OnInit {
-  private router = inject(Router);
+  private fb = inject(FormBuilder);
   private invoiceService = inject(InvoiceService);
-  private authService = inject(AuthService);
   private clientService = inject(ClientService);
+  private garageService = inject(GarageService);
+  private templateService = inject(RepairOrderTemplateService);
+  private authService = inject(AuthService);
+  private router = inject(Router);
   private toastService = inject(ToastService);
 
-  clients: any[] = [];
-  clientId = '';
-  dueDate = '';
-  notes = '';
-  lines: InvoiceLineRequest[] = [];
-  submitting = false;
+  form!: FormGroup;
+  newClientForm!: FormGroup;
+
+  clients: Client[] = [];
+  catalogItems: WorkshopCatalogItem[] = [];
+  templates: RepairOrderTemplate[] = [];
+  selectedTemplateId = '';
+  selectedCatalogItemId = '';
+  tvaOptions: number[] = [20, 10, 5.5, 0];
+  defaultTvaRate = 20;
+  saving = false;
   error = '';
 
-  readonly tvaOptions = [
-    { label: '20%', value: 20 },
-    { label: '10%', value: 10 },
-    { label: '5.5%', value: 5.5 },
-    { label: '0%', value: 0 }
+  lineTypeLabels = [
+    { value: 'PART',  label: 'Pièce' },
+    { value: 'LABOR', label: 'M.O.' },
+    { value: 'OTHER', label: 'Autre' },
   ];
 
+  clientMode: 'existing' | 'new' = 'existing';
+
+  get clientOptions(): SelectOption[] {
+    return this.clients.map(c => ({ id: c.id, label: `${c.firstName} ${c.lastName}` }));
+  }
+
+  onClientSelected(clientId: string): void {
+    this.form.patchValue({ clientId });
+  }
+
+  get hasClientIdentified(): boolean {
+    return this.clientMode === 'new'
+      ? (this.newClientForm.get('firstName')?.value?.length ?? 0) > 0
+      : !!this.form.get('clientId')?.value;
+  }
+
   ngOnInit(): void {
+    const defaultDueDate = new Date();
+    defaultDueDate.setDate(defaultDueDate.getDate() + 30);
+
+    this.form = this.fb.group({
+      clientId: [''],
+      dueDate: [defaultDueDate.toISOString().split('T')[0]],
+      notes: [''],
+      lines: this.fb.array([])
+    });
+
+    this.newClientForm = this.fb.group({
+      firstName: ['', [Validators.required, Validators.minLength(2)]],
+      lastName:  ['', [Validators.required, Validators.minLength(2)]],
+      phone: [''],
+      email: ['', Validators.email]
+    });
+
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
-    this.clientService.getClients(garageId, 0, 1000).subscribe({
-      next: (data) => this.clients = data.content || [],
-      error: () => {}
+    this.garageService.getGarage(garageId).subscribe({
+      next: (g) => {
+        this.defaultTvaRate = g.defaultTvaRate ?? 20;
+        this.tvaOptions = g.allowedTvaRates?.length ? g.allowedTvaRates : this.tvaOptions;
+      }
     });
-
-    // Set default due date to 30 days from now
-    const d = new Date();
-    d.setDate(d.getDate() + 30);
-    this.dueDate = d.toISOString().split('T')[0];
-
-    // Start with one line
-    this.addLine();
+    this.garageService.getCatalogItems(garageId).subscribe({ next: (items) => this.catalogItems = items });
+    this.templateService.getTemplates(garageId).subscribe({ next: (t) => this.templates = t });
+    this.clientService.getClients(garageId, 0, 1000).subscribe({
+      next: (data) => { this.clients = data.content || []; this.addLine(); }
+    });
   }
+
+  setClientMode(mode: 'existing' | 'new'): void {
+    this.clientMode = mode;
+    this.form.patchValue({ clientId: '' });
+    if (mode === 'new') this.newClientForm.reset();
+  }
+
+  get lines(): FormArray { return this.form.get('lines') as FormArray; }
 
   addLine(): void {
-    this.lines.push({ description: '', quantity: 1, unitPriceHt: 0, tvaRate: 20 });
+    this.lines.push(this.fb.group({
+      description: ['', Validators.required],
+      quantity: [1, [Validators.required, Validators.min(1)]],
+      unitPriceHt: [0, [Validators.required, Validators.min(0)]],
+      tvaRate: [this.defaultTvaRate, Validators.required],
+      lineType: ['PART', Validators.required]
+    }));
   }
 
-  removeLine(index: number): void {
-    this.lines.splice(index, 1);
+  addFromCatalog(item: WorkshopCatalogItem): void {
+    this.lines.push(this.fb.group({
+      description: [item.name, Validators.required],
+      quantity: [1, [Validators.required, Validators.min(1)]],
+      unitPriceHt: [item.defaultPriceHt, [Validators.required, Validators.min(0)]],
+      tvaRate: [item.tvaRate ?? this.defaultTvaRate, Validators.required],
+      lineType: [item.lineType || 'PART', Validators.required]
+    }));
   }
 
-  getLineHt(line: InvoiceLineRequest): number {
-    return (line.unitPriceHt || 0) * (line.quantity || 0);
+  addSelectedCatalog(): void {
+    const item = this.catalogItems.find(x => x.id === this.selectedCatalogItemId);
+    if (!item) return;
+    this.addFromCatalog(item);
+    this.selectedCatalogItemId = '';
   }
 
-  getLineTtc(line: InvoiceLineRequest): number {
-    const ht = this.getLineHt(line);
-    return ht + ht * (line.tvaRate || 0) / 100;
+  applyTemplate(): void {
+    const tpl = this.templates.find(t => t.id === this.selectedTemplateId);
+    if (!tpl) return;
+    tpl.lines.forEach(l => this.lines.push(this.fb.group({
+      description: [l.description, Validators.required],
+      quantity: [l.quantity ?? 1, [Validators.required, Validators.min(1)]],
+      unitPriceHt: [l.unitPrice ?? 0, [Validators.required, Validators.min(0)]],
+      tvaRate: [l.tvaRate ?? this.defaultTvaRate, Validators.required],
+      lineType: [l.lineType || 'PART', Validators.required]
+    })));
+    this.selectedTemplateId = '';
+    this.toastService.success(`Template "${tpl.name}" appliqué.`);
   }
 
-  get totalHt(): number {
-    return this.lines.reduce((sum, l) => sum + this.getLineHt(l), 0);
+  removeLine(index: number): void { this.lines.removeAt(index); }
+
+  getLineHt(index: number): number {
+    const l = this.lines.at(index);
+    return (l.get('quantity')?.value || 0) * (l.get('unitPriceHt')?.value || 0);
   }
 
-  get totalTva(): number {
-    return this.lines.reduce((sum, l) => sum + this.getLineHt(l) * (l.tvaRate || 0) / 100, 0);
+  getLineTtc(index: number): number {
+    const ht = this.getLineHt(index);
+    return ht * (1 + (this.lines.at(index).get('tvaRate')?.value || 0) / 100);
   }
 
-  get totalTtc(): number {
-    return this.totalHt + this.totalTva;
-  }
+  getTotalHt(): number { return this.lines.controls.reduce((s, _, i) => s + this.getLineHt(i), 0); }
+  getTotalTtc(): number { return this.lines.controls.reduce((s, _, i) => s + this.getLineTtc(i), 0); }
+  getTotalTva(): number { return this.getTotalTtc() - this.getTotalHt(); }
 
-  submit(): void {
+  onSubmit(): void {
+    if (this.clientMode === 'new' && this.newClientForm.invalid) { this.newClientForm.markAllAsTouched(); return; }
+    if (this.clientMode === 'existing' && !this.form.value.clientId) { this.error = 'Veuillez sélectionner un client.'; return; }
+    if (this.form.invalid) { this.form.markAllAsTouched(); return; }
+
     const garageId = this.authService.getGarageId();
-    if (!garageId || !this.clientId) return;
-
-    this.submitting = true;
+    if (!garageId) return;
+    this.saving = true;
     this.error = '';
 
-    this.invoiceService.createInvoice(garageId, {
-      clientId: this.clientId,
-      dueDate: this.dueDate || undefined,
-      notes: this.notes || undefined,
-      lines: this.lines.filter(l => l.description)
-    }).subscribe({
+    const clientId$ = this.clientMode === 'new'
+      ? this.clientService.createClient(garageId, this.newClientForm.value)
+      : of({ id: this.form.value.clientId } as Client);
+
+    clientId$.pipe(
+      switchMap((client) => {
+        this.form.patchValue({ clientId: client.id });
+        return of(null);
+      })
+    ).subscribe({
+      next: () => this.saveInvoice(garageId),
+      error: (err) => {
+        this.saving = false;
+        this.error = err.error?.message || 'Erreur lors de la création du client.';
+        this.toastService.error(this.error);
+      }
+    });
+  }
+
+  private saveInvoice(garageId: string): void {
+    const payload = {
+      clientId: this.form.value.clientId,
+      dueDate: this.form.value.dueDate || undefined,
+      notes: this.form.value.notes || undefined,
+      lines: this.form.value.lines
+    };
+    this.invoiceService.createInvoice(garageId, payload).subscribe({
       next: (invoice) => {
         this.toastService.success('Facture créée.');
         this.router.navigate(['/invoices', invoice.id]);
       },
       error: (err) => {
-        this.error = 'Erreur lors de la creation de la facture';
-        this.submitting = false;
-        this.toastService.error('Erreur lors de la création de la facture.');
+        this.saving = false;
+        this.error = err.error?.message || 'Erreur lors de la création de la facture.';
+        this.toastService.error(this.error);
       }
     });
   }

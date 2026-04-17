@@ -52,7 +52,7 @@
         <div class="inv-card">
           <a [routerLink]="['/invoices', inv.id]" class="inv-card-main">
             <div class="inv-card-top">
-              <span class="inv-number" [class.credit-note-link]="inv.type === 'CREDIT_NOTE'">{{ inv.invoiceNumber }}</span>
+              <span class="inv-number" [class.credit-note-link]="inv.type === 'CREDIT_NOTE'">{{ inv.invoiceNumber || '— Brouillon' }}</span>
               <app-badge [status]="inv.type === 'CREDIT_NOTE' ? 'CREDIT_NOTE' : inv.status">{{ inv.type === 'CREDIT_NOTE' ? 'Avoir' : getStatusLabel(inv.status) }}</app-badge>
             </div>
             <div class="inv-client">{{ inv.clientFullName }}</div>
@@ -92,7 +92,7 @@
               <tr>
                 <td>
                   <a [routerLink]="['/invoices', inv.id]" class="invoice-number-link" [class.credit-note-link]="inv.type === 'CREDIT_NOTE'">
-                    {{ inv.invoiceNumber }}
+                    {{ inv.invoiceNumber || '— Brouillon' }}
                   </a>
                 </td>
                 <td>

@@ -5,7 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { InvoiceService } from '../../../core/services/invoice.service';
 import { AuthService } from '../../../core/services/auth.service';
-import { Invoice } from '../../../core/models/invoice.model';
+import { Invoice, CreditNoteRequest } from '../../../core/models/invoice.model';
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
 import { ModalComponent } from '../../../shared/components/modal/modal.component';
 import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/breadcrumb/breadcrumb.component';
@@ -38,12 +38,24 @@ export class InvoiceDetailComponent implements OnInit {
   showCreditNoteModal = false;
   creatingCreditNote = false;
 
+  // Credit note mode: 'FULL' | 'PARTIAL' | 'FREE'
+  creditNoteMode: 'FULL' | 'PARTIAL' | 'FREE' = 'FULL';
+  creditNoteNotes = '';
+  // FREE mode
+  freeDescription = '';
+  freeAmountHt: number | null = null;
+  freeTvaRate = 20;
+  // PARTIAL mode: map of lineId → selected quantity (null = use original qty)
+  partialLineSelection: Record<string, { selected: boolean; quantity: number | null }> = {};
+
   get breadcrumbs(): BreadcrumbItem[] {
     const items: BreadcrumbItem[] = [{ label: 'Factures', link: '/invoices' }];
-    if (this.invoice) items.push({ label: this.invoice.invoiceNumber });
+    if (this.invoice) items.push({ label: this.invoice.invoiceNumber || 'Brouillon' });
     return items;
   }
   updatingStatus = false;
+  issuingInvoice = false;
+  cancellingInvoice = false;
   sendingEmail = false;
   showPaymentModal = false;
   showDepositModal = false;
@@ -191,6 +203,37 @@ export class InvoiceDetailComponent implements OnInit {
     });
   }
 
+  issueWithoutEmail(): void {
+    if (!this.invoice) return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.issuingInvoice = true;
+    this.invoiceService.issueInvoice(garageId, this.invoice.id).subscribe({
+      next: (updated) => {
+        this.invoice = updated;
+        this.issuingInvoice = false;
+        this.toastService.success('Facture finalisée — ' + updated.invoiceNumber);
+      },
+      error: () => { this.issuingInvoice = false; this.toastService.error('Erreur lors de la finalisation.'); }
+    });
+  }
+
+  cancelDraft(): void {
+    if (!this.invoice) return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    if (!confirm('Annuler définitivement ce brouillon ? Cette action est irréversible.')) return;
+    this.cancellingInvoice = true;
+    this.invoiceService.cancelInvoice(garageId, this.invoice.id).subscribe({
+      next: () => {
+        this.cancellingInvoice = false;
+        this.toastService.success('Brouillon annulé.');
+        this.router.navigate(['/invoices']);
+      },
+      error: () => { this.cancellingInvoice = false; this.toastService.error('Erreur lors de l\'annulation.'); }
+    });
+  }
+
   sendByEmail(): void {
     if (!this.invoice) return;
     const garageId = this.authService.getGarageId();
@@ -227,15 +270,65 @@ export class InvoiceDetailComponent implements OnInit {
     return ['ISSUED', 'PAID', 'PARTIALLY_PAID', 'OVERDUE'].includes(this.invoice.status);
   }
 
-  openCreditNoteModal(): void { this.showCreditNoteModal = true; }
+  openCreditNoteModal(): void {
+    this.creditNoteMode = 'FULL';
+    this.creditNoteNotes = '';
+    this.freeDescription = '';
+    this.freeAmountHt = null;
+    this.freeTvaRate = 20;
+    if (this.invoice?.lines) {
+      this.partialLineSelection = {};
+      this.invoice.lines.forEach(l => {
+        this.partialLineSelection[l.id] = { selected: true, quantity: null };
+      });
+    }
+    this.showCreditNoteModal = true;
+  }
   closeCreditNoteModal(): void { this.showCreditNoteModal = false; }
+
+  get partialSelectedLines(): Array<{ id: string; description: string; qty: number }> {
+    if (!this.invoice?.lines) return [];
+    return this.invoice.lines
+      .filter(l => this.partialLineSelection[l.id]?.selected)
+      .map(l => ({ id: l.id, description: l.description, qty: this.partialLineSelection[l.id]?.quantity ?? Math.abs(l.quantity) }));
+  }
 
   confirmCreateCreditNote(): void {
     if (!this.invoice) return;
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
+
+    let req: CreditNoteRequest | undefined;
+
+    if (this.creditNoteMode === 'FREE') {
+      if (!this.freeAmountHt || this.freeAmountHt <= 0) {
+        this.toastService.error('Veuillez saisir un montant valide.');
+        return;
+      }
+      req = {
+        mode: 'FREE',
+        freeDescription: this.freeDescription || 'Avoir',
+        freeAmountHt: this.freeAmountHt,
+        freeTvaRate: this.freeTvaRate,
+        notes: this.creditNoteNotes || undefined
+      };
+    } else if (this.creditNoteMode === 'PARTIAL') {
+      const selected = this.partialSelectedLines;
+      if (selected.length === 0) {
+        this.toastService.error('Veuillez sélectionner au moins une ligne.');
+        return;
+      }
+      req = {
+        mode: 'PARTIAL',
+        lines: selected.map(l => ({ originalLineId: l.id, quantity: l.qty })),
+        notes: this.creditNoteNotes || undefined
+      };
+    } else {
+      req = { mode: 'FULL', notes: this.creditNoteNotes || undefined };
+    }
+
     this.creatingCreditNote = true;
-    this.invoiceService.createCreditNote(garageId, this.invoice.id).subscribe({
+    this.invoiceService.createCreditNote(garageId, this.invoice.id, req).subscribe({
       next: (creditNote) => {
         this.creatingCreditNote = false;
         this.closeCreditNoteModal();
