@@ -4,12 +4,12 @@
     <p class="subtitle">Gérez vos factures et suivez les paiements</p>
   </div>
   <div class="page-header-actions">
-    <div class="export-controls">
+    <a routerLink="/invoices/new" class="btn btn-primary">+ Nouvelle facture</a>
+    <div class="export-controls hide-mobile">
       <input type="date" class="form-control form-control-sm" [(ngModel)]="exportFrom" title="Du" style="width:140px;" />
       <input type="date" class="form-control form-control-sm" [(ngModel)]="exportTo" title="Au" style="width:140px;" />
       <button class="btn btn-secondary" (click)="exportJournal()">Export CSV</button>
     </div>
-    <a routerLink="/invoices/new" class="btn btn-primary">+ Nouvelle facture</a>
   </div>
 </div>
 
