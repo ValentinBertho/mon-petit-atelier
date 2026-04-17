@@ -53,4 +53,19 @@ export interface InvoiceLineRequest {
   quantity: number;
   unitPriceHt: number;
   tvaRate: number;
+  lineType?: string;
+}
+
+export interface CreditNoteRequest {
+  mode: 'FULL' | 'PARTIAL' | 'FREE';
+  notes?: string;
+  freeDescription?: string;
+  freeAmountHt?: number;
+  freeTvaRate?: number;
+  lines?: CreditNoteLineRequest[];
+}
+
+export interface CreditNoteLineRequest {
+  originalLineId: string;
+  quantity?: number;
 }

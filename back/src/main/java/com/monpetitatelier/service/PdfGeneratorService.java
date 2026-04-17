@@ -125,11 +125,13 @@ public class PdfGeneratorService {
     }
 
     public byte[] generateInvoicePdf(Invoice invoice) {
+        if (invoice.getType() != null && invoice.getType().name().equals("CREDIT_NOTE")) {
+            return generateCreditNotePdf(invoice);
+        }
         try {
-            // Prepare template context
             Context context = new Context();
             context.setVariable("invoiceNumber", invoice.getInvoiceNumber());
-            context.setVariable("documentType", invoice.getType() != null && invoice.getType().name().equals("CREDIT_NOTE") ? "AVOIR" : "FACTURE");
+            context.setVariable("documentType", "FACTURE");
             context.setVariable("status", invoice.getStatus());
             context.setVariable("createdAt", invoice.getCreatedAt());
             context.setVariable("issueDate", invoice.getIssueDate());
@@ -142,22 +144,67 @@ public class PdfGeneratorService {
             context.setVariable("totalTva", invoice.getTotalTva());
             context.setVariable("totalTtc", invoice.getTotalTtc());
 
-            // Generate QR code pointing to client portal
             String portalUrl = appProperties.getUrl() + "/mon-espace";
-            String qrCodeDataUrl = generateQrCodeDataUrl(portalUrl, 160);
-            context.setVariable("qrCodeDataUrl", qrCodeDataUrl);
+            context.setVariable("qrCodeDataUrl", generateQrCodeDataUrl(portalUrl, 160));
             context.setVariable("portalUrl", portalUrl);
             context.setVariable("logoDataUrl", resolveLogoDataUrl(
                     invoice.getGarage() != null ? invoice.getGarage().getLogoUrl() : null));
 
-            // Render HTML
-            String html = templateEngine.process("pdf/invoice", context);
-
-            // Convert HTML to PDF
-            return convertHtmlToPdf(html);
+            return convertHtmlToPdf(templateEngine.process("pdf/invoice", context));
         } catch (Exception e) {
             throw new RuntimeException("Error generating invoice PDF", e);
         }
+    }
+
+    private byte[] generateCreditNotePdf(Invoice creditNote) {
+        try {
+            Context context = new Context();
+            context.setVariable("creditNoteNumber", creditNote.getInvoiceNumber());
+            context.setVariable("originalInvoiceNumber",
+                    creditNote.getCreditNoteForInvoice() != null
+                            ? creditNote.getCreditNoteForInvoice().getInvoiceNumber() : null);
+            context.setVariable("issueDate", creditNote.getIssueDate());
+            context.setVariable("garage", creditNote.getGarage());
+            context.setVariable("client", creditNote.getClient());
+            context.setVariable("notes", creditNote.getNotes());
+            context.setVariable("logoDataUrl", resolveLogoDataUrl(
+                    creditNote.getGarage() != null ? creditNote.getGarage().getLogoUrl() : null));
+
+            // Expose absolute (positive) values for display
+            java.math.BigDecimal absHt  = creditNote.getTotalHt()  != null ? creditNote.getTotalHt().abs()  : java.math.BigDecimal.ZERO;
+            java.math.BigDecimal absTva = creditNote.getTotalTva() != null ? creditNote.getTotalTva().abs() : java.math.BigDecimal.ZERO;
+            java.math.BigDecimal absTtc = creditNote.getTotalTtc() != null ? creditNote.getTotalTtc().abs() : java.math.BigDecimal.ZERO;
+            context.setVariable("totalHt",  absHt);
+            context.setVariable("totalTva", absTva);
+            context.setVariable("totalTtc", absTtc);
+
+            if (creditNote.getLines() != null) {
+                List<CreditNoteLineView> lineViews = creditNote.getLines().stream()
+                        .map(l -> new CreditNoteLineView(
+                                l.getDescription(),
+                                Math.abs(l.getQuantity()),
+                                l.getUnitPriceHt() != null ? l.getUnitPriceHt().abs() : java.math.BigDecimal.ZERO,
+                                l.getTvaRate() != null ? l.getTvaRate() : java.math.BigDecimal.ZERO,
+                                l.getTotalHt() != null ? l.getTotalHt().abs() : java.math.BigDecimal.ZERO,
+                                l.getTotalTtc() != null ? l.getTotalTtc().abs() : java.math.BigDecimal.ZERO))
+                        .collect(java.util.stream.Collectors.toList());
+                context.setVariable("lines", lineViews);
+            }
+
+            return convertHtmlToPdf(templateEngine.process("pdf/credit-note", context));
+        } catch (Exception e) {
+            throw new RuntimeException("Error generating credit note PDF", e);
+        }
+    }
+
+    @Data @AllArgsConstructor
+    public static class CreditNoteLineView {
+        private String description;
+        private int quantity;
+        private java.math.BigDecimal unitPriceHt;
+        private java.math.BigDecimal tvaRate;
+        private java.math.BigDecimal totalHt;
+        private java.math.BigDecimal totalTtc;
     }
 
     // ─── Inner DTOs used only by the Thymeleaf template ───────────────────────

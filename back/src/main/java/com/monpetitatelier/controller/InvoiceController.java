@@ -249,8 +249,9 @@ public class InvoiceController {
     @PostMapping("/{id}/credit-note")
     @Transactional
     public ResponseEntity<InvoiceResponse> createCreditNote(@PathVariable UUID garageId,
-                                                             @PathVariable UUID id) {
-        Invoice creditNote = invoiceService.createCreditNote(id, garageId);
+                                                             @PathVariable UUID id,
+                                                             @RequestBody(required = false) com.monpetitatelier.dto.request.CreditNoteRequest req) {
+        Invoice creditNote = invoiceService.createCreditNote(id, garageId, req);
         return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(creditNote));
     }
 

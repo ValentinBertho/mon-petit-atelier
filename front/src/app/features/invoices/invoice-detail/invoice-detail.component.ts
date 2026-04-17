@@ -5,7 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { InvoiceService } from '../../../core/services/invoice.service';
 import { AuthService } from '../../../core/services/auth.service';
-import { Invoice } from '../../../core/models/invoice.model';
+import { Invoice, CreditNoteRequest } from '../../../core/models/invoice.model';
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
 import { ModalComponent } from '../../../shared/components/modal/modal.component';
 import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/breadcrumb/breadcrumb.component';
@@ -37,6 +37,16 @@ export class InvoiceDetailComponent implements OnInit {
   creditNoteNumber: string | null = null;
   showCreditNoteModal = false;
   creatingCreditNote = false;
+
+  // Credit note mode: 'FULL' | 'PARTIAL' | 'FREE'
+  creditNoteMode: 'FULL' | 'PARTIAL' | 'FREE' = 'FULL';
+  creditNoteNotes = '';
+  // FREE mode
+  freeDescription = '';
+  freeAmountHt: number | null = null;
+  freeTvaRate = 20;
+  // PARTIAL mode: map of lineId → selected quantity (null = use original qty)
+  partialLineSelection: Record<string, { selected: boolean; quantity: number | null }> = {};
 
   get breadcrumbs(): BreadcrumbItem[] {
     const items: BreadcrumbItem[] = [{ label: 'Factures', link: '/invoices' }];
@@ -227,15 +237,65 @@ export class InvoiceDetailComponent implements OnInit {
     return ['ISSUED', 'PAID', 'PARTIALLY_PAID', 'OVERDUE'].includes(this.invoice.status);
   }
 
-  openCreditNoteModal(): void { this.showCreditNoteModal = true; }
+  openCreditNoteModal(): void {
+    this.creditNoteMode = 'FULL';
+    this.creditNoteNotes = '';
+    this.freeDescription = '';
+    this.freeAmountHt = null;
+    this.freeTvaRate = 20;
+    if (this.invoice?.lines) {
+      this.partialLineSelection = {};
+      this.invoice.lines.forEach(l => {
+        this.partialLineSelection[l.id] = { selected: true, quantity: null };
+      });
+    }
+    this.showCreditNoteModal = true;
+  }
   closeCreditNoteModal(): void { this.showCreditNoteModal = false; }
+
+  get partialSelectedLines(): Array<{ id: string; description: string; qty: number }> {
+    if (!this.invoice?.lines) return [];
+    return this.invoice.lines
+      .filter(l => this.partialLineSelection[l.id]?.selected)
+      .map(l => ({ id: l.id, description: l.description, qty: this.partialLineSelection[l.id]?.quantity ?? Math.abs(l.quantity) }));
+  }
 
   confirmCreateCreditNote(): void {
     if (!this.invoice) return;
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
+
+    let req: CreditNoteRequest | undefined;
+
+    if (this.creditNoteMode === 'FREE') {
+      if (!this.freeAmountHt || this.freeAmountHt <= 0) {
+        this.toastService.error('Veuillez saisir un montant valide.');
+        return;
+      }
+      req = {
+        mode: 'FREE',
+        freeDescription: this.freeDescription || 'Avoir',
+        freeAmountHt: this.freeAmountHt,
+        freeTvaRate: this.freeTvaRate,
+        notes: this.creditNoteNotes || undefined
+      };
+    } else if (this.creditNoteMode === 'PARTIAL') {
+      const selected = this.partialSelectedLines;
+      if (selected.length === 0) {
+        this.toastService.error('Veuillez sélectionner au moins une ligne.');
+        return;
+      }
+      req = {
+        mode: 'PARTIAL',
+        lines: selected.map(l => ({ originalLineId: l.id, quantity: l.qty })),
+        notes: this.creditNoteNotes || undefined
+      };
+    } else {
+      req = { mode: 'FULL', notes: this.creditNoteNotes || undefined };
+    }
+
     this.creatingCreditNote = true;
-    this.invoiceService.createCreditNote(garageId, this.invoice.id).subscribe({
+    this.invoiceService.createCreditNote(garageId, this.invoice.id, req).subscribe({
       next: (creditNote) => {
         this.creatingCreditNote = false;
         this.closeCreditNoteModal();
