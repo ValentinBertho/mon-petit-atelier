@@ -33,6 +33,10 @@ export class InvoiceDetailComponent implements OnInit {
 
   invoice: Invoice | null = null;
   loading = true;
+  creditNoteId: string | null = null;
+  creditNoteNumber: string | null = null;
+  showCreditNoteModal = false;
+  creatingCreditNote = false;
 
   get breadcrumbs(): BreadcrumbItem[] {
     const items: BreadcrumbItem[] = [{ label: 'Factures', link: '/invoices' }];
@@ -75,6 +79,8 @@ export class InvoiceDetailComponent implements OnInit {
     this.invoiceService.getInvoice(garageId, id).subscribe({
       next: (inv) => {
         this.invoice = inv;
+        this.creditNoteId = inv.creditNoteId ?? null;
+        this.creditNoteNumber = inv.creditNoteNumber ?? null;
         this.loading = false;
       },
       error: () => {
@@ -212,6 +218,36 @@ export class InvoiceDetailComponent implements OnInit {
       OVERDUE: ['PAID', 'CANCELLED']
     };
     return (transitions[this.invoice.status] || []).includes(status);
+  }
+
+  get canEmitCreditNote(): boolean {
+    if (!this.invoice) return false;
+    if (this.creditNoteId) return false;
+    if (this.invoice.type === 'CREDIT_NOTE') return false;
+    return ['ISSUED', 'PAID', 'PARTIALLY_PAID', 'OVERDUE'].includes(this.invoice.status);
+  }
+
+  openCreditNoteModal(): void { this.showCreditNoteModal = true; }
+  closeCreditNoteModal(): void { this.showCreditNoteModal = false; }
+
+  confirmCreateCreditNote(): void {
+    if (!this.invoice) return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.creatingCreditNote = true;
+    this.invoiceService.createCreditNote(garageId, this.invoice.id).subscribe({
+      next: (creditNote) => {
+        this.creatingCreditNote = false;
+        this.closeCreditNoteModal();
+        this.toastService.success('Avoir ' + creditNote.invoiceNumber + ' créé.');
+        this.router.navigate(['/invoices', creditNote.id]);
+      },
+      error: (err) => {
+        this.creatingCreditNote = false;
+        const msg = err?.error?.message || 'Erreur lors de la création de l\'avoir.';
+        this.toastService.error(msg);
+      }
+    });
   }
 
   get remainingAmount(): number {

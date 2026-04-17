@@ -118,7 +118,7 @@
                     </div>
                 </td>
                 <td class="doc-info">
-                    <div class="doc-type">FACTURE</div>
+                    <div class="doc-type" th:text="${documentType}">FACTURE</div>
                     <div class="doc-number" th:text="${'N° ' + invoiceNumber}">N° FA-202401-0001</div>
                     <div class="doc-date" th:text="${'Émise le ' + #temporals.format(issueDate, 'dd/MM/yyyy')}">Émise le 01/01/2024</div>
                     <div><span class="status-badge" th:text="${status}">DRAFT</span></div>

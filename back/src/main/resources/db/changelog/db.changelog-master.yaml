@@ -84,3 +84,5 @@ databaseChangeLog:
       file: db/changelog/changes/033-add-important-flag-to-internal-notes.yaml
   - include:
       file: db/changelog/changes/034-inspection-item-catalog-links.yaml
+  - include:
+      file: db/changelog/changes/035-add-credit-note-to-invoices.yaml

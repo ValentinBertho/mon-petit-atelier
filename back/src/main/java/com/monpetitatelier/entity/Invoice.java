@@ -1,6 +1,7 @@
 package com.monpetitatelier.entity;
 
 import com.monpetitatelier.entity.enums.InvoiceStatus;
+import com.monpetitatelier.entity.enums.InvoiceType;
 import com.monpetitatelier.entity.enums.PaymentMethod;
 import jakarta.persistence.*;
 import lombok.*;
@@ -60,6 +61,15 @@ public class Invoice extends BaseEntity {
 
     @Column(name = "deposit_amount", precision = 10, scale = 2)
     private java.math.BigDecimal depositAmount;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "type", nullable = false, length = 20)
+    @Builder.Default
+    private InvoiceType type = InvoiceType.INVOICE;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "credit_note_for_invoice_id")
+    private Invoice creditNoteForInvoice;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "garage_id", nullable = false)

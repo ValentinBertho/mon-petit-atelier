@@ -10,8 +10,10 @@ import com.monpetitatelier.entity.InvoiceLine;
 import com.monpetitatelier.entity.Quote;
 import com.monpetitatelier.entity.RepairOrder;
 import com.monpetitatelier.entity.enums.InvoiceStatus;
+import com.monpetitatelier.entity.enums.InvoiceType;
 import com.monpetitatelier.entity.enums.PaymentMethod;
 import com.monpetitatelier.entity.enums.RepairOrderStatus;
+import com.monpetitatelier.repository.InvoiceRepository;
 import com.monpetitatelier.repository.QuoteRepository;
 import com.monpetitatelier.service.ClientService;
 import com.monpetitatelier.dto.request.AdHocMessageRequest;
@@ -49,6 +51,7 @@ import java.util.stream.Collectors;
 public class InvoiceController {
 
     private final InvoiceService invoiceService;
+    private final InvoiceRepository invoiceRepository;
     private final PdfGeneratorService pdfGeneratorService;
     private final ClientService clientService;
     private final VehicleService vehicleService;
@@ -85,9 +88,11 @@ public class InvoiceController {
         }
 
         StringBuilder csv = new StringBuilder();
-        csv.append("Numero;Date;Echeance;Client;HT;TVA;TTC;Statut;ModePaiement;DatePaiement\n");
+        csv.append("Numero;Type;Date;Echeance;Client;HT;TVA;TTC;Statut;ModePaiement;DatePaiement\n");
         for (Invoice invoice : invoices) {
+            String docType = invoice.getType() == InvoiceType.CREDIT_NOTE ? "AVOIR" : "FACTURE";
             csv.append(invoice.getInvoiceNumber()).append(';')
+                    .append(docType).append(';')
                     .append(invoice.getIssueDate()).append(';')
                     .append(invoice.getDueDate() != null ? invoice.getDueDate() : "").append(';')
                     .append(invoice.getClient() != null ? (invoice.getClient().getFirstName() + " " + invoice.getClient().getLastName()) : "").append(';')
@@ -112,7 +117,8 @@ public class InvoiceController {
     public ResponseEntity<InvoiceResponse> getInvoice(@PathVariable UUID garageId,
                                                       @PathVariable UUID id) {
         Invoice invoice = invoiceService.getInvoiceById(id, garageId);
-        return ResponseEntity.ok(mapToResponse(invoice));
+        Invoice creditNote = invoiceRepository.findByCreditNoteForInvoiceId(invoice.getId()).orElse(null);
+        return ResponseEntity.ok(mapToResponseWithCreditNote(invoice, creditNote));
     }
 
     @PostMapping
@@ -240,6 +246,14 @@ public class InvoiceController {
         return ResponseEntity.ok().build();
     }
 
+    @PostMapping("/{id}/credit-note")
+    @Transactional
+    public ResponseEntity<InvoiceResponse> createCreditNote(@PathVariable UUID garageId,
+                                                             @PathVariable UUID id) {
+        Invoice creditNote = invoiceService.createCreditNote(id, garageId);
+        return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(creditNote));
+    }
+
     @PostMapping("/from-repair-order/{repairOrderId}")
     @Transactional
     public ResponseEntity<InvoiceResponse> createFromRepairOrder(@PathVariable UUID garageId,
@@ -334,6 +348,10 @@ public class InvoiceController {
     }
 
     private InvoiceResponse mapToResponse(Invoice invoice) {
+        return mapToResponseWithCreditNote(invoice, null);
+    }
+
+    private InvoiceResponse mapToResponseWithCreditNote(Invoice invoice, Invoice creditNoteObj) {
         List<InvoiceLineResponse> lineResponses = invoice.getLines() != null
                 ? invoice.getLines().stream()
                         .map(this::mapToLineResponse)
@@ -344,6 +362,7 @@ public class InvoiceController {
                 .id(invoice.getId())
                 .invoiceNumber(invoice.getInvoiceNumber())
                 .status(invoice.getStatus().name())
+                .type(invoice.getType() != null ? invoice.getType().name() : InvoiceType.INVOICE.name())
                 .issueDate(invoice.getIssueDate())
                 .dueDate(invoice.getDueDate())
                 .totalHt(invoice.getTotalHt())
@@ -370,6 +389,10 @@ public class InvoiceController {
                 .paymentDate(invoice.getPaymentDate())
                 .paymentMethod(invoice.getPaymentMethod() != null ? invoice.getPaymentMethod().name() : null)
                 .depositAmount(invoice.getDepositAmount())
+                .creditNoteForInvoiceId(invoice.getCreditNoteForInvoice() != null ? invoice.getCreditNoteForInvoice().getId() : null)
+                .creditNoteForInvoiceNumber(invoice.getCreditNoteForInvoice() != null ? invoice.getCreditNoteForInvoice().getInvoiceNumber() : null)
+                .creditNoteId(creditNoteObj != null ? creditNoteObj.getId() : null)
+                .creditNoteNumber(creditNoteObj != null ? creditNoteObj.getInvoiceNumber() : null)
                 .lines(lineResponses)
                 .createdAt(invoice.getCreatedAt())
                 .build();

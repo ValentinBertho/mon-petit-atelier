@@ -66,4 +66,8 @@ public interface InvoiceRepository extends JpaRepository<Invoice, UUID> {
     /** Unpaid invoices sent at a specific day (for J+3, J+7, J+14 reminders). */
     @Query("SELECT i FROM Invoice i WHERE i.status IN ('ISSUED', 'OVERDUE') AND i.sentAt IS NOT NULL AND CAST(i.sentAt AS date) = :sentDate")
     List<Invoice> findUnpaidSentOn(@Param("sentDate") LocalDate sentDate);
+
+    boolean existsByCreditNoteForInvoiceId(UUID invoiceId);
+
+    Optional<Invoice> findByCreditNoteForInvoiceId(UUID invoiceId);
 }

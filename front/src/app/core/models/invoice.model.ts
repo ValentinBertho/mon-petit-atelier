@@ -21,6 +21,11 @@ export interface Invoice {
   depositAmount?: number;
   lines: InvoiceLine[];
   createdAt: string;
+  type?: string;
+  creditNoteForInvoiceId?: string;
+  creditNoteForInvoiceNumber?: string;
+  creditNoteId?: string;
+  creditNoteNumber?: string;
 }
 
 export interface InvoiceLine {

@@ -7,12 +7,18 @@
   <div class="detail-page">
   <div class="detail-header card">
     <h1 class="detail-number">{{ invoice.invoiceNumber }}</h1>
-    <span [class]="getStatusBadgeClass(invoice.status)">{{ getStatusLabel(invoice.status) }}</span>
+    @if (invoice.type === 'CREDIT_NOTE') {
+      <span class="badge badge-CREDIT_NOTE">Avoir</span>
+    } @else {
+      <span [class]="getStatusBadgeClass(invoice.status)">{{ getStatusLabel(invoice.status) }}</span>
+    }
     <div class="detail-meta"><strong>{{ invoice.clientFullName }}</strong></div>
     @if (invoice.clientId) {
       <div class="detail-meta"><a [routerLink]="['/clients', invoice.clientId]">Voir la fiche client</a></div>
     }
-    <div class="journey-step">Étape 6/6 · Encaisser et clôturer</div>
+    @if (invoice.type !== 'CREDIT_NOTE') {
+      <div class="journey-step">Étape 6/6 · Encaisser et clôturer</div>
+    }
   </div>
 
 
@@ -28,7 +34,15 @@
       @if (invoice.repairOrderId) {
         <a [routerLink]="['/repair-orders', invoice.repairOrderId]" class="doc-pill">OR {{ invoice.repairOrderNumber }}</a>
       }
-      <span class="doc-pill active">Facture</span>
+      @if (invoice.type === 'CREDIT_NOTE' && invoice.creditNoteForInvoiceId) {
+        <a [routerLink]="['/invoices', invoice.creditNoteForInvoiceId]" class="doc-pill">Facture {{ invoice.creditNoteForInvoiceNumber }}</a>
+        <span class="doc-pill active">Avoir</span>
+      } @else {
+        <span class="doc-pill active">Facture</span>
+        @if (creditNoteId) {
+          <a [routerLink]="['/invoices', creditNoteId]" class="doc-pill doc-pill-avoir">Avoir {{ creditNoteNumber }}</a>
+        }
+      }
     </div>
   </div>
 
@@ -78,6 +92,9 @@
     <button class="btn btn-ghost" (click)="openMessageModal()">✉️ Message client</button>
     <button class="btn btn-ghost" (click)="previewPdf()" [disabled]="loadingPreview" title="Aperçu PDF">👁 Aperçu</button>
     <button class="btn btn-ghost" (click)="downloadPdf()">⬇ PDF</button>
+    @if (canEmitCreditNote) {
+      <button class="btn btn-ghost btn-danger-ghost" (click)="openCreditNoteModal()" [disabled]="creatingCreditNote">↩ Émettre un avoir</button>
+    }
   </div>
 
   <details class="mobile-actions-fab">
@@ -97,6 +114,9 @@
       }
       <button class="btn btn-ghost" (click)="openMessageModal()">✉️ Message client</button>
       <button class="btn btn-ghost" (click)="downloadPdf()">PDF</button>
+      @if (canEmitCreditNote) {
+        <button class="btn btn-ghost" (click)="openCreditNoteModal()">↩ Avoir</button>
+      }
     </div>
   </details>
 
@@ -189,6 +209,17 @@
     <div modal-footer>
       <button class="btn btn-ghost" (click)="closePaymentModal()">Annuler</button>
       <button class="btn btn-success" (click)="confirmPayment()" [disabled]="updatingStatus">Confirmer</button>
+    </div>
+  </app-modal>
+
+  <app-modal [isOpen]="showCreditNoteModal" title="Émettre un avoir" (close)="closeCreditNoteModal()" [size]="'sm'">
+    <p>Vous allez créer un avoir pour la facture <strong>{{ invoice.invoiceNumber }}</strong> d'un montant de <strong>{{ invoice.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</strong>.</p>
+    <p style="margin-top:10px;color:var(--text-secondary);font-size:0.875rem;">L'avoir sera créé en brouillon avec les mêmes lignes que la facture. Vous pourrez ensuite l'envoyer au client.</p>
+    <div modal-footer>
+      <button class="btn btn-ghost" (click)="closeCreditNoteModal()">Annuler</button>
+      <button class="btn btn-danger" (click)="confirmCreateCreditNote()" [disabled]="creatingCreditNote">
+        {{ creatingCreditNote ? 'Création...' : 'Confirmer l\'avoir' }}
+      </button>
     </div>
   </app-modal>
 

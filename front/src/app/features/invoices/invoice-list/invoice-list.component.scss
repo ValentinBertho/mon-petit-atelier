@@ -118,6 +118,24 @@ table {
   .btn { flex: 1; justify-content: center; }
 }
 
+.page-header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.export-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.credit-note-link {
+  color: var(--text-secondary) !important;
+  font-style: italic;
+}
+
 // ---------------------------------------------------------------------------
 // Responsive
 // ---------------------------------------------------------------------------

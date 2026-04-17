@@ -60,4 +60,12 @@ public class InvoiceResponse {
     private List<InvoiceLineResponse> lines;
 
     private LocalDateTime createdAt;
+
+    private String type;
+
+    private UUID creditNoteForInvoiceId;
+    private String creditNoteForInvoiceNumber;
+
+    private UUID creditNoteId;
+    private String creditNoteNumber;
 }

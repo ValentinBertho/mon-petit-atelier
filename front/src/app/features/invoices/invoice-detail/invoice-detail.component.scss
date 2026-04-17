@@ -278,6 +278,7 @@
 .doc-links { display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.5rem; }
 .doc-pill { padding:.35rem .6rem; border:1px solid #d1d5db; border-radius:999px; text-decoration:none; color:inherit; font-size:.82rem; }
 .doc-pill.active { background:#111827; border-color:#111827; color:#fff; }
+.doc-pill-avoir { background:#F5F3FF; border-color:#DDD6FE; color:#5B21B6; }
 
 // Message template chips inside modal
 .msg-templates {

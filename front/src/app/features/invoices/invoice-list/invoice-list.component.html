@@ -2,11 +2,14 @@
   <div>
     <h1>💰 Factures</h1>
     <p class="subtitle">Gérez vos factures et suivez les paiements</p>
+  </div>
+  <div class="page-header-actions">
+    <div class="export-controls">
+      <input type="date" class="form-control form-control-sm" [(ngModel)]="exportFrom" title="Du" style="width:140px;" />
+      <input type="date" class="form-control form-control-sm" [(ngModel)]="exportTo" title="Au" style="width:140px;" />
+      <button class="btn btn-secondary" (click)="exportJournal()">Export CSV</button>
     </div>
-  <div class="export-controls">
-    <input type="date" class="form-control form-control-sm" [(ngModel)]="exportFrom" title="Du" style="width:140px;" />
-    <input type="date" class="form-control form-control-sm" [(ngModel)]="exportTo" title="Au" style="width:140px;" />
-    <button class="btn btn-secondary" (click)="exportJournal()">Export CSV</button>
+    <a routerLink="/invoices/new" class="btn btn-primary">+ Nouvelle facture</a>
   </div>
 </div>
 
@@ -49,8 +52,8 @@
         <div class="inv-card">
           <a [routerLink]="['/invoices', inv.id]" class="inv-card-main">
             <div class="inv-card-top">
-              <span class="inv-number">{{ inv.invoiceNumber }}</span>
-              <app-badge [status]="inv.status">{{ getStatusLabel(inv.status) }}</app-badge>
+              <span class="inv-number" [class.credit-note-link]="inv.type === 'CREDIT_NOTE'">{{ inv.invoiceNumber }}</span>
+              <app-badge [status]="inv.type === 'CREDIT_NOTE' ? 'CREDIT_NOTE' : inv.status">{{ inv.type === 'CREDIT_NOTE' ? 'Avoir' : getStatusLabel(inv.status) }}</app-badge>
             </div>
             <div class="inv-client">{{ inv.clientFullName }}</div>
             <div class="inv-card-meta">
@@ -88,12 +91,12 @@
             @for (inv of filteredInvoices; track inv.id) {
               <tr>
                 <td>
-                  <a [routerLink]="['/invoices', inv.id]" class="invoice-number-link">
+                  <a [routerLink]="['/invoices', inv.id]" class="invoice-number-link" [class.credit-note-link]="inv.type === 'CREDIT_NOTE'">
                     {{ inv.invoiceNumber }}
                   </a>
                 </td>
                 <td>
-                  <app-badge [status]="inv.status">{{ getStatusLabel(inv.status) }}</app-badge>
+                  <app-badge [status]="inv.type === 'CREDIT_NOTE' ? 'CREDIT_NOTE' : inv.status">{{ inv.type === 'CREDIT_NOTE' ? 'Avoir' : getStatusLabel(inv.status) }}</app-badge>
                 </td>
                 <td class="client-cell">{{ inv.clientFullName }}</td>
                 <td class="text-secondary">{{ inv.issueDate | date:'dd/MM/yyyy' }}</td>
@@ -150,6 +153,7 @@
           <button class="btn btn-secondary" (click)="activeFilter = 'ALL'; searchQuery = ''">Réinitialiser les filtres</button>
         } @else {
           <p>Les factures apparaîtront ici une fois générées.</p>
+          <a routerLink="/invoices/new" class="btn btn-primary" style="margin-top:12px">+ Créer une facture</a>
         }
       </div>
     </app-card>

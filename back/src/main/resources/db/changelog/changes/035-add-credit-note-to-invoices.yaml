@@ -1,0 +1,24 @@
+databaseChangeLog:
+  - changeSet:
+      id: 035-add-credit-note-to-invoices
+      author: system
+      changes:
+        - addColumn:
+            tableName: invoices
+            columns:
+              - column:
+                  name: type
+                  type: VARCHAR(20)
+                  defaultValue: INVOICE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: credit_note_for_invoice_id
+                  type: UUID
+        - addForeignKeyConstraint:
+            constraintName: fk_invoice_credit_note_for
+            baseTableName: invoices
+            baseColumnNames: credit_note_for_invoice_id
+            referencedTableName: invoices
+            referencedColumnNames: id
+            onDelete: SET NULL

@@ -2,7 +2,9 @@ package com.monpetitatelier.service;
 
 import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.Invoice;
+import com.monpetitatelier.entity.InvoiceLine;
 import com.monpetitatelier.entity.enums.InvoiceStatus;
+import com.monpetitatelier.entity.enums.InvoiceType;
 import com.monpetitatelier.entity.enums.PaymentMethod;
 import com.monpetitatelier.exception.BadRequestException;
 import com.monpetitatelier.exception.ResourceNotFoundException;
@@ -20,6 +22,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -99,6 +102,55 @@ public class InvoiceService {
         return saved;
     }
 
+    @Transactional
+    public synchronized Invoice createCreditNote(UUID invoiceId, UUID garageId) {
+        Invoice original = getInvoiceById(invoiceId, garageId);
+
+        if (original.getStatus() == InvoiceStatus.DRAFT || original.getStatus() == InvoiceStatus.CANCELLED) {
+            throw new BadRequestException("Un avoir ne peut être créé que pour une facture émise ou payée.");
+        }
+        if (original.getType() == InvoiceType.CREDIT_NOTE) {
+            throw new BadRequestException("Impossible d'émettre un avoir sur un avoir.");
+        }
+        if (invoiceRepository.existsByCreditNoteForInvoiceId(invoiceId)) {
+            throw new BadRequestException("Un avoir existe déjà pour cette facture.");
+        }
+
+        Invoice creditNote = Invoice.builder()
+                .type(InvoiceType.CREDIT_NOTE)
+                .creditNoteForInvoice(original)
+                .status(InvoiceStatus.DRAFT)
+                .issueDate(LocalDate.now())
+                .dueDate(LocalDate.now())
+                .client(original.getClient())
+                .garage(original.getGarage())
+                .notes("Avoir pour la facture " + original.getInvoiceNumber())
+                .build();
+
+        if (original.getLines() != null && !original.getLines().isEmpty()) {
+            List<InvoiceLine> creditLines = original.getLines().stream()
+                    .map(line -> InvoiceLine.builder()
+                            .description(line.getDescription())
+                            .quantity(-Math.abs(line.getQuantity()))
+                            .unitPriceHt(line.getUnitPriceHt())
+                            .tvaRate(line.getTvaRate())
+                            .totalHt(line.getTotalHt() != null ? line.getTotalHt().negate() : BigDecimal.ZERO)
+                            .totalTtc(line.getTotalTtc() != null ? line.getTotalTtc().negate() : BigDecimal.ZERO)
+                            .invoice(creditNote)
+                            .build())
+                    .collect(Collectors.toList());
+            creditNote.setLines(creditLines);
+            creditNote.setTotalHt(original.getTotalHt() != null ? original.getTotalHt().negate() : BigDecimal.ZERO);
+            creditNote.setTotalTtc(original.getTotalTtc() != null ? original.getTotalTtc().negate() : BigDecimal.ZERO);
+            creditNote.setTotalTva(original.getTotalTva() != null ? original.getTotalTva().negate() : BigDecimal.ZERO);
+        }
+
+        creditNote.setInvoiceNumber(generateCreditNoteNumber(garageId));
+        Invoice saved = invoiceRepository.save(creditNote);
+        log.info("[AVOIR] Créé {} pour facture {} garage={}", saved.getInvoiceNumber(), original.getInvoiceNumber(), garageId);
+        return saved;
+    }
+
     private String generateInvoiceNumber(UUID garageId) {
         String monthPart = LocalDate.now().format(MONTH_FORMAT);
         String pattern = "FA-" + monthPart + "%";
@@ -118,5 +170,24 @@ public class InvoiceService {
 
         int nextSequence = maxSequence + 1;
         return String.format("FA-%s-%04d", monthPart, nextSequence);
+    }
+
+    private String generateCreditNoteNumber(UUID garageId) {
+        String monthPart = LocalDate.now().format(MONTH_FORMAT);
+        String pattern = "AV-" + monthPart + "%";
+
+        List<String> existingNumbers = invoiceRepository.findInvoiceNumbersByGarageIdAndPattern(garageId, pattern);
+
+        int maxSequence = 0;
+        for (String number : existingNumbers) {
+            try {
+                String sequencePart = number.substring(number.lastIndexOf('-') + 1);
+                int sequence = Integer.parseInt(sequencePart);
+                maxSequence = Math.max(maxSequence, sequence);
+            } catch (Exception e) {
+                // Ignore malformed numbers
+            }
+        }
+        return String.format("AV-%s-%04d", monthPart, maxSequence + 1);
     }
 }

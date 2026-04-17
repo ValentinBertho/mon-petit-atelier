@@ -129,6 +129,7 @@ public class PdfGeneratorService {
             // Prepare template context
             Context context = new Context();
             context.setVariable("invoiceNumber", invoice.getInvoiceNumber());
+            context.setVariable("documentType", invoice.getType() != null && invoice.getType().name().equals("CREDIT_NOTE") ? "AVOIR" : "FACTURE");
             context.setVariable("status", invoice.getStatus());
             context.setVariable("createdAt", invoice.getCreatedAt());
             context.setVariable("issueDate", invoice.getIssueDate());

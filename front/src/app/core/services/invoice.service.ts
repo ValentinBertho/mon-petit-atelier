@@ -66,4 +66,8 @@ export class InvoiceService {
       responseType: 'blob'
     });
   }
+
+  createCreditNote(garageId: string, invoiceId: string): Observable<Invoice> {
+    return this.http.post<Invoice>(`${this.apiUrl}/garages/${garageId}/invoices/${invoiceId}/credit-note`, null);
+  }
 }
