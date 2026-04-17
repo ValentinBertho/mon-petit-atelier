@@ -91,7 +91,7 @@ public class InvoiceController {
         csv.append("Numero;Type;Date;Echeance;Client;HT;TVA;TTC;Statut;ModePaiement;DatePaiement\n");
         for (Invoice invoice : invoices) {
             String docType = invoice.getType() == InvoiceType.CREDIT_NOTE ? "AVOIR" : "FACTURE";
-            csv.append(invoice.getInvoiceNumber()).append(';')
+            csv.append(invoice.getInvoiceNumber() != null ? invoice.getInvoiceNumber() : "BROUILLON").append(';')
                     .append(docType).append(';')
                     .append(invoice.getIssueDate()).append(';')
                     .append(invoice.getDueDate() != null ? invoice.getDueDate() : "").append(';')
@@ -215,13 +215,29 @@ public class InvoiceController {
         return ResponseEntity.ok(mapToResponse(invoice));
     }
 
+    @PostMapping("/{id}/issue")
+    @Transactional
+    public ResponseEntity<InvoiceResponse> issueInvoice(@PathVariable UUID garageId,
+                                                         @PathVariable UUID id) {
+        Invoice invoice = invoiceService.issueInvoice(id, garageId);
+        return ResponseEntity.ok(mapToResponse(invoice));
+    }
+
+    @PostMapping("/{id}/cancel")
+    @Transactional
+    public ResponseEntity<InvoiceResponse> cancelDraftInvoice(@PathVariable UUID garageId,
+                                                               @PathVariable UUID id) {
+        Invoice invoice = invoiceService.cancelDraftInvoice(id, garageId);
+        return ResponseEntity.ok(mapToResponse(invoice));
+    }
+
     @PostMapping("/{id}/send-email")
     @Transactional
     public ResponseEntity<InvoiceResponse> sendInvoiceByEmail(@PathVariable UUID garageId,
                                                                @PathVariable UUID id) {
         Invoice invoice = invoiceService.getInvoiceById(id, garageId);
         if (invoice.getStatus() == InvoiceStatus.DRAFT) {
-            invoice = invoiceService.updateInvoiceStatus(id, garageId, InvoiceStatus.ISSUED);
+            invoice = invoiceService.issueInvoice(id, garageId);
         }
         notificationTriggerService.notifyInvoiceIssued(invoice);
         return ResponseEntity.ok(mapToResponse(invoice));
@@ -359,9 +375,13 @@ public class InvoiceController {
                         .collect(Collectors.toList())
                 : Collections.emptyList();
 
+        String displayNumber = invoice.getInvoiceNumber() != null
+                ? invoice.getInvoiceNumber()
+                : (invoice.getType() == InvoiceType.CREDIT_NOTE ? "Avoir brouillon" : "Brouillon");
+
         return InvoiceResponse.builder()
                 .id(invoice.getId())
-                .invoiceNumber(invoice.getInvoiceNumber())
+                .invoiceNumber(displayNumber)
                 .status(invoice.getStatus().name())
                 .type(invoice.getType() != null ? invoice.getType().name() : InvoiceType.INVOICE.name())
                 .issueDate(invoice.getIssueDate())
@@ -403,11 +423,15 @@ public class InvoiceController {
     public ResponseEntity<byte[]> downloadPdf(@PathVariable UUID garageId,
                                               @PathVariable UUID id) {
         Invoice invoice = invoiceService.getInvoiceById(id, garageId);
+        if (invoice.getInvoiceNumber() == null) {
+            return ResponseEntity.badRequest().build();
+        }
         byte[] pdfBytes = pdfGeneratorService.generateInvoicePdf(invoice);
 
+        String docType = invoice.getType() == InvoiceType.CREDIT_NOTE ? "Avoir" : "Facture";
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_PDF);
-        headers.setContentDispositionFormData("attachment", "Facture-" + invoice.getInvoiceNumber() + ".pdf");
+        headers.setContentDispositionFormData("attachment", docType + "-" + invoice.getInvoiceNumber() + ".pdf");
 
         return ResponseEntity.ok()
                 .headers(headers)

@@ -6,7 +6,7 @@
   <app-breadcrumb [items]="breadcrumbs"></app-breadcrumb>
   <div class="detail-page">
   <div class="detail-header card">
-    <h1 class="detail-number">{{ invoice.invoiceNumber }}</h1>
+    <h1 class="detail-number">{{ invoice.invoiceNumber || (invoice.type === 'CREDIT_NOTE' ? 'Avoir — brouillon' : 'Facture — brouillon') }}</h1>
     @if (invoice.type === 'CREDIT_NOTE') {
       <span class="badge badge-CREDIT_NOTE">Avoir</span>
     } @else {
@@ -78,7 +78,15 @@
 
   <div class="detail-actions">
     @if (invoice.status === 'DRAFT') {
-      <button class="btn btn-primary detail-action-primary" (click)="sendByEmail()" [disabled]="sendingEmail">{{ sendingEmail ? 'Envoi...' : 'Envoyer la facture' }}</button>
+      <button class="btn btn-primary detail-action-primary" (click)="sendByEmail()" [disabled]="sendingEmail || issuingInvoice">
+        {{ sendingEmail ? 'Envoi...' : (invoice.type === 'CREDIT_NOTE' ? 'Envoyer l\'avoir' : 'Envoyer la facture') }}
+      </button>
+      <button class="btn btn-ghost" (click)="issueWithoutEmail()" [disabled]="sendingEmail || issuingInvoice" title="Finaliser sans envoyer par email">
+        ✓ Finaliser sans email
+      </button>
+      <button class="btn btn-ghost btn-danger-ghost" (click)="cancelDraft()" [disabled]="cancellingInvoice">
+        🗑 Annuler le brouillon
+      </button>
     }
     @if (canTransitionTo('PAID')) {
       <button class="btn btn-success detail-action-primary" (click)="openPaymentModal()" [disabled]="updatingStatus">Marquer payée</button>
@@ -89,9 +97,11 @@
     @if (invoice.status === 'PARTIALLY_PAID') {
       <button class="btn btn-success detail-action-primary" (click)="openSettleModal()" [disabled]="updatingStatus">✅ Solder la facture</button>
     }
-    <button class="btn btn-ghost" (click)="openMessageModal()">✉️ Message client</button>
-    <button class="btn btn-ghost" (click)="previewPdf()" [disabled]="loadingPreview" title="Aperçu PDF">👁 Aperçu</button>
-    <button class="btn btn-ghost" (click)="downloadPdf()">⬇ PDF</button>
+    @if (invoice.status !== 'DRAFT') {
+      <button class="btn btn-ghost" (click)="openMessageModal()">✉️ Message client</button>
+      <button class="btn btn-ghost" (click)="previewPdf()" [disabled]="loadingPreview" title="Aperçu PDF">👁 Aperçu</button>
+      <button class="btn btn-ghost" (click)="downloadPdf()">⬇ PDF</button>
+    }
     @if (canEmitCreditNote) {
       <button class="btn btn-ghost btn-danger-ghost" (click)="openCreditNoteModal()" [disabled]="creatingCreditNote">↩ Émettre un avoir</button>
     }
@@ -101,7 +111,9 @@
     <summary class="mobile-actions-fab-trigger" aria-label="Actions">⚡</summary>
     <div class="mobile-actions-fab-panel">
       @if (invoice.status === 'DRAFT') {
-        <button class="btn btn-primary" (click)="sendByEmail()" [disabled]="sendingEmail">{{ sendingEmail ? 'Envoi...' : 'Envoyer la facture' }}</button>
+        <button class="btn btn-primary" (click)="sendByEmail()" [disabled]="sendingEmail || issuingInvoice">{{ sendingEmail ? 'Envoi...' : 'Envoyer' }}</button>
+        <button class="btn btn-ghost" (click)="issueWithoutEmail()" [disabled]="issuingInvoice">✓ Finaliser</button>
+        <button class="btn btn-ghost btn-danger-ghost" (click)="cancelDraft()" [disabled]="cancellingInvoice">🗑 Annuler</button>
       }
       @if (canTransitionTo('PAID')) {
         <button class="btn btn-success" (click)="openPaymentModal()" [disabled]="updatingStatus">Marquer payée</button>
@@ -112,8 +124,10 @@
       @if (invoice.status === 'PARTIALLY_PAID') {
         <button class="btn btn-success" (click)="openSettleModal()" [disabled]="updatingStatus">✅ Solder</button>
       }
-      <button class="btn btn-ghost" (click)="openMessageModal()">✉️ Message client</button>
-      <button class="btn btn-ghost" (click)="downloadPdf()">PDF</button>
+      @if (invoice.status !== 'DRAFT') {
+        <button class="btn btn-ghost" (click)="openMessageModal()">✉️ Message</button>
+        <button class="btn btn-ghost" (click)="downloadPdf()">PDF</button>
+      }
       @if (canEmitCreditNote) {
         <button class="btn btn-ghost" (click)="openCreditNoteModal()">↩ Avoir</button>
       }

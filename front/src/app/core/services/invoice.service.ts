@@ -70,4 +70,12 @@ export class InvoiceService {
   createCreditNote(garageId: string, invoiceId: string, req?: CreditNoteRequest): Observable<Invoice> {
     return this.http.post<Invoice>(`${this.apiUrl}/garages/${garageId}/invoices/${invoiceId}/credit-note`, req || null);
   }
+
+  issueInvoice(garageId: string, id: string): Observable<Invoice> {
+    return this.http.post<Invoice>(`${this.apiUrl}/garages/${garageId}/invoices/${id}/issue`, null);
+  }
+
+  cancelInvoice(garageId: string, id: string): Observable<Invoice> {
+    return this.http.post<Invoice>(`${this.apiUrl}/garages/${garageId}/invoices/${id}/cancel`, null);
+  }
 }

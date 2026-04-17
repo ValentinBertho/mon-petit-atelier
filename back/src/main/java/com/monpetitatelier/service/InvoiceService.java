@@ -35,17 +35,47 @@ public class InvoiceService {
     private static final DateTimeFormatter MONTH_FORMAT = DateTimeFormatter.ofPattern("yyyyMM");
 
     @Transactional
-    public synchronized Invoice createInvoice(UUID garageId, Invoice invoice) {
+    public Invoice createInvoice(UUID garageId, Invoice invoice) {
         Garage garage = garageRepository.findById(garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
 
         invoice.setGarage(garage);
-        invoice.setInvoiceNumber(generateInvoiceNumber(garageId));
+        // No number yet — assigned at issueInvoice() (DRAFT → ISSUED)
+        invoice.setInvoiceNumber(null);
         invoice.setStatus(InvoiceStatus.DRAFT);
-        invoice.setIssueDate(LocalDate.now());
+        invoice.setIssueDate(null);
 
         Invoice saved = invoiceRepository.save(invoice);
-        log.info("[FACTURE] Créée {} garage={}", saved.getInvoiceNumber(), garageId);
+        log.info("[FACTURE] Brouillon créé id={} garage={}", saved.getId(), garageId);
+        return saved;
+    }
+
+    @Transactional
+    public synchronized Invoice issueInvoice(UUID id, UUID garageId) {
+        Invoice invoice = getInvoiceById(id, garageId);
+        if (invoice.getStatus() != InvoiceStatus.DRAFT) {
+            throw new BadRequestException("Seul un brouillon peut être finalisé (statut actuel : " + invoice.getStatus() + ").");
+        }
+        String number = invoice.getType() == InvoiceType.CREDIT_NOTE
+                ? generateCreditNoteNumber(garageId)
+                : generateInvoiceNumber(garageId);
+        invoice.setInvoiceNumber(number);
+        invoice.setIssueDate(LocalDate.now());
+        invoice.setStatus(InvoiceStatus.ISSUED);
+        Invoice saved = invoiceRepository.save(invoice);
+        log.info("[FACTURE] Émise {} garage={}", saved.getInvoiceNumber(), garageId);
+        return saved;
+    }
+
+    @Transactional
+    public Invoice cancelDraftInvoice(UUID id, UUID garageId) {
+        Invoice invoice = getInvoiceById(id, garageId);
+        if (invoice.getStatus() != InvoiceStatus.DRAFT) {
+            throw new BadRequestException("Seul un brouillon peut être annulé. Pour annuler une facture émise, émettez un avoir.");
+        }
+        invoice.setStatus(InvoiceStatus.CANCELLED);
+        Invoice saved = invoiceRepository.save(invoice);
+        log.info("[FACTURE] Brouillon annulé id={} garage={}", saved.getId(), garageId);
         return saved;
     }
 
@@ -200,9 +230,10 @@ public class InvoiceService {
         }
 
         creditNote.setLines(creditLines);
-        creditNote.setInvoiceNumber(generateCreditNoteNumber(garageId));
+        // Number assigned at issue time (POST /{id}/issue or send-email)
+        creditNote.setInvoiceNumber(null);
         Invoice saved = invoiceRepository.save(creditNote);
-        log.info("[AVOIR] Créé {} pour facture {} mode={} garage={}", saved.getInvoiceNumber(), original.getInvoiceNumber(), mode, garageId);
+        log.info("[AVOIR] Brouillon créé id={} pour facture {} mode={} garage={}", saved.getId(), original.getInvoiceNumber(), mode, garageId);
         return saved;
     }
 

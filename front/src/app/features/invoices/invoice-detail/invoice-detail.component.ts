@@ -50,10 +50,12 @@ export class InvoiceDetailComponent implements OnInit {
 
   get breadcrumbs(): BreadcrumbItem[] {
     const items: BreadcrumbItem[] = [{ label: 'Factures', link: '/invoices' }];
-    if (this.invoice) items.push({ label: this.invoice.invoiceNumber });
+    if (this.invoice) items.push({ label: this.invoice.invoiceNumber || 'Brouillon' });
     return items;
   }
   updatingStatus = false;
+  issuingInvoice = false;
+  cancellingInvoice = false;
   sendingEmail = false;
   showPaymentModal = false;
   showDepositModal = false;
@@ -198,6 +200,37 @@ export class InvoiceDetailComponent implements OnInit {
         this.updatingStatus = false;
         this.toastService.error('Impossible de modifier le statut.');
       }
+    });
+  }
+
+  issueWithoutEmail(): void {
+    if (!this.invoice) return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.issuingInvoice = true;
+    this.invoiceService.issueInvoice(garageId, this.invoice.id).subscribe({
+      next: (updated) => {
+        this.invoice = updated;
+        this.issuingInvoice = false;
+        this.toastService.success('Facture finalisée — ' + updated.invoiceNumber);
+      },
+      error: () => { this.issuingInvoice = false; this.toastService.error('Erreur lors de la finalisation.'); }
+    });
+  }
+
+  cancelDraft(): void {
+    if (!this.invoice) return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    if (!confirm('Annuler définitivement ce brouillon ? Cette action est irréversible.')) return;
+    this.cancellingInvoice = true;
+    this.invoiceService.cancelInvoice(garageId, this.invoice.id).subscribe({
+      next: () => {
+        this.cancellingInvoice = false;
+        this.toastService.success('Brouillon annulé.');
+        this.router.navigate(['/invoices']);
+      },
+      error: () => { this.cancellingInvoice = false; this.toastService.error('Erreur lors de l\'annulation.'); }
     });
   }
 

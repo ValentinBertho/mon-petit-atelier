@@ -121,6 +121,9 @@
                     <div class="doc-type" th:text="${documentType}">FACTURE</div>
                     <div class="doc-number" th:text="${'N° ' + invoiceNumber}">N° FA-202401-0001</div>
                     <div class="doc-date" th:text="${'Émise le ' + #temporals.format(issueDate, 'dd/MM/yyyy')}">Émise le 01/01/2024</div>
+                    <div th:if="${originalInvoiceNumber != null}" style="margin-top:5px;font-size:8.5pt;color:#6B7280;">
+                        Avoir pour la facture <strong style="color:#374151;" th:text="${originalInvoiceNumber}"></strong>
+                    </div>
                     <div><span class="status-badge" th:text="${status}">DRAFT</span></div>
                 </td>
             </tr>
@@ -205,19 +208,28 @@
                 <td class="t-amount" th:text="${#numbers.formatDecimal(totalTva, 1, 2) + ' €'}">0,00 €</td>
             </tr>
             <tr class="grand">
-                <td class="t-label">NET À PAYER TTC</td>
+                <td class="t-label" th:text="${grandTotalLabel != null ? grandTotalLabel : 'NET À PAYER TTC'}">NET À PAYER TTC</td>
                 <td class="t-amount" th:text="${#numbers.formatDecimal(totalTtc, 1, 2) + ' €'}">0,00 €</td>
             </tr>
         </table>
         <div class="clear"></div>
     </div>
 
-    <!-- Payment -->
-    <div class="payment-box">
+    <!-- Payment (facture only) -->
+    <div class="payment-box" th:if="${originalInvoiceNumber == null}">
         <div class="payment-label">Conditions de règlement</div>
         <div class="payment-text">
             <div>Paiement à réception par chèque, espèces, carte bancaire ou virement bancaire.</div>
             <div th:if="${dueDate != null}">Date limite : <strong th:text="${#temporals.format(dueDate, 'dd/MM/yyyy')}"></strong></div>
+        </div>
+    </div>
+
+    <!-- Avoir notice -->
+    <div class="payment-box" th:if="${originalInvoiceNumber != null}" style="background:#F5F3FF;border-color:#DDD6FE;border-left-color:#7C3AED;">
+        <div class="payment-label" style="color:#5B21B6;">Note — Document comptable</div>
+        <div class="payment-text" style="color:#4C1D95;">
+            <div>Cet avoir annule partiellement ou totalement la facture <strong th:text="${originalInvoiceNumber}"></strong>.</div>
+            <div>Il ne constitue pas une facture et ne donne pas lieu à paiement. Conformément à l'article 289 du CGI.</div>
         </div>
     </div>
 
