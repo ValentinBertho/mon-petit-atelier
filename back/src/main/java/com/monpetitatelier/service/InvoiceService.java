@@ -74,6 +74,10 @@ public class InvoiceService {
             throw new BadRequestException("Seul un brouillon peut être annulé. Pour annuler une facture émise, émettez un avoir.");
         }
         invoice.setStatus(InvoiceStatus.CANCELLED);
+        // If this draft is a credit note, break the link so the original invoice can generate a new one
+        if (invoice.getType() == InvoiceType.CREDIT_NOTE && invoice.getCreditNoteForInvoice() != null) {
+            invoice.setCreditNoteForInvoice(null);
+        }
         Invoice saved = invoiceRepository.save(invoice);
         log.info("[FACTURE] Brouillon annulé id={} garage={}", saved.getId(), garageId);
         return saved;

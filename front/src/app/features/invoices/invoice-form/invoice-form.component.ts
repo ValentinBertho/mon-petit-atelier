@@ -95,7 +95,7 @@ export class InvoiceFormComponent implements OnInit {
     this.garageService.getCatalogItems(garageId).subscribe({ next: (items) => this.catalogItems = items });
     this.templateService.getTemplates(garageId).subscribe({ next: (t) => this.templates = t });
     this.clientService.getClients(garageId, 0, 1000).subscribe({
-      next: (data) => { this.clients = data.content || []; this.addLine(); }
+      next: (data) => { this.clients = data.content || []; }
     });
   }
 

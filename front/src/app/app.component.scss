@@ -1085,7 +1085,7 @@ $sidebar-width: 252px;
 
   // Contenu : le top-header gère le safe-area-top, bottom-nav gère le bas
   .main-content {
-    padding: 16px 16px calc(62px + env(safe-area-inset-bottom, 0px) + 24px);
+    padding: 16px 16px calc(62px + env(safe-area-inset-bottom, 0px) + 48px);
     overflow-x: clip;
   }
 
