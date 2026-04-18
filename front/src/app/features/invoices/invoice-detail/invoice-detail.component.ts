@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { switchMap } from 'rxjs';
 import { InvoiceService } from '../../../core/services/invoice.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Invoice, CreditNoteRequest } from '../../../core/models/invoice.model';
@@ -84,11 +85,19 @@ export class InvoiceDetailComponent implements OnInit {
   };
 
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id');
     const garageId = this.authService.getGarageId();
-    if (!id || !garageId) return;
+    if (!garageId) return;
 
-    this.invoiceService.getInvoice(garageId, id).subscribe({
+    this.route.paramMap.pipe(
+      switchMap(params => {
+        const id = params.get('id')!;
+        this.loading = true;
+        this.invoice = null;
+        this.creditNoteId = null;
+        this.creditNoteNumber = null;
+        return this.invoiceService.getInvoice(garageId, id);
+      })
+    ).subscribe({
       next: (inv) => {
         this.invoice = inv;
         this.creditNoteId = inv.creditNoteId ?? null;
