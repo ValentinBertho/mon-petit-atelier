@@ -79,7 +79,9 @@ export class InvoiceListComponent implements OnInit {
 
   get filteredInvoices(): Invoice[] {
     let result = this.invoices;
-    if (this.activeFilter !== 'ALL') {
+    if (this.activeFilter === 'ALL') {
+      result = result.filter(inv => inv.status !== 'CANCELLED');
+    } else {
       result = result.filter(inv => inv.status === this.activeFilter);
     }
     if (this.searchQuery.trim()) {
@@ -97,7 +99,7 @@ export class InvoiceListComponent implements OnInit {
   }
 
   getFilterCount(status: string): number {
-    if (status === 'ALL') return this.invoices.length;
+    if (status === 'ALL') return this.invoices.filter(inv => inv.status !== 'CANCELLED').length;
     return this.invoices.filter(inv => inv.status === status).length;
   }
 

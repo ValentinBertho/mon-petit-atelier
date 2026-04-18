@@ -186,13 +186,15 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (avril 2026 — v0.18.0 / frontend 1.18.0)
+### État actuel (avril 2026 — v0.20.0 / frontend 1.20.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- 32 migrations Liquibase appliquées (001 → 032)
+- 37 migrations Liquibase appliquées (001 → 037)
 - Toutes les fonctionnalités core implémentées
 
 ### Dernières évolutions significatives
+
+- **Corrections factures/avoirs** : création de facture depuis l'onglet factures corrigée (migration 037 rend `issue_date` nullable — les brouillons n'ont pas encore de date d'émission). Liens navigation facture ↔ avoir affichent "brouillon" pour les avoirs non encore émis. Boutons paiement/acompte/solder masqués sur les avoirs. Avoirs visibles dans le portail client avec onglet dédié + badge "Avoir". Factures/avoirs annulés masqués du filtre "Toutes" (uniquement dans l'onglet "Annulée").
 
 - **Rapport d'inspection amélioré** : PDF professionnel généré et joint à l'email client (OpenHtmlToPdf, template `inspection-report.html` avec bandeau gradient bleu/orange, stats couleur, tableau par catégorie). Aperçu PDF inline depuis la fiche OR. Photos uploadables pour tous les statuts (plus seulement non-GREEN). Liaison devis : suppression du dropdown "Prestations", sélection multiple de pièces catalogue (`@ElementCollection` junction table `inspection_item_catalog_links`, migration 034). Après génération de devis depuis rapport, redirection automatique vers le devis créé.
 - **Annulation douce (soft-cancel)** : statut `CANCELLED` ajouté à `QuoteStatus`. Bouton "Annuler le devis" sur la fiche devis (DRAFT/SENT) et "Annuler l'OR" sur la fiche OR (DRAFT/IN_PROGRESS/WAITING_PARTS). Les enregistrements annulés sont masqués du filtre "Tous" dans les listes — accessibles via l'onglet "Annulé".

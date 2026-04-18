@@ -340,17 +340,21 @@ public class ClientPortalController {
         Client client = getClientByUser(principal);
         List<Invoice> invoices = invoiceRepository.findByClientId(client.getId());
         List<Map<String, Object>> result = invoices.stream()
+                .filter(inv -> inv.getStatus() != InvoiceStatus.DRAFT && inv.getStatus() != InvoiceStatus.CANCELLED)
                 .sorted(Comparator.comparing(Invoice::getCreatedAt).reversed())
                 .map(inv -> {
                     Map<String, Object> map = new LinkedHashMap<>();
                     map.put("id", inv.getId());
                     map.put("invoiceNumber", inv.getInvoiceNumber());
+                    map.put("type", inv.getType() != null ? inv.getType().name() : InvoiceType.INVOICE.name());
                     map.put("status", inv.getStatus().name());
                     map.put("issueDate", inv.getIssueDate());
                     map.put("dueDate", inv.getDueDate());
                     map.put("totalHt", inv.getTotalHt());
                     map.put("totalTtc", inv.getTotalTtc());
                     map.put("notes", inv.getNotes());
+                    map.put("creditNoteForInvoiceId", inv.getCreditNoteForInvoice() != null ? inv.getCreditNoteForInvoice().getId() : null);
+                    map.put("creditNoteForInvoiceNumber", inv.getCreditNoteForInvoice() != null ? inv.getCreditNoteForInvoice().getInvoiceNumber() : null);
                     map.put("createdAt", inv.getCreatedAt());
                     return map;
                 }).collect(Collectors.toList());

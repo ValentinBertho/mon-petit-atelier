@@ -26,12 +26,14 @@ export class PortalInvoicesComponent implements OnInit {
   statusTabs: StatusTab[] = [
     { label: 'Toutes', value: 'ALL' },
     { label: 'Émise', value: 'ISSUED' },
+    { label: 'Acompte versé', value: 'PARTIALLY_PAID' },
     { label: 'Payée', value: 'PAID' },
-    { label: 'En retard', value: 'OVERDUE' }
+    { label: 'En retard', value: 'OVERDUE' },
+    { label: 'Avoirs', value: 'CREDIT_NOTE' }
   ];
 
   readonly statusLabels: Record<string, string> = {
-    DRAFT: 'Brouillon', ISSUED: 'Emise', PAID: 'Payee', OVERDUE: 'En retard', CANCELLED: 'Annulee'
+    DRAFT: 'Brouillon', ISSUED: 'Emise', PARTIALLY_PAID: 'Acompte versé', PAID: 'Payee', OVERDUE: 'En retard', CANCELLED: 'Annulee'
   };
 
   ngOnInit(): void {
@@ -43,8 +45,10 @@ export class PortalInvoicesComponent implements OnInit {
 
   get filteredInvoices(): any[] {
     let result = this.invoices;
-    if (this.activeFilter !== 'ALL') {
-      result = result.filter(inv => inv.status === this.activeFilter);
+    if (this.activeFilter === 'CREDIT_NOTE') {
+      result = result.filter(inv => inv.type === 'CREDIT_NOTE');
+    } else if (this.activeFilter !== 'ALL') {
+      result = result.filter(inv => inv.status === this.activeFilter && inv.type !== 'CREDIT_NOTE');
     }
     if (this.searchQuery.trim()) {
       const query = this.searchQuery.toLowerCase().trim();
@@ -61,7 +65,8 @@ export class PortalInvoicesComponent implements OnInit {
 
   getFilterCount(status: string): number {
     if (status === 'ALL') return this.invoices.length;
-    return this.invoices.filter(inv => inv.status === status).length;
+    if (status === 'CREDIT_NOTE') return this.invoices.filter(inv => inv.type === 'CREDIT_NOTE').length;
+    return this.invoices.filter(inv => inv.status === status && inv.type !== 'CREDIT_NOTE').length;
   }
 
   getStatusBadgeClass(status: string): string {
