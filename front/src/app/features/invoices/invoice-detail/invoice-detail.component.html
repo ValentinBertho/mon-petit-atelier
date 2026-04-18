@@ -79,10 +79,7 @@
   <div class="detail-actions">
     @if (invoice.status === 'DRAFT') {
       <button class="btn btn-primary detail-action-primary" (click)="sendByEmail()" [disabled]="sendingEmail || issuingInvoice">
-        {{ sendingEmail ? 'Envoi...' : (invoice.type === 'CREDIT_NOTE' ? 'Envoyer l\'avoir' : 'Envoyer la facture') }}
-      </button>
-      <button class="btn btn-ghost" (click)="issueWithoutEmail()" [disabled]="sendingEmail || issuingInvoice" title="Finaliser sans envoyer par email">
-        ✓ Finaliser sans email
+        {{ sendingEmail ? 'Envoi...' : (invoice.type === 'CREDIT_NOTE' ? 'Finaliser et envoyer l\'avoir' : 'Finaliser et envoyer la facture') }}
       </button>
       <button class="btn btn-ghost btn-danger-ghost" (click)="cancelDraft()" [disabled]="cancellingInvoice">
         🗑 Annuler le brouillon
@@ -111,8 +108,7 @@
     <summary class="mobile-actions-fab-trigger" aria-label="Actions">⚡</summary>
     <div class="mobile-actions-fab-panel">
       @if (invoice.status === 'DRAFT') {
-        <button class="btn btn-primary" (click)="sendByEmail()" [disabled]="sendingEmail || issuingInvoice">{{ sendingEmail ? 'Envoi...' : 'Envoyer' }}</button>
-        <button class="btn btn-ghost" (click)="issueWithoutEmail()" [disabled]="issuingInvoice">✓ Finaliser</button>
+        <button class="btn btn-primary" (click)="sendByEmail()" [disabled]="sendingEmail || issuingInvoice">{{ sendingEmail ? 'Envoi...' : 'Finaliser et envoyer' }}</button>
         <button class="btn btn-ghost btn-danger-ghost" (click)="cancelDraft()" [disabled]="cancellingInvoice">🗑 Annuler</button>
       }
       @if (canTransitionTo('PAID') && invoice.type !== 'CREDIT_NOTE') {
