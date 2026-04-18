@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: 037-nullable-issue-date
+      author: system
+      changes:
+        - dropNotNullConstraint:
+            tableName: invoices
+            columnName: issue_date
+            columnDataType: date

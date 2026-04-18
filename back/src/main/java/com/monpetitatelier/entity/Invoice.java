@@ -21,14 +21,14 @@ import java.util.List;
 @Builder
 public class Invoice extends BaseEntity {
 
-    @Column(name = "invoice_number", unique = true, nullable = false)
+    @Column(name = "invoice_number", unique = true, nullable = true)
     private String invoiceNumber;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private InvoiceStatus status;
 
-    @Column(name = "issue_date", nullable = false)
+    @Column(name = "issue_date", nullable = true)
     private LocalDate issueDate;
 
     @Column(name = "due_date")

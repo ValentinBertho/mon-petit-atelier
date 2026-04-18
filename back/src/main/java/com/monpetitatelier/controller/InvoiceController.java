@@ -413,7 +413,9 @@ public class InvoiceController {
                 .creditNoteForInvoiceId(invoice.getCreditNoteForInvoice() != null ? invoice.getCreditNoteForInvoice().getId() : null)
                 .creditNoteForInvoiceNumber(invoice.getCreditNoteForInvoice() != null ? invoice.getCreditNoteForInvoice().getInvoiceNumber() : null)
                 .creditNoteId(creditNoteObj != null ? creditNoteObj.getId() : null)
-                .creditNoteNumber(creditNoteObj != null ? creditNoteObj.getInvoiceNumber() : null)
+                .creditNoteNumber(creditNoteObj != null
+                        ? (creditNoteObj.getInvoiceNumber() != null ? creditNoteObj.getInvoiceNumber() : "brouillon")
+                        : null)
                 .lines(lineResponses)
                 .createdAt(invoice.getCreatedAt())
                 .build();

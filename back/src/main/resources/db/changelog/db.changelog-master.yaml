@@ -88,3 +88,5 @@ databaseChangeLog:
       file: db/changelog/changes/035-add-credit-note-to-invoices.yaml
   - include:
       file: db/changelog/changes/036-nullable-invoice-number.yaml
+  - include:
+      file: db/changelog/changes/037-nullable-issue-date.yaml

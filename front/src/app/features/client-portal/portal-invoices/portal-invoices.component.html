@@ -39,8 +39,12 @@
       @for (inv of filteredInvoices; track inv.id) {
         <a [routerLink]="['/mon-espace/factures', inv.id]" class="pinv-card">
           <div class="pinv-card-top">
-            <span class="pinv-number">{{ inv.invoiceNumber }}</span>
-            <span [class]="getStatusBadgeClass(inv.status)">{{ statusLabels[inv.status] || inv.status }}</span>
+            <span class="pinv-number" [class.credit-note-link]="inv.type === 'CREDIT_NOTE'">{{ inv.invoiceNumber }}</span>
+            @if (inv.type === 'CREDIT_NOTE') {
+              <span class="badge badge-CREDIT_NOTE">Avoir</span>
+            } @else {
+              <span [class]="getStatusBadgeClass(inv.status)">{{ statusLabels[inv.status] || inv.status }}</span>
+            }
           </div>
           <div class="pinv-card-meta">
             <span class="pinv-dates">Éch. {{ inv.dueDate | date:'dd/MM/yyyy' }}</span>
@@ -57,7 +61,7 @@
           <thead>
             <tr>
               <th>Numero</th>
-              <th>Statut</th>
+              <th>Type / Statut</th>
               <th>Date emission</th>
               <th>Echeance</th>
               <th class="text-right">Total HT</th>
@@ -68,8 +72,14 @@
           <tbody>
             @for (inv of filteredInvoices; track inv.id) {
               <tr>
-                <td><a [routerLink]="['/mon-espace/factures', inv.id]" class="invoice-link">{{ inv.invoiceNumber }}</a></td>
-                <td><span [class]="getStatusBadgeClass(inv.status)">{{ statusLabels[inv.status] || inv.status }}</span></td>
+                <td><a [routerLink]="['/mon-espace/factures', inv.id]" class="invoice-link" [class.credit-note-link]="inv.type === 'CREDIT_NOTE'">{{ inv.invoiceNumber }}</a></td>
+                <td>
+                  @if (inv.type === 'CREDIT_NOTE') {
+                    <span class="badge badge-CREDIT_NOTE">Avoir</span>
+                  } @else {
+                    <span [class]="getStatusBadgeClass(inv.status)">{{ statusLabels[inv.status] || inv.status }}</span>
+                  }
+                </td>
                 <td class="text-secondary">{{ inv.issueDate | date:'dd/MM/yyyy' }}</td>
                 <td class="text-secondary">{{ inv.dueDate | date:'dd/MM/yyyy' }}</td>
                 <td class="text-right">{{ inv.totalHt | currency:'EUR':'symbol':'1.2-2' }}</td>

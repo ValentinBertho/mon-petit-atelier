@@ -88,13 +88,13 @@
         🗑 Annuler le brouillon
       </button>
     }
-    @if (canTransitionTo('PAID')) {
+    @if (canTransitionTo('PAID') && invoice.type !== 'CREDIT_NOTE') {
       <button class="btn btn-success detail-action-primary" (click)="openPaymentModal()" [disabled]="updatingStatus">Marquer payée</button>
     }
-    @if (invoice.status === 'ISSUED' || invoice.status === 'OVERDUE' || invoice.status === 'PARTIALLY_PAID') {
+    @if ((invoice.status === 'ISSUED' || invoice.status === 'OVERDUE' || invoice.status === 'PARTIALLY_PAID') && invoice.type !== 'CREDIT_NOTE') {
       <button class="btn btn-ghost" (click)="openDepositModal()" [disabled]="updatingStatus">💰 Enregistrer un acompte</button>
     }
-    @if (invoice.status === 'PARTIALLY_PAID') {
+    @if (invoice.status === 'PARTIALLY_PAID' && invoice.type !== 'CREDIT_NOTE') {
       <button class="btn btn-success detail-action-primary" (click)="openSettleModal()" [disabled]="updatingStatus">✅ Solder la facture</button>
     }
     @if (invoice.status !== 'DRAFT') {
@@ -115,13 +115,13 @@
         <button class="btn btn-ghost" (click)="issueWithoutEmail()" [disabled]="issuingInvoice">✓ Finaliser</button>
         <button class="btn btn-ghost btn-danger-ghost" (click)="cancelDraft()" [disabled]="cancellingInvoice">🗑 Annuler</button>
       }
-      @if (canTransitionTo('PAID')) {
+      @if (canTransitionTo('PAID') && invoice.type !== 'CREDIT_NOTE') {
         <button class="btn btn-success" (click)="openPaymentModal()" [disabled]="updatingStatus">Marquer payée</button>
       }
-      @if (invoice.status === 'ISSUED' || invoice.status === 'OVERDUE' || invoice.status === 'PARTIALLY_PAID') {
+      @if ((invoice.status === 'ISSUED' || invoice.status === 'OVERDUE' || invoice.status === 'PARTIALLY_PAID') && invoice.type !== 'CREDIT_NOTE') {
         <button class="btn btn-ghost" (click)="openDepositModal()" [disabled]="updatingStatus">💰 Acompte</button>
       }
-      @if (invoice.status === 'PARTIALLY_PAID') {
+      @if (invoice.status === 'PARTIALLY_PAID' && invoice.type !== 'CREDIT_NOTE') {
         <button class="btn btn-success" (click)="openSettleModal()" [disabled]="updatingStatus">✅ Solder</button>
       }
       @if (invoice.status !== 'DRAFT') {
