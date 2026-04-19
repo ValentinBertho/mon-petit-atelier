@@ -3,11 +3,20 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
+import { ToastService } from '../../../../shared/components/toast/toast.service';
 
 interface Preferences {
   preferredCommunicationChannel: string;
+  emailTransactionalConsent: boolean;
+  emailTransactionalConsentDate: string | null;
   marketingConsent: boolean;
   marketingConsentDate: string | null;
+  pushConsent: boolean;
+  pushConsentDate: string | null;
+  smsConsent: boolean;
+  smsConsentDate: string | null;
+  analyticsConsent: boolean;
+  analyticsConsentDate: string | null;
   consentDate: string | null;
   consentWithdrawnDate: string | null;
 }
@@ -22,11 +31,20 @@ interface Preferences {
 export class PortalPreferencesComponent implements OnInit {
   private http = inject(HttpClient);
   private apiUrl = environment.apiUrl;
+  private toastService = inject(ToastService);
 
   preferences: Preferences = {
     preferredCommunicationChannel: 'EMAIL',
+    emailTransactionalConsent: true,
+    emailTransactionalConsentDate: null,
     marketingConsent: false,
     marketingConsentDate: null,
+    pushConsent: false,
+    pushConsentDate: null,
+    smsConsent: false,
+    smsConsentDate: null,
+    analyticsConsent: false,
+    analyticsConsentDate: null,
     consentDate: null,
     consentWithdrawnDate: null
   };
@@ -38,12 +56,49 @@ export class PortalPreferencesComponent implements OnInit {
     { value: 'NONE', label: 'Aucun (urgences uniquement)', icon: '🔕' }
   ];
 
-  loading = false;
-  success = false;
-  error = '';
+  consentTypes = [
+    {
+      key: 'emailTransactionalConsent' as keyof Preferences,
+      dateKey: 'emailTransactionalConsentDate' as keyof Preferences,
+      label: 'Emails transactionnels',
+      description: 'Confirmations de rendez-vous, factures, rappels, statut de votre véhicule. Recommandé pour ne rien manquer.',
+      mandatory: false
+    },
+    {
+      key: 'marketingConsent' as keyof Preferences,
+      dateKey: 'marketingConsentDate' as keyof Preferences,
+      label: 'Communications marketing',
+      description: 'Offres promotionnelles, actualités du garage et newsletters.',
+      mandatory: false
+    },
+    {
+      key: 'pushConsent' as keyof Preferences,
+      dateKey: 'pushConsentDate' as keyof Preferences,
+      label: 'Notifications push',
+      description: 'Alertes en temps réel dans votre navigateur (statut véhicule, nouveau message).',
+      mandatory: false
+    },
+    {
+      key: 'smsConsent' as keyof Preferences,
+      dateKey: 'smsConsentDate' as keyof Preferences,
+      label: 'SMS',
+      description: 'Rappels et confirmations par SMS sur votre mobile.',
+      mandatory: false
+    },
+    {
+      key: 'analyticsConsent' as keyof Preferences,
+      dateKey: 'analyticsConsentDate' as keyof Preferences,
+      label: 'Analytiques anonymes',
+      description: 'Nous aider à améliorer le portail en partageant des données de navigation anonymisées.',
+      mandatory: false
+    }
+  ];
 
+  loading = false;
+  saving = false;
   showExportDialog = false;
   showDeleteDialog = false;
+  showWithdrawDialog = false;
   exportLoading = false;
   deleteLoading = false;
   deleteConfirmText = '';
@@ -55,35 +110,50 @@ export class PortalPreferencesComponent implements OnInit {
   loadPreferences(): void {
     this.loading = true;
     this.http.get<Preferences>(`${this.apiUrl}/client-portal/preferences`).subscribe({
-      next: (prefs) => {
-        this.preferences = prefs;
-        this.loading = false;
-      },
-      error: () => {
-        this.loading = false;
-        this.error = 'Erreur lors du chargement des préférences';
-      }
+      next: (prefs) => { this.preferences = prefs; this.loading = false; },
+      error: () => { this.loading = false; this.toastService.error('Erreur lors du chargement des préférences'); }
     });
   }
 
-  savePreferences(): void {
-    this.loading = true;
-    this.success = false;
-    this.error = '';
+  getConsent(key: keyof Preferences): boolean {
+    return this.preferences[key] as boolean;
+  }
 
-    this.http.put(`${this.apiUrl}/client-portal/preferences`, {
-      preferredCommunicationChannel: this.preferences.preferredCommunicationChannel,
-      marketingConsent: this.preferences.marketingConsent
-    }).subscribe({
-      next: () => {
-        this.loading = false;
-        this.success = true;
-        setTimeout(() => this.success = false, 3000);
-        this.loadPreferences(); // Reload to get updated dates
+  getConsentDate(key: keyof Preferences): string | null {
+    return this.preferences[key] as string | null;
+  }
+
+  toggleConsent(key: keyof Preferences, value: boolean): void {
+    (this.preferences as any)[key] = value;
+    this.saveConsents();
+  }
+
+  saveChannel(): void {
+    this.savePreferences({ preferredCommunicationChannel: this.preferences.preferredCommunicationChannel });
+  }
+
+  saveConsents(): void {
+    this.savePreferences({
+      emailTransactionalConsent: this.preferences.emailTransactionalConsent,
+      marketingConsent: this.preferences.marketingConsent,
+      pushConsent: this.preferences.pushConsent,
+      smsConsent: this.preferences.smsConsent,
+      analyticsConsent: this.preferences.analyticsConsent
+    });
+  }
+
+  private savePreferences(payload: Partial<Preferences>): void {
+    this.saving = true;
+    this.http.put(`${this.apiUrl}/client-portal/preferences`, payload).subscribe({
+      next: (updated: any) => {
+        this.preferences = { ...this.preferences, ...updated };
+        this.saving = false;
+        this.toastService.success('Préférences enregistrées.');
       },
       error: () => {
-        this.loading = false;
-        this.error = 'Erreur lors de la sauvegarde des préférences';
+        this.saving = false;
+        this.toastService.error('Erreur lors de la sauvegarde des préférences');
+        this.loadPreferences();
       }
     });
   }
@@ -92,7 +162,6 @@ export class PortalPreferencesComponent implements OnInit {
     this.exportLoading = true;
     this.http.get(`${this.apiUrl}/client-portal/gdpr/export`).subscribe({
       next: (data) => {
-        // Download as JSON file
         const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -100,50 +169,43 @@ export class PortalPreferencesComponent implements OnInit {
         a.download = `mes-donnees-${new Date().toISOString().split('T')[0]}.json`;
         a.click();
         window.URL.revokeObjectURL(url);
-
         this.exportLoading = false;
         this.showExportDialog = false;
+        this.toastService.success('Export téléchargé.');
       },
       error: () => {
         this.exportLoading = false;
-        this.error = 'Erreur lors de l\'export des données';
+        this.toastService.error('Erreur lors de l\'export des données');
       }
     });
   }
 
   withdrawConsent(): void {
-    if (!confirm('Êtes-vous sûr de vouloir retirer votre consentement ? Vous ne recevrez plus de communications.')) {
-      return;
-    }
-
     this.http.post(`${this.apiUrl}/client-portal/gdpr/withdraw-consent`, {}).subscribe({
       next: () => {
-        alert('Consentement retiré avec succès');
+        this.showWithdrawDialog = false;
+        this.toastService.success('Tous vos consentements ont été retirés.');
         this.loadPreferences();
       },
-      error: () => {
-        this.error = 'Erreur lors du retrait du consentement';
-      }
+      error: () => { this.toastService.error('Erreur lors du retrait du consentement'); }
     });
   }
 
   deleteAccount(): void {
     if (this.deleteConfirmText !== 'SUPPRIMER') {
-      this.error = 'Veuillez taper SUPPRIMER pour confirmer';
+      this.toastService.error('Veuillez taper SUPPRIMER pour confirmer');
       return;
     }
-
     this.deleteLoading = true;
     this.http.delete(`${this.apiUrl}/client-portal/gdpr/delete-account`).subscribe({
-      next: (response: any) => {
+      next: () => {
         this.deleteLoading = false;
-        alert(response.message);
-        // Redirect to login or home after account deletion
-        window.location.href = '/login';
+        this.toastService.success('Compte supprimé. Redirection...');
+        setTimeout(() => window.location.href = '/login', 2000);
       },
       error: () => {
         this.deleteLoading = false;
-        this.error = 'Erreur lors de la suppression du compte';
+        this.toastService.error('Erreur lors de la suppression du compte');
       }
     });
   }

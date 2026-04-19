@@ -49,13 +49,22 @@ public class GdprService {
         personalInfo.put("notes", client.getNotes());
         data.put("personalInformation", personalInfo);
 
-        // GDPR Consent Information
+        // GDPR Consent Information (granular — EDPB Guidelines 05/2020)
         Map<String, Object> gdprInfo = new LinkedHashMap<>();
         gdprInfo.put("consentGiven", client.isConsentGiven());
         gdprInfo.put("consentDate", formatDate(client.getConsentDate()));
         gdprInfo.put("consentWithdrawnDate", formatDate(client.getConsentWithdrawnDate()));
+        gdprInfo.put("consentIp", client.getConsentIp());
         gdprInfo.put("marketingConsent", client.isMarketingConsent());
         gdprInfo.put("marketingConsentDate", formatDate(client.getMarketingConsentDate()));
+        gdprInfo.put("emailTransactionalConsent", client.isEmailTransactionalConsent());
+        gdprInfo.put("emailTransactionalConsentDate", formatDate(client.getEmailTransactionalConsentDate()));
+        gdprInfo.put("pushConsent", client.isPushConsent());
+        gdprInfo.put("pushConsentDate", formatDate(client.getPushConsentDate()));
+        gdprInfo.put("smsConsent", client.isSmsConsent());
+        gdprInfo.put("smsConsentDate", formatDate(client.getSmsConsentDate()));
+        gdprInfo.put("analyticsConsent", client.isAnalyticsConsent());
+        gdprInfo.put("analyticsConsentDate", formatDate(client.getAnalyticsConsentDate()));
         gdprInfo.put("preferredCommunicationChannel", client.getPreferredCommunicationChannel() != null
                 ? client.getPreferredCommunicationChannel().name() : null);
         data.put("gdprConsents", gdprInfo);
@@ -125,7 +134,7 @@ public class GdprService {
     }
 
     /**
-     * Withdraw all consents (GDPR Article 7)
+     * Withdraw all consents (GDPR Article 7) — resets every granular consent to false
      */
     @Transactional
     public void withdrawConsent(UUID clientId) {
@@ -136,9 +145,18 @@ public class GdprService {
         client.setConsentWithdrawnDate(now);
         client.setMarketingConsent(false);
         client.setMarketingConsentDate(null);
+        client.setEmailTransactionalConsent(false);
+        client.setEmailTransactionalConsentDate(null);
+        client.setPushConsent(false);
+        client.setPushConsentDate(null);
+        client.setSmsConsent(false);
+        client.setSmsConsentDate(null);
+        client.setAnalyticsConsent(false);
+        client.setAnalyticsConsentDate(null);
+        client.setEmailOptOut(true);
 
         clientRepository.save(client);
-        log.info("Consent withdrawn for client: {}", clientId);
+        log.info("All consents withdrawn for client: {}", clientId);
     }
 
     /**
@@ -154,6 +172,51 @@ public class GdprService {
 
         clientRepository.save(client);
         log.info("Marketing consent updated for client: {} - consent: {}", clientId, consent);
+    }
+
+    /**
+     * Update all granular consents at once, with proof capture (IP + user-agent)
+     */
+    @Transactional
+    public void updateGranularConsents(UUID clientId,
+                                       Boolean emailTransactional,
+                                       Boolean marketing,
+                                       Boolean push,
+                                       Boolean sms,
+                                       Boolean analytics,
+                                       String ip,
+                                       String userAgent) {
+        Client client = clientRepository.findById(clientId)
+                .orElseThrow(() -> new IllegalArgumentException("Client not found"));
+
+        LocalDateTime now = LocalDateTime.now();
+
+        if (emailTransactional != null) {
+            client.setEmailTransactionalConsent(emailTransactional);
+            client.setEmailTransactionalConsentDate(emailTransactional ? now : null);
+            client.setEmailOptOut(!emailTransactional);
+        }
+        if (marketing != null) {
+            client.setMarketingConsent(marketing);
+            client.setMarketingConsentDate(marketing ? now : null);
+        }
+        if (push != null) {
+            client.setPushConsent(push);
+            client.setPushConsentDate(push ? now : null);
+        }
+        if (sms != null) {
+            client.setSmsConsent(sms);
+            client.setSmsConsentDate(sms ? now : null);
+        }
+        if (analytics != null) {
+            client.setAnalyticsConsent(analytics);
+            client.setAnalyticsConsentDate(analytics ? now : null);
+        }
+        if (ip != null) client.setConsentIp(ip);
+        if (userAgent != null) client.setConsentUserAgent(userAgent.length() > 512 ? userAgent.substring(0, 512) : userAgent);
+
+        clientRepository.save(client);
+        log.info("Granular consents updated for client: {} ip={}", clientId, ip);
     }
 
     /**
