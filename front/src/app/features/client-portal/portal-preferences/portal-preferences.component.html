@@ -1,192 +1,181 @@
-<div class="preferences-container">
-  <div class="preferences-header">
-    <h1>Mes préférences et confidentialité</h1>
-    <p>Gérez vos préférences de communication et vos données personnelles conformément au RGPD</p>
+<div class="pref-page">
+  <div class="page-header">
+    <h1>Confidentialité &amp; préférences</h1>
+    <p class="subtitle">Gérez vos consentements et vos données personnelles conformément au RGPD</p>
   </div>
 
-  <!-- Success/Error messages -->
-  <div class="alert alert-success" *ngIf="success">
-    ✓ Préférences enregistrées avec succès
-  </div>
-  <div class="alert alert-danger" *ngIf="error">
-    ⚠ {{ error }}
-  </div>
+  @if (loading) {
+    <div class="loading-hint">Chargement…</div>
+  }
 
-  <!-- Communication Preferences -->
-  <div class="preferences-section">
-    <h2>📬 Préférences de communication</h2>
-
-    <div class="preference-group">
-      <label class="preference-label">Canal de communication préféré</label>
-      <p class="preference-description">Choisissez comment vous souhaitez être contacté par les garages</p>
-
-      <div class="communication-channels">
-        <label *ngFor="let channel of communicationChannels" class="channel-option">
-          <input
-            type="radio"
-            name="communicationChannel"
-            [value]="channel.value"
-            [(ngModel)]="preferences.preferredCommunicationChannel"
-            (change)="savePreferences()"
-          />
-          <div class="channel-card">
-            <span class="channel-icon">{{ channel.icon }}</span>
-            <span class="channel-label">{{ channel.label }}</span>
-          </div>
-        </label>
+  @if (!loading) {
+    <!-- ── Canal de communication ───────────────────────────────────── -->
+    <div class="card pref-section">
+      <h2 class="pref-section-title">📬 Canal de communication préféré</h2>
+      <p class="pref-section-desc">Choisissez comment vous souhaitez être contacté par le garage</p>
+      <div class="channel-grid">
+        @for (ch of communicationChannels; track ch.value) {
+          <label class="channel-card" [class.selected]="preferences.preferredCommunicationChannel === ch.value">
+            <input type="radio" name="channel" [value]="ch.value"
+                   [(ngModel)]="preferences.preferredCommunicationChannel"
+                   (change)="saveChannel()" />
+            <span class="ch-icon">{{ ch.icon }}</span>
+            <span class="ch-label">{{ ch.label }}</span>
+          </label>
+        }
       </div>
     </div>
 
-    <div class="preference-group">
-      <label class="preference-checkbox">
-        <input
-          type="checkbox"
-          [(ngModel)]="preferences.marketingConsent"
-          (change)="savePreferences()"
-        />
-        <span class="checkbox-label">
-          <strong>J'accepte de recevoir des offres promotionnelles et des actualités</strong>
-          <small>Vous pouvez retirer votre consentement à tout moment</small>
-        </span>
-      </label>
-      <p class="consent-info" *ngIf="preferences.marketingConsentDate">
-        <small>✓ Consentement donné le {{ preferences.marketingConsentDate | date: 'dd/MM/yyyy à HH:mm' }}</small>
+    <!-- ── Consentements granulaires ────────────────────────────────── -->
+    <div class="card pref-section">
+      <h2 class="pref-section-title">🔒 Gestion des consentements</h2>
+      <p class="pref-section-desc">
+        Conformément aux guidelines EDPB 05/2020, chaque type de traitement nécessite votre consentement distinct.
+        Vous pouvez modifier vos choix à tout moment.
       </p>
+
+      <div class="consent-list">
+        @for (ct of consentTypes; track ct.key) {
+          <div class="consent-row">
+            <div class="consent-info">
+              <span class="consent-label">{{ ct.label }}</span>
+              <span class="consent-desc">{{ ct.description }}</span>
+              @if (getConsentDate(ct.dateKey)) {
+                <span class="consent-date">
+                  ✓ Consentement donné le {{ getConsentDate(ct.dateKey) | date:'dd/MM/yyyy à HH:mm' }}
+                </span>
+              }
+            </div>
+            <label class="toggle-switch" [class.saving]="saving">
+              <input type="checkbox"
+                     [checked]="getConsent(ct.key)"
+                     (change)="toggleConsent(ct.key, $any($event.target).checked)" />
+              <span class="toggle-track">
+                <span class="toggle-thumb"></span>
+              </span>
+            </label>
+          </div>
+        }
+      </div>
+
+      @if (preferences.consentWithdrawnDate) {
+        <div class="consent-withdrawn-banner">
+          ⚠ Tous vos consentements ont été retirés le {{ preferences.consentWithdrawnDate | date:'dd/MM/yyyy à HH:mm' }}
+        </div>
+      }
     </div>
-  </div>
 
-  <!-- GDPR Rights -->
-  <div class="preferences-section">
-    <h2>🔒 Vos droits RGPD</h2>
+    <!-- ── Droits RGPD ───────────────────────────────────────────────── -->
+    <div class="card pref-section">
+      <h2 class="pref-section-title">⚖️ Vos droits RGPD</h2>
 
-    <div class="gdpr-info">
-      <p>Conformément au Règlement Général sur la Protection des Données (RGPD), vous disposez des droits suivants :</p>
-    </div>
+      <div class="rights-grid">
+        <!-- Article 20 — Droit à la portabilité -->
+        <div class="right-card">
+          <div class="right-icon">📄</div>
+          <div class="right-body">
+            <strong>Droit d'accès &amp; portabilité</strong>
+            <p>Téléchargez toutes vos données personnelles au format JSON (Article 15 &amp; 20)</p>
+            <button class="btn btn-ghost" (click)="showExportDialog = true" [disabled]="exportLoading">
+              Exporter mes données
+            </button>
+          </div>
+        </div>
 
-    <div class="gdpr-rights">
-      <!-- Right to Access -->
-      <div class="gdpr-right-card">
-        <div class="right-icon">📄</div>
-        <div class="right-content">
-          <h3>Droit d'accès</h3>
-          <p>Téléchargez une copie de toutes vos données personnelles au format JSON</p>
-          <button class="btn btn-secondary" (click)="showExportDialog = true">
-            Exporter mes données
-          </button>
+        <!-- Article 7 — Retrait de consentement -->
+        <div class="right-card">
+          <div class="right-icon">🚫</div>
+          <div class="right-body">
+            <strong>Retrait global du consentement</strong>
+            <p>Retirer l'intégralité de vos consentements en une seule action (Article 7)</p>
+            <button class="btn btn-ghost btn-danger-ghost" (click)="showWithdrawDialog = true">
+              Retirer tous mes consentements
+            </button>
+          </div>
+        </div>
+
+        <!-- Article 17 — Droit à l'oubli -->
+        <div class="right-card right-card-danger">
+          <div class="right-icon">🗑️</div>
+          <div class="right-body">
+            <strong>Droit à l'effacement</strong>
+            <p>Supprimez votre compte — vos données personnelles sont anonymisées, vos documents comptables conservés (Article 17)</p>
+            <button class="btn btn-danger" (click)="showDeleteDialog = true">
+              Supprimer mon compte
+            </button>
+          </div>
         </div>
       </div>
 
-      <!-- Right to Withdraw Consent -->
-      <div class="gdpr-right-card">
-        <div class="right-icon">🚫</div>
-        <div class="right-content">
-          <h3>Retrait du consentement</h3>
-          <p>Retirez votre consentement pour le traitement de vos données</p>
-          <button class="btn btn-warning" (click)="withdrawConsent()">
-            Retirer mon consentement
-          </button>
-          <p class="consent-info" *ngIf="preferences.consentWithdrawnDate">
-            <small>⚠ Consentement retiré le {{ preferences.consentWithdrawnDate | date: 'dd/MM/yyyy à HH:mm' }}</small>
-          </p>
+      @if (preferences.consentDate) {
+        <div class="consent-history">
+          <h3>Historique</h3>
+          <ul>
+            <li>Consentement initial : <strong>{{ preferences.consentDate | date:'dd/MM/yyyy à HH:mm' }}</strong></li>
+            @if (preferences.consentWithdrawnDate) {
+              <li>Retrait global : <strong>{{ preferences.consentWithdrawnDate | date:'dd/MM/yyyy à HH:mm' }}</strong></li>
+            }
+          </ul>
         </div>
-      </div>
-
-      <!-- Right to be Forgotten -->
-      <div class="gdpr-right-card danger">
-        <div class="right-icon">🗑️</div>
-        <div class="right-content">
-          <h3>Droit à l'oubli</h3>
-          <p>Supprimez définitivement votre compte et vos données personnelles</p>
-          <button class="btn btn-danger" (click)="showDeleteDialog = true">
-            Supprimer mon compte
-          </button>
-          <small class="warning-text">⚠️ Cette action est irréversible</small>
-        </div>
-      </div>
+      }
     </div>
+  }
 
-    <!-- Consent History -->
-    <div class="consent-history" *ngIf="preferences.consentDate">
-      <h3>Historique du consentement</h3>
-      <ul>
-        <li *ngIf="preferences.consentDate">
-          <strong>Consentement initial :</strong> {{ preferences.consentDate | date: 'dd/MM/yyyy à HH:mm' }}
-        </li>
-        <li *ngIf="preferences.marketingConsentDate">
-          <strong>Consentement marketing :</strong> {{ preferences.marketingConsentDate | date: 'dd/MM/yyyy à HH:mm' }}
-        </li>
-        <li *ngIf="preferences.consentWithdrawnDate">
-          <strong>Consentement retiré :</strong> {{ preferences.consentWithdrawnDate | date: 'dd/MM/yyyy à HH:mm' }}
-        </li>
-      </ul>
-    </div>
-  </div>
-
-  <!-- Export Data Dialog -->
-  <div class="modal-overlay" *ngIf="showExportDialog" (click)="showExportDialog = false">
-    <div class="modal-content" (click)="$event.stopPropagation()">
-      <h2>Exporter mes données</h2>
-      <p>Vous allez télécharger un fichier JSON contenant toutes vos données personnelles :</p>
-      <ul>
-        <li>Informations personnelles (nom, email, téléphone, adresse)</li>
-        <li>Historique des consentements RGPD</li>
-        <li>Véhicules enregistrés</li>
-        <li>Rendez-vous passés et à venir</li>
-        <li>Garages associés</li>
-        <li>Informations de compte</li>
-      </ul>
-      <div class="modal-actions">
-        <button class="btn btn-secondary" (click)="showExportDialog = false" [disabled]="exportLoading">
-          Annuler
-        </button>
-        <button class="btn btn-primary" (click)="exportData()" [disabled]="exportLoading">
-          <span *ngIf="exportLoading">Export en cours...</span>
-          <span *ngIf="!exportLoading">Télécharger mes données</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Delete Account Dialog -->
-  <div class="modal-overlay" *ngIf="showDeleteDialog" (click)="showDeleteDialog = false">
-    <div class="modal-content danger-modal" (click)="$event.stopPropagation()">
-      <h2>⚠️ Supprimer mon compte</h2>
-      <div class="danger-warning">
-        <p><strong>Attention : Cette action est irréversible !</strong></p>
-        <p>En supprimant votre compte :</p>
+  <!-- ── Modale : export données ─────────────────────────────────────── -->
+  @if (showExportDialog) {
+    <div class="modal-overlay" (click)="showExportDialog = false">
+      <div class="modal-box" (click)="$event.stopPropagation()">
+        <h2>Exporter mes données</h2>
+        <p>Le fichier JSON contiendra :</p>
         <ul>
-          <li>✓ Vos données personnelles seront anonymisées ou supprimées</li>
-          <li>✓ Vous ne pourrez plus accéder à votre compte</li>
-          <li>✓ Votre historique sera préservé pour des raisons légales mais anonymisé</li>
-          <li>✗ Vous ne pourrez plus consulter vos rendez-vous passés</li>
-          <li>✗ Vous devrez créer un nouveau compte pour prendre de nouveaux rendez-vous</li>
+          <li>Informations personnelles (nom, email, téléphone, adresse)</li>
+          <li>Historique détaillé de tous vos consentements avec dates</li>
+          <li>Véhicules enregistrés</li>
+          <li>Rendez-vous, ordres de réparation, devis, factures</li>
         </ul>
-      </div>
-      <div class="confirmation-input">
-        <label for="deleteConfirm">
-          Pour confirmer, tapez <strong>SUPPRIMER</strong> ci-dessous :
-        </label>
-        <input
-          id="deleteConfirm"
-          type="text"
-          [(ngModel)]="deleteConfirmText"
-          placeholder="SUPPRIMER"
-          class="form-control"
-        />
-      </div>
-      <div class="modal-actions">
-        <button class="btn btn-secondary" (click)="showDeleteDialog = false; deleteConfirmText = ''" [disabled]="deleteLoading">
-          Annuler
-        </button>
-        <button
-          class="btn btn-danger"
-          (click)="deleteAccount()"
-          [disabled]="deleteLoading || deleteConfirmText !== 'SUPPRIMER'"
-        >
-          <span *ngIf="deleteLoading">Suppression en cours...</span>
-          <span *ngIf="!deleteLoading">Supprimer définitivement mon compte</span>
-        </button>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" (click)="showExportDialog = false" [disabled]="exportLoading">Annuler</button>
+          <button class="btn btn-primary" (click)="exportData()" [disabled]="exportLoading">
+            {{ exportLoading ? 'Export en cours…' : 'Télécharger' }}
+          </button>
+        </div>
       </div>
     </div>
-  </div>
+  }
+
+  <!-- ── Modale : retrait global consentement ────────────────────────── -->
+  @if (showWithdrawDialog) {
+    <div class="modal-overlay" (click)="showWithdrawDialog = false">
+      <div class="modal-box" (click)="$event.stopPropagation()">
+        <h2>Retirer tous vos consentements ?</h2>
+        <p>Cette action désactivera immédiatement l'ensemble de vos consentements (emails, marketing, push, SMS, analytics). Vous ne recevrez plus aucune communication.</p>
+        <p><strong>Vous pourrez réactiver chaque consentement individuellement à tout moment.</strong></p>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" (click)="showWithdrawDialog = false">Annuler</button>
+          <button class="btn btn-danger" (click)="withdrawConsent()">Retirer tous mes consentements</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ── Modale : suppression compte ────────────────────────────────── -->
+  @if (showDeleteDialog) {
+    <div class="modal-overlay" (click)="showDeleteDialog = false">
+      <div class="modal-box modal-box-danger" (click)="$event.stopPropagation()">
+        <h2>⚠️ Supprimer mon compte</h2>
+        <p><strong>Cette action est irréversible.</strong> Vos données personnelles seront anonymisées. Vos documents (factures, devis) sont conservés conformément aux obligations légales comptables (10 ans).</p>
+        <div class="form-group" style="margin-top:16px;">
+          <label>Pour confirmer, tapez <strong>SUPPRIMER</strong></label>
+          <input type="text" class="form-control" [(ngModel)]="deleteConfirmText" placeholder="SUPPRIMER" />
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" (click)="showDeleteDialog = false; deleteConfirmText = ''" [disabled]="deleteLoading">Annuler</button>
+          <button class="btn btn-danger" (click)="deleteAccount()"
+                  [disabled]="deleteLoading || deleteConfirmText !== 'SUPPRIMER'">
+            {{ deleteLoading ? 'Suppression…' : 'Supprimer définitivement' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
 </div>

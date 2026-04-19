@@ -186,13 +186,15 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (avril 2026 — v0.20.0 / frontend 1.20.0)
+### État actuel (avril 2026 — v0.21.0 / frontend 1.21.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- 37 migrations Liquibase appliquées (001 → 037)
+- 38 migrations Liquibase appliquées (001 → 038)
 - Toutes les fonctionnalités core implémentées
 
 ### Dernières évolutions significatives
+
+- **Consentement RGPD granulaire** (migration 038) : 5 consentements distincts (emails transactionnels, marketing, push, SMS, analytiques) avec date de chaque consentement, IP et user-agent de preuve. Portail client — page Préférences entièrement refaite : canal de communication préféré, toggles individuels par type de consentement, 3 droits RGPD (export JSON Article 20, retrait global Article 7, effacement compte Article 17). `GdprService.withdrawConsent` remet à zéro tous les consentements granulaires. Registre RGPD PDF déjà exposé via `GET /garages/{id}/rgpd-register` + onglet RGPD dans les Paramètres garage (déjà implémenté).
 
 - **Corrections factures/avoirs** : création de facture depuis l'onglet factures corrigée (migration 037 rend `issue_date` nullable — les brouillons n'ont pas encore de date d'émission). Liens navigation facture ↔ avoir affichent "brouillon" pour les avoirs non encore émis. Boutons paiement/acompte/solder masqués sur les avoirs. Avoirs visibles dans le portail client avec onglet dédié + badge "Avoir". Factures/avoirs annulés masqués du filtre "Toutes" (uniquement dans l'onglet "Annulée").
 

@@ -89,6 +89,42 @@ public class Client extends BaseEntity {
     @Column(name = "unsubscribe_token", length = 64)
     private String unsubscribeToken;
 
+    // Granular consents (EDPB Guidelines 05/2020)
+    @Column(name = "email_transactional_consent")
+    @Builder.Default
+    private boolean emailTransactionalConsent = true;
+
+    @Column(name = "email_transactional_consent_date")
+    private LocalDateTime emailTransactionalConsentDate;
+
+    @Column(name = "push_consent")
+    @Builder.Default
+    private boolean pushConsent = false;
+
+    @Column(name = "push_consent_date")
+    private LocalDateTime pushConsentDate;
+
+    @Column(name = "sms_consent")
+    @Builder.Default
+    private boolean smsConsent = false;
+
+    @Column(name = "sms_consent_date")
+    private LocalDateTime smsConsentDate;
+
+    @Column(name = "analytics_consent")
+    @Builder.Default
+    private boolean analyticsConsent = false;
+
+    @Column(name = "analytics_consent_date")
+    private LocalDateTime analyticsConsentDate;
+
+    // Proof of consent (IP + user-agent at time of consent)
+    @Column(name = "consent_ip", length = 45)
+    private String consentIp;
+
+    @Column(name = "consent_user_agent", length = 512)
+    private String consentUserAgent;
+
     // New many-to-many relationship with Garage
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(

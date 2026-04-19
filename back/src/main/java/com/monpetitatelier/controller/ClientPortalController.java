@@ -10,6 +10,7 @@ import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.*;
 import com.monpetitatelier.security.UserPrincipal;
 import com.monpetitatelier.service.*;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -1017,15 +1018,15 @@ public class ClientPortalController {
         }
     }
 
-    // PUT /client-portal/preferences - Update communication preferences
+    // PUT /client-portal/preferences - Update communication preferences & granular consents
     @PutMapping("/preferences")
     @Transactional
     public ResponseEntity<Map<String, Object>> updatePreferences(
             @AuthenticationPrincipal UserPrincipal principal,
-            @Valid @RequestBody com.monpetitatelier.dto.request.ClientPreferencesRequest request) {
+            @Valid @RequestBody com.monpetitatelier.dto.request.ClientPreferencesRequest request,
+            HttpServletRequest httpRequest) {
         Client client = getClientByUser(principal);
 
-        // Update communication channel
         if (request.getPreferredCommunicationChannel() != null) {
             client.setPreferredCommunicationChannel(
                     com.monpetitatelier.entity.enums.CommunicationChannel.valueOf(
@@ -1034,36 +1035,49 @@ public class ClientPortalController {
             );
         }
 
-        // Update marketing consent
-        if (request.getMarketingConsent() != null) {
-            gdprService.updateMarketingConsent(client.getId(), request.getMarketingConsent());
-        }
+        // Capture IP + User-Agent as proof of consent
+        String ip = httpRequest.getHeader("X-Forwarded-For");
+        if (ip == null || ip.isBlank()) ip = httpRequest.getRemoteAddr();
+        String ua = httpRequest.getHeader("User-Agent");
+
+        gdprService.updateGranularConsents(
+                client.getId(),
+                request.getEmailTransactionalConsent(),
+                request.getMarketingConsent(),
+                request.getPushConsent(),
+                request.getSmsConsent(),
+                request.getAnalyticsConsent(),
+                ip, ua
+        );
 
         clientRepository.save(client);
-
-        Map<String, Object> response = new LinkedHashMap<>();
-        response.put("message", "Préférences mises à jour");
-        response.put("preferredCommunicationChannel", client.getPreferredCommunicationChannel().name());
-        response.put("marketingConsent", client.isMarketingConsent());
-        response.put("marketingConsentDate", client.getMarketingConsentDate());
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(buildPreferencesMap(client));
     }
 
     // GET /client-portal/preferences - Get current preferences
     @GetMapping("/preferences")
     public ResponseEntity<Map<String, Object>> getPreferences(@AuthenticationPrincipal UserPrincipal principal) {
         Client client = getClientByUser(principal);
+        return ResponseEntity.ok(buildPreferencesMap(client));
+    }
 
+    private Map<String, Object> buildPreferencesMap(Client client) {
         Map<String, Object> prefs = new LinkedHashMap<>();
         prefs.put("preferredCommunicationChannel", client.getPreferredCommunicationChannel() != null
                 ? client.getPreferredCommunicationChannel().name() : "EMAIL");
+        prefs.put("emailTransactionalConsent", client.isEmailTransactionalConsent());
+        prefs.put("emailTransactionalConsentDate", client.getEmailTransactionalConsentDate());
         prefs.put("marketingConsent", client.isMarketingConsent());
         prefs.put("marketingConsentDate", client.getMarketingConsentDate());
+        prefs.put("pushConsent", client.isPushConsent());
+        prefs.put("pushConsentDate", client.getPushConsentDate());
+        prefs.put("smsConsent", client.isSmsConsent());
+        prefs.put("smsConsentDate", client.getSmsConsentDate());
+        prefs.put("analyticsConsent", client.isAnalyticsConsent());
+        prefs.put("analyticsConsentDate", client.getAnalyticsConsentDate());
         prefs.put("consentDate", client.getConsentDate());
         prefs.put("consentWithdrawnDate", client.getConsentWithdrawnDate());
-
-        return ResponseEntity.ok(prefs);
+        return prefs;
     }
 
     // ========== AUTHENTICATED BOOKING ==========

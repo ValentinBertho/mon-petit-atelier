@@ -1,0 +1,50 @@
+databaseChangeLog:
+  - changeSet:
+      id: 038-granular-consent-fields
+      author: system
+      changes:
+        - addColumn:
+            tableName: clients
+            columns:
+              - column:
+                  name: email_transactional_consent
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: email_transactional_consent_date
+                  type: timestamp
+              - column:
+                  name: push_consent
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: push_consent_date
+                  type: timestamp
+              - column:
+                  name: sms_consent
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sms_consent_date
+                  type: timestamp
+              - column:
+                  name: analytics_consent
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: analytics_consent_date
+                  type: timestamp
+              - column:
+                  name: consent_ip
+                  type: varchar(45)
+              - column:
+                  name: consent_user_agent
+                  type: varchar(512)
