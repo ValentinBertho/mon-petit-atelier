@@ -3,11 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
-<<<<<<< HEAD
-import { ToastService } from '../../../../shared/components/toast/toast.service';
-=======
 import { ToastService } from '../../../shared/components/toast/toast.service';
->>>>>>> claude/create-presentation-doc-c9sCT
 
 interface Preferences {
   preferredCommunicationChannel: string;
