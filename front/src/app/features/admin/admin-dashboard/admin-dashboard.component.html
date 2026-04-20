@@ -342,6 +342,15 @@
         </ul>
         <p class="reset-warning">Cette action est <strong>irréversible</strong>. Êtes-vous certain ?</p>
 
+        <div class="form-group" style="margin-top:16px;">
+          <label style="display:block;font-size:0.875rem;font-weight:600;margin-bottom:6px;">
+            Mot de passe de confirmation
+          </label>
+          <input type="password" class="form-control" [(ngModel)]="resetPassword"
+                 placeholder="Saisissez le mot de passe d'administration"
+                 [disabled]="resetLoading" />
+        </div>
+
         @if (resetError) {
           <div class="reset-error-msg">{{ resetError }}</div>
         }
@@ -350,7 +359,7 @@
         <button class="btn btn-ghost" (click)="cancelReset()" [disabled]="resetLoading">
           Annuler
         </button>
-        <button class="btn btn-danger" (click)="confirmReset()" [disabled]="resetLoading">
+        <button class="btn btn-danger" (click)="confirmReset()" [disabled]="resetLoading || !resetPassword">
           @if (resetLoading) {
             Réinitialisation en cours...
           } @else {
