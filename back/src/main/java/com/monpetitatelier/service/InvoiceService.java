@@ -60,7 +60,11 @@ public class InvoiceService {
                 ? generateCreditNoteNumber(garageId)
                 : generateInvoiceNumber(garageId);
         invoice.setInvoiceNumber(number);
-        invoice.setIssueDate(LocalDate.now());
+        LocalDate today = LocalDate.now();
+        invoice.setIssueDate(today);
+        if (invoice.getDueDate() == null) {
+            invoice.setDueDate(today.plusDays(30));
+        }
         invoice.setStatus(InvoiceStatus.ISSUED);
         Invoice saved = invoiceRepository.save(invoice);
         log.info("[FACTURE] Émise {} garage={}", saved.getInvoiceNumber(), garageId);

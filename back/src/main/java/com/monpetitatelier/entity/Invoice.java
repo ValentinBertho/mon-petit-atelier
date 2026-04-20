@@ -5,6 +5,7 @@ import com.monpetitatelier.entity.enums.InvoiceType;
 import com.monpetitatelier.entity.enums.PaymentMethod;
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.extern.slf4j.Slf4j;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -19,6 +20,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@Slf4j
 public class Invoice extends BaseEntity {
 
     @Column(name = "invoice_number", unique = true, nullable = true)
@@ -90,4 +92,14 @@ public class Invoice extends BaseEntity {
     @OneToMany(mappedBy = "invoice", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<InvoiceLine> lines = new ArrayList<>();
+
+    @PreRemove
+    public void preRemove() {
+        if (status == InvoiceStatus.ISSUED || status == InvoiceStatus.PAID
+                || status == InvoiceStatus.PARTIALLY_PAID || status == InvoiceStatus.OVERDUE) {
+            throw new IllegalStateException(
+                    "Cannot delete invoice " + invoiceNumber + " (status=" + status + "). " +
+                    "Issued/paid invoices must be retained for 10 years per French accounting law (L123-22 Code de commerce).");
+        }
+    }
 }

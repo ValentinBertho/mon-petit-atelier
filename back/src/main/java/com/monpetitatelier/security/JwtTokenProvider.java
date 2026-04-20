@@ -5,16 +5,24 @@ import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.Arrays;
 import java.util.Date;
+import java.util.UUID;
 
 @Slf4j
 @Component
 public class JwtTokenProvider {
+
+    private static final String DEFAULT_SECRET_SENTINEL = "default-dev-secret-key-change-in-production";
 
     @Value("${app.jwt.secret}")
     private String jwtSecret;
@@ -25,10 +33,24 @@ public class JwtTokenProvider {
     @Value("${app.jwt.refresh-expiration-ms}")
     private long jwtRefreshExpirationMs;
 
+    private final Environment environment;
     private SecretKey signingKey;
+
+    public JwtTokenProvider(Environment environment) {
+        this.environment = environment;
+    }
 
     @PostConstruct
     public void init() {
+        if (jwtSecret.contains(DEFAULT_SECRET_SENTINEL)) {
+            boolean isProd = Arrays.asList(environment.getActiveProfiles()).contains("prod");
+            if (isProd) {
+                throw new IllegalStateException(
+                        "[SECURITY] JWT_SECRET uses the insecure default value. " +
+                        "Set the JWT_SECRET environment variable before starting in production.");
+            }
+            log.warn("[SECURITY] JWT_SECRET is the insecure default. Set JWT_SECRET env var before deploying to production!");
+        }
         signingKey = Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
     }
 
@@ -84,11 +106,41 @@ public class JwtTokenProvider {
         return false;
     }
 
+    public String extractJtiFromToken(String token) {
+        try {
+            return Jwts.parser().verifyWith(signingKey).build()
+                    .parseSignedClaims(token).getPayload().getId();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public LocalDateTime extractExpirationFromToken(String token) {
+        try {
+            Date exp = Jwts.parser().verifyWith(signingKey).build()
+                    .parseSignedClaims(token).getPayload().getExpiration();
+            if (exp == null) return null;
+            return Instant.ofEpochMilli(exp.getTime()).atZone(ZoneId.systemDefault()).toLocalDateTime();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public UUID extractUserIdFromToken(String token) {
+        try {
+            String subject = getUsernameFromToken(token);
+            return null; // subject is email, not UUID; caller can resolve if needed
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     private String buildToken(UserDetails userDetails, long expirationMs) {
         Date now = new Date();
         Date expiryDate = new Date(now.getTime() + expirationMs);
 
         return Jwts.builder()
+                .id(UUID.randomUUID().toString())
                 .subject(userDetails.getUsername())
                 .issuedAt(now)
                 .expiration(expiryDate)

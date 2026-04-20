@@ -92,3 +92,5 @@ databaseChangeLog:
       file: db/changelog/changes/037-nullable-issue-date.yaml
   - include:
       file: db/changelog/changes/038-granular-consent-fields.yaml
+  - include:
+      file: db/changelog/changes/039-token-blacklist.yaml

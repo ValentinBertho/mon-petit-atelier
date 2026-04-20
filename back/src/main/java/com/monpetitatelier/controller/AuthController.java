@@ -8,8 +8,11 @@ import com.monpetitatelier.entity.User;
 import com.monpetitatelier.entity.VerificationToken;
 import com.monpetitatelier.entity.enums.UserRole;
 import com.monpetitatelier.repository.ClientRepository;
+import com.monpetitatelier.security.JwtTokenProvider;
 import com.monpetitatelier.service.AuditLogService;
 import com.monpetitatelier.service.AuthService;
+import com.monpetitatelier.service.TokenBlacklistService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -31,6 +34,8 @@ public class AuthController {
     private final AuthService authService;
     private final ClientRepository clientRepository;
     private final AuditLogService auditLogService;
+    private final JwtTokenProvider jwtTokenProvider;
+    private final TokenBlacklistService tokenBlacklistService;
 
     @PostMapping("/register")
     public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
@@ -208,6 +213,18 @@ public class AuthController {
     public ResponseEntity<?> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
         authService.resetPassword(request.getToken(), request.getNewPassword());
         return ResponseEntity.ok(Map.of("message", "Mot de passe réinitialisé avec succès"));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(HttpServletRequest request) {
+        String authHeader = request.getHeader("Authorization");
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            String token = authHeader.substring(7);
+            if (jwtTokenProvider.validateToken(token)) {
+                tokenBlacklistService.blacklistToken(token);
+            }
+        }
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/set-password")

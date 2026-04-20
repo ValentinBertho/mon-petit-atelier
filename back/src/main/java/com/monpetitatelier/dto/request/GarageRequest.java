@@ -2,6 +2,7 @@ package com.monpetitatelier.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -40,6 +41,8 @@ public class GarageRequest {
 
     private List<BigDecimal> allowedTvaRates;
 
+    @Pattern(regexp = "^(FR[0-9A-Z]{2}[0-9]{9})?$",
+             message = "Le numéro de TVA intracommunautaire doit être au format FR + 2 caractères + 9 chiffres SIREN (ex: FR12345678901)")
     private String tvaIntracommunautaire;
 
     private String rcs;
