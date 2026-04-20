@@ -9,6 +9,7 @@ import * as Sentry from '@sentry/angular';
 import { environment } from '../environments/environment';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
+import { errorInterceptor } from './core/interceptors/error.interceptor';
 
 registerLocaleData(localeFr);
 
@@ -24,7 +25,7 @@ Sentry.init({
 export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(routes),
-    provideHttpClient(withInterceptors([authInterceptor])),
+    provideHttpClient(withInterceptors([authInterceptor, errorInterceptor])),
     provideAnimations(),
     { provide: LOCALE_ID, useValue: 'fr-FR' },
     { provide: ErrorHandler, useValue: Sentry.createErrorHandler() },

@@ -1,0 +1,69 @@
+import { inject } from '@angular/core';
+import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
+import { Router } from '@angular/router';
+import { catchError, throwError } from 'rxjs';
+import { ToastService } from '../../shared/components/toast/toast.service';
+import { AuthService } from '../services/auth.service';
+
+// Endpoints whose errors are handled at component level — no global toast
+const SILENT_PATTERNS = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/forgot-password',
+  '/auth/reset-password',
+  '/public/magic-link',
+  '/public/otp',
+  '/public/booking/hold',
+];
+
+function isSilent(url: string): boolean {
+  return SILENT_PATTERNS.some(p => url.includes(p));
+}
+
+export const errorInterceptor: HttpInterceptorFn = (req, next) => {
+  const toastService = inject(ToastService);
+  const authService = inject(AuthService);
+  const router = inject(Router);
+
+  return next(req).pipe(
+    catchError((error: HttpErrorResponse) => {
+      if (isSilent(req.url)) {
+        return throwError(() => error);
+      }
+
+      if (error.status === 0) {
+        toastService.error('Erreur réseau — vérifiez votre connexion internet.');
+        return throwError(() => error);
+      }
+
+      if (error.status === 401) {
+        authService.logout();
+        router.navigate(['/login']);
+        return throwError(() => error);
+      }
+
+      if (error.status === 403) {
+        toastService.error('Accès refusé.');
+        return throwError(() => error);
+      }
+
+      if (error.status === 429) {
+        toastService.error('Trop de tentatives — réessayez dans 60 secondes.');
+        return throwError(() => error);
+      }
+
+      if (error.status === 400) {
+        const msg = error.error?.message;
+        if (msg) toastService.error(msg);
+        return throwError(() => error);
+      }
+
+      if (error.status >= 500) {
+        toastService.error('Une erreur serveur est survenue. Veuillez réessayer.');
+        return throwError(() => error);
+      }
+
+      return throwError(() => error);
+    })
+  );
+};

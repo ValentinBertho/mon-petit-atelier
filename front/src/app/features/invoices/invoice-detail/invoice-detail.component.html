@@ -4,6 +4,15 @@
 
 @if (!loading && invoice) {
   <app-breadcrumb [items]="breadcrumbs"></app-breadcrumb>
+
+  @if (siretMissing && invoice.status === 'DRAFT') {
+    <div class="siret-warning-banner">
+      <span class="siret-warning-icon">⚠️</span>
+      <span>Votre <strong>numéro SIRET</strong> n'est pas renseigné. Il est obligatoire pour finaliser une facture.</span>
+      <a routerLink="/settings" [queryParams]="{tab: 'info'}" class="siret-warning-link">Configurer dans les Paramètres →</a>
+    </div>
+  }
+
   <div class="detail-page">
   <div class="detail-header card">
     <h1 class="detail-number">{{ invoice.invoiceNumber || (invoice.type === 'CREDIT_NOTE' ? 'Avoir — brouillon' : 'Facture — brouillon') }}</h1>

@@ -6,7 +6,9 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { switchMap } from 'rxjs';
 import { InvoiceService } from '../../../core/services/invoice.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { GarageService } from '../../../core/services/garage.service';
 import { Invoice, CreditNoteRequest } from '../../../core/models/invoice.model';
+import { Garage } from '../../../core/models/garage.model';
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
 import { ModalComponent } from '../../../shared/components/modal/modal.component';
 import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/breadcrumb/breadcrumb.component';
@@ -27,8 +29,14 @@ export class InvoiceDetailComponent implements OnInit {
   private sanitizer = inject(DomSanitizer);
   private invoiceService = inject(InvoiceService);
   private authService = inject(AuthService);
+  private garageService = inject(GarageService);
   private toastService = inject(ToastService);
   private messageTemplateService = inject(MessageTemplateService);
+
+  garage: Garage | null = null;
+  get siretMissing(): boolean {
+    return !!this.garage && (!this.garage.siret || this.garage.siret.trim() === '');
+  }
 
   get messageTemplates(): string[] { return this.messageTemplateService.getTemplates(); }
 
@@ -87,6 +95,10 @@ export class InvoiceDetailComponent implements OnInit {
   ngOnInit(): void {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
+
+    this.garageService.getGarage(garageId).subscribe({
+      next: (g) => (this.garage = g)
+    });
 
     this.route.paramMap.pipe(
       switchMap(params => {

@@ -1,4 +1,33 @@
 // ---------------------------------------------------------------------------
+// SIRET warning banner
+// ---------------------------------------------------------------------------
+.siret-warning-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 760px;
+  margin: 0 auto 16px;
+  padding: 12px 16px;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  border-left: 4px solid #f59e0b;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  color: #92400e;
+
+  .siret-warning-icon { font-size: 1rem; flex-shrink: 0; }
+
+  .siret-warning-link {
+    margin-left: auto;
+    white-space: nowrap;
+    font-weight: 600;
+    color: #b45309;
+    text-decoration: none;
+    &:hover { text-decoration: underline; }
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Page wrapper (max-width centering)
 // ---------------------------------------------------------------------------
 .detail-page {
