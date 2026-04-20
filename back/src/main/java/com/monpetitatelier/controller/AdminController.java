@@ -28,11 +28,15 @@ import com.monpetitatelier.entity.enums.WorkshopRequestStatus;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import jakarta.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -69,21 +73,61 @@ public class AdminController {
     private final DatabaseResetService databaseResetService;
     private final EmailQueueRepository emailQueueRepository;
     private final com.monpetitatelier.service.GdprService gdprService;
+    private final com.monpetitatelier.service.AuditLogService auditLogService;
+
+    @Value("${app.features.db-reset-enabled:false}")
+    private boolean dbResetEnabled;
+
+    @Value("${app.admin.db-reset-password:}")
+    private String dbResetPassword;
 
     /**
      * Remet à zéro toute la base de données et réinjecte les données de test.
-     * Action irréversible — réservée aux ADMIN.
+     * Désactivé par défaut — requiert APP_FEATURES_DB_RESET_ENABLED=true + mot de passe de confirmation.
      */
     @PostMapping("/reset-database")
     @Transactional
-    public ResponseEntity<Map<String, Object>> resetDatabase() {
-        log.warn("[ADMIN] Déclenchement RAZ base de données");
+    public ResponseEntity<Map<String, Object>> resetDatabase(
+            @RequestBody Map<String, String> body,
+            @AuthenticationPrincipal UserDetails principal,
+            HttpServletRequest request) {
+
+        if (!dbResetEnabled) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("error", "Database reset is disabled in this environment. Set APP_FEATURES_DB_RESET_ENABLED=true to enable."));
+        }
+
+        String confirmation = body.getOrDefault("confirmationPassword", "");
+        if (dbResetPassword.isBlank() || !dbResetPassword.equals(confirmation)) {
+            String ip = resolveIp(request);
+            String actor = principal != null ? principal.getUsername() : "unknown";
+            log.warn("[ADMIN] DB reset refused — wrong password. actor={} ip={}", actor, ip);
+            auditLogService.logAnonymous("ADMIN:DB_RESET_REFUSED", "Database", null,
+                    "actor=" + actor + " ip=" + ip);
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("error", "Invalid confirmation password."));
+        }
+
+        String actor = principal != null ? principal.getUsername() : "unknown";
+        String ip = resolveIp(request);
+        log.warn("[ADMIN] Full database reset triggered by {} from {}", actor, ip);
+        auditLogService.log(null, actor, "ADMIN:DB_RESET", "Database", null,
+                "Full database reset from IP: " + ip);
+
         databaseResetService.resetAndReseed();
+
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("success", true);
         result.put("message", "Base de données réinitialisée avec les données de test.");
         result.put("timestamp", java.time.LocalDateTime.now().toString());
+        result.put("triggeredBy", actor);
         return ResponseEntity.ok(result);
+    }
+
+    private String resolveIp(HttpServletRequest request) {
+        String forwarded = request.getHeader("X-Forwarded-For");
+        if (forwarded != null && !forwarded.isBlank()) return forwarded.split(",")[0].trim();
+        return request.getRemoteAddr();
     }
 
     @GetMapping("/users")

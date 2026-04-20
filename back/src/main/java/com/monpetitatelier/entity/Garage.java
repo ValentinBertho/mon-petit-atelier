@@ -1,6 +1,7 @@
 package com.monpetitatelier.entity;
 
 import com.monpetitatelier.entity.enums.GarageType;
+import com.monpetitatelier.security.EncryptedStringConverter;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -85,9 +86,11 @@ public class Garage extends BaseEntity {
     private String capitalSocial;
 
     @Column(name = "iban")
+    @Convert(converter = EncryptedStringConverter.class)
     private String iban;
 
     @Column(name = "bic")
+    @Convert(converter = EncryptedStringConverter.class)
     private String bic;
 
     /** Comma-separated list of certifications/badges displayed on the public page. */

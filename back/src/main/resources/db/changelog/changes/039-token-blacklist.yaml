@@ -1,0 +1,33 @@
+databaseChangeLog:
+  - changeSet:
+      id: 039-token-blacklist
+      author: system
+      changes:
+        - createTable:
+            tableName: token_blacklist
+            columns:
+              - column:
+                  name: jti
+                  type: VARCHAR(36)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: UUID
+              - column:
+                  name: revoked_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: expires_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+        - createIndex:
+            indexName: idx_token_blacklist_expires_at
+            tableName: token_blacklist
+            columns:
+              - column:
+                  name: expires_at

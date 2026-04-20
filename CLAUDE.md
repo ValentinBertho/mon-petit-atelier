@@ -186,13 +186,15 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (avril 2026 — v0.21.0 / frontend 1.21.0)
+### État actuel (avril 2026 — v0.22.0 / frontend 1.22.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - 38 migrations Liquibase appliquées (001 → 038)
 - Toutes les fonctionnalités core implémentées
 
 ### Dernières évolutions significatives
+
+- **Sécurité et conformité facturation** (v0.22.0) : JWT secret validé au démarrage (exception en profil `prod` si clé par défaut). Blacklist de tokens JWT (migration 039, table `token_blacklist`, TTL = expiration du token, nettoyage horaire) — endpoint `POST /auth/logout` révoque le token serveur-side ; Angular appelle l'endpoint avant de vider localStorage. Endpoint `POST /admin/reset-database` désactivé par défaut (`APP_FEATURES_DB_RESET_ENABLED=false`) + mot de passe de confirmation + audit log. Chiffrement AES-256-GCM au repos pour VIN, immatriculation, IBAN, BIC via `EncryptedStringConverter` (clé `FIELD_ENCRYPTION_KEY` = 64 hex, graceful fallback plaintext si absente). `dueDate` auto-rempli à J+30 si non fourni lors de la finalisation d'une facture. `@PreRemove` sur `Invoice` empêche la suppression physique des factures émises/payées (L123-22 Code de commerce). Validation regex numéro TVA intracommunautaire (format `FR` + 2 car + 9 chiffres SIREN).
 
 - **Consentement RGPD granulaire** (migration 038) : 5 consentements distincts (emails transactionnels, marketing, push, SMS, analytiques) avec date de chaque consentement, IP et user-agent de preuve. Portail client — page Préférences entièrement refaite : canal de communication préféré, toggles individuels par type de consentement, 3 droits RGPD (export JSON Article 20, retrait global Article 7, effacement compte Article 17). `GdprService.withdrawConsent` remet à zéro tous les consentements granulaires. Registre RGPD PDF déjà exposé via `GET /garages/{id}/rgpd-register` + onglet RGPD dans les Paramètres garage (déjà implémenté).
 

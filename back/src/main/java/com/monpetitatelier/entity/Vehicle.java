@@ -1,6 +1,7 @@
 package com.monpetitatelier.entity;
 
 import com.monpetitatelier.entity.enums.VehicleType;
+import com.monpetitatelier.security.EncryptedStringConverter;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -17,6 +18,7 @@ import java.time.LocalDateTime;
 public class Vehicle extends BaseEntity {
 
     @Column(name = "registration_number")
+    @Convert(converter = EncryptedStringConverter.class)
     private String registrationNumber;
 
     @Column(name = "serial_number")
@@ -37,6 +39,7 @@ public class Vehicle extends BaseEntity {
     private Integer year;
 
     @Column
+    @Convert(converter = EncryptedStringConverter.class)
     private String vin;
 
     @Column(name = "fuel_type")

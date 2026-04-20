@@ -38,6 +38,15 @@ app:
     secret: ${JWT_SECRET:default-dev-secret-key-change-in-production-min-256-bits-long!!}
     expiration-ms: 2592000000        # 30 jours
     refresh-expiration-ms: 2592000000 # 30 jours
+  encryption:
+    # AES-256 key for sensitive fields at rest (VIN, plate, IBAN, BIC).
+    # Must be exactly 64 hex characters (256 bits). Generate with: openssl rand -hex 32
+    # Leave empty in dev — fields stored as plaintext.
+    field-key: ${FIELD_ENCRYPTION_KEY:}
+  features:
+    db-reset-enabled: ${APP_FEATURES_DB_RESET_ENABLED:false}
+  admin:
+    db-reset-password: ${APP_ADMIN_DB_RESET_PASSWORD:}
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:4200}
   mail:
