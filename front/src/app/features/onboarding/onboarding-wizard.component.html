@@ -110,6 +110,26 @@
         </div>
         <div class="form-row">
           <div class="form-group">
+            <label>SIRET <span class="req">*</span></label>
+            <input type="text" class="form-control" [(ngModel)]="garageInfo.siret" placeholder="123 456 789 00012" maxlength="17" />
+            <small class="text-secondary">Obligatoire pour l'émission de factures.</small>
+          </div>
+          <div class="form-group">
+            <label>Forme juridique</label>
+            <select class="form-control" [(ngModel)]="garageInfo.legalForm">
+              <option value="">— Sélectionner —</option>
+              <option value="EI">EI — Entreprise individuelle</option>
+              <option value="EIRL">EIRL</option>
+              <option value="EURL">EURL</option>
+              <option value="SARL">SARL</option>
+              <option value="SAS">SAS</option>
+              <option value="SASU">SASU</option>
+              <option value="Micro-entreprise">Micro-entreprise</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
             <label>Téléphone</label>
             <input type="tel" class="form-control" [(ngModel)]="garageInfo.phone" placeholder="06 XX XX XX XX" />
           </div>

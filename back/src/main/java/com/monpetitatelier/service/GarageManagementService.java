@@ -110,6 +110,9 @@ public class GarageManagementService {
         if (updates.getCertifications() != null) {
             garage.setCertifications(updates.getCertifications());
         }
+        if (updates.getLegalForm() != null) {
+            garage.setLegalForm(updates.getLegalForm());
+        }
 
         return garageRepository.save(garage);
     }

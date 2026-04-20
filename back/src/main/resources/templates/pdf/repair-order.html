@@ -336,7 +336,9 @@
     <!-- Footer -->
     <div class="footer">
         <div th:if="${garage.siret}">
-            <strong th:text="${garage.name}"></strong> — SIRET : <span th:text="${garage.siret}"></span>
+            <strong th:text="${garage.name}"></strong>
+            <span th:if="${not #strings.isEmpty(garage.legalForm)}" th:text="${' — ' + garage.legalForm}"></span>
+            — SIRET : <span th:text="${garage.siret}"></span>
         </div>
         <div th:if="${garage.addressLine1}">
             <span th:text="${garage.addressLine1}"></span>

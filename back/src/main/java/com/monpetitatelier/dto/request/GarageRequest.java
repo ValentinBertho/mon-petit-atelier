@@ -56,4 +56,6 @@ public class GarageRequest {
     private String bic;
 
     private String certifications;
+
+    private String legalForm;
 }

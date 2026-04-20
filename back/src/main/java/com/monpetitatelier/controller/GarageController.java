@@ -58,6 +58,7 @@ public class GarageController {
                 .rcs(request.getRcs())
                 .rcsCity(request.getRcsCity())
                 .capitalSocial(request.getCapitalSocial())
+                .legalForm(request.getLegalForm())
                 .build();
 
         garage.setAllowedTvaRatesList(request.getAllowedTvaRates());
@@ -95,6 +96,7 @@ public class GarageController {
                 .iban(request.getIban())
                 .bic(request.getBic())
                 .certifications(request.getCertifications())
+                .legalForm(request.getLegalForm())
                 .build();
 
         garage.setAllowedTvaRatesList(request.getAllowedTvaRates());
@@ -174,6 +176,7 @@ public class GarageController {
                 .iban(garage.getIban())
                 .bic(garage.getBic())
                 .certifications(garage.getCertifications())
+                .legalForm(garage.getLegalForm())
                 .onboardingCompleted(garage.isOnboardingCompleted())
                 .createdAt(garage.getCreatedAt())
                 .build();

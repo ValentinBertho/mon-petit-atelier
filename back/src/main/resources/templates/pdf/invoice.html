@@ -219,8 +219,10 @@
     <div class="payment-box" th:if="${originalInvoiceNumber == null}">
         <div class="payment-label">Conditions de règlement</div>
         <div class="payment-text">
-            <div>Paiement à réception par chèque, espèces, carte bancaire ou virement bancaire.</div>
-            <div th:if="${dueDate != null}">Date limite : <strong th:text="${#temporals.format(dueDate, 'dd/MM/yyyy')}"></strong></div>
+            <div>Délai de paiement : <strong>30 jours net</strong> à compter de la date d'émission (art. L. 441-10 C. Commerce).</div>
+            <div th:if="${dueDate != null}">Date d'échéance : <strong th:text="${#temporals.format(dueDate, 'dd/MM/yyyy')}"></strong></div>
+            <div>Paiement accepté par chèque, espèces, carte bancaire ou virement bancaire.</div>
+            <div>Pas d'escompte accordé pour règlement anticipé.</div>
         </div>
     </div>
 
@@ -277,7 +279,9 @@
     <!-- Footer -->
     <div class="footer">
         <div th:if="${garage.siret}">
-            <strong th:text="${garage.name}"></strong> — SIRET : <span th:text="${garage.siret}"></span>
+            <strong th:text="${garage.name}"></strong>
+            <span th:if="${not #strings.isEmpty(garage.legalForm)}" th:text="${' — ' + garage.legalForm}"></span>
+            — SIRET : <span th:text="${garage.siret}"></span>
         </div>
         <div th:if="${garage.addressLine1}">
             <span th:text="${garage.addressLine1}"></span>

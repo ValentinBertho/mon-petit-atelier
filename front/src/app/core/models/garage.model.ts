@@ -25,6 +25,7 @@ export interface Garage {
   iban?: string;
   bic?: string;
   certifications?: string;
+  legalForm?: string;
   onboardingCompleted: boolean;
   createdAt: string;
 }

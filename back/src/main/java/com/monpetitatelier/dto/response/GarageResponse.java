@@ -65,4 +65,6 @@ public class GarageResponse {
     private String bic;
 
     private String certifications;
+
+    private String legalForm;
 }

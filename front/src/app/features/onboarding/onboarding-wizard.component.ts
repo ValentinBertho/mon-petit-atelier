@@ -45,7 +45,7 @@ export class OnboardingWizardComponent implements OnInit {
   garage: Garage | null = null;
 
   // Step 2 — Garage info
-  garageInfo = { name: '', phone: '', email: '', addressLine1: '', zipCode: '', city: '' };
+  garageInfo = { name: '', siret: '', legalForm: '', phone: '', email: '', addressLine1: '', zipCode: '', city: '' };
 
   // Step 3 — Services
   servicePresets: ServicePreset[] = [
@@ -86,6 +86,8 @@ export class OnboardingWizardComponent implements OnInit {
         if (g.onboardingCompleted) { this.router.navigate(['/dashboard']); return; }
         this.garageInfo = {
           name: g.name || '',
+          siret: g.siret || '',
+          legalForm: g.legalForm || '',
           phone: g.phone || '',
           email: g.email || '',
           addressLine1: g.addressLine1 || '',

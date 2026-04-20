@@ -10,6 +10,8 @@ import com.monpetitatelier.exception.BadRequestException;
 import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.repository.InvoiceRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -32,6 +34,9 @@ public class InvoiceService {
     private final InvoiceRepository invoiceRepository;
     private final GarageRepository garageRepository;
 
+    @PersistenceContext
+    private EntityManager entityManager;
+
     private static final DateTimeFormatter MONTH_FORMAT = DateTimeFormatter.ofPattern("yyyyMM");
 
     @Transactional
@@ -51,10 +56,14 @@ public class InvoiceService {
     }
 
     @Transactional
-    public synchronized Invoice issueInvoice(UUID id, UUID garageId) {
+    public Invoice issueInvoice(UUID id, UUID garageId) {
         Invoice invoice = getInvoiceById(id, garageId);
         if (invoice.getStatus() != InvoiceStatus.DRAFT) {
             throw new BadRequestException("Seul un brouillon peut être finalisé (statut actuel : " + invoice.getStatus() + ").");
+        }
+        Garage garage = invoice.getGarage();
+        if (garage.getSiret() == null || garage.getSiret().isBlank()) {
+            throw new BadRequestException("Votre numéro SIRET doit être renseigné dans les Paramètres du garage avant de finaliser une facture.");
         }
         String number = invoice.getType() == InvoiceType.CREDIT_NOTE
                 ? generateCreditNoteNumber(garageId)
@@ -246,42 +255,31 @@ public class InvoiceService {
     }
 
     private String generateInvoiceNumber(UUID garageId) {
-        String monthPart = LocalDate.now().format(MONTH_FORMAT);
-        String pattern = "FA-" + monthPart + "%";
-
-        List<String> existingNumbers = invoiceRepository.findInvoiceNumbersByGarageIdAndPattern(garageId, pattern);
-
-        int maxSequence = 0;
-        for (String number : existingNumbers) {
-            try {
-                String sequencePart = number.substring(number.lastIndexOf('-') + 1);
-                int sequence = Integer.parseInt(sequencePart);
-                maxSequence = Math.max(maxSequence, sequence);
-            } catch (Exception e) {
-                // Ignore malformed numbers
-            }
-        }
-
-        int nextSequence = maxSequence + 1;
-        return String.format("FA-%s-%04d", monthPart, nextSequence);
+        int seq = nextSequenceValue(garageId, "FA");
+        return String.format("FA-%s-%04d", LocalDate.now().format(MONTH_FORMAT), seq);
     }
 
     private String generateCreditNoteNumber(UUID garageId) {
-        String monthPart = LocalDate.now().format(MONTH_FORMAT);
-        String pattern = "AV-" + monthPart + "%";
+        int seq = nextSequenceValue(garageId, "AV");
+        return String.format("AV-%s-%04d", LocalDate.now().format(MONTH_FORMAT), seq);
+    }
 
-        List<String> existingNumbers = invoiceRepository.findInvoiceNumbersByGarageIdAndPattern(garageId, pattern);
-
-        int maxSequence = 0;
-        for (String number : existingNumbers) {
-            try {
-                String sequencePart = number.substring(number.lastIndexOf('-') + 1);
-                int sequence = Integer.parseInt(sequencePart);
-                maxSequence = Math.max(maxSequence, sequence);
-            } catch (Exception e) {
-                // Ignore malformed numbers
-            }
-        }
-        return String.format("AV-%s-%04d", monthPart, maxSequence + 1);
+    /**
+     * Atomic per-garage monthly counter using PostgreSQL INSERT … ON CONFLICT DO UPDATE.
+     * Safe under concurrent access and across multiple JVM instances.
+     */
+    private int nextSequenceValue(UUID garageId, String prefix) {
+        String yearMonth = LocalDate.now().format(MONTH_FORMAT);
+        Number result = (Number) entityManager.createNativeQuery(
+                "INSERT INTO invoice_sequences (garage_id, year_month, prefix, next_val) " +
+                "VALUES (?1, ?2, ?3, 1) " +
+                "ON CONFLICT (garage_id, year_month, prefix) DO UPDATE " +
+                "SET next_val = invoice_sequences.next_val + 1 " +
+                "RETURNING next_val")
+                .setParameter(1, garageId)
+                .setParameter(2, yearMonth)
+                .setParameter(3, prefix)
+                .getSingleResult();
+        return result.intValue();
     }
 }

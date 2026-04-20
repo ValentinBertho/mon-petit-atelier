@@ -54,6 +54,7 @@ public class ReminderScheduler {
     private final ReminderHistoryRepository reminderHistoryRepository;
     private final AppProperties appPropertiesBean;
     private final EmailQueueRepository emailQueueRepository;
+    private final AuditLogRepository auditLogRepository;
 
     private static final DateTimeFormatter DATETIME_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy 'à' HH:mm");
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -400,6 +401,21 @@ public class ReminderScheduler {
                 }
             }
         }
+    }
+
+    // ── Purge logs (02:00 chaque nuit) ───────────────────────────────────────
+
+    @Scheduled(cron = "0 0 2 * * *")
+    @Transactional
+    public void purgeOldLogs() {
+        LocalDateTime auditCutoff = LocalDateTime.now().minusDays(90);
+        int auditDeleted = auditLogRepository.deleteByCreatedAtBefore(auditCutoff);
+
+        LocalDateTime emailCutoff = LocalDateTime.now().minusDays(30);
+        int emailDeleted = emailQueueRepository.deleteByStatusInAndCreatedAtBefore(emailCutoff);
+
+        log.info("[PURGE] audit_log: {} lignes supprimées (>90j) — email_queue: {} lignes supprimées (>30j, SENT/FAILED)",
+                auditDeleted, emailDeleted);
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────

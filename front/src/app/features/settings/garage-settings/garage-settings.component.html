@@ -88,20 +88,38 @@
       <div class="form-section-title" style="margin-top:24px;margin-bottom:4px;font-weight:600;font-size:13px;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;">Mentions légales (PDF)</div>
       <div class="form-row">
         <div class="form-group">
+          <label>Forme juridique</label>
+          <select class="form-control" formControlName="legalForm">
+            <option value="">— Sélectionner —</option>
+            <option value="EI">EI — Entreprise individuelle</option>
+            <option value="EIRL">EIRL — Entreprise individuelle à responsabilité limitée</option>
+            <option value="EURL">EURL — Entreprise unipersonnelle à responsabilité limitée</option>
+            <option value="SARL">SARL — Société à responsabilité limitée</option>
+            <option value="SAS">SAS — Société par actions simplifiée</option>
+            <option value="SASU">SASU — Société par actions simplifiée unipersonnelle</option>
+            <option value="SA">SA — Société anonyme</option>
+            <option value="SNC">SNC — Société en nom collectif</option>
+            <option value="Micro-entreprise">Micro-entreprise</option>
+          </select>
+          <small class="text-secondary">Affiché dans le pied de page de tous les documents PDF.</small>
+        </div>
+        <div class="form-group">
           <label>N° TVA intracommunautaire</label>
           <input class="form-control" formControlName="tvaIntracommunautaire" placeholder="FR12345678901" />
         </div>
+      </div>
+      <div class="form-row">
         <div class="form-group">
           <label>Capital social</label>
           <input class="form-control" formControlName="capitalSocial" placeholder="10 000 €" />
         </div>
-      </div>
-      <div class="form-row">
         <div class="form-group">
           <label>RCS (numéro)</label>
           <input class="form-control" formControlName="rcs" placeholder="123 456 789" />
           <small class="text-secondary">Numéro d'immatriculation au registre du commerce.</small>
         </div>
+      </div>
+      <div class="form-row">
         <div class="form-group">
           <label>Ville d'immatriculation RCS</label>
           <input class="form-control" formControlName="rcsCity" placeholder="Paris" />

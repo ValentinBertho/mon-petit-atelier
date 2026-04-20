@@ -1,0 +1,96 @@
+databaseChangeLog:
+  - changeSet:
+      id: 040-invoice-sequences-legal-form-indexes
+      author: dev
+      changes:
+
+        # ── Table pour numérotation atomique des factures/avoirs ─────────────────
+        - createTable:
+            tableName: invoice_sequences
+            columns:
+              - column:
+                  name: garage_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: year_month
+                  type: varchar(6)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: prefix
+                  type: varchar(5)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: next_val
+                  type: int
+                  defaultValueNumeric: 1
+                  constraints:
+                    nullable: false
+
+        - addPrimaryKey:
+            tableName: invoice_sequences
+            columnNames: garage_id, year_month, prefix
+            constraintName: pk_invoice_sequences
+
+        - addForeignKeyConstraint:
+            baseTableName: invoice_sequences
+            baseColumnNames: garage_id
+            referencedTableName: garages
+            referencedColumnNames: id
+            constraintName: fk_invoice_sequences_garage
+            onDelete: CASCADE
+
+        # ── Forme juridique du garage ────────────────────────────────────────────
+        - addColumn:
+            tableName: garages
+            columns:
+              - column:
+                  name: legal_form
+                  type: varchar(50)
+                  constraints:
+                    nullable: true
+
+        # ── Index de performance manquants ───────────────────────────────────────
+        - createIndex:
+            indexName: idx_invoices_garage_status
+            tableName: invoices
+            columns:
+              - column:
+                  name: garage_id
+              - column:
+                  name: status
+
+        - createIndex:
+            indexName: idx_invoices_client
+            tableName: invoices
+            columns:
+              - column:
+                  name: client_id
+
+        - createIndex:
+            indexName: idx_quotes_garage_status
+            tableName: quotes
+            columns:
+              - column:
+                  name: garage_id
+              - column:
+                  name: status
+
+        - createIndex:
+            indexName: idx_repair_orders_status
+            tableName: repair_orders
+            columns:
+              - column:
+                  name: status
+
+        - createIndex:
+            indexName: idx_email_queue_status_attempts
+            tableName: email_queue
+            columns:
+              - column:
+                  name: status
+              - column:
+                  name: attempts

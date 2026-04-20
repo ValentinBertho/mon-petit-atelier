@@ -82,7 +82,8 @@ export class GarageSettingsComponent implements OnInit {
       capitalSocial: [''],
       iban: [''],
       bic: [''],
-      certifications: ['']
+      certifications: [''],
+      legalForm: ['']
     });
 
     this.serviceForm = this.fb.group({

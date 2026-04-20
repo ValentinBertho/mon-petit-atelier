@@ -85,6 +85,9 @@ public class Garage extends BaseEntity {
     @Column(name = "capital_social")
     private String capitalSocial;
 
+    @Column(name = "legal_form")
+    private String legalForm;
+
     @Column(name = "iban")
     @Convert(converter = EncryptedStringConverter.class)
     private String iban;
