@@ -252,7 +252,7 @@
             <input type="checkbox" [(ngModel)]="partialLineSelection[line.id].selected" />
             <span class="cn-line-desc">{{ line.description }}</span>
           </label>
-          @if (partialLineSelection[line.id]?.selected) {
+          @if (partialLineSelection[line.id].selected) {
             <div class="cn-qty-input">
               <label style="font-size:0.75rem;color:var(--text-muted);">Qté</label>
               <input type="number" class="form-control" style="width:70px;"
