@@ -81,7 +81,7 @@ export class AdminService {
     return this.http.get<any>(`${this.apiUrl}${path}`);
   }
 
-  resetDatabase(): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/admin/reset-database`, {});
+  resetDatabase(confirmationPassword: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/admin/reset-database`, { confirmationPassword });
   }
 }

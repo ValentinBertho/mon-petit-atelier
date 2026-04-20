@@ -1,5 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AdminService } from '../../../core/services/admin.service';
 import { CardComponent, SpinnerComponent } from '../../../shared/components';
@@ -19,7 +20,7 @@ interface DashboardStats {
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink, CardComponent, SpinnerComponent],
+  imports: [CommonModule, RouterLink, CardComponent, SpinnerComponent, FormsModule],
   templateUrl: './admin-dashboard.component.html',
   styleUrl: './admin-dashboard.component.scss'
 })
@@ -34,6 +35,7 @@ export class AdminDashboardComponent implements OnInit {
   resetLoading = false;
   resetSuccess = false;
   resetError = '';
+  resetPassword = '';
 
   stats: DashboardStats = {
     totalGarages: 0,
@@ -162,19 +164,26 @@ export class AdminDashboardComponent implements OnInit {
     this.showResetConfirm = true;
     this.resetSuccess = false;
     this.resetError = '';
+    this.resetPassword = '';
   }
 
   cancelReset(): void {
     this.showResetConfirm = false;
+    this.resetPassword = '';
   }
 
   confirmReset(): void {
+    if (!this.resetPassword) {
+      this.resetError = 'Veuillez saisir le mot de passe de confirmation.';
+      return;
+    }
     this.resetLoading = true;
     this.resetError = '';
-    this.adminService.resetDatabase().subscribe({
+    this.adminService.resetDatabase(this.resetPassword).subscribe({
       next: () => {
         this.resetLoading = false;
         this.showResetConfirm = false;
+        this.resetPassword = '';
         this.resetSuccess = true;
         // Recharger les stats après quelques secondes
         setTimeout(() => {
