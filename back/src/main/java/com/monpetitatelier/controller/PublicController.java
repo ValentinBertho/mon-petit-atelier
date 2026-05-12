@@ -340,7 +340,7 @@ public class PublicController {
             try {
                 String formattedDate = appointment.getStartTime()
                         .format(DateTimeFormatter.ofPattern("dd/MM/yyyy à HH:mm"));
-                emailService.sendAppointmentConfirmationEmail(client.getEmail(), client.getFirstName(),
+                emailService.sendAppointmentConfirmationEmail(garage.getId(), client.getEmail(), client.getFirstName(),
                         garage.getName(), formattedDate,
                         appointment.getService() != null ? appointment.getService().getName() : "Service");
             } catch (Exception ignored) {}
@@ -356,7 +356,7 @@ public class PublicController {
             try {
                 String formattedDate = appointment.getStartTime()
                         .format(DateTimeFormatter.ofPattern("dd/MM/yyyy à HH:mm"));
-                emailService.sendAppointmentConfirmationEmail(client.getEmail(), client.getFirstName(),
+                emailService.sendAppointmentConfirmationEmail(garage.getId(), client.getEmail(), client.getFirstName(),
                         garage.getName(), formattedDate,
                         appointment.getService() != null ? appointment.getService().getName() : "Service");
             } catch (Exception ex) {
@@ -390,7 +390,7 @@ public class PublicController {
         try {
             String formattedDate = appointment.getStartTime()
                     .format(DateTimeFormatter.ofPattern("dd/MM/yyyy à HH:mm"));
-            emailService.sendAppointmentConfirmationEmail(client.getEmail(), client.getFirstName(),
+            emailService.sendAppointmentConfirmationEmail(garage.getId(), client.getEmail(), client.getFirstName(),
                     garage.getName(), formattedDate,
                     appointment.getService() != null ? appointment.getService().getName() : "Service");
         } catch (Exception ex) {

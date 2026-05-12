@@ -1138,7 +1138,7 @@ public class ClientPortalController {
                 String formattedDate = saved.getStartTime()
                         .format(DateTimeFormatter.ofPattern("dd/MM/yyyy à HH:mm"));
                 emailService.sendAppointmentConfirmationEmail(
-                        client.getEmail(), client.getFirstName(),
+                        garage.getId(), client.getEmail(), client.getFirstName(),
                         garage.getName(), formattedDate, garageService.getName());
             } catch (Exception ignored) {}
         }
