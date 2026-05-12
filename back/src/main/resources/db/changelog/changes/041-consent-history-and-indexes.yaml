@@ -1,0 +1,93 @@
+databaseChangeLog:
+  - changeSet:
+      id: 041-consent-history-and-indexes
+      author: dev
+      changes:
+
+        # ── Table historique des consentements (EDPB Guidelines 05/2020) ─────────
+        - createTable:
+            tableName: consent_history
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: client_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: consent_type
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: granted
+                  type: boolean
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ip_address
+                  type: varchar(45)
+              - column:
+                  name: user_agent
+                  type: varchar(512)
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: now()
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp
+                  defaultValueComputed: now()
+
+        - addForeignKeyConstraint:
+            baseTableName: consent_history
+            baseColumnNames: client_id
+            referencedTableName: clients
+            referencedColumnNames: id
+            constraintName: fk_consent_history_client
+            onDelete: CASCADE
+
+        - createIndex:
+            indexName: idx_consent_history_client
+            tableName: consent_history
+            columns:
+              - column:
+                  name: client_id
+
+        # ── Indexes de performance manquants ─────────────────────────────────────
+        - createIndex:
+            indexName: idx_clients_email
+            tableName: clients
+            columns:
+              - column:
+                  name: email
+
+        - createIndex:
+            indexName: idx_appointments_status
+            tableName: appointments
+            columns:
+              - column:
+                  name: status
+
+        - createIndex:
+            indexName: idx_appointments_client_id
+            tableName: appointments
+            columns:
+              - column:
+                  name: client_id
+
+        - createIndex:
+            indexName: idx_appointments_garage_start
+            tableName: appointments
+            columns:
+              - column:
+                  name: garage_id
+              - column:
+                  name: start_time

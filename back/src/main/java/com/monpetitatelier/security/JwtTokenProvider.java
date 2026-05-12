@@ -40,10 +40,17 @@ public class JwtTokenProvider {
         this.environment = environment;
     }
 
+    @Value("${app.push.vapid-private-key:}")
+    private String vapidPrivateKey;
+
+    @Value("${app.encryption.field-key:}")
+    private String fieldEncryptionKey;
+
     @PostConstruct
     public void init() {
+        boolean isProd = Arrays.asList(environment.getActiveProfiles()).contains("prod");
+
         if (jwtSecret.contains(DEFAULT_SECRET_SENTINEL)) {
-            boolean isProd = Arrays.asList(environment.getActiveProfiles()).contains("prod");
             if (isProd) {
                 throw new IllegalStateException(
                         "[SECURITY] JWT_SECRET uses the insecure default value. " +
@@ -51,6 +58,17 @@ public class JwtTokenProvider {
             }
             log.warn("[SECURITY] JWT_SECRET is the insecure default. Set JWT_SECRET env var before deploying to production!");
         }
+
+        if (isProd) {
+            if (vapidPrivateKey == null || vapidPrivateKey.isBlank()) {
+                throw new IllegalStateException(
+                        "[SECURITY] VAPID_PRIVATE_KEY is not set. Push notifications will be insecure.");
+            }
+            if (fieldEncryptionKey == null || fieldEncryptionKey.isBlank()) {
+                log.warn("[SECURITY] FIELD_ENCRYPTION_KEY is not set. Sensitive fields (VIN, plate) stored as plaintext.");
+            }
+        }
+
         signingKey = Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
     }
 

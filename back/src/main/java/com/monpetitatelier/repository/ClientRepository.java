@@ -66,4 +66,8 @@ public interface ClientRepository extends JpaRepository<Client, UUID>, JpaSpecif
            "AND EXISTS (SELECT ag FROM c.archivedByGarages ag WHERE ag.id = :garageId) " +
            "ORDER BY c.firstName, c.lastName")
     List<Client> findArchivedByGarageId(@Param("garageId") UUID garageId);
+
+    /** RGPD: clients whose data retention period has expired. */
+    @Query("SELECT c FROM Client c WHERE c.dataRetentionUntil IS NOT NULL AND c.dataRetentionUntil < :now AND c.anonymized = false")
+    List<Client> findExpiredDataRetention(@Param("now") java.time.LocalDateTime now);
 }

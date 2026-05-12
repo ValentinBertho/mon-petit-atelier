@@ -23,6 +23,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Base64;
@@ -38,7 +39,9 @@ public class EmailService {
     private final MailProperties mailProperties;
     private final AppProperties appProperties;
     private final ObjectMapper objectMapper;
-    private final HttpClient httpClient = HttpClient.newHttpClient();
+    private final HttpClient httpClient = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(5))
+            .build();
     private final EmailQueueRepository emailQueueRepository;
 
     public EmailService(
@@ -182,6 +185,7 @@ public class EmailService {
                     .uri(URI.create(mailProperties.getResendBaseUrl() + "/emails"))
                     .header("Authorization", "Bearer " + mailProperties.getResendApiKey())
                     .header("Content-Type", "application/json")
+                    .timeout(Duration.ofSeconds(10))
                     .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))
                     .build();
 

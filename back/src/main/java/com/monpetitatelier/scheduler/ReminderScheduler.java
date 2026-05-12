@@ -55,6 +55,9 @@ public class ReminderScheduler {
     private final AppProperties appPropertiesBean;
     private final EmailQueueRepository emailQueueRepository;
     private final AuditLogRepository auditLogRepository;
+    private final com.monpetitatelier.repository.SlotReservationRepository slotReservationRepository;
+    private final com.monpetitatelier.repository.ClientRepository clientRepository;
+    private final com.monpetitatelier.service.GdprService gdprService;
 
     private static final DateTimeFormatter DATETIME_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy 'à' HH:mm");
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -416,6 +419,34 @@ public class ReminderScheduler {
 
         log.info("[PURGE] audit_log: {} lignes supprimées (>90j) — email_queue: {} lignes supprimées (>30j, SENT/FAILED)",
                 auditDeleted, emailDeleted);
+    }
+
+    // ── RGPD data retention purge (01:30 chaque nuit) ───────────────────────
+    @Scheduled(cron = "0 30 1 * * *")
+    @Transactional
+    public void purgeExpiredClientData() {
+        List<com.monpetitatelier.entity.Client> expired = clientRepository.findExpiredDataRetention(LocalDateTime.now());
+        for (com.monpetitatelier.entity.Client client : expired) {
+            try {
+                gdprService.anonymizeClient(client.getId());
+                log.info("[RGPD] Client {} anonymisé automatiquement (rétention expirée)", client.getId());
+            } catch (Exception e) {
+                log.error("[RGPD] Erreur lors de l'anonymisation du client={}: {}", client.getId(), e.getMessage());
+            }
+        }
+        if (!expired.isEmpty()) {
+            log.info("[RGPD] {} client(s) anonymisé(s) par expiration de rétention", expired.size());
+        }
+    }
+
+    // ── Slot holds expirés (toutes les 10 minutes) ────────────────────────────
+    @Scheduled(fixedDelay = 600000)
+    @Transactional
+    public void cleanupExpiredSlotHolds() {
+        int deleted = slotReservationRepository.deleteExpiredReservations(LocalDateTime.now());
+        if (deleted > 0) {
+            log.debug("[CLEANUP] {} slot hold(s) expirés supprimés", deleted);
+        }
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────

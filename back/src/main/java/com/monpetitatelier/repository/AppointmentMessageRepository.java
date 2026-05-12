@@ -22,4 +22,9 @@ public interface AppointmentMessageRepository extends JpaRepository<AppointmentM
     @Modifying
     @Query("UPDATE AppointmentMessage am SET am.user = null WHERE am.user.id = :userId")
     void clearUserReference(@Param("userId") UUID userId);
+
+    @Modifying
+    @Query("UPDATE AppointmentMessage am SET am.message = '[Message supprimé - RGPD]' " +
+           "WHERE am.appointment.id IN (SELECT a.id FROM Appointment a WHERE a.client.id = :clientId)")
+    void anonymizeMessagesByClientId(@Param("clientId") UUID clientId);
 }

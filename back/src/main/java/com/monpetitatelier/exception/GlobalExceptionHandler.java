@@ -1,8 +1,10 @@
 package com.monpetitatelier.exception;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -70,6 +72,20 @@ public class GlobalExceptionHandler {
             IllegalStateException ex, WebRequest request) {
         log.warn("[INVALID_STATE] {} | path={}", ex.getMessage(), extractPath(request));
         return error(HttpStatus.CONFLICT, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, Object>> handleDataIntegrityViolationException(
+            DataIntegrityViolationException ex, WebRequest request) {
+        log.warn("[DATA_INTEGRITY] {} | path={}", ex.getMostSpecificCause().getMessage(), extractPath(request));
+        return error(HttpStatus.CONFLICT, "Cette opération viole une contrainte d'intégrité des données.", request);
+    }
+
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    public ResponseEntity<Map<String, Object>> handleOptimisticLockingFailureException(
+            ObjectOptimisticLockingFailureException ex, WebRequest request) {
+        log.warn("[OPTIMISTIC_LOCK] {} | path={}", ex.getMessage(), extractPath(request));
+        return error(HttpStatus.CONFLICT, "Conflit de modification concurrent. Veuillez réessayer.", request);
     }
 
     @ExceptionHandler(AccessDeniedException.class)

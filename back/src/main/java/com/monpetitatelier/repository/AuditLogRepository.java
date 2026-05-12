@@ -27,4 +27,8 @@ public interface AuditLogRepository extends JpaRepository<AuditLog, UUID> {
     @Modifying
     @Query("DELETE FROM AuditLog a WHERE a.createdAt < :before")
     int deleteByCreatedAtBefore(@Param("before") LocalDateTime before);
+
+    @Modifying
+    @Query("DELETE FROM AuditLog a WHERE a.userId = :userId")
+    int deleteByUserId(@Param("userId") UUID userId);
 }

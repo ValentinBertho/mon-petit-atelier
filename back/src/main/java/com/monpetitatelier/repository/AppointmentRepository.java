@@ -51,6 +51,9 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID> 
 
     Page<Appointment> findByClientIdOrderByStartTimeDesc(UUID clientId, Pageable pageable);
 
+    @Query("SELECT a FROM Appointment a LEFT JOIN FETCH a.service LEFT JOIN FETCH a.vehicle LEFT JOIN FETCH a.garage WHERE a.client.id = :clientId ORDER BY a.startTime DESC")
+    List<Appointment> findByClientIdWithDetails(@Param("clientId") UUID clientId, Pageable pageable);
+
     long countByGarageId(UUID garageId);
 
     @Query("SELECT a FROM Appointment a WHERE a.status IN ('CONFIRMED', 'PENDING') AND a.startTime >= :start AND a.startTime <= :end")

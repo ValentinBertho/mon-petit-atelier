@@ -12,6 +12,7 @@ import com.monpetitatelier.entity.RepairOrder;
 import com.monpetitatelier.entity.enums.InvoiceStatus;
 import com.monpetitatelier.entity.enums.InvoiceType;
 import com.monpetitatelier.entity.enums.PaymentMethod;
+import com.monpetitatelier.entity.enums.QuoteStatus;
 import com.monpetitatelier.entity.enums.RepairOrderStatus;
 import com.monpetitatelier.repository.InvoiceRepository;
 import com.monpetitatelier.repository.QuoteRepository;
@@ -332,6 +333,11 @@ public class InvoiceController {
     public ResponseEntity<InvoiceResponse> createFromQuote(@PathVariable UUID garageId,
                                                             @PathVariable UUID quoteId) {
         Quote quote = quoteService.getQuoteById(quoteId, garageId);
+
+        if (quote.getStatus() != QuoteStatus.ACCEPTED) {
+            throw new com.monpetitatelier.exception.BadRequestException(
+                    "Seul un devis accepté par le client peut être converti en facture. Statut actuel : " + quote.getStatus());
+        }
 
         Invoice invoice = Invoice.builder()
                 .dueDate(LocalDate.now().plusDays(30))

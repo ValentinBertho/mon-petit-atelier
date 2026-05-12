@@ -12,6 +12,7 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -40,6 +41,7 @@ public class NotificationTriggerService {
     // -----------------------------------------------------------------------
     // Invoice issued
     // -----------------------------------------------------------------------
+    @Transactional(readOnly = true)
     public void notifyInvoiceIssued(Invoice invoice) {
         if (invoice.getClient() == null) return;
         Client client = invoice.getClient();
@@ -83,6 +85,7 @@ public class NotificationTriggerService {
     // -----------------------------------------------------------------------
     // Repair order status changed
     // -----------------------------------------------------------------------
+    @Transactional(readOnly = true)
     public void notifyRepairOrderStatusChanged(RepairOrder order, RepairOrderStatus newStatus) {
         if (order.getClient() == null) return;
         Client client = order.getClient();
@@ -121,6 +124,7 @@ public class NotificationTriggerService {
     // -----------------------------------------------------------------------
     // Appointment status changed
     // -----------------------------------------------------------------------
+    @Transactional(readOnly = true)
     public void notifyAppointmentStatusChanged(Appointment appointment, AppointmentStatus newStatus) {
         if (appointment.getClient() == null) return;
         Client client = appointment.getClient();
@@ -172,6 +176,7 @@ public class NotificationTriggerService {
     // -----------------------------------------------------------------------
     // Appointment reminder J-1
     // -----------------------------------------------------------------------
+    @Transactional(readOnly = true)
     public void notifyAppointmentReminder(Appointment appointment) {
         if (appointment.getClient() == null) return;
         Client client = appointment.getClient();
@@ -210,6 +215,7 @@ public class NotificationTriggerService {
     // -----------------------------------------------------------------------
     // Quote expiration reminder
     // -----------------------------------------------------------------------
+    @Transactional(readOnly = true)
     public void notifyQuoteExpirationReminder(Quote quote, int daysLeft) {
         if (quote.getClient() == null) return;
         Client client = quote.getClient();
@@ -399,6 +405,7 @@ public class NotificationTriggerService {
     // Invoice paid
     // -----------------------------------------------------------------------
 
+    @Transactional(readOnly = true)
     public void notifyInvoicePaid(Invoice invoice) {
         if (invoice.getClient() == null) return;
         Client client = invoice.getClient();

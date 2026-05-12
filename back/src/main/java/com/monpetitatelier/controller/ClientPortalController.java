@@ -263,9 +263,9 @@ public class ClientPortalController {
     @GetMapping("/appointments")
     public ResponseEntity<List<Map<String, Object>>> getAppointments(@AuthenticationPrincipal UserPrincipal principal) {
         Client client = getClientByUser(principal);
-        List<Appointment> appointments = appointmentRepository.findByClientId(client.getId());
+        List<Appointment> appointments = appointmentRepository.findByClientIdWithDetails(
+                client.getId(), org.springframework.data.domain.PageRequest.of(0, 100));
         List<Map<String, Object>> result = appointments.stream()
-                .sorted(Comparator.comparing(Appointment::getStartTime).reversed())
                 .map(a -> {
                     Map<String, Object> map = new LinkedHashMap<>();
                     map.put("id", a.getId());
@@ -368,7 +368,8 @@ public class ClientPortalController {
         Client client = getClientByUser(principal);
 
         List<Vehicle> vehicles = vehicleRepository.findByClientId(client.getId());
-        List<Appointment> appointments = appointmentRepository.findByClientId(client.getId());
+        List<Appointment> appointments = appointmentRepository.findByClientIdWithDetails(
+                client.getId(), org.springframework.data.domain.PageRequest.of(0, 200));
         List<RepairOrder> orders = repairOrderRepository.findByClientId(client.getId());
         List<Invoice> invoices = invoiceRepository.findByClientId(client.getId());
 

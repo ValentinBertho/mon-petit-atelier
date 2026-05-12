@@ -12,7 +12,9 @@ import com.monpetitatelier.security.JwtTokenProvider;
 import com.monpetitatelier.service.AuditLogService;
 import com.monpetitatelier.service.AuthService;
 import com.monpetitatelier.service.TokenBlacklistService;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -67,7 +69,8 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
+    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request,
+                                               HttpServletResponse httpResponse) {
         try {
             Map<String, String> tokens = authService.login(request.getEmail(), request.getPassword());
             User user = authService.getCurrentUser(request.getEmail());
@@ -76,8 +79,17 @@ public class AuthController {
                     "AUTH:LOGIN_SUCCESS", "User", user.getId().toString(),
                     "Role: " + user.getRole().name());
 
+            // Set httpOnly cookie alongside the response body token (backward-compatible)
+            String token = tokens.get("token");
+            Cookie jwtCookie = new Cookie("jwt", token);
+            jwtCookie.setHttpOnly(true);
+            jwtCookie.setSecure(true); // HTTPS only in production
+            jwtCookie.setPath("/api");
+            jwtCookie.setMaxAge(30 * 24 * 60 * 60); // 30 days
+            httpResponse.addCookie(jwtCookie);
+
             AuthResponse response = AuthResponse.builder()
-                    .token(tokens.get("token"))
+                    .token(token)
                     .refreshToken(tokens.get("refreshToken"))
                     .email(user.getEmail())
                     .firstName(user.getFirstName())
@@ -216,7 +228,8 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<Void> logout(HttpServletRequest request) {
+    public ResponseEntity<Void> logout(HttpServletRequest request, HttpServletResponse httpResponse) {
+        // Blacklist token from Authorization header
         String authHeader = request.getHeader("Authorization");
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             String token = authHeader.substring(7);
@@ -224,6 +237,24 @@ public class AuthController {
                 tokenBlacklistService.blacklistToken(token);
             }
         }
+        // Blacklist token from httpOnly cookie if present
+        if (request.getCookies() != null) {
+            for (Cookie cookie : request.getCookies()) {
+                if ("jwt".equals(cookie.getName()) && cookie.getValue() != null) {
+                    if (jwtTokenProvider.validateToken(cookie.getValue())) {
+                        tokenBlacklistService.blacklistToken(cookie.getValue());
+                    }
+                }
+            }
+        }
+        // Clear the httpOnly cookie
+        Cookie clearCookie = new Cookie("jwt", "");
+        clearCookie.setHttpOnly(true);
+        clearCookie.setSecure(true);
+        clearCookie.setPath("/api");
+        clearCookie.setMaxAge(0);
+        httpResponse.addCookie(clearCookie);
+
         return ResponseEntity.noContent().build();
     }
 

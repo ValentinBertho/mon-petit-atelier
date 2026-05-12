@@ -1,6 +1,7 @@
 package com.monpetitatelier.service;
 
 import com.monpetitatelier.entity.*;
+import com.monpetitatelier.entity.ConsentHistory;
 import com.monpetitatelier.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,6 +26,9 @@ public class GdprService {
     private final MagicLinkRepository magicLinkRepository;
     private final PushSubscriptionRepository pushSubscriptionRepository;
     private final NotificationRepository notificationRepository;
+    private final com.monpetitatelier.repository.AppointmentMessageRepository appointmentMessageRepository;
+    private final com.monpetitatelier.repository.AuditLogRepository auditLogRepository;
+    private final com.monpetitatelier.repository.ConsentHistoryRepository consentHistoryRepository;
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
@@ -195,22 +199,27 @@ public class GdprService {
             client.setEmailTransactionalConsent(emailTransactional);
             client.setEmailTransactionalConsentDate(emailTransactional ? now : null);
             client.setEmailOptOut(!emailTransactional);
+            recordConsent(client, "EMAIL_TRANSACTIONAL", emailTransactional, ip, userAgent);
         }
         if (marketing != null) {
             client.setMarketingConsent(marketing);
             client.setMarketingConsentDate(marketing ? now : null);
+            recordConsent(client, "MARKETING", marketing, ip, userAgent);
         }
         if (push != null) {
             client.setPushConsent(push);
             client.setPushConsentDate(push ? now : null);
+            recordConsent(client, "PUSH", push, ip, userAgent);
         }
         if (sms != null) {
             client.setSmsConsent(sms);
             client.setSmsConsentDate(sms ? now : null);
+            recordConsent(client, "SMS", sms, ip, userAgent);
         }
         if (analytics != null) {
             client.setAnalyticsConsent(analytics);
             client.setAnalyticsConsentDate(analytics ? now : null);
+            recordConsent(client, "ANALYTICS", analytics, ip, userAgent);
         }
         if (ip != null) client.setConsentIp(ip);
         if (userAgent != null) client.setConsentUserAgent(userAgent.length() > 512 ? userAgent.substring(0, 512) : userAgent);
@@ -264,14 +273,18 @@ public class GdprService {
             log.info("GDPR: deleted {} vehicle(s) for client {}", vehicles.size(), clientId);
         }
 
-        // 3. Delete all magic links associated with this client
+        // 3. Anonymize content of appointment messages sent by this client
+        appointmentMessageRepository.anonymizeMessagesByClientId(clientId);
+        log.info("GDPR: anonymized appointment messages for client {}", clientId);
+
+        // 4. Delete all magic links associated with this client
         List<MagicLink> magicLinks = magicLinkRepository.findByTargetId(clientId);
         if (!magicLinks.isEmpty()) {
             magicLinkRepository.deleteAll(magicLinks);
             log.info("GDPR: deleted {} magic link(s) for client {}", magicLinks.size(), clientId);
         }
 
-        // 4. Delete push subscriptions, clear in-app notifications, and disable user account
+        // 5. Delete push subscriptions, clear in-app notifications, and disable user account
         User user = client.getUser();
         if (user != null) {
             List<PushSubscription> pushSubs = pushSubscriptionRepository.findByUser(user);
@@ -279,10 +292,16 @@ public class GdprService {
                 pushSubscriptionRepository.deleteAll(pushSubs);
             }
 
-            // Detach notifications from user rather than deleting (preserve audit trail)
+            // Detach notifications from user
             notificationRepository.clearUserReference(user.getId());
 
-            // 5. Disconnect and disable the user account
+            // Delete audit logs referencing this user (RGPD droit à l'oubli)
+            int logsDeleted = auditLogRepository.deleteByUserId(user.getId());
+            if (logsDeleted > 0) {
+                log.info("GDPR: deleted {} audit log(s) for user {}", logsDeleted, user.getId());
+            }
+
+            // 6. Disconnect and disable the user account
             client.setUser(null);
             user.setEnabled(false);
             userRepository.save(user);
@@ -302,6 +321,17 @@ public class GdprService {
     public void deleteClientAccount(UUID clientId) {
         anonymizeClient(clientId);
         log.warn("GDPR: deleteClientAccount completed for client {}", clientId);
+    }
+
+    private void recordConsent(Client client, String type, boolean granted, String ip, String userAgent) {
+        ConsentHistory history = ConsentHistory.builder()
+                .client(client)
+                .consentType(type)
+                .granted(granted)
+                .ipAddress(ip != null && ip.length() <= 45 ? ip : null)
+                .userAgent(userAgent != null ? (userAgent.length() > 512 ? userAgent.substring(0, 512) : userAgent) : null)
+                .build();
+        consentHistoryRepository.save(history);
     }
 
     private String formatDate(LocalDateTime date) {

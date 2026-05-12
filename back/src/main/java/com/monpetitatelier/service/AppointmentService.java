@@ -16,6 +16,7 @@ import com.monpetitatelier.repository.SlotReservationRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.DayOfWeek;
@@ -193,7 +194,7 @@ public class AppointmentService {
         return results.stream().limit(maxResults).toList();
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.SERIALIZABLE)
     public Appointment createAppointment(UUID garageId, Appointment appointment) {
         if (appointment.getStartTime().isBefore(LocalDateTime.now())) {
             throw new IllegalArgumentException("Impossible de créer un rendez-vous dans le passé.");

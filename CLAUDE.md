@@ -186,13 +186,15 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (avril 2026 — v0.22.0 / frontend 1.22.0)
+### État actuel (mai 2026 — v0.23.0 / frontend 1.23.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- 38 migrations Liquibase appliquées (001 → 038)
+- 41 migrations Liquibase appliquées (001 → 041)
 - Toutes les fonctionnalités core implémentées
 
 ### Dernières évolutions significatives
+
+- **Audit sécurité & robustesse** (v0.23.0) : Race condition RDV corrigée (`@Transactional(isolation = SERIALIZABLE)` sur `createAppointment`). RGPD anonymisation complète (messages RDV anonymisés, audit logs supprimés). Validation secrets VAPID + FIELD_ENCRYPTION_KEY au démarrage prod. `/reset-database` bloqué en profil prod. JWT httpOnly cookie (login/logout + filtre dual header+cookie). CORS headers explicites + `Set-Cookie` exposé. Conversion devis→facture bloquée si statut != ACCEPTED. `@Transactional(readOnly=true)` sur `NotificationTriggerService`. Scheduler rétention RGPD (`purgeExpiredClientData` à 01h30). Scheduler nettoyage `SlotReservation` expirées (toutes les 10 min). Entité `ConsentHistory` (migration 041) + enregistrement automatique à chaque changement de consentement granulaire. Indexes manquants : `idx_clients_email`, `idx_appointments_status`, `idx_appointments_client_id`, `idx_appointments_garage_start` (migration 041). Portail client : JOIN FETCH sur les RDV (plus de N+1), paginator limite 100. Validation `VehicleRequest` : `@Pattern` plaque d'immatriculation + VIN 17 chars `[A-HJ-NPR-Z0-9]`. Timeout HTTP EmailService : connect 5s, request 10s. `GlobalExceptionHandler` : handlers `DataIntegrityViolationException` (409) et `ObjectOptimisticLockingFailureException` (409).
 
 - **Sécurité et conformité facturation** (v0.22.0) : JWT secret validé au démarrage (exception en profil `prod` si clé par défaut). Blacklist de tokens JWT (migration 039, table `token_blacklist`, TTL = expiration du token, nettoyage horaire) — endpoint `POST /auth/logout` révoque le token serveur-side ; Angular appelle l'endpoint avant de vider localStorage. Endpoint `POST /admin/reset-database` désactivé par défaut (`APP_FEATURES_DB_RESET_ENABLED=false`) + mot de passe de confirmation + audit log. Chiffrement AES-256-GCM au repos pour VIN, immatriculation, IBAN, BIC via `EncryptedStringConverter` (clé `FIELD_ENCRYPTION_KEY` = 64 hex, graceful fallback plaintext si absente). `dueDate` auto-rempli à J+30 si non fourni lors de la finalisation d'une facture. `@PreRemove` sur `Invoice` empêche la suppression physique des factures émises/payées (L123-22 Code de commerce). Validation regex numéro TVA intracommunautaire (format `FR` + 2 car + 9 chiffres SIREN).
 

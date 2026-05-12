@@ -43,6 +43,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.text.Normalizer;
 import java.util.*;
+import org.springframework.core.env.Environment;
 import java.util.stream.Collectors;
 
 @RestController
@@ -74,6 +75,7 @@ public class AdminController {
     private final EmailQueueRepository emailQueueRepository;
     private final com.monpetitatelier.service.GdprService gdprService;
     private final com.monpetitatelier.service.AuditLogService auditLogService;
+    private final Environment environment;
 
     @Value("${app.features.db-reset-enabled:false}")
     private boolean dbResetEnabled;
@@ -91,6 +93,12 @@ public class AdminController {
             @RequestBody Map<String, String> body,
             @AuthenticationPrincipal UserDetails principal,
             HttpServletRequest request) {
+
+        if (Arrays.asList(environment.getActiveProfiles()).contains("prod")) {
+            log.error("[ADMIN] DB reset blocked — endpoint disabled in production profile");
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("error", "Database reset is permanently disabled in production."));
+        }
 
         if (!dbResetEnabled) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
