@@ -269,8 +269,8 @@ INSERT INTO vehicles (
     'dddddddd-0004-0004-0004-000000000001',
     'AB-123-CD', 'SER001', 'AUTO',
     'Renault', 'Clio V', 2020, 'VF1RJA00064123456', 'ESSENCE', 45000,
-    '2025-09-15', '2025-03-15',
-    'Révision faite en mars 2024.',
+    '2027-09-15', '2026-11-15',
+    'Révision faite en mars 2026.',
     'cccccccc-0003-0003-0003-000000000001',
     'aaaaaaaa-0001-0001-0001-000000000001',
     NOW() - INTERVAL '14 months', NOW()
@@ -280,7 +280,7 @@ INSERT INTO vehicles (
     'dddddddd-0004-0004-0004-000000000002',
     'EF-456-GH', 'SER002', 'AUTO',
     'Peugeot', '308 SW', 2019, 'VF3LCBHZBJS123789', 'DIESEL', 78500,
-    '2024-11-20', '2025-05-20',
+    '2026-11-20', '2027-05-20',
     'Courroie de distribution à surveiller.',
     'cccccccc-0003-0003-0003-000000000002',
     'aaaaaaaa-0001-0001-0001-000000000001',
@@ -291,7 +291,7 @@ INSERT INTO vehicles (
     'dddddddd-0004-0004-0004-000000000003',
     'IJ-789-KL', 'SER003', 'AUTO',
     'Tesla', 'Model 3', 2022, '5YJ3E1EA7NF123456', 'ELECTRIQUE', 32000,
-    '2026-04-10', '2026-04-10',
+    '2028-04-10', '2027-10-10',
     'Véhicule électrique — pas de révision huile.',
     'cccccccc-0003-0003-0003-000000000003',
     'aaaaaaaa-0001-0001-0001-000000000001',
@@ -302,7 +302,7 @@ INSERT INTO vehicles (
     'dddddddd-0004-0004-0004-000000000004',
     NULL, 'SER004', 'CYCLE',
     'Specialized', 'Turbo Vado 4.0', 2023, NULL, 'ELECTRIQUE', 5200,
-    NULL, '2025-06-01',
+    NULL, '2026-12-01',
     NULL,
     'cccccccc-0003-0003-0003-000000000003',
     'aaaaaaaa-0001-0001-0001-000000000002',
@@ -313,7 +313,7 @@ INSERT INTO vehicles (
     'dddddddd-0004-0004-0004-000000000005',
     'MN-321-OP', 'SER005', 'AUTO',
     'Citroën', 'Berlingo', 2021, 'VF7GEK7HADJ123111', 'DIESEL', 95000,
-    '2025-07-30', '2025-02-28',
+    '2027-07-30', '2026-11-28',
     'Utilitaire pro — vidange tous les 20 000 km.',
     'cccccccc-0003-0003-0003-000000000004',
     'aaaaaaaa-0001-0001-0001-000000000001',
@@ -324,7 +324,7 @@ INSERT INTO vehicles (
     'dddddddd-0004-0004-0004-000000000006',
     'QR-654-ST', 'SER006', 'CYCLE',
     'Yamaha', 'MT-07', 2021, 'JYARM28E41A123456', 'ESSENCE', 18000,
-    '2025-08-15', '2025-08-15',
+    '2027-08-15', '2027-02-15',
     NULL,
     'cccccccc-0003-0003-0003-000000000005',
     'aaaaaaaa-0001-0001-0001-000000000002',
@@ -421,12 +421,12 @@ INSERT INTO availabilities (
 -- =============================================================================
 
 INSERT INTO closure_days (id, closure_date, reason, garage_id, created_at, updated_at) VALUES
-('11111111-0007-0007-0007-000000000001', '2026-05-01', 'Fête du Travail',    'aaaaaaaa-0001-0001-0001-000000000001', NOW(), NOW()),
-('11111111-0007-0007-0007-000000000002', '2026-05-08', 'Victoire 1945',      'aaaaaaaa-0001-0001-0001-000000000001', NOW(), NOW()),
-('11111111-0007-0007-0007-000000000003', '2026-07-14', 'Fête Nationale',     'aaaaaaaa-0001-0001-0001-000000000001', NOW(), NOW()),
-('11111111-0007-0007-0007-000000000004', '2026-08-03', 'Fermeture estivale', 'aaaaaaaa-0001-0001-0001-000000000001', NOW(), NOW()),
-('11111111-0007-0007-0007-000000000005', '2026-08-04', 'Fermeture estivale', 'aaaaaaaa-0001-0001-0001-000000000001', NOW(), NOW()),
-('11111111-0007-0007-0007-000000000006', '2026-05-01', 'Fête du Travail',    'aaaaaaaa-0001-0001-0001-000000000002', NOW(), NOW());
+('11111111-0007-0007-0007-000000000001', '2026-07-14', 'Fête Nationale',     'aaaaaaaa-0001-0001-0001-000000000001', NOW(), NOW()),
+('11111111-0007-0007-0007-000000000002', '2026-08-03', 'Fermeture estivale', 'aaaaaaaa-0001-0001-0001-000000000001', NOW(), NOW()),
+('11111111-0007-0007-0007-000000000003', '2026-08-04', 'Fermeture estivale', 'aaaaaaaa-0001-0001-0001-000000000001', NOW(), NOW()),
+('11111111-0007-0007-0007-000000000004', '2026-11-11', 'Armistice',          'aaaaaaaa-0001-0001-0001-000000000001', NOW(), NOW()),
+('11111111-0007-0007-0007-000000000005', '2026-12-25', 'Noël',               'aaaaaaaa-0001-0001-0001-000000000001', NOW(), NOW()),
+('11111111-0007-0007-0007-000000000006', '2026-07-14', 'Fête Nationale',     'aaaaaaaa-0001-0001-0001-000000000002', NOW(), NOW());
 
 
 -- =============================================================================
@@ -561,6 +561,51 @@ INSERT INTO appointments (
     'eeeeeeee-0005-0005-0005-000000000006',
     NULL,
     NOW() - INTERVAL '1 day', NOW()
+),
+-- Futur — CONFIRMED (semaine prochaine)
+(
+    '33333333-0009-0009-0009-000000000008',
+    NOW() + INTERVAL '10 days' + INTERVAL '8 hours 30 minutes',
+    NOW() + INTERVAL '10 days' + INTERVAL '9 hours 30 minutes',
+    'CONFIRMED',
+    'Préparation contrôle technique — vérification freins et éclairage.',
+    'Mon CT est dans 3 semaines.',
+    'aaaaaaaa-0001-0001-0001-000000000001',
+    'cccccccc-0003-0003-0003-000000000002',
+    'dddddddd-0004-0004-0004-000000000002',
+    'eeeeeeee-0005-0005-0005-000000000005',
+    'bbbbbbbb-0002-0002-0002-000000000003',
+    NOW() - INTERVAL '4 days', NOW()
+),
+-- Futur — PENDING (dans 2 semaines)
+(
+    '33333333-0009-0009-0009-000000000009',
+    NOW() + INTERVAL '14 days' + INTERVAL '10 hours',
+    NOW() + INTERVAL '14 days' + INTERVAL '11 hours',
+    'PENDING',
+    NULL,
+    'Révision annuelle.',
+    'aaaaaaaa-0001-0001-0001-000000000001',
+    'cccccccc-0003-0003-0003-000000000003',
+    'dddddddd-0004-0004-0004-000000000003',
+    'eeeeeeee-0005-0005-0005-000000000001',
+    NULL,
+    NOW() - INTERVAL '1 day', NOW()
+),
+-- Passé récent — COMPLETED (il y a 10 jours)
+(
+    '33333333-0009-0009-0009-000000000010',
+    NOW() - INTERVAL '10 days' + INTERVAL '9 hours',
+    NOW() - INTERVAL '10 days' + INTERVAL '10 hours',
+    'COMPLETED',
+    'Remplacement des 4 plaquettes de frein. RAS.',
+    NULL,
+    'aaaaaaaa-0001-0001-0001-000000000001',
+    'cccccccc-0003-0003-0003-000000000004',
+    'dddddddd-0004-0004-0004-000000000005',
+    'eeeeeeee-0005-0005-0005-000000000004',
+    'bbbbbbbb-0002-0002-0002-000000000004',
+    NOW() - INTERVAL '15 days', NOW() - INTERVAL '10 days'
 );
 
 
@@ -748,6 +793,21 @@ INSERT INTO repair_orders (
     'bbbbbbbb-0002-0002-0002-000000000003',
     '33333333-0009-0009-0009-000000000003',
     NOW() - INTERVAL '1 hour', NOW()
+),
+-- OR terminé — plaquettes Isabelle (RDV #10)
+(
+    '77777777-0013-0013-0013-000000000004',
+    'OR-2026-0004',
+    'INVOICED',
+    'Remplacement plaquettes de frein avant et arrière + liquide de frein.',
+    'Disques avant OK, juste les plaquettes.',
+    1.0, 65.00, 65.00, 101.00, 166.00,
+    'aaaaaaaa-0001-0001-0001-000000000001',
+    'cccccccc-0003-0003-0003-000000000004',
+    'dddddddd-0004-0004-0004-000000000005',
+    'bbbbbbbb-0002-0002-0002-000000000004',
+    '33333333-0009-0009-0009-000000000010',
+    NOW() - INTERVAL '10 days', NOW() - INTERVAL '9 days'
 );
 
 -- Lignes OR-2026-0001
@@ -770,6 +830,16 @@ INSERT INTO repair_order_lines (
 ('88888888-0014-0014-0014-000000000007', 'Plaquettes frein avant (jeu)',  1,  45.00, 20.00,  45.00,  54.00,  45.00, 'PART',  '77777777-0013-0013-0013-000000000002', NOW(), NOW()),
 ('88888888-0014-0014-0014-000000000008', 'Liquide de frein DOT 4',         1,  16.33, 20.00,  16.33,  19.60,  16.33, 'PART',  '77777777-0013-0013-0013-000000000002', NOW(), NOW()),
 ('88888888-0014-0014-0014-000000000009', 'Main d''œuvre pose plaquettes', 1, 130.00, 20.00, 130.00, 156.00, 130.00, 'LABOR', '77777777-0013-0013-0013-000000000002', NOW(), NOW());
+
+-- Lignes OR-2026-0004
+INSERT INTO repair_order_lines (
+    id, description, quantity, unit_price, tva_rate, total_ht, total_ttc, total_price,
+    line_type, repair_order_id, created_at, updated_at
+) VALUES
+('88888888-0014-0014-0014-000000000010', 'Plaquettes frein avant (jeu)',  1, 45.00, 20.00,  45.00,  54.00,  45.00, 'PART',  '77777777-0013-0013-0013-000000000004', NOW(), NOW()),
+('88888888-0014-0014-0014-000000000011', 'Plaquettes frein arrière (jeu)',1, 40.00, 20.00,  40.00,  48.00,  40.00, 'PART',  '77777777-0013-0013-0013-000000000004', NOW(), NOW()),
+('88888888-0014-0014-0014-000000000012', 'Liquide de frein DOT 4',        1, 16.00, 20.00,  16.00,  19.20,  16.00, 'PART',  '77777777-0013-0013-0013-000000000004', NOW(), NOW()),
+('88888888-0014-0014-0014-000000000013', 'Main d''œuvre freinage',        1, 65.00, 20.00,  65.00,  78.00,  65.00, 'LABOR', '77777777-0013-0013-0013-000000000004', NOW(), NOW());
 
 
 -- =============================================================================
@@ -814,7 +884,7 @@ INSERT INTO invoices (
 (
     '99999999-0015-0015-0015-000000000003',
     'FAC-2026-0003',
-    'OVERDUE',
+    'SENT',
     (NOW() - INTERVAL '50 days')::DATE,
     (NOW() - INTERVAL '20 days')::DATE,
     499.17, 99.83, 599.00,
@@ -823,6 +893,20 @@ INSERT INTO invoices (
     'cccccccc-0003-0003-0003-000000000001',
     NULL,
     NOW() - INTERVAL '50 days', NOW() - INTERVAL '5 days'
+),
+-- Facture récente — OR #4 (Isabelle plaquettes)
+(
+    '99999999-0015-0015-0015-000000000004',
+    'FAC-2026-0004',
+    'SENT',
+    (NOW() - INTERVAL '9 days')::DATE,
+    (NOW() + INTERVAL '21 days')::DATE,
+    166.00, 33.20, 199.20,
+    NULL,
+    'aaaaaaaa-0001-0001-0001-000000000001',
+    'cccccccc-0003-0003-0003-000000000004',
+    '77777777-0013-0013-0013-000000000004',
+    NOW() - INTERVAL '9 days', NOW() - INTERVAL '9 days'
 );
 
 -- Lignes de facture — FAC-2026-0001
@@ -853,6 +937,16 @@ INSERT INTO invoice_lines (
 ) VALUES
 ('aaaaaaaa-0016-0016-0016-000000000010', 'Remplacement boîte de vitesses',  1, 349.17, 20.00, 349.17, 419.00, '99999999-0015-0015-0015-000000000003', NOW(), NOW()),
 ('aaaaaaaa-0016-0016-0016-000000000011', 'Main d''œuvre boîte (3h)',         1, 150.00, 20.00, 150.00, 180.00, '99999999-0015-0015-0015-000000000003', NOW(), NOW());
+
+-- Lignes de facture — FAC-2026-0004
+INSERT INTO invoice_lines (
+    id, description, quantity, unit_price_ht, tva_rate,
+    total_ht, total_ttc, invoice_id, created_at, updated_at
+) VALUES
+('aaaaaaaa-0016-0016-0016-000000000012', 'Plaquettes frein avant (jeu)',  1, 45.00, 20.00,  45.00,  54.00, '99999999-0015-0015-0015-000000000004', NOW(), NOW()),
+('aaaaaaaa-0016-0016-0016-000000000013', 'Plaquettes frein arrière (jeu)',1, 40.00, 20.00,  40.00,  48.00, '99999999-0015-0015-0015-000000000004', NOW(), NOW()),
+('aaaaaaaa-0016-0016-0016-000000000014', 'Liquide de frein DOT 4',        1, 16.00, 20.00,  16.00,  19.20, '99999999-0015-0015-0015-000000000004', NOW(), NOW()),
+('aaaaaaaa-0016-0016-0016-000000000015', 'Main d''œuvre freinage',        1, 65.00, 20.00,  65.00,  78.00, '99999999-0015-0015-0015-000000000004', NOW(), NOW());
 
 
 -- =============================================================================
@@ -898,7 +992,7 @@ INSERT INTO notifications (
     'bbbbbbbb-0017-0017-0017-000000000004',
     'MOT_REMINDER',
     'Contrôle technique à prévoir',
-    'Le contrôle technique de votre Peugeot 308 arrive à échéance le 20/11/2024.',
+    'Le contrôle technique de votre Peugeot 308 arrive à échéance le 20/11/2026.',
     TRUE, TRUE, FALSE,
     'bbbbbbbb-0002-0002-0002-000000000008',
     'aaaaaaaa-0001-0001-0001-000000000001',
