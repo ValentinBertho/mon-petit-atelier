@@ -186,13 +186,15 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (mai 2026 — v0.23.0 / frontend 1.23.0)
+### État actuel (mai 2026 — v0.24.0 / frontend 1.24.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - 41 migrations Liquibase appliquées (001 → 041)
 - Toutes les fonctionnalités core implémentées
 
 ### Dernières évolutions significatives
+
+- **Correctifs sécurité & RGPD** (v0.24.0) : Suppression de compte RGPD sécurisée — `GdprController.deleteAccount` exige désormais une confirmation par mot de passe (BCrypt) avant anonymisation. Fichiers uploadés (photos d'inspection) supprimés physiquement (local ou S3) lors de l'anonymisation RGPD (`GdprService.anonymizeClient`). Journal de notifications corrigé : toutes les méthodes d'`EmailService` acceptent un `UUID garageId` en premier paramètre, propagé depuis `NotificationTriggerService` — les emails automatiques sont maintenant correctement associés au garage dans `EmailQueue`. Confirmation native avant annulation de RDV depuis l'agenda (évite les miss-clicks).
 
 - **Audit sécurité & robustesse** (v0.23.0) : Race condition RDV corrigée (`@Transactional(isolation = SERIALIZABLE)` sur `createAppointment`). RGPD anonymisation complète (messages RDV anonymisés, audit logs supprimés). Validation secrets VAPID + FIELD_ENCRYPTION_KEY au démarrage prod. `/reset-database` bloqué en profil prod. JWT httpOnly cookie (login/logout + filtre dual header+cookie). CORS headers explicites + `Set-Cookie` exposé. Conversion devis→facture bloquée si statut != ACCEPTED. `@Transactional(readOnly=true)` sur `NotificationTriggerService`. Scheduler rétention RGPD (`purgeExpiredClientData` à 01h30). Scheduler nettoyage `SlotReservation` expirées (toutes les 10 min). Entité `ConsentHistory` (migration 041) + enregistrement automatique à chaque changement de consentement granulaire. Indexes manquants : `idx_clients_email`, `idx_appointments_status`, `idx_appointments_client_id`, `idx_appointments_garage_start` (migration 041). Portail client : JOIN FETCH sur les RDV (plus de N+1), paginator limite 100. Validation `VehicleRequest` : `@Pattern` plaque d'immatriculation + VIN 17 chars `[A-HJ-NPR-Z0-9]`. Timeout HTTP EmailService : connect 5s, request 10s. `GlobalExceptionHandler` : handlers `DataIntegrityViolationException` (409) et `ObjectOptimisticLockingFailureException` (409).
 

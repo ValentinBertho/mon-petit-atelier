@@ -236,6 +236,7 @@ export class AppointmentCalendarComponent implements OnInit {
         successMessage = 'Rendez-vous terminé ! 🎉';
         break;
       case 'cancel':
+        if (!confirm('Confirmer l\'annulation de ce rendez-vous ?')) return;
         obs = this.appointmentService.cancelAppointment(garageId, id);
         successMessage = 'Rendez-vous annulé';
         break;

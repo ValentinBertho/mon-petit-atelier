@@ -1,13 +1,16 @@
 package com.monpetitatelier.controller;
 
 import com.monpetitatelier.entity.*;
+import com.monpetitatelier.exception.BadRequestException;
 import com.monpetitatelier.repository.*;
 import com.monpetitatelier.security.UserPrincipal;
+import com.monpetitatelier.service.GdprService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
@@ -28,6 +31,8 @@ public class GdprController {
     private final RepairOrderRepository repairOrderRepository;
     private final QuoteRepository quoteRepository;
     private final InvoiceRepository invoiceRepository;
+    private final GdprService gdprService;
+    private final PasswordEncoder passwordEncoder;
 
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
@@ -186,45 +191,40 @@ public class GdprController {
     }
 
     /**
-     * Request account deletion (GDPR Article 17 - Right to erasure)
-     * This will anonymize the data instead of hard delete to maintain referential integrity
+     * Request account deletion (GDPR Article 17 - Right to erasure).
+     * Requires current password confirmation to prevent unauthorized erasure.
+     * Delegates full anonymization to GdprService (vehicles, messages, files, audit logs…).
      */
     @DeleteMapping("/account")
     @Transactional
     public ResponseEntity<?> deleteAccount(@AuthenticationPrincipal UserPrincipal userPrincipal,
-                                          @RequestBody Map<String, String> request) {
+                                           @RequestBody Map<String, String> request) {
         User user = userRepository.findByEmail(userPrincipal.getUsername())
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         String confirmPassword = request.get("password");
-        // TODO: Add password confirmation validation here
+        if (confirmPassword == null || confirmPassword.isBlank()) {
+            throw new BadRequestException("Le mot de passe de confirmation est requis.");
+        }
+        if (!passwordEncoder.matches(confirmPassword, user.getPassword())) {
+            throw new BadRequestException("Mot de passe incorrect.");
+        }
 
-        // Anonymize user data instead of deletion to maintain data integrity
-        user.setEmail("deleted-" + user.getId() + "@deleted.local");
-        user.setFirstName("Deleted");
-        user.setLastName("User");
-        user.setPhone(null);
-        user.setEnabled(false);
-        userRepository.save(user);
-
-        // Anonymize client profile
         Optional<Client> clientOpt = clientRepository.findByUserId(user.getId());
         if (clientOpt.isPresent()) {
-            Client client = clientOpt.get();
-            client.setFirstName("Deleted");
-            client.setLastName("User");
-            client.setEmail("deleted-" + client.getId() + "@deleted.local");
-            client.setPhone(null);
-            client.setAddressLine1(null);
-            client.setZipCode(null);
-            client.setCity(null);
-            client.setNotes("Account deleted on user request - GDPR Article 17");
-            client.setConsentGiven(false);
-            clientRepository.save(client);
+            gdprService.deleteClientAccount(clientOpt.get().getId());
+        } else {
+            // Compte sans profil client (ex: mécanicien) — anonymisation minimale
+            user.setEmail("deleted-" + user.getId() + "@deleted.local");
+            user.setFirstName("Supprimé");
+            user.setLastName("Compte");
+            user.setPhone(null);
+            user.setEnabled(false);
+            userRepository.save(user);
         }
 
         return ResponseEntity.ok(Map.of(
-                "message", "Account successfully deleted. All personal data has been anonymized.",
+                "message", "Compte supprimé. Toutes vos données personnelles ont été anonymisées.",
                 "deletedAt", new Date()
         ));
     }

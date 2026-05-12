@@ -10,6 +10,7 @@ import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
 import jakarta.annotation.PostConstruct;
@@ -95,5 +96,17 @@ public class S3StorageService implements StorageService {
         String url = (publicUrl.endsWith("/") ? publicUrl : publicUrl + "/") + key;
         log.info("[Storage/S3] Fichier uploadé : {}", url);
         return url;
+    }
+
+    @Override
+    public void delete(String url) {
+        if (url == null || url.isBlank()) return;
+        String key = url.substring(url.lastIndexOf('/') + 1);
+        try {
+            s3Client.deleteObject(DeleteObjectRequest.builder().bucket(bucket).key(key).build());
+            log.info("[Storage/S3] Fichier supprimé : {}", key);
+        } catch (Exception e) {
+            log.warn("[Storage/S3] Impossible de supprimer {} : {}", key, e.getMessage());
+        }
     }
 }

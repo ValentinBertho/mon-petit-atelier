@@ -29,6 +29,8 @@ public class GdprService {
     private final com.monpetitatelier.repository.AppointmentMessageRepository appointmentMessageRepository;
     private final com.monpetitatelier.repository.AuditLogRepository auditLogRepository;
     private final com.monpetitatelier.repository.ConsentHistoryRepository consentHistoryRepository;
+    private final com.monpetitatelier.repository.InspectionReportRepository inspectionReportRepository;
+    private final StorageService storageService;
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
@@ -273,18 +275,36 @@ public class GdprService {
             log.info("GDPR: deleted {} vehicle(s) for client {}", vehicles.size(), clientId);
         }
 
-        // 3. Anonymize content of appointment messages sent by this client
+        // 3. Delete uploaded inspection photos linked to this client's repair orders
+        List<InspectionReport> reports = inspectionReportRepository.findByRepairOrderClientId(clientId);
+        int photosDeleted = 0;
+        for (InspectionReport report : reports) {
+            if (report.getItems() != null) {
+                for (var item : report.getItems()) {
+                    if (item.getPhotoUrl() != null) {
+                        storageService.delete(item.getPhotoUrl());
+                        item.setPhotoUrl(null);
+                        photosDeleted++;
+                    }
+                }
+            }
+        }
+        if (photosDeleted > 0) {
+            log.info("GDPR: deleted {} inspection photo(s) for client {}", photosDeleted, clientId);
+        }
+
+        // 5. Anonymize content of appointment messages sent by this client
         appointmentMessageRepository.anonymizeMessagesByClientId(clientId);
         log.info("GDPR: anonymized appointment messages for client {}", clientId);
 
-        // 4. Delete all magic links associated with this client
+        // 6. Delete all magic links associated with this client
         List<MagicLink> magicLinks = magicLinkRepository.findByTargetId(clientId);
         if (!magicLinks.isEmpty()) {
             magicLinkRepository.deleteAll(magicLinks);
             log.info("GDPR: deleted {} magic link(s) for client {}", magicLinks.size(), clientId);
         }
 
-        // 5. Delete push subscriptions, clear in-app notifications, and disable user account
+        // 7. Delete push subscriptions, clear in-app notifications, and disable user account
         User user = client.getUser();
         if (user != null) {
             List<PushSubscription> pushSubs = pushSubscriptionRepository.findByUser(user);
@@ -301,7 +321,7 @@ public class GdprService {
                 log.info("GDPR: deleted {} audit log(s) for user {}", logsDeleted, user.getId());
             }
 
-            // 6. Disconnect and disable the user account
+            // 8. Disconnect and disable the user account
             client.setUser(null);
             user.setEnabled(false);
             userRepository.save(user);

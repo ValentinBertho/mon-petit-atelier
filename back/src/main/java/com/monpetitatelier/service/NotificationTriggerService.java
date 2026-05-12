@@ -74,6 +74,7 @@ public class NotificationTriggerService {
                 String viewLink = appProperties.getUrl() + "/mon-espace/factures/" + invoice.getId();
                 byte[] pdfBytes = pdfGeneratorService.generateInvoicePdf(invoice);
                 emailService.sendInvoiceWithPdfEmail(
+                        invoice.getGarage() != null ? invoice.getGarage().getId() : null,
                         client.getEmail(), firstName, garageName,
                         invoiceNumber, totalTtc, dueDate, viewLink, pdfBytes);
             } catch (Exception e) {
@@ -113,6 +114,7 @@ public class NotificationTriggerService {
             String firstName = client.getFirstName() != null ? client.getFirstName() : "Client";
             try {
                 emailService.sendRepairOrderStatusChangedEmail(
+                        order.getGarage() != null ? order.getGarage().getId() : null,
                         client.getEmail(), firstName, garageName,
                         orderNumber, newStatus.name());
             } catch (Exception e) {
@@ -160,12 +162,13 @@ public class NotificationTriggerService {
                 && emailService.canEmailClient(client)) {
             String firstName = client.getFirstName() != null ? client.getFirstName() : "Client";
             try {
+                UUID apptGarageId = appointment.getGarage() != null ? appointment.getGarage().getId() : null;
                 if (newStatus == AppointmentStatus.CANCELLED) {
                     emailService.sendAppointmentCancelledByGarageEmail(
-                            client.getEmail(), firstName, garageName, appointmentDate, serviceName);
+                            apptGarageId, client.getEmail(), firstName, garageName, appointmentDate, serviceName);
                 } else {
                     emailService.sendAppointmentConfirmationEmail(
-                            client.getEmail(), firstName, garageName, appointmentDate, serviceName);
+                            apptGarageId, client.getEmail(), firstName, garageName, appointmentDate, serviceName);
                 }
             } catch (Exception e) {
                 log.warn("Email RDV non envoyé à {} : {}", client.getEmail(), e.getMessage());
@@ -205,6 +208,7 @@ public class NotificationTriggerService {
             String firstName = client.getFirstName() != null ? client.getFirstName() : "Client";
             try {
                 emailService.sendAppointmentReminderEmail(
+                        appointment.getGarage() != null ? appointment.getGarage().getId() : null,
                         client.getEmail(), firstName, garageName, appointmentDate, serviceName);
             } catch (Exception e) {
                 log.warn("Email rappel RDV non envoyé à {} : {}", client.getEmail(), e.getMessage());
@@ -246,6 +250,7 @@ public class NotificationTriggerService {
             String firstName = client.getFirstName() != null ? client.getFirstName() : "Client";
             try {
                 emailService.sendQuoteExpirationReminderEmail(
+                        quote.getGarage() != null ? quote.getGarage().getId() : null,
                         client.getEmail(), firstName, garageName,
                         quoteNumber, totalTtc, expiryDate, daysLeft);
             } catch (Exception e) {
@@ -380,6 +385,7 @@ public class NotificationTriggerService {
             String firstName = client.getFirstName() != null ? client.getFirstName() : "Client";
             try {
                 emailService.sendQuoteRefusedConfirmationEmail(
+                        quote.getGarage() != null ? quote.getGarage().getId() : null,
                         client.getEmail(), firstName, garageName, quote.getQuoteNumber());
             } catch (Exception e) {
                 log.warn("Email devis refusé non envoyé à {} : {}", client.getEmail(), e.getMessage());
@@ -433,6 +439,7 @@ public class NotificationTriggerService {
             String firstName = client.getFirstName() != null ? client.getFirstName() : "Client";
             try {
                 emailService.sendInvoicePaidReceiptEmail(
+                        invoice.getGarage() != null ? invoice.getGarage().getId() : null,
                         client.getEmail(), firstName, garageName, invoiceNumber, totalTtc, paymentDate);
             } catch (Exception e) {
                 log.warn("Email facture payée non envoyé à {} : {}", client.getEmail(), e.getMessage());
@@ -474,6 +481,7 @@ public class NotificationTriggerService {
 
         try {
             emailService.sendNewMessageFromGarageEmail(
+                    appointment.getGarage() != null ? appointment.getGarage().getId() : null,
                     client.getEmail(), firstName, garageName, message.getMessage(), appointmentDate);
         } catch (Exception e) {
             log.warn("Email nouveau message non envoyé à {} : {}", client.getEmail(), e.getMessage());

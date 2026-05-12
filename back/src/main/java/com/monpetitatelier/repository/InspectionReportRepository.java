@@ -14,4 +14,6 @@ public interface InspectionReportRepository extends JpaRepository<InspectionRepo
     Optional<InspectionReport> findByRepairOrderId(UUID repairOrderId);
 
     List<InspectionReport> findByRepairOrderGarageIdOrderByCreatedAtDesc(UUID garageId);
+
+    List<InspectionReport> findByRepairOrderClientId(UUID clientId);
 }

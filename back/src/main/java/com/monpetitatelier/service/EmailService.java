@@ -60,14 +60,25 @@ public class EmailService {
 
     @Async
     public void sendEmail(String to, String subject, String htmlContent) {
-        sendEmailWithAttachment(to, subject, htmlContent, null, null);
+        sendEmailWithAttachment(null, to, subject, htmlContent, null, null);
+    }
+
+    @Async
+    public void sendEmail(UUID garageId, String to, String subject, String htmlContent) {
+        sendEmailWithAttachment(garageId, to, subject, htmlContent, null, null);
     }
 
     @Async
     public void sendEmailWithAttachment(String to, String subject, String htmlContent,
                                         byte[] attachmentBytes, String attachmentFilename) {
+        sendEmailWithAttachment(null, to, subject, htmlContent, attachmentBytes, attachmentFilename);
+    }
+
+    @Async
+    public void sendEmailWithAttachment(UUID garageId, String to, String subject, String htmlContent,
+                                        byte[] attachmentBytes, String attachmentFilename) {
         log.info("[EMAIL →{}] \"{}\"", to, subject);
-        EmailQueue queueEntry = createQueueEntry(to, subject, htmlContent);
+        EmailQueue queueEntry = createQueueEntry(garageId, to, subject, htmlContent);
 
         if (!mailProperties.isEnabled()) {
             log.warn("[EMAIL] mail.enabled=false — email non envoyé (mode dev/test)");
@@ -116,7 +127,12 @@ public class EmailService {
     }
 
     private EmailQueue createQueueEntry(String to, String subject, String htmlContent) {
+        return createQueueEntry(null, to, subject, htmlContent);
+    }
+
+    private EmailQueue createQueueEntry(UUID garageId, String to, String subject, String htmlContent) {
         return emailQueueRepository.save(EmailQueue.builder()
+                .garageId(garageId)
                 .recipient(to)
                 .subject(subject)
                 .body(htmlContent)
@@ -293,15 +309,15 @@ public class EmailService {
         sendEmail(to, subject, htmlContent);
     }
 
-    public void sendAppointmentConfirmationEmail(String to, String firstName, String garageName,
+    public void sendAppointmentConfirmationEmail(UUID garageId, String to, String firstName, String garageName,
                                                   String appointmentDate, String serviceName) {
         String subject = "Confirmation de votre rendez-vous";
         String htmlContent = buildAppointmentConfirmationEmail(firstName, garageName, appointmentDate, serviceName);
-        sendEmail(to, subject, htmlContent);
+        sendEmail(garageId, to, subject, htmlContent);
     }
 
     /** Rappel de rendez-vous J-1. */
-    public void sendAppointmentReminderEmail(String to, String firstName, String garageName,
+    public void sendAppointmentReminderEmail(UUID garageId, String to, String firstName, String garageName,
                                              String appointmentDate, String serviceName) {
         String subject = "Rappel : votre rendez-vous demain - " + garageName;
         String htmlContent = getEmailTemplate()
@@ -320,7 +336,7 @@ public class EmailService {
                         </div>
                         <p>À demain !</p>
                         """, firstName, garageName, appointmentDate, serviceName, appProperties.getUrl()));
-        sendEmail(to, subject, htmlContent);
+        sendEmail(garageId, to, subject, htmlContent);
     }
 
     /** Notification d'émission d'une facture. */
@@ -346,7 +362,7 @@ public class EmailService {
     }
 
     /** Notification de changement de statut d'ordre de réparation. */
-    public void sendRepairOrderStatusChangedEmail(String to, String firstName, String garageName,
+    public void sendRepairOrderStatusChangedEmail(UUID garageId, String to, String firstName, String garageName,
                                                    String orderNumber, String newStatus) {
         String statusLabel = switch (newStatus) {
             case "IN_PROGRESS"    -> "En cours";
@@ -370,7 +386,7 @@ public class EmailService {
                             <a href="%s/mon-espace/reparations" class="btn" target="_blank">Suivre mon véhicule</a>
                         </div>
                         """, firstName, garageName, orderNumber, statusLabel, appProperties.getUrl()));
-        sendEmail(to, subject, htmlContent);
+        sendEmail(garageId, to, subject, htmlContent);
     }
 
     /** Appointment reminder H-2 with magic cancel link. */
@@ -530,7 +546,7 @@ public class EmailService {
     }
 
     /** Envoi d'une facture avec PJ PDF et lien de consultation. */
-    public void sendInvoiceWithPdfEmail(String to, String firstName, String garageName,
+    public void sendInvoiceWithPdfEmail(UUID garageId, String to, String firstName, String garageName,
                                          String invoiceNumber, String totalTtc, String dueDate,
                                          String viewLink, byte[] pdfBytes) {
         String subject = "Votre facture " + invoiceNumber + " - " + garageName;
@@ -550,7 +566,7 @@ public class EmailService {
                         </div>
                         <p style="font-size:12px;color:#9CA3AF;text-align:center;margin-top:16px;">La facture est également jointe en pièce jointe de cet email.</p>
                         """, firstName, garageName, invoiceNumber, totalTtc, dueDate, viewLink));
-        sendEmailWithAttachment(to, subject, html, pdfBytes, "Facture-" + invoiceNumber + ".pdf");
+        sendEmailWithAttachment(garageId, to, subject, html, pdfBytes, "Facture-" + invoiceNumber + ".pdf");
     }
 
     /** Relance facture impayée J+3, J+7, J+14. */
@@ -630,7 +646,7 @@ public class EmailService {
     }
 
     /** Relance devis avant expiration. */
-    public void sendQuoteExpirationReminderEmail(String to, String firstName, String garageName,
+    public void sendQuoteExpirationReminderEmail(UUID garageId, String to, String firstName, String garageName,
                                                   String quoteNumber, String totalTtc, String expiryDate,
                                                   int daysLeft) {
         String subject = "Votre devis expire dans " + daysLeft + " jour(s) - " + garageName;
@@ -649,7 +665,7 @@ public class EmailService {
                             <a href="%s/mon-espace/devis" class="btn" target="_blank">Consulter mon devis</a>
                         </div>
                         """, firstName, garageName, daysLeft, quoteNumber, totalTtc, expiryDate, appProperties.getUrl()));
-        sendEmail(to, subject, htmlContent);
+        sendEmail(garageId, to, subject, htmlContent);
     }
 
     /** Message ad-hoc du garagiste vers le client (ex: "votre voiture est prête"). */
@@ -1155,7 +1171,7 @@ public class EmailService {
     }
 
     /** Notification au client que son RDV a été annulé par le garage. */
-    public void sendAppointmentCancelledByGarageEmail(String to, String firstName, String garageName,
+    public void sendAppointmentCancelledByGarageEmail(UUID garageId, String to, String firstName, String garageName,
                                                        String appointmentDate, String serviceName) {
         String subject = "Votre rendez-vous a été annulé - " + garageName;
         String html = getEmailTemplate()
@@ -1174,7 +1190,7 @@ public class EmailService {
                         </div>
                         <p style="font-size:13px;color:#6B7280;text-align:center;">Nous nous excusons pour la gêne occasionnée.</p>
                         """, firstName, garageName, appointmentDate, serviceName, appProperties.getUrl()));
-        sendEmail(to, subject, html);
+        sendEmail(garageId, to, subject, html);
     }
 
     /** Confirmation au client que son acceptation de devis a bien été enregistrée. */
@@ -1200,7 +1216,7 @@ public class EmailService {
     }
 
     /** Confirmation au client que son refus de devis a bien été enregistré. */
-    public void sendQuoteRefusedConfirmationEmail(String to, String firstName, String garageName,
+    public void sendQuoteRefusedConfirmationEmail(UUID garageId, String to, String firstName, String garageName,
                                                    String quoteNumber) {
         String subject = "Devis " + quoteNumber + " refusé - " + garageName;
         String html = getEmailTemplate()
@@ -1218,7 +1234,7 @@ public class EmailService {
                             <a href="%s/mon-espace/devis" class="btn" target="_blank">Voir mes devis</a>
                         </div>
                         """, firstName, quoteNumber, garageName, quoteNumber, appProperties.getUrl()));
-        sendEmail(to, subject, html);
+        sendEmail(garageId, to, subject, html);
     }
 
     /** Notification "véhicule prêt" au client lorsqu'un OR est clôturé. */
@@ -1244,7 +1260,7 @@ public class EmailService {
     }
 
     /** Reçu de paiement au client après règlement d'une facture. */
-    public void sendInvoicePaidReceiptEmail(String to, String firstName, String garageName,
+    public void sendInvoicePaidReceiptEmail(UUID garageId, String to, String firstName, String garageName,
                                              String invoiceNumber, String totalTtc, String paymentDate) {
         String subject = "Paiement reçu - Facture " + invoiceNumber;
         String html = getEmailTemplate()
@@ -1263,11 +1279,11 @@ public class EmailService {
                         </div>
                         <p style="font-size:13px;color:#6B7280;text-align:center;">Merci pour votre confiance !</p>
                         """, firstName, invoiceNumber, garageName, invoiceNumber, totalTtc, paymentDate, appProperties.getUrl()));
-        sendEmail(to, subject, html);
+        sendEmail(garageId, to, subject, html);
     }
 
     /** Notification au client d'un nouveau message envoyé par le garage. */
-    public void sendNewMessageFromGarageEmail(String to, String firstName, String garageName,
+    public void sendNewMessageFromGarageEmail(UUID garageId, String to, String firstName, String garageName,
                                                String messageContent, String appointmentDate) {
         String subject = "Nouveau message de " + garageName;
         String html = getEmailTemplate()
@@ -1283,7 +1299,7 @@ public class EmailService {
                             <a href="%s/mon-espace/rendez-vous" class="btn" target="_blank">Voir le message</a>
                         </div>
                         """, firstName, garageName, appointmentDate, messageContent, appProperties.getUrl()));
-        sendEmail(to, subject, html);
+        sendEmail(garageId, to, subject, html);
     }
 
     /** Enregistre un email dans la file d'attente plutôt que de l'envoyer directement. */

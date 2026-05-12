@@ -43,4 +43,17 @@ public class LocalStorageService implements StorageService {
         log.info("[Storage/local] Fichier enregistré : {}", url);
         return url;
     }
+
+    @Override
+    public void delete(String url) {
+        if (url == null || url.isBlank()) return;
+        String filename = url.substring(url.lastIndexOf('/') + 1);
+        try {
+            Path file = Paths.get(uploadDir).toAbsolutePath().resolve(filename);
+            Files.deleteIfExists(file);
+            log.info("[Storage/local] Fichier supprimé : {}", filename);
+        } catch (IOException e) {
+            log.warn("[Storage/local] Impossible de supprimer {} : {}", filename, e.getMessage());
+        }
+    }
 }

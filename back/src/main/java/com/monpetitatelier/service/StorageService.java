@@ -20,4 +20,9 @@ public interface StorageService {
      * @throws IOException on any I/O failure
      */
     String store(MultipartFile file) throws IOException;
+
+    /**
+     * Delete a file by its public URL. No-op if url is null or file does not exist.
+     */
+    void delete(String url);
 }
