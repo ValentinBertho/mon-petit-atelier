@@ -1,335 +1,244 @@
 // ---------------------------------------------------------------------------
-// Login — Forge Design System v2
+// Login — Vague 3 — full-screen blueprint layout
 // ---------------------------------------------------------------------------
 
-.auth-split {
-  display: flex;
+// ── Page shell ─────────────────────────────────────────────────────────────
+.login-page {
   min-height: 100vh;
-  min-height: 100dvh; // dynamic viewport height for mobile
+  min-height: 100dvh;
+  background: var(--paper);
+  position: relative;
+  overflow: hidden;
 }
 
-// ── Left brand panel ───────────────────────────────────────────────────────
-.auth-brand-panel {
-  flex: 0 0 44%;
+// ── Inner column ───────────────────────────────────────────────────────────
+.login-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 24px 28px 32px;
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 32px);
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+// ── Brand mark ─────────────────────────────────────────────────────────────
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 60px;
+}
+
+.login-brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   background: var(--night);
+  color: var(--orange);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 48px 40px;
-  position: relative;
-  overflow: hidden;
-
-  // Decorative orbs
-  &::before {
-    content: '';
-    position: absolute;
-    width: 520px;
-    height: 520px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(232, 83, 26, 0.22) 0%, transparent 70%);
-    top: -140px;
-    right: -120px;
-    pointer-events: none;
-  }
-
-  &::after {
-    content: '';
-    position: absolute;
-    width: 380px;
-    height: 380px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(245, 158, 11, 0.1) 0%, transparent 70%);
-    bottom: -100px;
-    left: -80px;
-    pointer-events: none;
-  }
+  font-family: var(--font-display, 'Poppins', sans-serif);
+  font-weight: 800;
+  font-size: 18px;
+  flex-shrink: 0;
+  user-select: none;
 }
 
-.brand-content {
-  position: relative;
-  z-index: 1;
-  max-width: 380px;
-  width: 100%;
-}
-
-.brand-logo {
-  margin-bottom: var(--sp-8);
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.brand-logo-img {
-  height: 130px;
-  width: auto;
-  filter: drop-shadow(0 4px 16px rgba(0,0,0,0.4));
-}
-
-.brand-logo-name {
-  font-size: 1.0625rem;
-  font-weight: 700;
-  color: #F4F4F5;
-  letter-spacing: -0.02em;
-  font-family: 'Poppins', sans-serif;
+.login-brand-name {
+  font-family: var(--font-display, 'Poppins', sans-serif);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
   line-height: 1.2;
 }
 
-.brand-title {
-  font-size: 2.125rem;
-  font-weight: 800;
-  color: #fff;
-  letter-spacing: -0.04em;
-  line-height: 1.15;
-  margin-bottom: var(--sp-3);
-  font-family: 'Poppins', sans-serif;
+.login-brand-sub {
+  font-size: 10.5px;
+  color: var(--ink-3);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-weight: 500;
+  line-height: 1.4;
 }
 
-.brand-tagline {
-  font-size: 0.9375rem;
-  color: rgba(255, 255, 255, 0.5);
-  line-height: 1.7;
-  margin-bottom: var(--sp-8);
+// ── Hero ───────────────────────────────────────────────────────────────────
+.login-hero {
+  margin-top: auto;
 }
 
-.brand-features {
+.login-version {
+  margin-bottom: 18px;
+  color: var(--orange);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.login-version-line {
+  display: inline-block;
+  width: 18px;
+  height: 1.5px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.login-title {
+  margin-bottom: 14px;
+  line-height: 1.1;
+}
+
+.login-title-dot {
+  color: var(--orange);
+}
+
+.login-sub {
+  font-size: 15px;
+  color: var(--ink-2);
+  line-height: 1.5;
+  max-width: 280px;
+  margin: 0;
+}
+
+// ── Form ───────────────────────────────────────────────────────────────────
+.login-form {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
+  gap: 12px;
+  margin-top: 36px;
 }
 
-.brand-feature {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.6);
-  line-height: 1.5;
+// Glassmorphic input card
+.login-input-wrap {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 16px;
+  transition: border-color 150ms ease;
+  cursor: text;
 
-  .brand-feature-icon {
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.07);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-
-    svg {
-      width: 14px;
-      height: 14px;
-      color: #6EE7B7;
-      stroke: #6EE7B7;
-    }
+  &:focus-within {
+    border-color: var(--orange);
+    background: rgba(255, 255, 255, 0.85);
   }
 }
 
-// ── Right form panel ───────────────────────────────────────────────────────
-.auth-form-panel {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 48px 24px;
-  background: var(--bg);
-}
-
-.auth-form-wrapper {
-  width: 100%;
-  max-width: 420px;
-  animation: formIn 380ms cubic-bezier(0.4, 0, 0.2, 1) both;
-}
-
-@keyframes formIn {
-  from { opacity: 0; transform: translateY(18px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-.auth-heading {
-  margin-bottom: var(--sp-8);
-
-  h2 {
-    font-size: 1.75rem;
-    font-weight: 800;
-    color: var(--text);
-    letter-spacing: -0.04em;
-    margin-bottom: 6px;
-    line-height: 1.2;
-    font-family: 'Poppins', sans-serif;
-  }
-
-  p {
-    font-size: var(--text-sm);
-    color: var(--text-muted);
-    line-height: 1.5;
-  }
-}
-
-// Form fields
-.form-label-row {
+.login-input-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: var(--sp-2);
-
-  label {
-    margin-bottom: 0;
-  }
+  margin-bottom: 2px;
 }
 
-.forgot-link {
-  font-size: var(--text-xs);
-  color: var(--primary);
-  font-weight: 600;
-  text-decoration: none;
-  transition: color var(--duration-fast) var(--ease);
-
-  &:hover { color: var(--primary-hover); }
+.login-input-label {
+  font-size: 11px;
+  color: var(--ink-3);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  margin: 0;
+  cursor: text;
 }
 
-.auth-submit {
-  margin-top: var(--sp-6);
-}
-
-.auth-footer {
-  text-align: center;
-  margin-top: var(--sp-6);
-  padding-top: var(--sp-5);
-  border-top: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-
-  p {
-    font-size: var(--text-sm);
-    color: var(--text-muted);
-
-    a {
-      color: var(--primary);
-      font-weight: 600;
-      &:hover { color: var(--primary-hover); }
-    }
-  }
-}
-
-// ── Présentation link ──────────────────────────────────────────────────────
-.brand-presentation-link {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: var(--sp-8);
-  padding: 12px 16px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  color: rgba(255, 255, 255, 0.65);
-  font-size: var(--text-sm);
+.login-forgot {
+  font-size: 12px;
+  color: var(--ink-3);
   font-weight: 500;
   text-decoration: none;
-  transition: background var(--duration-fast) var(--ease),
-              border-color var(--duration-fast) var(--ease),
-              color var(--duration-fast) var(--ease);
+  flex-shrink: 0;
+  transition: color 150ms ease;
 
-  svg { flex-shrink: 0; color: rgba(255, 255, 255, 0.5); }
+  &:hover { color: var(--orange); }
+}
 
-  &:hover {
-    background: rgba(232, 83, 26, 0.15);
-    border-color: rgba(232, 83, 26, 0.35);
-    color: rgba(255, 255, 255, 0.9);
-    svg { color: var(--primary); }
+// Transparent field inside the card
+.login-field {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 15px;
+  color: var(--ink);
+  font-family: var(--font-ui, inherit);
+  padding: 0;
+  display: block;
+
+  &::placeholder {
+    color: var(--ink-3);
+    opacity: 0.6;
+  }
+
+  &:-webkit-autofill {
+    box-shadow: 0 0 0 100px rgba(255, 255, 255, 0.7) inset;
+    -webkit-text-fill-color: var(--ink);
   }
 }
 
-// ── Tablet responsive ──────────────────────────────────────────────────────
-@media (max-width: 900px) {
-  .auth-split {
-    flex-direction: column;
-  }
-
-  .auth-brand-panel {
-    flex: none;
-    padding: 32px 28px;
-    min-height: auto;
-  }
-
-  .brand-features { display: none; }
-  .brand-tagline  { display: none; }
-  .brand-title    { font-size: 1.5rem; margin-bottom: 0; }
-
-  .auth-form-panel {
-    padding: 36px 28px;
-  }
+.login-field--password {
+  font-family: var(--font-mono, monospace);
+  letter-spacing: 0.08em;
 }
 
-// ── Mobile ─────────────────────────────────────────────────────────────────
-@media (max-width: 600px) {
-  .auth-split {
-    flex-direction: column;
-    background: var(--night);
+// ── CTA button ─────────────────────────────────────────────────────────────
+.login-submit {
+  width: 100%;
+  margin-top: 4px; // form gap is 12px so total ~16px from last input
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+// ── Error ──────────────────────────────────────────────────────────────────
+.login-error {
+  background: rgba(178, 56, 42, 0.08);
+  border: 1px solid rgba(178, 56, 42, 0.20);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--danger, #B2382A);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.4;
+}
+
+// ── Footer ─────────────────────────────────────────────────────────────────
+.login-footer {
+  text-align: center;
+  margin-top: 22px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.login-signup-link {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  margin-left: 4px;
+
+  &:hover { color: var(--orange); }
+}
+
+// ── Desktop ────────────────────────────────────────────────────────────────
+@media (min-width: 640px) {
+  .login-inner {
+    padding: 48px 40px 48px;
+    justify-content: center;
   }
 
-  .auth-brand-panel {
-    padding: 40px 24px 28px;
-    // Add safe area inset for notch
-    padding-top: calc(env(safe-area-inset-top, 32px) + 24px);
-
-    &::before {
-      width: 300px;
-      height: 300px;
-      top: -80px;
-      right: -60px;
-    }
-
-    &::after {
-      width: 220px;
-      height: 220px;
-      bottom: -60px;
-      left: -50px;
-    }
+  .login-brand {
+    margin-bottom: 48px;
   }
 
-  .brand-logo {
-    margin-bottom: var(--sp-5);
-  }
-
-  .brand-logo-mark {
-    width: 44px;
-    height: 44px;
-  }
-
-  .brand-title {
-    font-size: 1.625rem;
-    margin-bottom: var(--sp-1);
-  }
-
-  // Form panel becomes a floating card over the dark bg
-  .auth-form-panel {
-    flex: 1;
-    padding: 0;
-    background: transparent;
-    align-items: flex-start;
-  }
-
-  .auth-form-wrapper {
-    max-width: none;
-    width: 100%;
-    background: var(--bg);
-    border-radius: 28px 28px 0 0;
-    padding: 32px 24px calc(env(safe-area-inset-bottom, 0px) + 28px);
-    box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.25);
-    animation: slideUp 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
-  }
-
-  @keyframes slideUp {
-    from { transform: translateY(40px); opacity: 0; }
-    to   { transform: translateY(0); opacity: 1; }
-  }
-
-  .auth-heading {
-    margin-bottom: var(--sp-6);
-
-    h2 { font-size: 1.5rem; }
+  .login-hero {
+    margin-top: 0;
   }
 }

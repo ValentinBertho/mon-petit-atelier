@@ -1,128 +1,98 @@
-<div class="auth-split">
-  <!-- Left panel — Brand -->
-  <div class="auth-brand-panel">
-    <div class="brand-content">
+<div class="login-page">
+  <!-- Blueprint decorative background -->
+  <app-blueprint-bg></app-blueprint-bg>
 
-      <!-- Logo -->
-      <div class="brand-logo">
-        <img src="assets/images/logo.png" alt="Mon Petit Atelier" class="brand-logo-img" />
+  <div class="login-inner">
+
+    <!-- ─ Brand mark ─ -->
+    <div class="login-brand">
+      <div class="login-brand-mark" aria-hidden="true">m</div>
+      <div>
+        <div class="login-brand-name">Mon Petit Atelier</div>
+        <div class="login-brand-sub">Gestion d'atelier</div>
       </div>
-
-      <h1 class="brand-title">Gérez votre atelier avec précision</h1>
-      <p class="brand-tagline">Tout ce dont vous avez besoin pour piloter votre garage, de la prise de RDV à la facturation.</p>
-
-      <div class="brand-features">
-        <div class="brand-feature">
-          <span class="brand-feature-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
-            </svg>
-          </span>
-          Prise de rendez-vous en ligne
-        </div>
-        <div class="brand-feature">
-          <span class="brand-feature-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
-            </svg>
-          </span>
-          Gestion des ordres de réparation
-        </div>
-        <div class="brand-feature">
-          <span class="brand-feature-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
-            </svg>
-          </span>
-          Devis et facturation intégrés
-        </div>
-        <div class="brand-feature">
-          <span class="brand-feature-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
-            </svg>
-          </span>
-          Tableau de bord en temps réel
-        </div>
-      </div>
-
-      <!-- Lien présentation produit -->
-      <a href="/docs/PRESENTATION-CLIENT.html" target="_blank" rel="noopener" class="brand-presentation-link">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
-          <line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
-        </svg>
-        Voir la présentation produit
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" style="margin-left:auto; opacity:.6">
-          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
-        </svg>
-      </a>
-
     </div>
-  </div>
 
-  <!-- Right panel — Form -->
-  <div class="auth-form-panel">
-    <div class="auth-form-wrapper">
-
-      <div class="auth-heading">
-        <h2>Bon retour 👋</h2>
-        <p>Connectez-vous pour accéder à votre espace</p>
+    <!-- ─ Hero copy ─ -->
+    <div class="login-hero">
+      <div class="label-eyebrow login-version">
+        <span class="login-version-line" aria-hidden="true"></span>
+        v1.24
       </div>
-
-      <!-- Error alert -->
-      <div class="alert alert-danger" *ngIf="error">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
-        </svg>
-        <span>{{ error }}</span>
-      </div>
-
-      <!-- Form -->
-      <form (ngSubmit)="login()">
-        <div class="form-group">
-          <label for="email">Adresse email</label>
-          <input
-            id="email"
-            type="email"
-            class="form-control"
-            [(ngModel)]="email"
-            name="email"
-            placeholder="vous@exemple.com"
-            autocomplete="email"
-            required
-          />
-        </div>
-
-        <div class="form-group">
-          <div class="form-label-row">
-            <label for="password">Mot de passe</label>
-            <a routerLink="/auth/forgot-password" class="forgot-link">Mot de passe oublié ?</a>
-          </div>
-          <input
-            id="password"
-            type="password"
-            class="form-control"
-            [(ngModel)]="password"
-            name="password"
-            placeholder="Votre mot de passe"
-            autocomplete="current-password"
-            required
-          />
-        </div>
-
-        <div class="auth-submit">
-          <button type="submit" class="btn btn-primary btn-lg btn-block" [disabled]="loading">
-            <span class="spinner spinner-sm" *ngIf="loading"></span>
-            {{ loading ? 'Connexion en cours...' : 'Se connecter' }}
-          </button>
-        </div>
-      </form>
-
-      <div class="auth-footer">
-        <p>Pas encore de compte ? <a routerLink="/inscription">S'inscrire gratuitement</a></p>
-      </div>
-
+      <h1 class="display-lg login-title">
+        Bon retour<br>
+        à l'atelier<span class="login-title-dot">.</span>
+      </h1>
+      <p class="login-sub">
+        Vos rendez-vous, vos clients et vos véhicules dans un seul outil.
+      </p>
     </div>
+
+    <!-- ─ Form ─ -->
+    <form class="login-form" (ngSubmit)="login()">
+
+      @if (error) {
+        <div class="login-error" role="alert">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
+          </svg>
+          <span>{{ error }}</span>
+        </div>
+      }
+
+      <!-- Email -->
+      <div class="login-input-wrap">
+        <div class="login-input-top">
+          <label for="login-email" class="login-input-label">Adresse e-mail</label>
+        </div>
+        <input
+          id="login-email"
+          type="email"
+          class="login-field"
+          [(ngModel)]="email"
+          name="email"
+          placeholder="marc@atelier-saintdenis.fr"
+          autocomplete="email"
+          required
+        />
+      </div>
+
+      <!-- Password -->
+      <div class="login-input-wrap">
+        <div class="login-input-top">
+          <label for="login-password" class="login-input-label">Mot de passe</label>
+          <a routerLink="/auth/forgot-password" class="login-forgot">Oublié ?</a>
+        </div>
+        <input
+          id="login-password"
+          type="password"
+          class="login-field login-field--password"
+          [(ngModel)]="password"
+          name="password"
+          autocomplete="current-password"
+          required
+        />
+      </div>
+
+      <!-- CTA -->
+      <button type="submit" class="btn btn-primary login-submit" [disabled]="loading">
+        @if (loading) {
+          <span class="spinner spinner-sm" aria-hidden="true"></span>
+        }
+        {{ loading ? 'Connexion…' : 'Se connecter' }}
+        @if (!loading) {
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+          </svg>
+        }
+      </button>
+    </form>
+
+    <!-- ─ Footer ─ -->
+    <div class="login-footer">
+      Pas encore membre ?
+      <a routerLink="/inscription" class="login-signup-link">Demander un accès</a>
+    </div>
+
   </div>
 </div>
