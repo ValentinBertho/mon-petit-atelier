@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { switchMap } from 'rxjs';
+import { QRCodeModule } from 'angularx-qrcode';
 import { InvoiceService } from '../../../core/services/invoice.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { GarageService } from '../../../core/services/garage.service';
@@ -15,11 +16,17 @@ import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/
 import { InternalNotesComponent } from '../../../shared/components/internal-notes/internal-notes.component';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { MessageTemplateService } from '../../../core/services/message-template.service';
+import { PerfEdgeComponent } from '../../../shared/illustrations/perf-edge.component';
 
 @Component({
   selector: 'app-invoice-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, SpinnerComponent, ModalComponent, BreadcrumbComponent, InternalNotesComponent],
+  imports: [
+    CommonModule, FormsModule, RouterLink,
+    QRCodeModule,
+    SpinnerComponent, ModalComponent, BreadcrumbComponent, InternalNotesComponent,
+    PerfEdgeComponent,
+  ],
   templateUrl: './invoice-detail.component.html',
   styleUrl: './invoice-detail.component.scss'
 })
@@ -423,5 +430,55 @@ export class InvoiceDetailComponent implements OnInit {
     this.showPdfPreview = false;
     if (this.rawPdfBlobUrl) { URL.revokeObjectURL(this.rawPdfBlobUrl); this.rawPdfBlobUrl = null; }
     this.pdfPreviewUrl = null;
+  }
+
+  getGarageInitial(): string {
+    return this.garage?.name?.charAt(0).toUpperCase() || '?';
+  }
+
+  formatShortDate(dateStr: string): string {
+    if (!dateStr) return '';
+    const d = new Date(dateStr);
+    return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  }
+
+  formatAmount(value: number | null | undefined): string {
+    if (value == null) return '0,00';
+    return value.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  formatGrandTotal(): string {
+    if (!this.invoice) return '0,00';
+    const amount = this.invoice.status === 'PARTIALLY_PAID'
+      ? this.remainingAmount
+      : this.invoice.totalTtc;
+    return this.formatAmount(amount);
+  }
+
+  formatPaymentMethod(method: string): string {
+    const map: Record<string, string> = {
+      CB: 'Carte bancaire',
+      VIREMENT: 'Virement',
+      ESPECES: 'Espèces',
+      CHEQUE: 'Chèque',
+    };
+    return map[method] || method;
+  }
+
+  isOverdue(dateStr: string): boolean {
+    if (!dateStr) return false;
+    return new Date(dateStr) < new Date(new Date().toDateString());
+  }
+
+  getStatusPillClass(status: string): string {
+    const map: Record<string, string> = {
+      DRAFT: 'pill-draft',
+      ISSUED: 'pill-issued',
+      PAID: 'pill-paid',
+      PARTIALLY_PAID: 'pill-partial',
+      OVERDUE: 'pill-overdue',
+      CANCELLED: 'pill-cancelled',
+    };
+    return map[status] || '';
   }
 }
