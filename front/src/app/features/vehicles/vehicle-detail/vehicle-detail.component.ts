@@ -1,4 +1,17 @@
 import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { VehicleService } from '../../../core/services/vehicle.service';
+import { RepairOrderService } from '../../../core/services/repair-order.service';
+import { AuthService } from '../../../core/services/auth.service';
+import { Vehicle } from '../../../core/models/vehicle.model';
+import { RepairOrder } from '../../../core/models/repair-order.model';
+import { InternalNotesComponent } from '../../../shared/components/internal-notes/internal-notes.component';
+import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/breadcrumb/breadcrumb.component';
+import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
+import { CarSideComponent } from '../../../shared/illustrations/car-side.component';
+import { KmGaugeComponent } from '../../../shared/illustrations/km-gauge.component';
+import { avatarTone } from '../../../shared/utils/avatar-tone';
 
 interface TimelineEvent {
   type: 'repair' | 'appointment' | 'invoice';
@@ -11,21 +24,14 @@ interface TimelineEvent {
   meta?: string;
 }
 
-import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { VehicleService } from '../../../core/services/vehicle.service';
-import { RepairOrderService } from '../../../core/services/repair-order.service';
-import { AuthService } from '../../../core/services/auth.service';
-import { Vehicle } from '../../../core/models/vehicle.model';
-import { RepairOrder } from '../../../core/models/repair-order.model';
-
-import { InternalNotesComponent } from '../../../shared/components/internal-notes/internal-notes.component';
-import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/breadcrumb/breadcrumb.component';
-
 @Component({
   selector: 'app-vehicle-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, InternalNotesComponent, BreadcrumbComponent],
+  imports: [
+    CommonModule, RouterLink,
+    InternalNotesComponent, BreadcrumbComponent,
+    SpinnerComponent, CarSideComponent, KmGaugeComponent,
+  ],
   templateUrl: './vehicle-detail.component.html',
   styleUrls: ['./vehicle-detail.component.scss']
 })
@@ -47,8 +53,8 @@ export class VehicleDetailComponent implements OnInit {
     }
     return items;
   }
-  history: any = { appointments: [], repairOrders: [], invoices: [] };
 
+  history: any = { appointments: [], repairOrders: [], invoices: [] };
   loading = true;
   loadingHistory = false;
   error = '';
@@ -95,12 +101,11 @@ export class VehicleDetailComponent implements OnInit {
           new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
         );
         this.loadingHistory = false;
-        this.vehicleService.getVehicleHistory(this.garageId, this.vehicleId).subscribe({ next: (h) => this.history = h });
+        this.vehicleService.getVehicleHistory(this.garageId, this.vehicleId).subscribe({
+          next: (h) => this.history = h
+        });
       },
-      error: (err) => {
-        console.error('Error loading repair orders:', err);
-        this.loadingHistory = false;
-      }
+      error: () => { this.loadingHistory = false; }
     });
   }
 
@@ -110,31 +115,82 @@ export class VehicleDetailComponent implements OnInit {
     if (!confirm(`Archiver le véhicule "${vehicleInfo}" ? Il sera masqué de votre liste et pourra être restauré.`)) return;
 
     this.vehicleService.archiveVehicle(this.garageId, this.vehicleId).subscribe({
-      next: () => {
-        this.router.navigate(['/vehicles']);
-      },
-      error: () => {
-        this.error = 'Impossible d\'archiver ce véhicule.';
-      }
+      next: () => this.router.navigate(['/vehicles']),
+      error: () => { this.error = 'Impossible d\'archiver ce véhicule.'; }
     });
   }
+
+  // ── Display helpers ───────────────────────────────────────────────────────
 
   formatDate(dateStr: string): string {
     if (!dateStr) return '-';
     return new Date(dateStr).toLocaleDateString('fr-FR', {
-      day: '2-digit',
-      month: 'long',
-      year: 'numeric'
+      day: '2-digit', month: 'long', year: 'numeric'
     });
   }
 
   formatShortDate(dateStr: string): string {
     if (!dateStr) return '-';
     return new Date(dateStr).toLocaleDateString('fr-FR', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric'
+      day: '2-digit', month: '2-digit', year: 'numeric'
     });
+  }
+
+  isOverdue(dateStr: string): boolean {
+    if (!dateStr) return false;
+    return new Date(dateStr) < new Date();
+  }
+
+  /** "FR · Diesel · 2021" */
+  getVehicleEyebrow(): string {
+    const parts: string[] = [];
+    if (this.vehicle?.registrationNumber) parts.push('FR');
+    if (this.vehicle?.fuelType) parts.push(this.vehicle.fuelType);
+    if (this.vehicle?.year) parts.push(String(this.vehicle.year));
+    return parts.join(' · ');
+  }
+
+  /** e.g. "GT Line — 1.5 BlueHDi" from notes or empty */
+  getVehicleVariant(): string {
+    return '';
+  }
+
+  /** Mileage pct: 200 000 km = 100% */
+  getMileagePct(): number {
+    const km = this.vehicle?.mileage || 0;
+    return Math.min(1, km / 200000);
+  }
+
+  /** Car color: neutral blue-grey (no color data in model) */
+  getCarColor(): string {
+    return '#3D5167';
+  }
+
+  getOwnerInitials(): string {
+    const name = this.vehicle?.clientFullName?.trim() || '';
+    const parts = name.split(/\s+/);
+    return parts.length >= 2
+      ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+      : name.substring(0, 2).toUpperCase() || '?';
+  }
+
+  getOwnerToneClass(): string {
+    const seed = this.vehicle?.clientId || this.vehicle?.clientFullName || '';
+    return `avatar-${avatarTone(seed)}`;
+  }
+
+  getStatusLabel(status: string): string {
+    const map: Record<string, string> = {
+      DRAFT: 'Brouillon',
+      PENDING: 'En attente',
+      IN_PROGRESS: 'En cours',
+      WAITING_PARTS: 'Attente pièces',
+      COMPLETED: 'Terminé',
+      INVOICED: 'Facturé',
+      CANCELLED: 'Annulé',
+      CONFIRMED: 'Confirmé',
+    };
+    return map[status] || status;
   }
 
   get timeline(): TimelineEvent[] {
@@ -144,8 +200,8 @@ export class VehicleDetailComponent implements OnInit {
       events.push({
         type: 'repair',
         date: ro.createdAt,
-        title: `OR ${ro.orderNumber}`,
-        subtitle: ro.description || '',
+        title: ro.description || `OR ${ro.orderNumber}`,
+        subtitle: ro.status,
         status: ro.status,
         link: ['/repair-orders', ro.id],
         amount: ro.totalAmount,
@@ -177,31 +233,22 @@ export class VehicleDetailComponent implements OnInit {
     return events.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   }
 
-  isOverdue(dateStr: string): boolean {
-    if (!dateStr) return false;
-    return new Date(dateStr) < new Date();
+  /** Sum of amounts from last 12 months for the logbook header */
+  get timelineTotal(): number {
+    const cutoff = new Date();
+    cutoff.setFullYear(cutoff.getFullYear() - 1);
+    return this.timeline
+      .filter(e => new Date(e.date) >= cutoff && e.amount != null)
+      .reduce((sum, e) => sum + (e.amount || 0), 0);
   }
 
   getStatusClass(status: string): string {
-    const statusMap: { [key: string]: string } = {
-      'DRAFT': 'status-draft',
-      'IN_PROGRESS': 'status-in-progress',
-      'COMPLETED': 'status-completed',
-      'CANCELLED': 'status-cancelled'
+    const map: Record<string, string> = {
+      DRAFT: 'status-draft',
+      IN_PROGRESS: 'status-in-progress',
+      COMPLETED: 'status-completed',
+      CANCELLED: 'status-cancelled'
     };
-    return statusMap[status] || 'status-default';
-  }
-
-  getStatusLabel(status: string): string {
-    const statusLabels: { [key: string]: string } = {
-      'DRAFT': 'Brouillon',
-      'PENDING': 'En attente',
-      'IN_PROGRESS': 'En cours',
-      'WAITING_PARTS': 'Attente pièces',
-      'COMPLETED': 'Terminé',
-      'INVOICED': 'Facturé',
-      'CANCELLED': 'Annulé'
-    };
-    return statusLabels[status] || status;
+    return map[status] || 'status-default';
   }
 }
