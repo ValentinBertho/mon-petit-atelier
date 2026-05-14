@@ -535,6 +535,6 @@ export class GarageSettingsComponent implements OnInit {
     link.click();
   }
 
-  trackById = (i: number, item: { id: string }) => item.id;
+  trackById = (i: number, item: any) => item?.id ?? i;
   trackByValue = (i: number, v: any) => v;
 }

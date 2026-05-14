@@ -260,6 +260,6 @@ export class GaragePageComponent implements OnInit, OnDestroy {
     this.router.navigate(['/garage', this.slug, 'book']);
   }
 
-  trackById = (i: number, item: { id: string }) => item.id;
+  trackById = (i: number, item: any) => item?.id ?? i;
   trackByValue = (i: number, v: any) => v;
 }

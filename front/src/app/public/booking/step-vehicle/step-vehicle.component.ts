@@ -173,5 +173,5 @@ export class StepVehicleComponent implements OnInit {
     this.router.navigate(['/garage', this.slug, 'book', 'slot']);
   }
 
-  trackById = (i: number, item: { id: string }) => item.id;
+  trackById = (i: number, item: any) => item?.id ?? i;
 }

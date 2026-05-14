@@ -265,6 +265,6 @@ export class AppointmentFormComponent implements OnInit {
     });
   }
 
-  trackById = (i: number, item: { id: string }) => item.id;
+  trackById = (i: number, item: any) => item?.id ?? i;
   trackByValue = (i: number, v: any) => v;
 }

@@ -96,5 +96,5 @@ export class NotificationsComponent implements OnInit {
     return date.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
   }
 
-  trackById = (i: number, item: { id: string }) => item.id;
+  trackById = (i: number, item: any) => item?.id ?? i;
 }

@@ -203,6 +203,6 @@ export class AvailabilitySettingsComponent implements OnInit {
     return this.days.find(d => d.dayOfWeek === dayOfWeek)?.active ?? false;
   }
 
-  trackById = (i: number, item: { id: string }) => item.id || i;
+  trackById = (i: number, item: any) => item?.id ?? i;
   trackByIndex = (i: number) => i;
 }

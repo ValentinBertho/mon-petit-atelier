@@ -293,5 +293,5 @@ export class AppComponent implements OnInit, OnDestroy {
     });
   }
 
-  trackById = (i: number, item: { id: string }) => item.id;
+  trackById = (i: number, item: any) => item?.id ?? i;
 }

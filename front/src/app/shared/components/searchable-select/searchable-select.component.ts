@@ -75,4 +75,6 @@ export class SearchableSelectComponent implements OnChanges {
       this.search = '';
     }
   }
+
+  trackById = (i: number, item: any) => item?.id ?? i;
 }
