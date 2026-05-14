@@ -75,11 +75,11 @@ $sidebar-width: 252px;
 .brand-text {
   font-size: 0.9375rem;
   font-weight: 700;
-  color: #F4F4F5;
+  color: var(--ink);
   letter-spacing: -0.025em;
   white-space: nowrap;
   overflow: hidden;
-  font-family: 'Poppins', sans-serif;
+  font-family: var(--font-display);
   line-height: 1.2;
 }
 
@@ -91,7 +91,7 @@ $sidebar-width: 252px;
 .brand-tagline {
   font-size: 0.625rem;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.35);
+  color: var(--ink-3);
   letter-spacing: 0.07em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -106,11 +106,11 @@ $sidebar-width: 252px;
   justify-content: center;
   width: 30px;
   height: 30px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--paper-sunk);
   border: none;
   border-radius: 8px;
   cursor: pointer;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--ink-3);
   flex-shrink: 0;
   transition: background 140ms ease, color 140ms ease;
 
@@ -124,8 +124,8 @@ $sidebar-width: 252px;
   }
 
   &:hover {
-    background: rgba(255, 255, 255, 0.14);
-    color: rgba(255, 255, 255, 0.9);
+    background: var(--line);
+    color: var(--ink);
   }
 }
 
@@ -137,13 +137,13 @@ $sidebar-width: 252px;
   overflow-x: hidden;
 
   &::-webkit-scrollbar { width: 2px; }
-  &::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 2px; }
+  &::-webkit-scrollbar-thumb { background: var(--line); border-radius: 2px; }
 }
 
 .nav-section-label {
   font-size: 0.5625rem;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.22);
+  color: var(--ink-4);
   text-transform: uppercase;
   letter-spacing: 0.12em;
   padding: 14px 10px 6px;
@@ -153,11 +153,11 @@ $sidebar-width: 252px;
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
+  gap: 11px;
+  padding: 9px 10px;
   color: var(--sidebar-text);
   text-decoration: none;
-  border-radius: 9px;
+  border-radius: 10px;
   margin-bottom: 1px;
   font-size: 0.8125rem;
   font-weight: 500;
@@ -165,8 +165,7 @@ $sidebar-width: 252px;
   position: relative;
   transition:
     background 140ms ease,
-    color 140ms ease,
-    transform 120ms ease;
+    color 140ms ease;
   cursor: pointer;
 
   .nav-icon {
@@ -176,8 +175,8 @@ $sidebar-width: 252px;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    opacity: 0.45;
-    transition: opacity 140ms ease, transform 140ms ease;
+    opacity: 0.5;
+    transition: opacity 140ms ease;
 
     svg {
       width: 17px;
@@ -199,7 +198,7 @@ $sidebar-width: 252px;
   .nav-badge {
     font-size: 0.625rem;
     font-weight: 700;
-    background: var(--primary);
+    background: var(--orange);
     color: #fff;
     padding: 1px 6px;
     border-radius: 99px;
@@ -210,13 +209,9 @@ $sidebar-width: 252px;
 
   &:hover {
     background: var(--sidebar-hover);
-    color: #E4E4E7;
-    transform: translateX(1px);
+    color: var(--ink);
 
-    .nav-icon {
-      opacity: 0.8;
-      transform: scale(1.05);
-    }
+    .nav-icon { opacity: 0.8; }
   }
 
   &.active {
@@ -237,7 +232,6 @@ $sidebar-width: 252px;
       width: 3px;
       border-radius: 0 3px 3px 0;
       background: var(--sidebar-active-indicator);
-      box-shadow: 0 0 10px rgba(232, 83, 26, 0.55);
     }
   }
 }
@@ -265,10 +259,10 @@ $sidebar-width: 252px;
   margin-top: 6px;
   padding: 9px 10px;
   border: none;
-  border-radius: 9px;
-  background: rgba(239, 68, 68, 0.08);
-  color: #FCA5A5;
-  font-family: inherit;
+  border-radius: 10px;
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  font-family: var(--font-ui);
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
@@ -286,8 +280,8 @@ $sidebar-width: 252px;
   }
 
   &:hover {
-    background: rgba(239, 68, 68, 0.18);
-    color: #F87171;
+    background: var(--danger-border);
+    color: var(--danger-text);
   }
 }
 
@@ -302,15 +296,15 @@ $sidebar-width: 252px;
 
 .sidebar-legal-link {
   font-size: 0.72rem;
-  color: rgba(255,255,255,0.35);
+  color: var(--ink-3);
   text-decoration: none;
   transition: color 0.15s;
 
-  &:hover { color: rgba(255,255,255,0.7); }
+  &:hover { color: var(--ink); }
 }
 
 .sidebar-legal-sep {
-  color: rgba(255,255,255,0.2);
+  color: var(--ink-4);
   font-size: 0.72rem;
 }
 
@@ -332,16 +326,17 @@ $sidebar-width: 252px;
 .user-avatar {
   width: 32px;
   height: 32px;
-  border-radius: 9px;
-  background: linear-gradient(135deg, var(--primary) 0%, #FF7A45 100%);
+  border-radius: 50%;
+  background: var(--orange-tint);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   font-size: 0.75rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--orange-ink);
   letter-spacing: -0.02em;
+  border: 1.5px solid var(--paper-2);
 }
 
 .user-details {
@@ -351,7 +346,7 @@ $sidebar-width: 252px;
   .user-name {
     font-size: 0.8125rem;
     font-weight: 600;
-    color: #E4E4E7;
+    color: var(--ink);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -361,7 +356,7 @@ $sidebar-width: 252px;
 
   .user-role {
     font-size: 0.5625rem;
-    color: rgba(255, 255, 255, 0.28);
+    color: var(--ink-3);
     white-space: nowrap;
     text-transform: uppercase;
     letter-spacing: 0.07em;
@@ -397,8 +392,8 @@ $sidebar-width: 252px;
   }
 
   &:hover {
-    color: #FCA5A5;
-    background: rgba(239, 68, 68, 0.12);
+    color: var(--danger-text);
+    background: var(--danger-bg);
   }
 }
 
@@ -409,11 +404,11 @@ $sidebar-width: 252px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 54px;
-  min-height: 54px;
+  height: 64px;
+  min-height: 64px;
   padding: 0 24px;
-  background: var(--bg-raised);
-  border-bottom: 1px solid var(--border);
+  background: var(--paper-2);
+  border-bottom: 1px solid var(--line);
   z-index: 100;
   gap: 12px;
   flex-shrink: 0;
@@ -457,9 +452,9 @@ $sidebar-width: 252px;
   display: none;
   font-size: 1rem;
   font-weight: 700;
-  color: var(--text);
+  color: var(--ink);
   letter-spacing: -0.025em;
-  font-family: 'Poppins', sans-serif;
+  font-family: var(--font-display);
 }
 
 .header-right {
@@ -533,10 +528,10 @@ $sidebar-width: 252px;
   top: calc(100% + 10px);
   right: 0;
   width: 360px;
-  background: #fff;
-  border: 1.5px solid #E5E7EB;
+  background: var(--paper-2);
+  border: 1.5px solid var(--line);
   border-radius: 14px;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.06);
+  box-shadow: var(--shadow-md);
   z-index: 9999;
   overflow: hidden;
   animation: panelFadeIn 0.15s ease;
@@ -557,24 +552,24 @@ $sidebar-width: 252px;
   align-items: center;
   justify-content: space-between;
   padding: 14px 16px 12px;
-  border-bottom: 1px solid #F3F4F6;
+  border-bottom: 1px solid var(--line);
 }
 .notif-panel-title {
   font-size: 14px;
   font-weight: 700;
-  color: #111827;
+  color: var(--ink);
 }
 .notif-mark-all {
   background: none;
   border: none;
   font-size: 12px;
   font-weight: 600;
-  color: #E8531A;
+  color: var(--orange);
   cursor: pointer;
   padding: 2px 6px;
   border-radius: 5px;
   transition: background 0.1s;
-  &:hover { background: #FFF4EE; }
+  &:hover { background: var(--orange-wash); }
 }
 
 .notif-panel-empty {
@@ -583,7 +578,7 @@ $sidebar-width: 252px;
   align-items: center;
   gap: 8px;
   padding: 32px 20px;
-  color: #9CA3AF;
+  color: var(--ink-3);
   svg { width: 32px; height: 32px; }
   p { font-size: 13px; }
 }
@@ -597,13 +592,13 @@ $sidebar-width: 252px;
   align-items: flex-start;
   gap: 10px;
   padding: 12px 16px;
-  border-bottom: 1px solid #F9FAFB;
+  border-bottom: 1px solid var(--paper-sunk);
   cursor: pointer;
   transition: background 0.12s;
   position: relative;
 
-  &:hover { background: #FAFAFA; }
-  &.unread { background: #FFFBF5; }
+  &:hover { background: var(--paper-sunk); }
+  &.unread { background: var(--orange-wash); }
   &:last-child { border-bottom: none; }
 }
 .notif-item-icon {
@@ -620,7 +615,7 @@ $sidebar-width: 252px;
 .notif-item-title {
   font-size: 13px;
   font-weight: 600;
-  color: #111827;
+  color: var(--ink);
   margin-bottom: 2px;
   white-space: nowrap;
   overflow: hidden;
@@ -628,7 +623,7 @@ $sidebar-width: 252px;
 }
 .notif-item-msg {
   font-size: 12px;
-  color: #4B5563;
+  color: var(--ink-2);
   line-height: 1.4;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -637,13 +632,13 @@ $sidebar-width: 252px;
 }
 .notif-item-time {
   font-size: 11px;
-  color: #9CA3AF;
+  color: var(--ink-3);
   margin-top: 4px;
 }
 .notif-item-dot {
   width: 8px;
   height: 8px;
-  background: #E8531A;
+  background: var(--orange);
   border-radius: 50%;
   flex-shrink: 0;
   margin-top: 6px;
@@ -651,21 +646,21 @@ $sidebar-width: 252px;
 
 .notif-panel-footer {
   padding: 10px 16px;
-  border-top: 1px solid #F3F4F6;
+  border-top: 1px solid var(--line);
   text-align: center;
 }
 .notif-see-all {
   width: 100%;
   padding: 8px;
   background: none;
-  border: 1.5px solid #E5E7EB;
+  border: 1.5px solid var(--line);
   border-radius: 8px;
   font-size: 13px;
   font-weight: 600;
-  color: #374151;
+  color: var(--ink);
   cursor: pointer;
   transition: all 0.12s;
-  &:hover { background: #F9FAFB; border-color: #D1D5DB; }
+  &:hover { background: var(--paper); border-color: var(--line-strong); }
 }
 
 // User button in header
@@ -698,16 +693,17 @@ $sidebar-width: 252px;
   .header-avatar {
     width: 30px;
     height: 30px;
-    border-radius: 8px;
-    background: linear-gradient(135deg, var(--primary) 0%, #FF7A45 100%);
+    border-radius: 50%;
+    background: var(--orange-tint);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 0.6875rem;
     font-weight: 700;
-    color: #fff;
+    color: var(--orange-ink);
     letter-spacing: -0.02em;
     flex-shrink: 0;
+    border: 1.5px solid var(--line);
   }
 
   .header-user-name {
@@ -850,18 +846,16 @@ $sidebar-width: 252px;
   bottom: 0;
   left: 0;
   right: 0;
-  height: calc(62px + env(safe-area-inset-bottom, 0px));
+  height: calc(72px + env(safe-area-inset-bottom, 0px));
   padding-bottom: env(safe-area-inset-bottom, 0px);
   z-index: 300;
 
-  // Glass morphism
-  background: rgba(255, 255, 255, 0.93);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border-top: 1px solid rgba(0, 0, 0, 0.07);
-  box-shadow:
-    0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 -8px 32px rgba(0, 0, 0, 0.07);
+  // Glass morphism — warm ivory
+  background: rgba(251, 247, 241, 0.85);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -1px 0 rgba(40, 25, 10, 0.04), 0 -8px 32px rgba(40, 25, 10, 0.06);
 
   flex-direction: row;
   align-items: stretch;
@@ -879,8 +873,8 @@ $sidebar-width: 252px;
   padding: 8px 4px 6px;
   border: none;
   background: none;
-  color: #A0A9B8;
-  font-family: inherit;
+  color: var(--ink-3);
+  font-family: var(--font-ui);
   cursor: pointer;
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
@@ -890,9 +884,7 @@ $sidebar-width: 252px;
 
   &:active { opacity: 0.7; }
 
-  &.bn-active {
-    color: var(--primary);
-  }
+  &.bn-active { color: var(--orange); }
 }
 
 // Icon container
@@ -907,7 +899,7 @@ $sidebar-width: 252px;
   transition: background 200ms var(--ease);
 
   .bn-active & {
-    background: rgba(232, 83, 26, 0.1);
+    background: var(--orange-wash);
   }
 }
 
@@ -958,9 +950,9 @@ $sidebar-width: 252px;
   right: 5px;
   width: 7px;
   height: 7px;
-  background: var(--danger);
+  background: var(--orange);
   border-radius: 50%;
-  border: 1.5px solid rgba(255, 255, 255, 0.93);
+  border: 1.5px solid rgba(251, 247, 241, 0.93);
   z-index: 2;
   animation: pulse-dot 2s ease-in-out infinite;
 }
@@ -983,16 +975,13 @@ $sidebar-width: 252px;
 .bn-fab-circle {
   width: 52px;
   height: 52px;
-  border-radius: 50%;
-  background: linear-gradient(145deg, #FF6B3D 0%, var(--primary) 50%, #CC4414 100%);
+  border-radius: 18px;
+  background: var(--orange);
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow:
-    0 6px 20px rgba(232, 83, 26, 0.45),
-    0 2px 6px rgba(232, 83, 26, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  box-shadow: var(--shadow-colored), inset 0 1px 0 rgba(255,255,255,0.20);
   margin-bottom: 4px;
   transition:
     transform 200ms var(--ease-spring),
@@ -1005,12 +994,11 @@ $sidebar-width: 252px;
     transition: transform 200ms var(--ease-spring);
   }
 
-  // Subtle glow ring
   &::after {
     content: '';
     position: absolute;
     inset: -3px;
-    border-radius: 50%;
+    border-radius: 20px;
     background: transparent;
     border: 1.5px solid rgba(232, 83, 26, 0.2);
     opacity: 0;
@@ -1020,17 +1008,12 @@ $sidebar-width: 252px;
 
 .bn-fab-item:active .bn-fab-circle {
   transform: scale(0.91);
-  box-shadow:
-    0 3px 10px rgba(232, 83, 26, 0.35),
-    0 1px 3px rgba(232, 83, 26, 0.2);
+  box-shadow: 0 3px 10px rgba(232, 83, 26, 0.30);
 }
 
 .bn-fab-item:hover .bn-fab-circle {
   transform: translateY(-2px) scale(1.03);
-  box-shadow:
-    0 10px 28px rgba(232, 83, 26, 0.5),
-    0 4px 8px rgba(232, 83, 26, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  box-shadow: var(--shadow-colored);
 
   &::after { opacity: 1; }
 }
@@ -1099,7 +1082,7 @@ $sidebar-width: 252px;
 
   // Contenu : le top-header gère le safe-area-top, bottom-nav gère le bas
   .main-content {
-    padding: 16px 16px calc(62px + env(safe-area-inset-bottom, 0px) + 48px);
+    padding: 16px 16px calc(72px + env(safe-area-inset-bottom, 0px) + 48px);
     overflow-x: clip;
   }
 
@@ -1122,25 +1105,21 @@ $sidebar-width: 252px;
   width: calc(100% - 16px);
   margin: 4px 8px 0;
   padding: 7px 10px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 9px;
-  color: rgba(255, 255, 255, 0.45);
+  background: var(--paper-sunk);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink-3);
   font-size: 0.8125rem;
   font-weight: 500;
   cursor: pointer;
   transition: background 140ms ease, color 140ms ease;
   text-align: left;
 
-  svg {
-    flex-shrink: 0;
-    opacity: 0.6;
-  }
+  svg { flex-shrink: 0; }
 
   &:hover {
-    background: rgba(255, 255, 255, 0.1);
-    color: rgba(255, 255, 255, 0.75);
-    svg { opacity: 1; }
+    background: var(--line);
+    color: var(--ink);
   }
 }
 

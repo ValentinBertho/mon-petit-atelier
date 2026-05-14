@@ -257,32 +257,57 @@ a {
 // Cards
 // ---------------------------------------------------------------------------
 .card {
-  background: var(--bg-raised);
-  border: 1px solid var(--border);
+  background: var(--paper-2);
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  padding: var(--sp-5) var(--sp-6);
+  padding: 20px;
   margin-bottom: var(--sp-4);
-  transition:
-    box-shadow var(--duration) var(--ease),
-    border-color var(--duration) var(--ease),
-    transform var(--duration) var(--ease);
 
   &.card-hover {
     cursor: pointer;
-    &:hover {
-      box-shadow: var(--shadow-md);
-      transform: translateY(-2px);
-    }
+    transition: box-shadow var(--duration) var(--ease), transform var(--duration) var(--ease);
+    &:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
   }
 
   &.card-interactive {
     cursor: pointer;
+    transition: border-color var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
     &:hover {
-      border-color: var(--primary);
+      border-color: var(--orange);
       box-shadow: var(--shadow-sm), 0 0 0 3px var(--primary-ring);
     }
     &:active { transform: scale(0.995); }
   }
+}
+
+.card-night {
+  background: var(--night);
+  color: var(--night-text);
+  border-radius: var(--radius-xl);
+  border: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.ticket {
+  background: var(--paper-2);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  position: relative;
+}
+
+.ticket-dash {
+  border-top: 1.5px dashed var(--line-strong);
+  position: relative;
+
+  &::before, &::after {
+    content: ''; position: absolute; top: -10px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--canvas);
+    border: 1px solid var(--line);
+  }
+  &::before { left: -10px; }
+  &::after  { right: -10px; }
 }
 
 .card-header {
@@ -315,47 +340,39 @@ a {
 }
 
 // ---------------------------------------------------------------------------
-// Buttons — confident, tactile
+// Buttons — pill shape, confident, tactile
 // ---------------------------------------------------------------------------
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--sp-2);
-  min-height: 40px;
-  padding: 9px 16px;
+  gap: 8px;
+  height: 48px;
+  padding: 0 22px;
   border: 1px solid transparent;
-  border-radius: var(--radius);
-  font-family: inherit;
-  font-size: var(--text-sm);
+  border-radius: var(--radius-full);
+  font-family: var(--font-ui);
+  font-size: 15px;
   font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.005em;
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
-  position: relative;
-  overflow: hidden;
-  transition:
-    background var(--duration-fast) var(--ease),
-    color var(--duration-fast) var(--ease),
-    border-color var(--duration-fast) var(--ease),
-    box-shadow var(--duration-fast) var(--ease),
-    transform var(--duration-fast) var(--ease),
-    opacity var(--duration-fast) var(--ease);
   user-select: none;
+  transition:
+    transform 120ms var(--ease),
+    background 160ms var(--ease),
+    color 160ms var(--ease),
+    box-shadow 160ms var(--ease);
 
   &:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: 2px solid var(--orange);
     outline-offset: 2px;
     box-shadow: var(--primary-glow);
   }
 
-  &:active:not(:disabled) {
-    transform: translateY(1px) scale(0.99);
-    box-shadow: none !important;
-  }
+  &:active:not(:disabled) { transform: scale(0.97); }
 
   &:disabled {
     opacity: 0.5;
@@ -363,44 +380,32 @@ a {
     pointer-events: none;
   }
 
-  svg {
-    flex-shrink: 0;
-  }
+  svg { flex-shrink: 0; }
 }
 
 .btn-primary {
-  background: var(--primary);
-  color: var(--text-on-primary);
-  border-color: var(--primary-hover);
-  box-shadow: 0 2px 6px rgba(232, 83, 26, 0.28), inset 0 1px 0 rgba(255,255,255,0.12);
+  background: var(--orange);
+  color: #fff;
+  box-shadow: var(--shadow-colored), inset 0 1px 0 rgba(255,255,255,0.18);
 
-  &:hover:not(:disabled) {
-    background: var(--primary-hover);
-    box-shadow: 0 4px 12px rgba(232, 83, 26, 0.35), inset 0 1px 0 rgba(255,255,255,0.10);
-  }
+  &:hover:not(:disabled) { background: var(--orange-deep); }
 }
 
 .btn-secondary {
-  background: var(--bg-raised);
-  color: var(--text);
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-xs);
+  background: var(--night);
+  color: var(--night-text);
 
-  &:hover:not(:disabled) {
-    background: var(--bg-sunken);
-    border-color: var(--border-strong);
-  }
+  &:hover:not(:disabled) { background: var(--night-2); }
 }
 
 .btn-danger {
   background: var(--danger);
   color: #fff;
-  border-color: #b91c1c;
-  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.24);
+  box-shadow: 0 2px 6px rgba(178, 56, 42, 0.28);
 
   &:hover:not(:disabled) {
-    background: #b91c1c;
-    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.32);
+    background: var(--danger-text);
+    box-shadow: 0 4px 12px rgba(178, 56, 42, 0.36);
   }
 }
 
@@ -409,33 +414,26 @@ a {
   color: var(--danger);
   border-color: var(--danger-border);
 
-  &:hover:not(:disabled) {
-    background: var(--danger-bg);
-  }
+  &:hover:not(:disabled) { background: var(--danger-bg); }
 }
 
 .btn-success {
   background: var(--success);
   color: #fff;
-  border-color: #065f46;
-  box-shadow: 0 2px 6px rgba(10, 138, 92, 0.28);
+  box-shadow: 0 2px 6px rgba(45, 106, 79, 0.28);
 
   &:hover:not(:disabled) {
-    background: #047857;
-    box-shadow: 0 4px 12px rgba(10, 138, 92, 0.36);
+    background: var(--success-text);
+    box-shadow: 0 4px 12px rgba(45, 106, 79, 0.36);
   }
 }
 
 .btn-ghost {
   background: transparent;
-  color: var(--text-secondary);
-  border-color: var(--border);
+  color: var(--ink);
+  border: 1.5px solid var(--line-strong);
 
-  &:hover:not(:disabled) {
-    background: var(--bg-sunken);
-    color: var(--text);
-    border-color: var(--border-strong);
-  }
+  &:hover:not(:disabled) { background: var(--paper); }
 }
 
 .btn-ghost.text-danger {
@@ -450,10 +448,9 @@ a {
 
 .btn-accent {
   background: var(--accent);
-  color: #111;
+  color: var(--night);
   border-color: var(--accent-hover);
   font-weight: 700;
-  box-shadow: 0 2px 6px rgba(245, 158, 11, 0.28);
 
   &:hover:not(:disabled) {
     background: var(--accent-hover);
@@ -461,40 +458,20 @@ a {
   }
 }
 
-.btn-sm {
-  min-height: 34px;
-  padding: 6px 12px;
-  font-size: var(--text-xs);
-  border-radius: var(--radius-sm);
-}
-
-.btn-lg {
-  min-height: 50px;
-  padding: 13px 22px;
-  font-size: var(--text-md);
-  border-radius: var(--radius-md);
-}
-
-.btn-xl {
-  min-height: 56px;
-  padding: 15px 28px;
-  font-size: var(--text-lg);
-  border-radius: var(--radius-md);
-}
+.btn-sm { height: 36px; padding: 0 14px; font-size: 13px; }
+.btn-lg { height: 56px; padding: 0 28px; font-size: 16px; }
+.btn-xl { height: 60px; padding: 0 32px; font-size: var(--text-lg); }
 
 .btn-icon {
-  min-height: 36px;
-  min-width: 36px;
-  padding: 6px;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius);
+  width: 44px; height: 44px;
+  padding: 0;
+  border-radius: var(--radius-full);
+  background: var(--paper-2);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
 
-  &.btn-sm {
-    width: 30px; height: 30px;
-    min-width: 30px; min-height: 30px;
-    padding: 4px;
-  }
+  &.btn-sm { width: 36px; height: 36px; }
 }
 
 .btn-block { width: 100%; }
@@ -517,13 +494,13 @@ a {
 
 .form-control {
   width: 100%;
-  padding: 9px 13px;
+  padding: 11px 15px;
   border: 1.5px solid var(--border);
   border-radius: var(--radius);
-  font-family: inherit;
-  font-size: var(--text-base);
-  color: var(--text);
-  background: var(--bg-raised);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  color: var(--ink);
+  background: var(--paper-2);
   line-height: 1.5;
   transition:
     border-color var(--duration-fast) var(--ease),
@@ -531,15 +508,15 @@ a {
 
   &:focus {
     outline: none;
-    border-color: var(--primary);
+    border-color: var(--orange);
     box-shadow: 0 0 0 3px var(--primary-ring);
   }
 
-  &::placeholder { color: var(--text-muted); }
+  &::placeholder { color: var(--ink-4); }
 
   &.ng-invalid.ng-touched {
     border-color: var(--danger);
-    &:focus { box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12); }
+    &:focus { box-shadow: 0 0 0 3px rgba(178, 56, 42, 0.15); }
   }
 }
 
@@ -640,180 +617,114 @@ table {
 }
 
 // ---------------------------------------------------------------------------
-// Badges — status pills with color-coded identity
+// Badges — status pills, warm-harmonized palette
 // ---------------------------------------------------------------------------
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 10px;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
   border-radius: var(--radius-full);
-  font-size: 0.6875rem;
+  font-size: 11.5px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  line-height: 1.6;
+  letter-spacing: -0.005em;
+  text-transform: none;
+  border: none;
   white-space: nowrap;
-  border: 1px solid transparent;
 
-  // Dot indicator prefix
   &::before {
     content: '';
-    display: inline-block;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
+    width: 6px; height: 6px; border-radius: 50%;
+    background: currentColor;
     flex-shrink: 0;
   }
+}
 
-  // Appointment statuses
-  &.badge-pending,
-  &.badge-PENDING {
-    background: var(--warning-bg);
-    color: var(--warning-text);
-    border-color: var(--warning-border);
-    &::before { background: var(--warning); }
-  }
+// Green — completed, confirmed, paid, accepted, invoiced
+.badge-confirmed, .badge-CONFIRMED,
+.badge-completed, .badge-COMPLETED,
+.badge-paid, .badge-PAID,
+.badge-accepted, .badge-ACCEPTED,
+.badge-invoiced, .badge-INVOICED {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
 
-  &.badge-confirmed,
-  &.badge-CONFIRMED {
-    background: #ECFEFF;
-    color: #155E75;
-    border-color: #A5F3FC;
-    &::before { background: #06B6D4; }
-  }
+// Amber — pending, waiting, partial
+.badge-pending, .badge-PENDING,
+.badge-waiting-parts, .badge-waiting_parts, .badge-WAITING_PARTS,
+.badge-partially-paid, .badge-partially_paid, .badge-PARTIALLY_PAID {
+  background: var(--warning-bg);
+  color: var(--warning-text);
 
-  &.badge-in-progress,
-  &.badge-in_progress,
-  &.badge-IN_PROGRESS {
-    background: var(--info-bg);
-    color: var(--info-text);
-    border-color: var(--info-border);
-    &::before { background: var(--info); }
+  &.badge-WAITING_PARTS::before,
+  &.badge-waiting-parts::before,
+  &.badge-waiting_parts::before {
+    animation: pulseDot 1.6s ease-in-out infinite;
   }
+}
 
-  &.badge-completed,
-  &.badge-COMPLETED {
-    background: var(--success-bg);
-    color: var(--success-text);
-    border-color: var(--success-border);
-    &::before { background: var(--success); }
-  }
+// Red — cancelled, refused, overdue
+.badge-cancelled, .badge-CANCELLED,
+.badge-refused, .badge-REFUSED,
+.badge-overdue, .badge-OVERDUE {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+}
 
-  &.badge-cancelled,
-  &.badge-CANCELLED {
-    background: var(--danger-bg);
-    color: var(--danger-text);
-    border-color: var(--danger-border);
-    &::before { background: var(--danger); }
-  }
+// Blue — in-progress, issued
+.badge-in-progress, .badge-in_progress, .badge-IN_PROGRESS,
+.badge-issued, .badge-ISSUED {
+  background: var(--info-bg);
+  color: var(--info-text);
+}
 
-  // Quote statuses
-  &.badge-draft,
-  &.badge-DRAFT {
-    background: var(--bg-sunken);
-    color: var(--text-secondary);
-    border-color: var(--border);
-    &::before { background: var(--border-strong); }
-  }
+// Plum — sent, credit note
+.badge-sent, .badge-SENT,
+.badge-CREDIT_NOTE {
+  background: #ECDDEC;
+  color: #6B3A6B;
+}
 
-  &.badge-sent,
-  &.badge-SENT {
-    background: #F5F3FF;
-    color: #5B21B6;
-    border-color: #DDD6FE;
-    &::before { background: #7C3AED; }
-  }
-
-  &.badge-accepted,
-  &.badge-ACCEPTED {
-    background: var(--success-bg);
-    color: var(--success-text);
-    border-color: var(--success-border);
-    &::before { background: var(--success); }
-  }
-
-  &.badge-refused,
-  &.badge-REFUSED {
-    background: var(--danger-bg);
-    color: var(--danger-text);
-    border-color: var(--danger-border);
-    &::before { background: var(--danger); }
-  }
-
-  &.badge-expired,
-  &.badge-EXPIRED {
-    background: var(--bg-sunken);
-    color: var(--text-muted);
-    border-color: var(--border);
-    &::before { background: var(--border-strong); }
-  }
-
-  // Invoice statuses
-  &.badge-issued,
-  &.badge-ISSUED {
-    background: var(--info-bg);
-    color: var(--info-text);
-    border-color: var(--info-border);
-    &::before { background: var(--info); }
-  }
-
-  &.badge-paid,
-  &.badge-PAID {
-    background: var(--success-bg);
-    color: var(--success-text);
-    border-color: var(--success-border);
-    &::before { background: var(--success); }
-  }
-
-  &.badge-overdue,
-  &.badge-OVERDUE {
-    background: var(--danger-bg);
-    color: var(--danger-text);
-    border-color: var(--danger-border);
-    &::before { background: var(--danger); }
-  }
-
-  &.badge-partially-paid,
-  &.badge-partially_paid,
-  &.badge-PARTIALLY_PAID {
-    background: #FFF7ED;
-    color: #9A3412;
-    border-color: #FDBA74;
-    &::before { background: #EA580C; }
-  }
-
-  // Credit note
-  &.badge-CREDIT_NOTE {
-    background: #F5F3FF;
-    color: #5B21B6;
-    border-color: #DDD6FE;
-    &::before { background: #7C3AED; }
-  }
-
-  // Repair order statuses
-  &.badge-invoiced,
-  &.badge-INVOICED {
-    background: #F0FDF4;
-    color: #166534;
-    border-color: #86EFAC;
-    &::before { background: #16A34A; }
-  }
-
-  &.badge-waiting-parts,
-  &.badge-waiting_parts,
-  &.badge-WAITING_PARTS {
-    background: var(--warning-bg);
-    color: var(--warning-text);
-    border-color: var(--warning-border);
-    &::before { background: var(--warning); animation: pulseDot 1.6s ease-in-out infinite; }
-  }
+// Soft — draft, expired
+.badge-draft, .badge-DRAFT,
+.badge-expired, .badge-EXPIRED {
+  background: var(--paper-sunk);
+  color: var(--ink-2);
 }
 
 @keyframes pulseDot {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.4; }
 }
+
+// ---------------------------------------------------------------------------
+// Avatar — deterministic tone variants
+// ---------------------------------------------------------------------------
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  font-family: var(--font-ui);
+  font-size: 13px; font-weight: 600;
+  background: var(--orange-tint);
+  color: var(--orange-ink);
+  border: 1.5px solid var(--paper-2);
+  flex-shrink: 0;
+
+  &.avatar-lg { width: 56px; height: 56px; font-size: 18px; }
+  &.avatar-sm { width: 28px; height: 28px; font-size: 11px; }
+}
+
+.avatar-1 { background: #F3DDC7; color: #6B3D14; }
+.avatar-2 { background: var(--success-bg); color: var(--success); }
+.avatar-3 { background: var(--info-bg); color: var(--info); }
+.avatar-4 { background: #ECDDEC; color: #6B3A6B; }
+.avatar-5 { background: var(--warning-bg); color: var(--warning); }
+.avatar-6 { background: var(--orange-tint); color: var(--orange-ink); }
 
 // ---------------------------------------------------------------------------
 // Status filter tabs
@@ -854,9 +765,9 @@ table {
   }
 
   &.active {
-    background: var(--primary-light);
-    color: var(--primary);
-    border-color: rgba(232, 83, 26, 0.3);
+    background: var(--orange-wash);
+    color: var(--orange-deep);
+    border-color: var(--orange-tint);
     font-weight: 600;
   }
 
@@ -870,14 +781,14 @@ table {
     border-radius: var(--radius-full);
     font-size: 11px;
     font-weight: 700;
-    background: var(--bg-sunken);
-    color: var(--text-secondary);
+    background: var(--paper-sunk);
+    color: var(--ink-3);
     line-height: 1;
   }
 
   &.active .tab-count {
-    background: rgba(232, 83, 26, 0.15);
-    color: var(--primary);
+    background: var(--orange-tint);
+    color: var(--orange-deep);
   }
 }
 
