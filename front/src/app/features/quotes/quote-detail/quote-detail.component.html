@@ -60,53 +60,65 @@
     </div>
   }
 
-  <div class="detail-actions">
-    @if (quote.status === 'DRAFT') {
-      <button class="btn btn-primary detail-action-primary" (click)="sendByEmail()" [disabled]="sendingEmail">{{ sendingEmail ? 'Envoi...' : 'Envoyer le devis' }}</button>
-    }
-    @if (quote.status === 'SENT') {
-      <button class="btn btn-success detail-action-primary" (click)="openSignatureModal()" [disabled]="updatingStatus">Signer et valider le devis</button>
-      <button class="btn btn-ghost detail-action-primary" (click)="updateStatus('REFUSED')" [disabled]="updatingStatus">Refuser</button>
-    }
-    @if (quote.status === 'ACCEPTED' && !quote.repairOrderId) {
-      <button class="btn btn-success detail-action-primary" (click)="createRepairOrder()" [disabled]="creatingRepairOrder">Générer l'ordre de réparation</button>
-    }
-    @if (canEditQuote()) {
-      <button class="btn btn-ghost" (click)="goToEditQuote()">Modifier le devis</button>
-    }
-    <button class="btn btn-ghost" (click)="openMessageModal()">✉️ Message client</button>
-    <button class="btn btn-ghost" (click)="duplicateQuote()" [disabled]="duplicatingQuote">{{ duplicatingQuote ? 'Duplication...' : 'Dupliquer' }}</button>
-    <button class="btn btn-ghost" (click)="previewPdf()" [disabled]="loadingPreview" title="Aperçu PDF">👁 Aperçu</button>
-    <button class="btn btn-ghost" (click)="downloadPdf()">⬇ PDF</button>
-    @if (quote.status === 'DRAFT' || quote.status === 'SENT') {
-      <button class="btn btn-ghost" style="color:var(--danger)" (click)="cancelQuote()" [disabled]="updatingStatus">Annuler le devis</button>
-    }
-  </div>
-
-  <details class="mobile-actions-fab">
-    <summary class="mobile-actions-fab-trigger" aria-label="Actions">⚡</summary>
-    <div class="mobile-actions-fab-panel">
-      @if (quote.status === 'DRAFT') {
-        <button class="btn btn-primary" (click)="sendByEmail()" [disabled]="sendingEmail">{{ sendingEmail ? 'Envoi...' : 'Envoyer le devis' }}</button>
-      }
-      @if (quote.status === 'SENT') {
-        <button class="btn btn-success" (click)="openSignatureModal()" [disabled]="updatingStatus">Signer et valider le devis</button>
-        <button class="btn btn-ghost" (click)="updateStatus('REFUSED')" [disabled]="updatingStatus">Refuser</button>
-      }
-      @if (quote.status === 'ACCEPTED' && !quote.repairOrderId) {
-        <button class="btn btn-success" (click)="createRepairOrder()" [disabled]="creatingRepairOrder">Générer l'ordre de réparation</button>
-      }
+  <!-- ═══ Plus d'actions (collapsible) ═══ -->
+  <details class="collapsible-section">
+    <summary class="collapsible-summary">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>
+      </svg>
+      Plus d'actions
+      <svg class="collapsible-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="6 9 12 15 18 9"/>
+      </svg>
+    </summary>
+    <div class="collapsible-body extra-actions">
       @if (canEditQuote()) {
-        <button class="btn btn-ghost" (click)="goToEditQuote()">Modifier le devis</button>
+        <button class="btn btn-ghost btn-sm" (click)="goToEditQuote()" type="button">Modifier le devis</button>
       }
-      <button class="btn btn-ghost" (click)="openMessageModal()">✉️ Message client</button>
-      <button class="btn btn-ghost" (click)="duplicateQuote()" [disabled]="duplicatingQuote">{{ duplicatingQuote ? 'Duplication...' : 'Dupliquer' }}</button>
-      <button class="btn btn-ghost" (click)="downloadPdf()">PDF</button>
+      <button class="btn btn-ghost btn-sm" (click)="openMessageModal()" type="button">Message client</button>
+      <button class="btn btn-ghost btn-sm" (click)="duplicateQuote()" [disabled]="duplicatingQuote" type="button">
+        {{ duplicatingQuote ? 'Duplication...' : 'Dupliquer' }}
+      </button>
+      <button class="btn btn-ghost btn-sm" (click)="previewPdf()" [disabled]="loadingPreview" type="button">Aperçu PDF</button>
+      <button class="btn btn-ghost btn-sm" (click)="downloadPdf()" type="button">Télécharger PDF</button>
       @if (quote.status === 'DRAFT' || quote.status === 'SENT') {
-        <button class="btn btn-ghost" style="color:var(--danger)" (click)="cancelQuote()" [disabled]="updatingStatus">Annuler le devis</button>
+        <button class="btn btn-ghost btn-sm" style="color: var(--danger)" (click)="cancelQuote()" [disabled]="updatingStatus" type="button">Annuler le devis</button>
       }
     </div>
   </details>
+
+  <!-- ═══ Barre d'actions sticky ═══ -->
+  <div class="appt-actions">
+    @if (quote.status === 'SENT') {
+      <button class="btn btn-ghost appt-action-secondary" (click)="updateStatus('REFUSED')" [disabled]="updatingStatus" type="button">
+        Refuser
+      </button>
+    }
+    @if (quote.status === 'DRAFT') {
+      <button class="btn btn-primary appt-action-primary" (click)="sendByEmail()" [disabled]="sendingEmail" type="button">
+        {{ sendingEmail ? 'Envoi...' : 'Envoyer le devis' }}
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+        </svg>
+      </button>
+    }
+    @if (quote.status === 'SENT') {
+      <button class="btn btn-primary appt-action-primary" (click)="openSignatureModal()" [disabled]="updatingStatus" type="button">
+        Signer et valider
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+        </svg>
+      </button>
+    }
+    @if (quote.status === 'ACCEPTED' && !quote.repairOrderId) {
+      <button class="btn btn-primary appt-action-primary" (click)="createRepairOrder()" [disabled]="creatingRepairOrder" type="button">
+        {{ creatingRepairOrder ? 'Création...' : 'Générer l\'OR' }}
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+        </svg>
+      </button>
+    }
+  </div>
 
   @if (quote.id) {
     <app-internal-notes entityType="QUOTE" [entityId]="quote.id"></app-internal-notes>

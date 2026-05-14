@@ -34,15 +34,28 @@
         </div>
       </div>
 
-      <!-- Existing client dropdown -->
+      <!-- Existing client selection -->
       <div class="form-group" *ngIf="clientMode === 'existing'">
         <label>Client <span class="required">*</span></label>
-        <app-searchable-select
-          [options]="clientOptions"
-          [value]="form.get('clientId')?.value || ''"
-          placeholder="Rechercher un client…"
-          (valueChange)="onClientSelected($event)">
-        </app-searchable-select>
+        <ng-container *ngIf="!form.get('clientId')?.value">
+          <app-searchable-select
+            [options]="clientOptions"
+            [value]="form.get('clientId')?.value || ''"
+            placeholder="Rechercher un client…"
+            (valueChange)="onClientSelected($event)">
+          </app-searchable-select>
+        </ng-container>
+        <div class="qf-client-card" *ngIf="form.get('clientId')?.value">
+          <div class="qf-client-av">{{ getSelectedClient()?.firstName?.charAt(0) || '' }}{{ getSelectedClient()?.lastName?.charAt(0) || '' }}</div>
+          <div class="qf-client-info">
+            <span class="qf-client-name">{{ getSelectedClient()?.firstName }} {{ getSelectedClient()?.lastName }}</span>
+            <span class="qf-client-meta" *ngIf="getSelectedClient()?.phone">{{ getSelectedClient()?.phone }}</span>
+            <span class="qf-client-meta" *ngIf="getSelectedClient()?.email">{{ getSelectedClient()?.email }}</span>
+          </div>
+          <button type="button" class="qf-client-clear" (click)="clearClient()" aria-label="Retirer le client">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
       </div>
 
       <!-- New client inline form -->
@@ -79,24 +92,44 @@
       <div *ngIf="!isEditMode && hasClientIdentified">
         <div class="qf-vehicle-header">
           <span class="qf-vehicle-label">Véhicule</span>
-          <!-- Toggle vehicle mode -->
-          <div class="qf-mode-toggle" *ngIf="clientMode === 'existing' && vehicles.length > 0">
-            <button type="button" class="qf-mode-btn" [class.active]="vehicleMode === 'existing'" (click)="setVehicleMode('existing')">Existant</button>
-            <button type="button" class="qf-mode-btn" [class.active]="vehicleMode === 'new'" (click)="setVehicleMode('new')">Nouveau</button>
-            <button type="button" class="qf-mode-btn" [class.active]="vehicleMode === 'none'" (click)="setVehicleMode('none')">Aucun</button>
-          </div>
-          <div class="qf-mode-toggle" *ngIf="clientMode === 'new' || vehicles.length === 0">
-            <button type="button" class="qf-mode-btn" [class.active]="vehicleMode === 'new'" (click)="setVehicleMode('new')">Ajouter</button>
-            <button type="button" class="qf-mode-btn" [class.active]="vehicleMode === 'none'" (click)="setVehicleMode('none')">Aucun</button>
-          </div>
+          <button type="button" class="qf-mode-btn" *ngIf="hasClientIdentified && (vehicleMode === 'existing' || form.get('vehicleId')?.value)" (click)="setVehicleMode('none')">Aucun</button>
         </div>
 
-        <!-- Existing vehicle dropdown -->
-        <div class="form-group" *ngIf="vehicleMode === 'existing' && vehicles.length > 0">
-          <select id="vehicleId" class="form-control" formControlName="vehicleId">
-            <option value="">Choisir un véhicule…</option>
-            <option *ngFor="let v of vehicles; trackBy: trackById" [value]="v.id">{{ v.registrationNumber }} — {{ v.brand }} {{ v.model }}</option>
-          </select>
+        <!-- Vehicle card grid -->
+        <div class="qf-vehicle-grid" *ngIf="vehicles.length > 0 || clientMode === 'new'">
+          <button type="button" class="qf-vehicle-card"
+            *ngFor="let v of vehicles; trackBy: trackById"
+            [class.qf-vehicle-card--selected]="isVehicleSelected(v)"
+            (click)="selectVehicle(v)">
+            <div class="qf-vehicle-car">
+              <app-car-side [width]="90" color="var(--orange-tint)" body="var(--ink)" accent="var(--paper-2)" tint="var(--line-strong)"></app-car-side>
+            </div>
+            <div class="qf-vehicle-info">
+              <span class="qf-vehicle-name">{{ getVehicleLabel(v) }}</span>
+              <span class="qf-vehicle-plate mono">{{ v.registrationNumber || '—' }}</span>
+            </div>
+            <div class="qf-vehicle-check" *ngIf="isVehicleSelected(v)">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+          </button>
+
+          <!-- New vehicle card -->
+          <button type="button" class="qf-vehicle-card qf-vehicle-card--new"
+            [class.qf-vehicle-card--selected]="vehicleMode === 'new'"
+            (click)="setVehicleMode('new')">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Nouveau véhicule</span>
+          </button>
+        </div>
+
+        <!-- No vehicles yet (new client or client with no vehicles) -->
+        <div class="qf-vehicle-grid" *ngIf="vehicles.length === 0 && clientMode === 'existing'">
+          <button type="button" class="qf-vehicle-card qf-vehicle-card--new"
+            [class.qf-vehicle-card--selected]="vehicleMode === 'new'"
+            (click)="setVehicleMode('new')">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Nouveau véhicule</span>
+          </button>
         </div>
 
         <!-- New vehicle inline form -->

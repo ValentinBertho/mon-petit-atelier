@@ -105,6 +105,9 @@ export class InvoiceFormComponent implements OnInit {
     if (mode === 'new') this.newClientForm.reset();
   }
 
+  getSelectedClient(): Client | undefined { return this.clients.find(c => c.id === this.form.get('clientId')?.value); }
+  clearClient(): void { this.form.patchValue({ clientId: '' }); }
+
   get lines(): FormArray { return this.form.get('lines') as FormArray; }
 
   addLine(): void {

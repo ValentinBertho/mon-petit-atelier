@@ -14,11 +14,12 @@ import { Vehicle } from '../../../core/models/vehicle.model';
 import { WorkshopCatalogItem } from '../../../core/models/garage.model';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { SearchableSelectComponent, SelectOption } from '../../../shared/components/searchable-select/searchable-select.component';
+import { CarSideComponent } from '../../../shared/illustrations/car-side.component';
 
 @Component({
   selector: 'app-quote-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterLink, SearchableSelectComponent],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterLink, SearchableSelectComponent, CarSideComponent],
   templateUrl: './quote-form.component.html',
   styleUrl: './quote-form.component.scss'
 })
@@ -148,6 +149,12 @@ export class QuoteFormComponent implements OnInit {
   get lines(): FormArray { return this.form.get('lines') as FormArray; }
   getSelectedClientName(): string { const id=this.form.get('clientId')?.value; const c=this.clients.find(x=>x.id===id); return c ? `${c.firstName} ${c.lastName}` : "-"; }
   getSelectedVehicleName(): string { const id=this.form.get('vehicleId')?.value; const v=this.vehicles.find(x=>x.id===id); return v ? `${v.registrationNumber} - ${v.brand} ${v.model}` : "-"; }
+
+  getSelectedClient(): Client | undefined { return this.clients.find(c => c.id === this.form.get('clientId')?.value); }
+  clearClient(): void { this.form.patchValue({ clientId: '', vehicleId: '' }); this.vehicles = []; this.vehicleMode = 'none'; }
+  selectVehicle(v: Vehicle): void { this.form.patchValue({ vehicleId: v.id }); this.vehicleMode = 'existing'; }
+  isVehicleSelected(v: Vehicle): boolean { return this.form.get('vehicleId')?.value === v.id; }
+  getVehicleLabel(v: Vehicle): string { return [v.brand, v.model].filter(Boolean).join(' ') || v.registrationNumber || '—'; }
 
   onClientChange(): void {
     const clientId = this.form.get('clientId')?.value;

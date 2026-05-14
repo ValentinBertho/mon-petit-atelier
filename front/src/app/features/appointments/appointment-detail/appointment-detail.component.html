@@ -88,23 +88,6 @@
       <div class="ticket-section">
         <span class="label-eyebrow">Prestation</span>
         <h2 class="display-sm ticket-service">{{ appointment.serviceName || '—' }}</h2>
-
-        <div class="ticket-stats-row">
-          <div class="ticket-stat">
-            <span class="ticket-stat-label">Durée</span>
-            <span class="ticket-stat-value">{{ formatDuration(appointment.serviceDuration) }}</span>
-          </div>
-          <div class="ticket-stat-div" aria-hidden="true"></div>
-          <div class="ticket-stat">
-            <span class="ticket-stat-label">Début</span>
-            <span class="ticket-stat-value">{{ formatTimeShort(appointment.startTime) }}</span>
-          </div>
-          <div class="ticket-stat-div" aria-hidden="true"></div>
-          <div class="ticket-stat">
-            <span class="ticket-stat-label">Fin</span>
-            <span class="ticket-stat-value">{{ formatTimeShort(appointment.endTime) }}</span>
-          </div>
-        </div>
       </div>
 
       <!-- Perforated divider -->

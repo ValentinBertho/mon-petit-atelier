@@ -834,6 +834,15 @@
   }
 }
 
+.gantt__slot-time {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--success, #2D6A4F);
+  padding-left: 5px;
+  line-height: 1;
+  pointer-events: none;
+}
+
 .gantt__sel-time {
   font-family: var(--font-mono);
   font-size: 12px;

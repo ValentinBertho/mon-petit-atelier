@@ -63,7 +63,6 @@
           <!-- Eyebrow + weather -->
           <div class="dash-hero__top">
             <span class="label-eyebrow" style="color: var(--orange)">Aujourd'hui</span>
-            <span class="dash-hero__weather">Paris · 18° ☀</span>
           </div>
 
           <!-- Date display -->
@@ -85,10 +84,6 @@
               <span class="dash-night-metric__label">rendez-vous</span>
             </div>
             <div class="dash-night-metric">
-              <span class="dash-night-metric__val tnum">{{ stats.pendingRepairOrders }}</span>
-              <span class="dash-night-metric__label">au pont</span>
-            </div>
-            <div class="dash-night-metric">
               <span class="dash-night-metric__val tnum" style="color: var(--orange)">{{ stats.pendingQuotes }}</span>
               <span class="dash-night-metric__label">devis actifs</span>
             </div>
@@ -104,36 +99,28 @@
       <!-- Stats column -->
       <div class="dash-stats-col">
 
-        <!-- CA mois -->
+        <!-- Devis en attente -->
         <div class="card dash-stat-tile">
           <div class="dash-stat-tile__head">
-            <span class="label-eyebrow">CA ce mois</span>
-            @if (stats.currentMonthRevenue > stats.previousMonthRevenue) {
-              <span class="dash-trend dash-trend--up">
-                <svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2">
-                  <polyline points="2 8 6 4 10 8"/>
-                </svg>
-                +{{ ((stats.currentMonthRevenue - stats.previousMonthRevenue) / (stats.previousMonthRevenue || 1) * 100).toFixed(0) }}%
-              </span>
-            }
+            <span class="label-eyebrow">Devis en attente</span>
           </div>
-          <div class="display-md tnum dash-stat-tile__val">{{ formatCurrency(stats.currentMonthRevenue) }}</div>
-          <app-sparkline [data]="weeklySparkData"></app-sparkline>
+          <div class="display-md tnum dash-stat-tile__val" style="color: var(--orange)">{{ stats.pendingQuotes }}</div>
+          <a routerLink="/quotes" class="btn btn-secondary btn-sm dash-stat-tile__link">
+            Voir les devis
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+          </a>
         </div>
 
-        <!-- OR ouverts -->
+        <!-- Factures en attente -->
         <div class="card dash-stat-tile">
           <div class="dash-stat-tile__head">
-            <span class="label-eyebrow">Ordres ouverts</span>
+            <span class="label-eyebrow">Factures impayées</span>
           </div>
-          <div class="display-md tnum dash-stat-tile__val">{{ stats.pendingRepairOrders }}</div>
-          <div class="dash-stat-tile__sub">
-            @if (stats.pendingQuotes > 0) {
-              <span class="badge badge-warning">{{ stats.pendingQuotes }} devis en attente</span>
-            }
-          </div>
-          <a routerLink="/repair-orders" class="btn btn-secondary btn-sm dash-stat-tile__link">
-            Voir les OR
+          <div class="display-md tnum dash-stat-tile__val">{{ formatCurrency(stats.overdueAmount) }}</div>
+          <a routerLink="/invoices" class="btn btn-secondary btn-sm dash-stat-tile__link">
+            Voir les factures
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="9 18 15 12 9 6"/>
             </svg>

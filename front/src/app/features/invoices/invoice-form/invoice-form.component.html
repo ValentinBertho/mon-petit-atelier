@@ -33,15 +33,28 @@
         </div>
       </div>
 
-      <!-- Existing client dropdown -->
+      <!-- Existing client selection -->
       <div class="form-group" *ngIf="clientMode === 'existing'">
         <label>Client <span class="required">*</span></label>
-        <app-searchable-select
-          [options]="clientOptions"
-          [value]="form.get('clientId')?.value || ''"
-          placeholder="Rechercher un client…"
-          (valueChange)="onClientSelected($event)">
-        </app-searchable-select>
+        <ng-container *ngIf="!form.get('clientId')?.value">
+          <app-searchable-select
+            [options]="clientOptions"
+            [value]="form.get('clientId')?.value || ''"
+            placeholder="Rechercher un client…"
+            (valueChange)="onClientSelected($event)">
+          </app-searchable-select>
+        </ng-container>
+        <div class="qf-client-card" *ngIf="form.get('clientId')?.value">
+          <div class="qf-client-av">{{ getSelectedClient()?.firstName?.charAt(0) || '' }}{{ getSelectedClient()?.lastName?.charAt(0) || '' }}</div>
+          <div class="qf-client-info">
+            <span class="qf-client-name">{{ getSelectedClient()?.firstName }} {{ getSelectedClient()?.lastName }}</span>
+            <span class="qf-client-meta" *ngIf="getSelectedClient()?.phone">{{ getSelectedClient()?.phone }}</span>
+            <span class="qf-client-meta" *ngIf="getSelectedClient()?.email">{{ getSelectedClient()?.email }}</span>
+          </div>
+          <button type="button" class="qf-client-clear" (click)="clearClient()" aria-label="Retirer le client">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
       </div>
 
       <!-- New client inline form -->

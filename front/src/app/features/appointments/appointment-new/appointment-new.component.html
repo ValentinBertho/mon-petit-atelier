@@ -278,22 +278,6 @@
           </div>
         </div>
 
-        <!-- Ponts chips (visuel — persistance à venir) -->
-        <div class="an-assign-group">
-          <span class="an-assign-label label-eyebrow">Pont</span>
-          <div class="an-chips">
-            @for (pont of ponts; track pont; let i = $index) {
-              <button type="button" class="an-chip"
-                [class.an-chip--selected]="selectedPontIndex === i"
-                (click)="selectPont(i)">
-                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>
-                </svg>
-                {{ pont }}
-              </button>
-            }
-          </div>
-        </div>
       </section>
 
       <!-- ── Section 05 · Note interne ───────────────────────────────────── -->
@@ -406,8 +390,8 @@
                     <div class="gantt__slot gantt__slot--avail"
                       [style.top.px]="getSlotTop(slot)"
                       [style.height.px]="getSlotHeight()"
-                      [title]="(slot.startTime | date:'HH:mm') || ''"
                       (click)="selectSlot(slot)">
+                      <span class="gantt__slot-time">{{ slot.startTime | date:'HH:mm' }}</span>
                     </div>
                   }
                 }
