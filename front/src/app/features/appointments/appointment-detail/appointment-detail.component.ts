@@ -14,6 +14,8 @@ import { BadgeComponent } from '../../../shared/components/badge/badge.component
 import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/breadcrumb/breadcrumb.component';
 import { InternalNotesComponent } from '../../../shared/components/internal-notes/internal-notes.component';
 import { ToastService } from '../../../shared/components/toast/toast.service';
+import { CarSideComponent } from '../../../shared/illustrations/car-side.component';
+import { avatarTone } from '../../../shared/utils/avatar-tone';
 
 interface WorkflowStep {
   label: string;
@@ -32,15 +34,31 @@ interface NextAction {
 @Component({
   selector: 'app-appointment-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, SpinnerComponent, BadgeComponent, BreadcrumbComponent, InternalNotesComponent],
+  imports: [
+    CommonModule, RouterModule, FormsModule,
+    SpinnerComponent, BadgeComponent, BreadcrumbComponent,
+    InternalNotesComponent, CarSideComponent,
+  ],
   templateUrl: './appointment-detail.component.html',
   styleUrls: ['./appointment-detail.component.scss']
 })
 export class AppointmentDetailComponent implements OnInit, AfterViewChecked {
   @ViewChild('messagesThread') private messagesThread?: ElementRef<HTMLElement>;
   private shouldScrollMessages = false;
+
   appointment: Appointment | null = null;
   loading = true;
+  error = '';
+  creatingQuote = false;
+  creatingRepairOrder = false;
+  assigningMechanic = false;
+  mechanics: any[] = [];
+  selectedMechanicId = '';
+  messages: any[] = [];
+  newMessage = '';
+
+  /** Toggle the inline mechanic-reassignment form */
+  showMechanicEdit = false;
 
   get breadcrumbs(): BreadcrumbItem[] {
     const items: BreadcrumbItem[] = [{ label: 'Rendez-vous', link: '/appointments' }];
@@ -50,14 +68,6 @@ export class AppointmentDetailComponent implements OnInit, AfterViewChecked {
     }
     return items;
   }
-  error = '';
-  creatingQuote = false;
-  creatingRepairOrder = false;
-  assigningMechanic = false;
-  mechanics: any[] = [];
-  selectedMechanicId = '';
-  messages: any[] = [];
-  newMessage = '';
 
   private messageTemplateService = inject(MessageTemplateService);
   get messageTemplates(): string[] { return this.messageTemplateService.getTemplates(); }
@@ -151,8 +161,8 @@ export class AppointmentDetailComponent implements OnInit, AfterViewChecked {
 
   getStatusLabel(status: string): string {
     const statusLabels: { [key: string]: string } = {
-      PENDING: 'À traiter',
-      CONFIRMED: 'Planifié',
+      PENDING: 'À confirmer',
+      CONFIRMED: 'Confirmé',
       CANCELLED: 'Annulé',
       COMPLETED: 'Terminé',
       IN_PROGRESS: 'En atelier'
@@ -190,47 +200,30 @@ export class AppointmentDetailComponent implements OnInit, AfterViewChecked {
     if (this.appointment.status === 'PENDING') {
       return { label: 'Accepter le rendez-vous', type: 'status', status: 'CONFIRMED' };
     }
-
     if (this.appointment.status === 'CONFIRMED' && !hasQuote && !hasRO) {
       return { label: 'Créer le devis', type: 'quote' };
     }
-
     if (this.appointment.status === 'CONFIRMED' && hasQuote && !hasRO && this.appointment.linkedQuoteId) {
-      return { label: 'Créer l’OR depuis le devis', type: 'navigate', route: ['/quotes', this.appointment.linkedQuoteId] };
+      return { label: 'Créer l\'OR depuis le devis', type: 'navigate', route: ['/quotes', this.appointment.linkedQuoteId] };
     }
-
     if (this.appointment.status === 'CONFIRMED' && hasRO) {
-      return { label: 'Démarrer l’intervention', type: 'status', status: 'IN_PROGRESS' };
+      return { label: 'Démarrer l\'intervention', type: 'status', status: 'IN_PROGRESS' };
     }
-
     if (this.appointment.status === 'IN_PROGRESS') {
-      return { label: 'Terminer l’intervention', type: 'status', status: 'COMPLETED' };
+      return { label: 'Terminer l\'intervention', type: 'status', status: 'COMPLETED' };
     }
-
     if (this.appointment.status === 'COMPLETED' && hasRO && !hasInvoice && this.appointment.linkedRepairOrderId) {
-      return { label: 'Facturer depuis l’OR', type: 'navigate', route: ['/repair-orders', this.appointment.linkedRepairOrderId] };
+      return { label: 'Facturer depuis l\'OR', type: 'navigate', route: ['/repair-orders', this.appointment.linkedRepairOrderId] };
     }
-
     return { label: 'Workflow terminé', type: 'none' };
   }
 
   runNextAction(): void {
     const action = this.getNextAction();
-    if (action.type === 'status' && action.status) {
-      this.updateStatus(action.status);
-      return;
-    }
-    if (action.type === 'quote') {
-      this.createQuote();
-      return;
-    }
-    if (action.type === 'repair-order') {
-      this.createRepairOrder();
-      return;
-    }
-    if (action.type === 'navigate' && action.route) {
-      this.router.navigate(action.route);
-    }
+    if (action.type === 'status' && action.status) { this.updateStatus(action.status); return; }
+    if (action.type === 'quote') { this.createQuote(); return; }
+    if (action.type === 'repair-order') { this.createRepairOrder(); return; }
+    if (action.type === 'navigate' && action.route) { this.router.navigate(action.route); }
   }
 
   updateStatus(newStatus: string): void {
@@ -244,9 +237,7 @@ export class AppointmentDetailComponent implements OnInit, AfterViewChecked {
   }
 
   editAppointment(): void {
-    if (this.appointment) {
-      this.router.navigate(['/appointments', this.appointment.id, 'edit']);
-    }
+    if (this.appointment) this.router.navigate(['/appointments', this.appointment.id, 'edit']);
   }
 
   assignMechanic(): void {
@@ -259,6 +250,7 @@ export class AppointmentDetailComponent implements OnInit, AfterViewChecked {
       next: (updated) => {
         this.appointment = updated;
         this.assigningMechanic = false;
+        this.showMechanicEdit = false;
         this.toastService.success('Mécanicien assigné.');
       },
       error: () => { this.assigningMechanic = false; this.toastService.error('Impossible d\'assigner le mécanicien.'); }
@@ -304,5 +296,94 @@ export class AppointmentDetailComponent implements OnInit, AfterViewChecked {
     this.appointmentService.cancelAppointment(garageId, this.appointment.id).subscribe({
       next: (updated) => { this.appointment = updated; this.toastService.success('Rendez-vous annulé.'); }
     });
+  }
+
+  // ── Display helpers ───────────────────────────────────────────────────────
+
+  /** "Mercredi 14 mai · 09h30" */
+  formatHeroDate(): string {
+    if (!this.appointment) return '';
+    const d = new Date(this.appointment.startTime);
+    const datePart = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    const timePart = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', 'h');
+    return `${datePart} · ${timePart}`;
+  }
+
+  /** "09h30" */
+  formatTimeShort(iso: string): string {
+    if (!iso) return '—';
+    return new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', 'h');
+  }
+
+  /** "1h30" or "45 min" from minutes */
+  formatDuration(minutes: number): string {
+    if (!minutes) return '—';
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    if (h > 0 && m > 0) return `${h}h${String(m).padStart(2, '0')}`;
+    if (h > 0) return `${h}h`;
+    return `${m} min`;
+  }
+
+  /** First 2 words of vehicleInfo e.g. "Peugeot 308" */
+  getVehicleTitle(): string {
+    const info = this.appointment?.vehicleInfo?.trim() || '';
+    if (!info) return 'Véhicule';
+    const words = info.split(/\s+/);
+    return words.slice(0, 2).join(' ');
+  }
+
+  /** Remaining words e.g. "GT Line 2021" */
+  getVehicleSubtitle(): string {
+    const info = this.appointment?.vehicleInfo?.trim() || '';
+    const words = info.split(/\s+/);
+    return words.length > 2 ? words.slice(2).join(' ') : '';
+  }
+
+  /** "CR" from "Camille Roux" */
+  getClientInitials(): string {
+    const name = this.appointment?.clientFullName?.trim() || '';
+    const parts = name.split(/\s+/);
+    return parts.length >= 2
+      ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+      : name.substring(0, 2).toUpperCase() || '?';
+  }
+
+  /** "YB" from "Yanis Bencheikh" */
+  getMechanicInitials(): string {
+    const name = this.appointment?.mechanicFullName?.trim() || '';
+    if (!name) return '?';
+    const parts = name.split(/\s+/);
+    return parts.length >= 2
+      ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+      : name.substring(0, 2).toUpperCase();
+  }
+
+  /** "avatar-N" tone class for client */
+  getClientToneClass(): string {
+    const seed = this.appointment?.clientId || this.appointment?.clientFullName || '';
+    return `avatar-${avatarTone(seed)}`;
+  }
+
+  /** "avatar-N" tone class for mechanic */
+  getMechanicToneClass(): string {
+    const seed = this.appointment?.mechanicId || this.appointment?.mechanicFullName || '';
+    return `avatar-${avatarTone(seed)}`;
+  }
+
+  toggleMechanicEdit(): void {
+    this.showMechanicEdit = !this.showMechanicEdit;
+  }
+
+  canCancel(): boolean {
+    return this.appointment?.status !== 'CANCELLED' && this.appointment?.status !== 'COMPLETED';
+  }
+
+  hasLinkedDocs(): boolean {
+    return !!(
+      this.appointment?.linkedQuoteId ||
+      this.appointment?.linkedRepairOrderId ||
+      this.appointment?.linkedInvoiceId
+    );
   }
 }

@@ -1,156 +1,338 @@
+<!-- Loading -->
 @if (loading) {
-  <app-spinner [center]="true" message="Chargement..."></app-spinner>
+  <app-spinner [center]="true" message="Chargement du rendez-vous..."></app-spinner>
 }
 
+<!-- Error -->
+@if (!loading && error) {
+  <div class="appt-error">
+    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+    </svg>
+    <p>{{ error }}</p>
+    <a routerLink="/appointments" class="btn btn-ghost btn-sm">← Retour aux rendez-vous</a>
+  </div>
+}
+
+<!-- Main content -->
 @if (!loading && appointment) {
-  <div class="detail-page">
-  <div class="apt-detail-header card">
-    <a routerLink="/appointments" class="back-link">← RDV</a>
-    <div class="apt-header-title-row">
-      <h1 class="apt-header-date">{{ appointment.startTime | date:'EEE d MMM HH:mm' }}</h1>
-      <app-badge [status]="appointment.status">{{ getStatusLabel(appointment.status) }}</app-badge>
-    </div>
-    <div class="apt-header-client-block">
-      <div class="apt-header-client-name">
-        <strong>{{ appointment.clientFullName }}</strong>
-        @if (appointment.vehicleInfo) {
-          <span class="apt-header-vehicle"> · {{ appointment.vehicleInfo }}</span>
-        }
-      </div>
-      @if (appointment.clientPhone) {
-        <a [href]="'tel:' + appointment.clientPhone" class="apt-header-phone-link">
-          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-          {{ appointment.clientPhone }}
-        </a>
-      }
-    </div>
+  <div class="appt-page">
 
-    <div class="workflow-stepper workflow-stepper-5">
-      @for (step of getWorkflowSteps(); track step.label) {
-        <div class="workflow-step" [class.done]="step.done" [class.active]="step.active" [class.optional]="step.optional">
-          {{ step.label }}
+    <!-- Back link -->
+    <a routerLink="/appointments" class="back-link">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      Rendez-vous
+    </a>
+
+    <!-- ═══ Hero card — vehicle night card ═══ -->
+    <div class="hero-card card-night">
+      <!-- Faint engineering grid -->
+      <svg class="hero-grid" aria-hidden="true">
+        <defs>
+          <pattern id="appt-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <path d="M20 0H0V20" fill="none" stroke="#F6EFE2" stroke-width="0.4"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#appt-grid)"/>
+      </svg>
+
+      <!-- Top row: date eyebrow + status pill -->
+      <div class="hero-top">
+        <div class="hero-meta">
+          <span class="label-eyebrow hero-eyebrow">{{ formatHeroDate() }}</span>
+          <h1 class="hero-vehicle-name">
+            {{ getVehicleTitle() }}
+            @if (getVehicleSubtitle()) {
+              <span class="hero-vehicle-sub">{{ getVehicleSubtitle() }}</span>
+            }
+          </h1>
         </div>
-      }
-    </div>
-  </div>
+        <span class="hero-status-pill hero-status-{{ appointment.status }}">
+          <span class="hero-pill-dot" aria-hidden="true"></span>
+          {{ getStatusLabel(appointment.status) }}
+        </span>
+      </div>
 
-  <div class="card workflow-next-card">
-    <div class="workflow-next-label">Prochaine étape</div>
-    <button
-      class="btn btn-primary workflow-next-btn"
-      [disabled]="getNextAction().type === 'none' || creatingQuote || creatingRepairOrder"
-      (click)="runNextAction()">
-      {{ getNextAction().label }}
-    </button>
+      <!-- Car illustration -->
+      <div class="hero-car" aria-hidden="true">
+        <app-car-side [width]="300" color="#E8531A" tint="#FCE4D5" body="#0A0907" accent="#FBF7F1"/>
+      </div>
 
-    @if (appointment.status === 'CONFIRMED' && !appointment.linkedQuoteId && !appointment.linkedRepairOrderId) {
-      <p class="workflow-next-alt">ou</p>
-      <button class="btn btn-secondary workflow-next-btn" (click)="createRepairOrder()" [disabled]="creatingRepairOrder">
-        Créer OR directement (sans devis)
-      </button>
-    }
-  </div>
-
-  <details class="card collapsible-card" open>
-    <summary>Informations essentielles</summary>
-    <div class="card-content">
-      @if (appointment.clientId) {
-        <div><a [routerLink]="['/clients', appointment.clientId]">Voir la fiche client</a></div>
-      }
-      <label>Mécanicien assigné</label>
-      <div class="assign-row">
-        <select class="form-control" [(ngModel)]="selectedMechanicId">
-          <option value="">Sélectionner un mécanicien</option>
-          @for (m of mechanics; track m.id) {
-            <option [value]="m.id">{{ m.firstName }} {{ m.lastName }}</option>
-          }
-        </select>
-        <button class="btn btn-secondary" (click)="assignMechanic()" [disabled]="assigningMechanic || !selectedMechanicId">
-          {{ assigningMechanic ? 'Assignation...' : 'Assigner' }}
-        </button>
+      <!-- Bottom stats row -->
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="hero-stat-label">Durée</span>
+          <span class="hero-stat-value mono">{{ formatDuration(appointment.serviceDuration) }}</span>
+        </div>
+        <div class="hero-stat-sep" aria-hidden="true"></div>
+        <div class="hero-stat">
+          <span class="hero-stat-label">Début</span>
+          <span class="hero-stat-value mono">{{ formatTimeShort(appointment.startTime) }}</span>
+        </div>
+        <div class="hero-stat-sep" aria-hidden="true"></div>
+        <div class="hero-stat hero-stat-right">
+          <span class="hero-stat-label">Fin</span>
+          <span class="hero-stat-value mono">{{ formatTimeShort(appointment.endTime) }}</span>
+        </div>
       </div>
     </div>
-  </details>
 
-  <details class="card collapsible-card" open>
-    <summary>Navigation documents</summary>
-    <div class="card-content doc-links">
-      <span class="doc-pill active">RDV</span>
-      @if (appointment.linkedQuoteId) {
-        <a [routerLink]="['/quotes', appointment.linkedQuoteId]" class="doc-pill">Devis {{ appointment.linkedQuoteNumber }}</a>
-      }
-      @if (appointment.linkedRepairOrderId) {
-        <a [routerLink]="['/repair-orders', appointment.linkedRepairOrderId]" class="doc-pill">OR {{ appointment.linkedRepairOrderNumber }}</a>
-      }
-      @if (appointment.linkedInvoiceId) {
-        <a [routerLink]="['/invoices', appointment.linkedInvoiceId]" class="doc-pill">Facture {{ appointment.linkedInvoiceNumber }}</a>
-      }
-    </div>
-  </details>
+    <!-- ═══ Ticket — prestation + client ═══ -->
+    <div class="ticket">
 
-  <details class="card collapsible-card">
-    <summary>Plus d'actions</summary>
-    <div class="card-content detail-actions-secondary">
-      <button class="btn btn-ghost" (click)="editAppointment()">Modifier le RDV</button>
-      @if (!appointment.linkedQuoteId && !appointment.linkedRepairOrderId && appointment.status === 'CONFIRMED') {
-        <button class="btn btn-secondary" (click)="createQuote()" [disabled]="creatingQuote">Créer le devis</button>
-      }
-      @if (!appointment.linkedRepairOrderId && appointment.status === 'CONFIRMED') {
-        <button class="btn btn-secondary" (click)="createRepairOrder()" [disabled]="creatingRepairOrder">Créer OR</button>
-      }
-      @if (appointment.status !== 'CANCELLED' && appointment.status !== 'COMPLETED') {
-        <button class="btn btn-danger" (click)="cancelAppointment()">Annuler le RDV</button>
-      }
-    </div>
-  </details>
+      <!-- Prestation section -->
+      <div class="ticket-section">
+        <span class="label-eyebrow">Prestation</span>
+        <h2 class="display-sm ticket-service">{{ appointment.serviceName || '—' }}</h2>
 
-  @if (appointment.id) {
-    <app-internal-notes entityType="APPOINTMENT" [entityId]="appointment.id"></app-internal-notes>
-  }
+        <div class="ticket-stats-row">
+          <div class="ticket-stat">
+            <span class="ticket-stat-label">Durée</span>
+            <span class="ticket-stat-value">{{ formatDuration(appointment.serviceDuration) }}</span>
+          </div>
+          <div class="ticket-stat-div" aria-hidden="true"></div>
+          <div class="ticket-stat">
+            <span class="ticket-stat-label">Début</span>
+            <span class="ticket-stat-value">{{ formatTimeShort(appointment.startTime) }}</span>
+          </div>
+          <div class="ticket-stat-div" aria-hidden="true"></div>
+          <div class="ticket-stat">
+            <span class="ticket-stat-label">Fin</span>
+            <span class="ticket-stat-value">{{ formatTimeShort(appointment.endTime) }}</span>
+          </div>
+        </div>
+      </div>
 
-  <details class="card collapsible-card" open>
-    <summary>Messagerie client</summary>
+      <!-- Perforated divider -->
+      <div class="ticket-dash" aria-hidden="true"></div>
 
-    <div class="card-content messaging-card">
-      <!-- Message thread -->
-      <div class="messages-thread" #messagesThread>
-        @if (messages.length === 0) {
-          <p class="no-messages">Aucun message pour le moment.</p>
-        } @else {
-          @for (m of messages; track m.id) {
-            <div class="msg-bubble" [class.msg-bubble--client]="m.sender === 'CLIENT'" [class.msg-bubble--garage]="m.sender !== 'CLIENT'">
-              <div class="msg-meta">
-                <span class="msg-sender">{{ m.sender === 'CLIENT' ? 'Client' : 'Atelier' }}</span>
-                <span class="msg-time">{{ m.createdAt | date:'dd/MM HH:mm' }}</span>
-              </div>
-              <div class="msg-text">{{ m.message }}</div>
+      <!-- Client + mechanic section -->
+      <div class="ticket-section">
+
+        <!-- Client row -->
+        <div class="ticket-client-row">
+          <div class="ticket-person">
+            <span class="avatar avatar-lg {{ getClientToneClass() }}" aria-hidden="true">
+              {{ getClientInitials() }}
+            </span>
+            <div class="ticket-person-info">
+              <span class="ticket-person-name">{{ appointment.clientFullName }}</span>
+              @if (appointment.clientPhone) {
+                <span class="ticket-person-sub mono">{{ appointment.clientPhone }}</span>
+              }
             </div>
-          }
+          </div>
+          <div class="ticket-client-actions">
+            @if (appointment.clientPhone) {
+              <a [href]="'tel:' + appointment.clientPhone" class="btn-icon btn-icon-sm" aria-label="Appeler le client">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+                </svg>
+              </a>
+            }
+            @if (appointment.clientId) {
+              <a [routerLink]="['/clients', appointment.clientId]" class="btn-icon btn-icon-sm" aria-label="Voir la fiche client">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                </svg>
+              </a>
+            }
+          </div>
+        </div>
+
+        <!-- Separator -->
+        <div class="ticket-hr" aria-hidden="true"></div>
+
+        <!-- Mechanic row -->
+        <div class="ticket-mech-row">
+          <div class="ticket-mech-info">
+            <span class="ticket-stat-label">Mécanicien assigné</span>
+            @if (appointment.mechanicFullName) {
+              <div class="ticket-mech-person">
+                <span class="avatar avatar-sm {{ getMechanicToneClass() }}" aria-hidden="true">
+                  {{ getMechanicInitials() }}
+                </span>
+                <span class="ticket-mech-name">{{ appointment.mechanicFullName }}</span>
+              </div>
+            } @else {
+              <span class="ticket-mech-empty">Non assigné</span>
+            }
+          </div>
+          <button class="btn btn-ghost btn-sm" (click)="toggleMechanicEdit()" type="button">
+            {{ showMechanicEdit ? 'Annuler' : 'Modifier' }}
+          </button>
+        </div>
+
+        <!-- Inline mechanic edit form -->
+        @if (showMechanicEdit) {
+          <div class="ticket-mech-edit">
+            <select class="form-control" [(ngModel)]="selectedMechanicId" aria-label="Choisir un mécanicien">
+              <option value="">Sélectionner un mécanicien</option>
+              @for (m of mechanics; track m.id) {
+                <option [value]="m.id">{{ m.firstName }} {{ m.lastName }}</option>
+              }
+            </select>
+            <button
+              class="btn btn-primary btn-sm"
+              (click)="assignMechanic()"
+              [disabled]="assigningMechanic || !selectedMechanicId"
+              type="button"
+            >
+              {{ assigningMechanic ? 'Assignation…' : 'Assigner' }}
+            </button>
+          </div>
         }
       </div>
+    </div>
 
-      <!-- Quick-reply chips (horizontal scroll) -->
-      @if (messageTemplates.length > 0) {
-        <div class="msg-chips">
-          @for (tpl of messageTemplates; track tpl) {
-            <button class="msg-chip" (click)="newMessage = tpl" type="button">{{ tpl }}</button>
+    <!-- ═══ Note client (si présente) ═══ -->
+    @if (appointment.clientNotes) {
+      <div class="client-note-card">
+        <div class="client-note-header">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--orange-deep)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span class="label-eyebrow" style="color: var(--orange-deep)">Note client</span>
+        </div>
+        <p class="client-note-text">{{ appointment.clientNotes }}</p>
+      </div>
+    }
+
+    <!-- ═══ Document links ═══ -->
+    @if (hasLinkedDocs()) {
+      <div class="doc-links-row">
+        <span class="doc-pill doc-pill-active">RDV</span>
+        @if (appointment.linkedQuoteId) {
+          <a [routerLink]="['/quotes', appointment.linkedQuoteId]" class="doc-pill">
+            Devis {{ appointment.linkedQuoteNumber }}
+          </a>
+        }
+        @if (appointment.linkedRepairOrderId) {
+          <a [routerLink]="['/repair-orders', appointment.linkedRepairOrderId]" class="doc-pill">
+            OR {{ appointment.linkedRepairOrderNumber }}
+          </a>
+        }
+        @if (appointment.linkedInvoiceId) {
+          <a [routerLink]="['/invoices', appointment.linkedInvoiceId]" class="doc-pill">
+            Facture {{ appointment.linkedInvoiceNumber }}
+          </a>
+        }
+      </div>
+    }
+
+    <!-- ═══ Notes internes ═══ -->
+    @if (appointment.id) {
+      <app-internal-notes entityType="APPOINTMENT" [entityId]="appointment.id"></app-internal-notes>
+    }
+
+    <!-- ═══ Messagerie client (collapsible) ═══ -->
+    <details class="collapsible-section">
+      <summary class="collapsible-summary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        Messagerie client
+        @if (messages.length > 0) {
+          <span class="collapsible-badge">{{ messages.length }}</span>
+        }
+        <svg class="collapsible-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      </summary>
+
+      <div class="collapsible-body messaging-body">
+        <!-- Thread -->
+        <div class="messages-thread" #messagesThread>
+          @if (messages.length === 0) {
+            <p class="no-messages">Aucun message pour le moment.</p>
+          } @else {
+            @for (m of messages; track m.id) {
+              <div class="msg-bubble" [class.msg-bubble--client]="m.sender === 'CLIENT'" [class.msg-bubble--garage]="m.sender !== 'CLIENT'">
+                <div class="msg-meta">
+                  <span class="msg-sender">{{ m.sender === 'CLIENT' ? 'Client' : 'Atelier' }}</span>
+                  <span class="msg-time">{{ m.createdAt | date:'dd/MM HH:mm' }}</span>
+                </div>
+                <div class="msg-text">{{ m.message }}</div>
+              </div>
+            }
           }
         </div>
-      }
 
-      <!-- Compose row -->
-      <div class="msg-compose">
-        <textarea
-          class="msg-input"
-          rows="2"
-          [(ngModel)]="newMessage"
-          placeholder="Écrire au client…"
-          (keydown.enter)="handleEnterKey($event)"></textarea>
-        <button class="msg-send-btn" (click)="sendMessage()" [disabled]="!newMessage.trim()" type="button">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-        </button>
+        <!-- Quick-reply chips -->
+        @if (messageTemplates.length > 0) {
+          <div class="msg-chips">
+            @for (tpl of messageTemplates; track tpl) {
+              <button class="msg-chip" (click)="newMessage = tpl" type="button">{{ tpl }}</button>
+            }
+          </div>
+        }
+
+        <!-- Compose -->
+        <div class="msg-compose">
+          <textarea
+            class="msg-input"
+            rows="2"
+            [(ngModel)]="newMessage"
+            placeholder="Écrire au client…"
+            (keydown.enter)="handleEnterKey($event)"
+          ></textarea>
+          <button class="msg-send-btn" (click)="sendMessage()" [disabled]="!newMessage.trim()" type="button" aria-label="Envoyer">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+          </button>
+        </div>
       </div>
+    </details>
+
+    <!-- ═══ Plus d'actions (collapsible) ═══ -->
+    <details class="collapsible-section">
+      <summary class="collapsible-summary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>
+        </svg>
+        Plus d'actions
+        <svg class="collapsible-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      </summary>
+
+      <div class="collapsible-body extra-actions">
+        <button class="btn btn-ghost btn-sm" (click)="editAppointment()" type="button">Modifier le RDV</button>
+        @if (!appointment.linkedQuoteId && !appointment.linkedRepairOrderId && appointment.status === 'CONFIRMED') {
+          <button class="btn btn-ghost btn-sm" (click)="createQuote()" [disabled]="creatingQuote" type="button">
+            {{ creatingQuote ? 'Création…' : 'Créer le devis' }}
+          </button>
+          <button class="btn btn-ghost btn-sm" (click)="createRepairOrder()" [disabled]="creatingRepairOrder" type="button">
+            {{ creatingRepairOrder ? 'Création…' : 'Créer OR directement' }}
+          </button>
+        }
+      </div>
+    </details>
+
+    <!-- ═══ Action bar — sticky bas de page ═══ -->
+    <div class="appt-actions">
+      @if (canCancel()) {
+        <button class="btn btn-ghost appt-action-secondary" (click)="cancelAppointment()" type="button">
+          Annuler le RDV
+        </button>
+      }
+      @if (getNextAction().type !== 'none') {
+        <button
+          class="btn btn-primary appt-action-primary"
+          (click)="runNextAction()"
+          [disabled]="creatingQuote || creatingRepairOrder"
+          type="button"
+        >
+          {{ getNextAction().label }}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </button>
+      }
     </div>
-  </details>
+
   </div>
 }
