@@ -1,123 +1,277 @@
+<!-- Loading -->
 @if (loading) {
   <app-spinner [center]="true" message="Chargement de l'ordre de réparation..."></app-spinner>
 }
 
+<!-- Main content -->
 @if (!loading && repairOrder) {
-  <app-breadcrumb [items]="breadcrumbs"></app-breadcrumb>
-  <div class="detail-page">
-  <div class="detail-header card">
-    <h1 class="detail-number">{{ repairOrder.orderNumber }}</h1>
-    <span [class]="getStatusBadgeClass(repairOrder.status)">{{ getStatusLabel(repairOrder.status) }}</span>
-    <div class="detail-meta"><strong>{{ repairOrder.clientFullName }}</strong></div>
-    @if (repairOrder.clientId) {
-      <div class="detail-meta"><a [routerLink]="['/clients', repairOrder.clientId]">Voir la fiche client</a></div>
-    }
-    <div class="journey-step">Étape 4/6 · Lancer les travaux (signature optionnelle)</div>
-  </div>
+  <div class="or-page">
 
+    <!-- Back link -->
+    <a routerLink="/repair-orders" class="back-link">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      Ordres de réparation
+    </a>
 
-  <div class="card">
-    <h3>Navigation documents</h3>
-    <div class="doc-links">
+    <!-- ═══ Vehicle compact card ═══ -->
+    <div class="vehicle-card card">
+      <div class="vehicle-car-thumb" aria-hidden="true">
+        <app-car-side [width]="70" color="#7A5C3E" tint="#E8D9C7" body="#15110D" accent="#FBF7F1"/>
+      </div>
+      <div class="vehicle-info">
+        <div class="vehicle-name">{{ getVehicleTitle() }}
+          @if (getVehicleSubtitle()) { <span class="vehicle-sub"> {{ getVehicleSubtitle() }}</span> }
+        </div>
+        <div class="vehicle-meta">
+          @if (repairOrder.vehicleId) {
+            <span class="mono vehicle-plate">{{ (repairOrder.vehicleInfo || '').split(' ')[0] }}</span>
+            <span class="vehicle-sep" aria-hidden="true">·</span>
+          }
+          @if (repairOrder.clientFullName) {
+            <span>{{ repairOrder.clientFullName }}</span>
+          }
+        </div>
+      </div>
+      <span class="or-status-pill pill {{ getStatusPillClass(repairOrder.status) }}">
+        <span class="pill-dot" aria-hidden="true"></span>
+        {{ getStatusLabel(repairOrder.status) }}
+      </span>
+    </div>
+
+    <!-- ═══ Document links ═══ -->
+    <div class="doc-links-row">
       @if (repairOrder.appointmentId) {
         <a [routerLink]="['/appointments', repairOrder.appointmentId]" class="doc-pill">RDV</a>
       }
       @if (repairOrder.linkedQuoteId) {
         <a [routerLink]="['/quotes', repairOrder.linkedQuoteId]" class="doc-pill">Devis {{ repairOrder.linkedQuoteNumber }}</a>
       }
-      <span class="doc-pill active">OR</span>
+      <span class="doc-pill doc-pill-active">OR {{ repairOrder.orderNumber }}</span>
       @if (repairOrder.linkedInvoiceId) {
         <a [routerLink]="['/invoices', repairOrder.linkedInvoiceId]" class="doc-pill">Facture {{ repairOrder.linkedInvoiceNumber }}</a>
       }
     </div>
-  </div>
 
-  <div class="card">
-    @if (repairOrder.mileageAtEntry) {
-      <div class="detail-meta" style="margin-bottom:8px;">🔢 Kilométrage entrée atelier : <strong>{{ repairOrder.mileageAtEntry | number }} km</strong></div>
-    }
-    <h3>Total OR : {{ repairOrder.totalAmount | currency:'EUR':'symbol':'1.2-2' }}</h3>
-    @for (line of repairOrder.lines; track line.id) {
-      <div class="line-item">
-        <span>{{ line.description }}</span>
-        <strong>{{ (line.totalTtc || line.totalPrice) | currency:'EUR':'symbol':'1.2-2' }}</strong>
-      </div>
-    }
-  </div>
-
-  <div class="detail-actions">
-    @if (repairOrder.status === 'DRAFT' || repairOrder.status === 'WAITING_PARTS') {
-      <button class="btn btn-primary detail-action-primary" (click)="updateStatus('IN_PROGRESS')" [disabled]="updatingStatus">Lancer les travaux</button>
-    }
-    @if (repairOrder.status === 'IN_PROGRESS') {
-      <button class="btn btn-success detail-action-primary" (click)="updateStatus('COMPLETED')" [disabled]="updatingStatus">Travaux terminés</button>
-      <button class="btn btn-warning" (click)="updateStatus('WAITING_PARTS')" [disabled]="updatingStatus">Attente pièces</button>
-    }
-    @if (!repairOrder.linkedInvoiceId && repairOrder.status === 'COMPLETED') {
-      <button class="btn btn-success detail-action-primary" (click)="createInvoice()" [disabled]="creatingInvoice">Générer la facture</button>
-    }
-    <button class="btn btn-ghost" (click)="openMessageModal()">✉️ Message client</button>
-    <a [routerLink]="['/repair-orders', repairOrder.id, 'inspection']" class="btn btn-ghost">🔍 Rapport inspection</a>
-    @if (canEditRepairOrder()) {
-      <button class="btn btn-ghost" (click)="goToEditRepairOrder()">Modifier l'OR</button>
-    }
-    <button class="btn btn-ghost" (click)="duplicateRepairOrder()" [disabled]="duplicating">Dupliquer</button>
-    <button class="btn btn-ghost" (click)="previewPdf()" [disabled]="loadingPreview" title="Aperçu PDF">👁 Aperçu</button>
-    <button class="btn btn-ghost" (click)="downloadPdf()">⬇ PDF</button>
-    @if (repairOrder.status === 'DRAFT' || repairOrder.status === 'IN_PROGRESS' || repairOrder.status === 'WAITING_PARTS') {
-      <button class="btn btn-ghost" style="color:var(--danger)" (click)="cancelRepairOrder()" [disabled]="updatingStatus">Annuler l'OR</button>
-    }
-  </div>
-
-  <details class="mobile-actions-fab">
-    <summary class="mobile-actions-fab-trigger" aria-label="Actions">⚡</summary>
-    <div class="mobile-actions-fab-panel">
-      @if (repairOrder.status === 'DRAFT' || repairOrder.status === 'WAITING_PARTS') {
-        <button class="btn btn-primary" (click)="updateStatus('IN_PROGRESS')" [disabled]="updatingStatus">Lancer les travaux</button>
-      }
-      @if (repairOrder.status === 'IN_PROGRESS') {
-        <button class="btn btn-success" (click)="updateStatus('COMPLETED')" [disabled]="updatingStatus">Travaux terminés</button>
-        <button class="btn btn-warning" (click)="updateStatus('WAITING_PARTS')" [disabled]="updatingStatus">Attente pièces</button>
-      }
-      @if (!repairOrder.linkedInvoiceId && repairOrder.status === 'COMPLETED') {
-        <button class="btn btn-success" (click)="createInvoice()" [disabled]="creatingInvoice">Générer la facture</button>
-      }
-      <button class="btn btn-ghost" (click)="openMessageModal()">✉️ Message client</button>
-      <a [routerLink]="['/repair-orders', repairOrder.id, 'inspection']" class="btn btn-ghost">🔍 Rapport inspection</a>
-      @if (canEditRepairOrder()) {
-        <button class="btn btn-ghost" (click)="goToEditRepairOrder()">Modifier l'OR</button>
-      }
-      <button class="btn btn-ghost" (click)="duplicateRepairOrder()" [disabled]="duplicating">Dupliquer</button>
-      <button class="btn btn-ghost" (click)="downloadPdf()">PDF</button>
-      @if (repairOrder.status === 'DRAFT' || repairOrder.status === 'IN_PROGRESS' || repairOrder.status === 'WAITING_PARTS') {
-        <button class="btn btn-ghost" style="color:var(--danger)" (click)="cancelRepairOrder()" [disabled]="updatingStatus">Annuler l'OR</button>
+    <!-- ═══ Inspection technique ═══ -->
+    <div class="section-hd">
+      <h2 class="section-hd-title">Inspection technique</h2>
+      @if (inspectionItems.length > 0) {
+        <div class="section-hd-pills">
+          @if (okCount > 0) {
+            <span class="insp-pill insp-pill--ok">{{ okCount }} OK</span>
+          }
+          @if (warnCount > 0) {
+            <span class="insp-pill insp-pill--warn">{{ warnCount }} à prévoir</span>
+          }
+          @if (badCount > 0) {
+            <span class="insp-pill insp-pill--bad">{{ badCount }} urgent</span>
+          }
+        </div>
       }
     </div>
-  </details>
 
-  @if (repairOrder.id) {
-    <app-internal-notes entityType="REPAIR_ORDER" [entityId]="repairOrder.id"></app-internal-notes>
-  }
+    <!-- Schematic card -->
+    <div class="schematic-card card">
+      <div class="schematic-diagram">
+        <app-car-top [width]="140" [zones]="getInspectionZones()"></app-car-top>
+      </div>
+      <div class="schematic-legend">
+        @if (okCount > 0) {
+          <div class="legend-row">
+            <div class="legend-dot" style="background: var(--success, #2D6A4F)"></div>
+            <div class="legend-text">
+              <span class="legend-label">Conforme</span>
+              <span class="legend-sub">{{ okCount }} point{{ okCount > 1 ? 's' : '' }}</span>
+            </div>
+          </div>
+        }
+        @if (warnCount > 0) {
+          <div class="legend-row">
+            <div class="legend-dot" style="background: var(--warning, #C97A0F)"></div>
+            <div class="legend-text">
+              <span class="legend-label">À prévoir</span>
+              <span class="legend-sub">{{ warnCount }} point{{ warnCount > 1 ? 's' : '' }}</span>
+            </div>
+          </div>
+        }
+        @if (badCount > 0) {
+          <div class="legend-row">
+            <div class="legend-dot" style="background: var(--danger, #B2382A)"></div>
+            <div class="legend-text">
+              <span class="legend-label">Urgent</span>
+              <span class="legend-sub">{{ badCount }} point{{ badCount > 1 ? 's' : '' }}</span>
+            </div>
+          </div>
+        }
+        @if (inspectionItems.length === 0) {
+          <p class="schematic-empty">Aucun rapport enregistré</p>
+        }
+        <a [routerLink]="['/repair-orders', repairOrder.id, 'inspection']" class="btn btn-night btn-sm insp-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+          </svg>
+          {{ inspectionItems.length > 0 ? 'Rapport complet' : 'Créer le rapport' }}
+        </a>
+      </div>
+    </div>
 
+    <!-- Inspection items (non-GREEN d'abord, puis les OK) -->
+    @if (inspectionItems.length > 0) {
+      <div class="insp-items">
+        @for (item of inspectionItems; track $index) {
+          <div class="insp-item card">
+            <div class="insp-icon-sq"
+                 [style.background]="getItemStatusBg(item.status)"
+                 [style.color]="getItemStatusColor(item.status)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path [attr.d]="getCategoryIcon(item.category)"/>
+              </svg>
+            </div>
+            <div class="insp-item-body">
+              <div class="insp-item-top">
+                <span class="insp-item-title">{{ item.label }}</span>
+                <span class="insp-status-pill"
+                      [style.color]="getItemStatusColor(item.status)"
+                      [style.background]="getItemStatusBg(item.status)">
+                  <span class="insp-status-dot" [style.background]="getItemStatusColor(item.status)" aria-hidden="true"></span>
+                  {{ getItemStatusLabel(item.status) }}
+                </span>
+              </div>
+              @if (item.notes) {
+                <div class="insp-item-note">{{ item.notes }}</div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- ═══ Lignes OR + totaux ═══ -->
+    <div class="totals-card card">
+      @if (repairOrder.mileageAtEntry) {
+        <div class="totals-km">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ink-3)" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 6v4l3 3"/>
+          </svg>
+          Entrée : <span class="mono">{{ repairOrder.mileageAtEntry | number }} km</span>
+        </div>
+      }
+
+      @for (line of repairOrder.lines; track line.id) {
+        <div class="totals-line">
+          <span class="totals-line-desc">{{ line.description }}</span>
+          @if (line.quantity !== 1) {
+            <span class="mono totals-line-qty">× {{ line.quantity }}</span>
+          }
+          <span class="mono totals-line-price">{{ formatCurrency(line.totalTtc || line.totalPrice) }}</span>
+        </div>
+      }
+
+      @if (repairOrder.lines?.length) {
+        <div class="totals-sep" aria-hidden="true"></div>
+      }
+
+      @if (repairOrder.totalParts > 0) {
+        <div class="totals-subtotal">
+          <span>Pièces</span>
+          <span class="mono">{{ formatCurrency(repairOrder.totalParts) }}</span>
+        </div>
+      }
+      @if (repairOrder.totalLabor > 0) {
+        <div class="totals-subtotal">
+          <span>Main d'œuvre{{ repairOrder.laborHours ? ' (' + formatHours(repairOrder.laborHours) + ')' : '' }}</span>
+          <span class="mono">{{ formatCurrency(repairOrder.totalLabor) }}</span>
+        </div>
+      }
+
+      <div class="totals-grand">
+        <span>Total TTC</span>
+        <span class="totals-grand-value">
+          {{ (repairOrder.totalAmount || 0).toLocaleString('fr-FR', { minimumFractionDigits: 2 }) }}
+          <span class="totals-grand-cur">€</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- ═══ Notes internes ═══ -->
+    @if (repairOrder.id) {
+      <app-internal-notes entityType="REPAIR_ORDER" [entityId]="repairOrder.id"></app-internal-notes>
+    }
+
+    <!-- ═══ Plus d'actions (collapsible) ═══ -->
+    <details class="collapsible-section">
+      <summary class="collapsible-summary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>
+        </svg>
+        Plus d'actions
+        <svg class="collapsible-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      </summary>
+      <div class="collapsible-body extra-actions">
+        <button class="btn btn-ghost btn-sm" (click)="openMessageModal()" type="button">✉ Message client</button>
+        @if (canEditRepairOrder()) {
+          <button class="btn btn-ghost btn-sm" (click)="goToEditRepairOrder()" type="button">Modifier l'OR</button>
+        }
+        <button class="btn btn-ghost btn-sm" (click)="duplicateRepairOrder()" [disabled]="duplicating" type="button">Dupliquer</button>
+        <button class="btn btn-ghost btn-sm" (click)="previewPdf()" [disabled]="loadingPreview" type="button">Aperçu PDF</button>
+        <button class="btn btn-ghost btn-sm" (click)="downloadPdf()" type="button">Télécharger PDF</button>
+        @if (repairOrder.status === 'DRAFT' || repairOrder.status === 'IN_PROGRESS' || repairOrder.status === 'WAITING_PARTS') {
+          <button class="btn btn-ghost btn-sm" style="color: var(--danger)" (click)="cancelRepairOrder()" [disabled]="updatingStatus" type="button">Annuler l'OR</button>
+        }
+      </div>
+    </details>
+
+    <!-- ═══ Barre d'actions sticky ═══ -->
+    <div class="or-actions">
+      @if (repairOrder.status === 'IN_PROGRESS') {
+        <button class="btn btn-ghost or-action-secondary" (click)="updateStatus('WAITING_PARTS')" [disabled]="updatingStatus" type="button">
+          Attente pièces
+        </button>
+      }
+      @if (getNextActionLabel()) {
+        <button
+          class="btn btn-primary or-action-primary"
+          (click)="runNextAction()"
+          [disabled]="updatingStatus || creatingInvoice"
+          type="button"
+        >
+          {{ getNextActionLabel() }}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </button>
+      }
+    </div>
+
+  </div>
+}
+
+<!-- ═══ Signature modal ═══ -->
+@if (repairOrder) {
   <app-modal [isOpen]="showSignatureModal" title="Signature client (optionnelle)" (close)="closeSignatureModal()" [size]="'md'">
     <p>Recueillez la signature du client si souhaité.</p>
     <canvas #signatureCanvas class="signature-canvas" (pointerdown)="startDrawing($event)" (pointermove)="draw($event)" (pointerup)="stopDrawing()" (pointerleave)="stopDrawing()"></canvas>
     <div modal-footer>
       <button class="btn btn-ghost" (click)="clearSignature()">Effacer</button>
-      <button class="btn btn-success" (click)="startWorkWithSignature()">Enregistrer la signature</button>
+      <button class="btn btn-primary" (click)="startWorkWithSignature()">Enregistrer</button>
     </div>
   </app-modal>
 
-  <app-modal [isOpen]="showMessageModal" title="Envoyer un message au client" (close)="closeMessageModal()" [size]="'md'">
-    <p>Le message sera envoyé par email au client concernant l'OR <strong>{{ repairOrder.orderNumber }}</strong>.</p>
+  <!-- ═══ Message modal ═══ -->
+  <app-modal [isOpen]="showMessageModal" title="Message au client" (close)="closeMessageModal()" [size]="'md'">
+    <p>Message envoyé par email concernant l'OR <strong>{{ repairOrder.orderNumber }}</strong>.</p>
     @if (messageTemplates.length > 0) {
-    <div class="msg-templates">
-      @for (tpl of messageTemplates; track tpl) {
-        <button class="msg-tpl-btn" type="button" (click)="messageText = tpl">{{ tpl }}</button>
-      }
-    </div>
+      <div class="msg-templates">
+        @for (tpl of messageTemplates; track tpl) {
+          <button class="msg-tpl-btn" type="button" (click)="messageText = tpl">{{ tpl }}</button>
+        }
+      </div>
     }
-    <div class="form-group" style="margin-top:8px;">
+    <div class="form-group" style="margin-top: 8px;">
       <label>Message</label>
       <textarea class="form-control" [(ngModel)]="messageText" rows="4"
         placeholder="Ex : Votre véhicule est prêt, vous pouvez venir le récupérer…"></textarea>
@@ -129,20 +283,20 @@
       </button>
     </div>
   </app-modal>
+}
 
-  @if (showPdfPreview && pdfPreviewUrl) {
-    <div class="pdf-preview-overlay" (click)="closePdfPreview()">
-      <div class="pdf-preview-modal" (click)="$event.stopPropagation()">
-        <div class="pdf-preview-header">
-          <span>Aperçu — {{ repairOrder.orderNumber }}</span>
-          <div class="pdf-preview-actions">
-            <button class="btn btn-ghost btn-sm" (click)="downloadPdf()">⬇ Télécharger</button>
-            <button class="btn btn-ghost btn-sm" (click)="closePdfPreview()">✕ Fermer</button>
-          </div>
+<!-- ═══ PDF preview overlay ═══ -->
+@if (showPdfPreview && pdfPreviewUrl) {
+  <div class="pdf-overlay" (click)="closePdfPreview()">
+    <div class="pdf-modal" (click)="$event.stopPropagation()">
+      <div class="pdf-modal-hd">
+        <span>{{ repairOrder?.orderNumber }}</span>
+        <div class="pdf-modal-actions">
+          <button class="btn btn-ghost btn-sm" (click)="downloadPdf()">Télécharger</button>
+          <button class="btn btn-ghost btn-sm" (click)="closePdfPreview()">✕</button>
         </div>
-        <iframe [src]="pdfPreviewUrl" class="pdf-preview-frame"></iframe>
       </div>
+      <iframe [src]="pdfPreviewUrl" class="pdf-frame"></iframe>
     </div>
-  }
   </div>
 }

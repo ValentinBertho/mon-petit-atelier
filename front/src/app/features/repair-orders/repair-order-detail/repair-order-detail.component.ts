@@ -3,21 +3,30 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { catchError, of } from 'rxjs';
 import { RepairOrderService } from '../../../core/services/repair-order.service';
 import { InvoiceService } from '../../../core/services/invoice.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { InspectionReportService } from '../../../core/services/inspection-report.service';
 import { RepairOrder } from '../../../core/models/repair-order.model';
+import { InspectionReport, InspectionReportItem } from '../../../core/models/inspection-report.model';
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
 import { ModalComponent } from '../../../shared/components/modal/modal.component';
 import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/breadcrumb/breadcrumb.component';
 import { InternalNotesComponent } from '../../../shared/components/internal-notes/internal-notes.component';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { MessageTemplateService } from '../../../core/services/message-template.service';
+import { CarSideComponent } from '../../../shared/illustrations/car-side.component';
+import { CarTopComponent, CarTopZones } from '../../../shared/illustrations/car-top.component';
 
 @Component({
   selector: 'app-repair-order-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, SpinnerComponent, ModalComponent, BreadcrumbComponent, InternalNotesComponent],
+  imports: [
+    CommonModule, FormsModule, RouterLink,
+    SpinnerComponent, ModalComponent, BreadcrumbComponent, InternalNotesComponent,
+    CarSideComponent, CarTopComponent,
+  ],
   templateUrl: './repair-order-detail.component.html',
   styleUrl: './repair-order-detail.component.scss'
 })
@@ -30,12 +39,14 @@ export class RepairOrderDetailComponent implements OnInit {
   private repairOrderService = inject(RepairOrderService);
   private invoiceService = inject(InvoiceService);
   private authService = inject(AuthService);
+  private inspectionService = inject(InspectionReportService);
   private toastService = inject(ToastService);
   private messageTemplateService = inject(MessageTemplateService);
 
   get messageTemplates(): string[] { return this.messageTemplateService.getTemplates(); }
 
   repairOrder: RepairOrder | null = null;
+  inspectionReport: InspectionReport | null = null;
   loading = true;
 
   get breadcrumbs(): BreadcrumbItem[] {
@@ -43,6 +54,7 @@ export class RepairOrderDetailComponent implements OnInit {
     if (this.repairOrder) items.push({ label: this.repairOrder.orderNumber });
     return items;
   }
+
   updatingStatus = false;
   creatingInvoice = false;
   duplicating = false;
@@ -52,7 +64,10 @@ export class RepairOrderDetailComponent implements OnInit {
   sendingMessage = false;
   private drawing = false;
 
-  readonly statusLabels: Record<string, string> = { DRAFT: 'Brouillon', IN_PROGRESS: 'En cours', WAITING_PARTS: 'Attente pièces', COMPLETED: 'Terminé', INVOICED: 'Facturé', CANCELLED: 'Annulé' };
+  readonly statusLabels: Record<string, string> = {
+    DRAFT: 'Brouillon', IN_PROGRESS: 'En cours', WAITING_PARTS: 'Attente pièces',
+    COMPLETED: 'Terminé', INVOICED: 'Facturé', CANCELLED: 'Annulé'
+  };
 
   cancelRepairOrder(): void {
     if (!confirm('Annuler cet ordre de réparation ? Il sera masqué de la liste principale.')) return;
@@ -66,15 +81,96 @@ export class RepairOrderDetailComponent implements OnInit {
       if (!id || !garageId) return;
       this.loading = true;
       this.repairOrder = null;
+      this.inspectionReport = null;
       this.repairOrderService.getRepairOrder(garageId, id).subscribe({
-        next: (ro) => { this.repairOrder = ro; this.loading = false; },
+        next: (ro) => {
+          this.repairOrder = ro;
+          this.loading = false;
+          this.inspectionService.getReport(garageId, id).pipe(
+            catchError(() => of(null))
+          ).subscribe(report => { this.inspectionReport = report; });
+        },
         error: () => this.loading = false
       });
     });
   }
 
+  // ── Inspection helpers ────────────────────────────────────────────────────
+
+  get inspectionItems(): InspectionReportItem[] {
+    return this.inspectionReport?.items || [];
+  }
+
+  get okCount(): number { return this.inspectionItems.filter(i => i.status === 'GREEN').length; }
+  get warnCount(): number { return this.inspectionItems.filter(i => i.status === 'ORANGE').length; }
+  get badCount(): number { return this.inspectionItems.filter(i => i.status === 'RED').length; }
+
+  getInspectionZones(): CarTopZones {
+    const items = this.inspectionItems;
+    const statusOf = (cat: string): 'ok' | 'warn' | 'bad' | undefined => {
+      const catItems = items.filter(i => i.category === cat);
+      if (!catItems.length) return undefined;
+      if (catItems.some(i => i.status === 'RED')) return 'bad';
+      if (catItems.some(i => i.status === 'ORANGE')) return 'warn';
+      return 'ok';
+    };
+    return {
+      engine:    statusOf('FLUIDS'),
+      brakes_fl: statusOf('BRAKES'),
+      brakes_fr: statusOf('BRAKES'),
+      brakes_rl: statusOf('BRAKES'),
+      brakes_rr: statusOf('BRAKES'),
+      battery:   statusOf('BATTERY'),
+      exhaust:   statusOf('SUSPENSION'),
+    };
+  }
+
+  /** Category → icon SVG path data */
+  getCategoryIcon(category: string): string {
+    const icons: Record<string, string> = {
+      TIRES:      'M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2zm0 4a6 6 0 1 1 0 12A6 6 0 0 1 12 6zm0 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+      BRAKES:     'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 14c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z',
+      FLUIDS:     'M12 2c0 0-7 7.5-7 12a7 7 0 0 0 14 0c0-4.5-7-12-7-12z',
+      BATTERY:    'M7 7h2V5h6v2h2a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm2 3v6h2v-2h2v2h2v-6H9z',
+      LIGHTING:   'M12 2a7 7 0 0 1 7 7c0 2.88-1.73 5.37-4.24 6.5L14 17H10l-.76-1.5C6.73 14.37 5 11.88 5 9a7 7 0 0 1 7-7zm-1 16h2v2h-2z',
+      SUSPENSION: 'M12 2L4 6v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V6l-8-4z',
+      WINDSHIELD: 'M3 7l5-5h8l5 5v10l-5 5H8l-5-5V7zm9 11a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm0-4V9',
+      BODYWORK:   'M5 4h14l2 7H3L5 4zm0 7v9h14v-9H5zm3 3h8v2H8v-2z',
+      OTHER:      'M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z',
+    };
+    return icons[category] || icons['OTHER'];
+  }
+
+  getItemStatusColor(status: string): string {
+    if (status === 'RED')    return 'var(--danger, #B2382A)';
+    if (status === 'ORANGE') return 'var(--warning, #C97A0F)';
+    return 'var(--success, #2D6A4F)';
+  }
+
+  getItemStatusBg(status: string): string {
+    if (status === 'RED')    return 'var(--danger-bg, #FDECEA)';
+    if (status === 'ORANGE') return 'var(--warning-bg, #FEF3CD)';
+    return 'var(--success-bg, #D1FAE5)';
+  }
+
+  getItemStatusLabel(status: string): string {
+    if (status === 'RED')    return 'Urgent';
+    if (status === 'ORANGE') return 'À prévoir';
+    return 'OK';
+  }
+
+  // ── Status & navigation ───────────────────────────────────────────────────
+
   getStatusBadgeClass(status: string): string { return 'badge badge-' + status; }
   getStatusLabel(status: string): string { return this.statusLabels[status] || status; }
+
+  getStatusPillClass(status: string): string {
+    const map: Record<string, string> = {
+      DRAFT: 'pill-soft', IN_PROGRESS: 'pill-amber', WAITING_PARTS: 'pill-amber',
+      COMPLETED: 'pill-green', INVOICED: 'pill-green', CANCELLED: 'pill-red',
+    };
+    return map[status] || 'pill-soft';
+  }
 
   canEditRepairOrder(): boolean {
     if (!this.repairOrder) return false;
@@ -85,6 +181,25 @@ export class RepairOrderDetailComponent implements OnInit {
     if (!this.repairOrder || !this.canEditRepairOrder()) return;
     this.router.navigate(['/repair-orders', this.repairOrder.id, 'edit']);
   }
+
+  // ── Next primary action ───────────────────────────────────────────────────
+
+  getNextActionLabel(): string {
+    const s = this.repairOrder?.status;
+    if (s === 'DRAFT' || s === 'WAITING_PARTS') return 'Lancer les travaux';
+    if (s === 'IN_PROGRESS') return 'Terminer les travaux';
+    if (s === 'COMPLETED' && !this.repairOrder?.linkedInvoiceId) return 'Générer la facture';
+    return '';
+  }
+
+  runNextAction(): void {
+    const s = this.repairOrder?.status;
+    if (s === 'DRAFT' || s === 'WAITING_PARTS') { this.updateStatus('IN_PROGRESS'); return; }
+    if (s === 'IN_PROGRESS') { this.updateStatus('COMPLETED'); return; }
+    if (s === 'COMPLETED' && !this.repairOrder?.linkedInvoiceId) { this.createInvoice(); return; }
+  }
+
+  // ── Signature ─────────────────────────────────────────────────────────────
 
   openSignatureModal(): void { this.showSignatureModal = true; setTimeout(() => this.initCanvas(), 0); }
   closeSignatureModal(): void { this.showSignatureModal = false; }
@@ -99,6 +214,7 @@ export class RepairOrderDetailComponent implements OnInit {
     if (!ctx) return;
     ctx.scale(ratio, ratio); ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.strokeStyle = '#111827';
   }
+
   startDrawing(event: PointerEvent): void { const c = this.signatureCanvas?.nativeElement; const ctx = c?.getContext('2d'); if (!c || !ctx) return; const r = c.getBoundingClientRect(); ctx.beginPath(); ctx.moveTo(event.clientX-r.left,event.clientY-r.top); this.drawing = true; }
   draw(event: PointerEvent): void { if (!this.drawing) return; const c = this.signatureCanvas?.nativeElement; const ctx = c?.getContext('2d'); if (!c || !ctx) return; const r = c.getBoundingClientRect(); ctx.lineTo(event.clientX-r.left,event.clientY-r.top); ctx.stroke(); }
   stopDrawing(): void { this.drawing = false; }
@@ -111,6 +227,8 @@ export class RepairOrderDetailComponent implements OnInit {
     this.updateStatus(targetStatus, signature);
     this.closeSignatureModal();
   }
+
+  // ── API calls ─────────────────────────────────────────────────────────────
 
   updateStatus(status: string, clientSignatureDataUrl?: string): void {
     if (!this.repairOrder) return;
@@ -128,7 +246,10 @@ export class RepairOrderDetailComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
     this.creatingInvoice = true;
-    this.invoiceService.createFromRepairOrder(garageId, this.repairOrder.id).subscribe({ next: (invoice) => { this.toastService.success('Facture générée.'); this.router.navigate(['/invoices', invoice.id]); }, error: () => { this.creatingInvoice = false; this.toastService.error('Erreur lors de la création de la facture.'); } });
+    this.invoiceService.createFromRepairOrder(garageId, this.repairOrder.id).subscribe({
+      next: (invoice) => { this.toastService.success('Facture générée.'); this.router.navigate(['/invoices', invoice.id]); },
+      error: () => { this.creatingInvoice = false; this.toastService.error('Erreur lors de la création de la facture.'); }
+    });
   }
 
   openMessageModal(): void { this.messageText = ''; this.showMessageModal = true; }
@@ -195,5 +316,32 @@ export class RepairOrderDetailComponent implements OnInit {
     this.showPdfPreview = false;
     if (this.rawPdfBlobUrl) { URL.revokeObjectURL(this.rawPdfBlobUrl); this.rawPdfBlobUrl = null; }
     this.pdfPreviewUrl = null;
+  }
+
+  // ── Display helpers ───────────────────────────────────────────────────────
+
+  formatCurrency(value: number | undefined): string {
+    if (value == null) return '—';
+    return value.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  }
+
+  formatHours(hours: number | undefined): string {
+    if (!hours) return '';
+    const h = Math.floor(hours);
+    const m = Math.round((hours - h) * 60);
+    return m > 0 ? `${h}h${String(m).padStart(2, '0')}` : `${h}h`;
+  }
+
+  getVehicleTitle(): string {
+    const info = this.repairOrder?.vehicleInfo?.trim() || '';
+    if (!info) return 'Véhicule';
+    const words = info.split(/\s+/);
+    return words.slice(0, 2).join(' ');
+  }
+
+  getVehicleSubtitle(): string {
+    const info = this.repairOrder?.vehicleInfo?.trim() || '';
+    const words = info.split(/\s+/);
+    return words.length > 2 ? words.slice(2).join(' ') : '';
   }
 }
