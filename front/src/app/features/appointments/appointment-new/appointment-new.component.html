@@ -1,0 +1,475 @@
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     Nouveau Rendez-vous — Desktop split 1fr / 460px
+     ═══════════════════════════════════════════════════════════════════════════ -->
+
+<div class="an-root">
+
+  <!-- ── Custom header ──────────────────────────────────────────────────────── -->
+  <header class="an-header">
+    <nav class="an-breadcrumb">
+      <a routerLink="/appointments" class="an-breadcrumb__link">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+        Rendez-vous
+      </a>
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" class="an-breadcrumb__sep">
+        <polyline points="9 18 15 12 9 6"/>
+      </svg>
+      <span class="an-breadcrumb__current">Nouveau</span>
+    </nav>
+
+    <div class="an-header-actions">
+      <button type="button" class="btn btn-sm btn-ghost" (click)="cancel()">Annuler</button>
+      <button type="button" class="btn btn-sm btn-secondary"
+        [disabled]="saving || confirming"
+        (click)="onSubmit(false)">
+        @if (saving) { <span class="spinner spinner-sm"></span> }
+        Brouillon
+      </button>
+      <button type="button" class="btn btn-sm btn-primary"
+        [disabled]="!formValid || saving || confirming"
+        (click)="onSubmit(true)">
+        @if (confirming) { <span class="spinner spinner-sm"></span> }
+        <svg *ngIf="!confirming" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        Confirmer
+      </button>
+    </div>
+  </header>
+
+  <!-- ── Body: split ────────────────────────────────────────────────────────── -->
+  <div class="an-body">
+
+    <!-- ════════════════════════════════════════════════════════════════════════
+         LEFT: 5-section form
+         ════════════════════════════════════════════════════════════════════════ -->
+    <div class="an-form">
+
+      <!-- ── Section 01 · Client ─────────────────────────────────────────── -->
+      <section class="an-section" [class.an-section--invalid]="section01Invalid">
+        <div class="an-section-hd">
+          <span class="an-step mono">01</span>
+          <h2 class="an-section-title">Client</h2>
+          <div class="an-mode-toggle">
+            <button type="button" class="an-mode-btn" [class.an-mode-btn--active]="clientMode === 'existing'" (click)="setClientMode('existing')">Existant</button>
+            <button type="button" class="an-mode-btn" [class.an-mode-btn--active]="clientMode === 'new'" (click)="setClientMode('new')">Nouveau</button>
+          </div>
+        </div>
+
+        <!-- Existing client select -->
+        @if (clientMode === 'existing') {
+          <div class="an-client-select" [class.an-client-select--chosen]="!!form.get('clientId')?.value">
+            @if (!form.get('clientId')?.value) {
+              <app-searchable-select
+                [options]="clientOptions"
+                [value]="form.get('clientId')?.value || ''"
+                placeholder="Rechercher un client…"
+                (valueChange)="onClientSelect($event)">
+              </app-searchable-select>
+            } @else {
+              <!-- Selected client card -->
+              <div class="an-client-card">
+                <div class="an-client-av">{{ getSelectedClient()?.firstName?.charAt(0) || '' }}{{ getSelectedClient()?.lastName?.charAt(0) || '' }}</div>
+                <div class="an-client-info">
+                  <span class="an-client-name">{{ getSelectedClient()?.firstName }} {{ getSelectedClient()?.lastName }}</span>
+                  @if (getSelectedClient()?.phone) {
+                    <span class="an-client-meta">{{ getSelectedClient()?.phone }}</span>
+                  }
+                  @if (getSelectedClient()?.email) {
+                    <span class="an-client-meta">{{ getSelectedClient()?.email }}</span>
+                  }
+                </div>
+                <button type="button" class="an-client-clear" (click)="clearClient()" aria-label="Retirer le client">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                  </svg>
+                </button>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- New client inline form -->
+        @if (clientMode === 'new') {
+          <div [formGroup]="newClientForm" class="an-inline-form">
+            <div class="an-inline-notice">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              Le client sera créé à la validation.
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Prénom <span class="required">*</span></label>
+                <input type="text" class="form-control" formControlName="firstName" placeholder="Prénom"
+                  [class.is-invalid]="newClientForm.get('firstName')?.invalid && newClientForm.get('firstName')?.touched"/>
+              </div>
+              <div class="form-group">
+                <label>Nom <span class="required">*</span></label>
+                <input type="text" class="form-control" formControlName="lastName" placeholder="Nom"
+                  [class.is-invalid]="newClientForm.get('lastName')?.invalid && newClientForm.get('lastName')?.touched"/>
+              </div>
+            </div>
+            <div class="form-row mb-0">
+              <div class="form-group">
+                <label>Téléphone</label>
+                <input type="tel" class="form-control" formControlName="phone" placeholder="06 12 34 56 78"/>
+              </div>
+              <div class="form-group">
+                <label>Email</label>
+                <input type="email" class="form-control" formControlName="email" placeholder="email@exemple.com"/>
+              </div>
+            </div>
+          </div>
+        }
+      </section>
+
+      <!-- ── Section 02 · Véhicule ───────────────────────────────────────── -->
+      <section class="an-section" [class.an-section--locked]="!hasClientIdentified">
+        <div class="an-section-hd">
+          <span class="an-step mono">02</span>
+          <h2 class="an-section-title">Véhicule</h2>
+          @if (hasClientIdentified && vehicles.length > 0) {
+            <button type="button" class="an-section-action" (click)="setVehicleMode('none')">
+              Aucun
+            </button>
+          }
+        </div>
+
+        @if (!hasClientIdentified) {
+          <p class="an-locked-hint">Identifiez d'abord un client pour voir ses véhicules.</p>
+        } @else {
+          <div class="an-vehicle-grid">
+            <!-- Existing vehicles -->
+            @for (v of vehicles; track v.id) {
+              <button type="button" class="an-vehicle-card"
+                [class.an-vehicle-card--selected]="isVehicleSelected(v)"
+                (click)="selectVehicle(v)">
+                <div class="an-vehicle-car">
+                  <app-car-side [width]="110" color="var(--orange-tint)" body="var(--ink)" accent="var(--paper-2)" tint="var(--line-strong)"></app-car-side>
+                </div>
+                <div class="an-vehicle-info">
+                  <span class="an-vehicle-name">{{ getVehicleLabel(v) }}</span>
+                  <span class="an-vehicle-plate mono">{{ v.registrationNumber || '—' }}</span>
+                </div>
+                @if (isVehicleSelected(v)) {
+                  <div class="an-vehicle-check">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                  </div>
+                }
+              </button>
+            }
+
+            <!-- Dashed "Nouveau véhicule" card -->
+            <button type="button" class="an-vehicle-card an-vehicle-card--new"
+              [class.an-vehicle-card--selected]="vehicleMode === 'new'"
+              (click)="setVehicleMode('new')">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5">
+                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              <span>Nouveau véhicule</span>
+            </button>
+          </div>
+
+          <!-- New vehicle inline form -->
+          @if (vehicleMode === 'new') {
+            <div [formGroup]="newVehicleForm" class="an-inline-form an-inline-form--mt">
+              <div class="form-group">
+                <label>Immatriculation <span class="required">*</span></label>
+                <input type="text" class="form-control" formControlName="registrationNumber"
+                  placeholder="AB-123-CD" style="text-transform:uppercase"
+                  [class.is-invalid]="newVehicleForm.get('registrationNumber')?.invalid && newVehicleForm.get('registrationNumber')?.touched"/>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Marque</label>
+                  <input type="text" class="form-control" formControlName="brand" placeholder="Renault…"/>
+                </div>
+                <div class="form-group">
+                  <label>Modèle</label>
+                  <input type="text" class="form-control" formControlName="model" placeholder="Clio…"/>
+                </div>
+              </div>
+              <div class="form-row mb-0">
+                <div class="form-group">
+                  <label>Année</label>
+                  <input type="number" class="form-control" formControlName="year" placeholder="2020" min="1900" max="2030"/>
+                </div>
+                <div class="form-group">
+                  <label>Carburant</label>
+                  <select class="form-control" formControlName="fuelType">
+                    <option value="">—</option>
+                    @for (ft of fuelTypes; track ft) {
+                      <option [value]="ft">{{ ft }}</option>
+                    }
+                  </select>
+                </div>
+              </div>
+            </div>
+          }
+        }
+      </section>
+
+      <!-- ── Section 03 · Prestation ─────────────────────────────────────── -->
+      <section class="an-section" [class.an-section--invalid]="section03Invalid">
+        <div class="an-section-hd">
+          <span class="an-step mono">03</span>
+          <h2 class="an-section-title">Prestation</h2>
+        </div>
+
+        @if (services.length === 0) {
+          <p class="an-locked-hint">Aucune prestation active.</p>
+        } @else {
+          <div class="an-service-list">
+            @for (s of services; track s.id) {
+              <button type="button" class="an-service-card"
+                [class.an-service-card--selected]="selectedService?.id === s.id"
+                (click)="selectService(s)">
+                <div class="an-service-info">
+                  <span class="an-service-name">{{ s.name }}</span>
+                  <span class="an-service-meta">{{ s.durationMinutes }} min</span>
+                </div>
+                <span class="an-service-price mono tnum">{{ s.estimatedPrice | number:'1.0-0' }} €</span>
+                @if (selectedService?.id === s.id) {
+                  <div class="an-service-check">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                  </div>
+                }
+              </button>
+            }
+
+            <!-- Dashed "Ajouter une prestation" — multi-service à venir -->
+            <button type="button" class="an-service-card an-service-card--add" disabled>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              Ajouter une prestation
+            </button>
+          </div>
+        }
+      </section>
+
+      <!-- ── Section 04 · Affectation ────────────────────────────────────── -->
+      <section class="an-section">
+        <div class="an-section-hd">
+          <span class="an-step mono">04</span>
+          <h2 class="an-section-title">Affectation</h2>
+        </div>
+
+        <!-- Mécaniciens chips -->
+        <div class="an-assign-group">
+          <span class="an-assign-label label-eyebrow">Mécanicien</span>
+          <div class="an-chips">
+            @for (m of mechanics; track m.id) {
+              <button type="button" class="an-chip"
+                [class.an-chip--selected]="isMechanicSelected(m.id)"
+                (click)="selectMechanic(m.id)">
+                <div class="an-chip-av">{{ m.firstName?.charAt(0) || '?' }}{{ m.lastName?.charAt(0) || '' }}</div>
+                {{ m.firstName }} {{ m.lastName }}
+              </button>
+            }
+            @if (mechanics.length === 0) {
+              <span class="an-assign-empty">Aucun mécanicien configuré</span>
+            }
+          </div>
+        </div>
+
+        <!-- Ponts chips (visuel — persistance à venir) -->
+        <div class="an-assign-group">
+          <span class="an-assign-label label-eyebrow">Pont</span>
+          <div class="an-chips">
+            @for (pont of ponts; track pont; let i = $index) {
+              <button type="button" class="an-chip"
+                [class.an-chip--selected]="selectedPontIndex === i"
+                (click)="selectPont(i)">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>
+                </svg>
+                {{ pont }}
+              </button>
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Section 05 · Note interne ───────────────────────────────────── -->
+      <section class="an-section an-section--last">
+        <div class="an-section-hd">
+          <span class="an-step mono">05</span>
+          <h2 class="an-section-title">Note interne</h2>
+        </div>
+        <textarea class="form-control an-notes" [formControl]="$any(form.controls['clientNotes'])"
+          rows="3" placeholder="Instructions particulières, demandes spéciales…">
+        </textarea>
+      </section>
+
+    </div><!-- /an-form -->
+
+
+    <!-- ════════════════════════════════════════════════════════════════════════
+         RIGHT: slot-picker rail
+         ════════════════════════════════════════════════════════════════════════ -->
+    <aside class="an-rail">
+
+      <!-- Slot header -->
+      <div class="an-rail-slot-hd" [class.an-rail-slot-hd--invalid]="slotInvalid">
+        <span class="label-eyebrow an-rail-eyebrow">Créneau</span>
+        @if (form.get('startTime')?.value) {
+          <div class="an-rail-date">
+            <span class="an-rail-date-day">{{ form.get('startTime')?.value | date:'EEE d MMM' }}</span>
+            <span class="an-rail-date-time">{{ form.get('startTime')?.value | date:'HH:mm' }}</span>
+          </div>
+        } @else {
+          <div class="an-rail-date-placeholder">Aucun créneau sélectionné</div>
+        }
+      </div>
+
+      <!-- Week strip -->
+      <div class="an-week-strip">
+        <button class="an-week-nav" (click)="prevWeek()" aria-label="Semaine précédente">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="an-week-days">
+          @for (day of weekDays; track day.dateStr) {
+            <button type="button" class="an-day"
+              [class.an-day--today]="day.isToday"
+              [class.an-day--selected]="day.isSelected"
+              [class.an-day--past]="day.isPast"
+              (click)="selectDay(day)">
+              <span class="an-day-name">{{ day.dayName }}</span>
+              <span class="an-day-num">{{ day.label }}</span>
+            </button>
+          }
+        </div>
+        <button class="an-week-nav" (click)="nextWeek()" aria-label="Semaine suivante">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+
+      <!-- Mini-Gantt -->
+      <div class="an-gantt-wrap">
+
+        @if (!selectedDate || !form.get('serviceId')?.value) {
+          <div class="an-gantt-hint">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="var(--ink-4)" stroke-width="1.5">
+              <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <p>Sélectionnez une prestation<br>et une date</p>
+          </div>
+        }
+
+        @if (selectedDate && form.get('serviceId')?.value) {
+          <div class="gantt">
+            <!-- Hour labels column -->
+            <div class="gantt__hours">
+              @for (h of ganttHours; track h) {
+                <div class="gantt__hour-lbl">{{ h }}h</div>
+              }
+            </div>
+
+            <!-- Timeline column -->
+            <div class="gantt__grid" [style.height.px]="ganttHeight">
+
+              <!-- Hour lines -->
+              @for (h of ganttHours; track h) {
+                <div class="gantt__hour-line"
+                  [style.top.px]="(h - GANTT_START_H) * HOUR_HEIGHT"></div>
+              }
+
+              <!-- Lunch shade 12h–14h -->
+              <div class="gantt__lunch"
+                [style.top.px]="lunchTop"
+                [style.height.px]="lunchHeight">
+              </div>
+
+              <!-- Existing appointments -->
+              @if (!loadingDayAppts) {
+                @for (appt of dayAppointments; track appt.id) {
+                  <div class="gantt__appt"
+                    [style.top.px]="getApptTop(appt)"
+                    [style.height.px]="getApptHeight(appt)">
+                    <span class="gantt__appt-svc">{{ appt.serviceName }}</span>
+                    <span class="gantt__appt-cli">{{ appt.clientFullName }}</span>
+                  </div>
+                }
+              }
+
+              <!-- Available slots (green bar, clickable) -->
+              @if (!loadingSlots) {
+                @for (slot of availableSlots; track slot.startTime) {
+                  @if (slot.available && !isSlotSelected(slot)) {
+                    <div class="gantt__slot gantt__slot--avail"
+                      [style.top.px]="getSlotTop(slot)"
+                      [style.height.px]="getSlotHeight()"
+                      [title]="(slot.startTime | date:'HH:mm') || ''"
+                      (click)="selectSlot(slot)">
+                    </div>
+                  }
+                }
+              }
+
+              <!-- Selected slot (orange card) -->
+              @if (form.get('startTime')?.value) {
+                <div class="gantt__slot gantt__slot--selected"
+                  [style.top.px]="getSelectedSlotTop()"
+                  [style.height.px]="getSlotHeight()">
+                  <span class="gantt__sel-time">{{ form.get('startTime')?.value | date:'HH:mm' }}</span>
+                  <span class="gantt__sel-dur">{{ selectedServiceDuration }} min</span>
+                </div>
+              }
+
+              <!-- Loading overlay -->
+              @if (loadingSlots || loadingDayAppts) {
+                <div class="gantt__loading">
+                  <app-spinner></app-spinner>
+                </div>
+              }
+
+            </div><!-- /gantt__grid -->
+          </div><!-- /gantt -->
+        }
+      </div><!-- /an-gantt-wrap -->
+
+      <!-- Summary card-night -->
+      @if (selectedService) {
+        <div class="an-summary card-night">
+          <div class="an-summary-row">
+            <span class="an-summary-lbl">Prestation</span>
+            <span class="an-summary-val">{{ selectedService.name }}</span>
+          </div>
+          <div class="an-summary-row">
+            <span class="an-summary-lbl">Durée</span>
+            <span class="an-summary-val mono">{{ selectedService.durationMinutes }} min</span>
+          </div>
+          @if (form.get('startTime')?.value) {
+            <div class="an-summary-row">
+              <span class="an-summary-lbl">Début</span>
+              <span class="an-summary-val mono">{{ form.get('startTime')?.value | date:'HH:mm' }}</span>
+            </div>
+          }
+          <div class="an-summary-divider"></div>
+          <div class="an-summary-row an-summary-row--total">
+            <span class="an-summary-lbl">Forfait estimé</span>
+            <span class="an-summary-total mono tnum">{{ selectedService.estimatedPrice | number:'1.0-0' }} €</span>
+          </div>
+        </div>
+      }
+
+      <!-- SMS checkbox -->
+      <div class="an-sms-check">
+        <label class="an-sms-label">
+          <input type="checkbox" [(ngModel)]="sendSmsConfirmation" class="an-sms-input"/>
+          <span class="an-sms-text">Envoyer une confirmation SMS au client</span>
+        </label>
+      </div>
+
+    </aside><!-- /an-rail -->
+
+  </div><!-- /an-body -->
+
+</div><!-- /an-root -->
