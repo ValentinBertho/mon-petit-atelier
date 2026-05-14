@@ -1,247 +1,536 @@
-<!-- Header -->
-<div class="page-header">
-  <div>
-    <h1>👥 Clients</h1>
-    @if (!loading && totalElements > 0) {
-      <p class="subtitle">{{ totalElements }} client{{ totalElements > 1 ? 's' : '' }} enregistré{{ totalElements > 1 ? 's' : '' }}</p>
-    }
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     CRM Split-View — Desktop : 1fr / 380px  |  Mobile : card grid
+     ═══════════════════════════════════════════════════════════════════════════ -->
+
+<div class="crm-root">
+
+  <!-- ── Top bar ──────────────────────────────────────────────────────────── -->
+  <div class="crm-topbar">
+    <div class="crm-topbar__left">
+      <h1 class="crm-title">Clients</h1>
+      @if (!loading && totalElements > 0) {
+        <span class="crm-count label-eyebrow">{{ totalElements }} client{{ totalElements > 1 ? 's' : '' }}</span>
+      }
+    </div>
+    <div class="crm-topbar__right">
+      <button class="btn btn-sm btn-ghost" (click)="toggleArchived()">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/>
+          <line x1="10" y1="12" x2="14" y2="12"/>
+        </svg>
+        {{ showArchived ? 'Masquer archives' : 'Archives' }}
+      </button>
+      <a routerLink="/clients/new" class="btn btn-sm btn-primary">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        Nouveau client
+      </a>
+    </div>
   </div>
-  <div class="actions">
-    <button class="btn btn-ghost" (click)="toggleArchived()">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-        <polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/>
-        <line x1="10" y1="12" x2="14" y2="12"/>
+
+  <!-- ── Search ────────────────────────────────────────────────────────────── -->
+  <div class="crm-search">
+    <div class="search-inner">
+      <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
       </svg>
-      {{ showArchived ? 'Masquer les archives' : 'Archives' }}
-    </button>
-    <a routerLink="/clients/new" class="btn btn-primary">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-        <line x1="12" y1="5" x2="12" y2="19"/>
-        <line x1="5" y1="12" x2="19" y2="12"/>
-      </svg>
-      Nouveau client
-    </a>
+      <input
+        type="text"
+        class="form-control search-input"
+        [(ngModel)]="searchQuery"
+        (input)="onSearchInput()"
+        placeholder="Rechercher un client, un véhicule…"
+      />
+      @if (searchQuery) {
+        <button class="search-clear" (click)="clearSearch()" aria-label="Effacer">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      }
+    </div>
   </div>
-</div>
 
-<!-- Search bar -->
-<div class="search-bar">
-  <input
-    type="text"
-    class="form-control search-input"
-    [(ngModel)]="searchQuery"
-    (input)="onSearchInput()"
-    placeholder="Rechercher par nom, email ou téléphone..."
-  />
-  @if (searchQuery) {
-    <button class="btn btn-ghost" (click)="clearSearch()">Effacer</button>
-  }
-</div>
-
-<!-- Loading -->
-@if (loading) {
-  <app-spinner [center]="true" message="Chargement des clients..."></app-spinner>
-}
-
-<!-- Error -->
-@if (error && !loading) {
-  <div class="alert alert-danger">{{ error }}</div>
-}
-
-<!-- Results -->
-@if (!loading) {
-  @if (isSearchMode && clients.length > 0) {
-    <div class="mb-4">
-      <p class="text-secondary">{{ clients.length }} résultat{{ clients.length > 1 ? 's' : '' }} pour "{{ searchQuery }}"</p>
+  <!-- ── Loading / Error ───────────────────────────────────────────────────── -->
+  @if (loading) {
+    <div class="crm-loading">
+      <app-spinner [center]="true" message="Chargement des clients…"></app-spinner>
     </div>
   }
 
-  <!-- Client Cards Grid -->
-  @if (clients.length > 0) {
-    <div class="client-grid">
-      @for (client of clients; track client.id) {
-        <div class="client-card">
-          <!-- Avatar band -->
-          <div class="cc-top">
-            <div class="cc-avatar">{{ getClientInitials(client) }}</div>
-            <div class="cc-identity">
-              <h3 class="cc-name">{{ client.firstName }} {{ client.lastName }}</h3>
-              <div class="cc-meta">
-                @if (client.email) {
-                  <span class="cc-meta-item">
-                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-                      <polyline points="22,6 12,13 2,6"/>
-                    </svg>
-                    {{ client.email }}
-                  </span>
+  @if (error && !loading) {
+    <div class="alert alert-danger">{{ error }}</div>
+  }
+
+  @if (!loading) {
+
+    <!-- ── Toolbar: filters + sort ──────────────────────────────────────── -->
+    <div class="crm-toolbar">
+      <div class="filter-chips">
+        @for (f of filters; track f.key) {
+          <button
+            class="filter-chip"
+            [class.filter-chip--active]="activeFilter === f.key"
+            (click)="setFilter(f.key)"
+          >
+            {{ f.label }}
+            @if (getFilterCount(f.key) !== null) {
+              <span class="filter-chip__badge">{{ getFilterCount(f.key) }}</span>
+            }
+          </button>
+        }
+      </div>
+
+      <!-- Sort dropdown -->
+      <div class="sort-wrap">
+        <button class="btn btn-sm btn-ghost sort-btn" (click)="toggleSortDropdown()">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="15" y2="12"/>
+            <line x1="3" y1="18" x2="9" y2="18"/>
+          </svg>
+          {{ sortLabels[sortBy] }}
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+        @if (showSortDropdown) {
+          <div class="sort-dropdown" (click)="$event.stopPropagation()">
+            @for (s of sortKeys; track s) {
+              <button
+                class="sort-option"
+                [class.sort-option--active]="sortBy === s"
+                (click)="setSortBy(s)"
+              >{{ sortLabels[s] }}</button>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         DESKTOP SPLIT-VIEW  (≥ 1024 px)
+         ══════════════════════════════════════════════════════════════════════ -->
+    <div class="crm-body">
+
+      <!-- ── Left: table pane ──────────────────────────────────────────── -->
+      <div class="crm-list" [class.crm-list--narrowed]="selectedClient !== null">
+
+        <!-- Table -->
+        @if (filteredClients.length > 0) {
+          <div class="crm-table-wrap">
+            <table class="crm-table">
+              <thead>
+                <tr>
+                  <th class="col-client">Client</th>
+                  <th class="col-vehicles">Véhicules</th>
+                  <th class="col-visit">Dernière visite</th>
+                  <th class="col-revenue">CA total</th>
+                  <th class="col-status">État</th>
+                  <th class="col-chevron"></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (client of filteredClients; track client.id) {
+                  <tr
+                    class="crm-row"
+                    [class.crm-row--selected]="selectedClient?.id === client.id"
+                    (click)="selectClient(client)"
+                  >
+                    <!-- Client: avatar + name -->
+                    <td class="col-client">
+                      <div class="row-client">
+                        <div class="row-av">{{ getClientInitials(client) }}</div>
+                        <div class="row-identity">
+                          <span class="row-name">{{ client.firstName }} {{ client.lastName }}</span>
+                          @if (client.email) {
+                            <span class="row-sub">{{ client.email }}</span>
+                          }
+                        </div>
+                      </div>
+                    </td>
+
+                    <!-- Vehicles count -->
+                    <td class="col-vehicles">
+                      <span class="mono tnum row-vehicle-count">{{ client.vehicleCount || 0 }}</span>
+                      <span class="row-vehicle-label"> véh.</span>
+                    </td>
+
+                    <!-- Last visit — needs backend data -->
+                    <td class="col-visit">
+                      <span class="row-empty">—</span>
+                    </td>
+
+                    <!-- Total revenue — needs backend data -->
+                    <td class="col-revenue">
+                      <span class="row-empty">—</span>
+                    </td>
+
+                    <!-- Status pill — needs backend data -->
+                    <td class="col-status">
+                      <span class="row-empty">—</span>
+                    </td>
+
+                    <!-- Chevron -->
+                    <td class="col-chevron">
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none"
+                        stroke="currentColor" stroke-width="2.5" class="row-chevron">
+                        <polyline points="9 18 15 12 9 6"/>
+                      </svg>
+                    </td>
+                  </tr>
                 }
-                @if (client.phone) {
-                  <span class="cc-meta-item">
-                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-                    </svg>
-                    {{ client.phone }}
-                  </span>
-                }
-                @if (client.city) {
-                  <span class="cc-meta-item">
-                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
-                      <circle cx="12" cy="10" r="3"/>
-                    </svg>
-                    {{ client.city }}
-                  </span>
-                }
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          @if (!isSearchMode && totalPages > 1) {
+            <div class="pagination">
+              <button class="btn btn-sm btn-ghost" (click)="goToPage(0)" [disabled]="page === 0">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/>
+                </svg>
+              </button>
+              <button class="btn btn-sm btn-ghost" (click)="goToPage(page - 1)" [disabled]="page === 0">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="15 18 9 12 15 6"/>
+                </svg>
+              </button>
+              @for (p of getPageNumbers(); track p) {
+                <button
+                  class="btn btn-sm"
+                  [class.btn-primary]="p === page"
+                  [class.btn-ghost]="p !== page"
+                  (click)="goToPage(p)">{{ p + 1 }}</button>
+              }
+              <button class="btn btn-sm btn-ghost" (click)="goToPage(page + 1)" [disabled]="page >= totalPages - 1">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </button>
+              <button class="btn btn-sm btn-ghost" (click)="goToPage(totalPages - 1)" [disabled]="page >= totalPages - 1">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/>
+                </svg>
+              </button>
+              <span class="pagination-info">Page {{ page + 1 }} / {{ totalPages }}</span>
+            </div>
+          }
+        }
+
+        <!-- Empty state -->
+        @if (filteredClients.length === 0 && !error) {
+          <app-card>
+            <div class="empty-state">
+              <div class="empty-icon"><span>👥</span></div>
+              @if (!isSearchMode && activeFilter === 'all') {
+                <h3>Aucun client enregistré</h3>
+                <p>Commencez par ajouter votre premier client.</p>
+                <a routerLink="/clients/new" class="btn btn-primary">Nouveau client</a>
+              } @else if (isSearchMode) {
+                <h3>Aucun résultat</h3>
+                <p>Aucun client ne correspond à "{{ searchQuery }}".</p>
+                <button class="btn btn-secondary" (click)="clearSearch()">Effacer la recherche</button>
+              } @else {
+                <h3>Aucun client dans ce filtre</h3>
+                <button class="btn btn-ghost" (click)="setFilter('all')">Voir tous les clients</button>
+              }
+            </div>
+          </app-card>
+        }
+
+        <!-- ── MOBILE card grid (hidden ≥ 1024px) ──────────────────────── -->
+        <div class="mobile-grid">
+          @for (client of filteredClients; track client.id) {
+            <div class="client-card" (click)="selectClient(client)">
+              <!-- Avatar band -->
+              <div class="cc-top">
+                <div class="cc-avatar">{{ getClientInitials(client) }}</div>
+                <div class="cc-identity">
+                  <h3 class="cc-name">{{ client.firstName }} {{ client.lastName }}</h3>
+                  <div class="cc-meta">
+                    @if (client.email) {
+                      <span class="cc-meta-item">
+                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                          <polyline points="22,6 12,13 2,6"/>
+                        </svg>
+                        {{ client.email }}
+                      </span>
+                    }
+                    @if (client.phone) {
+                      <span class="cc-meta-item">
+                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.19 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                        </svg>
+                        {{ client.phone }}
+                      </span>
+                    }
+                    @if (client.city) {
+                      <span class="cc-meta-item">
+                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                          <circle cx="12" cy="10" r="3"/>
+                        </svg>
+                        {{ client.city }}
+                      </span>
+                    }
+                  </div>
+                </div>
+              </div>
+              <!-- Stats bar -->
+              <div class="cc-stats">
+                <div class="cc-stat">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M5 17h14M5 17a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1l2-3h8l2 3h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2"/>
+                    <circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/>
+                  </svg>
+                  <span class="cc-stat-value">{{ client.vehicleCount || 0 }}</span>
+                  <span class="cc-stat-label">véhicule{{ (client.vehicleCount || 0) > 1 ? 's' : '' }}</span>
+                </div>
+              </div>
+              <!-- Actions -->
+              <div class="cc-actions">
+                <a [routerLink]="['/clients', client.id]" class="btn btn-sm btn-secondary" (click)="$event.stopPropagation()">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                  Voir
+                </a>
+                <button class="btn btn-sm btn-ghost cc-archive-btn" (click)="archiveClient(client); $event.stopPropagation()">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/>
+                    <line x1="10" y1="12" x2="14" y2="12"/>
+                  </svg>
+                  Archiver
+                </button>
               </div>
             </div>
-          </div>
+          }
+        </div>
 
-          <!-- Stats bar -->
-          <div class="cc-stats">
-            <div class="cc-stat">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M5 17h14M5 17a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1l2-3h8l2 3h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2"/>
-                <circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/>
+      </div><!-- /crm-list -->
+
+      <!-- ── Right: detail rail ─────────────────────────────────────────── -->
+      <aside class="crm-rail" [class.crm-rail--open]="selectedClient !== null">
+
+        @if (!selectedClient) {
+          <!-- Rail empty state -->
+          <div class="rail-empty">
+            <div class="rail-empty__icon">
+              <svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="var(--ink-4)" stroke-width="1.5">
+                <circle cx="24" cy="18" r="8"/>
+                <path d="M8 40c0-8.837 7.163-16 16-16s16 7.163 16 16"/>
               </svg>
-              <span class="cc-stat-value">{{ client.vehicleCount || 0 }}</span>
-              <span class="cc-stat-label">véhicule{{ (client.vehicleCount || 0) > 1 ? 's' : '' }}</span>
+            </div>
+            <p class="rail-empty__hint">Sélectionnez un client<br>pour voir son profil</p>
+          </div>
+        }
+
+        @if (selectedClient) {
+          <!-- Rail header -->
+          <div class="rail-header">
+            <button class="rail-close" (click)="closeRail()" aria-label="Fermer">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+            <div class="rail-av">{{ getClientInitials(selectedClient) }}</div>
+            <div class="rail-identity">
+              <h2 class="rail-name">{{ selectedClient.firstName }} {{ selectedClient.lastName }}</h2>
+              <span class="rail-sub">
+                Client depuis {{ selectedClient.createdAt | date:'MMM yyyy' }}
+              </span>
             </div>
           </div>
 
-          <!-- Actions -->
-          <div class="cc-actions">
-            <a [routerLink]="['/clients', client.id]" class="btn btn-sm btn-secondary">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+          <!-- Rail CTA buttons -->
+          <div class="rail-cta">
+            @if (selectedClient.phone) {
+              <a [href]="'tel:' + selectedClient.phone" class="btn btn-sm btn-secondary rail-cta-btn">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.19 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                </svg>
+                Appeler
+              </a>
+            }
+            @if (selectedClient.phone) {
+              <a [href]="'sms:' + selectedClient.phone" class="btn btn-sm btn-ghost rail-cta-btn">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+                SMS
+              </a>
+            }
+            <a [routerLink]="['/appointments/new']" [queryParams]="{ clientId: selectedClient.id }" class="btn btn-sm btn-primary rail-cta-btn">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+                <line x1="12" y1="14" x2="12" y2="18"/><line x1="10" y1="16" x2="14" y2="16"/>
+              </svg>
+              RDV
+            </a>
+            <a [routerLink]="['/clients', selectedClient.id]" class="btn btn-sm btn-ghost rail-cta-btn">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
                 <circle cx="12" cy="12" r="3"/>
               </svg>
-              Voir
+              Profil
             </a>
-            <a [routerLink]="['/clients', client.id, 'edit']" class="btn btn-sm btn-ghost">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-              </svg>
-              Modifier
-            </a>
-            <button class="btn btn-sm btn-ghost cc-archive-btn" (click)="archiveClient(client)">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/>
-                <line x1="10" y1="12" x2="14" y2="12"/>
-              </svg>
-              Archiver
-            </button>
           </div>
+
+          <!-- Section: Coordonnées -->
+          <div class="rail-section">
+            <h3 class="rail-section__title label-eyebrow">Coordonnées</h3>
+            <dl class="rail-coords">
+              @if (selectedClient.phone) {
+                <div class="rail-coord-row">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--ink-3)" stroke-width="2">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.19 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                  </svg>
+                  <a [href]="'tel:' + selectedClient.phone" class="rail-coord-val">{{ selectedClient.phone }}</a>
+                </div>
+              }
+              @if (selectedClient.email) {
+                <div class="rail-coord-row">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--ink-3)" stroke-width="2">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                    <polyline points="22,6 12,13 2,6"/>
+                  </svg>
+                  <a [href]="'mailto:' + selectedClient.email" class="rail-coord-val">{{ selectedClient.email }}</a>
+                </div>
+              }
+              @if (selectedClient.addressLine1) {
+                <div class="rail-coord-row">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--ink-3)" stroke-width="2">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                    <circle cx="12" cy="10" r="3"/>
+                  </svg>
+                  <span class="rail-coord-val">{{ selectedClient.addressLine1 }}{{ selectedClient.city ? ', ' + selectedClient.city : '' }}</span>
+                </div>
+              }
+            </dl>
+          </div>
+
+          <!-- Section: Activité -->
+          <div class="rail-section">
+            <h3 class="rail-section__title label-eyebrow">Activité</h3>
+            <div class="rail-stats">
+              <app-stat-tile label="CA total"    value="—"></app-stat-tile>
+              <app-stat-tile label="Visites"     value="—"></app-stat-tile>
+              <app-stat-tile label="Ticket moy." value="—"></app-stat-tile>
+            </div>
+          </div>
+
+          <!-- Section: Véhicules -->
+          <div class="rail-section">
+            <h3 class="rail-section__title label-eyebrow">
+              Véhicules
+              @if (clientVehicles.length > 0) {
+                <span class="rail-section__badge">{{ clientVehicles.length }}</span>
+              }
+            </h3>
+
+            @if (loadingVehicles) {
+              <app-spinner [center]="true"></app-spinner>
+            }
+
+            @if (!loadingVehicles && clientVehicles.length === 0) {
+              <p class="rail-empty-hint">Aucun véhicule enregistré</p>
+            }
+
+            @if (!loadingVehicles && clientVehicles.length > 0) {
+              <div class="rail-vehicles">
+                @for (v of clientVehicles; track v.id) {
+                  <a [routerLink]="['/vehicles', v.id]" class="vehicle-mini">
+                    <div class="vehicle-mini__car">
+                      <app-car-side [width]="120" [color]="'var(--orange-tint)'" [body]="'var(--ink)'" [accent]="'var(--paper-2)'" [tint]="'var(--line-strong)'"></app-car-side>
+                    </div>
+                    <div class="vehicle-mini__info">
+                      <span class="vehicle-mini__name">{{ getVehicleLabel(v) }}</span>
+                      <span class="vehicle-mini__plate mono tnum">{{ v.registrationNumber || '—' }}</span>
+                    </div>
+                  </a>
+                }
+              </div>
+            }
+          </div>
+
+          <!-- Section: Historique récent -->
+          <div class="rail-section rail-section--last">
+            <h3 class="rail-section__title label-eyebrow">Historique récent</h3>
+            <div class="rail-history-placeholder">
+              <a [routerLink]="['/clients', selectedClient.id]" class="btn btn-sm btn-ghost" style="width: 100%; justify-content: center;">
+                Voir le profil complet
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </a>
+            </div>
+          </div>
+
+        }<!-- /selectedClient -->
+      </aside><!-- /crm-rail -->
+
+    </div><!-- /crm-body -->
+
+  }<!-- /!loading -->
+
+  <!-- ── Archived clients section ──────────────────────────────────────── -->
+  @if (showArchived) {
+    <div class="archive-section">
+      <h2 class="archive-title">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/>
+          <line x1="10" y1="12" x2="14" y2="12"/>
+        </svg>
+        Clients archivés
+      </h2>
+
+      @if (loadingArchived) {
+        <app-spinner [center]="true" message="Chargement des archives…"></app-spinner>
+      }
+
+      @if (!loadingArchived && archivedClients.length === 0) {
+        <app-card>
+          <div class="empty-state">
+            <div class="empty-icon"><span>📦</span></div>
+            <h3>Aucun client archivé</h3>
+          </div>
+        </app-card>
+      }
+
+      @if (!loadingArchived && archivedClients.length > 0) {
+        <div class="mobile-grid">
+          @for (client of archivedClients; track client.id) {
+            <div class="client-card client-card--archived">
+              <div class="cc-top">
+                <div class="cc-avatar cc-avatar--muted">{{ getClientInitials(client) }}</div>
+                <div class="cc-identity">
+                  <h3 class="cc-name">{{ client.firstName }} {{ client.lastName }}</h3>
+                  @if (client.email) { <span class="cc-meta-item">{{ client.email }}</span> }
+                  @if (client.archivedAt) {
+                    <span class="cc-archived-date">Archivé le {{ client.archivedAt | date:'dd/MM/yyyy' }}</span>
+                  }
+                </div>
+              </div>
+              <div class="cc-actions">
+                <button class="btn btn-sm btn-secondary" (click)="restoreClient(client)">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/>
+                  </svg>
+                  Restaurer
+                </button>
+              </div>
+            </div>
+          }
         </div>
       }
     </div>
-
-    <!-- Pagination -->
-    @if (!isSearchMode && totalPages > 1) {
-      <div class="pagination">
-        <button class="btn btn-sm btn-ghost" (click)="goToPage(0)" [disabled]="page === 0">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/>
-          </svg>
-        </button>
-        <button class="btn btn-sm btn-ghost" (click)="goToPage(page - 1)" [disabled]="page === 0">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="15 18 9 12 15 6"/>
-          </svg>
-        </button>
-        @for (p of getPageNumbers(); track p) {
-          <button
-            class="btn btn-sm"
-            [class.btn-primary]="p === page"
-            [class.btn-ghost]="p !== page"
-            (click)="goToPage(p)">{{ p + 1 }}</button>
-        }
-        <button class="btn btn-sm btn-ghost" (click)="goToPage(page + 1)" [disabled]="page >= totalPages - 1">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="9 18 15 12 9 6"/>
-          </svg>
-        </button>
-        <button class="btn btn-sm btn-ghost" (click)="goToPage(totalPages - 1)" [disabled]="page >= totalPages - 1">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/>
-          </svg>
-        </button>
-        <span class="pagination-info">Page {{ page + 1 }} sur {{ totalPages }}</span>
-      </div>
-    }
   }
 
-  <!-- Empty state -->
-  @if (clients.length === 0 && !error) {
-    <app-card>
-      <div class="empty-state">
-        <div class="empty-icon"><span>👥</span></div>
-        @if (!isSearchMode) {
-          <h3>Aucun client enregistré</h3>
-          <p>Commencez par ajouter votre premier client.</p>
-          <a routerLink="/clients/new" class="btn btn-primary">Nouveau client</a>
-        } @else {
-          <h3>Aucun résultat</h3>
-          <p>Aucun client ne correspond à votre recherche "{{ searchQuery }}".</p>
-          <button class="btn btn-secondary" (click)="clearSearch()">Effacer la recherche</button>
-        }
-      </div>
-    </app-card>
-  }
-}
-
-<!-- Archived clients section -->
-@if (showArchived) {
-  <div class="archive-section">
-    <h2 class="archive-title">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-        <polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/>
-        <line x1="10" y1="12" x2="14" y2="12"/>
-      </svg>
-      Clients archivés
-    </h2>
-
-    @if (loadingArchived) {
-      <app-spinner [center]="true" message="Chargement des archives..."></app-spinner>
-    }
-
-    @if (!loadingArchived && archivedClients.length === 0) {
-      <app-card>
-        <div class="empty-state">
-          <div class="empty-icon"><span>📦</span></div>
-          <h3>Aucun client archivé</h3>
-        </div>
-      </app-card>
-    }
-
-    @if (!loadingArchived && archivedClients.length > 0) {
-      <div class="client-grid">
-        @for (client of archivedClients; track client.id) {
-          <div class="client-card client-card--archived">
-            <div class="cc-top">
-              <div class="cc-avatar cc-avatar--muted">{{ getClientInitials(client) }}</div>
-              <div class="cc-identity">
-                <h3 class="cc-name">{{ client.firstName }} {{ client.lastName }}</h3>
-                @if (client.email) {
-                  <span class="cc-meta-item">{{ client.email }}</span>
-                }
-                @if (client.archivedAt) {
-                  <span class="cc-archived-date">Archivé le {{ client.archivedAt | date:'dd/MM/yyyy' }}</span>
-                }
-              </div>
-            </div>
-            <div class="cc-actions">
-              <button class="btn btn-sm btn-secondary" (click)="restoreClient(client)">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
-                  <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/>
-                </svg>
-                Restaurer
-              </button>
-            </div>
-          </div>
-        }
-      </div>
-    }
-  </div>
-}
+</div><!-- /crm-root -->
