@@ -95,6 +95,49 @@ Tu modifies uniquement :
 - `<NUM>` = 7
 - Composant : `app-blueprint-bg`. Garde la logique `AuthService` existante.
 
+### H. Site vitrine (desktop + mobile) — *lot public*
+- `<NOM_ECRAN>` = Site vitrine public
+- `<DOSSIER_FEATURE>` = `public/landing` (nouveau module, pas sous `features/`)
+- `<NUM>` = 8 (desktop) et 9 (mobile)
+- Composants : `app-service-card`, réutilise `app-car-side`.
+- **À faire en amont** : créer `PublicShellComponent` (router enfant sans sidebar, sans auth-guard).
+
+### I. Booking — Étape 1 · Service — *lot public*
+- `<NOM_ECRAN>` = Réservation · choix du service
+- `<DOSSIER_FEATURE>` = `booking/steps/service`
+- `<NUM>` = 10
+- Composant clé : `app-booking-shell` (à créer en premier, réutilisé par les 4 étapes).
+
+### J. Booking — Étape 2 · Créneau — *lot public*
+- `<NOM_ECRAN>` = Réservation · choix du créneau
+- `<DOSSIER_FEATURE>` = `booking/steps/slot`
+- `<NUM>` = 11
+- API à câbler : `bookingService.getAvailableSlots()`.
+
+### K. Booking — Étape 3 · Coordonnées + véhicule — *lot public*
+- `<NOM_ECRAN>` = Réservation · véhicule & contact
+- `<DOSSIER_FEATURE>` = `booking/steps/vehicle`
+- `<NUM>` = 12
+- Particularité : le composant plaque française est à soigner.
+
+### L. Booking — Confirmation — *lot public*
+- `<NOM_ECRAN>` = Réservation · confirmation
+- `<DOSSIER_FEATURE>` = `booking/steps/confirm`
+- `<NUM>` = 13
+- Composant : `angularx-qrcode` (déjà en dépendance). Animation check spring.
+
+### M. Clients CRM — *desktop*
+- `<NOM_ECRAN>` = Liste clients (CRM split-view)
+- `<DOSSIER_FEATURE>` = `clients/clients-list`
+- `<NUM>` = 14
+- Composant : `app-client-card-mini` pour les véhicules du rail.
+
+### N. Nouveau RDV — *desktop*
+- `<NOM_ECRAN>` = Création de rendez-vous
+- `<DOSSIER_FEATURE>` = `appointments/appointment-new`
+- `<NUM>` = 15
+- Composant clé : mini-Gantt mécano dans le rail droit (~38px / heure). Réutilise la logique `toY()` du planning hebdo.
+
 ---
 
 ## Conseil de méthode
@@ -109,3 +152,14 @@ L'ordre optimal :
 5. **Repair Order Detail** (crée `app-car-top`).
 6. **Invoice Detail** (crée `app-perf-edge`).
 7. **Login** (crée `app-blueprint-bg`).
+8. **Clients CRM** (split-view + frise historique).
+9. **Nouveau RDV** (mini-Gantt — réutilise `toY()` du planning).
+
+**Lot public** (peut tourner en parallèle si une autre personne reprend la main, car aucun fichier croise le SaaS) :
+
+10. **PublicShell + Site vitrine desktop** (crée `app-service-card`, le router public).
+11. **Site vitrine mobile** (réutilise tout).
+12. **Booking shell + étape 1 service** (crée `app-booking-shell` réutilisé par 13/14/15).
+13. **Booking étape 2 créneau** (câble `getAvailableSlots`).
+14. **Booking étape 3 véhicule + coordonnées** (câble `vehicleLookup`).
+15. **Booking confirmation** (anim check + QR `angularx-qrcode`).

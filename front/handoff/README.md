@@ -16,7 +16,9 @@ handoff/
 │       ├── screens-1.jsx              ← Login + Dashboard mobile
 │       ├── screens-2.jsx              ← Calendar + Appointment detail
 │       ├── screens-3.jsx              ← Vehicle + Repair order + Invoice
-│       └── screens-desktop.jsx
+│       ├── screens-desktop.jsx
+│       ├── screens-public.jsx         ← Vitrine + tunnel de booking (NEW)
+│       └── screens-internal.jsx       ← Clients CRM + Nouveau RDV (NEW)
 ├── 01_tokens.md                       ← Mapping tokens existants → nouveaux (Vague 1)
 ├── 02_components.md                   ← Spécifications des composants atomiques (Vague 2)
 ├── 03_screens.md                      ← Spécifications écran par écran (Vague 3)
@@ -52,7 +54,12 @@ Tu refais les composants atomiques utilisés partout : boutons, badges, cards, a
 
 ### Vague 3 — Écrans phares (PR par écran)
 
-Refonte feature par feature des **7 écrans hifi** (dashboard, calendar, appointment-detail, vehicle-detail, repair-order-detail, invoice-detail, login). Chaque PR ne touche qu'un dossier `front/src/app/features/<feature>/`.
+Refonte feature par feature des **15 écrans hifi** :
+- **Produit interne (1-7)** : dashboard, calendar, appointment-detail, vehicle-detail, repair-order-detail, invoice-detail, login.
+- **Public — site vitrine + booking (8-13)** : vitrine desktop, vitrine mobile, booking step 1 (service), booking step 2 (créneau), booking step 3 (coordonnées), booking confirmation.
+- **Cockpit (suite) (14-15)** : Clients CRM (split-view), Nouveau RDV (avec mini-Gantt mécano).
+
+Chaque PR ne touche qu'un dossier `front/src/app/features/<feature>/` (ou `public/` / `booking/` pour le lot public).
 
 Les autres écrans (settings, admin, client portal…) héritent déjà des Vagues 1+2, donc ils ne sont pas urgents — tu les referas au fil de l'eau.
 
