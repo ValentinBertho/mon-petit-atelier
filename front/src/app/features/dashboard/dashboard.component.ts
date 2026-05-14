@@ -1,17 +1,17 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, Router } from '@angular/router';
-import { DashboardService } from '../../core/services/dashboard.service';
+import { DashboardService, DayOverview } from '../../core/services/dashboard.service';
 import { AuthService } from '../../core/services/auth.service';
 import { GarageService } from '../../core/services/garage.service';
 import { DashboardStats } from '../../core/models/dashboard.model';
+import { AuthResponse } from '../../core/models/user.model';
 import { ReminderItem, ReminderService } from '../../core/services/reminder.service';
 import {
-  CardComponent,
-  StatCardComponent,
   SpinnerComponent,
   EmptyStateComponent,
-  BadgeComponent
+  BadgeComponent,
+  SparklineComponent,
 } from '../../shared/components';
 
 @Component({
@@ -20,11 +20,10 @@ import {
   imports: [
     CommonModule,
     RouterLink,
-    CardComponent,
-    StatCardComponent,
     SpinnerComponent,
     EmptyStateComponent,
-    BadgeComponent
+    BadgeComponent,
+    SparklineComponent,
   ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss'
@@ -37,12 +36,18 @@ export class DashboardComponent implements OnInit {
   private router = inject(Router);
 
   stats: DashboardStats | null = null;
+  dayOverview: DayOverview | null = null;
   loading = true;
   error = '';
+  currentUser: AuthResponse | null = null;
   reminders: ReminderItem[] = [];
   sendingReminders = false;
 
+  // Placeholder sparkline data until backend exposes weekly revenue endpoint
+  weeklySparkData = [28, 32, 24, 40, 36, 44, 42, 52, 48, 60];
+
   ngOnInit(): void {
+    this.currentUser = this.authService.getCurrentUser();
     const garageId = this.authService.getGarageId();
     if (garageId) {
       this.garageService.getGarage(garageId).subscribe({
@@ -68,6 +73,7 @@ export class DashboardComponent implements OnInit {
       next: (data) => {
         this.stats = data;
         this.loading = false;
+        this.loadDayOverview();
         this.loadReminderPreview();
       },
       error: () => {
@@ -77,17 +83,14 @@ export class DashboardComponent implements OnInit {
     });
   }
 
-  formatTime(dateStr: string): string {
-    const d = new Date(dateStr);
-    return d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  loadDayOverview(): void {
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.dashboardService.getDayOverview(garageId).subscribe({
+      next: (data) => this.dayOverview = data,
+      error: () => {}
+    });
   }
-
-  formatDate(dateStr: string): string {
-    const d = new Date(dateStr);
-    return d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
-  }
-
-
 
   loadReminderPreview(): void {
     const garageId = this.authService.getGarageId();
@@ -111,23 +114,125 @@ export class DashboardComponent implements OnInit {
     });
   }
 
+  // ── Date helpers ────────────────────────────────────────────────────
+
+  getDayNumber(): string {
+    return new Date().getDate().toString();
+  }
+
+  getMonthLabel(): string {
+    const d = new Date();
+    return d.toLocaleDateString('fr-FR', { month: 'long' }) + ' ' + d.getFullYear();
+  }
+
+  getWeekDayLabel(): string {
+    return new Date().toLocaleDateString('fr-FR', { weekday: 'long' });
+  }
+
+  getWeekNumber(): number {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7));
+    const week1 = new Date(d.getFullYear(), 0, 4);
+    return 1 + Math.round(((d.getTime() - week1.getTime()) / 86400000 - 3 + ((week1.getDay() + 6) % 7)) / 7);
+  }
+
   getTodayFormatted(): string {
     return new Date().toLocaleDateString('fr-FR', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric'
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
     });
+  }
+
+  // ── User helpers ─────────────────────────────────────────────────────
+
+  getUserFirstName(): string {
+    return this.currentUser?.firstName ?? '';
+  }
+
+  getUserInitials(): string {
+    const u = this.currentUser;
+    if (!u) return '?';
+    return ((u.firstName?.[0] ?? '') + (u.lastName?.[0] ?? '')).toUpperCase() || '?';
+  }
+
+  getInitials(name: string): string {
+    if (!name?.trim()) return '?';
+    const parts = name.trim().split(/\s+/);
+    return parts.length >= 2
+      ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+      : name.substring(0, 2).toUpperCase();
+  }
+
+  // ── Appointment helpers ──────────────────────────────────────────────
+
+  formatTime(dateStr: string): string {
+    return new Date(dateStr).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  formatDate(dateStr: string): string {
+    return new Date(dateStr).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+  }
+
+  getDuration(startStr: string, endStr: string): string {
+    const diff = Math.round((new Date(endStr).getTime() - new Date(startStr).getTime()) / 60000);
+    if (diff <= 0) return '';
+    if (diff < 60) return `${diff} min`;
+    const h = Math.floor(diff / 60);
+    const m = diff % 60;
+    return m > 0 ? `${h}h${m.toString().padStart(2, '0')}` : `${h}h`;
+  }
+
+  getApptColor(id: string): string {
+    const palette = ['#E8531A', '#2F5D86', '#C97A0F', '#6B3A6B', '#2D6A4F', '#4A3F36'];
+    let h = 0;
+    for (let i = 0; i < id.length; i++) h = ((h << 5) - h + id.charCodeAt(i)) | 0;
+    return palette[Math.abs(h) % palette.length];
   }
 
   getStatusLabel(status: string): string {
     const labels: Record<string, string> = {
       'PENDING': 'En attente',
-      'CONFIRMED': 'Confirme',
+      'CONFIRMED': 'Confirmé',
       'IN_PROGRESS': 'En cours',
-      'COMPLETED': 'Termine',
-      'CANCELLED': 'Annule'
+      'COMPLETED': 'Terminé',
+      'CANCELLED': 'Annulé'
     };
     return labels[status] || status;
+  }
+
+  // ── Repair order helpers ─────────────────────────────────────────────
+
+  getRepairStep(status: string): string {
+    const map: Record<string, string> = {
+      'OPEN': 'En attente',
+      'IN_PROGRESS': 'En cours',
+      'WAITING_PARTS': 'Pièce attendue',
+      'COMPLETED': 'Terminé',
+      'CANCELLED': 'Annulé',
+    };
+    return map[status] ?? status;
+  }
+
+  getRepairProgress(status: string): number {
+    const map: Record<string, number> = {
+      'OPEN': 8,
+      'IN_PROGRESS': 62,
+      'WAITING_PARTS': 35,
+      'COMPLETED': 100,
+      'CANCELLED': 0,
+    };
+    return map[status] ?? 50;
+  }
+
+  isWaiting(status: string): boolean {
+    return status === 'WAITING_PARTS';
+  }
+
+  // ── Finance helpers ─────────────────────────────────────────────────
+
+  formatCurrency(amount: number): string {
+    return new Intl.NumberFormat('fr-FR', {
+      style: 'currency', currency: 'EUR', maximumFractionDigits: 0
+    }).format(amount ?? 0);
   }
 }

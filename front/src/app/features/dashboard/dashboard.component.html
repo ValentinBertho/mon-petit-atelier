@@ -16,14 +16,17 @@
 @if (!loading && !error && stats) {
   <div class="dash fade-in">
 
-    <!-- ── Hero header ───────────────────────────────────────────────── -->
-    <div class="dash-hero">
-      <div class="dash-hero-text">
-        <h1 class="dash-greeting">Bonjour </h1>
+    <!-- ── Page header ─────────────────────────────────────────────────── -->
+    <div class="dash-page-head">
+      <div class="dash-page-head__text">
+        <h1 class="dash-greeting">
+          Bonjour
+          @if (getUserFirstName()) { <span>{{ getUserFirstName() }}</span> }
+        </h1>
         <p class="dash-date">{{ getTodayFormatted() }}</p>
       </div>
-      <div class="dash-hero-actions">
-        <a routerLink="/jour" class="btn btn-secondary hide-mobile">
+      <div class="dash-page-head__actions">
+        <a routerLink="/jour" class="btn btn-secondary dash-hide-mobile">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
           </svg>
@@ -33,9 +36,9 @@
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
             <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
           </svg>
-          Nouveau RDV 
+          Nouveau RDV
         </a>
-        <a routerLink="/repair-orders/new" class="btn btn-secondary hide-mobile">
+        <a routerLink="/repair-orders/new" class="btn btn-secondary dash-hide-mobile">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
           </svg>
@@ -44,168 +47,218 @@
       </div>
     </div>
 
-    <!-- ── Key metrics ───────────────────────────────────────────────── -->
-    <div class="dash-metrics">
-      <a routerLink="/appointments" class="dash-metric dash-metric--primary">
-        <div class="dash-metric__icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-          </svg>
-        </div>
-        <div class="dash-metric__value">{{ stats.todayAppointments }}</div>
-        <div class="dash-metric__label">RDV aujourd'hui</div>
-      </a>
+    <!-- ── Top row: hero + stats ───────────────────────────────────────── -->
+    <div class="dash-top">
 
-      <a routerLink="/repair-orders" class="dash-metric dash-metric--orange">
-        <div class="dash-metric__icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
-          </svg>
-        </div>
-        <div class="dash-metric__value">{{ stats.pendingRepairOrders }}</div>
-        <div class="dash-metric__label">OR en cours</div>
-      </a>
+      <!-- Hero card "Aujourd'hui" -->
+      <div class="card-night dash-hero">
+        <!-- Decorative concentric circles -->
+        <svg class="dash-hero__deco" viewBox="0 0 320 320" width="320" height="320" aria-hidden="true">
+          <circle cx="160" cy="160" r="155" fill="none" stroke="currentColor" stroke-width="0.8"/>
+          <circle cx="160" cy="160" r="105" fill="none" stroke="currentColor" stroke-width="0.8"/>
+          <circle cx="160" cy="160" r="55"  fill="none" stroke="currentColor" stroke-width="0.8"/>
+        </svg>
 
-      <a routerLink="/quotes" class="dash-metric dash-metric--amber">
-        <div class="dash-metric__icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
-          </svg>
-        </div>
-        <div class="dash-metric__value">{{ stats.pendingQuotes }}</div>
-        <div class="dash-metric__label">Devis en attente</div>
-      </a>
-
-      <a routerLink="/invoices" [queryParams]="{status: 'SENT'}" class="dash-metric dash-metric--danger">
-        <div class="dash-metric__icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
-          </svg>
-        </div>
-        <div class="dash-metric__value">{{ stats.overdueAmount | currency:'EUR':'symbol':'1.0-0' }}</div>
-        <div class="dash-metric__label">En attente de règlement</div>
-      </a>
-    </div>
-
-    <!-- ── Two-column layout: appointments + quick actions ───────────── -->
-    <div class="dash-body">
-
-      <!-- Left column: upcoming appointments -->
-      <div class="dash-col dash-col--main">
-        <div class="dash-section">
-          <div class="dash-section__head">
-            <h2 class="dash-section__title">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-              </svg>
-              Prochains rendez-vous
-            </h2>
-            <a routerLink="/appointments" class="btn btn-sm btn-secondary">Voir tout</a>
+        <div class="dash-hero__body">
+          <!-- Eyebrow + weather -->
+          <div class="dash-hero__top">
+            <span class="label-eyebrow" style="color: var(--orange)">Aujourd'hui</span>
+            <span class="dash-hero__weather">Paris · 18° ☀</span>
           </div>
 
-          @if (stats.upcomingAppointments && stats.upcomingAppointments.length > 0) {
-            <!-- Mobile cards -->
-            <div class="apt-list">
-              @for (apt of stats.upcomingAppointments; track apt.id) {
-                <a [routerLink]="['/appointments', apt.id]" class="apt-item">
-                  <div class="apt-item__time">
-                    <span class="apt-item__date">{{ formatDate(apt.startTime) }}</span>
-                    <span class="apt-item__hour">{{ formatTime(apt.startTime) }}</span>
-                  </div>
-                  <div class="apt-item__body">
-                    <div class="apt-item__client">{{ apt.clientFullName }}</div>
-                    <div class="apt-item__vehicle">{{ apt.vehicleInfo || apt.serviceName || '—' }}</div>
-                  </div>
-                  <div class="apt-item__status">
+          <!-- Date display -->
+          <div class="dash-hero__date">
+            <span class="display-lg" style="color: #fff;">{{ getDayNumber() }}</span>
+            <div class="dash-hero__month-col">
+              <span class="dash-hero__month-name">{{ getMonthLabel() }}</span>
+              <span class="dash-hero__week-label">Sem. {{ getWeekNumber() }} · {{ getWeekDayLabel() }}</span>
+            </div>
+          </div>
+
+          <!-- Separator -->
+          <div class="dash-hero__sep"></div>
+
+          <!-- Metrics row -->
+          <div class="dash-hero__metrics">
+            <div class="dash-night-metric">
+              <span class="dash-night-metric__val tnum">{{ stats.todayAppointments }}</span>
+              <span class="dash-night-metric__label">rendez-vous</span>
+            </div>
+            <div class="dash-night-metric">
+              <span class="dash-night-metric__val tnum">{{ stats.pendingRepairOrders }}</span>
+              <span class="dash-night-metric__label">au pont</span>
+            </div>
+            <div class="dash-night-metric">
+              <span class="dash-night-metric__val tnum" style="color: var(--orange)">{{ stats.pendingQuotes }}</span>
+              <span class="dash-night-metric__label">devis actifs</span>
+            </div>
+            <a routerLink="/jour" class="dash-hero__arrow" aria-label="Vue journée">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats column -->
+      <div class="dash-stats-col">
+
+        <!-- CA mois -->
+        <div class="card dash-stat-tile">
+          <div class="dash-stat-tile__head">
+            <span class="label-eyebrow">CA ce mois</span>
+            @if (stats.currentMonthRevenue > stats.previousMonthRevenue) {
+              <span class="dash-trend dash-trend--up">
+                <svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="2 8 6 4 10 8"/>
+                </svg>
+                +{{ ((stats.currentMonthRevenue - stats.previousMonthRevenue) / (stats.previousMonthRevenue || 1) * 100).toFixed(0) }}%
+              </span>
+            }
+          </div>
+          <div class="display-md tnum dash-stat-tile__val">{{ formatCurrency(stats.currentMonthRevenue) }}</div>
+          <app-sparkline [data]="weeklySparkData"></app-sparkline>
+        </div>
+
+        <!-- OR ouverts -->
+        <div class="card dash-stat-tile">
+          <div class="dash-stat-tile__head">
+            <span class="label-eyebrow">Ordres ouverts</span>
+          </div>
+          <div class="display-md tnum dash-stat-tile__val">{{ stats.pendingRepairOrders }}</div>
+          <div class="dash-stat-tile__sub">
+            @if (stats.pendingQuotes > 0) {
+              <span class="badge badge-warning">{{ stats.pendingQuotes }} devis en attente</span>
+            }
+          </div>
+          <a routerLink="/repair-orders" class="btn btn-secondary btn-sm dash-stat-tile__link">
+            Voir les OR
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+          </a>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── Bottom row: schedule + workshop ────────────────────────────── -->
+    <div class="dash-bottom">
+
+      <!-- Prochains rendez-vous -->
+      <div class="card dash-card-section">
+        <div class="dash-section-head">
+          <div>
+            <h2 class="dash-section-head__title">Prochains rendez-vous</h2>
+            @if (stats.upcomingAppointments && stats.upcomingAppointments.length) {
+              <span class="dash-section-head__sub">{{ stats.upcomingAppointments.length }} à venir</span>
+            }
+          </div>
+          <a routerLink="/appointments" class="dash-section-head__link">
+            Voir le planning
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+          </a>
+        </div>
+
+        @if (stats.upcomingAppointments && stats.upcomingAppointments.length > 0) {
+          <div class="apt-list">
+            @for (apt of stats.upcomingAppointments.slice(0, 5); track apt.id) {
+              <a [routerLink]="['/appointments', apt.id]" class="apt-row">
+                <!-- Time rail -->
+                <div class="apt-rail">
+                  <span class="apt-rail__time tnum">{{ formatTime(apt.startTime) }}</span>
+                  <span class="apt-rail__dur">{{ getDuration(apt.startTime, apt.endTime) }}</span>
+                  <div class="apt-rail__bar" [style.background]="getApptColor(apt.id)"></div>
+                </div>
+
+                <!-- Body -->
+                <div class="apt-body">
+                  <div class="apt-body__head">
+                    <span class="apt-body__service">{{ apt.serviceName || 'Prestation' }}</span>
                     <app-badge [status]="apt.status">{{ getStatusLabel(apt.status) }}</app-badge>
                   </div>
-                  <div class="apt-item__chevron">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="9 18 15 12 9 6"/>
-                    </svg>
+                  <div class="apt-body__sub">{{ apt.clientFullName }} · {{ apt.vehicleInfo || '—' }}</div>
+                </div>
+
+                <!-- Chevron -->
+                <svg class="apt-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </a>
+            }
+          </div>
+        } @else {
+          <div class="dash-empty">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <p>Aucun rendez-vous à venir</p>
+            <a routerLink="/appointments/new" class="btn btn-primary btn-sm">Planifier un RDV</a>
+          </div>
+        }
+      </div>
+
+      <!-- En atelier -->
+      <div class="card dash-card-section">
+        <div class="dash-section-head">
+          <div>
+            <h2 class="dash-section-head__title">En atelier</h2>
+            @if (dayOverview?.activeRepairOrders?.length) {
+              <span class="dash-section-head__sub">{{ dayOverview!.activeRepairOrders.length }} véhicule{{ dayOverview!.activeRepairOrders.length > 1 ? 's' : '' }}</span>
+            }
+          </div>
+          <a routerLink="/repair-orders" class="dash-section-head__link">
+            Voir les OR
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+          </a>
+        </div>
+
+        @if (dayOverview?.activeRepairOrders && dayOverview!.activeRepairOrders.length > 0) {
+          <div class="workshop-list">
+            @for (or of dayOverview!.activeRepairOrders.slice(0, 4); track or.id) {
+              <a [routerLink]="['/repair-orders', or.id]" class="workshop-card">
+                <div class="workshop-card__head">
+                  <div class="workshop-card__info">
+                    <span class="workshop-card__vehicle">{{ or.vehicleInfo || or.description || 'Véhicule' }}</span>
+                    <span class="workshop-card__client">{{ or.clientFullName }}</span>
                   </div>
-                </a>
-              }
-            </div>
-          } @else {
-            <div class="empty-state">
-              <div class="empty-icon">📅</div>
-              <h3>Aucun rendez-vous à venir</h3>
-              <p>Les prochains rendez-vous de votre garage apparaîtront ici.</p>
-              <a routerLink="/appointments/new" class="btn btn-primary">Planifier un rendez-vous</a>
-            </div>
-          }
-        </div>
+                  <div class="workshop-card__right">
+                    @if (isWaiting(or.status)) {
+                      <span class="badge badge-warning">Pièces</span>
+                    }
+                    <div class="avatar avatar-sm">{{ getInitials(or.mechanicFullName || '') }}</div>
+                  </div>
+                </div>
+
+                <div class="workshop-card__progress-row">
+                  <span class="workshop-card__step">{{ getRepairStep(or.status) }}</span>
+                  <span class="mono workshop-card__pct">{{ getRepairProgress(or.status) }}%</span>
+                </div>
+
+                <div class="workshop-track">
+                  <div class="workshop-track__fill"
+                       [class.workshop-track__fill--wait]="isWaiting(or.status)"
+                       [style.width.%]="getRepairProgress(or.status)">
+                  </div>
+                </div>
+              </a>
+            }
+          </div>
+        } @else {
+          <div class="dash-empty">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+            </svg>
+            <p>Aucun ordre en cours</p>
+          </div>
+        }
       </div>
 
-      <!-- Right column: quick actions + secondary stats -->
-      <div class="dash-col dash-col--side">
-
-        <!-- Quick actions -->
-        <div class="dash-section">
-          <div class="dash-section__head">
-            <h2 class="dash-section__title">Actions rapides</h2>
-          </div>
-          <div class="dash-quick-grid">
-            <a routerLink="/appointments/new" class="quick-action">
-              <div class="quick-action-icon">📅</div>
-              <div class="quick-action-label">Nouveau RDV</div>
-            </a>
-            <a routerLink="/repair-orders/new" class="quick-action">
-              <div class="quick-action-icon">🔧</div>
-              <div class="quick-action-label">Nouvel OR</div>
-            </a>
-            <a routerLink="/quotes/new" class="quick-action">
-              <div class="quick-action-icon">📋</div>
-              <div class="quick-action-label">Nouveau devis</div>
-            </a>
-            <a routerLink="/clients/new" class="quick-action">
-              <div class="quick-action-icon">👤</div>
-              <div class="quick-action-label">Nouveau client</div>
-            </a>
-            <a routerLink="/jour" class="quick-action">
-              <div class="quick-action-icon">📅</div>
-              <div class="quick-action-label">Vue journée</div>
-            </a>
-          </div>
-        </div>
-
-        <!-- Resources -->
-        <div class="dash-section">
-          <div class="dash-section__head">
-            <h2 class="dash-section__title">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-              </svg>
-              Ressources
-            </h2>
-          </div>
-          <div class="dash-docs">
-            <a href="/docs/GUIDE-ONBOARDING-ATELIER.html" target="_blank" rel="noopener" class="dash-doc-item">
-              <div class="dash-doc-item__icon">📘</div>
-              <div class="dash-doc-item__body">
-                <div class="dash-doc-item__title">Guide de démarrage</div>
-                <div class="dash-doc-item__sub">Configurer l'atelier en 30 min</div>
-              </div>
-              <svg class="dash-doc-item__arrow" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="9 18 15 12 9 6"/>
-              </svg>
-            </a>
-            <a href="/docs/GUIDE-UTILISATION-ATELIER.html" target="_blank" rel="noopener" class="dash-doc-item">
-              <div class="dash-doc-item__icon">📗</div>
-              <div class="dash-doc-item__body">
-                <div class="dash-doc-item__title">Guide d'utilisation</div>
-                <div class="dash-doc-item__sub">Maîtriser chaque module</div>
-              </div>
-              <svg class="dash-doc-item__arrow" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="9 18 15 12 9 6"/>
-              </svg>
-            </a>
-          </div>
-        </div>
-
-      </div>
     </div>
-
   </div>
 }
