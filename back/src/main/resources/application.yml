@@ -92,8 +92,8 @@ sentry:
   environment: ${SPRING_PROFILES_ACTIVE:dev}
   # 10% des transactions tracées en prod (100% = trop de volume, trop cher)
   traces-sample-rate: 0.1
-  # Envoie les infos de la requête HTTP (headers, IP) — utile pour débugger
-  send-default-pii: true
+  # Désactivé pour conformité RGPD — les emails et IPs des clients ne sont pas envoyés à Sentry
+  send-default-pii: false
   # Active l'envoi des logs Spring vers Sentry (niveau WARN et ERROR uniquement)
   logs:
     enabled: true

@@ -3,10 +3,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterOutlet, RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
+import { SwUpdate } from '@angular/service-worker';
 import { AuthService } from './core/services/auth.service';
 import { NotificationService } from './core/services/notification.service';
 import { PushNotificationService } from './core/services/push-notification.service';
 import { MechanicService } from './core/services/mechanic.service';
+import { ConnectivityService } from './core/services/connectivity.service';
 import { ToastService } from './shared/components/toast/toast.service';
 import { Notification } from './core/models/notification.model';
 import { AuthResponse } from './core/models/user.model';
@@ -29,11 +31,14 @@ export class AppComponent implements OnInit, OnDestroy {
   authService = inject(AuthService);
   private router = inject(Router);
   private http = inject(HttpClient);
+  private swUpdate = inject(SwUpdate);
   private notificationService = inject(NotificationService);
   private pushService = inject(PushNotificationService);
   private mechanicService = inject(MechanicService);
+  private connectivityService = inject(ConnectivityService);
   private toastService = inject(ToastService);
 
+  isOnline$ = this.connectivityService.isOnline$;
   mobileSidebarOpen = false;
   userDropdownOpen = false;
   notificationPanelOpen = false;
@@ -75,6 +80,15 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    if (this.swUpdate.isEnabled) {
+      this.swUpdate.versionUpdates.pipe(
+        filter(e => e.type === 'VERSION_READY')
+      ).subscribe(() => {
+        this.toastService.success('Mise à jour disponible — rechargement dans 3s…');
+        setTimeout(() => document.location.reload(), 3000);
+      });
+    }
+
     if (this.isLoggedIn) {
       this.loadUnreadCount();
       this.startPolling();
@@ -278,4 +292,6 @@ export class AppComponent implements OnInit, OnDestroy {
       error: () => this.hasMechanics = false
     });
   }
+
+  trackById = (i: number, item: { id: string }) => item.id;
 }

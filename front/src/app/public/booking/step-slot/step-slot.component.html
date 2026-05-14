@@ -50,7 +50,7 @@
     <div class="slots-section" *ngIf="!loading && slotsLoaded">
       <div class="slots-grid" *ngIf="slots.length > 0">
         <button
-          *ngFor="let slot of slots"
+          *ngFor="let slot of slots; trackBy: trackById"
           class="slot-btn"
           [class.selected]="isSelected(slot)"
           (click)="selectSlot(slot)"
@@ -74,7 +74,7 @@
           <p class="nearest-title">Prochaines disponibilites :</p>
           <div class="nearest-grid">
             <button
-              *ngFor="let nearest of nearestSlots"
+              *ngFor="let nearest of nearestSlots; trackBy: trackById"
               class="nearest-btn"
               (click)="selectNearestSlot(nearest)"
               type="button"

@@ -114,7 +114,7 @@
         <div class="catalog-row-inner">
           <select class="form-control catalog-select" [(ngModel)]="selectedTemplateId" [ngModelOptions]="{standalone: true}">
             <option value="">Appliquer un template OR…</option>
-            <option *ngFor="let t of templates" [value]="t.id">{{ t.name }}</option>
+            <option *ngFor="let t of templates; trackBy: trackById" [value]="t.id">{{ t.name }}</option>
           </select>
           <button type="button" class="btn btn-secondary catalog-add-btn" (click)="applyTemplate()" [disabled]="!selectedTemplateId">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -128,7 +128,7 @@
         <div class="catalog-row-inner">
           <select class="form-control catalog-select" [(ngModel)]="selectedCatalogItemId" [ngModelOptions]="{standalone: true}">
             <option value="">Choisir dans le catalogue…</option>
-            <option *ngFor="let item of catalogItems" [value]="item.id">
+            <option *ngFor="let item of catalogItems; trackBy: trackById" [value]="item.id">
               {{ item.name }} · {{ item.defaultPriceHt | number:'1.2-2' }} € HT
             </option>
           </select>
@@ -141,13 +141,13 @@
       <!-- Liste des lignes -->
       <div class="lines-list" formArrayName="lines">
 
-        <div class="line-card" *ngFor="let line of lines.controls; let i = index" [formGroupName]="i">
+        <div class="line-card" *ngFor="let line of lines.controls; let i = index; trackBy: trackByIndex" [formGroupName]="i">
           <!-- En-tête : numéro + type + supprimer -->
           <div class="line-card-head">
             <div class="line-num">#{{ i + 1 }}</div>
             <div class="line-type-pills">
               <button
-                *ngFor="let lt of lineTypeLabels"
+                *ngFor="let lt of lineTypeLabels; trackBy: trackByValue"
                 type="button"
                 class="line-type-pill"
                 [class.active]="line.get('lineType')?.value === lt.value"
@@ -187,7 +187,7 @@
             <div class="form-group line-field-tva">
               <label>TVA</label>
               <select class="form-control" formControlName="tvaRate">
-                <option *ngFor="let rate of tvaOptions" [value]="rate">{{ rate }}%</option>
+                <option *ngFor="let rate of tvaOptions; trackBy: trackByValue" [value]="rate">{{ rate }}%</option>
               </select>
             </div>
           </div>

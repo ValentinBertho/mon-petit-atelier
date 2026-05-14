@@ -32,7 +32,7 @@
     <div class="schedule-grid">
       <div
         class="day-row"
-        *ngFor="let day of days"
+        *ngFor="let day of days; trackBy: trackById"
         [class.day-inactive]="!day.active"
       >
         <div class="day-toggle-area">
@@ -52,7 +52,7 @@
 
         <div class="day-config" *ngIf="day.active">
           <div class="windows-list">
-            <div class="window-row" *ngFor="let win of day.windows; let i = index">
+            <div class="window-row" *ngFor="let win of day.windows; let i = index; trackBy: trackByIndex">
               <div class="time-fields">
                 <div class="time-field">
                   <label class="time-field-label">Début</label>

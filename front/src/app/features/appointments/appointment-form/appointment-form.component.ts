@@ -264,4 +264,7 @@ export class AppointmentFormComponent implements OnInit {
       error: (err) => { this.saving = false; this.error = err.error?.message || 'Une erreur est survenue.'; this.toastService.error(err.error?.message || 'Une erreur est survenue.'); }
     });
   }
+
+  trackById = (i: number, item: { id: string }) => item.id;
+  trackByValue = (i: number, v: any) => v;
 }

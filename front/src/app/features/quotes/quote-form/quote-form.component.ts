@@ -216,6 +216,10 @@ export class QuoteFormComponent implements OnInit {
     });
   }
 
+  trackById = (i: number, item: { id: string }) => item.id;
+  trackByValue = (i: number, v: any) => v;
+  trackByIndex = (i: number) => i;
+
   private saveQuote(garageId: string): void {
     const obs = this.isEditMode && this.quoteId
       ? this.quoteService.updateQuote(garageId, this.quoteId, this.form.value)

@@ -25,7 +25,7 @@
     </div>
     <ul class="ss-list" *ngIf="filtered.length > 0">
       <li
-        *ngFor="let option of filtered"
+        *ngFor="let option of filtered; trackBy: trackById"
         class="ss-item"
         [class.ss-item-selected]="option.id === value"
         (mousedown)="select(option)"

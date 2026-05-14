@@ -259,4 +259,7 @@ export class GaragePageComponent implements OnInit, OnDestroy {
   navigateToBooking(): void {
     this.router.navigate(['/garage', this.slug, 'book']);
   }
+
+  trackById = (i: number, item: { id: string }) => item.id;
+  trackByValue = (i: number, v: any) => v;
 }

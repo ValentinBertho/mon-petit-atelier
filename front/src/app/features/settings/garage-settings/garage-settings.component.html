@@ -283,7 +283,7 @@
     </div>
 
     <div class="services-list" *ngIf="services.length > 0 && !showServiceForm">
-      <div class="service-item" *ngFor="let s of services">
+      <div class="service-item" *ngFor="let s of services; trackBy: trackById">
         <div>{{ s.name }} - {{ s.estimatedPrice | number:'1.2-2' }} EUR</div>
         <div class="service-item-actions">
           <button class="btn btn-sm btn-ghost" (click)="toggleServiceActive(s)" type="button">{{ s.active ? 'Désactiver' : 'Activer' }}</button>
@@ -311,13 +311,13 @@
           <div class="form-group">
             <label>TVA (%)</label>
             <select class="form-control" formControlName="tvaRate">
-              <option *ngFor="let rate of allowedTvaRates" [value]="rate">{{ rate }}%</option>
+              <option *ngFor="let rate of allowedTvaRates; trackBy: trackByValue" [value]="rate">{{ rate }}%</option>
             </select>
           </div>
           <div class="form-group">
             <label>Type</label>
             <select class="form-control" formControlName="lineType">
-              <option *ngFor="let lt of lineTypes" [value]="lt">{{ lt }}</option>
+              <option *ngFor="let lt of lineTypes; trackBy: trackByValue" [value]="lt">{{ lt }}</option>
             </select>
           </div>
         </div>
@@ -329,7 +329,7 @@
     </div>
 
     <div class="services-list" *ngIf="catalogItems.length > 0 && !showCatalogForm">
-      <div class="service-item" *ngFor="let item of catalogItems">
+      <div class="service-item" *ngFor="let item of catalogItems; trackBy: trackById">
         <div>
           {{ item.name }} · {{ item.lineType }} · {{ item.defaultPriceHt | number:'1.2-2' }} EUR HT · TVA {{ item.tvaRate }}%
           <span class="badge" [class.badge-COMPLETED]="item.active" [class.badge-CANCELLED]="!item.active">

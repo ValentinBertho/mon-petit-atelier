@@ -95,4 +95,6 @@ export class NotificationsComponent implements OnInit {
     if (diffDays < 7) return `Il y a ${diffDays} jours`;
     return date.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
   }
+
+  trackById = (i: number, item: { id: string }) => item.id;
 }

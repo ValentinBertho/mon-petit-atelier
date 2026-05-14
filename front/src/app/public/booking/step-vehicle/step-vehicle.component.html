@@ -40,7 +40,7 @@
         <div class="vehicle-list" *ngIf="vehicles.length > 0">
           <p class="form-label">Selectionnez votre vehicule</p>
           <div
-            *ngFor="let v of vehicles"
+            *ngFor="let v of vehicles; trackBy: trackById"
             class="vehicle-card"
             [class.selected]="selectedVehicleId === v.id"
             (click)="selectVehicle(v)"

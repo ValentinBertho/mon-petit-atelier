@@ -1,3 +1,7 @@
+<div class="offline-banner" *ngIf="(isOnline$ | async) === false" role="alert" aria-live="assertive">
+  <span>⚠️ Hors ligne — vérifiez votre connexion internet</span>
+</div>
+
 <div class="app-layout" *ngIf="isLoggedIn && !isPublicRoute; else publicLayout">
 
   <!-- Mobile backdrop -->
@@ -244,7 +248,7 @@
               <div
                 class="notif-panel-item"
                 [class.unread]="!n.read"
-                *ngFor="let n of recentNotifications"
+                *ngFor="let n of recentNotifications; trackBy: trackById"
                 (click)="markAsRead(n)">
                 <span class="notif-item-icon">{{ getTypeIcon(n.type) }}</span>
                 <div class="notif-item-body">

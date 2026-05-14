@@ -534,4 +534,7 @@ export class GarageSettingsComponent implements OnInit {
     link.href = canvas.toDataURL('image/png');
     link.click();
   }
+
+  trackById = (i: number, item: { id: string }) => item.id;
+  trackByValue = (i: number, v: any) => v;
 }

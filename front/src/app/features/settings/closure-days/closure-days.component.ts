@@ -94,4 +94,6 @@ export class ClosureDaysComponent implements OnInit {
       error: () => this.toastService.error('Erreur lors de la suppression.')
     });
   }
+
+  trackById = (i: number, item: { id: string }) => item.id;
 }

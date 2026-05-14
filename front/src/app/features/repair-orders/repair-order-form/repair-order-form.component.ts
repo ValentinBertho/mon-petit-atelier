@@ -225,6 +225,10 @@ export class RepairOrderFormComponent implements OnInit {
     });
   }
 
+  trackById = (i: number, item: { id: string }) => item.id;
+  trackByValue = (i: number, v: any) => v;
+  trackByIndex = (i: number) => i;
+
   private saveRepairOrder(garageId: string): void {
     const formValue = { ...this.form.value };
     if ((formValue.laborHours || 0) > 0) formValue.lines = [...(formValue.lines || []), { description: 'Main d\'oeuvre', quantity: formValue.laborHours, unitPrice: formValue.hourlyRate || 0, tvaRate: this.defaultTvaRate, lineType: 'LABOR' }];

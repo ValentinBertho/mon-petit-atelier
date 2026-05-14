@@ -172,4 +172,6 @@ export class StepVehicleComponent implements OnInit {
   goBack(): void {
     this.router.navigate(['/garage', this.slug, 'book', 'slot']);
   }
+
+  trackById = (i: number, item: { id: string }) => item.id;
 }

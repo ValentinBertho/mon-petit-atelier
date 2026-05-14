@@ -42,7 +42,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let cd of closureDays">
+          <tr *ngFor="let cd of closureDays; trackBy: trackById">
             <td><strong>{{ cd.closureDate | date:'EEEE dd MMMM yyyy':'':'fr' }}</strong></td>
             <td>{{ cd.reason || '-' }}</td>
             <td>

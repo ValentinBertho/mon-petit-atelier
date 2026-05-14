@@ -212,4 +212,8 @@ export class InvoiceFormComponent implements OnInit {
       }
     });
   }
+
+  trackById = (i: number, item: { id: string }) => item.id;
+  trackByValue = (i: number, v: any) => v;
+  trackByIndex = (i: number) => i;
 }

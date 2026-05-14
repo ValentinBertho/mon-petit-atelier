@@ -83,7 +83,7 @@
     <div class="container">
       <h2 class="section-title">Nos prestations</h2>
       <div class="services-grid">
-        <div class="service-card" *ngFor="let service of activeServices">
+        <div class="service-card" *ngFor="let service of activeServices; trackBy: trackById">
           <div class="service-card-body">
             <h3 class="service-name">{{ service.name }}</h3>
             <p class="service-description" *ngIf="service.description">{{ service.description }}</p>
@@ -105,7 +105,7 @@
     <div class="container">
       <h2 class="section-title">Nos certifications & labels</h2>
       <div class="certif-list">
-        <span class="certif-badge" *ngFor="let c of getCertificationsList()">
+        <span class="certif-badge" *ngFor="let c of getCertificationsList(); trackBy: trackByValue">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="20 6 9 17 4 12"></polyline>
           </svg>
@@ -120,7 +120,7 @@
     <div class="container">
       <h2 class="section-title">Horaires d'ouverture</h2>
       <div class="hours-card">
-        <div class="hours-row" *ngFor="let availability of sortedAvailabilities" [class.hours-row-today]="isToday(availability.dayOfWeek)">
+        <div class="hours-row" *ngFor="let availability of sortedAvailabilities; trackBy: trackById" [class.hours-row-today]="isToday(availability.dayOfWeek)">
           <span class="hours-day">
             {{ getDayLabel(availability.dayOfWeek) }}
             <span class="today-badge" *ngIf="isToday(availability.dayOfWeek)">Aujourd'hui</span>

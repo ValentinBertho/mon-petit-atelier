@@ -31,7 +31,7 @@
         <label for="serviceId">Service <span class="required">*</span></label>
         <select id="serviceId" class="form-control" formControlName="serviceId" (change)="onServiceOrDateChange()">
           <option value="">Sélectionner un service…</option>
-          <option *ngFor="let s of services" [value]="s.id">
+          <option *ngFor="let s of services; trackBy: trackById" [value]="s.id">
             {{ s.name }} — {{ s.durationMinutes }} min · {{ s.estimatedPrice }} €
           </option>
         </select>
@@ -51,7 +51,7 @@
         </div>
         <div class="slots-grid" *ngIf="!loadingSlots && availableSlots.length > 0">
           <button type="button" class="slot-btn"
-            *ngFor="let slot of availableSlots"
+            *ngFor="let slot of availableSlots; trackBy: trackById"
             [class.available]="slot.available"
             [class.unavailable]="!slot.available"
             [class.selected]="form.get('startTime')?.value === slot.startTime"
@@ -158,7 +158,7 @@
         <label for="vehicleId">Sélectionner un véhicule</label>
         <select id="vehicleId" class="form-control" formControlName="vehicleId">
           <option value="">Choisir…</option>
-          <option *ngFor="let v of vehicles" [value]="v.id">{{ v.registrationNumber }} — {{ v.brand }} {{ v.model }}</option>
+          <option *ngFor="let v of vehicles; trackBy: trackById" [value]="v.id">{{ v.registrationNumber }} — {{ v.brand }} {{ v.model }}</option>
         </select>
       </div>
 
@@ -192,7 +192,7 @@
             <label>Carburant</label>
             <select class="form-control" formControlName="fuelType">
               <option value="">—</option>
-              <option *ngFor="let ft of fuelTypes" [value]="ft">{{ ft }}</option>
+              <option *ngFor="let ft of fuelTypes; trackBy: trackByValue" [value]="ft">{{ ft }}</option>
             </select>
           </div>
         </div>
@@ -215,7 +215,7 @@
         <label for="mechanicId">Mécanicien assigné</label>
         <select id="mechanicId" class="form-control" formControlName="mechanicId">
           <option value="">Non assigné</option>
-          <option *ngFor="let m of mechanics" [value]="m.id">{{ m.firstName }} {{ m.lastName }}</option>
+          <option *ngFor="let m of mechanics; trackBy: trackById" [value]="m.id">{{ m.firstName }} {{ m.lastName }}</option>
         </select>
       </div>
 

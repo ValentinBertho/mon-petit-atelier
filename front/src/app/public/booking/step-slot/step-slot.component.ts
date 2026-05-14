@@ -187,4 +187,6 @@ export class StepSlotComponent implements OnInit {
       year: 'numeric'
     });
   }
+
+  trackById = (i: number, item: { id: string }) => item.id;
 }
