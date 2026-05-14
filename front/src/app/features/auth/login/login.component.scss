@@ -11,7 +11,7 @@
 // ── Left brand panel ───────────────────────────────────────────────────────
 .auth-brand-panel {
   flex: 0 0 44%;
-  background: var(--sidebar-bg);
+  background: var(--night);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -267,7 +267,7 @@
 @media (max-width: 600px) {
   .auth-split {
     flex-direction: column;
-    background: var(--sidebar-bg);
+    background: var(--night);
   }
 
   .auth-brand-panel {
