@@ -17,6 +17,8 @@
 <!-- Main content -->
 @if (!loading && appointment) {
   <div class="appt-page">
+  <div class="appt-layout">
+  <div class="appt-main">
 
     <!-- Back link -->
     <a routerLink="/appointments" class="back-link">
@@ -227,7 +229,12 @@
       <app-internal-notes entityType="APPOINTMENT" [entityId]="appointment.id"></app-internal-notes>
     }
 
-    <!-- ═══ Messagerie client (collapsible) ═══ -->
+  </div><!-- /appt-main -->
+
+  <!-- ── Right rail: messaging ── -->
+  <aside class="appt-rail">
+
+    <!-- ═══ Messagerie client ═══ -->
     <details class="collapsible-section">
       <summary class="collapsible-summary">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -286,6 +293,10 @@
         </div>
       </div>
     </details>
+
+  </aside><!-- /appt-rail -->
+
+  </div><!-- /appt-layout -->
 
     <!-- ═══ Plus d'actions (collapsible) ═══ -->
     <details class="collapsible-section">

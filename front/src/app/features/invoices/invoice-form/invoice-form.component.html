@@ -17,6 +17,8 @@
   <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
 
   <form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <div class="qf-layout">
+  <div class="qf-main">
 
     <!-- ── SECTION 1 : Client ─────────────────────────────────────────── -->
     <div class="qf-card">
@@ -217,7 +219,7 @@
       </div>
     </div>
 
-    <!-- ── Grand total ─────────────────────────────────────────────────── -->
+    <!-- ── Grand total (mobile) ──────────────────────────────────────── -->
     <div class="qf-grand-total" *ngIf="lines.length > 0">
       <div>
         <div class="qf-grand-total-label">Montant total de la facture</div>
@@ -226,8 +228,8 @@
       <div class="qf-grand-total-amount">{{ getTotalTtc() | number:'1.2-2' }} €</div>
     </div>
 
-    <!-- ── Actions ─────────────────────────────────────────────────────── -->
-    <div class="qf-actions">
+    <!-- ── Actions (mobile) ──────────────────────────────────────────── -->
+    <div class="qf-actions qf-actions--mobile">
       <button type="submit" class="btn btn-primary qf-submit-btn" [disabled]="saving">
         <svg *ngIf="!saving" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.99 12 19.79 19.79 0 0 1 1.93 3.4 2 2 0 0 1 3.92 1.22h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
         <span class="spinner spinner-sm" *ngIf="saving"></span>
@@ -236,5 +238,39 @@
       <a routerLink="/invoices" class="btn btn-ghost qf-cancel-btn">Annuler</a>
     </div>
 
+  </div><!-- /qf-main -->
+
+  <!-- ── Sidebar ────────────────────────────────────────────────────────── -->
+  <aside class="qf-sidebar">
+
+    <!-- Totals card -->
+    <div class="qf-sidebar-card" *ngIf="lines.length > 0">
+      <div class="qf-sidebar-totals-row">
+        <span>Total HT</span>
+        <strong>{{ getTotalHt() | number:'1.2-2' }} €</strong>
+      </div>
+      <div class="qf-sidebar-totals-row">
+        <span>TVA</span>
+        <strong>{{ getTotalTva() | number:'1.2-2' }} €</strong>
+      </div>
+      <div class="qf-sidebar-ttc">
+        <div style="display:flex; justify-content:space-between; align-items:baseline;">
+          <span>Total TTC</span>
+          <strong>{{ getTotalTtc() | number:'1.2-2' }} €</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Submit -->
+    <button type="submit" class="btn btn-primary qf-submit-btn" [disabled]="saving" style="width:100%;">
+      <svg *ngIf="!saving" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.99 12 19.79 19.79 0 0 1 1.93 3.4 2 2 0 0 1 3.92 1.22h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      <span class="spinner spinner-sm" *ngIf="saving"></span>
+      {{ saving ? 'Enregistrement…' : 'Créer la facture' }}
+    </button>
+    <a routerLink="/invoices" class="btn btn-ghost qf-cancel-btn" style="width:100%; justify-content:center;">Annuler</a>
+
+  </aside>
+
+  </div><!-- /qf-layout -->
   </form>
 </div>

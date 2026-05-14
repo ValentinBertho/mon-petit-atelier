@@ -17,6 +17,8 @@
   <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
 
   <form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <div class="rof-layout">
+  <div class="rof-main">
 
     <!-- ── SECTION 1 : Client & Véhicule ──────────────────────────────── -->
     <div class="rof-card">
@@ -332,14 +334,14 @@
       </div>
     </div>
 
-    <!-- ── Grand total ─────────────────────────────────────────────────── -->
+    <!-- ── Grand total (mobile) ──────────────────────────────────────── -->
     <div class="rof-grand-total">
       <div class="rof-grand-total-label">Total OR (M.O. + pièces)</div>
       <div class="rof-grand-total-amount">{{ getGrandTotal() | number:'1.2-2' }} €</div>
     </div>
 
-    <!-- ── Actions ─────────────────────────────────────────────────────── -->
-    <div class="rof-actions">
+    <!-- ── Actions (mobile) ──────────────────────────────────────────── -->
+    <div class="rof-actions rof-actions--mobile">
       <button type="submit" class="btn btn-primary rof-submit-btn" [disabled]="saving">
         <svg *ngIf="!saving" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
         <span class="spinner spinner-sm" *ngIf="saving"></span>
@@ -348,5 +350,39 @@
       <a routerLink="/repair-orders" class="btn btn-ghost rof-cancel-btn">Annuler</a>
     </div>
 
+  </div><!-- /rof-main -->
+
+  <!-- ── Sidebar ──────────────────────────────────────────────────────── -->
+  <aside class="rof-sidebar">
+
+    <!-- Totals card -->
+    <div class="rof-sidebar-card">
+      <div class="rof-sidebar-totals-row">
+        <span>Total HT</span>
+        <strong>{{ getTotalLinesHt() | number:'1.2-2' }} €</strong>
+      </div>
+      <div class="rof-sidebar-totals-row">
+        <span>TVA</span>
+        <strong>{{ getTotalLinesTva() | number:'1.2-2' }} €</strong>
+      </div>
+      <div class="rof-sidebar-ttc">
+        <div style="display:flex; justify-content:space-between; align-items:baseline;">
+          <span>Total TTC</span>
+          <strong>{{ getGrandTotal() | number:'1.2-2' }} €</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Submit -->
+    <button type="submit" class="btn btn-primary rof-submit-btn" [disabled]="saving" style="width:100%;">
+      <svg *ngIf="!saving" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      <span class="spinner spinner-sm" *ngIf="saving"></span>
+      {{ saving ? 'Enregistrement…' : (isEditMode ? 'Enregistrer les modifications' : 'Créer l\'ordre de réparation') }}
+    </button>
+    <a routerLink="/repair-orders" class="btn btn-ghost rof-cancel-btn" style="width:100%; justify-content:center;">Annuler</a>
+
+  </aside>
+
+  </div><!-- /rof-layout -->
   </form>
 </div>

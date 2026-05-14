@@ -1,225 +1,380 @@
-<!-- Header -->
-<div class="page-header">
-  <h1>🚗 Véhicules</h1>
-  <div class="actions">
-    <button class="btn btn-ghost" (click)="toggleArchived()">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-        <polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/>
-        <line x1="10" y1="12" x2="14" y2="12"/>
-      </svg>
-      {{ showArchived ? 'Masquer les archives' : 'Archives' }}
-    </button>
-    <a routerLink="/vehicles/new" class="btn btn-primary">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-        <line x1="12" y1="5" x2="12" y2="19"/>
-        <line x1="5" y1="12" x2="19" y2="12"/>
-      </svg>
-      Ajouter un véhicule
-    </a>
+<div class="crm-root">
+
+  <!-- ── Top bar ── -->
+  <div class="crm-topbar">
+    <div class="crm-topbar__left">
+      <span class="crm-title">Véhicules</span>
+      @if (!loading) {
+        <span class="crm-count label-eyebrow">{{ allVehicles.length }}</span>
+      }
+    </div>
+    <div class="crm-topbar__right">
+      <button class="btn btn-ghost btn-sm" (click)="toggleArchived()" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/>
+          <line x1="10" y1="12" x2="14" y2="12"/>
+        </svg>
+        {{ showArchived ? 'Masquer les archives' : 'Archives' }}
+      </button>
+      <a routerLink="/vehicles/new" class="btn btn-primary btn-sm">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        Nouveau véhicule
+      </a>
+    </div>
   </div>
-</div>
 
-<!-- Search bar -->
-<div class="search-bar">
-  <input
-    type="text"
-    class="form-control search-input"
-    [(ngModel)]="searchQuery"
-    (input)="onSearchInput()"
-    placeholder="Rechercher par immatriculation, marque, modèle, client ou VIN..."
-  />
-  @if (searchQuery) {
-    <button class="btn btn-ghost" (click)="clearSearch()">Effacer</button>
-  }
-</div>
+  <!-- ── Search ── -->
+  <div class="crm-search">
+    <div class="search-inner">
+      <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input
+        class="form-control search-input"
+        type="search"
+        [(ngModel)]="searchQuery"
+        (input)="onSearchInput()"
+        placeholder="Rechercher par immatriculation, marque, client, VIN…"
+        autocomplete="off"
+      />
+      @if (searchQuery) {
+        <button class="search-clear" (click)="clearSearch()" type="button" aria-label="Effacer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      }
+    </div>
+  </div>
 
-<!-- Loading -->
-@if (loading) {
-  <app-spinner [center]="true" message="Chargement des véhicules..."></app-spinner>
-}
-
-<!-- Error -->
-@if (error && !loading) {
-  <div class="alert alert-danger">{{ error }}</div>
-}
-
-<!-- Results -->
-@if (!loading) {
-  <!-- Result count -->
-  @if (filteredVehicles.length > 0) {
-    <div class="mb-4">
-      <p class="text-secondary">
-        @if (!searchQuery) {
-          {{ allVehicles.length }} véhicule{{ allVehicles.length > 1 ? 's' : '' }} au total
-        } @else {
-          {{ filteredVehicles.length }} résultat{{ filteredVehicles.length > 1 ? 's' : '' }} pour "{{ searchQuery }}"
-        }
-      </p>
+  <!-- ── Loading ── -->
+  @if (loading) {
+    <div class="crm-loading">
+      <app-spinner [center]="true" message="Chargement des véhicules..."></app-spinner>
     </div>
   }
 
-  <!-- Vehicle Cards Grid -->
-  @if (filteredVehicles.length > 0) {
-    <div class="vehicle-grid">
-      @for (v of filteredVehicles; track v.id) {
-        <div class="vehicle-card" [class.vehicle-card--cycle]="v.vehicleType === 'CYCLE'">
-          <!-- Top band -->
-          <div class="vc-top">
-            <div class="vc-icon">{{ getVehicleIcon(v.vehicleType) }}</div>
-            <div class="vc-identity">
-              <div class="plate">{{ v.registrationNumber }}</div>
-              <p class="vc-brand">
-                @if (v.brand || v.model) {
-                  {{ v.brand }} {{ v.model }}
-                } @else {
-                  <span class="text-muted">Marque / modèle non renseigné</span>
-                }
-              </p>
-            </div>
-          </div>
+  <!-- ── Error ── -->
+  @if (error && !loading) {
+    <div class="alert alert-danger">{{ error }}</div>
+  }
 
-          <!-- Details chips -->
-          <div class="vc-details">
-            @if (v.year) {
-              <span class="vc-chip">
-                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                {{ v.year }}
-              </span>
-            }
-            @if (v.fuelType) {
-              <span class="vc-chip vc-chip--fuel">{{ v.fuelType }}</span>
-            }
-            @if (v.mileage) {
-              <span class="vc-chip">{{ formatMileage(v.mileage) }}</span>
+  @if (!loading && !error) {
+
+    <!-- ── Toolbar ── -->
+    <div class="crm-toolbar">
+      <div class="filter-chips">
+        @for (key of filterKeys; track key) {
+          <button
+            class="filter-chip"
+            [class.filter-chip--active]="activeFilter === key"
+            (click)="setFilter(key)"
+            type="button"
+          >
+            {{ filterLabels[key] }}
+            <span class="filter-chip__badge">{{ getFilterCount(key) }}</span>
+          </button>
+        }
+      </div>
+
+      <div class="sort-wrap">
+        <button class="btn btn-ghost btn-sm sort-btn" (click)="showSortDropdown = !showSortDropdown" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="9" y1="18" x2="15" y2="18"/>
+          </svg>
+          {{ sortLabels[sortBy] }}
+        </button>
+        @if (showSortDropdown) {
+          <div class="sort-dropdown">
+            @for (key of sortKeys; track key) {
+              <button
+                class="sort-option"
+                [class.sort-option--active]="sortBy === key"
+                (click)="setSort(key)"
+                type="button"
+              >{{ sortLabels[key] }}</button>
             }
           </div>
+        }
+      </div>
+    </div>
 
-          <!-- Client link -->
-          @if (v.clientFullName) {
-            <div class="vc-client">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                <circle cx="12" cy="7" r="4"/>
-              </svg>
-              <a [routerLink]="['/clients', v.clientId]" class="vc-client-link">{{ v.clientFullName }}</a>
+    <!-- ── Body: desktop split / mobile grid ── -->
+    <div class="crm-body">
+
+      <!-- List pane -->
+      <div class="crm-list">
+
+        <!-- Desktop table -->
+        <div class="crm-table-wrap">
+          <table class="crm-table" aria-label="Liste des véhicules">
+            <thead>
+              <tr>
+                <th>Véhicule</th>
+                <th>Propriétaire</th>
+                <th>Kilométrage</th>
+                <th>Prochain CT</th>
+                <th>Entretien</th>
+                <th class="col-chevron"></th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (filteredAndSorted.length === 0) {
+                <tr>
+                  <td colspan="6" style="text-align:center; padding: 40px 16px; color: var(--ink-3);">
+                    @if (searchQuery || activeFilter !== 'all') {
+                      Aucun véhicule ne correspond à ce filtre.
+                    } @else {
+                      Aucun véhicule enregistré.
+                    }
+                  </td>
+                </tr>
+              }
+              @for (v of filteredAndSorted; track v.id) {
+                <tr
+                  class="crm-row"
+                  [class.crm-row--selected]="selectedVehicle?.id === v.id"
+                  (click)="selectVehicle(v)"
+                >
+                  <!-- Véhicule -->
+                  <td>
+                    <div class="row-vehicle">
+                      <div class="row-veh-icon">{{ getVehicleIcon(v.vehicleType) }}</div>
+                      <div class="row-identity">
+                        <span class="row-plate">{{ v.registrationNumber || '—' }}</span>
+                        <span class="row-sub">{{ v.brand }} {{ v.model }}</span>
+                      </div>
+                    </div>
+                  </td>
+                  <!-- Propriétaire -->
+                  <td>
+                    @if (v.clientFullName) {
+                      <span class="row-name">{{ v.clientFullName }}</span>
+                    } @else {
+                      <span class="row-empty">—</span>
+                    }
+                  </td>
+                  <!-- Kilométrage -->
+                  <td>
+                    <span class="mono" style="font-size: var(--text-sm); color: var(--ink-2);">{{ formatMileage(v.mileage) }}</span>
+                  </td>
+                  <!-- Prochain CT -->
+                  <td>
+                    @if (v.nextMotDate) {
+                      <span [class.row-overdue]="isMotOverdue(v.nextMotDate)">{{ formatDate(v.nextMotDate) }}</span>
+                    } @else {
+                      <span class="row-empty">—</span>
+                    }
+                  </td>
+                  <!-- Entretien -->
+                  <td>
+                    @if (v.nextServiceDate) {
+                      <span [class.row-soon]="isServiceSoon(v.nextServiceDate)">{{ formatDate(v.nextServiceDate) }}</span>
+                    } @else {
+                      <span class="row-empty">—</span>
+                    }
+                  </td>
+                  <!-- Chevron -->
+                  <td class="col-chevron">
+                    <svg class="row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="9 18 15 12 9 6"/>
+                    </svg>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Mobile card grid -->
+        <div class="mobile-grid">
+          @if (filteredAndSorted.length === 0) {
+            <div style="grid-column:1/-1; text-align:center; padding: 40px 0; color: var(--ink-3);">
+              Aucun véhicule correspondant.
             </div>
           }
+          @for (v of filteredAndSorted; track v.id) {
+            <div class="vehicle-card" (click)="selectVehicle(v)">
+              <div class="vc-top">
+                <div class="vc-icon">{{ getVehicleIcon(v.vehicleType) }}</div>
+                <div class="vc-identity">
+                  <div class="vc-plate">{{ v.registrationNumber }}</div>
+                  <p class="vc-brand">{{ v.brand }} {{ v.model }}</p>
+                </div>
+              </div>
+              @if (v.clientFullName) {
+                <div class="vc-client">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                  </svg>
+                  {{ v.clientFullName }}
+                </div>
+              }
+              @if (v.nextMotDate) {
+                <div class="vc-mot" [class.vc-mot--overdue]="isMotOverdue(v.nextMotDate)">
+                  CT · {{ formatDate(v.nextMotDate) }}
+                </div>
+              }
+              <div class="vc-actions">
+                <a [routerLink]="['/vehicles', v.id]" class="btn btn-sm btn-secondary" (click)="$event.stopPropagation()">Voir</a>
+                <button class="btn btn-sm btn-ghost" (click)="$event.stopPropagation(); archiveVehicle(v)" type="button">Archiver</button>
+              </div>
+            </div>
+          }
+        </div>
 
-          <!-- CT alert -->
-          @if (v.nextMotDate) {
-            <div class="vc-mot" [class.vc-mot--overdue]="isMotOverdue(v.nextMotDate)">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="3" y="4" width="18" height="18" rx="2"/>
-                <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/>
-                <line x1="3" y1="10" x2="21" y2="10"/>
+      </div>
+
+      <!-- ── Rail ── -->
+      <div class="crm-rail" [class.crm-rail--open]="selectedVehicle">
+        @if (selectedVehicle) {
+          <!-- Header -->
+          <div class="rail-header">
+            <button class="rail-close" (click)="closeRail()" type="button" aria-label="Fermer">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
               </svg>
-              CT · {{ formatDate(v.nextMotDate) }}
-              @if (isMotOverdue(v.nextMotDate)) {
-                <span class="vc-mot-overdue">Expiré</span>
+            </button>
+
+            <!-- Car illustration -->
+            <div class="rail-car">
+              <app-car-side [width]="200" [color]="'#E8531A'" tint="#FCE4D5" body="#1A1A1A" accent="#FBF7F1"></app-car-side>
+            </div>
+
+            <!-- Plate -->
+            <div class="rail-plate">{{ selectedVehicle.registrationNumber || '—' }}</div>
+
+            <!-- Brand / Model -->
+            <div class="rail-name">{{ selectedVehicle.brand }} {{ selectedVehicle.model }}</div>
+
+            <!-- Chips -->
+            <div class="rail-chips">
+              @if (selectedVehicle.year) {
+                <span class="rail-chip">{{ selectedVehicle.year }}</span>
+              }
+              @if (selectedVehicle.fuelType) {
+                <span class="rail-chip">{{ selectedVehicle.fuelType }}</span>
+              }
+              @if (selectedVehicle.mileage) {
+                <span class="rail-chip mono">{{ formatMileage(selectedVehicle.mileage) }}</span>
               }
             </div>
+          </div>
+
+          <!-- CTAs -->
+          <div class="rail-cta">
+            <a [routerLink]="['/vehicles', selectedVehicle.id]" class="btn btn-primary rail-cta-btn" style="flex:1;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+              </svg>
+              Voir la fiche
+            </a>
+            <a [routerLink]="['/appointments/new']" [queryParams]="{vehicleId: selectedVehicle.id}" class="btn btn-ghost rail-cta-btn" style="flex:1;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+              Nouveau RDV
+            </a>
+          </div>
+
+          <!-- Propriétaire -->
+          @if (selectedVehicle.clientId) {
+            <div class="rail-section">
+              <div class="rail-section__title">
+                <span class="label-eyebrow">Propriétaire</span>
+              </div>
+              <a [routerLink]="['/clients', selectedVehicle.clientId]" class="rail-owner-link">
+                <div class="rail-av">{{ getVehicleInitials(selectedVehicle) }}</div>
+                <span class="rail-owner-name">{{ selectedVehicle.clientFullName }}</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ink-3)" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </a>
+            </div>
           }
 
-          <!-- Actions -->
-          <div class="vc-actions">
-            <a [routerLink]="['/vehicles', v.id]" class="btn btn-sm btn-secondary">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                <circle cx="12" cy="12" r="3"/>
-              </svg>
-              Voir
-            </a>
-            <a [routerLink]="['/vehicles', v.id, 'edit']" class="btn btn-sm btn-ghost">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-              </svg>
-              Modifier
-            </a>
-            <button class="btn btn-sm btn-ghost vc-archive-btn" (click)="archiveVehicle(v)">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/>
-                <line x1="10" y1="12" x2="14" y2="12"/>
+          <!-- Dates -->
+          <div class="rail-section rail-section--last">
+            <div class="rail-section__title">
+              <span class="label-eyebrow">Échéances</span>
+            </div>
+            <div class="rail-dates">
+              <div class="rail-date-row">
+                <span class="rail-date-label">Prochain CT</span>
+                <span class="rail-date-val" [class.rail-date--overdue]="selectedVehicle.nextMotDate && isMotOverdue(selectedVehicle.nextMotDate)">
+                  {{ selectedVehicle.nextMotDate ? formatDate(selectedVehicle.nextMotDate) : '—' }}
+                  @if (selectedVehicle.nextMotDate && isMotOverdue(selectedVehicle.nextMotDate)) {
+                    <span class="rail-badge-danger">Expiré</span>
+                  }
+                </span>
+              </div>
+              <div class="rail-date-row">
+                <span class="rail-date-label">Prochain entretien</span>
+                <span class="rail-date-val" [class.rail-date--soon]="selectedVehicle.nextServiceDate && isServiceSoon(selectedVehicle.nextServiceDate)">
+                  {{ selectedVehicle.nextServiceDate ? formatDate(selectedVehicle.nextServiceDate) : '—' }}
+                  @if (selectedVehicle.nextServiceDate && isServiceSoon(selectedVehicle.nextServiceDate)) {
+                    <span class="rail-badge-warn">Proche</span>
+                  }
+                </span>
+              </div>
+            </div>
+
+            <!-- Archive action -->
+            <button class="btn btn-ghost btn-sm rail-archive-btn" (click)="archiveVehicle(selectedVehicle)" type="button">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/>
               </svg>
               Archiver
             </button>
           </div>
+        }
+      </div>
+
+    </div><!-- /crm-body -->
+
+  }
+
+  <!-- ── Archived section ── -->
+  @if (showArchived) {
+    <div class="archive-section">
+      <h2 class="archive-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/>
+        </svg>
+        Véhicules archivés
+      </h2>
+
+      @if (loadingArchived) {
+        <app-spinner [center]="true" message="Chargement des archives..."></app-spinner>
+      }
+
+      @if (!loadingArchived && archivedVehicles.length === 0) {
+        <p style="color: var(--ink-3); font-size: var(--text-sm);">Aucun véhicule archivé.</p>
+      }
+
+      @if (!loadingArchived && archivedVehicles.length > 0) {
+        <div class="mobile-grid" style="display: grid;">
+          @for (v of archivedVehicles; track v.id) {
+            <div class="vehicle-card vehicle-card--archived">
+              <div class="vc-top">
+                <div class="vc-icon">{{ getVehicleIcon(v.vehicleType) }}</div>
+                <div class="vc-identity">
+                  <div class="vc-plate vc-plate--archived">{{ v.registrationNumber }}</div>
+                  <p class="vc-brand">{{ v.brand }} {{ v.model }}</p>
+                  @if (v.clientFullName) { <span class="vc-archived-sub">{{ v.clientFullName }}</span> }
+                  @if (v.archivedAt) { <span class="vc-archived-sub">Archivé le {{ v.archivedAt | date:'dd/MM/yyyy' }}</span> }
+                </div>
+              </div>
+              <div class="vc-actions">
+                <button class="btn btn-sm btn-secondary" (click)="restoreVehicle(v)" type="button">Restaurer</button>
+              </div>
+            </div>
+          }
         </div>
       }
     </div>
   }
 
-  <!-- Empty state -->
-  @if (filteredVehicles.length === 0 && !error) {
-    <app-card>
-      <div class="empty-state">
-        <div class="empty-icon"><span>🚗</span></div>
-        @if (!searchQuery) {
-          <h3>Aucun véhicule enregistré</h3>
-          <p>Commencez par ajouter votre premier véhicule.</p>
-          <a routerLink="/vehicles/new" class="btn btn-primary">Ajouter un véhicule</a>
-        } @else {
-          <h3>Aucun résultat</h3>
-          <p>Aucun véhicule ne correspond à "{{ searchQuery }}".</p>
-          <button class="btn btn-secondary" (click)="clearSearch()">Effacer la recherche</button>
-        }
-      </div>
-    </app-card>
-  }
-}
-
-<!-- Archived vehicles section -->
-@if (showArchived) {
-  <div class="archive-section">
-    <h2 class="archive-title">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-        <polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/>
-        <line x1="10" y1="12" x2="14" y2="12"/>
-      </svg>
-      Véhicules archivés
-    </h2>
-
-    @if (loadingArchived) {
-      <app-spinner [center]="true" message="Chargement des archives..."></app-spinner>
-    }
-
-    @if (!loadingArchived && archivedVehicles.length === 0) {
-      <app-card>
-        <div class="empty-state">
-          <div class="empty-icon"><span>📦</span></div>
-          <h3>Aucun véhicule archivé</h3>
-        </div>
-      </app-card>
-    }
-
-    @if (!loadingArchived && archivedVehicles.length > 0) {
-      <div class="vehicle-grid">
-        @for (v of archivedVehicles; track v.id) {
-          <div class="vehicle-card vehicle-card--archived">
-            <div class="vc-top">
-              <div class="vc-icon">{{ getVehicleIcon(v.vehicleType) }}</div>
-              <div class="vc-identity">
-                <div class="plate plate--archived">{{ v.registrationNumber }}</div>
-                <p class="vc-brand">{{ v.brand }} {{ v.model }}</p>
-                @if (v.clientFullName) {
-                  <span class="vc-archived-sub">{{ v.clientFullName }}</span>
-                }
-                @if (v.archivedAt) {
-                  <span class="vc-archived-sub">Archivé le {{ v.archivedAt | date:'dd/MM/yyyy' }}</span>
-                }
-              </div>
-            </div>
-            <div class="vc-actions">
-              <button class="btn btn-sm btn-secondary" (click)="restoreVehicle(v)">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
-                  <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/>
-                </svg>
-                Restaurer
-              </button>
-            </div>
-          </div>
-        }
-      </div>
-    }
-  </div>
-}
+</div>
