@@ -10,6 +10,7 @@ import { Appointment } from '../../../core/models/appointment.model';
 import { BadgeComponent, SpinnerComponent } from '../../../shared/components';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { MechanicService } from '../../../core/services/mechanic.service';
+import { avatarTone } from '../../../shared/utils/avatar-tone';
 
 @Component({
   selector: 'app-appointment-calendar',
@@ -41,6 +42,13 @@ export class AppointmentCalendarComponent implements OnInit {
 
   // Month strip
   monthDays: Date[] = [];
+
+  // Timeline view state
+  selectedDay: Date = new Date();
+  viewMode: 'jour' | 'sem' = 'jour';
+
+  readonly HOUR_HEIGHT = 60;
+  readonly HOURS: number[] = Array.from({ length: 11 }, (_, i) => 8 + i);
 
   ngOnInit(): void {
     this.buildWeekDays();
@@ -108,6 +116,7 @@ export class AppointmentCalendarComponent implements OnInit {
     this.currentWeekStart = new Date(this.currentWeekStart.getTime() - 7 * 86400000);
     this.buildWeekDays();
     this.buildMonthDays();
+    this.selectedDay = this.weekDays[0];
     this.loadAppointments();
     this.loadMechanics();
   }
@@ -116,6 +125,7 @@ export class AppointmentCalendarComponent implements OnInit {
     this.currentWeekStart = new Date(this.currentWeekStart.getTime() + 7 * 86400000);
     this.buildWeekDays();
     this.buildMonthDays();
+    this.selectedDay = this.weekDays[0];
     this.loadAppointments();
     this.loadMechanics();
   }
@@ -124,6 +134,7 @@ export class AppointmentCalendarComponent implements OnInit {
     this.currentWeekStart = this.getMonday(new Date());
     this.buildWeekDays();
     this.buildMonthDays();
+    this.selectedDay = new Date();
     this.loadAppointments();
     this.loadMechanics();
   }
@@ -191,18 +202,16 @@ export class AppointmentCalendarComponent implements OnInit {
     const newDate = event.container.data;
 
     if (this.formatDate(new Date(appointment.startTime)) === this.formatDate(newDate)) {
-      return; // No change in date
+      return;
     }
 
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
-    // Calculate new start time (backend will calculate end time based on service duration)
     const oldStart = new Date(appointment.startTime);
     const newStart = new Date(newDate);
     newStart.setHours(oldStart.getHours(), oldStart.getMinutes(), 0, 0);
 
-    // Update appointment via service (only startTime, backend handles endTime)
     this.appointmentService.updateAppointment(garageId, appointment.id, {
       startTime: newStart.toISOString()
     }).subscribe({
@@ -258,10 +267,10 @@ export class AppointmentCalendarComponent implements OnInit {
   getStatusLabel(status: string): string {
     const labels: Record<string, string> = {
       'PENDING': 'En attente',
-      'CONFIRMED': 'Confirme',
+      'CONFIRMED': 'Confirmé',
       'IN_PROGRESS': 'En cours',
-      'COMPLETED': 'Termine',
-      'CANCELLED': 'Annule'
+      'COMPLETED': 'Terminé',
+      'CANCELLED': 'Annulé'
     };
     return labels[status] || status;
   }
@@ -271,16 +280,16 @@ export class AppointmentCalendarComponent implements OnInit {
       case 'PENDING':
         return [
           { action: 'confirm', label: 'Confirmer', btnClass: 'btn btn-sm btn-primary' },
-          { action: 'cancel', label: 'Annuler', btnClass: 'btn btn-sm btn-danger' }
+          { action: 'cancel', label: 'Annuler', btnClass: 'btn btn-sm btn-ghost' }
         ];
       case 'CONFIRMED':
         return [
-          { action: 'start', label: 'Demarrer', btnClass: 'btn btn-sm btn-primary' },
-          { action: 'cancel', label: 'Annuler', btnClass: 'btn btn-sm btn-danger' }
+          { action: 'start', label: 'Démarrer l\'OR', btnClass: 'btn btn-sm btn-primary' },
+          { action: 'cancel', label: 'Annuler', btnClass: 'btn btn-sm btn-ghost' }
         ];
       case 'IN_PROGRESS':
         return [
-          { action: 'complete', label: 'Terminer', btnClass: 'btn btn-sm btn-success' }
+          { action: 'complete', label: 'Terminer', btnClass: 'btn btn-sm btn-primary' }
         ];
       default:
         return [];
@@ -368,5 +377,84 @@ export class AppointmentCalendarComponent implements OnInit {
   isToday(d: Date): boolean {
     const today = new Date();
     return d.getDate() === today.getDate() && d.getMonth() === today.getMonth() && d.getFullYear() === today.getFullYear();
+  }
+
+  // ── Timeline helpers ──────────────────────────────────────────────────────
+
+  setViewMode(mode: 'jour' | 'sem'): void {
+    this.viewMode = mode;
+  }
+
+  selectDay(day: Date): void {
+    this.selectedDay = day;
+    this.viewMode = 'jour';
+  }
+
+  isSelectedDay(day: Date): boolean {
+    return this.formatDate(day) === this.formatDate(this.selectedDay);
+  }
+
+  isOffDay(day: Date): boolean {
+    return day.getDay() === 0; // Sunday
+  }
+
+  getWeekNumber(): number {
+    const d = new Date(this.currentWeekStart);
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() + 4 - (d.getDay() || 7));
+    const yearStart = new Date(d.getFullYear(), 0, 1);
+    return Math.ceil((((d.getTime() - yearStart.getTime()) / 86400000) + 1) / 7);
+  }
+
+  toY(isoStr: string): number {
+    if (!isoStr) return 0;
+    const d = new Date(isoStr);
+    return (d.getHours() - 8) * this.HOUR_HEIGHT + (d.getMinutes() / 60) * this.HOUR_HEIGHT;
+  }
+
+  getAppointmentHeight(appt: Appointment): number {
+    const start = this.toY(appt.startTime);
+    const end = appt.endTime ? this.toY(appt.endTime) : start + this.HOUR_HEIGHT;
+    return Math.max(end - start - 2, 28);
+  }
+
+  getNowY(): number {
+    const now = new Date();
+    return (now.getHours() - 8) * this.HOUR_HEIGHT + (now.getMinutes() / 60) * this.HOUR_HEIGHT;
+  }
+
+  isNowInRange(): boolean {
+    const y = this.getNowY();
+    return y >= 0 && y <= this.HOUR_HEIGHT * this.HOURS.length;
+  }
+
+  getMechanicInitials(fullName?: string): string {
+    if (!fullName) return '?';
+    const parts = fullName.trim().split(/\s+/);
+    return parts.length >= 2
+      ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+      : fullName.substring(0, 2).toUpperCase();
+  }
+
+  getMechanicToneClass(appt: Appointment): string {
+    const seed = appt.mechanicId || appt.mechanicFullName || '';
+    return `avatar-${avatarTone(seed)}`;
+  }
+
+  formatDayLabel(d: Date): string {
+    return d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric' });
+  }
+
+  formatMonthDisplay(): string {
+    return this.currentWeekStart.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+  }
+
+  padHour(h: number): string {
+    return String(h).padStart(2, '0') + ':00';
+  }
+
+  formatCurrentTime(): string {
+    const now = new Date();
+    return now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
   }
 }

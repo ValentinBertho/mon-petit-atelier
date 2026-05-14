@@ -1,49 +1,56 @@
-<!-- Header -->
-<div class="page-header">
-  <div>
-    <h1>📅 Planning</h1>
-    <p class="text-sm text-secondary">{{ formatWeekRange() }}</p>
-  </div>
-  <div class="actions">
-    <div class="calendar-controls">
-      <button class="btn btn-secondary btn-sm" (click)="prevWeek()">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<!-- ═══════════════════════════════════════════════════════════════════
+     Controls : navigation semaine + week strip
+     ═══════════════════════════════════════════════════════════════════ -->
+<div class="cal-controls">
+  <div class="cal-nav-row">
+    <div class="cal-nav-info">
+      <span class="label-eyebrow">Semaine {{ getWeekNumber() }}</span>
+      <h2 class="cal-month-title">{{ formatMonthDisplay() }}</h2>
+    </div>
+    <div class="cal-nav-btns">
+      <button class="btn-icon btn-icon-sm" (click)="prevWeek()" aria-label="Semaine précédente">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="15 18 9 12 15 6"/>
         </svg>
       </button>
       <button class="btn btn-ghost btn-sm" (click)="goToToday()">Aujourd'hui</button>
-      <button class="btn btn-secondary btn-sm" (click)="nextWeek()">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <button class="btn-icon btn-icon-sm" (click)="nextWeek()" aria-label="Semaine suivante">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="9 18 15 12 9 6"/>
         </svg>
       </button>
     </div>
-    <a routerLink="/appointments/list" class="btn btn-secondary btn-sm">Vue liste</a>
+  </div>
+
+  <!-- Week strip — 7 day buttons -->
+  <div class="week-strip">
+    @for (day of weekDays; track formatDate(day)) {
+      <button
+        class="week-day"
+        [class.is-active]="isSelectedDay(day)"
+        [class.is-today]="isToday(day)"
+        [class.is-off]="isOffDay(day)"
+        (click)="selectDay(day)"
+        [attr.aria-label]="day | date:'EEEE d MMMM'"
+      >
+        <span class="week-day-abbr">{{ formatDayName(day) }}</span>
+        <span class="week-day-num">{{ formatDayNumber(day) }}</span>
+        @if (isToday(day)) {
+          <span class="week-today-dot" aria-hidden="true"></span>
+        }
+      </button>
+    }
+  </div>
+
+  <!-- Desktop-only action row -->
+  <div class="cal-desktop-actions">
     <a routerLink="/appointments/new" class="btn btn-primary btn-sm">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-        <line x1="12" y1="5" x2="12" y2="19"/>
-        <line x1="5" y1="12" x2="19" y2="12"/>
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
       </svg>
       Nouveau RDV
     </a>
-  </div>
-</div>
-
-<!-- Month mini-strip -->
-<div class="month-strip">
-  <div class="month-label">{{ formatMonthYear() }}</div>
-  <div class="month-days">
-    @for (day of monthDays; track formatDate(day)) {
-      <button
-        class="month-day"
-        [class.today]="isToday(day)"
-        [class.in-week]="isInCurrentWeek(day)"
-        (click)="jumpToWeekOf(day)"
-        [title]="day | date:'EEEE d MMM'"
-      >
-        {{ day.getDate() }}
-      </button>
-    }
+    <a routerLink="/appointments/list" class="btn btn-ghost btn-sm">Vue liste</a>
   </div>
 </div>
 
@@ -52,124 +59,262 @@
   <app-spinner [center]="true" message="Chargement du planning..."></app-spinner>
 }
 
-<!-- Week grid -->
 @if (!loading) {
-  <div class="week-grid">
-    @for (day of weekDays; track formatDate(day); let i = $index) {
-      <div
-        class="day-column"
-        [class.today]="isToday(day)"
-        cdkDropList
-        [cdkDropListData]="day"
-        (cdkDropListDropped)="onAppointmentDrop($event)"
-        [cdkDropListConnectedTo]="dayIds"
-        [id]="dayIds[i]"
-      >
-        <div class="day-header" [class.today]="isToday(day)">
-          <span class="day-name">{{ formatDayName(day) }}</span>
-          <span class="day-number" [class.today-number]="isToday(day)">{{ formatDayNumber(day) }}</span>
-          <span class="day-month">{{ formatMonthLabel(day) }}</span>
-        </div>
-        <div class="day-body">
-          @for (appt of getAppointmentsForDay(day); track appt.id) {
-            <div
-              class="appt-card status-{{ appt.status }}"
-              [class.selected]="selectedAppointment?.id === appt.id"
-              cdkDrag
-              [cdkDragData]="appt"
-              (click)="selectAppointment(appt)"
-            >
-              <div class="drag-handle" cdkDragHandle>
-                <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor">
-                  <circle cx="9" cy="5" r="1"/>
-                  <circle cx="9" cy="12" r="1"/>
-                  <circle cx="9" cy="19" r="1"/>
-                  <circle cx="15" cy="5" r="1"/>
-                  <circle cx="15" cy="12" r="1"/>
-                  <circle cx="15" cy="19" r="1"/>
-                </svg>
-              </div>
-              <div class="appt-content">
-                <div class="appt-time">{{ formatTime(appt.startTime) }} - {{ formatTime(appt.endTime) }}</div>
-                <div class="appt-client">{{ appt.clientFullName }}</div>
-                <div class="appt-service">{{ appt.serviceName }}</div>
-                <app-badge [status]="appt.status">{{ getStatusLabel(appt.status) }}</app-badge>
-              </div>
 
-              <!-- Drag preview -->
-              <div class="appt-card-preview" *cdkDragPreview>
-                <div class="appt-time">{{ formatTime(appt.startTime) }} - {{ formatTime(appt.endTime) }}</div>
-                <div class="appt-client">{{ appt.clientFullName }}</div>
-                <div class="appt-service">{{ appt.serviceName }}</div>
-              </div>
-            </div>
-          }
-          @if (getAppointmentsForDay(day).length === 0) {
-            <div class="day-empty">Aucun RDV</div>
-          }
-        </div>
-      </div>
-    }
-  </div>
-}
+  <!-- ═══════════════════════════════════════════════════════════════════
+       Vue JOUR — mobile (toujours rendu, caché sur desktop via CSS)
+       ═══════════════════════════════════════════════════════════════════ -->
+  <div class="day-view" [class.view-hidden]="viewMode !== 'jour'">
 
-<!-- Active repair orders section -->
-@if (activeRepairOrders.length > 0) {
-  <div class="or-actifs-section">
-    <button class="or-actifs-toggle" (click)="showActiveORs = !showActiveORs">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
-      </svg>
-      <span>OR actifs ({{ activeRepairOrders.length }})</span>
-      <svg class="or-actifs-chevron" [class.open]="showActiveORs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="6 9 12 15 18 9"/>
-      </svg>
-    </button>
-    @if (showActiveORs) {
-      <div class="or-actifs-list">
-        @for (ro of activeRepairOrders; track ro.id) {
-          <a [routerLink]="['/repair-orders', ro.id]" class="or-actifs-item">
-            <div class="or-actifs-item-info">
-              <span class="or-number">{{ ro.orderNumber }}</span>
-              @if (ro.clientFullName) {
-                <span class="or-client">{{ ro.clientFullName }}</span>
-              }
-              @if (ro.vehicleInfo) {
-                <span class="or-vehicle">{{ ro.vehicleInfo }}</span>
-              }
-            </div>
-            <app-badge [status]="ro.status">{{ getORStatusLabel(ro.status) }}</app-badge>
-          </a>
+    <!-- Day header -->
+    <div class="day-header-row">
+      <div class="day-header-left">
+        <h2 class="day-title">{{ formatDayLabel(selectedDay) }}</h2>
+        @if (getAppointmentsForDay(selectedDay).length > 0) {
+          <span class="count-pill">{{ getAppointmentsForDay(selectedDay).length }} RDV</span>
+        } @else {
+          <span class="count-pill count-pill-empty">0 RDV</span>
         }
       </div>
-    }
+      <div class="seg-toggle" role="group" aria-label="Mode d'affichage">
+        <button [class.active]="viewMode === 'jour'" (click)="setViewMode('jour')">Jour</button>
+        <button [class.active]="viewMode === 'sem'" (click)="setViewMode('sem')">Sem.</button>
+        <button disabled aria-disabled="true">Mois</button>
+      </div>
+    </div>
+
+    <!-- Timeline -->
+    <div class="timeline-wrapper">
+      <!-- Hour gutter -->
+      <div class="hour-gutter">
+        @for (h of HOURS; track h) {
+          <div class="hour-cell" [style.height.px]="HOUR_HEIGHT">{{ padHour(h) }}</div>
+        }
+      </div>
+
+      <!-- Day column -->
+      <div class="day-col" [style.height.px]="HOUR_HEIGHT * HOURS.length">
+        <!-- Hour lines -->
+        @for (h of HOURS; track h; let i = $index) {
+          <div class="hour-line" [style.top.px]="i * HOUR_HEIGHT"></div>
+        }
+        <!-- Half-hour marks -->
+        @for (h of HOURS; track h; let i = $index) {
+          <div class="half-line" [style.top.px]="i * HOUR_HEIGHT + HOUR_HEIGHT / 2"></div>
+        }
+
+        <!-- Lunch shade 12h–14h (4 and 6 hours from 8am) -->
+        <div class="lunch-shade">
+          <span class="lunch-label">Déjeuner</span>
+        </div>
+
+        <!-- Now line — today only -->
+        @if (isToday(selectedDay) && isNowInRange()) {
+          <div class="now-line" [style.top.px]="getNowY()">
+            <span class="now-time">{{ formatCurrentTime() }}</span>
+            <span class="now-dot" aria-hidden="true"></span>
+            <span class="now-bar" aria-hidden="true"></span>
+          </div>
+        }
+
+        <!-- Appointments -->
+        @for (appt of getAppointmentsForDay(selectedDay); track appt.id) {
+          <div
+            class="timeline-appt status-{{ appt.status }}"
+            [style.top.px]="toY(appt.startTime) + 2"
+            [style.height.px]="getAppointmentHeight(appt)"
+            (click)="selectAppointment(appt)"
+            [attr.aria-label]="appt.serviceName + ' · ' + appt.clientFullName"
+          >
+            <div class="tl-appt-row">
+              <span class="tl-appt-time mono">{{ formatTime(appt.startTime) }}</span>
+              @if (appt.mechanicFullName) {
+                <span class="avatar avatar-sm {{ getMechanicToneClass(appt) }}" aria-hidden="true">
+                  {{ getMechanicInitials(appt.mechanicFullName) }}
+                </span>
+              }
+            </div>
+            <div class="tl-appt-service">{{ appt.serviceName }}</div>
+            <div class="tl-appt-client">{{ appt.clientFullName }}</div>
+          </div>
+        }
+
+        <!-- Empty state -->
+        @if (getAppointmentsForDay(selectedDay).length === 0) {
+          <div class="timeline-empty">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <span>Aucun rendez-vous ce jour</span>
+          </div>
+        }
+      </div>
+    </div>
   </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       Vue SEMAINE — desktop (toujours, via CSS) + mobile quand 'sem'
+       ═══════════════════════════════════════════════════════════════════ -->
+  <div class="week-view" [class.view-hidden]="viewMode !== 'sem'">
+
+    <!-- Mobile toggle header inside week view -->
+    <div class="week-view-toggle">
+      <div class="seg-toggle" role="group" aria-label="Mode d'affichage">
+        <button [class.active]="viewMode === 'jour'" (click)="setViewMode('jour')">Jour</button>
+        <button [class.active]="viewMode === 'sem'" (click)="setViewMode('sem')">Sem.</button>
+        <button disabled aria-disabled="true">Mois</button>
+      </div>
+    </div>
+
+    <div class="wk-scroll-wrapper">
+      <!-- Grid header : gutter + 7 day headers -->
+      <div class="wk-header-grid">
+        <div class="wk-gutter-head"></div>
+        @for (day of weekDays; track formatDate(day)) {
+          <div
+            class="wk-day-head"
+            [class.is-today]="isToday(day)"
+            [class.is-off]="isOffDay(day)"
+            (click)="selectDay(day)"
+          >
+            <span class="wk-day-abbr">{{ formatDayName(day) }}</span>
+            <span class="wk-day-num">{{ formatDayNumber(day) }}</span>
+            @if (isToday(day) && getAppointmentsForDay(day).length > 0) {
+              <span class="count-pill count-pill-orange">{{ getAppointmentsForDay(day).length }} RDV</span>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Grid body : gutter + 7 day columns -->
+      <div class="wk-body-grid">
+        <!-- Hour gutter -->
+        <div class="wk-gutter-body">
+          @for (h of HOURS; track h) {
+            <div class="wk-hour-cell" [style.height.px]="HOUR_HEIGHT">
+              <span>{{ padHour(h) }}</span>
+            </div>
+          }
+        </div>
+
+        <!-- 7 day columns -->
+        @for (day of weekDays; track formatDate(day); let di = $index) {
+          <div
+            class="wk-day-col"
+            [class.is-today]="isToday(day)"
+            [class.is-off]="isOffDay(day)"
+            [style.height.px]="HOUR_HEIGHT * HOURS.length"
+            cdkDropList
+            [cdkDropListData]="day"
+            (cdkDropListDropped)="onAppointmentDrop($event)"
+            [cdkDropListConnectedTo]="dayIds"
+            [id]="dayIds[di]"
+          >
+            <!-- Hour lines -->
+            @for (h of HOURS; track h; let i = $index) {
+              <div class="wk-hour-line" [style.top.px]="i * HOUR_HEIGHT"></div>
+            }
+            <!-- Half-hour marks -->
+            @for (h of HOURS; track h; let i = $index) {
+              <div class="wk-half-line" [style.top.px]="i * HOUR_HEIGHT + HOUR_HEIGHT / 2"></div>
+            }
+
+            <!-- Lunch shade 12h–14h -->
+            <div class="lunch-shade"></div>
+
+            <!-- Now line (today column only) -->
+            @if (isToday(day) && isNowInRange()) {
+              <div class="wk-now-line" [style.top.px]="getNowY()">
+                <span class="now-dot" aria-hidden="true"></span>
+              </div>
+            }
+
+            <!-- Appointments -->
+            @for (appt of getAppointmentsForDay(day); track appt.id) {
+              <div
+                class="wk-appt status-{{ appt.status }}"
+                [class.wk-appt-selected]="selectedAppointment?.id === appt.id"
+                [style.top.px]="toY(appt.startTime) + 1"
+                [style.height.px]="getAppointmentHeight(appt)"
+                (click)="selectAppointment(appt)"
+                cdkDrag
+                [cdkDragData]="appt"
+                [attr.aria-label]="appt.serviceName + ' · ' + appt.clientFullName"
+              >
+                <span class="wk-appt-time mono">{{ formatTime(appt.startTime) }}</span>
+                <span class="wk-appt-service">{{ appt.serviceName }}</span>
+                <span class="wk-appt-client">{{ appt.clientFullName }}</span>
+
+                <div class="wk-appt-preview" *cdkDragPreview>
+                  <span class="wk-appt-time mono">{{ formatTime(appt.startTime) }}</span>
+                  <span class="wk-appt-service">{{ appt.serviceName }}</span>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       OR actifs
+       ═══════════════════════════════════════════════════════════════════ -->
+  @if (activeRepairOrders.length > 0) {
+    <div class="or-section">
+      <button class="or-toggle" (click)="showActiveORs = !showActiveORs">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+        </svg>
+        <span class="or-toggle-label">OR actifs ({{ activeRepairOrders.length }})</span>
+        <svg class="or-chevron" [class.open]="showActiveORs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      </button>
+      @if (showActiveORs) {
+        <div class="or-list">
+          @for (ro of activeRepairOrders; track ro.id) {
+            <a [routerLink]="['/repair-orders', ro.id]" class="or-item">
+              <div class="or-item-info">
+                <span class="or-number mono">{{ ro.orderNumber }}</span>
+                @if (ro.clientFullName) { <span class="or-client">{{ ro.clientFullName }}</span> }
+                @if (ro.vehicleInfo) { <span class="or-vehicle">{{ ro.vehicleInfo }}</span> }
+              </div>
+              <app-badge [status]="ro.status">{{ getORStatusLabel(ro.status) }}</app-badge>
+            </a>
+          }
+        </div>
+      }
+    </div>
+  }
+
 }
 
-<!-- Appointment detail modal -->
+<!-- ═══════════════════════════════════════════════════════════════════
+     Modal détail rendez-vous
+     ═══════════════════════════════════════════════════════════════════ -->
 @if (selectedAppointment) {
   <div class="appt-modal-backdrop" (click)="closeDetail()"></div>
-  <div class="appt-modal" role="dialog" aria-modal="true">
+  <div class="appt-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="appt-modal-grabber" aria-hidden="true"></div>
 
-    <!-- Modal header -->
+    <!-- Header -->
     <div class="appt-modal-header">
       <div class="appt-modal-title">
-        <div class="appt-modal-status status-dot--{{ selectedAppointment.status }}"></div>
+        <div class="status-dot status-dot--{{ selectedAppointment.status }}" aria-hidden="true"></div>
         <div>
-          <h3>{{ selectedAppointment.clientFullName }}</h3>
+          <h3 id="modal-title">{{ selectedAppointment.clientFullName }}</h3>
           <p>{{ selectedAppointment.serviceName }} · {{ formatDateTime(selectedAppointment.startTime) }}</p>
         </div>
       </div>
-      <button class="appt-modal-close" (click)="closeDetail()" aria-label="Fermer">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="18" y1="6" x2="6" y2="18"/>
-          <line x1="6" y1="6" x2="18" y2="18"/>
+      <button class="appt-modal-close btn-icon btn-icon-sm" (click)="closeDetail()" aria-label="Fermer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
         </svg>
       </button>
     </div>
 
-    <!-- Modal body -->
+    <!-- Body -->
     <div class="appt-modal-body">
 
       <!-- Info grid -->
@@ -181,7 +326,7 @@
         <div class="detail-item">
           <label>Téléphone</label>
           @if (selectedAppointment.clientPhone) {
-            <a [href]="'tel:' + selectedAppointment.clientPhone" class="appt-tel-link">{{ selectedAppointment.clientPhone }}</a>
+            <a [href]="'tel:' + selectedAppointment.clientPhone" class="appt-tel-link mono">{{ selectedAppointment.clientPhone }}</a>
           } @else {
             <span>—</span>
           }
@@ -192,7 +337,7 @@
         </div>
         <div class="detail-item">
           <label>Durée</label>
-          <span>{{ selectedAppointment.serviceDuration }} min</span>
+          <span class="mono">{{ selectedAppointment.serviceDuration }} min</span>
         </div>
         <div class="detail-item">
           <label>Début</label>
@@ -224,27 +369,27 @@
         }
       </div>
 
-      <!-- Reassignment section -->
-      <div class="appt-modal-section">
-        <div class="appt-modal-section-title">Replanifier</div>
+      <!-- Replanifier -->
+      <div class="modal-section">
+        <div class="modal-section-title label-eyebrow">Replanifier</div>
         <div class="assign-row">
           <input type="datetime-local" class="form-control" [(ngModel)]="selectedNewStartTime" />
-          <button class="btn btn-secondary btn-sm" (click)="saveNewDateTime()">Enregistrer</button>
+          <button class="btn btn-ghost btn-sm" (click)="saveNewDateTime()">Enregistrer</button>
         </div>
-        <div class="assign-row" style="margin-top: 8px;">
+        <div class="assign-row">
           <select class="form-control" [(ngModel)]="selectedMechanicId">
             <option value="">Sélectionner un mécanicien</option>
             @for (m of mechanics; track m.id) {
               <option [value]="m.id">{{ m.firstName }} {{ m.lastName }}</option>
             }
           </select>
-          <button class="btn btn-secondary btn-sm" (click)="assignSelectedMechanic()">Assigner</button>
+          <button class="btn btn-ghost btn-sm" (click)="assignSelectedMechanic()">Assigner</button>
         </div>
       </div>
 
-      <!-- Document links -->
+      <!-- Liens documents -->
       <div class="doc-links">
-        <a [routerLink]="['/appointments', selectedAppointment.id]" class="doc-pill active">Fiche RDV</a>
+        <a [routerLink]="['/appointments', selectedAppointment.id]" class="doc-pill doc-pill-active">Fiche RDV</a>
         @if (selectedAppointment.linkedQuoteId) {
           <a [routerLink]="['/quotes', selectedAppointment.linkedQuoteId]" class="doc-pill">Devis</a>
         }
@@ -255,19 +400,17 @@
           <a [routerLink]="['/invoices', selectedAppointment.linkedInvoiceId]" class="doc-pill">Facture</a>
         }
       </div>
-
     </div>
 
-    <!-- Modal footer (actions) -->
+    <!-- Footer actions -->
     @if (getAvailableActions(selectedAppointment.status).length > 0) {
       <div class="appt-modal-footer">
         @for (act of getAvailableActions(selectedAppointment.status); track act.action) {
-          <button [class]="act.btnClass" (click)="updateStatus(selectedAppointment.id, act.action)">
+          <button [class]="act.btnClass" (click)="updateStatus(selectedAppointment!.id, act.action)">
             {{ act.label }}
           </button>
         }
       </div>
     }
-
   </div>
 }
