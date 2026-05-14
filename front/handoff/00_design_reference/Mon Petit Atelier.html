@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Mon Petit Atelier — Refonte UI</title>
+  <link rel="stylesheet" href="app/styles.css"/>
+  <style>
+    html, body { margin: 0; height: 100%; background: #f0eee9; }
+    #root { width: 100vw; height: 100vh; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+  <script type="text/babel" src="design-canvas.jsx"></script>
+  <script type="text/babel" src="ios-frame.jsx"></script>
+  <script type="text/babel" src="browser-window.jsx"></script>
+
+  <script type="text/babel" src="app/icons.jsx"></script>
+  <script type="text/babel" src="app/illustrations.jsx"></script>
+  <script type="text/babel" src="app/screens-1.jsx"></script>
+  <script type="text/babel" src="app/screens-2.jsx"></script>
+  <script type="text/babel" src="app/screens-3.jsx"></script>
+  <script type="text/babel" src="app/screens-desktop.jsx"></script>
+
+  <script type="text/babel" data-presets="react">
+    const SLogin = window.ScreenLogin;
+    const SDashboard = window.ScreenDashboard;
+    const SCalendar = window.ScreenCalendar;
+    const SApptDetail = window.ScreenAppointmentDetail;
+    const SVehicle = window.ScreenVehicle;
+    const SRepair = window.ScreenRepairOrder;
+    const SInvoice = window.ScreenInvoice;
+    const DDashboard = window.DesktopDashboard;
+    const DCalendar = window.DesktopCalendar;
+
+    // Mobile artboard wraps the iOS frame
+    function Mobile({ children, dark }) {
+      return (
+        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: 0 }}>
+          <IOSDevice width={402} height={874} dark={dark}>{children}</IOSDevice>
+        </div>
+      );
+    }
+
+    // Desktop artboard wraps the browser window
+    function Desk({ url = 'monpetitatelier.app', children }) {
+      return (
+        <ChromeWindow width={1280} height={800} url={url} tabs={[{ title: 'Mon Petit Atelier' }]}>
+          {children}
+        </ChromeWindow>
+      );
+    }
+
+    // ── Design-system showcase (tokens + type + components) ────────────
+    function TokenSwatch({ name, value, dark }) {
+      return (
+        <div style={{ width: 130, marginRight: 12, marginBottom: 14 }}>
+          <div style={{
+            height: 80, borderRadius: 12, background: value,
+            border: '1px solid rgba(0,0,0,0.08)', boxShadow: '0 2px 8px rgba(20,17,14,0.05)',
+          }}/>
+          <div style={{ marginTop: 8, fontSize: 11, fontWeight: 600, fontFamily: 'Geist, sans-serif' }}>{name}</div>
+          <div style={{ fontSize: 10, color: '#847569', fontFamily: 'JetBrains Mono, monospace' }}>{value}</div>
+        </div>
+      );
+    }
+
+    function Tokens() {
+      return (
+        <div style={{ width: 720, padding: 24, background: '#FBF7F1', borderRadius: 0, fontFamily: 'Geist, sans-serif', color: '#15110D' }}>
+          <div className="label-eyebrow" style={{ marginBottom: 8 }}>Palette</div>
+          <h2 className="display-sm" style={{ marginBottom: 18 }}>Couleurs · Mon Petit Atelier</h2>
+          <div style={{ display: 'flex', flexWrap: 'wrap' }}>
+            <TokenSwatch name="Orange (brand)" value="#E8531A"/>
+            <TokenSwatch name="Orange deep" value="#B83A0A"/>
+            <TokenSwatch name="Orange tint" value="#FCE4D5"/>
+            <TokenSwatch name="Night (hero)" value="#14110E"/>
+            <TokenSwatch name="Canvas (page)" value="#F4EFE7"/>
+            <TokenSwatch name="Paper" value="#FBF7F1"/>
+            <TokenSwatch name="Ink" value="#15110D"/>
+            <TokenSwatch name="Ink 2" value="#4A3F36"/>
+            <TokenSwatch name="Ink 3" value="#847569"/>
+            <TokenSwatch name="Green" value="#2D6A4F"/>
+            <TokenSwatch name="Amber" value="#C97A0F"/>
+            <TokenSwatch name="Red" value="#B2382A"/>
+          </div>
+
+          <div className="label-eyebrow" style={{ marginTop: 18, marginBottom: 8 }}>Typographie</div>
+          <h2 className="display-sm" style={{ marginBottom: 18 }}>3 familles, intentions distinctes</h2>
+          <div style={{ display: 'flex', gap: 24, alignItems: 'flex-end', marginBottom: 24 }}>
+            <div>
+              <span className="label-eyebrow" style={{ color: '#E8531A' }}>Display</span>
+              <div style={{ fontFamily: 'Bricolage Grotesque, sans-serif', fontSize: 56, fontWeight: 700, letterSpacing: '-0.04em', lineHeight: 1 }}>
+                Bricolage<br/>Grotesque
+              </div>
+              <div style={{ fontSize: 11, color: '#847569', marginTop: 6 }}>Titres, données chiffrées, ambiance éditoriale</div>
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: 32 }}>
+            <div>
+              <span className="label-eyebrow">UI</span>
+              <div style={{ fontFamily: 'Geist, sans-serif', fontSize: 24, fontWeight: 500 }}>Geist Sans</div>
+              <div style={{ fontFamily: 'Geist, sans-serif', fontSize: 13, color: '#4A3F36', marginTop: 4 }}>
+                Le texte d'interface — précis, neutre, optimisé pour l'écran.
+              </div>
+            </div>
+            <div>
+              <span className="label-eyebrow">Mono</span>
+              <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 22, fontWeight: 600, letterSpacing: '0.02em' }}>VF3LBYHZRMS</div>
+              <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 13, color: '#4A3F36', marginTop: 4 }}>
+                Immat · VIN · montants · références
+              </div>
+            </div>
+          </div>
+
+          <div className="label-eyebrow" style={{ marginTop: 24, marginBottom: 12 }}>Composants</div>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 16 }}>
+            <button className="btn btn-orange">Confirmer le RDV</button>
+            <button className="btn btn-night">Démarrer l'OR</button>
+            <button className="btn btn-ghost">Annuler</button>
+            <button className="btn btn-orange btn-sm">Petit</button>
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+            <Pill tone="green" dot>Confirmé</Pill>
+            <Pill tone="amber" dot>À confirmer</Pill>
+            <Pill tone="red" dot>Urgent</Pill>
+            <Pill tone="blue" dot>Diagnostic</Pill>
+            <Pill tone="plum" dot>Contrôle</Pill>
+            <Pill tone="orange" dot>En live</Pill>
+            <Pill tone="soft">Brouillon</Pill>
+            <Pill tone="night" dot>Payée</Pill>
+          </div>
+        </div>
+      );
+    }
+
+    function App() {
+      return (
+        <DesignCanvas>
+          <DCSection
+            id="intro"
+            title="Mon Petit Atelier — Refonte UI"
+            subtitle="Direction : ivoire chaud + noir-moteur + orange brûlé. Bricolage Grotesque (display) · Geist (UI) · JetBrains Mono (chiffres). Light only. Niveau “Apple Design Award” avec rigueur SaaS Linear-like.">
+            <DCArtboard id="tokens" label="Design system" width={720} height={780}>
+              <Tokens/>
+            </DCArtboard>
+          </DCSection>
+
+          <DCSection
+            id="mobile-core"
+            title="Mobile · Cœur du produit"
+            subtitle="iPhone — flux quotidien du propriétaire de garage">
+            <DCArtboard id="dashboard" label="01 · Tableau de bord" width={402} height={874}>
+              <Mobile><SDashboard/></Mobile>
+            </DCArtboard>
+            <DCArtboard id="calendar" label="02 · Planning" width={402} height={874}>
+              <Mobile><SCalendar/></Mobile>
+            </DCArtboard>
+            <DCArtboard id="appointment" label="03 · Détail RDV (ticket)" width={402} height={874}>
+              <Mobile><SApptDetail/></Mobile>
+            </DCArtboard>
+          </DCSection>
+
+          <DCSection
+            id="mobile-docs"
+            title="Mobile · Véhicule & documents"
+            subtitle="Carnet d'entretien · Ordre de réparation avec inspection visuelle · Facture façon ticket signé">
+            <DCArtboard id="vehicle" label="04 · Véhicule + carnet" width={402} height={874}>
+              <Mobile><SVehicle/></Mobile>
+            </DCArtboard>
+            <DCArtboard id="ro" label="05 · OR + inspection" width={402} height={874}>
+              <Mobile><SRepair/></Mobile>
+            </DCArtboard>
+            <DCArtboard id="invoice" label="06 · Facture" width={402} height={874}>
+              <Mobile><SInvoice/></Mobile>
+            </DCArtboard>
+          </DCSection>
+
+          <DCSection
+            id="mobile-auth"
+            title="Mobile · Entrée">
+            <DCArtboard id="login" label="07 · Connexion" width={402} height={874}>
+              <Mobile><SLogin/></Mobile>
+            </DCArtboard>
+          </DCSection>
+
+          <DCSection
+            id="desktop"
+            title="Desktop · Cockpit garage"
+            subtitle="Sidebar latérale · vue large pour les jours chargés">
+            <DCArtboard id="d-dashboard" label="Tableau de bord" width={1280} height={840}>
+              <Desk url="monpetitatelier.app/dashboard"><DDashboard/></Desk>
+            </DCArtboard>
+            <DCArtboard id="d-calendar" label="Planning hebdo" width={1280} height={840}>
+              <Desk url="monpetitatelier.app/appointments"><DCalendar/></Desk>
+            </DCArtboard>
+          </DCSection>
+        </DesignCanvas>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+  </script>
+</body>
+</html>

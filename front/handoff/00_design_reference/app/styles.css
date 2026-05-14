@@ -1,0 +1,334 @@
+/* =========================================================================
+   Mon Petit Atelier — Design System
+   "Atelier" : ivoire chaud + noir-moteur + orange brûlé
+   ========================================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  /* ── Palette ──────────────────────────────────────────────────────── */
+  /* Surfaces — warm ivory base */
+  --canvas:        #F4EFE7;   /* page canvas */
+  --paper:         #FBF7F1;   /* default surface */
+  --paper-2:       #FFFFFF;   /* raised */
+  --paper-sunk:    #EFE9DF;   /* sunken */
+
+  /* Ink — warm near-black */
+  --ink:           #15110D;
+  --ink-2:         #4A3F36;
+  --ink-3:         #847569;
+  --ink-4:         #B8A99B;
+
+  /* Hairlines */
+  --line:          #E5DCCE;
+  --line-strong:   #D2C5B2;
+
+  /* Brand — Forge orange (kept, sharpened) */
+  --orange:        #E8531A;
+  --orange-deep:   #B83A0A;
+  --orange-ink:    #6B1F05;
+  --orange-tint:   #FCE4D5;
+  --orange-wash:   #FFF4EC;
+
+  /* Midnight — deep warm black for hero cards */
+  --night:         #14110E;
+  --night-2:       #1F1A15;
+  --night-line:    rgba(255,247,235,0.10);
+  --night-text:    #F6EFE2;
+  --night-text-2:  #B5A99A;
+
+  /* Semantic — harmonized with warm palette */
+  --green:         #2D6A4F;
+  --green-tint:    #DEEEDF;
+  --amber:         #C97A0F;
+  --amber-tint:    #FBEDD4;
+  --red:           #B2382A;
+  --red-tint:      #F8DCD7;
+  --blue:          #2F5D86;
+  --blue-tint:     #D8E4EF;
+  --plum:          #6B3A6B;
+  --plum-tint:     #ECDDEC;
+
+  /* Shadows — soft, warm-tinted */
+  --shadow-xs:     0 1px 1px rgba(40,25,10,0.04);
+  --shadow-sm:     0 1px 2px rgba(40,25,10,0.05), 0 1px 4px rgba(40,25,10,0.04);
+  --shadow:        0 4px 14px -4px rgba(40,25,10,0.10), 0 2px 6px -2px rgba(40,25,10,0.05);
+  --shadow-md:     0 16px 36px -10px rgba(30,18,8,0.16), 0 6px 14px -6px rgba(30,18,8,0.08);
+  --shadow-night:  0 24px 60px -16px rgba(20,17,14,0.45), 0 6px 16px -6px rgba(20,17,14,0.25);
+  --shadow-orange: 0 10px 30px -8px rgba(232,83,26,0.42);
+
+  /* Radii */
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r:    14px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+  --r-2xl:36px;
+  --r-full: 9999px;
+
+  /* Typo — three families, intentional */
+  --f-display: 'Bricolage Grotesque', 'Geist', system-ui, sans-serif;
+  --f-ui:      'Geist', system-ui, sans-serif;
+  --f-mono:    'JetBrains Mono', ui-monospace, monospace;
+
+  /* Easing */
+  --ease:        cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+/* =========================================================================
+   App primitives
+   ========================================================================= */
+.app, .app-d {
+  font-family: var(--f-ui);
+  color: var(--ink);
+  background: var(--canvas);
+  font-feature-settings: "ss01", "ss03", "cv11";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.app *, .app *::before, .app *::after,
+.app-d *, .app-d *::before, .app-d *::after { box-sizing: border-box; }
+
+.app button, .app-d button {
+  font: inherit; cursor: pointer; border: 0; background: transparent;
+  color: inherit; -webkit-tap-highlight-color: transparent;
+}
+
+.app a, .app-d a { color: inherit; text-decoration: none; }
+
+/* Mobile shell — fills the iOS device frame */
+.mpa-shell {
+  height: 100%;
+  display: flex; flex-direction: column;
+  background: var(--canvas);
+  padding-top: 60px;  /* iOS status bar */
+}
+
+.mpa-content {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 100px; /* bottom nav */
+}
+
+/* Hide scrollbars in artboards */
+.app ::-webkit-scrollbar, .app-d ::-webkit-scrollbar { display: none; }
+.app, .app-d { scrollbar-width: none; }
+
+/* =========================================================================
+   Display type — utilities
+   ========================================================================= */
+.display {
+  font-family: var(--f-display);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.02;
+}
+.display-lg { font-size: 56px; font-weight: 700; line-height: 0.96; letter-spacing: -0.04em; }
+.display-md { font-size: 40px; font-weight: 700; line-height: 1.00; letter-spacing: -0.035em; }
+.display-sm { font-size: 28px; font-weight: 600; line-height: 1.08; letter-spacing: -0.025em; }
+
+.h1 { font-family: var(--f-display); font-size: 26px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+.h2 { font-family: var(--f-display); font-size: 20px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
+.h3 { font-family: var(--f-ui); font-size: 15px; font-weight: 600; letter-spacing: -0.005em; }
+
+.label-eyebrow {
+  font-family: var(--f-ui);
+  font-size: 11px; font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-3);
+}
+
+.mono { font-family: var(--f-mono); font-feature-settings: "tnum", "ss01"; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* =========================================================================
+   Buttons
+   ========================================================================= */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 48px; padding: 0 22px; border-radius: var(--r-full);
+  font-family: var(--f-ui); font-size: 15px; font-weight: 600;
+  letter-spacing: -0.005em; white-space: nowrap;
+  transition: transform 120ms var(--ease), background 160ms var(--ease), color 160ms var(--ease), box-shadow 160ms var(--ease);
+}
+.btn:active { transform: scale(0.97); }
+.btn-orange {
+  background: var(--orange);
+  color: #fff;
+  box-shadow: var(--shadow-orange), inset 0 1px 0 rgba(255,255,255,0.18);
+}
+.btn-orange:hover { background: var(--orange-deep); }
+.btn-night {
+  background: var(--night); color: var(--night-text);
+}
+.btn-ghost {
+  background: transparent; color: var(--ink);
+  border: 1.5px solid var(--line-strong);
+}
+.btn-ghost:hover { background: var(--paper); }
+.btn-sm { height: 36px; padding: 0 14px; font-size: 13px; }
+.btn-lg { height: 56px; padding: 0 28px; font-size: 16px; }
+
+/* Icon button */
+.btn-icon {
+  width: 44px; height: 44px; border-radius: var(--r-full);
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--paper-2); color: var(--ink);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--line);
+}
+.btn-icon-sm { width: 36px; height: 36px; }
+.btn-icon-night { background: rgba(255,255,255,0.08); color: var(--night-text); border-color: rgba(255,255,255,0.10); }
+
+/* =========================================================================
+   Card primitives
+   ========================================================================= */
+.card {
+  background: var(--paper-2);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  padding: 20px;
+}
+.card-flush { border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--paper-2); }
+
+.card-night {
+  background: var(--night);
+  color: var(--night-text);
+  border-radius: var(--r-xl);
+  position: relative; overflow: hidden;
+}
+
+/* "Ticket" — receipt-style card with perforated edges */
+.ticket {
+  background: var(--paper-2);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  position: relative;
+}
+.ticket-dash {
+  border-top: 1.5px dashed var(--line-strong);
+  position: relative;
+}
+.ticket-dash::before, .ticket-dash::after {
+  content: ''; position: absolute; top: -10px;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+}
+.ticket-dash::before { left: -10px; }
+.ticket-dash::after { right: -10px; }
+
+/* =========================================================================
+   Badges (status pills)
+   ========================================================================= */
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 24px; padding: 0 10px;
+  border-radius: var(--r-full);
+  font-size: 11.5px; font-weight: 600;
+  letter-spacing: -0.005em; white-space: nowrap;
+}
+.pill-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+.pill-green  { background: var(--green-tint);  color: var(--green); }
+.pill-amber  { background: var(--amber-tint);  color: var(--amber); }
+.pill-red    { background: var(--red-tint);    color: var(--red); }
+.pill-blue   { background: var(--blue-tint);   color: var(--blue); }
+.pill-plum   { background: var(--plum-tint);   color: var(--plum); }
+.pill-orange { background: var(--orange-tint); color: var(--orange-ink); }
+.pill-night  { background: var(--night); color: var(--night-text); }
+.pill-soft   { background: var(--paper-sunk); color: var(--ink-2); }
+
+/* =========================================================================
+   Avatar
+   ========================================================================= */
+.av {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: var(--f-ui); font-size: 13px; font-weight: 600;
+  letter-spacing: 0.01em;
+  background: var(--orange-tint); color: var(--orange-ink);
+  border: 1.5px solid var(--paper-2);
+  flex-shrink: 0;
+}
+.av-lg { width: 56px; height: 56px; font-size: 18px; }
+.av-sm { width: 28px; height: 28px; font-size: 11px; }
+
+/* Avatar color variants — different clients/mechs */
+.av-1 { background: #F3DDC7; color: #6B3D14; }
+.av-2 { background: #DEEEDF; color: var(--green); }
+.av-3 { background: #D8E4EF; color: var(--blue); }
+.av-4 { background: #ECDDEC; color: var(--plum); }
+.av-5 { background: #FBEDD4; color: var(--amber); }
+.av-6 { background: var(--orange-tint); color: var(--orange-ink); }
+
+/* =========================================================================
+   Bottom nav
+   ========================================================================= */
+.bnav {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  height: 88px;
+  padding: 8px 14px 26px;
+  background: rgba(251, 247, 241, 0.85);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-top: 1px solid var(--line);
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  z-index: 5;
+}
+.bnav-item {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  color: var(--ink-3);
+  font-family: var(--f-ui);
+  font-size: 10.5px; font-weight: 500;
+}
+.bnav-item.active { color: var(--orange); }
+.bnav-item svg { width: 22px; height: 22px; stroke-width: 1.7; }
+.bnav-fab {
+  width: 52px; height: 52px; border-radius: 18px;
+  background: var(--orange);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: var(--shadow-orange), inset 0 1px 0 rgba(255,255,255,0.2);
+  align-self: center;
+  margin-top: -10px;
+}
+.bnav-fab svg { width: 22px; height: 22px; stroke-width: 2.5; }
+
+/* =========================================================================
+   App top bar (mobile)
+   ========================================================================= */
+.app-top {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 18px 6px;
+}
+.app-top-left { display: flex; align-items: center; gap: 11px; }
+.app-top-greet { display: flex; flex-direction: column; }
+.app-top-greet small { font-size: 11px; color: var(--ink-3); font-weight: 500; letter-spacing: -0.005em; }
+.app-top-greet strong { font-family: var(--f-display); font-size: 16px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
+
+/* =========================================================================
+   Tiny utilities
+   ========================================================================= */
+.row { display: flex; align-items: center; }
+.col { display: flex; flex-direction: column; }
+.gap-1 { gap: 4px; } .gap-2 { gap: 8px; } .gap-3 { gap: 12px; } .gap-4 { gap: 16px; } .gap-5 { gap: 20px; } .gap-6 { gap: 24px; }
+.between { justify-content: space-between; }
+.center { align-items: center; justify-content: center; }
+.grow { flex: 1; min-width: 0; }
+.muted { color: var(--ink-3); }
+.muted-2 { color: var(--ink-2); }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.section-title {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin: 22px 18px 12px;
+}
+.section-title h3 { font-family: var(--f-display); font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+.section-title a { font-size: 13px; color: var(--ink-3); font-weight: 500; }

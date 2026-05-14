@@ -16,38 +16,7 @@ lang: fr
 
 ---
 
-**Accès 100 % gratuit pendant la phase bêta**
-
-valentin.bertho@gmail.com
-
-</div>
-
----
-
-\newpage
-
-## Votre quotidien, tel qu'il est aujourd'hui
-
-Vous êtes garagiste indépendant. Vous êtes bon dans votre métier. Mais entre deux vidanges, il faut aussi gérer…
-
-|  | Le problème |
-|--|-------------|
-| ☎️ | Le téléphone qui sonne pendant une intervention pour un RDV |
-| 📓 | L'agenda papier rayé, surchargé, illisible |
-| 📄 | Les devis et factures rédigés à la main ou sous Word |
-| 💸 | Les clients qui ne rappellent pas pour valider un devis |
-| 🔍 | L'historique d'un véhicule introuvable quand le client revient |
-| 📵 | Zéro réservation en dehors de vos heures d'ouverture |
-
-> **Résultat : du temps perdu, des clients perdus, une tête pleine.**
-
-Les grandes franchises ont des outils numériques depuis des années. Vous aussi, vous y avez droit — et sans vous ruiner.
-
----
-
-\newpage
-
-## Mon Petit Atelier : tout en un, dès le premier jour
+## Mon Petit Atelier : tout en un
 
 Mon Petit Atelier est un logiciel en ligne (SaaS) qui centralise toute la gestion de votre atelier : agenda, clients, véhicules, réparations, devis et facturation. **Accessible depuis n'importe quel navigateur, sans installation.**
 
@@ -56,8 +25,6 @@ Mon Petit Atelier est un logiciel en ligne (SaaS) qui centralise toute la gestio
 *Le tableau de bord vous donne en un coup d'œil : rendez-vous du jour, ordres de réparation en cours, chiffre d'affaires du mois.*
 
 ---
-
-\newpage
 
 ## Ce que vous pouvez faire avec Mon Petit Atelier
 
@@ -78,8 +45,6 @@ Vos clients réservent directement depuis votre page garage — de chez eux, le 
 
 ---
 
-\newpage
-
 ![Étape 1 — Choix de la prestation](<CAPTURES PRODUIT/10-reservation-publique/booking-step-service.png>)
 
 *Le client choisit sa prestation en quelques clics.*
@@ -94,13 +59,10 @@ Vos clients réservent directement depuis votre page garage — de chez eux, le 
 
 ---
 
-\newpage
-
 ### 2. Agenda & gestion des rendez-vous
 
 Tous vos RDV au même endroit. Vue liste ou vue planning. Filtres par statut (en attente, confirmé, terminé, annulé). Modification et création rapide depuis le back-office.
 
-- Vue journée pour briefer votre équipe le matin
 - Messagerie intégrée par rendez-vous pour communiquer avec le client
 - Notifications automatiques à chaque changement de statut
 
@@ -108,15 +70,13 @@ Tous vos RDV au même endroit. Vue liste ou vue planning. Filtres par statut (en
 
 ![Fiche détail d'un rendez-vous avec messagerie](<CAPTURES PRODUIT/04-rendez-vous/appointments-detail.png>)
 
-*Échangez directement avec votre client dans la fiche du rendez-vous — plus de WhatsApp perdu.*
+*Échangez directement avec votre client dans la fiche du rendez-vous.*
 
 ---
 
-\newpage
-
 ### 3. Gestion clients & véhicules
 
-Une fiche client complète pour chacun de vos habitués : coordonnées, historique complet, notes internes, préférences. Et pour chaque véhicule : immatriculation, VIN, kilométrage, date du prochain contrôle technique.
+Une fiche client complète : coordonnées, historique complet, notes internes, préférences. Et pour chaque véhicule : immatriculation, VIN, kilométrage, date du prochain contrôle technique.
 
 - Recherche instantanée par nom, téléphone ou immatriculation
 - Toutes les interventions passées consultables en un clic
@@ -126,19 +86,15 @@ Une fiche client complète pour chacun de vos habitués : coordonnées, historiq
 
 ![Fiche client avec historique](<CAPTURES PRODUIT/05-clients/client-detail.png>)
 
-*L'historique complet d'un client en quelques secondes — fini le carnet d'entretien papier introuvable.*
+*L'historique complet d'un client en quelques secondes.*
 
 ---
-
-\newpage
 
 ![Fiche véhicule avec timeline des interventions](<CAPTURES PRODUIT/06-vehicules/vehicule-detail.png>)
 
 *Toutes les interventions d'un véhicule dans l'ordre chronologique : OR, RDV, factures.*
 
 ---
-
-\newpage
 
 ### 4. Ordres de réparation avec rapport d'inspection
 
@@ -155,8 +111,6 @@ Créez un ordre de réparation depuis un RDV en un clic. Renseignez les lignes d
 
 ---
 
-\newpage
-
 ![Rapport d'inspection](<CAPTURES PRODUIT/07-ordres-de-reparation/or-rapport-inspection.png>)
 
 *Le rapport d'inspection classe chaque point de contrôle par état et peut être envoyé automatiquement par email au client.*
@@ -171,11 +125,9 @@ Créez un ordre de réparation depuis un RDV en un clic. Renseignez les lignes d
 
 ---
 
-\newpage
-
 ### 5. Devis & Facturation PDF professionnels
 
-Du devis à la facture en quelques clics. Le client reçoit son devis par email et peut **l'accepter ou le refuser directement en ligne** — plus besoin d'attendre un rappel. Une fois accepté, convertissez-le en OR ou en facture en un clic.
+Du devis à la facture en quelques clics. Le client reçoit son devis par email et peut **l'accepter ou le refuser directement en ligne**. Une fois accepté, convertissez-le en OR ou en facture en un clic.
 
 - Calcul automatique de la TVA (20 %, 10 %, 5,5 %…)
 - PDF aux normes françaises (SIRET, mentions légales, numérotation)
@@ -187,8 +139,6 @@ Du devis à la facture en quelques clics. Le client reçoit son devis par email 
 ![Formulaire de création d'un devis](<CAPTURES PRODUIT/08-devis-facturation/quote-form.png>)
 
 ---
-
-\newpage
 
 ![Aperçu PDF d'un devis](<CAPTURES PRODUIT/08-devis-facturation/quote-pdf.png>)
 
@@ -202,9 +152,7 @@ Du devis à la facture en quelques clics. Le client reçoit son devis par email 
 
 ---
 
-\newpage
-
-### 6. Portail client self-service
+### 6. Portail client
 
 Chaque client a accès à son propre espace en ligne — **sans mot de passe à retenir**, uniquement avec un lien sécurisé envoyé par email. Il y retrouve ses rendez-vous, devis, factures et peut vous envoyer un message directement.
 
@@ -215,23 +163,19 @@ Chaque client a accès à son propre espace en ligne — **sans mot de passe à 
 
 ![Portail client — accueil](<CAPTURES PRODUIT/09-portail-client/client-portal-home.png>)
 
-*Vos clients retrouvent toute leur historique et peuvent agir eux-mêmes — moins d'appels, plus de satisfaction.*
+*Vos clients retrouvent toute leur historique et peuvent agir eux-mêmes.*
 
 ---
 
-\newpage
-
 ### 7. Vue journée & tableau de bord
 
-Commencez chaque journée avec une vision claire : rendez-vous planifiés, ordres de réparation actifs, et indicateurs financiers en temps réel. La vue journée est pensée pour être affichée sur un écran en atelier.
+Commencez chaque journée avec une vision claire : rendez-vous planifiés, ordres de réparation actifs, et indicateurs financiers en temps réel.
 
 ![Vue journée — planning du jour](<CAPTURES PRODUIT/12-vue-journee/day-overview.png>)
 
 *Tous les RDV du jour et les OR en cours, sur une seule page.*
 
 ---
-
-\newpage
 
 ### 8. Configuration simple en quelques minutes
 
@@ -249,8 +193,6 @@ Paramétrez votre garage en autonomie totale : horaires d'ouverture, catalogue d
 
 ---
 
-\newpage
-
 ## Accessible sur tous vos appareils
 
 Mon Petit Atelier fonctionne sur ordinateur, tablette et smartphone — aucune installation requise. Vos clients peuvent réserver depuis leur téléphone en moins de 2 minutes.
@@ -259,43 +201,35 @@ Mon Petit Atelier fonctionne sur ordinateur, tablette et smartphone — aucune i
 
 *Le tableau de bord, optimisé pour mobile.*
 
-| Parcours de réservation sur smartphone | |
-|--|--|
-| ![Garage](<CAPTURES PRODUIT/13-mobile/booking-mobile-garage.png>) | ![Créneau](<CAPTURES PRODUIT/13-mobile/booking-mobile-slot.png>) |
-| *Page vitrine* | *Choix du créneau* |
+| Parcours de réservation sur smartphone                                |                                                                               |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| ![Garage](<CAPTURES PRODUIT/13-mobile/booking-mobile-garage.png>)     | ![Créneau](<CAPTURES PRODUIT/13-mobile/booking-mobile-slot.png>)              |
+| *Page vitrine*                                                        | *Choix du créneau*                                                            |
 | ![Services](<CAPTURES PRODUIT/13-mobile/booking-mobile-services.png>) | ![Confirmation](<CAPTURES PRODUIT/13-mobile/booking-mobile-confirmation.png>) |
-| *Sélection des prestations* | *Confirmation immédiate* |
-
-*Votre client réserve depuis son canapé, vous recevez la notification en temps réel.*
+| *Sélection des prestations*                                           | *Confirmation immédiate*                                                      |
 
 ---
-
-\newpage
 
 ## Sécurité & conformité RGPD
 
 Vos données et celles de vos clients sont protégées et hébergées en Europe.
 
-| | Sécurité |
-|--|----------|
-| 🔒 | Communications chiffrées HTTPS (TLS 256-bit) |
-| 🛡️ | Authentification sécurisée par JWT |
-| 🇪🇺 | Données hébergées en Europe |
-| 🔄 | Sauvegardes automatiques quotidiennes |
+|      | Sécurité                                     |
+| ---- | -------------------------------------------- |
+| 🔒   | Communications chiffrées HTTPS (TLS 256-bit) |
+| 🛡️  | Authentification sécurisée par JWT           |
+| 🇪🇺 | Données hébergées en Europe                  |
+| 🔄   | Sauvegardes automatiques quotidiennes        |
 
-| | Conformité RGPD |
-|--|-----------------|
-| ✅ | Consentement explicite des clients |
-| ✅ | Droit à l'oubli / anonymisation sur demande |
-| ✅ | Opt-out email pour chaque client |
-| ✅ | Isolation stricte des données entre garages |
-| ✅ | Aucun accès tiers à vos données clients |
-
-> *Vos données restent les vôtres. Toujours.*
+|     | Conformité RGPD                             |
+| --- | ------------------------------------------- |
+| ✅   | Consentement explicite des clients          |
+| ✅   | Droit à l'oubli / anonymisation sur demande |
+| ✅   | Opt-out email pour chaque client            |
+| ✅   | Isolation stricte des données entre garages |
+| ✅   | Aucun accès tiers à vos données clients     |
 
 ---
-
-\newpage
 
 ## Démarrez en 3 étapes — moins de 30 minutes
 
@@ -311,36 +245,7 @@ Définissez vos horaires, ajoutez vos prestations (vidange, révision, freins…
 
 Partagez votre lien de réservation avec vos clients — par SMS, email, QR code ou sur votre site. Recevez vos premiers RDV en ligne.
 
-> Pas de formation nécessaire. Pas d'installation. Pas de technicien à appeler.
-
----
-
-\newpage
-
-## Essai gratuit — sans engagement, sans carte bancaire
-
-Mon Petit Atelier est **totalement gratuit pendant la phase bêta**. Vous testez l'ensemble des fonctionnalités, sans limite de temps.
-
-**Ce que vous pouvez tester immédiatement :**
-
-- Créer votre garage et personnaliser votre page vitrine
-- Ajouter vos clients et véhicules
-- Prendre des rendez-vous manuellement ou via le lien public
-- Générer des devis, OR et factures PDF
-- Tester le portail client de votre côté
-- Activer les rappels et notifications automatiques
-
-**Accompagnement inclus :**
-
-- Démo personnalisée en visio (30 min)
-- Support par email — réponse sous 24h
-- Accès à la documentation complète
-
----
-
-## Prenons contact
-
-<div align="center">
+---## 
 
 ### Valentin BERTHO
 
@@ -350,13 +255,7 @@ Mon Petit Atelier est **totalement gratuit pendant la phase bêta**. Vous testez
 
 ---
 
-*Je suis développeur indépendant et j'ai construit cette solution pour répondre à un vrai besoin de terrain. Je travaille en direct avec chaque garage pour configurer l'outil et m'assurer qu'il correspond exactement à votre façon de travailler.*
-
-*Je serais ravi d'échanger avec vous — même 15 minutes au téléphone pour vous montrer l'outil en action.*
-
----
-
-**Mon Petit Atelier — Gagnez du temps. Fidélisez vos clients. Simplifiez votre quotidien.**
+**Mon Petit Atelier — Gagnez du temps. Simplifiez votre quotidien.**
 
 *Document de présentation — Avril 2026 — Phase bêta*
 
