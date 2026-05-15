@@ -64,22 +64,27 @@
   <!-- ═══════════════════════════════════════════════════════════════════
        Vue JOUR — mobile (toujours rendu, caché sur desktop via CSS)
        ═══════════════════════════════════════════════════════════════════ -->
-  <div class="day-view" [class.view-hidden]="viewMode !== 'jour'">
+  <div class="day-view" [class.view-hidden]="viewMode !== 'jour' && viewMode !== 'liste'">
 
     <!-- Day header -->
     <div class="day-header-row">
       <div class="day-header-left">
-        <h2 class="day-title">{{ formatDayLabel(selectedDay) }}</h2>
-        @if (getAppointmentsForDay(selectedDay).length > 0) {
-          <span class="count-pill">{{ getAppointmentsForDay(selectedDay).length }} RDV</span>
+        @if (viewMode === 'liste') {
+          <h2 class="day-title">{{ formatWeekRange() }}</h2>
+          <span class="count-pill {{ weekAppointmentsList.length === 0 ? 'count-pill-empty' : '' }}">{{ weekAppointmentsList.length }} RDV</span>
         } @else {
-          <span class="count-pill count-pill-empty">0 RDV</span>
+          <h2 class="day-title">{{ formatDayLabel(selectedDay) }}</h2>
+          @if (getAppointmentsForDay(selectedDay).length > 0) {
+            <span class="count-pill">{{ getAppointmentsForDay(selectedDay).length }} RDV</span>
+          } @else {
+            <span class="count-pill count-pill-empty">0 RDV</span>
+          }
         }
       </div>
       <div class="seg-toggle" role="group" aria-label="Mode d'affichage">
         <button [class.active]="viewMode === 'jour'" (click)="setViewMode('jour')">Jour</button>
         <button [class.active]="viewMode === 'sem'" (click)="setViewMode('sem')">Sem.</button>
-        <button disabled aria-disabled="true">Mois</button>
+        <button [class.active]="viewMode === 'liste'" (click)="setViewMode('liste')">Liste</button>
       </div>
     </div>
 
@@ -121,6 +126,7 @@
         @for (appt of getAppointmentsForDay(selectedDay); track appt.id) {
           <div
             class="timeline-appt status-{{ appt.status }}"
+            [class.timeline-appt--compact]="isCompactAppt(appt)"
             [style.top.px]="toY(appt.startTime) + 2"
             [style.height.px]="getAppointmentHeight(appt)"
             (click)="selectAppointment(appt)"
@@ -128,14 +134,18 @@
           >
             <div class="tl-appt-row">
               <span class="tl-appt-time mono">{{ formatTime(appt.startTime) }}</span>
-              @if (appt.mechanicFullName) {
+              @if (!isCompactAppt(appt) && appt.mechanicFullName) {
                 <span class="avatar avatar-sm {{ getMechanicToneClass(appt) }}" aria-hidden="true">
                   {{ getMechanicInitials(appt.mechanicFullName) }}
                 </span>
               }
             </div>
-            <div class="tl-appt-service">{{ appt.serviceName }}</div>
-            <div class="tl-appt-client">{{ appt.clientFullName }}</div>
+            @if (!isCompactAppt(appt)) {
+              <div class="tl-appt-service">{{ appt.serviceName }}</div>
+              <div class="tl-appt-client">{{ appt.clientFullName }}</div>
+            } @else {
+              <div class="tl-appt-compact-label">{{ appt.serviceName }}</div>
+            }
           </div>
         }
 
@@ -150,6 +160,41 @@
         }
       </div>
     </div>
+
+    <!-- ── Vue LISTE (mobile uniquement) ─────────────────────────────── -->
+    @if (viewMode === 'liste') {
+      <div class="list-view">
+        @if (weekAppointmentsList.length === 0) {
+          <div class="list-view-empty">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--ink-4)" stroke-width="1.3" stroke-linecap="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <p>Aucun rendez-vous cette semaine</p>
+          </div>
+        }
+        @for (appt of weekAppointmentsList; track appt.id) {
+          <div class="list-appt status-{{ appt.status }}" (click)="selectAppointment(appt)">
+            <div class="list-appt-date">{{ formatDayShort(appt.startTime) }}</div>
+            <div class="list-appt-body">
+              <div class="list-appt-time mono">{{ formatTime(appt.startTime) }}</div>
+              <div class="list-appt-service">{{ appt.serviceName }}</div>
+              <div class="list-appt-client">{{ appt.clientFullName }}</div>
+              @if (appt.mechanicFullName) {
+                <div class="list-appt-mechanic">
+                  <span class="avatar avatar-xs {{ getMechanicToneClass(appt) }}" aria-hidden="true">
+                    {{ getMechanicInitials(appt.mechanicFullName) }}
+                  </span>
+                  {{ appt.mechanicFullName }}
+                </div>
+              }
+            </div>
+            <div class="list-appt-status">
+              <span class="list-status-dot status-dot--{{ appt.status }}" aria-hidden="true"></span>
+            </div>
+          </div>
+        }
+      </div>
+    }
   </div>
 
   <!-- ═══════════════════════════════════════════════════════════════════
@@ -162,7 +207,7 @@
       <div class="seg-toggle" role="group" aria-label="Mode d'affichage">
         <button [class.active]="viewMode === 'jour'" (click)="setViewMode('jour')">Jour</button>
         <button [class.active]="viewMode === 'sem'" (click)="setViewMode('sem')">Sem.</button>
-        <button disabled aria-disabled="true">Mois</button>
+        <button [class.active]="viewMode === 'liste'" (click)="setViewMode('liste')">Liste</button>
       </div>
     </div>
 
@@ -234,6 +279,7 @@
               <div
                 class="wk-appt status-{{ appt.status }}"
                 [class.wk-appt-selected]="selectedAppointment?.id === appt.id"
+                [class.wk-appt--compact]="isCompactAppt(appt)"
                 [style.top.px]="toY(appt.startTime) + 1"
                 [style.height.px]="getAppointmentHeight(appt)"
                 (click)="selectAppointment(appt)"
@@ -242,8 +288,12 @@
                 [attr.aria-label]="appt.serviceName + ' · ' + appt.clientFullName"
               >
                 <span class="wk-appt-time mono">{{ formatTime(appt.startTime) }}</span>
-                <span class="wk-appt-service">{{ appt.serviceName }}</span>
-                <span class="wk-appt-client">{{ appt.clientFullName }}</span>
+                @if (!isCompactAppt(appt)) {
+                  <span class="wk-appt-service">{{ appt.serviceName }}</span>
+                  <span class="wk-appt-client">{{ appt.clientFullName }}</span>
+                } @else {
+                  <span class="wk-appt-service">{{ appt.serviceName }}</span>
+                }
 
                 <div class="wk-appt-preview" *cdkDragPreview>
                   <span class="wk-appt-time mono">{{ formatTime(appt.startTime) }}</span>

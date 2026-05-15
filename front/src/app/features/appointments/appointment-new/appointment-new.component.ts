@@ -363,6 +363,18 @@ export class AppointmentNewComponent implements OnInit {
   get lunchHeight(): number { return 2 * this.HOUR_HEIGHT; }
   get ganttHeight(): number { return (this.GANTT_END_H - this.GANTT_START_H) * this.HOUR_HEIGHT; }
 
+  get morningSlots(): TimeSlot[] {
+    return this.availableSlots.filter(s => new Date(s.startTime).getHours() < 13);
+  }
+
+  get afternoonSlots(): TimeSlot[] {
+    return this.availableSlots.filter(s => new Date(s.startTime).getHours() >= 13);
+  }
+
+  get hasNoAvailableSlots(): boolean {
+    return !this.loadingSlots && this.availableSlots.length === 0 && !!this.selectedDate && !!this.form.get('serviceId')?.value;
+  }
+
   // ── Submit ────────────────────────────────────────────────────────────────
   onSubmit(confirm = false): void {
     this.submitted = true;
