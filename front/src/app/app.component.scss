@@ -853,7 +853,6 @@ $sidebar-width: 252px;
   padding-bottom: env(safe-area-inset-bottom, 0px);
   z-index: 300;
 
-  // Fond opaque : évite le gap visuel dans la zone safe-area-inset-bottom sur iOS
   background: #FBF7F1;
   border-top: 1px solid var(--line);
   box-shadow: 0 -1px 0 rgba(40, 25, 10, 0.04), 0 -8px 32px rgba(40, 25, 10, 0.06);
@@ -861,6 +860,19 @@ $sidebar-width: 252px;
   flex-direction: row;
   align-items: stretch;
   justify-content: space-around;
+
+  // Prolonge le fond en-dessous de la nav pour absorber tout gap résiduel
+  // (home indicator iOS, safe-area non-détectée, etc.)
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: -60px;
+    left: 0;
+    right: 0;
+    height: 60px;
+    background: #FBF7F1;
+    pointer-events: none;
+  }
 }
 
 // Regular nav item
