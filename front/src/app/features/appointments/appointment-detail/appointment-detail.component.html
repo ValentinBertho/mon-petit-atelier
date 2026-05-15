@@ -311,54 +311,37 @@
 
   </div><!-- /appt-layout -->
 
-  <!-- ═══ Plus d'actions ═══ -->
-  <details class="collapsible-section">
-    <summary class="collapsible-summary">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>
-      </svg>
-      Plus d'actions
-      <svg class="collapsible-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <polyline points="6 9 12 15 18 9"/>
-      </svg>
-    </summary>
-    <div class="collapsible-body">
-      <div class="extra-actions">
-        <button class="btn btn-ghost btn-sm" (click)="editAppointment()" type="button">Modifier le RDV</button>
-        @if (!appointment.linkedQuoteId && !appointment.linkedRepairOrderId && appointment.status === 'CONFIRMED') {
-          <button class="btn btn-ghost btn-sm" (click)="createQuote()" [disabled]="creatingQuote" type="button">
-            {{ creatingQuote ? 'Création…' : 'Créer le devis' }}
-          </button>
-          <button class="btn btn-ghost btn-sm" (click)="createRepairOrder()" [disabled]="creatingRepairOrder" type="button">
-            {{ creatingRepairOrder ? 'Création…' : 'Créer OR directement' }}
-          </button>
-        }
-      </div>
-    </div>
-  </details>
-
-  <!-- ═══ Barre d'actions sticky ═══ -->
-  @if (canCancel() || getNextAction().type !== 'none') {
-    <div class="appt-actions">
+  <!-- ═══ Actions ═══ -->
+  <div class="appt-actions-card">
+    @if (getNextAction().type !== 'none') {
+      <button
+        class="btn btn-primary appt-action-primary"
+        (click)="runNextAction()"
+        [disabled]="creatingQuote || creatingRepairOrder"
+        type="button">
+        {{ getNextAction().label }}
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+        </svg>
+      </button>
+    }
+    <div class="appt-secondary-actions">
+      <button class="btn btn-ghost btn-sm" (click)="editAppointment()" type="button">Modifier le RDV</button>
+      @if (!appointment.linkedQuoteId && !appointment.linkedRepairOrderId && appointment.status === 'CONFIRMED') {
+        <button class="btn btn-ghost btn-sm" (click)="createQuote()" [disabled]="creatingQuote" type="button">
+          {{ creatingQuote ? 'Création…' : 'Créer le devis' }}
+        </button>
+        <button class="btn btn-ghost btn-sm" (click)="createRepairOrder()" [disabled]="creatingRepairOrder" type="button">
+          {{ creatingRepairOrder ? 'Création…' : 'Créer OR' }}
+        </button>
+      }
       @if (canCancel()) {
-        <button class="btn btn-ghost appt-action-secondary" (click)="cancelAppointment()" type="button">
+        <button class="btn btn-ghost btn-sm appt-action-cancel" (click)="cancelAppointment()" type="button">
           Annuler le RDV
         </button>
       }
-      @if (getNextAction().type !== 'none') {
-        <button
-          class="btn btn-primary appt-action-primary"
-          (click)="runNextAction()"
-          [disabled]="creatingQuote || creatingRepairOrder"
-          type="button">
-          {{ getNextAction().label }}
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
-          </svg>
-        </button>
-      }
     </div>
-  }
+  </div>
 
 </div><!-- /appt-page -->
 }

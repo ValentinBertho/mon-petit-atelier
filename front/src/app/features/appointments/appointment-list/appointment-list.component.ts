@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -8,7 +8,6 @@ import { AuthService } from '../../../core/services/auth.service';
 import { Appointment } from '../../../core/models/appointment.model';
 import { BadgeComponent, SpinnerComponent, CardComponent } from '../../../shared/components';
 import { ToastService } from '../../../shared/components/toast/toast.service';
-import { SwipeActionDirective } from '../../../shared/directives/swipe-action.directive';
 
 interface StatusTab {
   label: string;
@@ -16,7 +15,7 @@ interface StatusTab {
 }
 
 interface PrimaryAction {
-  key: 'confirm' | 'start' | 'complete' | 'done';
+  key: 'confirm' | 'start' | 'complete';
   label: string;
   btnClass: string;
 }
@@ -24,11 +23,11 @@ interface PrimaryAction {
 @Component({
   selector: 'app-appointment-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, BadgeComponent, SpinnerComponent, CardComponent, SwipeActionDirective],
+  imports: [CommonModule, FormsModule, RouterLink, BadgeComponent, SpinnerComponent, CardComponent],
   templateUrl: './appointment-list.component.html',
   styleUrl: './appointment-list.component.scss'
 })
-export class AppointmentListComponent implements OnInit {
+export class AppointmentListComponent implements OnInit, OnDestroy {
   private appointmentService = inject(AppointmentService);
   private repairOrderService = inject(RepairOrderService);
   private authService = inject(AuthService);
@@ -37,10 +36,14 @@ export class AppointmentListComponent implements OnInit {
 
   appointments: Appointment[] = [];
   loading = true;
-  selectedDate: string;
+  selectedDate = '';
   activeFilter = 'ALL';
   searchQuery = '';
   creatingRO: Record<string, boolean> = {};
+
+  // ── CRM split-view ────────────────────────────────────────────────────────
+  selectedAppointment: Appointment | null = null;
+  isDesktop = false;
 
   statusTabs: StatusTab[] = [
     { label: 'Tous', value: 'ALL' },
@@ -51,12 +54,37 @@ export class AppointmentListComponent implements OnInit {
     { label: 'Annulé', value: 'CANCELLED' }
   ];
 
-  constructor() {
-    this.selectedDate = '';
-  }
+  readonly statusLabels: Record<string, string> = {
+    PENDING: 'À traiter',
+    CONFIRMED: 'Planifié',
+    IN_PROGRESS: 'En atelier',
+    COMPLETED: 'Terminé',
+    CANCELLED: 'Annulé'
+  };
 
   ngOnInit(): void {
+    this.checkViewport();
     this.loadAppointments();
+  }
+
+  ngOnDestroy(): void {}
+
+  @HostListener('window:resize')
+  checkViewport(): void {
+    this.isDesktop = window.innerWidth >= 1024;
+    if (!this.isDesktop) this.selectedAppointment = null;
+  }
+
+  selectAppointment(apt: Appointment): void {
+    if (!this.isDesktop) {
+      this.router.navigate(['/appointments', apt.id]);
+      return;
+    }
+    this.selectedAppointment = this.selectedAppointment?.id === apt.id ? null : apt;
+  }
+
+  closeRail(): void {
+    this.selectedAppointment = null;
   }
 
   loadAppointments(): void {
@@ -83,12 +111,12 @@ export class AppointmentListComponent implements OnInit {
     }
 
     if (this.searchQuery.trim()) {
-      const query = this.searchQuery.toLowerCase().trim();
+      const q = this.searchQuery.toLowerCase().trim();
       result = result.filter(apt =>
-        apt.clientFullName?.toLowerCase().includes(query) ||
-        apt.clientPhone?.toLowerCase().includes(query) ||
-        apt.vehicleInfo?.toLowerCase().includes(query) ||
-        apt.serviceName?.toLowerCase().includes(query)
+        apt.clientFullName?.toLowerCase().includes(q) ||
+        apt.clientPhone?.toLowerCase().includes(q) ||
+        apt.vehicleInfo?.toLowerCase().includes(q) ||
+        apt.serviceName?.toLowerCase().includes(q)
       );
     }
 
@@ -101,6 +129,7 @@ export class AppointmentListComponent implements OnInit {
 
   setFilter(status: string): void {
     this.activeFilter = status;
+    this.selectedAppointment = null;
   }
 
   getFilterCount(status: string): number {
@@ -108,49 +137,33 @@ export class AppointmentListComponent implements OnInit {
     return this.appointments.filter(apt => apt.status === status).length;
   }
 
-  runPrimaryAction(appointment: Appointment): void {
-    const action = this.getPrimaryAction(appointment);
-    if (!action) return;
-
-    if (action.key === 'confirm') this.confirmAppointment(appointment.id);
-    if (action.key === 'start') this.startAppointment(appointment.id);
-    if (action.key === 'complete') this.completeAppointment(appointment.id);
-  }
-
-  onSwipeLeft(appointment: Appointment): void {
-    this.runPrimaryAction(appointment);
-  }
-
-  onSwipeRight(appointment: Appointment): void {
-    this.router.navigate(['/appointments', appointment.id]);
-  }
-
-  getPrimaryAction(appointment: Appointment): PrimaryAction | null {
-    switch (appointment.status) {
-      case 'PENDING':
-        return { key: 'confirm', label: 'Planifier', btnClass: 'btn btn-sm btn-primary' };
-      case 'CONFIRMED':
-        return { key: 'start', label: 'Démarrer', btnClass: 'btn btn-sm btn-primary' };
-      case 'IN_PROGRESS':
-        return { key: 'complete', label: 'Clôturer', btnClass: 'btn btn-sm btn-success' };
-      default:
-        return null;
+  getPrimaryAction(apt: Appointment): PrimaryAction | null {
+    switch (apt.status) {
+      case 'PENDING':    return { key: 'confirm',  label: 'Planifier', btnClass: 'btn btn-sm btn-primary' };
+      case 'CONFIRMED':  return { key: 'start',    label: 'Démarrer',  btnClass: 'btn btn-sm btn-primary' };
+      case 'IN_PROGRESS':return { key: 'complete', label: 'Clôturer',  btnClass: 'btn btn-sm btn-success' };
+      default:           return null;
     }
   }
 
-  canCreateRepairOrder(appointment: Appointment): boolean {
-    return (appointment.status === 'CONFIRMED' || appointment.status === 'IN_PROGRESS' || appointment.status === 'COMPLETED')
-      && !appointment.linkedRepairOrderId;
+  runPrimaryAction(apt: Appointment): void {
+    const action = this.getPrimaryAction(apt);
+    if (!action) return;
+    if (action.key === 'confirm')  this.confirmAppointment(apt.id);
+    if (action.key === 'start')    this.startAppointment(apt.id);
+    if (action.key === 'complete') this.completeAppointment(apt.id);
+  }
+
+  canCreateRepairOrder(apt: Appointment): boolean {
+    return (apt.status === 'CONFIRMED' || apt.status === 'IN_PROGRESS' || apt.status === 'COMPLETED')
+      && !apt.linkedRepairOrderId;
   }
 
   confirmAppointment(id: string): void {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
     this.appointmentService.confirmAppointment(garageId, id).subscribe({
-      next: () => {
-        this.toastService.success('Rendez-vous planifié');
-        this.loadAppointments();
-      },
+      next: () => { this.toastService.success('Rendez-vous planifié'); this.loadAppointments(); },
       error: () => this.toastService.error('Erreur lors de la confirmation')
     });
   }
@@ -159,10 +172,7 @@ export class AppointmentListComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
     this.appointmentService.startAppointment(garageId, id).subscribe({
-      next: () => {
-        this.toastService.success('Intervention démarrée');
-        this.loadAppointments();
-      },
+      next: () => { this.toastService.success('Intervention démarrée'); this.loadAppointments(); },
       error: () => this.toastService.error('Erreur lors du démarrage')
     });
   }
@@ -171,10 +181,7 @@ export class AppointmentListComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
     this.appointmentService.completeAppointment(garageId, id).subscribe({
-      next: () => {
-        this.toastService.success('Intervention clôturée');
-        this.loadAppointments();
-      },
+      next: () => { this.toastService.success('Intervention clôturée'); this.loadAppointments(); },
       error: () => this.toastService.error('Erreur lors de la complétion')
     });
   }
@@ -186,36 +193,31 @@ export class AppointmentListComponent implements OnInit {
     this.appointmentService.cancelAppointment(garageId, id).subscribe({
       next: () => {
         this.toastService.info('Rendez-vous annulé');
+        if (this.selectedAppointment?.id === id) this.selectedAppointment = null;
         this.loadAppointments();
       },
       error: () => this.toastService.error('Erreur lors de l\'annulation')
     });
   }
 
-  createRepairOrder(appointmentId: string): void {
+  createRepairOrder(apt: Appointment, event: Event): void {
+    event.stopPropagation();
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
-    this.creatingRO[appointmentId] = true;
-    this.repairOrderService.createFromAppointment(garageId, appointmentId).subscribe({
+    this.creatingRO[apt.id] = true;
+    this.repairOrderService.createFromAppointment(garageId, apt.id).subscribe({
       next: (ro) => {
-        this.toastService.success('Ordre de réparation créé ! 🔧');
-        window.location.href = '/repair-orders/' + ro.id;
+        this.toastService.success('Ordre de réparation créé !');
+        this.router.navigate(['/repair-orders', ro.id]);
       },
       error: () => {
-        this.creatingRO[appointmentId] = false;
+        this.creatingRO[apt.id] = false;
         this.toastService.error('Erreur lors de la création de l\'OR');
       }
     });
   }
 
   getStatusLabel(status: string): string {
-    const labels: Record<string, string> = {
-      PENDING: 'À traiter',
-      CONFIRMED: 'Planifié',
-      IN_PROGRESS: 'En atelier',
-      COMPLETED: 'Terminé',
-      CANCELLED: 'Annulé'
-    };
-    return labels[status] || status;
+    return this.statusLabels[status] || status;
   }
 }
