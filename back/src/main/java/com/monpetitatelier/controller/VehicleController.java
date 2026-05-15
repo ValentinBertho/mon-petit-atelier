@@ -45,6 +45,15 @@ public class VehicleController {
         return ResponseEntity.ok(responses);
     }
 
+    @GetMapping("/search")
+    public ResponseEntity<List<VehicleResponse>> searchVehicles(
+            @PathVariable UUID garageId,
+            @RequestParam(name = "plate", required = false, defaultValue = "") String plate) {
+        if (plate.isBlank()) return ResponseEntity.ok(List.of());
+        List<Vehicle> vehicles = vehicleService.searchByPlate(garageId, plate);
+        return ResponseEntity.ok(vehicles.stream().map(this::mapToResponse).collect(Collectors.toList()));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<VehicleResponse> getVehicle(@PathVariable UUID garageId, @PathVariable UUID id) {
         Vehicle vehicle = vehicleService.getVehicleById(id, garageId);

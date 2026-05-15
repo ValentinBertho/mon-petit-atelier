@@ -163,6 +163,10 @@ public class VehicleService {
         return vehicleRepository.findArchivedByGarageId(garageId);
     }
 
+    public List<Vehicle> searchByPlate(UUID garageId, String plate) {
+        return vehicleRepository.findByGarageIdAndPlateContaining(garageId, plate);
+    }
+
     @Transactional
     public void hardDeleteVehicle(UUID id, UUID garageId) {
         Vehicle vehicle = vehicleRepository.findByIdAndGarageId(id, garageId)

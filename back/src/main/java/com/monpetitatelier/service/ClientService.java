@@ -119,7 +119,7 @@ public class ClientService {
     }
 
     public List<Client> searchClients(UUID garageId, String query) {
-        return clientRepository.findByGarageIdAndLastNameContainingIgnoreCase(garageId, query);
+        return clientRepository.searchByMultipleFields(garageId, query);
     }
 
     @Transactional

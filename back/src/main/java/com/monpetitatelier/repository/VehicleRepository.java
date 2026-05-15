@@ -39,6 +39,11 @@ public interface VehicleRepository extends JpaRepository<Vehicle, UUID> {
     @Query("SELECT v FROM Vehicle v WHERE v.garage.id = :garageId AND v.archived = true ORDER BY v.archivedAt DESC")
     List<Vehicle> findArchivedByGarageId(@Param("garageId") UUID garageId);
 
+    @Query("SELECT v FROM Vehicle v WHERE v.garage.id = :garageId AND v.archived = false AND " +
+           "REPLACE(REPLACE(UPPER(v.registrationNumber), '-', ''), ' ', '') LIKE " +
+           "CONCAT('%', REPLACE(REPLACE(UPPER(:plate), '-', ''), ' ', ''), '%')")
+    List<Vehicle> findByGarageIdAndPlateContaining(@Param("garageId") UUID garageId, @Param("plate") String plate);
+
     /** Vehicles with MOT date exactly on the target date (for CT reminder). */
     @Query("SELECT v FROM Vehicle v WHERE v.archived = false AND v.nextMotDate = :targetDate AND v.client IS NOT NULL")
     List<Vehicle> findByNextMotDate(@Param("targetDate") LocalDate targetDate);

@@ -1,33 +1,23 @@
-import { Component, inject, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterLink, Router } from '@angular/router';
-import { DashboardService, DayOverview, DayOverviewAppointment } from '../../core/services/dashboard.service';
+import { DashboardService, DayOverview, DayOverviewAppointment, DayOverviewRepairOrder } from '../../core/services/dashboard.service';
 import { AuthService } from '../../core/services/auth.service';
 import { GarageService } from '../../core/services/garage.service';
+import { VehicleService } from '../../core/services/vehicle.service';
 import { AppointmentService } from '../../core/services/appointment.service';
 import { DashboardStats } from '../../core/models/dashboard.model';
 import { AuthResponse } from '../../core/models/user.model';
 import { ReminderItem, ReminderService } from '../../core/services/reminder.service';
-import {
-  SpinnerComponent,
-  EmptyStateComponent,
-  BadgeComponent,
-  SparklineComponent,
-} from '../../shared/components';
+import { SpinnerComponent, EmptyStateComponent, BadgeComponent } from '../../shared/components';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [
-    CommonModule,
-    RouterLink,
-    SpinnerComponent,
-    EmptyStateComponent,
-    BadgeComponent,
-    SparklineComponent,
-  ],
+  imports: [CommonModule, FormsModule, RouterLink, SpinnerComponent, EmptyStateComponent, BadgeComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss'
 })
@@ -37,6 +27,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private garageService = inject(GarageService);
   private reminderService = inject(ReminderService);
   private appointmentService = inject(AppointmentService);
+  private vehicleService = inject(VehicleService);
   private router = inject(Router);
 
   private readonly destroy$ = new Subject<void>();
@@ -49,8 +40,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
   reminders: ReminderItem[] = [];
   sendingReminders = false;
 
-  // Placeholder sparkline data until backend exposes weekly revenue endpoint
-  weeklySparkData = [28, 32, 24, 40, 36, 44, 42, 52, 48, 60];
+  // Accueil rapide
+  quickOROpen = false;
+  quickPlate = '';
+  quickSearching = false;
+  quickResult: { clientId: string; vehicleId: string; clientName: string; vehicleLabel: string } | null = null;
+  quickNotFound = false;
 
   ngOnDestroy(): void {
     this.destroy$.next();
@@ -117,54 +112,113 @@ export class DashboardComponent implements OnInit, OnDestroy {
     if (!garageId) return;
     this.sendingReminders = true;
     this.reminderService.dispatch(garageId).pipe(takeUntil(this.destroy$)).subscribe({
-      next: () => {
-        this.sendingReminders = false;
-        this.loadReminderPreview();
-      },
+      next: () => { this.sendingReminders = false; this.loadReminderPreview(); },
       error: () => this.sendingReminders = false
     });
   }
 
-  // ── Date helpers ────────────────────────────────────────────────────
+  // ── KPI getters ──────────────────────────────────────────────────────────
 
-  getDayNumber(): string {
-    return new Date().getDate().toString();
+  get activeORsCount(): number {
+    return this.dayOverview?.activeRepairOrders?.filter(or => ['IN_PROGRESS', 'OPEN'].includes(or.status)).length ?? 0;
   }
 
-  getMonthLabel(): string {
-    const d = new Date();
-    return d.toLocaleDateString('fr-FR', { month: 'long' }) + ' ' + d.getFullYear();
+  get waitingPartsCount(): number {
+    return this.dayOverview?.activeRepairOrders?.filter(or => or.status === 'WAITING_PARTS').length ?? 0;
   }
 
-  getWeekDayLabel(): string {
-    return new Date().toLocaleDateString('fr-FR', { weekday: 'long' });
+  get waitingPartsORs(): DayOverviewRepairOrder[] {
+    return this.dayOverview?.activeRepairOrders?.filter(or => or.status === 'WAITING_PARTS') ?? [];
   }
 
-  getWeekNumber(): number {
-    const d = new Date();
-    d.setHours(0, 0, 0, 0);
-    d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7));
-    const week1 = new Date(d.getFullYear(), 0, 4);
-    return 1 + Math.round(((d.getTime() - week1.getTime()) / 86400000 - 3 + ((week1.getDay() + 6) % 7)) / 7);
+  get todayAppointments(): DayOverviewAppointment[] {
+    return this.dayOverview?.appointments?.filter(a => a.status !== 'CANCELLED') ?? [];
   }
 
-  getTodayFormatted(): string {
-    return new Date().toLocaleDateString('fr-FR', {
-      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+  get nextAppointment(): DayOverviewAppointment | null {
+    const now = new Date();
+    const upcoming = this.todayAppointments
+      .filter(a => ['PENDING', 'CONFIRMED'].includes(a.status) && new Date(a.startTime) >= now)
+      .sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime());
+    return upcoming[0] ?? null;
+  }
+
+  // ── Accueil rapide ───────────────────────────────────────────────────────
+
+  openQuickOR(): void {
+    this.quickOROpen = true;
+    this.quickPlate = '';
+    this.quickResult = null;
+    this.quickNotFound = false;
+    this.quickSearching = false;
+  }
+
+  closeQuickOR(): void {
+    this.quickOROpen = false;
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.quickOROpen) this.quickOROpen = false;
+  }
+
+  searchByPlate(): void {
+    const plate = this.quickPlate.trim();
+    if (!plate) return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.quickSearching = true;
+    this.quickResult = null;
+    this.quickNotFound = false;
+    this.vehicleService.searchByPlate(garageId, plate).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (vehicles) => {
+        this.quickSearching = false;
+        if (vehicles.length > 0) {
+          const v = vehicles[0];
+          this.quickResult = {
+            clientId: v.clientId,
+            vehicleId: v.id,
+            clientName: v.clientFullName ?? 'Client',
+            vehicleLabel: [v.registrationNumber, v.brand, v.model].filter(Boolean).join(' — ')
+          };
+        } else {
+          this.quickNotFound = true;
+        }
+      },
+      error: () => { this.quickSearching = false; this.quickNotFound = true; }
     });
   }
 
-  // ── User helpers ─────────────────────────────────────────────────────
-
-  getUserFirstName(): string {
-    return this.currentUser?.firstName ?? '';
+  navigateToNewOR(clientId?: string, vehicleId?: string): void {
+    const params: any = {};
+    if (clientId) params['clientId'] = clientId;
+    if (vehicleId) params['vehicleId'] = vehicleId;
+    this.quickOROpen = false;
+    this.router.navigate(['/repair-orders/new'], { queryParams: params });
   }
 
-  getUserInitials(): string {
-    const u = this.currentUser;
-    if (!u) return '?';
-    return ((u.firstName?.[0] ?? '') + (u.lastName?.[0] ?? '')).toUpperCase() || '?';
+  // ── In-progress appointments ─────────────────────────────────────────────
+
+  get inProgressAppointments(): DayOverviewAppointment[] {
+    return this.dayOverview?.appointments?.filter(a => a.status === 'IN_PROGRESS') || [];
   }
+
+  terminateAppointment(id: string): void {
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.appointmentService.completeAppointment(garageId, id).pipe(takeUntil(this.destroy$)).subscribe({
+      next: () => this.loadDayOverview(),
+      error: () => {}
+    });
+  }
+
+  // ── Helpers ──────────────────────────────────────────────────────────────
+
+  getTodayFormatted(): string {
+    return new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  getUserFirstName(): string { return this.currentUser?.firstName ?? ''; }
 
   getInitials(name: string): string {
     if (!name?.trim()) return '?';
@@ -173,8 +227,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
       ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
       : name.substring(0, 2).toUpperCase();
   }
-
-  // ── Appointment helpers ──────────────────────────────────────────────
 
   formatTime(dateStr: string): string {
     return new Date(dateStr).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
@@ -202,62 +254,30 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   getStatusLabel(status: string): string {
     const labels: Record<string, string> = {
-      'PENDING': 'En attente',
-      'CONFIRMED': 'Confirmé',
-      'IN_PROGRESS': 'En cours',
-      'COMPLETED': 'Terminé',
-      'CANCELLED': 'Annulé'
+      'PENDING': 'En attente', 'CONFIRMED': 'Confirmé', 'IN_PROGRESS': 'En cours',
+      'COMPLETED': 'Terminé', 'CANCELLED': 'Annulé'
     };
     return labels[status] || status;
   }
 
-  // ── Repair order helpers ─────────────────────────────────────────────
-
   getRepairStep(status: string): string {
     const map: Record<string, string> = {
-      'OPEN': 'En attente',
-      'IN_PROGRESS': 'En cours',
-      'WAITING_PARTS': 'Pièce attendue',
-      'COMPLETED': 'Terminé',
-      'CANCELLED': 'Annulé',
+      'OPEN': 'En attente', 'IN_PROGRESS': 'En cours', 'WAITING_PARTS': 'Pièces attendues',
+      'COMPLETED': 'Terminé', 'CANCELLED': 'Annulé',
     };
     return map[status] ?? status;
   }
 
   getRepairProgress(status: string): number {
     const map: Record<string, number> = {
-      'OPEN': 8,
-      'IN_PROGRESS': 62,
-      'WAITING_PARTS': 35,
-      'COMPLETED': 100,
-      'CANCELLED': 0,
+      'OPEN': 8, 'IN_PROGRESS': 62, 'WAITING_PARTS': 35, 'COMPLETED': 100, 'CANCELLED': 0,
     };
     return map[status] ?? 50;
   }
 
-  isWaiting(status: string): boolean {
-    return status === 'WAITING_PARTS';
-  }
-
-  // ── In-progress appointments ─────────────────────────────────────────────
-  get inProgressAppointments(): DayOverviewAppointment[] {
-    return this.dayOverview?.appointments?.filter(a => a.status === 'IN_PROGRESS') || [];
-  }
-
-  terminateAppointment(id: string): void {
-    const garageId = this.authService.getGarageId();
-    if (!garageId) return;
-    this.appointmentService.completeAppointment(garageId, id).pipe(takeUntil(this.destroy$)).subscribe({
-      next: () => this.loadDayOverview(),
-      error: () => {}
-    });
-  }
-
-  // ── Finance helpers ─────────────────────────────────────────────────
+  isWaiting(status: string): boolean { return status === 'WAITING_PARTS'; }
 
   formatCurrency(amount: number): string {
-    return new Intl.NumberFormat('fr-FR', {
-      style: 'currency', currency: 'EUR', maximumFractionDigits: 0
-    }).format(amount ?? 0);
+    return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(amount ?? 0);
   }
 }

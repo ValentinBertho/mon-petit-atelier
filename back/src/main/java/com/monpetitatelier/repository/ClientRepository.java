@@ -36,6 +36,20 @@ public interface ClientRepository extends JpaRepository<Client, UUID>, JpaSpecif
     List<Client> findByGarageIdAndLastNameContainingIgnoreCase(@Param("garageId") UUID garageId,
                                                                 @Param("lastName") String lastName);
 
+    @Query("SELECT DISTINCT c FROM Client c JOIN c.garages g " +
+           "LEFT JOIN c.vehicles v " +
+           "WHERE g.id = :garageId " +
+           "AND NOT EXISTS (SELECT ag FROM c.archivedByGarages ag WHERE ag.id = :garageId) " +
+           "AND (" +
+           "  LOWER(c.lastName) LIKE LOWER(CONCAT('%', :query, '%')) " +
+           "  OR LOWER(c.firstName) LIKE LOWER(CONCAT('%', :query, '%')) " +
+           "  OR LOWER(c.email) LIKE LOWER(CONCAT('%', :query, '%')) " +
+           "  OR c.phone LIKE CONCAT('%', :query, '%') " +
+           "  OR REPLACE(REPLACE(UPPER(v.registrationNumber), '-', ''), ' ', '') LIKE CONCAT('%', REPLACE(REPLACE(UPPER(:query), '-', ''), ' ', ''), '%')" +
+           ") " +
+           "ORDER BY c.lastName, c.firstName")
+    List<Client> searchByMultipleFields(@Param("garageId") UUID garageId, @Param("query") String query);
+
     Optional<Client> findByUserId(UUID userId);
 
     @Modifying

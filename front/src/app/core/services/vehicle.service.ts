@@ -45,4 +45,9 @@ export class VehicleService {
   getArchivedVehicles(garageId: string): Observable<Vehicle[]> {
     return this.http.get<Vehicle[]>(`${this.apiUrl}/garages/${garageId}/vehicles/archived`);
   }
+
+  searchByPlate(garageId: string, plate: string): Observable<Vehicle[]> {
+    const params = new HttpParams().set('plate', plate);
+    return this.http.get<Vehicle[]>(`${this.apiUrl}/garages/${garageId}/vehicles/search`, { params });
+  }
 }
