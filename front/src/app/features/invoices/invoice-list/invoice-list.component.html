@@ -1,161 +1,283 @@
-<div class="page-header">
-  <div>
-    <h1>💰 Factures</h1>
-    <p class="subtitle">Gérez vos factures et suivez les paiements</p>
-  </div>
-  <div class="page-header-actions">
-    <a routerLink="/invoices/new" class="btn btn-primary">+ Nouvelle facture</a>
-    <div class="export-controls hide-mobile">
-      <input type="date" class="form-control form-control-sm" [(ngModel)]="exportFrom" title="Du" style="width:140px;" />
-      <input type="date" class="form-control form-control-sm" [(ngModel)]="exportTo" title="Au" style="width:140px;" />
-      <button class="btn btn-secondary" (click)="exportJournal()">Export CSV</button>
-    </div>
-  </div>
-</div>
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     CRM Split-View Factures
+     ═══════════════════════════════════════════════════════════════════════════ -->
 
-<!-- Status filter tabs -->
-<div class="status-tabs">
-  @for (tab of statusTabs; track tab.value) {
-    <button
-      class="status-tab"
-      [class.active]="activeFilter === tab.value"
-      (click)="setFilter(tab.value)">
-      {{ tab.label }}
-      <span class="tab-count">{{ getFilterCount(tab.value) }}</span>
-    </button>
-  }
-</div>
+<div class="crm-root">
 
-<!-- Search bar -->
-<div class="search-bar">
-  <div class="search-input">
-    <input
-      type="text"
-      class="form-control"
-      placeholder="Rechercher par numero ou client..."
-      [(ngModel)]="searchQuery" />
-  </div>
-</div>
-
-<!-- Loading state -->
-@if (loading) {
-  <app-spinner [center]="true" message="Chargement des factures..."></app-spinner>
-}
-
-<!-- Content -->
-@if (!loading) {
-  @if (filteredInvoices.length > 0) {
-
-    <!-- ── Mobile card list (< 768 px) ─────────────────────────────── -->
-    <div class="inv-list-mobile">
-      @for (inv of filteredInvoices; track inv.id) {
-        <div class="inv-card">
-          <a [routerLink]="['/invoices', inv.id]" class="inv-card-main">
-            <div class="inv-card-top">
-              <span class="inv-number" [class.credit-note-link]="inv.type === 'CREDIT_NOTE'">{{ inv.invoiceNumber || '— Brouillon' }}</span>
-              <app-badge [status]="inv.type === 'CREDIT_NOTE' ? 'CREDIT_NOTE' : inv.status">{{ inv.type === 'CREDIT_NOTE' ? 'Avoir' : getStatusLabel(inv.status) }}</app-badge>
-            </div>
-            <div class="inv-client">{{ inv.clientFullName }}</div>
-            <div class="inv-card-meta">
-              <span class="inv-dates">Éch. {{ inv.dueDate | date:'dd/MM/yyyy' }}</span>
-              <span class="inv-amount">{{ inv.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</span>
-            </div>
-          </a>
-          <div class="inv-card-actions">
-            <a [routerLink]="['/invoices', inv.id]" class="btn btn-sm btn-ghost">Voir</a>
-            @if (inv.status === 'ISSUED' || inv.status === 'OVERDUE') {
-              <button class="btn btn-sm btn-success" (click)="updateStatus(inv.id, 'PAID')">Marquer payée</button>
-            }
-          </div>
-        </div>
+  <!-- ── Top bar ────────────────────────────────────────────────────────────── -->
+  <div class="crm-topbar">
+    <div class="crm-topbar__left">
+      <h1 class="crm-title">Factures</h1>
+      @if (!loading && totalElements > 0) {
+        <span class="crm-count label-eyebrow">{{ totalElements }} factures</span>
       }
     </div>
-
-    <!-- ── Desktop table (≥ 768 px) ────────────────────────────────── -->
-    <div class="inv-list-desktop">
-      <div class="table-container">
-        <table>
-          <thead>
-            <tr>
-              <th>N. Facture</th>
-              <th>Statut</th>
-              <th>Client</th>
-              <th>Date émission</th>
-              <th>Échéance</th>
-              <th class="text-right">Total HT</th>
-              <th class="text-right">Total TTC</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (inv of filteredInvoices; track inv.id) {
-              <tr>
-                <td>
-                  <a [routerLink]="['/invoices', inv.id]" class="invoice-number-link" [class.credit-note-link]="inv.type === 'CREDIT_NOTE'">
-                    {{ inv.invoiceNumber || '— Brouillon' }}
-                  </a>
-                </td>
-                <td>
-                  <app-badge [status]="inv.type === 'CREDIT_NOTE' ? 'CREDIT_NOTE' : inv.status">{{ inv.type === 'CREDIT_NOTE' ? 'Avoir' : getStatusLabel(inv.status) }}</app-badge>
-                </td>
-                <td class="client-cell">{{ inv.clientFullName }}</td>
-                <td class="text-secondary">{{ inv.issueDate | date:'dd/MM/yyyy' }}</td>
-                <td class="text-secondary">{{ inv.dueDate | date:'dd/MM/yyyy' }}</td>
-                <td class="text-right">{{ inv.totalHt | currency:'EUR':'symbol':'1.2-2' }}</td>
-                <td class="text-right font-semibold">{{ inv.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</td>
-                <td>
-                  <div class="actions-cell">
-                    <a [routerLink]="['/invoices', inv.id]" class="btn btn-sm btn-ghost">Voir</a>
-                    @if (inv.status === 'ISSUED' || inv.status === 'OVERDUE') {
-                      <button class="btn btn-sm btn-success" (click)="updateStatus(inv.id, 'PAID')">Marquer payée</button>
-                    }
-                  </div>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+    <div class="crm-topbar__right">
+      <div class="export-controls hide-mobile">
+        <input type="date" class="form-control form-control-sm" [(ngModel)]="exportFrom" title="Du" />
+        <input type="date" class="form-control form-control-sm" [(ngModel)]="exportTo" title="Au" />
+        <button class="btn btn-sm btn-ghost" (click)="exportJournal()">Export CSV</button>
       </div>
+      <a routerLink="/invoices/new" class="btn btn-sm btn-primary">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        Nouvelle facture
+      </a>
     </div>
+  </div>
 
-    <!-- Pagination -->
-    @if (totalPages > 1) {
-      <div class="pagination">
-        <button (click)="goToPage(0)" [disabled]="page === 0">
-          &laquo;
-        </button>
-        <button (click)="goToPage(page - 1)" [disabled]="page === 0">
-          &lsaquo;
-        </button>
-        @for (p of pages; track p) {
-          <button [class.active]="p === page" (click)="goToPage(p)">
-            {{ p + 1 }}
-          </button>
-        }
-        <button (click)="goToPage(page + 1)" [disabled]="page >= totalPages - 1">
-          &rsaquo;
-        </button>
-        <button (click)="goToPage(totalPages - 1)" [disabled]="page >= totalPages - 1">
-          &raquo;
-        </button>
-        <span class="pagination-info">
-          {{ totalElements }} resultat(s)
-        </span>
-      </div>
+  <!-- ── Status tabs ────────────────────────────────────────────────────────── -->
+  <div class="status-tabs">
+    @for (tab of statusTabs; track tab.value) {
+      <button
+        class="status-tab"
+        [class.active]="activeFilter === tab.value"
+        (click)="setFilter(tab.value)">
+        {{ tab.label }}
+        <span class="tab-count">{{ getFilterCount(tab.value) }}</span>
+      </button>
     }
-  } @else {
-    <app-card>
-      <div class="empty-state">
-        <div class="empty-icon"><span>💰</span></div>
-        <h3>Aucune facture</h3>
-        @if (activeFilter !== 'ALL' || searchQuery) {
-          <p>Aucun résultat pour les filtres sélectionnés.</p>
-          <button class="btn btn-secondary" (click)="activeFilter = 'ALL'; searchQuery = ''">Réinitialiser les filtres</button>
-        } @else {
-          <p>Les factures apparaîtront ici une fois générées.</p>
-          <a routerLink="/invoices/new" class="btn btn-primary" style="margin-top:12px">+ Créer une facture</a>
-        }
-      </div>
-    </app-card>
+  </div>
+
+  <!-- ── Search ─────────────────────────────────────────────────────────────── -->
+  <div class="crm-search">
+    <div class="search-inner">
+      <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input
+        type="text"
+        class="form-control search-input"
+        [(ngModel)]="searchQuery"
+        placeholder="Rechercher par numéro ou client…"
+      />
+    </div>
+  </div>
+
+  <!-- ── Loading ────────────────────────────────────────────────────────────── -->
+  @if (loading) {
+    <app-spinner [center]="true" message="Chargement des factures…"></app-spinner>
   }
-}
+
+  @if (!loading) {
+
+    <div class="crm-body">
+
+      <!-- ── Left: list pane ────────────────────────────────────────────────── -->
+      <div class="crm-list">
+
+        @if (filteredInvoices.length > 0) {
+
+          <!-- Desktop table -->
+          <div class="crm-table-wrap">
+            <table class="crm-table">
+              <thead>
+                <tr>
+                  <th class="col-number">N° Facture</th>
+                  <th class="col-status">Statut</th>
+                  <th class="col-client">Client</th>
+                  <th class="col-date">Émission</th>
+                  <th class="col-date">Échéance</th>
+                  <th class="col-amount text-right">Total TTC</th>
+                  <th class="col-chevron"></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (inv of filteredInvoices; track inv.id) {
+                  <tr
+                    class="crm-row"
+                    [class.crm-row--selected]="selectedInvoice?.id === inv.id"
+                    (click)="selectInvoice(inv)"
+                  >
+                    <td class="col-number">
+                      <span class="doc-number" [class.credit-note]="inv.type === 'CREDIT_NOTE'">
+                        {{ inv.invoiceNumber || '— Brouillon' }}
+                      </span>
+                    </td>
+                    <td class="col-status">
+                      <app-badge [status]="inv.type === 'CREDIT_NOTE' ? 'CREDIT_NOTE' : inv.status">
+                        {{ inv.type === 'CREDIT_NOTE' ? 'Avoir' : getStatusLabel(inv.status) }}
+                      </app-badge>
+                    </td>
+                    <td class="col-client">{{ inv.clientFullName }}</td>
+                    <td class="col-date text-muted">{{ inv.issueDate | date:'dd/MM/yyyy' }}</td>
+                    <td class="col-date text-muted">{{ inv.dueDate | date:'dd/MM/yyyy' }}</td>
+                    <td class="col-amount text-right font-semibold">{{ inv.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</td>
+                    <td class="col-chevron">
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" class="row-chevron">
+                        <polyline points="9 18 15 12 9 6"/>
+                      </svg>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mobile cards -->
+          <div class="mobile-cards">
+            @for (inv of filteredInvoices; track inv.id) {
+              <div class="doc-card" (click)="selectInvoice(inv)">
+                <div class="doc-card-top">
+                  <span class="doc-number" [class.credit-note]="inv.type === 'CREDIT_NOTE'">
+                    {{ inv.invoiceNumber || '— Brouillon' }}
+                  </span>
+                  <app-badge [status]="inv.type === 'CREDIT_NOTE' ? 'CREDIT_NOTE' : inv.status">
+                    {{ inv.type === 'CREDIT_NOTE' ? 'Avoir' : getStatusLabel(inv.status) }}
+                  </app-badge>
+                </div>
+                <div class="doc-card-client">{{ inv.clientFullName }}</div>
+                <div class="doc-card-meta">
+                  <span class="doc-card-sub">Éch. {{ inv.dueDate | date:'dd/MM/yyyy' }}</span>
+                  <span class="doc-card-amount">{{ inv.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</span>
+                </div>
+                <div class="doc-card-actions">
+                  <a [routerLink]="['/invoices', inv.id]" class="btn btn-sm btn-ghost" (click)="$event.stopPropagation()">Voir</a>
+                  @if (inv.status === 'ISSUED' || inv.status === 'OVERDUE') {
+                    <button class="btn btn-sm btn-success" (click)="updateStatus(inv.id, 'PAID'); $event.stopPropagation()">Marquer payée</button>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+
+          <!-- Pagination -->
+          @if (totalPages > 1) {
+            <div class="pagination">
+              <button (click)="goToPage(0)" [disabled]="page === 0">&laquo;</button>
+              <button (click)="goToPage(page - 1)" [disabled]="page === 0">&lsaquo;</button>
+              @for (p of pages; track p) {
+                <button [class.active]="p === page" (click)="goToPage(p)">{{ p + 1 }}</button>
+              }
+              <button (click)="goToPage(page + 1)" [disabled]="page >= totalPages - 1">&rsaquo;</button>
+              <button (click)="goToPage(totalPages - 1)" [disabled]="page >= totalPages - 1">&raquo;</button>
+              <span class="pagination-info">{{ totalElements }} résultat(s)</span>
+            </div>
+          }
+
+        } @else {
+          <app-card>
+            <div class="empty-state">
+              <div class="empty-icon"><span>💰</span></div>
+              <h3>Aucune facture</h3>
+              @if (activeFilter !== 'ALL' || searchQuery) {
+                <p>Aucun résultat pour les filtres sélectionnés.</p>
+                <button class="btn btn-secondary" (click)="activeFilter = 'ALL'; searchQuery = ''">Réinitialiser</button>
+              } @else {
+                <p>Les factures apparaîtront ici une fois générées.</p>
+                <a routerLink="/invoices/new" class="btn btn-primary">Créer une facture</a>
+              }
+            </div>
+          </app-card>
+        }
+
+      </div><!-- /crm-list -->
+
+      <!-- ── Right: detail rail ─────────────────────────────────────────────── -->
+      <aside class="crm-rail" [class.crm-rail--open]="selectedInvoice !== null">
+
+        @if (!selectedInvoice) {
+          <div class="rail-empty">
+            <div class="rail-empty__icon">
+              <svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="var(--ink-4)" stroke-width="1.5">
+                <rect x="8" y="4" width="32" height="40" rx="3"/>
+                <line x1="16" y1="16" x2="32" y2="16"/>
+                <line x1="16" y1="24" x2="32" y2="24"/>
+                <line x1="16" y1="32" x2="24" y2="32"/>
+              </svg>
+            </div>
+            <p class="rail-empty__hint">Sélectionnez une facture<br>pour voir les détails</p>
+          </div>
+        }
+
+        @if (selectedInvoice) {
+          <!-- Rail header -->
+          <div class="rail-header">
+            <button class="rail-close" (click)="closeRail()" aria-label="Fermer">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+            <div class="rail-doc-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="4" y="2" width="16" height="20" rx="2"/>
+                <line x1="8" y1="8" x2="16" y2="8"/>
+                <line x1="8" y1="12" x2="16" y2="12"/>
+                <line x1="8" y1="16" x2="13" y2="16"/>
+              </svg>
+            </div>
+            <div class="rail-doc-info">
+              <h2 class="rail-doc-number">{{ selectedInvoice.invoiceNumber || 'Brouillon' }}</h2>
+              <div class="rail-doc-status">
+                <app-badge [status]="selectedInvoice.type === 'CREDIT_NOTE' ? 'CREDIT_NOTE' : selectedInvoice.status">
+                  {{ selectedInvoice.type === 'CREDIT_NOTE' ? 'Avoir' : getStatusLabel(selectedInvoice.status) }}
+                </app-badge>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rail CTAs -->
+          <div class="rail-cta">
+            <a [routerLink]="['/invoices', selectedInvoice.id]" class="btn btn-sm btn-primary rail-cta-btn">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+              </svg>
+              Ouvrir
+            </a>
+            @if (selectedInvoice.status === 'ISSUED' || selectedInvoice.status === 'OVERDUE') {
+              <button class="btn btn-sm btn-ghost rail-cta-btn" (click)="updateStatus(selectedInvoice.id, 'PAID')">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+                Marquer payée
+              </button>
+            }
+          </div>
+
+          <!-- Section: Infos -->
+          <div class="rail-section">
+            <h3 class="rail-section__title label-eyebrow">Informations</h3>
+            <dl class="rail-dl">
+              <div class="rail-dl-row">
+                <dt>Client</dt>
+                <dd>{{ selectedInvoice.clientFullName }}</dd>
+              </div>
+              @if (selectedInvoice.issueDate) {
+                <div class="rail-dl-row">
+                  <dt>Émise le</dt>
+                  <dd>{{ selectedInvoice.issueDate | date:'dd/MM/yyyy' }}</dd>
+                </div>
+              }
+              @if (selectedInvoice.dueDate) {
+                <div class="rail-dl-row">
+                  <dt>Échéance</dt>
+                  <dd>{{ selectedInvoice.dueDate | date:'dd/MM/yyyy' }}</dd>
+                </div>
+              }
+            </dl>
+          </div>
+
+          <!-- Section: Montants -->
+          <div class="rail-section rail-section--last">
+            <h3 class="rail-section__title label-eyebrow">Montants</h3>
+            <div class="rail-amounts">
+              <div class="rail-amount-row">
+                <span>Total HT</span>
+                <span>{{ selectedInvoice.totalHt | currency:'EUR':'symbol':'1.2-2' }}</span>
+              </div>
+              <div class="rail-amount-row rail-amount-row--total">
+                <span>Total TTC</span>
+                <span class="rail-amount-big">{{ selectedInvoice.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</span>
+              </div>
+            </div>
+          </div>
+
+        }<!-- /selectedInvoice -->
+      </aside><!-- /crm-rail -->
+
+    </div><!-- /crm-body -->
+
+  }<!-- /!loading -->
+
+</div><!-- /crm-root -->

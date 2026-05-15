@@ -1,180 +1,284 @@
-<div class="page-header">
-  <div>
-    <h1>📋 Devis</h1>
-    <p class="subtitle">Gérez vos devis et suivez leur statut</p>
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     CRM Split-View Devis — Desktop : list + rail  |  Mobile : card list
+     ═══════════════════════════════════════════════════════════════════════════ -->
+
+<div class="crm-root">
+
+  <!-- ── Top bar ────────────────────────────────────────────────────────────── -->
+  <div class="crm-topbar">
+    <div class="crm-topbar__left">
+      <h1 class="crm-title">Devis</h1>
+      @if (!loading && totalElements > 0) {
+        <span class="crm-count label-eyebrow">{{ totalElements }} devis</span>
+      }
+    </div>
+    <div class="crm-topbar__right">
+      <a routerLink="/quotes/new" class="btn btn-sm btn-primary">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        Nouveau devis
+      </a>
+    </div>
   </div>
-  <div class="actions">
-    <a routerLink="/quotes/new" class="btn btn-primary">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-        <line x1="12" y1="5" x2="12" y2="19"/>
-        <line x1="5" y1="12" x2="19" y2="12"/>
+
+  <!-- ── Status tabs ────────────────────────────────────────────────────────── -->
+  <div class="status-tabs">
+    @for (tab of statusTabs; track tab.value) {
+      <button
+        class="status-tab"
+        [class.active]="activeFilter === tab.value"
+        (click)="setFilter(tab.value)">
+        {{ tab.label }}
+        <span class="tab-count">{{ getFilterCount(tab.value) }}</span>
+      </button>
+    }
+  </div>
+
+  <!-- ── Search ─────────────────────────────────────────────────────────────── -->
+  <div class="crm-search">
+    <div class="search-inner">
+      <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
       </svg>
-      Nouveau devis
-    </a>
+      <input
+        type="text"
+        class="form-control search-input"
+        [(ngModel)]="searchQuery"
+        placeholder="Rechercher par numéro, client ou véhicule…"
+      />
+    </div>
   </div>
-</div>
 
-<!-- Status filter tabs -->
-<div class="status-tabs">
-  @for (tab of statusTabs; track tab.value) {
-    <button
-      class="status-tab"
-      [class.active]="activeFilter === tab.value"
-      (click)="setFilter(tab.value)">
-      {{ tab.label }}
-      <span class="tab-count">{{ getFilterCount(tab.value) }}</span>
-    </button>
+  <!-- ── Loading ────────────────────────────────────────────────────────────── -->
+  @if (loading) {
+    <app-spinner [center]="true" message="Chargement des devis…"></app-spinner>
   }
-</div>
 
-<!-- Search bar -->
-<div class="search-bar">
-  <div class="search-input">
-    <input
-      type="text"
-      class="form-control"
-      placeholder="Rechercher par numero, client ou vehicule..."
-      [(ngModel)]="searchQuery" />
-  </div>
-</div>
+  @if (!loading) {
 
-<!-- Loading state -->
-@if (loading) {
-  <app-spinner [center]="true" message="Chargement des devis..."></app-spinner>
-}
+    <div class="crm-body">
 
-<!-- Content -->
-@if (!loading) {
-  @if (filteredQuotes.length > 0) {
+      <!-- ── Left: list pane ────────────────────────────────────────────────── -->
+      <div class="crm-list">
 
-    <!-- ── Mobile card list (< 768 px) ─────────────────────────────── -->
-    <div class="q-list-mobile">
-      @for (q of filteredQuotes; track q.id) {
-        <div class="q-card">
-          <a [routerLink]="['/quotes', q.id]" class="q-card-main">
-            <div class="q-card-top">
-              <span class="q-number">{{ q.quoteNumber }}</span>
-              <app-badge [status]="q.status">{{ getStatusLabel(q.status) }}</app-badge>
-            </div>
-            <div class="q-client">{{ q.clientFullName }}</div>
-            <div class="q-card-meta">
-              <span class="q-vehicle">{{ q.vehicleInfo || '—' }}</span>
-              <span class="q-amount">{{ q.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</span>
-            </div>
-          </a>
-          <div class="q-card-actions">
-            <a [routerLink]="['/quotes', q.id]" class="btn btn-sm btn-ghost">Voir</a>
-            @if (q.status === 'DRAFT') {
-              <button class="btn btn-sm btn-primary" (click)="updateStatus(q.id, 'SENT')">Envoyer</button>
+        @if (filteredQuotes.length > 0) {
+
+          <!-- Desktop table -->
+          <div class="crm-table-wrap">
+            <table class="crm-table">
+              <thead>
+                <tr>
+                  <th class="col-number">N° Devis</th>
+                  <th class="col-status">Statut</th>
+                  <th class="col-client">Client</th>
+                  <th class="col-vehicle">Véhicule</th>
+                  <th class="col-date">Valide jusqu'au</th>
+                  <th class="col-amount text-right">Total TTC</th>
+                  <th class="col-chevron"></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (q of filteredQuotes; track q.id) {
+                  <tr
+                    class="crm-row"
+                    [class.crm-row--selected]="selectedQuote?.id === q.id"
+                    (click)="selectQuote(q)"
+                  >
+                    <td class="col-number">
+                      <span class="doc-number">{{ q.quoteNumber }}</span>
+                    </td>
+                    <td class="col-status">
+                      <app-badge [status]="q.status">{{ getStatusLabel(q.status) }}</app-badge>
+                    </td>
+                    <td class="col-client">{{ q.clientFullName }}</td>
+                    <td class="col-vehicle text-muted">{{ q.vehicleInfo || '—' }}</td>
+                    <td class="col-date text-muted">{{ q.validUntil | date:'dd/MM/yyyy' }}</td>
+                    <td class="col-amount text-right font-semibold">{{ q.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</td>
+                    <td class="col-chevron">
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" class="row-chevron">
+                        <polyline points="9 18 15 12 9 6"/>
+                      </svg>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mobile cards -->
+          <div class="mobile-cards">
+            @for (q of filteredQuotes; track q.id) {
+              <div class="doc-card" (click)="selectQuote(q)">
+                <div class="doc-card-top">
+                  <span class="doc-number">{{ q.quoteNumber }}</span>
+                  <app-badge [status]="q.status">{{ getStatusLabel(q.status) }}</app-badge>
+                </div>
+                <div class="doc-card-client">{{ q.clientFullName }}</div>
+                <div class="doc-card-meta">
+                  <span class="doc-card-sub">{{ q.vehicleInfo || '—' }}</span>
+                  <span class="doc-card-amount">{{ q.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</span>
+                </div>
+                <div class="doc-card-actions">
+                  <a [routerLink]="['/quotes', q.id]" class="btn btn-sm btn-ghost" (click)="$event.stopPropagation()">Voir</a>
+                  @if (q.status === 'DRAFT') {
+                    <button class="btn btn-sm btn-primary" (click)="updateStatus(q.id, 'SENT'); $event.stopPropagation()">Envoyer</button>
+                  }
+                  <button class="btn btn-sm btn-secondary" (click)="duplicateQuote(q.id); $event.stopPropagation()">Dupliquer</button>
+                </div>
+              </div>
             }
-            @if (q.status === 'SENT') {
-              <button class="btn btn-sm btn-success" (click)="updateStatus(q.id, 'ACCEPTED')">Accepter</button>
-              <button class="btn btn-sm btn-danger" (click)="updateStatus(q.id, 'REFUSED')">Refuser</button>
+          </div>
+
+          <!-- Pagination -->
+          @if (totalPages > 1) {
+            <div class="pagination">
+              <button (click)="goToPage(0)" [disabled]="page === 0">&laquo;</button>
+              <button (click)="goToPage(page - 1)" [disabled]="page === 0">&lsaquo;</button>
+              @for (p of pages; track p) {
+                <button [class.active]="p === page" (click)="goToPage(p)">{{ p + 1 }}</button>
+              }
+              <button (click)="goToPage(page + 1)" [disabled]="page >= totalPages - 1">&rsaquo;</button>
+              <button (click)="goToPage(totalPages - 1)" [disabled]="page >= totalPages - 1">&raquo;</button>
+              <span class="pagination-info">{{ totalElements }} résultat(s)</span>
+            </div>
+          }
+
+        } @else {
+          <app-card>
+            <div class="empty-state">
+              <div class="empty-icon"><span>📋</span></div>
+              <h3>Aucun devis</h3>
+              @if (activeFilter !== 'ALL' || searchQuery) {
+                <p>Aucun résultat pour les filtres sélectionnés.</p>
+                <button class="btn btn-secondary" (click)="activeFilter = 'ALL'; searchQuery = ''">Réinitialiser</button>
+              } @else {
+                <p>Créez votre premier devis.</p>
+                <a routerLink="/quotes/new" class="btn btn-primary">Créer un devis</a>
+              }
+            </div>
+          </app-card>
+        }
+
+      </div><!-- /crm-list -->
+
+      <!-- ── Right: detail rail ─────────────────────────────────────────────── -->
+      <aside class="crm-rail" [class.crm-rail--open]="selectedQuote !== null">
+
+        @if (!selectedQuote) {
+          <div class="rail-empty">
+            <div class="rail-empty__icon">
+              <svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="var(--ink-4)" stroke-width="1.5">
+                <rect x="8" y="4" width="32" height="40" rx="3"/><line x1="16" y1="16" x2="32" y2="16"/><line x1="16" y1="24" x2="28" y2="24"/>
+              </svg>
+            </div>
+            <p class="rail-empty__hint">Sélectionnez un devis<br>pour voir les détails</p>
+          </div>
+        }
+
+        @if (selectedQuote) {
+          <!-- Rail header -->
+          <div class="rail-header">
+            <button class="rail-close" (click)="closeRail()" aria-label="Fermer">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+            <div class="rail-doc-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="14" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/>
+              </svg>
+            </div>
+            <div class="rail-doc-info">
+              <h2 class="rail-doc-number">{{ selectedQuote.quoteNumber }}</h2>
+              <div class="rail-doc-status">
+                <app-badge [status]="selectedQuote.status">{{ getStatusLabel(selectedQuote.status) }}</app-badge>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rail CTAs -->
+          <div class="rail-cta">
+            <a [routerLink]="['/quotes', selectedQuote.id]" class="btn btn-sm btn-primary rail-cta-btn">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+              </svg>
+              Ouvrir
+            </a>
+            @if (selectedQuote.status === 'DRAFT') {
+              <button class="btn btn-sm btn-ghost rail-cta-btn" (click)="updateStatus(selectedQuote.id, 'SENT')">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                </svg>
+                Envoyer
+              </button>
             }
-            <button class="btn btn-sm btn-secondary" (click)="duplicateQuote(q.id)" title="Dupliquer">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <button class="btn btn-sm btn-ghost rail-cta-btn" (click)="duplicateQuote(selectedQuote.id)">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
               Dupliquer
             </button>
           </div>
-        </div>
-      }
-    </div>
 
-    <!-- ── Desktop table (≥ 768 px) ────────────────────────────────── -->
-    <div class="q-list-desktop">
-      <div class="table-container">
-        <table>
-          <thead>
-            <tr>
-              <th>N. Devis</th>
-              <th>Statut</th>
-              <th>Client</th>
-              <th>Vehicule</th>
-              <th>Valide jusqu'au</th>
-              <th class="text-right">Total HT</th>
-              <th class="text-right">Total TTC</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (q of filteredQuotes; track q.id) {
-              <tr>
-                <td>
-                  <a [routerLink]="['/quotes', q.id]" class="quote-number-link">
-                    {{ q.quoteNumber }}
-                  </a>
-                </td>
-                <td>
-                  <app-badge [status]="q.status">{{ getStatusLabel(q.status) }}</app-badge>
-                </td>
-                <td class="client-cell">{{ q.clientFullName }}</td>
-                <td class="text-secondary">{{ q.vehicleInfo || '-' }}</td>
-                <td class="text-secondary">{{ q.validUntil | date:'dd/MM/yyyy' }}</td>
-                <td class="text-right">{{ q.totalHt | currency:'EUR':'symbol':'1.2-2' }}</td>
-                <td class="text-right font-semibold">{{ q.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</td>
-                <td>
-                  <div class="actions-cell">
-                    <a [routerLink]="['/quotes', q.id]" class="btn btn-sm btn-ghost">Voir</a>
-                    @if (q.status === 'DRAFT') {
-                      <button class="btn btn-sm btn-primary" (click)="updateStatus(q.id, 'SENT')">Envoyer</button>
-                    }
-                    @if (q.status === 'SENT') {
-                      <button class="btn btn-sm btn-success" (click)="updateStatus(q.id, 'ACCEPTED')">Accepter</button>
-                    }
-                    @if (q.status === 'SENT') {
-                      <button class="btn btn-sm btn-danger" (click)="updateStatus(q.id, 'REFUSED')">Refuser</button>
-                    }
-                    <button class="btn btn-sm btn-secondary" (click)="duplicateQuote(q.id)" title="Dupliquer">
-                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                      Dupliquer
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    </div>
+          <!-- Section: Infos -->
+          <div class="rail-section">
+            <h3 class="rail-section__title label-eyebrow">Informations</h3>
+            <dl class="rail-dl">
+              <div class="rail-dl-row">
+                <dt>Client</dt>
+                <dd>{{ selectedQuote.clientFullName }}</dd>
+              </div>
+              @if (selectedQuote.vehicleInfo) {
+                <div class="rail-dl-row">
+                  <dt>Véhicule</dt>
+                  <dd>{{ selectedQuote.vehicleInfo }}</dd>
+                </div>
+              }
+              @if (selectedQuote.validUntil) {
+                <div class="rail-dl-row">
+                  <dt>Valide jusqu'au</dt>
+                  <dd>{{ selectedQuote.validUntil | date:'dd/MM/yyyy' }}</dd>
+                </div>
+              }
+            </dl>
+          </div>
 
-    <!-- Pagination -->
-    @if (totalPages > 1) {
-      <div class="pagination">
-        <button (click)="goToPage(0)" [disabled]="page === 0">
-          &laquo;
-        </button>
-        <button (click)="goToPage(page - 1)" [disabled]="page === 0">
-          &lsaquo;
-        </button>
-        @for (p of pages; track p) {
-          <button [class.active]="p === page" (click)="goToPage(p)">
-            {{ p + 1 }}
-          </button>
-        }
-        <button (click)="goToPage(page + 1)" [disabled]="page >= totalPages - 1">
-          &rsaquo;
-        </button>
-        <button (click)="goToPage(totalPages - 1)" [disabled]="page >= totalPages - 1">
-          &raquo;
-        </button>
-        <span class="pagination-info">
-          {{ totalElements }} resultat(s)
-        </span>
-      </div>
-    }
-  } @else {
-    <app-card>
-      <div class="empty-state">
-        <div class="empty-icon"><span>📋</span></div>
-        <h3>Aucun devis</h3>
-        @if (activeFilter !== 'ALL' || searchQuery) {
-          <p>Aucun résultat pour les filtres sélectionnés.</p>
-          <button class="btn btn-secondary" (click)="activeFilter = 'ALL'; searchQuery = ''">Réinitialiser les filtres</button>
-        } @else {
-          <p>Créez votre premier devis.</p>
-          <a routerLink="/quotes/new" class="btn btn-primary">Créer un devis</a>
-        }
-      </div>
-    </app-card>
-  }
-}
+          <!-- Section: Montants -->
+          <div class="rail-section">
+            <h3 class="rail-section__title label-eyebrow">Montants</h3>
+            <div class="rail-amounts">
+              <div class="rail-amount-row">
+                <span>Total HT</span>
+                <span>{{ selectedQuote.totalHt | currency:'EUR':'symbol':'1.2-2' }}</span>
+              </div>
+              <div class="rail-amount-row rail-amount-row--total">
+                <span>Total TTC</span>
+                <span class="rail-amount-big">{{ selectedQuote.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section: Actions statut -->
+          @if (selectedQuote.status === 'SENT') {
+            <div class="rail-section rail-section--last">
+              <h3 class="rail-section__title label-eyebrow">Changer le statut</h3>
+              <div class="rail-status-actions">
+                <button class="btn btn-sm btn-success" style="flex:1" (click)="updateStatus(selectedQuote.id, 'ACCEPTED')">
+                  Accepter
+                </button>
+                <button class="btn btn-sm btn-danger" style="flex:1" (click)="updateStatus(selectedQuote.id, 'REFUSED')">
+                  Refuser
+                </button>
+              </div>
+            </div>
+          }
+
+        }<!-- /selectedQuote -->
+      </aside><!-- /crm-rail -->
+
+    </div><!-- /crm-body -->
+
+  }<!-- /!loading -->
+
+</div><!-- /crm-root -->

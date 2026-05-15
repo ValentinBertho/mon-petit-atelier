@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -20,7 +20,7 @@ interface StatusTab {
   templateUrl: './quote-list.component.html',
   styleUrl: './quote-list.component.scss'
 })
-export class QuoteListComponent implements OnInit {
+export class QuoteListComponent implements OnInit, OnDestroy {
   private quoteService = inject(QuoteService);
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
@@ -34,6 +34,10 @@ export class QuoteListComponent implements OnInit {
   totalElements = 0;
   activeFilter = 'ALL';
   searchQuery = '';
+
+  // ── CRM split-view ────────────────────────────────────────────────────────
+  selectedQuote: Quote | null = null;
+  isDesktop = false;
 
   statusTabs: StatusTab[] = [
     { label: 'Tous', value: 'ALL' },
@@ -55,7 +59,28 @@ export class QuoteListComponent implements OnInit {
   };
 
   ngOnInit(): void {
+    this.checkViewport();
     this.loadQuotes();
+  }
+
+  ngOnDestroy(): void {}
+
+  @HostListener('window:resize')
+  checkViewport(): void {
+    this.isDesktop = window.innerWidth >= 1024;
+    if (!this.isDesktop) this.selectedQuote = null;
+  }
+
+  selectQuote(q: Quote): void {
+    if (!this.isDesktop) {
+      this.router.navigate(['/quotes', q.id]);
+      return;
+    }
+    this.selectedQuote = this.selectedQuote?.id === q.id ? null : q;
+  }
+
+  closeRail(): void {
+    this.selectedQuote = null;
   }
 
   loadQuotes(): void {

@@ -249,11 +249,6 @@
             [class.is-today]="isToday(day)"
             [class.is-off]="isOffDay(day)"
             [style.height.px]="HOUR_HEIGHT * HOURS.length"
-            cdkDropList
-            [cdkDropListData]="day"
-            (cdkDropListDropped)="onAppointmentDrop($event)"
-            [cdkDropListConnectedTo]="dayIds"
-            [id]="dayIds[di]"
           >
             <!-- Hour lines -->
             @for (h of HOURS; track h; let i = $index) {
@@ -283,8 +278,6 @@
                 [style.top.px]="toY(appt.startTime) + 1"
                 [style.height.px]="getAppointmentHeight(appt)"
                 (click)="selectAppointment(appt)"
-                cdkDrag
-                [cdkDragData]="appt"
                 [attr.aria-label]="appt.serviceName + ' · ' + appt.clientFullName"
               >
                 <span class="wk-appt-time mono">{{ formatTime(appt.startTime) }}</span>
@@ -294,11 +287,6 @@
                 } @else {
                   <span class="wk-appt-service">{{ appt.serviceName }}</span>
                 }
-
-                <div class="wk-appt-preview" *cdkDragPreview>
-                  <span class="wk-appt-time mono">{{ formatTime(appt.startTime) }}</span>
-                  <span class="wk-appt-service">{{ appt.serviceName }}</span>
-                </div>
               </div>
             }
           </div>
