@@ -137,7 +137,7 @@ export class AppointmentNewComponent implements OnInit {
       const d = new Date(base);
       d.setDate(base.getDate() + i);
       d.setHours(0, 0, 0, 0);
-      const dateStr = d.toISOString().split('T')[0];
+      const dateStr = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
       return {
         date:       d,
         dateStr,
@@ -161,7 +161,7 @@ export class AppointmentNewComponent implements OnInit {
   // ── Lifecycle ─────────────────────────────────────────────────────────────
   ngOnInit(): void {
     const today   = new Date();
-    this.minDate  = today.toISOString().split('T')[0];
+    this.minDate  = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
 
     this.form = this.fb.group({
       serviceId:   ['', Validators.required],

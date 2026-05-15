@@ -47,6 +47,7 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
   selectedTemplateId = '';
   tvaOptions: number[] = [20, 10, 5.5, 0];
   defaultTvaRate = 20;
+  laborTvaRate = 20;
   saving = false;
   error = '';
   lineTypes = ['PART', 'LABOR', 'OTHER'];
@@ -144,7 +145,7 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
     this.repairOrderService.getRepairOrder(garageId, repairOrderId).pipe(takeUntil(this.destroy$)).subscribe({
       next: (ro) => {
         let laborHours = ro.laborHours || 0; let hourlyRate = ro.hourlyRate || 45; const nonLaborLines = [] as any[];
-        ro.lines?.forEach((line) => { if (line.lineType === 'LABOR') { laborHours = line.quantity || 0; hourlyRate = line.unitPrice || 45; } else nonLaborLines.push(line); });
+        ro.lines?.forEach((line) => { if (line.lineType === 'LABOR') { laborHours = line.quantity || 0; hourlyRate = line.unitPrice || 45; this.laborTvaRate = line.tvaRate ?? this.defaultTvaRate; } else nonLaborLines.push(line); });
         this.form.patchValue({ clientId: ro.clientId, vehicleId: ro.vehicleId || '', description: ro.description || '', notes: ro.notes || '', laborHours, hourlyRate, mechanicId: ro.mechanicId || '', mileageAtEntry: ro.mileageAtEntry || null, nextMotDate: ro.nextMotDate || null, nextServiceDate: ro.nextServiceDate || null });
         if (ro.clientId) {
           this.clientMode = 'existing';
@@ -232,7 +233,8 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
   getTotalLinesHt(): number { return this.lines.controls.reduce((s,_,i)=>s+this.getLineHt(i),0); }
   getTotalLinesTtc(): number { return this.lines.controls.reduce((s,_,i)=>s+this.getLineTtc(i),0); }
   getTotalLinesTva(): number { return this.getTotalLinesTtc()-this.getTotalLinesHt(); }
-  getGrandTotal(): number { return this.getTotalLabor()+this.getTotalLinesTtc(); }
+  getTotalLaborTtc(): number { return this.getTotalLabor() * (1 + this.laborTvaRate / 100); }
+  getGrandTotal(): number { return this.getTotalLaborTtc() + this.getTotalLinesTtc(); }
 
   onSubmit(): void {
     if (this.clientMode === 'new' && this.newClientForm.invalid) { this.newClientForm.markAllAsTouched(); return; }
@@ -271,7 +273,7 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
 
   private saveRepairOrder(garageId: string): void {
     const formValue = { ...this.form.value };
-    if ((formValue.laborHours || 0) > 0) formValue.lines = [...(formValue.lines || []), { description: 'Main d\'oeuvre', quantity: formValue.laborHours, unitPrice: formValue.hourlyRate || 0, tvaRate: this.defaultTvaRate, lineType: 'LABOR' }];
+    if ((formValue.laborHours || 0) > 0) formValue.lines = [...(formValue.lines || []), { description: 'Main d\'oeuvre', quantity: formValue.laborHours, unitPrice: formValue.hourlyRate || 0, tvaRate: this.laborTvaRate, lineType: 'LABOR' }];
     const obs = this.isEditMode && this.repairOrderId ? this.repairOrderService.updateRepairOrder(garageId, this.repairOrderId, formValue) : this.repairOrderService.createRepairOrder(garageId, formValue);
     obs.pipe(takeUntil(this.destroy$)).subscribe({ next: (ro) => { localStorage.removeItem(this.DRAFT_KEY); this.toastService.success(this.isEditMode ? 'Ordre de réparation mis à jour.' : 'Ordre de réparation créé.'); this.router.navigate(['/repair-orders', ro.id]); }, error: (err) => { this.saving = false; this.error = err.error?.message || 'Une erreur est survenue.'; this.toastService.error(err.error?.message || 'Une erreur est survenue.'); } });
   }

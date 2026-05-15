@@ -235,12 +235,18 @@
             <span class="input-addon-text">€/h</span>
           </div>
         </div>
+        <div class="form-group">
+          <label for="laborTvaRate">TVA M.O.</label>
+          <select id="laborTvaRate" class="form-control" [(ngModel)]="laborTvaRate" [ngModelOptions]="{standalone: true}">
+            <option *ngFor="let r of tvaOptions" [value]="r">{{ r }}%</option>
+          </select>
+        </div>
       </div>
 
       <div class="labor-summary" *ngIf="getTotalLabor() > 0">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-        <span>Sous-total main d'œuvre</span>
-        <strong>{{ getTotalLabor() | number:'1.2-2' }} €</strong>
+        <span>M.O. HT {{ getTotalLabor() | number:'1.2-2' }} € — TTC</span>
+        <strong>{{ getTotalLaborTtc() | number:'1.2-2' }} €</strong>
       </div>
     </div>
 
