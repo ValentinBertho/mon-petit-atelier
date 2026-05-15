@@ -36,8 +36,8 @@ server:
 app:
   jwt:
     secret: ${JWT_SECRET:default-dev-secret-key-change-in-production-min-256-bits-long!!}
-    expiration-ms: 2592000000        # 30 jours
-    refresh-expiration-ms: 2592000000 # 30 jours
+    expiration-ms: 3600000          # 1h
+    refresh-expiration-ms: 604800000 # 7j
   encryption:
     # AES-256 key for sensitive fields at rest (VIN, plate, IBAN, BIC).
     # Must be exactly 64 hex characters (256 bits). Generate with: openssl rand -hex 32

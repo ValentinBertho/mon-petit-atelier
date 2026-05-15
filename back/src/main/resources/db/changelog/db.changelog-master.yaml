@@ -98,3 +98,5 @@ databaseChangeLog:
       file: db/changelog/changes/040-invoice-sequences-legal-form-indexes.yaml
   - include:
       file: db/changelog/changes/041-consent-history-and-indexes.yaml
+  - include:
+      file: db/changelog/changes/042-quote-sequences.yaml

@@ -10,6 +10,7 @@ import com.monpetitatelier.repository.UserRepository;
 import com.monpetitatelier.service.EmailService;
 import com.monpetitatelier.service.VerificationTokenService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -23,6 +24,7 @@ import java.util.stream.Collectors;
 @RequestMapping("/garages/{garageId}/mechanics")
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
+@PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
 public class MechanicController {
 
     private final UserRepository userRepository;

@@ -17,6 +17,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/garages/{garageId}/automation-settings")
 @RequiredArgsConstructor
+@PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
 public class AutomationSettingsController {
 
     private final AutomationSettingsService service;

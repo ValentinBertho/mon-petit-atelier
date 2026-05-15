@@ -12,6 +12,7 @@ import com.monpetitatelier.repository.RepairOrderRepository;
 import com.monpetitatelier.service.VehicleService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,6 +29,7 @@ import java.util.stream.Collectors;
 @RequestMapping("/garages/{garageId}/vehicles")
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
+@PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
 public class VehicleController {
 
     private final VehicleService vehicleService;

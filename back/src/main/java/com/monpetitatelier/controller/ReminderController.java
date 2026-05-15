@@ -2,6 +2,7 @@ package com.monpetitatelier.controller;
 
 import com.monpetitatelier.service.ReminderService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -14,6 +15,7 @@ import java.util.UUID;
 @RequestMapping("/garages/{garageId}/reminders")
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
+@PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
 public class ReminderController {
 
     private final ReminderService reminderService;

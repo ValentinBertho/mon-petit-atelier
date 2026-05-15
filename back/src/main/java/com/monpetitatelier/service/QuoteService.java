@@ -3,11 +3,14 @@ package com.monpetitatelier.service;
 import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.Quote;
 import com.monpetitatelier.entity.QuoteLine;
+import com.monpetitatelier.entity.QuoteSequence;
+import com.monpetitatelier.entity.QuoteSequenceId;
 import com.monpetitatelier.entity.enums.QuoteStatus;
 import com.monpetitatelier.exception.BadRequestException;
 import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.repository.QuoteRepository;
+import com.monpetitatelier.repository.QuoteSequenceRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -28,11 +31,12 @@ public class QuoteService {
 
     private final QuoteRepository quoteRepository;
     private final GarageRepository garageRepository;
+    private final QuoteSequenceRepository quoteSequenceRepository;
 
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd");
 
     @Transactional
-    public synchronized Quote createQuote(UUID garageId, Quote quote) {
+    public Quote createQuote(UUID garageId, Quote quote) {
         Garage garage = garageRepository.findById(garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
 
@@ -181,24 +185,18 @@ public class QuoteService {
         quote.setTotalTtc(totalTtc);
     }
 
+    @Transactional
     private String generateQuoteNumber(UUID garageId) {
-        String datePart = LocalDate.now().format(DATE_FORMAT);
-        String pattern = "DEV-" + datePart + "%";
+        String dateKey = LocalDate.now().format(DATE_FORMAT);
+        QuoteSequenceId seqId = new QuoteSequenceId(garageId, dateKey);
 
-        List<String> existingNumbers = quoteRepository.findQuoteNumbersByGarageIdAndPattern(garageId, pattern);
+        QuoteSequence seq = quoteSequenceRepository.findByGarageIdAndDateKeyForUpdate(garageId, dateKey)
+                .orElseGet(() -> quoteSequenceRepository.save(new QuoteSequence(seqId, 1)));
 
-        int maxSequence = 0;
-        for (String number : existingNumbers) {
-            try {
-                String sequencePart = number.substring(number.lastIndexOf('-') + 1);
-                int sequence = Integer.parseInt(sequencePart);
-                maxSequence = Math.max(maxSequence, sequence);
-            } catch (Exception e) {
-                // Ignore malformed numbers
-            }
-        }
+        int number = seq.getNextVal();
+        seq.setNextVal(number + 1);
+        quoteSequenceRepository.save(seq);
 
-        int nextSequence = maxSequence + 1;
-        return String.format("DEV-%s-%04d", datePart, nextSequence);
+        return String.format("DEV-%s-%04d", dateKey, number);
     }
 }

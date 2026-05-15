@@ -6,6 +6,7 @@ import com.monpetitatelier.entity.WorkshopCatalogItem;
 import com.monpetitatelier.service.WorkshopCatalogService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,6 +17,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/garages/{garageId}/catalog-items")
 @RequiredArgsConstructor
+@PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
 public class WorkshopCatalogController {
 
     private final WorkshopCatalogService workshopCatalogService;

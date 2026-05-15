@@ -1,0 +1,28 @@
+databaseChangeLog:
+  - changeSet:
+      id: 042-quote-sequences
+      author: system
+      changes:
+        - createTable:
+            tableName: quote_sequences
+            columns:
+              - column:
+                  name: garage_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: date_key
+                  type: varchar(8)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: next_val
+                  type: integer
+                  defaultValueNumeric: 1
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: quote_sequences
+            columnNames: garage_id, date_key
+            constraintName: pk_quote_sequences
