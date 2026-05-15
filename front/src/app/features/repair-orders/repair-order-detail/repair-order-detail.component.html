@@ -119,33 +119,59 @@
 
     <!-- Inspection items (non-GREEN d'abord, puis les OK) -->
     @if (inspectionItems.length > 0) {
-      <div class="insp-items">
-        @for (item of inspectionItems; track $index) {
-          <div class="insp-item card">
-            <div class="insp-icon-sq"
-                 [style.background]="getItemStatusBg(item.status)"
-                 [style.color]="getItemStatusColor(item.status)">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path [attr.d]="getCategoryIcon(item.category)"/>
-              </svg>
-            </div>
-            <div class="insp-item-body">
-              <div class="insp-item-top">
-                <span class="insp-item-title">{{ item.label }}</span>
-                <span class="insp-status-pill"
-                      [style.color]="getItemStatusColor(item.status)"
-                      [style.background]="getItemStatusBg(item.status)">
-                  <span class="insp-status-dot" [style.background]="getItemStatusColor(item.status)" aria-hidden="true"></span>
-                  {{ getItemStatusLabel(item.status) }}
-                </span>
-              </div>
-              @if (item.notes) {
-                <div class="insp-item-note">{{ item.notes }}</div>
-              }
-            </div>
+      <details class="insp-collapsible">
+        <summary class="insp-collapsible-summary">
+          <div class="insp-collapsible-left">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+            </svg>
+            <span class="insp-collapsible-title">Points d'inspection</span>
+            <span class="insp-collapsible-count">{{ inspectionItems.length }}</span>
           </div>
-        }
-      </div>
+          <div class="insp-collapsible-pills">
+            @if (okCount > 0) {
+              <span class="insp-pill insp-pill--ok">{{ okCount }} OK</span>
+            }
+            @if (warnCount > 0) {
+              <span class="insp-pill insp-pill--warn">{{ warnCount }} à prévoir</span>
+            }
+            @if (badCount > 0) {
+              <span class="insp-pill insp-pill--bad">{{ badCount }} urgent</span>
+            }
+          </div>
+          <svg class="insp-collapsible-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </summary>
+
+        <div class="insp-items">
+          @for (item of inspectionItems; track $index) {
+            <div class="insp-item card">
+              <div class="insp-icon-sq"
+                   [style.background]="getItemStatusBg(item.status)"
+                   [style.color]="getItemStatusColor(item.status)">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path [attr.d]="getCategoryIcon(item.category)"/>
+                </svg>
+              </div>
+              <div class="insp-item-body">
+                <div class="insp-item-top">
+                  <span class="insp-item-title">{{ item.label }}</span>
+                  <span class="insp-status-pill"
+                        [style.color]="getItemStatusColor(item.status)"
+                        [style.background]="getItemStatusBg(item.status)">
+                    <span class="insp-status-dot" [style.background]="getItemStatusColor(item.status)" aria-hidden="true"></span>
+                    {{ getItemStatusLabel(item.status) }}
+                  </span>
+                </div>
+                @if (item.notes) {
+                  <div class="insp-item-note">{{ item.notes }}</div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </details>
     }
 
     <!-- ═══ Lignes OR + totaux ═══ -->

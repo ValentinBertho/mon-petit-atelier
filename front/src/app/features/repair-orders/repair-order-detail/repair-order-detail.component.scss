@@ -230,12 +230,85 @@
   gap: 6px;
 }
 
+// ── Inspection collapsible ────────────────────────────────────────────────────
+
+.insp-collapsible {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper-2);
+  overflow: hidden;
+}
+
+.insp-collapsible-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 14px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  transition: background 120ms;
+
+  &::-webkit-details-marker { display: none; }
+  &:hover { background: var(--paper-sunk); }
+}
+
+.insp-collapsible-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  color: var(--ink-3);
+}
+
+.insp-collapsible-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.insp-collapsible-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--paper-sunk);
+  border: 1px solid var(--line);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-3);
+  flex-shrink: 0;
+}
+
+.insp-collapsible-pills {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.insp-collapsible-chevron {
+  flex-shrink: 0;
+  color: var(--ink-3);
+  transition: transform 220ms ease;
+}
+
+details[open] .insp-collapsible-chevron {
+  transform: rotate(180deg);
+}
+
 // ── Inspection items ──────────────────────────────────────────────────────────
 
 .insp-items {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  padding: 10px 10px 10px;
+  border-top: 1px solid var(--line);
 }
 
 .insp-item {

@@ -25,6 +25,9 @@
   height: 100vh;
   overflow: hidden;
   max-width: 100vw;
+  // Empêche le panning horizontal et le zoom double-tap sur l'app shell PWA.
+  // Le scroll vertical natif et le pinch-to-zoom restent fonctionnels.
+  touch-action: pan-y;
 }
 
 // Pages publiques (vitrine garage, portail client…) — scroll autonome
