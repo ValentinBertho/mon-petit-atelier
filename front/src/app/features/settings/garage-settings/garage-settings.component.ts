@@ -64,7 +64,7 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
   editingCatalogId: string | null = null;
   showCatalogForm = false;
 
-  activeTab: 'atelier' | 'equipe' | 'comms' | 'conformite' = 'atelier';
+  activeTab: 'info' | 'services' | 'catalog' | 'mechanics' | 'msg-templates' | 'availabilities' | 'closures' | 'automations' | 'inspection-template' | 'or-templates' | 'notifications-log' | 'rgpd' = 'info';
   downloadingRgpd = false;
   lineTypes = ['PART', 'LABOR', 'OTHER'];
 
@@ -247,7 +247,7 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
     });
   }
 
-  setTab(tab: 'atelier' | 'equipe' | 'comms' | 'conformite'): void {
+  setTab(tab: 'info' | 'services' | 'catalog' | 'mechanics' | 'msg-templates' | 'availabilities' | 'closures' | 'automations' | 'inspection-template' | 'or-templates' | 'notifications-log' | 'rgpd'): void {
     this.activeTab = tab;
   }
 

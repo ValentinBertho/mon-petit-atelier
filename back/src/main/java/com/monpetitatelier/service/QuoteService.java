@@ -3,14 +3,13 @@ package com.monpetitatelier.service;
 import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.Quote;
 import com.monpetitatelier.entity.QuoteLine;
-import com.monpetitatelier.entity.QuoteSequence;
-import com.monpetitatelier.entity.QuoteSequenceId;
 import com.monpetitatelier.entity.enums.QuoteStatus;
 import com.monpetitatelier.exception.BadRequestException;
 import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.repository.QuoteRepository;
-import com.monpetitatelier.repository.QuoteSequenceRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -31,7 +30,9 @@ public class QuoteService {
 
     private final QuoteRepository quoteRepository;
     private final GarageRepository garageRepository;
-    private final QuoteSequenceRepository quoteSequenceRepository;
+
+    @PersistenceContext
+    private EntityManager entityManager;
 
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd");
 
@@ -185,18 +186,17 @@ public class QuoteService {
         quote.setTotalTtc(totalTtc);
     }
 
-    @Transactional
     private String generateQuoteNumber(UUID garageId) {
         String dateKey = LocalDate.now().format(DATE_FORMAT);
-        QuoteSequenceId seqId = new QuoteSequenceId(garageId, dateKey);
-
-        QuoteSequence seq = quoteSequenceRepository.findByGarageIdAndDateKeyForUpdate(garageId, dateKey)
-                .orElseGet(() -> quoteSequenceRepository.save(new QuoteSequence(seqId, 1)));
-
-        int number = seq.getNextVal();
-        seq.setNextVal(number + 1);
-        quoteSequenceRepository.save(seq);
-
-        return String.format("DEV-%s-%04d", dateKey, number);
+        Number result = (Number) entityManager.createNativeQuery(
+                "INSERT INTO quote_sequences (garage_id, date_key, next_val) " +
+                "VALUES (?1, ?2, 1) " +
+                "ON CONFLICT (garage_id, date_key) DO UPDATE " +
+                "SET next_val = quote_sequences.next_val + 1 " +
+                "RETURNING next_val")
+                .setParameter(1, garageId)
+                .setParameter(2, dateKey)
+                .getSingleResult();
+        return String.format("DEV-%s-%04d", dateKey, result.intValue());
     }
 }
