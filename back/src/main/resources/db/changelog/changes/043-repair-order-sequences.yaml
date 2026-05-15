@@ -1,0 +1,35 @@
+databaseChangeLog:
+  - changeSet:
+      id: 043-repair-order-sequences
+      author: claude
+      changes:
+        - createTable:
+            tableName: repair_order_sequences
+            columns:
+              - column:
+                  name: garage_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: date_key
+                  type: varchar(8)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: next_val
+                  type: int
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: repair_order_sequences
+            columnNames: garage_id, date_key
+            constraintName: pk_repair_order_sequences
+        - addForeignKeyConstraint:
+            baseTableName: repair_order_sequences
+            baseColumnNames: garage_id
+            referencedTableName: garages
+            referencedColumnNames: id
+            constraintName: fk_ror_sequences_garage
+            onDelete: CASCADE
