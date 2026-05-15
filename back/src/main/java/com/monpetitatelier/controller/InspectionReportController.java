@@ -5,6 +5,7 @@ import com.monpetitatelier.dto.response.InspectionReportResponse;
 import com.monpetitatelier.service.InspectionReportService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +18,7 @@ import java.util.UUID;
 @RequestMapping("/garages/{garageId}/repair-orders/{repairOrderId}/inspection")
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
+@PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
 public class InspectionReportController {
 
     private final InspectionReportService inspectionReportService;

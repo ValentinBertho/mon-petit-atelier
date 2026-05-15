@@ -8,6 +8,7 @@ import com.monpetitatelier.entity.RepairOrderTemplateLine;
 import com.monpetitatelier.service.RepairOrderTemplateService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,6 +21,7 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/garages/{garageId}/repair-order-templates")
 @RequiredArgsConstructor
+@PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
 public class RepairOrderTemplateController {
 
     private final RepairOrderTemplateService templateService;

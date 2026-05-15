@@ -7,6 +7,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
 import { WorkshopCatalogItem } from '../../../core/models/garage.model';
+import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 
 @Component({
   selector: 'app-or-template-settings',
@@ -20,6 +21,7 @@ export class OrTemplateSettingsComponent implements OnInit {
   private garageService = inject(GarageService);
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
+  private confirmService = inject(ConfirmDialogService);
 
   templates: RepairOrderTemplate[] = [];
   catalogItems: WorkshopCatalogItem[] = [];
@@ -120,8 +122,8 @@ export class OrTemplateSettingsComponent implements OnInit {
     });
   }
 
-  deleteTemplate(t: RepairOrderTemplate): void {
-    if (!confirm(`Supprimer le template "${t.name}" ?`)) return;
+  async deleteTemplate(t: RepairOrderTemplate): Promise<void> {
+    if (!await this.confirmService.confirm(`Supprimer le template "${t.name}" ?`)) return;
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
     this.templateService.deleteTemplate(garageId, t.id).subscribe({

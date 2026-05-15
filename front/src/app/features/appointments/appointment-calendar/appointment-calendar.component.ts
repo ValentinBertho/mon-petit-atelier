@@ -9,6 +9,7 @@ import { Appointment } from '../../../core/models/appointment.model';
 import { BadgeComponent, SpinnerComponent } from '../../../shared/components';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { MechanicService } from '../../../core/services/mechanic.service';
+import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 import { avatarTone } from '../../../shared/utils/avatar-tone';
 
 @Component({
@@ -24,6 +25,7 @@ export class AppointmentCalendarComponent implements OnInit {
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
   private mechanicService = inject(MechanicService);
+  private confirmService = inject(ConfirmDialogService);
 
   currentWeekStart = this.getMonday(new Date());
   appointments: Appointment[] = [];
@@ -193,7 +195,7 @@ export class AppointmentCalendarComponent implements OnInit {
     this.selectedAppointment = null;
   }
 
-  updateStatus(id: string, action: string): void {
+  async updateStatus(id: string, action: string): Promise<void> {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
     let obs;
@@ -213,7 +215,7 @@ export class AppointmentCalendarComponent implements OnInit {
         successMessage = 'Rendez-vous terminé ! 🎉';
         break;
       case 'cancel':
-        if (!confirm('Confirmer l\'annulation de ce rendez-vous ?')) return;
+        if (!await this.confirmService.confirm('Confirmer l\'annulation de ce rendez-vous ?')) return;
         obs = this.appointmentService.cancelAppointment(garageId, id);
         successMessage = 'Rendez-vous annulé';
         break;

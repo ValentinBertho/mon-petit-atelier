@@ -16,6 +16,7 @@ import { Invoice } from '../../../core/models/invoice.model';
 import { InternalNotesComponent } from '../../../shared/components/internal-notes/internal-notes.component';
 import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/breadcrumb/breadcrumb.component';
 import { ToastService } from '../../../shared/components/toast/toast.service';
+import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 
 @Component({
   selector: 'app-client-detail',
@@ -34,6 +35,7 @@ export class ClientDetailComponent implements OnInit {
   private invoiceService = inject(InvoiceService);
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
+  private confirmService = inject(ConfirmDialogService);
 
   client: Client | null = null;
   vehicles: Vehicle[] = [];
@@ -176,10 +178,10 @@ export class ClientDetailComponent implements OnInit {
     return statusLabels[status] || status;
   }
 
-  archiveClient(): void {
+  async archiveClient(): Promise<void> {
     if (!this.client) return;
     const fullName = `${this.client.firstName} ${this.client.lastName}`;
-    if (!confirm(`Archiver le client "${fullName}" ? Il sera masqué de votre liste et pourra être restauré.`)) return;
+    if (!await this.confirmService.confirm(`Archiver le client "${fullName}" ? Il sera masqué de votre liste et pourra être restauré.`)) return;
 
     this.clientService.archiveClient(this.garageId, this.clientId).subscribe({
       next: () => {

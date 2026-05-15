@@ -13,6 +13,7 @@ import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/
 import { InternalNotesComponent } from '../../../shared/components/internal-notes/internal-notes.component';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { MessageTemplateService } from '../../../core/services/message-template.service';
+import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 
 @Component({
   selector: 'app-quote-detail',
@@ -32,6 +33,7 @@ export class QuoteDetailComponent implements OnInit {
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
   private messageTemplateService = inject(MessageTemplateService);
+  private confirmService = inject(ConfirmDialogService);
 
   get messageTemplates(): string[] { return this.messageTemplateService.getTemplates(); }
 
@@ -56,8 +58,8 @@ export class QuoteDetailComponent implements OnInit {
 
   readonly statusLabels: Record<string, string> = { DRAFT: 'Brouillon', SENT: 'Envoyé', ACCEPTED: 'Accepté', REFUSED: 'Refusé', EXPIRED: 'Expiré', CANCELLED: 'Annulé' };
 
-  cancelQuote(): void {
-    if (!confirm('Annuler ce devis ? Il sera masqué de la liste principale.')) return;
+  async cancelQuote(): Promise<void> {
+    if (!await this.confirmService.confirm('Annuler ce devis ? Il sera masqué de la liste principale.')) return;
     this.updateStatus('CANCELLED');
   }
 

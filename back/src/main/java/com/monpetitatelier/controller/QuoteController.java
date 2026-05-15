@@ -25,6 +25,7 @@ import com.monpetitatelier.service.QuoteService;
 import com.monpetitatelier.service.RepairOrderService;
 import com.monpetitatelier.service.VehicleService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import jakarta.validation.Valid;
@@ -49,6 +50,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 @Slf4j
+@PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
 public class QuoteController {
 
     private final QuoteService quoteService;

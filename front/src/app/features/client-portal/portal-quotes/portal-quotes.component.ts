@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ClientPortalService } from '../../../core/services/client-portal.service';
+import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 
 interface StatusTab {
   label: string;
@@ -18,6 +19,7 @@ interface StatusTab {
 })
 export class PortalQuotesComponent implements OnInit {
   private portalService = inject(ClientPortalService);
+  private confirmService = inject(ConfirmDialogService);
   quotes: any[] = [];
   loading = true;
   updating: Record<string, boolean> = {};
@@ -93,8 +95,8 @@ export class PortalQuotesComponent implements OnInit {
     });
   }
 
-  acceptQuote(id: string): void {
-    if (!confirm('Accepter ce devis ?')) return;
+  async acceptQuote(id: string): Promise<void> {
+    if (!await this.confirmService.confirm('Accepter ce devis ?')) return;
     this.updating[id] = true;
     this.portalService.updateQuoteStatus(id, 'ACCEPTED').subscribe({
       next: () => {
@@ -107,8 +109,8 @@ export class PortalQuotesComponent implements OnInit {
     });
   }
 
-  refuseQuote(id: string): void {
-    if (!confirm('Refuser ce devis ?')) return;
+  async refuseQuote(id: string): Promise<void> {
+    if (!await this.confirmService.confirm('Refuser ce devis ?')) return;
     this.updating[id] = true;
     this.portalService.updateQuoteStatus(id, 'REFUSED').subscribe({
       next: () => {

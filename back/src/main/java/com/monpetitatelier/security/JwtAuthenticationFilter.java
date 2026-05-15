@@ -40,6 +40,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtTokenProvider jwtTokenProvider;
     private final UserDetailsService userDetailsService;
     private final com.monpetitatelier.service.TokenBlacklistService tokenBlacklistService;
+    private final com.monpetitatelier.service.SseTokenService sseTokenService;
     private final AntPathMatcher pathMatcher = new AntPathMatcher();
 
     @Override
@@ -50,6 +51,19 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     ) throws ServletException, IOException {
         try {
             String jwt = extractTokenFromRequest(request);
+
+            if ("__SSE_TOKEN__".equals(jwt)) {
+                String email = (String) request.getAttribute("_sse_email");
+                if (email != null) {
+                    UserDetails userDetails = userDetailsService.loadUserByUsername(email);
+                    UsernamePasswordAuthenticationToken authentication =
+                            new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+                    authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                }
+                filterChain.doFilter(request, response);
+                return;
+            }
 
             if (StringUtils.hasText(jwt) && jwtTokenProvider.validateToken(jwt) && !tokenBlacklistService.isBlacklisted(jwt)) {
                 String email = jwtTokenProvider.getUsernameFromToken(jwt);
@@ -97,10 +111,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             }
         }
 
-        // 3. Query param as last resort for SSE connections (EventSource can't set headers)
-        String tokenParam = request.getParameter("token");
-        if (StringUtils.hasText(tokenParam)) {
-            return tokenParam;
+        // 3. One-time SSE token (replaces raw JWT query param for EventSource connections)
+        String sseToken = request.getParameter("sseToken");
+        if (StringUtils.hasText(sseToken)) {
+            String email = sseTokenService.consumeToken(sseToken);
+            if (email != null) {
+                request.setAttribute("_sse_email", email);
+                return "__SSE_TOKEN__";
+            }
         }
         return null;
     }

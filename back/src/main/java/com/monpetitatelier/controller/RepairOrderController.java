@@ -19,6 +19,7 @@ import com.monpetitatelier.service.VehicleService;
 import com.monpetitatelier.service.NotificationTriggerService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -39,6 +40,7 @@ import java.util.stream.Collectors;
 @RequestMapping("/garages/{garageId}/repair-orders")
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
+@PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
 public class RepairOrderController {
 
     private final RepairOrderService repairOrderService;

@@ -11,7 +11,9 @@ import com.monpetitatelier.repository.ClientRepository;
 import com.monpetitatelier.security.JwtTokenProvider;
 import com.monpetitatelier.service.AuditLogService;
 import com.monpetitatelier.service.AuthService;
+import com.monpetitatelier.service.SseTokenService;
 import com.monpetitatelier.service.TokenBlacklistService;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -38,6 +40,8 @@ public class AuthController {
     private final AuditLogService auditLogService;
     private final JwtTokenProvider jwtTokenProvider;
     private final TokenBlacklistService tokenBlacklistService;
+    private final SseTokenService sseTokenService;
+    private final UserDetailsService userDetailsService;
 
     @PostMapping("/register")
     public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
@@ -85,8 +89,16 @@ public class AuthController {
             jwtCookie.setHttpOnly(true);
             jwtCookie.setSecure(true); // HTTPS only in production
             jwtCookie.setPath("/api");
-            jwtCookie.setMaxAge(30 * 24 * 60 * 60); // 30 days
+            jwtCookie.setMaxAge(3600); // 1h
             httpResponse.addCookie(jwtCookie);
+
+            String refreshToken = tokens.get("refreshToken");
+            Cookie refreshCookie = new Cookie("refresh_token", refreshToken);
+            refreshCookie.setHttpOnly(true);
+            refreshCookie.setSecure(true);
+            refreshCookie.setPath("/api/auth/refresh");
+            refreshCookie.setMaxAge(7 * 24 * 60 * 60); // 7 days
+            httpResponse.addCookie(refreshCookie);
 
             AuthResponse response = AuthResponse.builder()
                     .token(token)
@@ -285,6 +297,61 @@ public class AuthController {
                     .message(e.getMessage())
                     .build());
         }
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<?> refresh(HttpServletRequest request, HttpServletResponse httpResponse) {
+        String refreshToken = null;
+        String authHeader = request.getHeader("X-Refresh-Token");
+        if (authHeader != null && !authHeader.isBlank()) {
+            refreshToken = authHeader;
+        }
+        if (refreshToken == null && request.getCookies() != null) {
+            for (Cookie cookie : request.getCookies()) {
+                if ("refresh_token".equals(cookie.getName())) {
+                    refreshToken = cookie.getValue();
+                    break;
+                }
+            }
+        }
+        if (refreshToken == null || !jwtTokenProvider.validateToken(refreshToken)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("error", "Invalid or missing refresh token"));
+        }
+        if (tokenBlacklistService.isBlacklisted(refreshToken)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("error", "Refresh token has been revoked"));
+        }
+        // Blacklist old refresh token (rotation)
+        tokenBlacklistService.blacklistToken(refreshToken);
+
+        String email = jwtTokenProvider.getUsernameFromToken(refreshToken);
+        UserDetails userDetails = userDetailsService.loadUserByUsername(email);
+
+        String newToken = jwtTokenProvider.generateToken(userDetails);
+        String newRefreshToken = jwtTokenProvider.generateRefreshToken(userDetails);
+
+        Cookie jwtCookie = new Cookie("jwt", newToken);
+        jwtCookie.setHttpOnly(true);
+        jwtCookie.setSecure(true);
+        jwtCookie.setPath("/api");
+        jwtCookie.setMaxAge(3600);
+        httpResponse.addCookie(jwtCookie);
+
+        Cookie refreshCookie = new Cookie("refresh_token", newRefreshToken);
+        refreshCookie.setHttpOnly(true);
+        refreshCookie.setSecure(true);
+        refreshCookie.setPath("/api/auth/refresh");
+        refreshCookie.setMaxAge(7 * 24 * 3600);
+        httpResponse.addCookie(refreshCookie);
+
+        return ResponseEntity.ok(Map.of("token", newToken, "refreshToken", newRefreshToken));
+    }
+
+    @PostMapping("/sse-token")
+    public ResponseEntity<Map<String, Object>> createSseToken(@AuthenticationPrincipal UserDetails userDetails) {
+        String token = sseTokenService.createToken(userDetails.getUsername());
+        return ResponseEntity.ok(Map.of("sseToken", token, "expiresIn", 30));
     }
 
     private UUID resolveClientId(User user) {

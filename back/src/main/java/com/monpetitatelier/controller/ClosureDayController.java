@@ -6,6 +6,7 @@ import com.monpetitatelier.entity.ClosureDay;
 import com.monpetitatelier.service.ClosureDayService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +20,7 @@ import java.util.stream.Collectors;
 @RequestMapping("/garages/{garageId}/closure-days")
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
+@PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
 public class ClosureDayController {
 
     private final ClosureDayService closureDayService;

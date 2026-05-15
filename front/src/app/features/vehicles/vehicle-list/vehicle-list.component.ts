@@ -9,6 +9,7 @@ import { Vehicle } from '../../../core/models/vehicle.model';
 import { CardComponent, SpinnerComponent } from '../../../shared/components';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { CarSideComponent } from '../../../shared/illustrations/car-side.component';
+import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 
 export type FilterKey = 'all' | 'mot_overdue' | 'service_soon' | 'new_this_year';
 export type SortKey   = 'name' | 'brand' | 'mot_date';
@@ -24,6 +25,7 @@ export class VehicleListComponent implements OnInit, OnDestroy {
   private vehicleService = inject(VehicleService);
   private authService    = inject(AuthService);
   private toastService   = inject(ToastService);
+  private confirmService = inject(ConfirmDialogService);
   private router         = inject(Router);
   private destroy$       = new Subject<void>();
 
@@ -156,9 +158,9 @@ export class VehicleListComponent implements OnInit, OnDestroy {
     return icons[vehicleType || 'AUTO'] || '🚗';
   }
 
-  archiveVehicle(vehicle: Vehicle): void {
+  async archiveVehicle(vehicle: Vehicle): Promise<void> {
     const label = `${vehicle.registrationNumber} (${vehicle.brand || ''} ${vehicle.model || ''})`.trim();
-    if (!confirm(`Archiver le véhicule "${label}" ?`)) return;
+    if (!await this.confirmService.confirm(`Archiver le véhicule "${label}" ?`)) return;
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
     this.vehicleService.archiveVehicle(garageId, vehicle.id).subscribe({

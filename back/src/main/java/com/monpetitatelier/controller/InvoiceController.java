@@ -27,6 +27,7 @@ import com.monpetitatelier.service.VehicleService;
 import com.monpetitatelier.service.NotificationTriggerService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.core.io.ByteArrayResource;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -49,6 +50,7 @@ import java.util.stream.Collectors;
 @RequestMapping("/garages/{garageId}/invoices")
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
+@PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
 public class InvoiceController {
 
     private final InvoiceService invoiceService;

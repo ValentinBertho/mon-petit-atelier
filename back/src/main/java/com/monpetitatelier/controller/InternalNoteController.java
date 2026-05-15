@@ -9,6 +9,7 @@ import com.monpetitatelier.security.UserPrincipal;
 import com.monpetitatelier.service.InternalNoteService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -22,6 +23,7 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/garages/{garageId}/notes")
 @RequiredArgsConstructor
+@PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
 public class InternalNoteController {
 
     private final InternalNoteService noteService;

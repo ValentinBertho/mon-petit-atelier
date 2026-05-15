@@ -30,6 +30,7 @@ import com.monpetitatelier.service.NotificationTriggerService;
 import com.monpetitatelier.service.VehicleService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -50,6 +51,7 @@ import java.util.stream.Collectors;
 @RequestMapping("/garages/{garageId}/appointments")
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
+@PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
 public class AppointmentController {
 
     private final AppointmentService appointmentService;

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AdminService } from '../../../core/services/admin.service';
+import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 
 @Component({
   selector: 'app-admin-users',
@@ -13,6 +14,7 @@ import { AdminService } from '../../../core/services/admin.service';
 })
 export class AdminUsersComponent implements OnInit {
   private adminService = inject(AdminService);
+  private confirmService = inject(ConfirmDialogService);
 
   users: any[] = [];
   filteredUsers: any[] = [];
@@ -73,8 +75,8 @@ export class AdminUsersComponent implements OnInit {
     });
   }
 
-  deleteUser(user: any): void {
-    if (!confirm(`Supprimer l'utilisateur ${user.firstName} ${user.lastName} ?`)) return;
+  async deleteUser(user: any): Promise<void> {
+    if (!await this.confirmService.confirm(`Supprimer l'utilisateur ${user.firstName} ${user.lastName} ?`)) return;
     this.actionError = '';
     this.adminService.deleteUser(user.id).subscribe({
       next: () => {

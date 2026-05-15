@@ -15,6 +15,7 @@ import { ModalComponent } from '../../../shared/components/modal/modal.component
 import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/breadcrumb/breadcrumb.component';
 import { InternalNotesComponent } from '../../../shared/components/internal-notes/internal-notes.component';
 import { ToastService } from '../../../shared/components/toast/toast.service';
+import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 import { MessageTemplateService } from '../../../core/services/message-template.service';
 import { CarSideComponent } from '../../../shared/illustrations/car-side.component';
 import { CarTopComponent, CarTopZones } from '../../../shared/illustrations/car-top.component';
@@ -41,6 +42,7 @@ export class RepairOrderDetailComponent implements OnInit {
   private authService = inject(AuthService);
   private inspectionService = inject(InspectionReportService);
   private toastService = inject(ToastService);
+  private confirmService = inject(ConfirmDialogService);
   private messageTemplateService = inject(MessageTemplateService);
 
   get messageTemplates(): string[] { return this.messageTemplateService.getTemplates(); }
@@ -69,8 +71,8 @@ export class RepairOrderDetailComponent implements OnInit {
     COMPLETED: 'Terminé', INVOICED: 'Facturé', CANCELLED: 'Annulé'
   };
 
-  cancelRepairOrder(): void {
-    if (!confirm('Annuler cet ordre de réparation ? Il sera masqué de la liste principale.')) return;
+  async cancelRepairOrder(): Promise<void> {
+    if (!await this.confirmService.confirm('Annuler cet ordre de réparation ? Il sera masqué de la liste principale.')) return;
     this.updateStatus('CANCELLED');
   }
 

@@ -7,6 +7,7 @@ import { GarageService } from '../../../core/services/garage.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { FileUploadService } from '../../../core/services/file-upload.service';
+import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 import { Garage, GarageServiceModel, WorkshopCatalogItem } from '../../../core/models/garage.model';
 import { MechanicSettingsComponent } from '../mechanic-settings/mechanic-settings.component';
 import { AvailabilitySettingsComponent } from '../availability-settings/availability-settings.component';
@@ -33,6 +34,7 @@ export class GarageSettingsComponent implements OnInit {
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
   private fileUploadService = inject(FileUploadService);
+  private confirmService = inject(ConfirmDialogService);
 
   form!: FormGroup;
   serviceForm!: FormGroup;
@@ -312,8 +314,8 @@ export class GarageSettingsComponent implements OnInit {
     });
   }
 
-  deleteService(id: string): void {
-    if (!confirm('Supprimer ce service ?')) return;
+  async deleteService(id: string): Promise<void> {
+    if (!await this.confirmService.confirm('Supprimer ce service ?')) return;
 
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
@@ -396,8 +398,8 @@ export class GarageSettingsComponent implements OnInit {
     });
   }
 
-  deleteCatalogItem(id: string): void {
-    if (!confirm('Supprimer cet article du catalogue ?')) return;
+  async deleteCatalogItem(id: string): Promise<void> {
+    if (!await this.confirmService.confirm('Supprimer cet article du catalogue ?')) return;
 
     const garageId = this.authService.getGarageId();
     if (!garageId) return;

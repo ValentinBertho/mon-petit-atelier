@@ -5,6 +5,7 @@ import com.monpetitatelier.security.UserPrincipal;
 import com.monpetitatelier.service.PushNotificationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -15,6 +16,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/garages/{garageId}/push-subscriptions")
 @RequiredArgsConstructor
+@PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
 public class PushSubscriptionController {
 
     private final PushNotificationService pushNotificationService;
