@@ -10,6 +10,8 @@ import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.repository.RepairOrderRepository;
 import com.monpetitatelier.repository.VehicleRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -20,7 +22,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -32,10 +33,13 @@ public class RepairOrderService {
     private final GarageRepository garageRepository;
     private final VehicleRepository vehicleRepository;
 
+    @PersistenceContext
+    private EntityManager entityManager;
+
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd");
 
     @Transactional
-    public synchronized RepairOrder createRepairOrder(UUID garageId, RepairOrder order) {
+    public RepairOrder createRepairOrder(UUID garageId, RepairOrder order) {
         Garage garage = garageRepository.findById(garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
 
@@ -173,24 +177,17 @@ public class RepairOrderService {
     }
 
     private String generateOrderNumber(UUID garageId) {
-        String datePart = LocalDate.now().format(DATE_FORMAT);
-        String pattern = "OR-" + datePart + "%";
-
-        List<String> existingNumbers = repairOrderRepository.findOrderNumbersByGarageIdAndPattern(garageId, pattern);
-
-        int maxSequence = 0;
-        for (String number : existingNumbers) {
-            try {
-                String sequencePart = number.substring(number.lastIndexOf('-') + 1);
-                int sequence = Integer.parseInt(sequencePart);
-                maxSequence = Math.max(maxSequence, sequence);
-            } catch (Exception e) {
-                // Ignore malformed numbers
-            }
-        }
-
-        int nextSequence = maxSequence + 1;
-        return String.format("OR-%s-%04d", datePart, nextSequence);
+        String dateKey = LocalDate.now().format(DATE_FORMAT);
+        Number result = (Number) entityManager.createNativeQuery(
+                "INSERT INTO repair_order_sequences (garage_id, date_key, next_val) " +
+                "VALUES (?1, ?2, 1) " +
+                "ON CONFLICT (garage_id, date_key) DO UPDATE " +
+                "SET next_val = repair_order_sequences.next_val + 1 " +
+                "RETURNING next_val")
+                .setParameter(1, garageId)
+                .setParameter(2, dateKey)
+                .getSingleResult();
+        return String.format("OR-%s-%04d", dateKey, result.intValue());
     }
 
     /**
