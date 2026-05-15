@@ -12,6 +12,7 @@ import { SpinnerComponent } from '../../../shared/components/spinner/spinner.com
 import { CarSideComponent } from '../../../shared/illustrations/car-side.component';
 import { KmGaugeComponent } from '../../../shared/illustrations/km-gauge.component';
 import { avatarTone } from '../../../shared/utils/avatar-tone';
+import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 
 interface TimelineEvent {
   type: 'repair' | 'appointment' | 'invoice';
@@ -41,6 +42,7 @@ export class VehicleDetailComponent implements OnInit {
   private vehicleService = inject(VehicleService);
   private repairOrderService = inject(RepairOrderService);
   private authService = inject(AuthService);
+  private confirmService = inject(ConfirmDialogService);
 
   vehicle: Vehicle | null = null;
   repairOrders: RepairOrder[] = [];
@@ -109,10 +111,10 @@ export class VehicleDetailComponent implements OnInit {
     });
   }
 
-  archiveVehicle(): void {
+  async archiveVehicle(): Promise<void> {
     if (!this.vehicle) return;
     const vehicleInfo = `${this.vehicle.brand} ${this.vehicle.model} (${this.vehicle.registrationNumber})`;
-    if (!confirm(`Archiver le véhicule "${vehicleInfo}" ? Il sera masqué de votre liste et pourra être restauré.`)) return;
+    if (!await this.confirmService.confirm(`Archiver le véhicule "${vehicleInfo}" ? Il sera masqué de votre liste et pourra être restauré.`)) return;
 
     this.vehicleService.archiveVehicle(this.garageId, this.vehicleId).subscribe({
       next: () => this.router.navigate(['/vehicles']),

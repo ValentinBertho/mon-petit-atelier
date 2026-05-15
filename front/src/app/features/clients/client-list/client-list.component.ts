@@ -11,6 +11,7 @@ import { Vehicle } from '../../../core/models/vehicle.model';
 import { CardComponent, SpinnerComponent } from '../../../shared/components';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { CarSideComponent } from '../../../shared/illustrations/car-side.component';
+import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 export type SortKey = 'name' | 'recent' | 'vehicles';
 
 @Component({
@@ -32,6 +33,7 @@ export class ClientListComponent implements OnInit, OnDestroy {
   private authService    = inject(AuthService);
   private vehicleService = inject(VehicleService);
   private toastService   = inject(ToastService);
+  private confirmService = inject(ConfirmDialogService);
   private router         = inject(Router);
 
   // ── List state ────────────────────────────────────────────────────────────
@@ -232,9 +234,9 @@ export class ClientListComponent implements OnInit, OnDestroy {
   }
 
   // ── Archive / restore ─────────────────────────────────────────────────────
-  archiveClient(client: Client): void {
+  async archiveClient(client: Client): Promise<void> {
     const fullName = `${client.firstName} ${client.lastName}`;
-    if (!confirm(`Archiver le client "${fullName}" ? Il sera masqué de votre liste et pourra être restauré.`)) return;
+    if (!await this.confirmService.confirm(`Archiver le client "${fullName}" ? Il sera masqué de votre liste et pourra être restauré.`)) return;
 
     const garageId = this.authService.getGarageId();
     if (!garageId) return;

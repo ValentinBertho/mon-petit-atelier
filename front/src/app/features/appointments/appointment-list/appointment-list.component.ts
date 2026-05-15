@@ -8,6 +8,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { Appointment } from '../../../core/models/appointment.model';
 import { BadgeComponent, SpinnerComponent, CardComponent } from '../../../shared/components';
 import { ToastService } from '../../../shared/components/toast/toast.service';
+import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 
 interface StatusTab {
   label: string;
@@ -33,6 +34,7 @@ export class AppointmentListComponent implements OnInit, OnDestroy {
   private authService = inject(AuthService);
   private router = inject(Router);
   private toastService = inject(ToastService);
+  private confirmService = inject(ConfirmDialogService);
 
   appointments: Appointment[] = [];
   loading = true;
@@ -186,8 +188,8 @@ export class AppointmentListComponent implements OnInit, OnDestroy {
     });
   }
 
-  cancelAppointment(id: string): void {
-    if (!confirm('Annuler ce rendez-vous ?')) return;
+  async cancelAppointment(id: string): Promise<void> {
+    if (!await this.confirmService.confirm('Annuler ce rendez-vous ?')) return;
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
     this.appointmentService.cancelAppointment(garageId, id).subscribe({

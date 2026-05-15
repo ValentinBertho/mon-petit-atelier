@@ -15,6 +15,7 @@ import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/
 import { InternalNotesComponent } from '../../../shared/components/internal-notes/internal-notes.component';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { CarSideComponent } from '../../../shared/illustrations/car-side.component';
+import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 import { avatarTone } from '../../../shared/utils/avatar-tone';
 
 interface WorkflowStep {
@@ -80,7 +81,8 @@ export class AppointmentDetailComponent implements OnInit, AfterViewChecked {
     private repairOrderService: RepairOrderService,
     private authService: AuthService,
     private mechanicService: MechanicService,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private confirmService: ConfirmDialogService
   ) {}
 
   ngOnInit(): void {
@@ -282,8 +284,9 @@ export class AppointmentDetailComponent implements OnInit, AfterViewChecked {
     }
   }
 
-  cancelAppointment(): void {
-    if (!this.appointment || !confirm('Annuler ce rendez-vous ?')) return;
+  async cancelAppointment(): Promise<void> {
+    if (!this.appointment) return;
+    if (!await this.confirmService.confirm('Annuler ce rendez-vous ?')) return;
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
