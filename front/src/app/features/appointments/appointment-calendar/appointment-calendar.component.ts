@@ -49,7 +49,7 @@ export class AppointmentCalendarComponent implements OnInit, OnDestroy {
 
   // Timeline view state
   selectedDay: Date = new Date();
-  viewMode: 'jour' | 'sem' | 'liste' = 'jour';
+  viewMode: 'jour' | 'sem' | 'liste' = 'liste';
 
   readonly HOUR_HEIGHT = 60;
   readonly HOURS: number[] = Array.from({ length: 11 }, (_, i) => 8 + i);
@@ -60,7 +60,6 @@ export class AppointmentCalendarComponent implements OnInit, OnDestroy {
     this.loadAppointments();
     this.loadMechanics();
     this.loadActiveRepairOrders();
-    if (window.innerWidth < 768) this.viewMode = 'liste';
   }
 
   ngOnDestroy(): void {
