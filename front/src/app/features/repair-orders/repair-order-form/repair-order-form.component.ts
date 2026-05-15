@@ -147,6 +147,7 @@ export class RepairOrderFormComponent implements OnInit {
   selectVehicle(v: Vehicle): void { this.form.patchValue({ vehicleId: v.id }); this.vehicleMode = 'existing'; this.onVehicleChange(); }
   isVehicleSelected(v: Vehicle): boolean { return this.form.get('vehicleId')?.value === v.id; }
   getVehicleLabel(v: Vehicle): string { return [v.brand, v.model].filter(Boolean).join(' ') || v.registrationNumber || '—'; }
+  getSelectedVehicle(): Vehicle | undefined { return this.vehicles.find(v => v.id === this.form.get('vehicleId')?.value); }
 
   onClientChange(): void {
     const clientId = this.form.get('clientId')?.value;

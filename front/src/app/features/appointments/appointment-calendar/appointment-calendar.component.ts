@@ -45,7 +45,7 @@ export class AppointmentCalendarComponent implements OnInit {
 
   // Timeline view state
   selectedDay: Date = new Date();
-  viewMode: 'jour' | 'sem' = 'jour';
+  viewMode: 'jour' | 'sem' | 'liste' = 'jour';
 
   readonly HOUR_HEIGHT = 60;
   readonly HOURS: number[] = Array.from({ length: 11 }, (_, i) => 8 + i);
@@ -381,8 +381,22 @@ export class AppointmentCalendarComponent implements OnInit {
 
   // ── Timeline helpers ──────────────────────────────────────────────────────
 
-  setViewMode(mode: 'jour' | 'sem'): void {
+  setViewMode(mode: 'jour' | 'sem' | 'liste'): void {
     this.viewMode = mode;
+  }
+
+  isCompactAppt(appt: Appointment): boolean {
+    return this.getAppointmentHeight(appt) < 44;
+  }
+
+  get weekAppointmentsList(): Appointment[] {
+    return this.weekDays
+      .flatMap(day => this.getAppointmentsForDay(day))
+      .sort((a, b) => a.startTime.localeCompare(b.startTime));
+  }
+
+  formatDayShort(isoStr: string): string {
+    return new Date(isoStr).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
   }
 
   selectDay(day: Date): void {

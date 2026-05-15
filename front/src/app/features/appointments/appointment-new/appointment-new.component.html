@@ -334,90 +334,70 @@
         </button>
       </div>
 
-      <!-- Mini-Gantt -->
-      <div class="an-gantt-wrap">
+      <!-- Slot picker -->
+      <div class="an-slot-picker">
 
-        @if (!selectedDate || !form.get('serviceId')?.value) {
-          <div class="an-gantt-hint">
-            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="var(--ink-4)" stroke-width="1.5">
+        @if (!form.get('serviceId')?.value) {
+          <div class="an-slot-hint">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="var(--ink-4)" stroke-width="1.3">
               <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
               <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
             </svg>
-            <p>Sélectionnez une prestation<br>et une date</p>
+            <p>Choisissez d'abord une prestation</p>
           </div>
-        }
+        } @else if (loadingSlots) {
+          <div class="an-slot-loading">
+            <app-spinner></app-spinner>
+            <p>Chargement des créneaux…</p>
+          </div>
+        } @else if (hasNoAvailableSlots) {
+          <div class="an-slot-hint an-slot-hint--empty">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="var(--ink-4)" stroke-width="1.3">
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            <p>Aucun créneau disponible ce jour</p>
+            <span class="an-slot-hint-sub">Essayez un autre jour de la semaine</span>
+          </div>
+        } @else {
 
-        @if (selectedDate && form.get('serviceId')?.value) {
-          <div class="gantt">
-            <!-- Hour labels column -->
-            <div class="gantt__hours">
-              @for (h of ganttHours; track h) {
-                <div class="gantt__hour-lbl">{{ h }}h</div>
-              }
-            </div>
-
-            <!-- Timeline column -->
-            <div class="gantt__grid" [style.height.px]="ganttHeight">
-
-              <!-- Hour lines -->
-              @for (h of ganttHours; track h) {
-                <div class="gantt__hour-line"
-                  [style.top.px]="(h - GANTT_START_H) * HOUR_HEIGHT"></div>
-              }
-
-              <!-- Lunch shade 12h–14h -->
-              <div class="gantt__lunch"
-                [style.top.px]="lunchTop"
-                [style.height.px]="lunchHeight">
+          <!-- Matin -->
+          @if (morningSlots.length > 0) {
+            <div class="an-slot-group">
+              <span class="an-slot-group-label">Matin</span>
+              <div class="an-slot-chips">
+                @for (slot of morningSlots; track slot.startTime) {
+                  <button type="button" class="an-slot-chip"
+                    [class.an-slot-chip--selected]="isSlotSelected(slot)"
+                    [class.an-slot-chip--busy]="!slot.available"
+                    [disabled]="!slot.available"
+                    (click)="selectSlot(slot)">
+                    {{ slot.startTime | date:'HH:mm' }}
+                  </button>
+                }
               </div>
+            </div>
+          }
 
-              <!-- Existing appointments -->
-              @if (!loadingDayAppts) {
-                @for (appt of dayAppointments; track appt.id) {
-                  <div class="gantt__appt"
-                    [style.top.px]="getApptTop(appt)"
-                    [style.height.px]="getApptHeight(appt)">
-                    <span class="gantt__appt-svc">{{ appt.serviceName }}</span>
-                    <span class="gantt__appt-cli">{{ appt.clientFullName }}</span>
-                  </div>
+          <!-- Après-midi -->
+          @if (afternoonSlots.length > 0) {
+            <div class="an-slot-group">
+              <span class="an-slot-group-label">Après-midi</span>
+              <div class="an-slot-chips">
+                @for (slot of afternoonSlots; track slot.startTime) {
+                  <button type="button" class="an-slot-chip"
+                    [class.an-slot-chip--selected]="isSlotSelected(slot)"
+                    [class.an-slot-chip--busy]="!slot.available"
+                    [disabled]="!slot.available"
+                    (click)="selectSlot(slot)">
+                    {{ slot.startTime | date:'HH:mm' }}
+                  </button>
                 }
-              }
-
-              <!-- Available slots (green bar, clickable) -->
-              @if (!loadingSlots) {
-                @for (slot of availableSlots; track slot.startTime) {
-                  @if (slot.available && !isSlotSelected(slot)) {
-                    <div class="gantt__slot gantt__slot--avail"
-                      [style.top.px]="getSlotTop(slot)"
-                      [style.height.px]="getSlotHeight()"
-                      (click)="selectSlot(slot)">
-                      <span class="gantt__slot-time">{{ slot.startTime | date:'HH:mm' }}</span>
-                    </div>
-                  }
-                }
-              }
-
-              <!-- Selected slot (orange card) -->
-              @if (form.get('startTime')?.value) {
-                <div class="gantt__slot gantt__slot--selected"
-                  [style.top.px]="getSelectedSlotTop()"
-                  [style.height.px]="getSlotHeight()">
-                  <span class="gantt__sel-time">{{ form.get('startTime')?.value | date:'HH:mm' }}</span>
-                  <span class="gantt__sel-dur">{{ selectedServiceDuration }} min</span>
-                </div>
-              }
-
-              <!-- Loading overlay -->
-              @if (loadingSlots || loadingDayAppts) {
-                <div class="gantt__loading">
-                  <app-spinner></app-spinner>
-                </div>
-              }
-
-            </div><!-- /gantt__grid -->
-          </div><!-- /gantt -->
+              </div>
+            </div>
+          }
         }
-      </div><!-- /an-gantt-wrap -->
+
+      </div><!-- /an-slot-picker -->
 
       <!-- Summary card-night -->
       @if (selectedService) {

@@ -379,6 +379,74 @@
   <!-- ── Sidebar ──────────────────────────────────────────────────────── -->
   <aside class="rof-sidebar">
 
+    <!-- Recap card -->
+    <div class="rof-recap-card" *ngIf="form.get('clientId')?.value || clientMode === 'new'">
+      <div class="rof-recap-title">Récapitulatif</div>
+
+      <!-- Client -->
+      <div class="rof-recap-row">
+        <div class="rof-recap-av">
+          <ng-container *ngIf="clientMode === 'existing' && getSelectedClient()">
+            {{ getSelectedClient()?.firstName?.charAt(0) || '' }}{{ getSelectedClient()?.lastName?.charAt(0) || '' }}
+          </ng-container>
+          <ng-container *ngIf="clientMode === 'new'">
+            {{ newClientForm.get('firstName')?.value?.charAt(0) || '?' }}
+          </ng-container>
+        </div>
+        <div class="rof-recap-info">
+          <span class="rof-recap-label">Client</span>
+          <span class="rof-recap-value" *ngIf="clientMode === 'existing' && getSelectedClient()">
+            {{ getSelectedClient()?.firstName }} {{ getSelectedClient()?.lastName }}
+          </span>
+          <span class="rof-recap-value" *ngIf="clientMode === 'new' && newClientForm.get('firstName')?.value">
+            {{ newClientForm.get('firstName')?.value }} {{ newClientForm.get('lastName')?.value }}
+            <span class="rof-recap-badge">Nouveau</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Véhicule -->
+      <div class="rof-recap-row" *ngIf="getSelectedVehicle()">
+        <div class="rof-recap-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="14" height="14">
+            <rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>
+          </svg>
+        </div>
+        <div class="rof-recap-info">
+          <span class="rof-recap-label">Véhicule</span>
+          <span class="rof-recap-value">{{ getVehicleLabel(getSelectedVehicle()!) }}</span>
+          <span class="rof-recap-sub mono" *ngIf="getSelectedVehicle()?.registrationNumber">{{ getSelectedVehicle()?.registrationNumber }}</span>
+        </div>
+      </div>
+
+      <!-- Kilométrage -->
+      <div class="rof-recap-row" *ngIf="form.get('mileageAtEntry')?.value">
+        <div class="rof-recap-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="14" height="14">
+            <path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2z"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+        </div>
+        <div class="rof-recap-info">
+          <span class="rof-recap-label">Kilométrage</span>
+          <span class="rof-recap-value mono">{{ form.get('mileageAtEntry')?.value | number }} km</span>
+        </div>
+      </div>
+
+      <!-- Pièces -->
+      <div class="rof-recap-row" *ngIf="lines.length > 0">
+        <div class="rof-recap-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="14" height="14">
+            <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+            <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+          </svg>
+        </div>
+        <div class="rof-recap-info">
+          <span class="rof-recap-label">Pièces</span>
+          <span class="rof-recap-value">{{ lines.length }} ligne{{ lines.length > 1 ? 's' : '' }}</span>
+        </div>
+      </div>
+    </div>
+
     <!-- Totals card -->
     <div class="rof-sidebar-card">
       <div class="rof-sidebar-totals-row">

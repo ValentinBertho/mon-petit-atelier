@@ -692,21 +692,25 @@
   font-family: var(--font-display);
 }
 
-// ── Gantt wrapper ─────────────────────────────────────────────────────────────
-.an-gantt-wrap {
+// ── Slot picker ───────────────────────────────────────────────────────────────
+.an-slot-picker {
   flex: 1;
   overflow-y: auto;
-  padding: 12px 0;
-  min-height: 200px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 180px;
 }
 
-.an-gantt-hint {
+.an-slot-hint {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  height: 200px;
+  flex: 1;
+  min-height: 180px;
   color: var(--ink-4);
   text-align: center;
 
@@ -714,157 +718,89 @@
     font-size: var(--text-sm);
     line-height: 1.5;
     margin: 0;
+    color: var(--ink-3);
+  }
+
+  &--empty p { color: var(--ink-3); }
+}
+
+.an-slot-hint-sub {
+  font-size: 11.5px;
+  color: var(--ink-4);
+}
+
+.an-slot-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex: 1;
+  min-height: 140px;
+
+  p {
+    font-size: var(--text-sm);
+    color: var(--ink-3);
+    margin: 0;
   }
 }
 
-// ── Gantt ─────────────────────────────────────────────────────────────────────
-.gantt {
-  display: grid;
-  grid-template-columns: 34px 1fr;
-  padding: 0 8px;
-}
-
-.gantt__hours {
+.an-slot-group {
   display: flex;
   flex-direction: column;
+  gap: 8px;
 }
 
-.gantt__hour-lbl {
-  height: 38px;
-  font-size: 9.5px;
-  font-family: var(--font-mono);
-  color: var(--ink-4);
+.an-slot-group-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+}
+
+.an-slot-chips {
   display: flex;
-  align-items: flex-start;
-  justify-content: flex-end;
-  padding-right: 6px;
-  padding-top: 2px;
-  line-height: 1;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
-.gantt__grid {
-  position: relative;
-  border-left: 1px solid var(--line);
-}
-
-.gantt__hour-line {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: var(--line);
-}
-
-.gantt__lunch {
-  position: absolute;
-  left: 0;
-  right: 0;
-  background: repeating-linear-gradient(
-    -45deg,
-    transparent,
-    transparent 5px,
-    var(--paper-sunk) 5px,
-    var(--paper-sunk) 9px
-  );
-  opacity: 0.7;
-  pointer-events: none;
-}
-
-.gantt__appt {
-  position: absolute;
-  left: 3px;
-  right: 3px;
-  background: var(--paper-2);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  padding: 3px 6px;
-  overflow: hidden;
-  z-index: 1;
-}
-
-.gantt__appt-svc {
-  display: block;
-  font-size: 10px;
+.an-slot-chip {
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 13px;
   font-weight: 600;
   color: var(--ink);
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease),
+              border-color var(--duration-fast) var(--ease),
+              color var(--duration-fast) var(--ease),
+              box-shadow var(--duration-fast) var(--ease);
+  line-height: 1;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 
-.gantt__appt-cli {
-  display: block;
-  font-size: 9.5px;
-  color: var(--ink-3);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.gantt__slot {
-  position: absolute;
-  left: 0;
-  right: 0;
-  z-index: 2;
-
-  &--avail {
-    border-left: 3px solid var(--success);
-    background: rgba(45, 106, 79, 0.07);
-    cursor: pointer;
-    border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
-    transition: background var(--duration-fast) var(--ease);
-
-    &:hover {
-      background: rgba(45, 106, 79, 0.16);
-    }
+  &:hover:not(:disabled):not(.an-slot-chip--selected) {
+    background: var(--orange-wash);
+    border-color: var(--orange-tint);
+    color: var(--orange-deep);
   }
 
   &--selected {
-    left: 3px;
-    right: 3px;
     background: var(--orange);
-    border-radius: var(--radius-sm);
-    padding: 5px 8px;
-    box-shadow: 0 8px 24px -6px rgba(232, 83, 26, 0.48);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 1px;
-    z-index: 3;
+    border-color: var(--orange);
+    color: #fff;
+    box-shadow: 0 4px 16px -4px rgba(232, 83, 26, 0.42);
   }
-}
 
-.gantt__slot-time {
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--success, #2D6A4F);
-  padding-left: 5px;
-  line-height: 1;
-  pointer-events: none;
-}
-
-.gantt__sel-time {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  color: #fff;
-  line-height: 1;
-}
-
-.gantt__sel-dur {
-  font-size: 10px;
-  color: rgba(255,255,255,0.75);
-  line-height: 1;
-}
-
-.gantt__loading {
-  position: absolute;
-  inset: 0;
-  background: rgba(251, 247, 241, 0.7);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 10;
+  &--busy,
+  &:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    text-decoration: line-through;
+  }
 }
 
 // ── Summary (card-night) ──────────────────────────────────────────────────────
@@ -960,7 +896,7 @@
     overflow: visible;
   }
 
-  .an-gantt-wrap {
+  .an-slot-picker {
     overflow: visible;
   }
 }
