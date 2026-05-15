@@ -155,12 +155,12 @@ export class QuoteFormComponent implements OnInit, OnDestroy {
   }
 
   private loadQuoteData(garageId: string, quoteId: string): void {
-    this.quoteService.getQuote(garageId, quoteId).subscribe({
+    this.quoteService.getQuote(garageId, quoteId).pipe(takeUntil(this.destroy$)).subscribe({
       next: (quote) => {
         this.form.patchValue({ clientId: quote.clientId, vehicleId: quote.vehicleId || '', validUntil: quote.validUntil?.split('T')[0] || '', notes: quote.notes || '' });
         if (quote.clientId) {
           this.clientMode = 'existing';
-          this.vehicleService.getByClient(garageId, quote.clientId).subscribe({ next: (vehicles) => { this.vehicles = vehicles; if (quote.vehicleId) this.vehicleMode = 'existing'; } });
+          this.vehicleService.getByClient(garageId, quote.clientId).pipe(takeUntil(this.destroy$)).subscribe({ next: (vehicles) => { this.vehicles = vehicles; if (quote.vehicleId) this.vehicleMode = 'existing'; } });
         }
         if (quote.lines?.length) quote.lines.forEach(line => this.lines.push(this.fb.group({ description: [line.description || '', Validators.required], quantity: [line.quantity || 1, [Validators.required, Validators.min(1)]], unitPriceHt: [line.unitPriceHt || 0, [Validators.required, Validators.min(0)]], tvaRate: [line.tvaRate ?? this.defaultTvaRate, Validators.required], lineType: [line.lineType || 'PART', Validators.required] })));
       },
@@ -197,7 +197,7 @@ export class QuoteFormComponent implements OnInit, OnDestroy {
     const clientId = this.form.get('clientId')?.value;
     const garageId = this.authService.getGarageId();
     if (!garageId || !clientId) { this.vehicles = []; this.vehicleMode = 'none'; return; }
-    this.vehicleService.getByClient(garageId, clientId).subscribe({
+    this.vehicleService.getByClient(garageId, clientId).pipe(takeUntil(this.destroy$)).subscribe({
       next: (vehicles) => {
         this.vehicles = vehicles;
         this.vehicleMode = vehicles.length > 0 ? 'existing' : 'none';

@@ -106,15 +106,15 @@ export class InvoiceFormComponent implements OnInit, OnDestroy {
       localStorage.setItem(this.DRAFT_KEY, JSON.stringify(this.form.value));
     });
 
-    this.garageService.getGarage(garageId).subscribe({
+    this.garageService.getGarage(garageId).pipe(takeUntil(this.destroy$)).subscribe({
       next: (g) => {
         this.defaultTvaRate = g.defaultTvaRate ?? 20;
         this.tvaOptions = g.allowedTvaRates?.length ? g.allowedTvaRates : this.tvaOptions;
       }
     });
-    this.garageService.getCatalogItems(garageId).subscribe({ next: (items) => this.catalogItems = items });
-    this.templateService.getTemplates(garageId).subscribe({ next: (t) => this.templates = t });
-    this.clientService.getClients(garageId, 0, 1000).subscribe({
+    this.garageService.getCatalogItems(garageId).pipe(takeUntil(this.destroy$)).subscribe({ next: (items) => this.catalogItems = items });
+    this.templateService.getTemplates(garageId).pipe(takeUntil(this.destroy$)).subscribe({ next: (t) => this.templates = t });
+    this.clientService.getClients(garageId, 0, 1000).pipe(takeUntil(this.destroy$)).subscribe({
       next: (data) => { this.clients = data.content || []; }
     });
   }
