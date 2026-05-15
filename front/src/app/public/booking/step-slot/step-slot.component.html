@@ -1,99 +1,137 @@
 <div class="booking-layout">
 
-  <!-- Header -->
-  <div class="booking-header">
-    <h1 class="garage-name">{{ bookingState.state.garageSlug }}</h1>
-    <div class="booking-progress">
-      <div class="step completed">1. Prestation</div>
-      <div class="step active">2. Creneau</div>
-      <div class="step">3. Vehicule</div>
-      <div class="step">4. Coordonnees</div>
-      <div class="step">5. Validation</div>
-      <div class="step">6. Confirmation</div>
+  <!-- ── Header ── -->
+  <header class="booking-header">
+    <div class="booking-header-inner">
+      <div class="booking-brand">
+        <h1 class="garage-name">{{ bookingState.state.garageSlug }}</h1>
+        <span class="booking-tag">Prise de rendez-vous</span>
+      </div>
+      <nav class="booking-progress" aria-label="Étapes de réservation">
+        <div class="step completed">
+          <span class="step-dot">✓</span>
+          <span class="step-label">Prestation</span>
+        </div>
+        <div class="step-divider done"></div>
+        <div class="step active">
+          <span class="step-dot">2</span>
+          <span class="step-label">Créneau</span>
+        </div>
+        <div class="step-divider"></div>
+        <div class="step">
+          <span class="step-dot">3</span>
+          <span class="step-label">Véhicule</span>
+        </div>
+        <div class="step-divider"></div>
+        <div class="step">
+          <span class="step-dot">4</span>
+          <span class="step-label">Coordonnées</span>
+        </div>
+        <div class="step-divider"></div>
+        <div class="step">
+          <span class="step-dot">5</span>
+          <span class="step-label">Validation</span>
+        </div>
+        <div class="step-divider"></div>
+        <div class="step">
+          <span class="step-dot">6</span>
+          <span class="step-label">Confirmation</span>
+        </div>
+      </nav>
     </div>
-  </div>
+  </header>
 
-  <!-- Content -->
-  <div class="booking-content">
-    <h2 class="step-title">Choisissez un creneau</h2>
+  <!-- ── Contenu ── -->
+  <main class="booking-content">
+    <h2 class="step-title">Choisissez un créneau</h2>
 
-    <!-- Selected service recap -->
-    <div class="recap-badge">
+    <!-- Récapitulatif prestation -->
+    <div class="slot-recap">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+      </svg>
       {{ bookingState.state.serviceName }}
     </div>
 
-    <!-- Date picker -->
-    <div class="date-picker-section">
-      <label class="form-label" for="date-input">Date souhaitee</label>
+    <!-- Sélecteur de date -->
+    <div class="form-group">
+      <label class="form-label" for="date-input">Date souhaitée</label>
       <input
         id="date-input"
         type="date"
-        class="form-input date-input"
+        class="form-input slot-date-input"
         [(ngModel)]="selectedDate"
         [min]="minDate"
         (change)="onDateChange()"
       />
     </div>
 
-    <!-- Selected date display -->
-    <p class="selected-date-label" *ngIf="selectedDate">
-      {{ formatSelectedDate() }}
-    </p>
+    @if (selectedDate) {
+      <p class="slot-selected-date">{{ formatSelectedDate() }}</p>
+    }
 
-    <!-- Loading -->
-    <div class="booking-loading" *ngIf="loading">
-      <div class="spinner"></div>
-      <p>Recherche des creneaux disponibles...</p>
-    </div>
-
-    <!-- Slots grid -->
-    <div class="slots-section" *ngIf="!loading && slotsLoaded">
-      <div class="slots-grid" *ngIf="slots.length > 0">
-        <button
-          *ngFor="let slot of slots; trackBy: trackById"
-          class="slot-btn"
-          [class.selected]="isSelected(slot)"
-          (click)="selectSlot(slot)"
-          type="button"
-        >
-          {{ formatSlotTime(slot.startTime) }}
-        </button>
+    <!-- Chargement des créneaux -->
+    @if (loading) {
+      <div class="booking-loading">
+        <div class="spinner"></div>
+        <p>Recherche des créneaux disponibles…</p>
       </div>
+    }
 
-      <div class="no-slots" *ngIf="slots.length === 0">
-        <p>Aucun creneau disponible pour cette date.</p>
-
-        <!-- Nearest slots loading -->
-        <div class="nearest-loading" *ngIf="nearestLoading">
-          <div class="spinner"></div>
-          <p>Recherche des prochaines disponibilites...</p>
-        </div>
-
-        <!-- Nearest slots suggestions -->
-        <div class="nearest-slots" *ngIf="!nearestLoading && nearestSlots.length > 0">
-          <p class="nearest-title">Prochaines disponibilites :</p>
-          <div class="nearest-grid">
+    <!-- Grille des créneaux -->
+    @if (!loading && slotsLoaded) {
+      @if (slots.length > 0) {
+        <div class="slots-grid">
+          @for (slot of slots; track slot.startTime) {
             <button
-              *ngFor="let nearest of nearestSlots; trackBy: trackById"
-              class="nearest-btn"
-              (click)="selectNearestSlot(nearest)"
+              class="slot-btn"
+              [class.selected]="isSelected(slot)"
+              (click)="selectSlot(slot)"
               type="button"
             >
-              <span class="nearest-date">{{ formatNearestDate(nearest.date) }}</span>
-              <span class="nearest-time">{{ formatSlotTime(nearest.startTime) }}</span>
+              {{ formatSlotTime(slot.startTime) }}
             </button>
-          </div>
+          }
         </div>
+      } @else {
+        <div class="no-slots">
+          <div class="no-slots-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+          </div>
+          <p>Aucun créneau disponible pour cette date.</p>
 
-        <p class="no-slots-hint" *ngIf="!nearestLoading && nearestSlots.length === 0">
-          Aucune disponibilite dans les 30 prochains jours.
-        </p>
-      </div>
-    </div>
+          @if (nearestLoading) {
+            <div class="booking-loading" style="padding: var(--sp-4)">
+              <div class="spinner"></div>
+              <p>Recherche des prochaines disponibilités…</p>
+            </div>
+          }
+
+          @if (!nearestLoading && nearestSlots.length > 0) {
+            <p class="nearest-title">Prochaines disponibilités</p>
+            <div class="nearest-grid">
+              @for (nearest of nearestSlots; track nearest.date + nearest.startTime) {
+                <button class="nearest-btn" (click)="selectNearestSlot(nearest)" type="button">
+                  <span class="nearest-date">{{ formatNearestDate(nearest.date) }}</span>
+                  <span class="nearest-time">{{ formatSlotTime(nearest.startTime) }}</span>
+                </button>
+              }
+            </div>
+          }
+
+          @if (!nearestLoading && nearestSlots.length === 0) {
+            <p class="no-slots-hint">Aucune disponibilité dans les 30 prochains jours.</p>
+          }
+        </div>
+      }
+    }
 
     <!-- Actions -->
     <div class="form-actions">
       <button class="btn-back" (click)="goBack()" type="button">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
         Retour
       </button>
       <button
@@ -103,8 +141,9 @@
         type="button"
       >
         Suivant
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
       </button>
     </div>
-  </div>
+  </main>
 
 </div>

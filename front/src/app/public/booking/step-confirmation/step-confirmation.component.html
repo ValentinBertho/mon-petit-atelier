@@ -1,86 +1,113 @@
 <div class="booking-layout">
 
-  <!-- Header -->
-  <div class="booking-header">
-    <h1 class="garage-name">{{ bookingState.state.garageSlug }}</h1>
+  <!-- ── Header ── -->
+  <header class="booking-header">
+    <div class="booking-header-inner">
+      <div class="booking-brand">
+        <h1 class="garage-name">{{ bookingState.state.garageSlug }}</h1>
+        <span class="booking-tag">Prise de rendez-vous</span>
+      </div>
 
-    <!-- 4-step progress bar for logged-in users -->
-    <div class="booking-progress" *ngIf="isLoggedIn">
-      <div class="step completed">1. Prestation</div>
-      <div class="step completed">2. Creneau</div>
-      <div class="step completed">3. Vehicule</div>
-      <div class="step active">4. Confirmation</div>
+      <!-- Connecté : 4 étapes -->
+      @if (isLoggedIn) {
+        <nav class="booking-progress" aria-label="Étapes de réservation">
+          <div class="step completed"><span class="step-dot">✓</span><span class="step-label">Prestation</span></div>
+          <div class="step-divider done"></div>
+          <div class="step completed"><span class="step-dot">✓</span><span class="step-label">Créneau</span></div>
+          <div class="step-divider done"></div>
+          <div class="step completed"><span class="step-dot">✓</span><span class="step-label">Véhicule</span></div>
+          <div class="step-divider done"></div>
+          <div class="step active"><span class="step-dot">✓</span><span class="step-label">Confirmation</span></div>
+        </nav>
+      } @else {
+        <nav class="booking-progress" aria-label="Étapes de réservation">
+          <div class="step completed"><span class="step-dot">✓</span><span class="step-label">Prestation</span></div>
+          <div class="step-divider done"></div>
+          <div class="step completed"><span class="step-dot">✓</span><span class="step-label">Créneau</span></div>
+          <div class="step-divider done"></div>
+          <div class="step completed"><span class="step-dot">✓</span><span class="step-label">Véhicule</span></div>
+          <div class="step-divider done"></div>
+          <div class="step completed"><span class="step-dot">✓</span><span class="step-label">Coordonnées</span></div>
+          <div class="step-divider done"></div>
+          <div class="step completed"><span class="step-dot">✓</span><span class="step-label">Validation</span></div>
+          <div class="step-divider done"></div>
+          <div class="step active"><span class="step-dot">✓</span><span class="step-label">Confirmation</span></div>
+        </nav>
+      }
     </div>
+  </header>
 
-    <!-- 6-step progress bar for anonymous users -->
-    <div class="booking-progress" *ngIf="!isLoggedIn">
-      <div class="step completed">1. Prestation</div>
-      <div class="step completed">2. Creneau</div>
-      <div class="step completed">3. Vehicule</div>
-      <div class="step completed">4. Coordonnees</div>
-      <div class="step completed">5. Validation</div>
-      <div class="step active">6. Confirmation</div>
-    </div>
-  </div>
+  <!-- ── Carte de confirmation ── -->
+  <main class="booking-content">
+    <div class="conf-card">
 
-  <!-- Success card -->
-  <div class="booking-content">
-    <div class="confirmation-card">
-      <div class="confirmation-icon">
-        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none"
-             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+      <div class="conf-success-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+          <polyline points="22 4 12 14.01 9 11.01"/>
         </svg>
       </div>
-      <h2 class="confirmation-title">Rendez-vous confirme !</h2>
-      <p class="confirmation-subtitle">Un email de confirmation vous a ete envoye.</p>
 
-      <!-- Recap -->
-      <div class="summary">
+      <h2 class="conf-title">Rendez-vous confirmé !</h2>
+      <p class="conf-subtitle">Un e-mail de confirmation vous a été envoyé.</p>
 
-        <div class="summary-section">
-          <h4 class="summary-label">Prestation</h4>
-          <p class="summary-value">{{ bookingState.state.serviceName }}</p>
+      <!-- Récapitulatif -->
+      <div class="conf-summary">
+
+        <div class="conf-row">
+          <span class="conf-label">Prestation</span>
+          <span class="conf-value">{{ bookingState.state.serviceName }}</span>
         </div>
 
-        <div class="summary-section">
-          <h4 class="summary-label">Date et heure</h4>
-          <p class="summary-value capitalize">{{ formatDate(bookingState.state.selectedDate) }}</p>
-          <p class="summary-value" *ngIf="bookingState.state.selectedSlot">
-            {{ formatSlotTime(bookingState.state.selectedSlot.startTime) }}
-            – {{ formatSlotTime(bookingState.state.selectedSlot.endTime) }}
-          </p>
+        <div class="conf-row">
+          <span class="conf-label">Date &amp; heure</span>
+          <div class="conf-value">
+            <span class="capitalize">{{ formatDate(bookingState.state.selectedDate) }}</span>
+            @if (bookingState.state.selectedSlot) {
+              <span>
+                {{ formatSlotTime(bookingState.state.selectedSlot.startTime) }}
+                – {{ formatSlotTime(bookingState.state.selectedSlot.endTime) }}
+              </span>
+            }
+          </div>
         </div>
 
-        <div class="summary-section" *ngIf="bookingState.state.registrationNumber">
-          <h4 class="summary-label">Vehicule</h4>
-          <p class="summary-value">
-            {{ bookingState.state.registrationNumber }}
-            <span *ngIf="bookingState.state.vehicleBrand"> - {{ bookingState.state.vehicleBrand }}</span>
-            <span *ngIf="bookingState.state.vehicleModel"> {{ bookingState.state.vehicleModel }}</span>
-          </p>
-        </div>
+        @if (bookingState.state.registrationNumber) {
+          <div class="conf-row">
+            <span class="conf-label">Véhicule</span>
+            <span class="conf-value conf-plate">
+              {{ bookingState.state.registrationNumber }}
+              @if (bookingState.state.vehicleBrand) {
+                <span class="conf-vehicle-info"> — {{ bookingState.state.vehicleBrand }} {{ bookingState.state.vehicleModel }}</span>
+              }
+            </span>
+          </div>
+        }
 
-        <!-- Contact info: shown only for anonymous flow -->
-        <div class="summary-section" *ngIf="!isLoggedIn && bookingState.state.firstName">
-          <h4 class="summary-label">Contact</h4>
-          <p class="summary-value">{{ bookingState.state.firstName }} {{ bookingState.state.lastName }}</p>
-          <p class="summary-value" *ngIf="bookingState.state.email">{{ bookingState.state.email }}</p>
-          <p class="summary-value" *ngIf="bookingState.state.phone">{{ bookingState.state.phone }}</p>
-        </div>
+        @if (!isLoggedIn && bookingState.state.firstName) {
+          <div class="conf-row">
+            <span class="conf-label">Contact</span>
+            <div class="conf-value">
+              <span>{{ bookingState.state.firstName }} {{ bookingState.state.lastName }}</span>
+              @if (bookingState.state.email) { <span>{{ bookingState.state.email }}</span> }
+              @if (bookingState.state.phone) { <span>{{ bookingState.state.phone }}</span> }
+            </div>
+          </div>
+        }
 
-        <div class="summary-section" *ngIf="bookingState.state.clientNotes">
-          <h4 class="summary-label">Notes</h4>
-          <p class="summary-value">{{ bookingState.state.clientNotes }}</p>
-        </div>
+        @if (bookingState.state.clientNotes) {
+          <div class="conf-row">
+            <span class="conf-label">Notes</span>
+            <span class="conf-value conf-notes">{{ bookingState.state.clientNotes }}</span>
+          </div>
+        }
 
       </div>
 
-      <button class="btn-primary btn-full" (click)="goToGarage()" type="button">
-        Retour a la page du garage
+      <button class="btn-primary btn-full" (click)="goToGarage()" type="button" style="margin-top: var(--sp-6)">
+        Retour à la page du garage
       </button>
     </div>
-  </div>
+  </main>
 
 </div>

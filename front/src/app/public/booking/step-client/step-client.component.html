@@ -1,142 +1,105 @@
 <div class="booking-layout">
 
-  <!-- Header -->
-  <div class="booking-header">
-    <h1 class="garage-name">{{ bookingState.state.garageSlug }}</h1>
-    <div class="booking-progress">
-      <div class="step completed">1. Prestation</div>
-      <div class="step completed">2. Creneau</div>
-      <div class="step completed">3. Vehicule</div>
-      <div class="step active">4. Coordonnees</div>
-      <div class="step">5. Validation</div>
-      <div class="step">6. Confirmation</div>
+  <!-- ── Header ── -->
+  <header class="booking-header">
+    <div class="booking-header-inner">
+      <div class="booking-brand">
+        <h1 class="garage-name">{{ bookingState.state.garageSlug }}</h1>
+        <span class="booking-tag">Prise de rendez-vous</span>
+      </div>
+      <nav class="booking-progress" aria-label="Étapes de réservation">
+        <div class="step completed"><span class="step-dot">✓</span><span class="step-label">Prestation</span></div>
+        <div class="step-divider done"></div>
+        <div class="step completed"><span class="step-dot">✓</span><span class="step-label">Créneau</span></div>
+        <div class="step-divider done"></div>
+        <div class="step completed"><span class="step-dot">✓</span><span class="step-label">Véhicule</span></div>
+        <div class="step-divider done"></div>
+        <div class="step active"><span class="step-dot">4</span><span class="step-label">Coordonnées</span></div>
+        <div class="step-divider"></div>
+        <div class="step"><span class="step-dot">5</span><span class="step-label">Validation</span></div>
+        <div class="step-divider"></div>
+        <div class="step"><span class="step-dot">6</span><span class="step-label">Confirmation</span></div>
+      </nav>
     </div>
-  </div>
+  </header>
 
-  <!-- Content -->
-  <div class="booking-content">
-    <h2 class="step-title">Vos coordonnees</h2>
+  <!-- ── Contenu ── -->
+  <main class="booking-content">
+    <h2 class="step-title">Vos coordonnées</h2>
+    <p class="step-subtitle">Ces informations nous permettent de vous envoyer votre confirmation de rendez-vous.</p>
 
     <form (ngSubmit)="goNext()" #clientForm="ngForm">
 
       <div class="form-row">
         <div class="form-group">
-          <label class="form-label" for="firstName">Prenom *</label>
-          <input
-            id="firstName"
-            type="text"
-            class="form-input"
-            [(ngModel)]="firstName"
-            name="firstName"
-            placeholder="Votre prenom"
-            required
-            #fnInput="ngModel"
-          />
-          <p class="form-error" *ngIf="fnInput.invalid && fnInput.touched">
-            Le prenom est requis.
-          </p>
+          <label class="form-label" for="firstName">Prénom <span aria-hidden="true">*</span></label>
+          <input id="firstName" type="text" class="form-input" [(ngModel)]="firstName" name="firstName"
+            placeholder="Jean" required #fnInput="ngModel" autocomplete="given-name" />
+          @if (fnInput.invalid && fnInput.touched) {
+            <span class="form-error">Le prénom est requis.</span>
+          }
         </div>
-
         <div class="form-group">
-          <label class="form-label" for="lastName">Nom *</label>
-          <input
-            id="lastName"
-            type="text"
-            class="form-input"
-            [(ngModel)]="lastName"
-            name="lastName"
-            placeholder="Votre nom"
-            required
-            #lnInput="ngModel"
-          />
-          <p class="form-error" *ngIf="lnInput.invalid && lnInput.touched">
-            Le nom est requis.
-          </p>
+          <label class="form-label" for="lastName">Nom <span aria-hidden="true">*</span></label>
+          <input id="lastName" type="text" class="form-input" [(ngModel)]="lastName" name="lastName"
+            placeholder="Dupont" required #lnInput="ngModel" autocomplete="family-name" />
+          @if (lnInput.invalid && lnInput.touched) {
+            <span class="form-error">Le nom est requis.</span>
+          }
         </div>
       </div>
 
       <div class="form-group">
-        <label class="form-label" for="email">Email *</label>
-        <input
-          id="email"
-          type="email"
-          class="form-input"
-          [(ngModel)]="email"
-          name="email"
-          placeholder="votre@email.com"
-          required
-          email
-          #emailInput="ngModel"
-        />
-        <p class="form-error" *ngIf="emailInput.invalid && emailInput.touched">
-          Veuillez saisir un email valide.
-        </p>
+        <label class="form-label" for="email">Adresse e-mail <span aria-hidden="true">*</span></label>
+        <input id="email" type="email" class="form-input" [(ngModel)]="email" name="email"
+          placeholder="jean.dupont@exemple.fr" required email #emailInput="ngModel" autocomplete="email" />
+        @if (emailInput.invalid && emailInput.touched) {
+          <span class="form-error">Veuillez saisir un e-mail valide.</span>
+        }
+        <span class="form-hint">Un code de confirmation vous sera envoyé à cette adresse.</span>
       </div>
 
       <div class="form-group">
-        <label class="form-label" for="phone">Telephone *</label>
-        <input
-          id="phone"
-          type="tel"
-          class="form-input"
-          [(ngModel)]="phone"
-          name="phone"
-          placeholder="06 12 34 56 78"
-          required
-          #phoneInput="ngModel"
-        />
-        <p class="form-error" *ngIf="phoneInput.invalid && phoneInput.touched">
-          Le telephone est requis.
-        </p>
+        <label class="form-label" for="phone">Téléphone <span aria-hidden="true">*</span></label>
+        <input id="phone" type="tel" class="form-input" [(ngModel)]="phone" name="phone"
+          placeholder="06 12 34 56 78" required #phoneInput="ngModel" autocomplete="tel" />
+        @if (phoneInput.invalid && phoneInput.touched) {
+          <span class="form-error">Le numéro de téléphone est requis.</span>
+        }
       </div>
 
       <div class="form-group">
         <label class="form-label" for="clientNotes">Notes (optionnel)</label>
-        <textarea
-          id="clientNotes"
-          class="form-input"
-          [(ngModel)]="clientNotes"
-          name="clientNotes"
-          placeholder="Informations complementaires, symptomes du vehicule..."
-          rows="3"
-        ></textarea>
+        <textarea id="clientNotes" class="form-input" [(ngModel)]="clientNotes" name="clientNotes"
+          placeholder="Symptômes observés, informations complémentaires sur le véhicule…" rows="3"></textarea>
       </div>
 
-      <!-- RGPD consent -->
-      <div class="form-group rgpd-consent">
-        <label class="rgpd-label">
-          <input type="checkbox" [(ngModel)]="rgpdConsent" name="rgpdConsent" />
-          <span>
-            J'accepte que mes données personnelles soient utilisées pour la gestion de ce rendez-vous,
-            conformément à la
-            <a href="/legal/privacy-policy" target="_blank" rel="noopener noreferrer">politique de confidentialité</a>. *
-          </span>
-        </label>
-      </div>
+      <!-- Consentement RGPD -->
+      <label class="rgpd-consent">
+        <input type="checkbox" [(ngModel)]="rgpdConsent" name="rgpdConsent" />
+        <span>
+          J'accepte que mes données personnelles soient utilisées pour la gestion de ce rendez-vous,
+          conformément à la
+          <a href="/legal/privacy-policy" target="_blank" rel="noopener noreferrer">politique de confidentialité</a>. *
+        </span>
+      </label>
 
-      <!-- Error message -->
-      <div class="error-banner" *ngIf="errorMessage">
-        {{ errorMessage }}
-        <button class="btn-back" style="margin-top: 8px;" (click)="goBack()" type="button">
-          Choisir un autre creneau
-        </button>
-      </div>
+      @if (errorMessage) {
+        <div class="error-banner">{{ errorMessage }}</div>
+      }
 
       <div class="form-actions">
         <button class="btn-back" (click)="goBack()" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
           Retour
         </button>
-        <button
-          class="btn-primary"
-          type="submit"
-          [disabled]="!isValid || loading"
-        >
-          <span *ngIf="loading">Reservation en cours...</span>
-          <span *ngIf="!loading">Recevoir le code de confirmation</span>
+        <button class="btn-primary" type="submit" [disabled]="!isValid || loading">
+          @if (loading) { Réservation en cours… }
+          @else { Recevoir le code de confirmation }
         </button>
       </div>
 
     </form>
-  </div>
+  </main>
 
 </div>

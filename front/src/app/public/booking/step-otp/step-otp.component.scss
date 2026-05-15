@@ -1,109 +1,142 @@
-@use '../booking-shared' as *;
+@import '../booking-shared';
 
-.otp-info-box {
-  background: #f0f7ff;
-  border: 1px solid #bee3f8;
-  border-radius: 8px;
-  padding: 16px 20px;
-  text-align: center;
-  margin-bottom: 20px;
+// ── Info e-mail ───────────────────────────────────────────────────────────────
 
-  p { margin: 4px 0; font-size: 14px; color: #2d3748; }
+.otp-info {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  background: var(--info-bg);
+  border: 1px solid var(--info-border);
+  border-radius: var(--radius-sm);
+  padding: var(--sp-4) var(--sp-5);
+  margin-bottom: var(--sp-5);
+}
+
+.otp-info-icon {
+  flex-shrink: 0;
+  color: var(--info);
+  margin-top: 2px;
+}
+
+.otp-info-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--text-sm);
+  color: var(--info-text);
 }
 
 .otp-email {
-  font-weight: 600;
-  font-size: 16px !important;
-  color: #2b6cb0 !important;
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--info);
 }
 
 .otp-hint {
-  font-size: 12px !important;
-  color: #718096 !important;
-  margin-top: 6px !important;
+  font-size: var(--text-xs);
+  color: var(--ink-3);
 }
+
+// ── Compte à rebours ──────────────────────────────────────────────────────────
 
 .otp-countdown {
-  text-align: center;
-  font-size: 14px;
-  color: #4a5568;
-  margin-bottom: 20px;
-
-  strong { color: #2b6cb0; }
-
-  &.otp-countdown-urgent strong { color: #e53e3e; }
-}
-
-.error-banner {
-  background: #fff5f5;
-  border: 1px solid #fc8181;
-  border-radius: 6px;
-  color: #c53030;
-  padding: 12px 16px;
-  font-size: 14px;
-  margin-bottom: 16px;
-}
-
-.otp-input-group {
   display: flex;
+  align-items: center;
   justify-content: center;
-  margin-bottom: 20px;
+  gap: var(--sp-2);
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+  margin-bottom: var(--sp-5);
+
+  strong { color: var(--info); font-weight: 700; }
+
+  &--urgent strong { color: var(--danger); }
 }
 
-.otp-input {
-  width: 180px;
-  height: 56px;
-  font-size: 28px;
-  font-weight: 700;
-  text-align: center;
-  letter-spacing: 12px;
-  border: 2px solid #cbd5e0;
-  border-radius: 8px;
-  outline: none;
-  transition: border-color 0.2s;
+// ── Saisie du code ────────────────────────────────────────────────────────────
 
-  &:focus { border-color: #3182ce; }
-  &:disabled { background: #f7fafc; }
-}
-
-.btn-full { width: 100%; }
-
-.otp-resend {
+.otp-field-wrap {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  margin-top: 16px;
+  margin-bottom: var(--sp-4);
 }
 
-.btn-link {
-  background: none;
-  border: none;
-  color: #3182ce;
-  font-size: 14px;
-  cursor: pointer;
-  text-decoration: underline;
-  padding: 4px 8px;
-
-  &:disabled { color: #a0aec0; cursor: default; text-decoration: none; }
-}
-
-.btn-link-muted { color: #718096; }
-
-.error-card {
+.otp-input {
+  width: 200px;
+  height: 64px;
+  font-size: 2rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
   text-align: center;
-  padding: 40px 20px;
+  letter-spacing: 10px;
+  background: var(--paper-2);
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  outline: none;
+  transition: border-color var(--duration) var(--ease),
+              box-shadow var(--duration) var(--ease);
+
+  &:focus {
+    border-color: var(--primary);
+    box-shadow: var(--primary-glow);
+  }
+
+  &:disabled {
+    background: var(--paper-sunk);
+    color: var(--ink-3);
+    cursor: not-allowed;
+  }
+
+  &::placeholder { color: var(--ink-4); letter-spacing: 6px; }
 }
 
-.error-title {
-  font-size: 20px;
-  font-weight: 600;
-  color: #c53030;
-  margin-bottom: 12px;
+// ── Footer OTP ────────────────────────────────────────────────────────────────
+
+.otp-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-6);
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--border);
 }
 
-.error-message {
-  color: #4a5568;
-  font-size: 14px;
-  margin-bottom: 24px;
+// ── Session expirée ───────────────────────────────────────────────────────────
+
+.otp-expired-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: var(--sp-16) var(--sp-4);
+
+  h2 {
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    color: var(--danger);
+    margin: var(--sp-4) 0 var(--sp-2) 0;
+  }
+
+  p {
+    font-size: var(--text-base);
+    color: var(--ink-3);
+    margin: 0;
+    line-height: 1.5;
+  }
+}
+
+.otp-expired-icon {
+  width: 64px;
+  height: 64px;
+  background: var(--danger-bg);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--danger);
 }

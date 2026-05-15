@@ -1,107 +1,120 @@
 <div class="booking-layout">
-  <!-- Header -->
-  <div class="booking-header">
-    @if (garage) {
-      <h1 class="garage-name">🏭 {{ garage.name }}</h1>
-    }
-    <div class="booking-progress">
-      <div class="step active completed">
-        <span class="step-number">1 - </span>
-        <span class="step-label">Prestation</span>
+
+  <!-- ── Header ── -->
+  <header class="booking-header">
+    <div class="booking-header-inner">
+      <div class="booking-brand">
+        @if (garage) {
+          <h1 class="garage-name">{{ garage.name }}</h1>
+        } @else {
+          <h1 class="garage-name">Réservation en ligne</h1>
+        }
+        <span class="booking-tag">Prise de rendez-vous</span>
       </div>
-      <div class="step-divider"></div>
-      <div class="step">
-        <span class="step-number">2 - </span>
-        <span class="step-label">Créneau</span>
-      </div>
-      <div class="step-divider"></div>
-      <div class="step">
-        <span class="step-number">3 - </span>
-        <span class="step-label">Véhicule</span>
-      </div>
-      <div class="step-divider"></div>
-      <div class="step">
-        <span class="step-number">4 - </span>
-        <span class="step-label">Coordonnées</span>
-      </div>
-      <div class="step-divider"></div>
-      <div class="step">
-        <span class="step-number">5 - </span>
-        <span class="step-label">Confirmation</span>
+      <nav class="booking-progress" aria-label="Étapes de réservation">
+        <div class="step active">
+          <span class="step-dot">1</span>
+          <span class="step-label">Prestation</span>
+        </div>
+        <div class="step-divider"></div>
+        <div class="step">
+          <span class="step-dot">2</span>
+          <span class="step-label">Créneau</span>
+        </div>
+        <div class="step-divider"></div>
+        <div class="step">
+          <span class="step-dot">3</span>
+          <span class="step-label">Véhicule</span>
+        </div>
+        <div class="step-divider"></div>
+        <div class="step">
+          <span class="step-dot">4</span>
+          <span class="step-label">Coordonnées</span>
+        </div>
+        <div class="step-divider"></div>
+        <div class="step">
+          <span class="step-dot">5</span>
+          <span class="step-label">Confirmation</span>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ── Chargement ── -->
+  @if (loading) {
+    <div class="booking-content">
+      <div class="booking-loading">
+        <div class="spinner"></div>
+        <p>Chargement des prestations…</p>
       </div>
     </div>
-  </div>
-
-  <!-- Loading -->
-  @if (loading) {
-    <app-spinner [center]="true" message="Chargement des prestations..."></app-spinner>
   }
 
-  <!-- Error -->
+  <!-- ── Erreur ── -->
   @if (error && !loading) {
-    <app-card>
-      <div class="booking-error">
-        <div class="error-icon">❌</div>
-        <h3>Erreur de chargement</h3>
-        <p>Impossible de charger les prestations. Veuillez réessayer.</p>
+    <div class="booking-content">
+      <div class="svc-error-card">
+        <div class="svc-error-icon">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+        </div>
+        <h2>Garage introuvable</h2>
+        <p>Ce garage n'est plus disponible ou le lien est incorrect.</p>
       </div>
-    </app-card>
+    </div>
   }
 
-  <!-- Content -->
+  <!-- ── Contenu ── -->
   @if (!loading && !error) {
-    <div class="booking-content">
-      <h2 class="step-title">🛠️ Choisissez une prestation</h2>
-      <p class="step-subtitle">Sélectionnez le service dont vous avez besoin</p>
+    <main class="booking-content">
+      <h2 class="step-title">Choisissez une prestation</h2>
+      <p class="step-subtitle">Sélectionnez le service dont vous avez besoin pour continuer.</p>
 
       @if (activeServices.length > 0) {
-        <div class="services-grid">
+        <div class="svc-grid">
           @for (service of activeServices; track service.id) {
-            <app-card [hover]="true" class="service-card" (click)="selectService(service)">
-              <div class="service-content">
-                <div class="service-header">
-                  <div class="service-icon">🔧</div>
-                  <div class="service-info">
-                    <h3 class="service-name">{{ service.name }}</h3>
-                    @if (service.description) {
-                      <p class="service-description">{{ service.description }}</p>
-                    }
-                  </div>
-                </div>
-
-                <div class="service-details">
-                  <div class="detail-item">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                      <circle cx="12" cy="12" r="10"/>
-                      <polyline points="12 6 12 12 16 14"/>
+            <button class="svc-card" type="button" (click)="selectService(service)">
+              <div class="svc-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                </svg>
+              </div>
+              <div class="svc-info">
+                <h3 class="svc-name">{{ service.name }}</h3>
+                @if (service.description) {
+                  <p class="svc-desc">{{ service.description }}</p>
+                }
+                <div class="svc-meta">
+                  <span class="svc-duration">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
                     </svg>
-                    <span>{{ formatDuration(service.durationMinutes) }}</span>
-                  </div>
-                  <div class="detail-item price">
-
-                    <span class="price-value">{{ formatPrice(service.estimatedPrice) }}</span>
-                  </div>
-                </div>
-
-                <div class="service-action">
-                  <span class="action-text">Sélectionner</span>
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="9 18 15 12 9 6"/>
-                  </svg>
+                    {{ formatDuration(service.durationMinutes) }}
+                  </span>
+                  <span class="svc-price">{{ formatPrice(service.estimatedPrice) }}</span>
                 </div>
               </div>
-            </app-card>
+              <span class="svc-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </span>
+            </button>
           }
         </div>
       } @else {
-        <app-card>
-          <div class="empty-state">
-            <div class="empty-icon"><span>🔧</span></div>
-            <h3>Aucune prestation disponible</h3>
-            <p>Ce garage n'a pas encore configuré ses prestations.</p>
+        <div class="svc-empty">
+          <div class="svc-empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+            </svg>
           </div>
-        </app-card>
+          <h3>Aucune prestation disponible</h3>
+          <p>Ce garage n'a pas encore configuré ses prestations en ligne.</p>
+        </div>
       }
-    </div>
+    </main>
   }
+
 </div>

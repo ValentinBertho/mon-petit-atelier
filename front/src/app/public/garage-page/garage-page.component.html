@@ -1,270 +1,328 @@
-<!-- Loading State -->
-<div class="loading-container" *ngIf="loading">
-  <div class="spinner"></div>
-  <p>Chargement...</p>
-</div>
+<!-- ── Chargement ── -->
+@if (loading) {
+  <div class="gp-loading">
+    <div class="gp-spinner"></div>
+    <p>Chargement…</p>
+  </div>
+}
 
-<!-- Error State -->
-<div class="error-container" *ngIf="error">
-  <div class="error-card">
+<!-- ── Erreur ── -->
+@if (error && !loading) {
+  <div class="gp-error">
+    <div class="gp-error-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    </div>
     <h2>Garage introuvable</h2>
     <p>Le garage que vous recherchez n'existe pas ou n'est plus disponible.</p>
   </div>
-</div>
+}
 
-<div class="garage-page" *ngIf="!loading && !error && garage">
+<!-- ── Page garage ── -->
+@if (!loading && !error && garage) {
+<div class="gp-root">
 
-  <!-- Sticky top bar -->
-  <header class="topbar">
-    <div class="topbar-content">
-      <div class="topbar-brand">
-        <img *ngIf="garage.logoUrl" [src]="garage.logoUrl" [alt]="garage.name" class="topbar-logo" />
-        <span class="topbar-name">{{ garage.name }}</span>
+  <!-- Topbar sticky -->
+  <header class="gp-topbar">
+    <div class="gp-topbar-inner">
+      <div class="gp-topbar-brand">
+        @if (garage.logoUrl) {
+          <img [src]="garage.logoUrl" [alt]="garage.name" class="gp-topbar-logo" />
+        }
+        <span class="gp-topbar-name">{{ garage.name }}</span>
       </div>
-      <div class="topbar-actions">
-        <a *ngIf="garage.phone" [href]="'tel:' + garage.phone" class="topbar-phone">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path>
-          </svg>
-          <span class="topbar-phone-text">{{ garage.phone }}</span>
-        </a>
-        <button class="btn-cta btn-cta-sm" (click)="navigateToBooking()">Prendre rendez-vous</button>
+      <div class="gp-topbar-actions">
+        @if (garage.phone) {
+          <a [href]="'tel:' + garage.phone" class="gp-topbar-phone">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.21 15.2 19.79 19.79 0 0 1 1.14 6.53 2 2 0 0 1 3.11 4.5h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 12a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+            <span class="gp-topbar-phone-text">{{ garage.phone }}</span>
+          </a>
+        }
+        <button class="btn btn-primary btn-sm" (click)="navigateToBooking()">Prendre rendez-vous</button>
       </div>
     </div>
   </header>
 
-  <!-- Hero Section -->
-  <section class="hero">
-    <div class="hero-content">
-      <div class="hero-logo" *ngIf="garage.logoUrl">
-        <img [src]="garage.logoUrl" [alt]="garage.name" />
-      </div>
-      <h1 class="hero-title">{{ garage.name }}</h1>
-      <p class="hero-location" *ngIf="garage.city">{{ garage.city }}</p>
-      <p class="hero-description" *ngIf="garage.description">{{ garage.description }}</p>
-      <button class="btn-cta" (click)="navigateToBooking()">
+  <!-- Hero -->
+  <section class="gp-hero">
+    <div class="gp-hero-inner">
+      @if (garage.logoUrl) {
+        <div class="gp-hero-logo">
+          <img [src]="garage.logoUrl" [alt]="garage.name" />
+        </div>
+      }
+      <h1 class="gp-hero-title">{{ garage.name }}</h1>
+      @if (garage.city) {
+        <p class="gp-hero-location">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          {{ garage.city }}
+        </p>
+      }
+      @if (garage.description) {
+        <p class="gp-hero-desc">{{ garage.description }}</p>
+      }
+      <button class="btn btn-xl gp-hero-cta" (click)="navigateToBooking()">
         Prendre rendez-vous en ligne
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
       </button>
     </div>
   </section>
 
-  <!-- Trust Band -->
-  <div class="trust-band">
-    <div class="container trust-items">
-      <div class="trust-item">
-        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline>
-        </svg>
-        <span>Disponible 24h/24</span>
+  <!-- Trust band -->
+  <div class="gp-trust">
+    <div class="gp-container gp-trust-inner">
+      <div class="gp-trust-item">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Disponible 24h/24
       </div>
-      <div class="trust-item">
-        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="20 6 9 17 4 12"></polyline>
-        </svg>
-        <span>Confirmation immédiate</span>
+      <div class="gp-trust-sep" aria-hidden="true"></div>
+      <div class="gp-trust-item">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+        Confirmation immédiate
       </div>
-      <div class="trust-item">
-        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path>
-        </svg>
-        <span>Rappel automatique par e-mail</span>
+      <div class="gp-trust-sep" aria-hidden="true"></div>
+      <div class="gp-trust-item">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        Rappel par e-mail
       </div>
-      <div class="trust-item">
-        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-        </svg>
-        <span>Sans création de compte</span>
+      <div class="gp-trust-sep" aria-hidden="true"></div>
+      <div class="gp-trust-item">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Sans création de compte
       </div>
     </div>
   </div>
 
-  <!-- Services Section -->
-  <section class="section services-section" *ngIf="activeServices.length > 0">
-    <div class="container">
-      <h2 class="section-title">Nos prestations</h2>
-      <div class="services-grid">
-        <div class="service-card" *ngFor="let service of activeServices; trackBy: trackById">
-          <div class="service-card-body">
-            <h3 class="service-name">{{ service.name }}</h3>
-            <p class="service-description" *ngIf="service.description">{{ service.description }}</p>
-          </div>
-          <div class="service-card-footer">
-            <div class="service-meta">
-              <span class="service-duration">{{ formatDuration(service.durationMinutes) }}</span>
-              <span class="service-price">{{ formatPrice(service.estimatedPrice) }}</span>
+  <!-- Prestations -->
+  @if (activeServices.length > 0) {
+    <section class="gp-section">
+      <div class="gp-container">
+        <h2 class="gp-section-title">Nos prestations</h2>
+        <div class="gp-services-grid">
+          @for (service of activeServices; track service.id) {
+            <div class="gp-service-card">
+              <div class="gp-service-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                </svg>
+              </div>
+              <div class="gp-service-body">
+                <h3 class="gp-service-name">{{ service.name }}</h3>
+                @if (service.description) {
+                  <p class="gp-service-desc">{{ service.description }}</p>
+                }
+                <div class="gp-service-meta">
+                  <span class="gp-service-duration">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    {{ formatDuration(service.durationMinutes) }}
+                  </span>
+                  <span class="gp-service-price">{{ formatPrice(service.estimatedPrice) }}</span>
+                </div>
+              </div>
+              <button class="btn btn-sm btn-primary" (click)="navigateToBooking()">Réserver</button>
             </div>
-            <button class="btn-service-book" (click)="navigateToBooking()">Réserver</button>
-          </div>
+          }
         </div>
+      </div>
+    </section>
+  }
+
+  <!-- Certifications -->
+  @if (getCertificationsList().length > 0) {
+    <section class="gp-section gp-section--alt">
+      <div class="gp-container">
+        <h2 class="gp-section-title">Certifications &amp; labels</h2>
+        <div class="gp-certif-list">
+          @for (c of getCertificationsList(); track c) {
+            <span class="gp-certif-badge">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              {{ c }}
+            </span>
+          }
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- Horaires -->
+  @if (sortedAvailabilities.length > 0) {
+    <section class="gp-section">
+      <div class="gp-container gp-section-narrow">
+        <h2 class="gp-section-title">Horaires d'ouverture</h2>
+        <div class="gp-hours-card">
+          @for (availability of sortedAvailabilities; track availability.id) {
+            <div class="gp-hours-row" [class.gp-hours-row--today]="isToday(availability.dayOfWeek)">
+              <span class="gp-hours-day">
+                {{ getDayLabel(availability.dayOfWeek) }}
+                @if (isToday(availability.dayOfWeek)) {
+                  <span class="gp-today-badge">Aujourd'hui</span>
+                }
+              </span>
+              <span class="gp-hours-time">{{ formatTime(availability.startTime) }} – {{ formatTime(availability.endTime) }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- Carte Google Maps -->
+  @if (garage.addressLine1) {
+    <section class="gp-section gp-section--alt">
+      <div class="gp-container gp-section-narrow">
+        <h2 class="gp-section-title">Nous trouver</h2>
+        <div class="gp-map-wrap">
+          <iframe
+            [src]="getMapsEmbedUrl()"
+            width="100%"
+            height="280"
+            style="border:0;border-radius:12px;display:block;"
+            allowfullscreen=""
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            title="Carte de localisation du garage">
+          </iframe>
+          <a [href]="getMapsUrl()" target="_blank" rel="noopener noreferrer" class="gp-map-link">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Ouvrir dans Google Maps
+          </a>
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- Contact -->
+  <section class="gp-section">
+    <div class="gp-container gp-section-narrow">
+      <h2 class="gp-section-title">Nous contacter</h2>
+      <div class="gp-contact-grid">
+        @if (garage.addressLine1) {
+          <a [href]="getMapsUrl()" target="_blank" rel="noopener noreferrer" class="gp-contact-card">
+            <div class="gp-contact-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <div class="gp-contact-body">
+              <h4>Adresse</h4>
+              <p>{{ garage.addressLine1 }}</p>
+              <p>{{ garage.zipCode }} {{ garage.city }}</p>
+              <span class="gp-contact-hint">Ouvrir dans Maps →</span>
+            </div>
+          </a>
+        }
+        @if (garage.phone) {
+          <a [href]="'tel:' + garage.phone" class="gp-contact-card">
+            <div class="gp-contact-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.21 15.2 19.79 19.79 0 0 1 1.14 6.53 2 2 0 0 1 3.11 4.5h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 12a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+              </svg>
+            </div>
+            <div class="gp-contact-body">
+              <h4>Téléphone</h4>
+              <p>{{ garage.phone }}</p>
+              <span class="gp-contact-hint">Appeler →</span>
+            </div>
+          </a>
+        }
+        @if (garage.email) {
+          <a [href]="'mailto:' + garage.email" class="gp-contact-card">
+            <div class="gp-contact-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                <polyline points="22,6 12,13 2,6"/>
+              </svg>
+            </div>
+            <div class="gp-contact-body">
+              <h4>E-mail</h4>
+              <p>{{ garage.email }}</p>
+              <span class="gp-contact-hint">Envoyer un e-mail →</span>
+            </div>
+          </a>
+        }
       </div>
     </div>
   </section>
 
-  <!-- Certifications / Labels -->
-  <section class="section certifications-section" *ngIf="getCertificationsList().length > 0">
-    <div class="container">
-      <h2 class="section-title">Nos certifications & labels</h2>
-      <div class="certif-list">
-        <span class="certif-badge" *ngFor="let c of getCertificationsList(); trackBy: trackByValue">
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"></polyline>
+  <!-- Formulaire de contact -->
+  @if (garage.email) {
+    <section class="gp-section gp-section--alt">
+      <div class="gp-container gp-section-narrow">
+        <h2 class="gp-section-title">Envoyer un message</h2>
+        @if (!contactSent) {
+          <div class="gp-form-card">
+            @if (contactError) {
+              <div class="gp-alert-error">{{ contactError }}</div>
+            }
+            <div class="gp-form-row">
+              <div class="gp-form-group">
+                <label>Votre nom *</label>
+                <input class="gp-input" [(ngModel)]="contactName" placeholder="Jean Dupont" />
+              </div>
+              <div class="gp-form-group">
+                <label>Votre e-mail *</label>
+                <input class="gp-input" [(ngModel)]="contactEmail" type="email" placeholder="jean@exemple.com" />
+              </div>
+            </div>
+            <div class="gp-form-group">
+              <label>Téléphone</label>
+              <input class="gp-input" [(ngModel)]="contactPhone" placeholder="06 12 34 56 78" />
+            </div>
+            <div class="gp-form-group">
+              <label>Message *</label>
+              <textarea class="gp-input" [(ngModel)]="contactMessage" rows="4" placeholder="Votre message…"></textarea>
+            </div>
+            <button class="btn btn-primary"
+              (click)="sendContactForm()"
+              [disabled]="sendingContact || !contactName.trim() || !contactEmail.trim() || !contactMessage.trim()">
+              @if (sendingContact) { Envoi en cours… } @else { Envoyer le message }
+            </button>
+          </div>
+        } @else {
+          <div class="gp-contact-success">
+            <div class="gp-contact-success-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+            </div>
+            <p><strong>Message envoyé !</strong><br>L'équipe vous répondra dans les meilleurs délais.</p>
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+  <!-- CTA bas de page -->
+  <section class="gp-cta-section">
+    <div class="gp-container gp-cta-inner">
+      <div class="gp-cta-text">
+        <h2>Prêt à prendre rendez-vous ?</h2>
+        <p>Réservez votre créneau en quelques clics, disponible 24h/24.</p>
+      </div>
+      <div class="gp-cta-actions">
+        <button class="btn btn-xl gp-cta-btn" (click)="navigateToBooking()">
+          Prendre rendez-vous
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+        <button class="btn btn-ghost btn-sm" (click)="shareGarage()">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
           </svg>
-          {{ c }}
-        </span>
-      </div>
-    </div>
-  </section>
-
-  <!-- Opening Hours Section -->
-  <section class="section hours-section" *ngIf="sortedAvailabilities.length > 0">
-    <div class="container">
-      <h2 class="section-title">Horaires d'ouverture</h2>
-      <div class="hours-card">
-        <div class="hours-row" *ngFor="let availability of sortedAvailabilities; trackBy: trackById" [class.hours-row-today]="isToday(availability.dayOfWeek)">
-          <span class="hours-day">
-            {{ getDayLabel(availability.dayOfWeek) }}
-            <span class="today-badge" *ngIf="isToday(availability.dayOfWeek)">Aujourd'hui</span>
-          </span>
-          <span class="hours-time">{{ formatTime(availability.startTime) }} – {{ formatTime(availability.endTime) }}</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Google Maps embed -->
-  <section class="section map-section" *ngIf="garage.addressLine1">
-    <div class="container">
-      <h2 class="section-title">Nous trouver</h2>
-      <div class="map-wrapper">
-        <iframe
-          [src]="getMapsEmbedUrl()"
-          width="100%"
-          height="300"
-          style="border:0;border-radius:12px;"
-          allowfullscreen=""
-          loading="lazy"
-          referrerpolicy="no-referrer-when-downgrade">
-        </iframe>
-        <a [href]="getMapsUrl()" target="_blank" rel="noopener noreferrer" class="map-open-link">
-          Ouvrir dans Google Maps →
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Contact Section -->
-  <section class="section contact-section">
-    <div class="container">
-      <h2 class="section-title">Nous contacter</h2>
-      <div class="contact-grid">
-        <a *ngIf="garage.addressLine1" [href]="getMapsUrl()" target="_blank" rel="noopener noreferrer" class="contact-card contact-card-link">
-          <div class="contact-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-              <circle cx="12" cy="10" r="3"></circle>
-            </svg>
-          </div>
-          <div class="contact-info">
-            <h4>Adresse</h4>
-            <p>{{ garage.addressLine1 }}</p>
-            <p>{{ garage.zipCode }} {{ garage.city }}</p>
-            <span class="contact-link-hint">Ouvrir dans Maps →</span>
-          </div>
-        </a>
-        <a *ngIf="garage.phone" [href]="'tel:' + garage.phone" class="contact-card contact-card-link">
-          <div class="contact-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path>
-            </svg>
-          </div>
-          <div class="contact-info">
-            <h4>Téléphone</h4>
-            <p>{{ garage.phone }}</p>
-            <span class="contact-link-hint">Appeler →</span>
-          </div>
-        </a>
-        <a *ngIf="garage.email" [href]="'mailto:' + garage.email" class="contact-card contact-card-link">
-          <div class="contact-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-              <polyline points="22,6 12,13 2,6"></polyline>
-            </svg>
-          </div>
-          <div class="contact-info">
-            <h4>E-mail</h4>
-            <p>{{ garage.email }}</p>
-            <span class="contact-link-hint">Envoyer un e-mail →</span>
-          </div>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Contact Form Section -->
-  <section class="section contact-form-section" *ngIf="garage.email">
-    <div class="container">
-      <h2 class="section-title">Envoyer un message</h2>
-      <div class="contact-form-card" *ngIf="!contactSent">
-        <div class="alert-error" *ngIf="contactError">{{ contactError }}</div>
-        <div class="form-row">
-          <div class="cform-group">
-            <label>Votre nom *</label>
-            <input class="cform-input" [(ngModel)]="contactName" placeholder="Jean Dupont" />
-          </div>
-          <div class="cform-group">
-            <label>Votre e-mail *</label>
-            <input class="cform-input" [(ngModel)]="contactEmail" type="email" placeholder="jean@example.com" />
-          </div>
-        </div>
-        <div class="cform-group">
-          <label>Téléphone</label>
-          <input class="cform-input" [(ngModel)]="contactPhone" placeholder="06 12 34 56 78" />
-        </div>
-        <div class="cform-group">
-          <label>Message *</label>
-          <textarea class="cform-input" [(ngModel)]="contactMessage" rows="4" placeholder="Votre message..."></textarea>
-        </div>
-        <button class="btn-cta"
-                (click)="sendContactForm()"
-                [disabled]="sendingContact || !contactName.trim() || !contactEmail.trim() || !contactMessage.trim()">
-          {{ sendingContact ? 'Envoi...' : 'Envoyer le message' }}
+          Partager
         </button>
       </div>
-      <div class="contact-success" *ngIf="contactSent">
-        <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline>
-        </svg>
-        <p><strong>Message envoyé !</strong><br>L'équipe vous répondra dans les meilleurs délais.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- Bottom CTA -->
-  <section class="section cta-section">
-    <div class="container cta-container">
-      <h2>Prêt à prendre rendez-vous ?</h2>
-      <p>Réservez votre créneau en quelques clics, disponible 24h/24</p>
-      <button class="btn-cta" (click)="navigateToBooking()">
-        Prendre rendez-vous
-      </button>
-      <button class="btn-share" (click)="shareGarage()" title="Partager cette page">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
-          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
-        </svg>
-        Partager
-      </button>
     </div>
   </section>
 
   <!-- Footer -->
-  <footer class="garage-footer">
-    <div class="container footer-content">
+  <footer class="gp-footer">
+    <div class="gp-container gp-footer-inner">
       <span>{{ garage.name }}</span>
-      <span *ngIf="garage.city"> · {{ garage.city }}</span>
-      <span class="footer-sep">·</span>
-      <span>Prise de rendez-vous propulsée par <strong>Mon Petit Atelier</strong></span>
+      @if (garage.city) { <span> · {{ garage.city }}</span> }
+      <span class="gp-footer-sep">·</span>
+      <span>Réservation propulsée par <strong>Mon Petit Atelier</strong></span>
     </div>
   </footer>
 
 </div>
+}

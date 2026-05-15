@@ -1,100 +1,124 @@
 @import '../booking-shared';
 
-// Vehicle list (logged-in mode)
-.vehicle-list {
-  margin-bottom: 16px;
+// ── Liste de véhicules ────────────────────────────────────────────────────────
+
+.veh-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-4);
 }
 
-.vehicle-card {
+.veh-card {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 14px 16px;
-  border: 2px solid #e5e7eb;
-  border-radius: 10px;
-  margin-bottom: 10px;
+  gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-4);
+  background: var(--paper-2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
-  background: #fff;
-  outline: none;
+  font-family: var(--font-ui);
+  text-align: left;
+  width: 100%;
+  transition: border-color var(--duration) var(--ease),
+              background var(--duration) var(--ease);
 
   &:hover {
-    border-color: #F4956A;
-    background: #FFF5F0;
+    border-color: var(--primary-light);
+    background: var(--primary-wash);
   }
 
   &.selected {
-    border-color: #E8531A;
-    background: #FEE8DD;
+    border-color: var(--primary);
+    background: var(--primary-wash);
 
-    .vehicle-card-icon {
-      color: #E8531A;
-    }
+    .veh-icon { color: var(--primary); }
   }
 }
 
-.vehicle-card-icon {
-  color: #6b7280;
+.veh-icon {
   flex-shrink: 0;
+  color: var(--ink-3);
+  transition: color var(--duration) var(--ease);
 }
 
-.vehicle-card-info {
+.veh-info {
   flex: 1;
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-.vehicle-plate {
-  font-size: 15px;
+.veh-plate {
+  font-size: var(--text-md);
   font-weight: 700;
-  color: #111827;
-  letter-spacing: 0.5px;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
 }
 
-.vehicle-desc {
-  font-size: 13px;
-  color: #6b7280;
+.veh-desc {
+  font-size: var(--text-sm);
+  color: var(--ink-3);
 }
 
-.vehicle-card-check {
-  color: #E8531A;
+.veh-check {
   flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.btn-add-vehicle {
-  display: inline-flex;
+// ── Ajout d'un véhicule ───────────────────────────────────────────────────────
+
+.veh-add-btn {
+  display: flex;
   align-items: center;
-  gap: 6px;
-  background: none;
-  border: 1.5px dashed #F4956A;
-  color: #E8531A;
-  font-size: 14px;
-  font-weight: 500;
-  padding: 10px 16px;
-  border-radius: 8px;
-  cursor: pointer;
-  width: 100%;
   justify-content: center;
-  margin-bottom: 16px;
-  transition: background 0.15s;
+  gap: var(--sp-2);
+  width: 100%;
+  height: 46px;
+  background: none;
+  border: 1.5px dashed var(--primary-light);
+  border-radius: var(--radius-sm);
+  color: var(--primary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  font-family: var(--font-ui);
+  cursor: pointer;
+  margin-bottom: var(--sp-4);
+  transition: background var(--duration) var(--ease),
+              border-color var(--duration) var(--ease);
 
   &:hover {
-    background: #FEE8DD;
+    background: var(--primary-wash);
+    border-color: var(--primary);
   }
 }
 
-.new-vehicle-form {
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
-  padding: 16px;
-  margin-bottom: 16px;
+.veh-hint {
+  font-size: var(--text-sm);
+  color: var(--ink-4);
+  text-align: center;
+  margin: var(--sp-3) 0;
 }
 
-.hint-text {
-  font-size: 14px;
-  color: #9ca3af;
-  text-align: center;
-  margin: 12px 0;
+.veh-new-form {
+  background: var(--paper-sunk);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--sp-5);
+  margin-bottom: var(--sp-2);
+  animation: fadeSlideIn var(--duration-enter) var(--ease-out);
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
