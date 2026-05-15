@@ -1,9 +1,10 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, Router } from '@angular/router';
-import { DashboardService, DayOverview } from '../../core/services/dashboard.service';
+import { DashboardService, DayOverview, DayOverviewAppointment } from '../../core/services/dashboard.service';
 import { AuthService } from '../../core/services/auth.service';
 import { GarageService } from '../../core/services/garage.service';
+import { AppointmentService } from '../../core/services/appointment.service';
 import { DashboardStats } from '../../core/models/dashboard.model';
 import { AuthResponse } from '../../core/models/user.model';
 import { ReminderItem, ReminderService } from '../../core/services/reminder.service';
@@ -33,6 +34,7 @@ export class DashboardComponent implements OnInit {
   private authService = inject(AuthService);
   private garageService = inject(GarageService);
   private reminderService = inject(ReminderService);
+  private appointmentService = inject(AppointmentService);
   private router = inject(Router);
 
   stats: DashboardStats | null = null;
@@ -226,6 +228,20 @@ export class DashboardComponent implements OnInit {
 
   isWaiting(status: string): boolean {
     return status === 'WAITING_PARTS';
+  }
+
+  // ── In-progress appointments ─────────────────────────────────────────────
+  get inProgressAppointments(): DayOverviewAppointment[] {
+    return this.dayOverview?.appointments?.filter(a => a.status === 'IN_PROGRESS') || [];
+  }
+
+  terminateAppointment(id: string): void {
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.appointmentService.completeAppointment(garageId, id).subscribe({
+      next: () => this.loadDayOverview(),
+      error: () => {}
+    });
   }
 
   // ── Finance helpers ─────────────────────────────────────────────────

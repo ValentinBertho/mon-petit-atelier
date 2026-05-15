@@ -193,27 +193,21 @@ export class AppointmentDetailComponent implements OnInit, AfterViewChecked {
   getNextAction(): NextAction {
     if (!this.appointment) return { label: 'Aucune action', type: 'none' };
 
-    const hasQuote = !!this.appointment.linkedQuoteId;
-    const hasRO = !!this.appointment.linkedRepairOrderId;
-    const hasInvoice = !!this.appointment.linkedInvoiceId;
-
     if (this.appointment.status === 'PENDING') {
       return { label: 'Accepter le rendez-vous', type: 'status', status: 'CONFIRMED' };
     }
-    if (this.appointment.status === 'CONFIRMED' && !hasQuote && !hasRO) {
-      return { label: 'Créer le devis', type: 'quote' };
-    }
-    if (this.appointment.status === 'CONFIRMED' && hasQuote && !hasRO && this.appointment.linkedQuoteId) {
-      return { label: 'Créer l\'OR depuis le devis', type: 'navigate', route: ['/quotes', this.appointment.linkedQuoteId] };
-    }
-    if (this.appointment.status === 'CONFIRMED' && hasRO) {
+    if (this.appointment.status === 'CONFIRMED') {
       return { label: 'Démarrer l\'intervention', type: 'status', status: 'IN_PROGRESS' };
     }
     if (this.appointment.status === 'IN_PROGRESS') {
       return { label: 'Terminer l\'intervention', type: 'status', status: 'COMPLETED' };
     }
-    if (this.appointment.status === 'COMPLETED' && hasRO && !hasInvoice && this.appointment.linkedRepairOrderId) {
-      return { label: 'Facturer depuis l\'OR', type: 'navigate', route: ['/repair-orders', this.appointment.linkedRepairOrderId] };
+    if (this.appointment.status === 'COMPLETED') {
+      const hasRO = !!this.appointment.linkedRepairOrderId;
+      const hasInvoice = !!this.appointment.linkedInvoiceId;
+      if (hasRO && !hasInvoice && this.appointment.linkedRepairOrderId) {
+        return { label: 'Facturer depuis l\'OR', type: 'navigate', route: ['/repair-orders', this.appointment.linkedRepairOrderId] };
+      }
     }
     return { label: 'Workflow terminé', type: 'none' };
   }
