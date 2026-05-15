@@ -1,8 +1,9 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, FormArray, Validators, FormsModule } from '@angular/forms';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
-import { switchMap, of } from 'rxjs';
+import { switchMap, of, Subject, takeUntil } from 'rxjs';
+import { debounceTime } from 'rxjs/operators';
 import { QuoteService } from '../../../core/services/quote.service';
 import { ClientService } from '../../../core/services/client.service';
 import { VehicleService } from '../../../core/services/vehicle.service';
@@ -23,7 +24,7 @@ import { CarSideComponent } from '../../../shared/illustrations/car-side.compone
   templateUrl: './quote-form.component.html',
   styleUrl: './quote-form.component.scss'
 })
-export class QuoteFormComponent implements OnInit {
+export class QuoteFormComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private quoteService = inject(QuoteService);
   private clientService = inject(ClientService);
@@ -57,6 +58,9 @@ export class QuoteFormComponent implements OnInit {
     { value: 'OTHER', label: 'Autre' },
   ];
   selectedCatalogItemId = "";
+  hasDraft = false;
+  private readonly DRAFT_KEY = 'draft_quote';
+  private destroy$ = new Subject<void>();
 
   /** 'existing' = select from list, 'new' = inline creation */
   clientMode: 'existing' | 'new' = 'existing';
@@ -106,16 +110,48 @@ export class QuoteFormComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
-    this.garageService.getGarage(garageId).subscribe({ next: (garage) => { this.defaultTvaRate = garage.defaultTvaRate ?? 20; this.tvaOptions = garage.allowedTvaRates?.length ? garage.allowedTvaRates : this.tvaOptions; } });
-    this.garageService.getCatalogItems(garageId).subscribe({ next: (items) => this.catalogItems = items });
-    this.templateService.getTemplates(garageId).subscribe({ next: (t) => this.templates = t });
+    if (!this.isEditMode) {
+      const saved = localStorage.getItem(this.DRAFT_KEY);
+      if (saved) {
+        try {
+          const data = JSON.parse(saved);
+          this.form.patchValue(data);
+          this.hasDraft = true;
+        } catch { localStorage.removeItem(this.DRAFT_KEY); }
+      }
+    }
 
-    this.clientService.getClients(garageId, 0, 1000).subscribe({
+    this.form.valueChanges.pipe(
+      debounceTime(2000),
+      takeUntil(this.destroy$)
+    ).subscribe(() => {
+      if (!this.isEditMode) {
+        localStorage.setItem(this.DRAFT_KEY, JSON.stringify(this.form.value));
+      }
+    });
+
+    this.garageService.getGarage(garageId).pipe(takeUntil(this.destroy$)).subscribe({ next: (garage) => { this.defaultTvaRate = garage.defaultTvaRate ?? 20; this.tvaOptions = garage.allowedTvaRates?.length ? garage.allowedTvaRates : this.tvaOptions; } });
+    this.garageService.getCatalogItems(garageId).pipe(takeUntil(this.destroy$)).subscribe({ next: (items) => this.catalogItems = items });
+    this.templateService.getTemplates(garageId).pipe(takeUntil(this.destroy$)).subscribe({ next: (t) => this.templates = t });
+
+    this.clientService.getClients(garageId, 0, 1000).pipe(takeUntil(this.destroy$)).subscribe({
       next: (data) => {
         this.clients = data.content || [];
         if (this.isEditMode && this.quoteId) this.loadQuoteData(garageId, this.quoteId);
       }
     });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  clearDraft(): void {
+    localStorage.removeItem(this.DRAFT_KEY);
+    this.hasDraft = false;
+    this.form.reset({ validUntil: this.form.get('validUntil')?.value });
+    while (this.lines.length) this.lines.removeAt(0);
   }
 
   private loadQuoteData(garageId: string, quoteId: string): void {
@@ -232,6 +268,6 @@ export class QuoteFormComponent implements OnInit {
     const obs = this.isEditMode && this.quoteId
       ? this.quoteService.updateQuote(garageId, this.quoteId, this.form.value)
       : this.quoteService.createQuote(garageId, this.form.value);
-    obs.subscribe({ next: (quote) => { this.toastService.success(this.isEditMode ? 'Devis mis à jour.' : 'Devis créé avec succès.'); this.router.navigate([this.isEditMode ? '/quotes/' + quote.id : '/quotes']); }, error: (err) => { this.saving = false; this.error = err.error?.message || 'Une erreur est survenue.'; this.toastService.error(err.error?.message || 'Une erreur est survenue.'); } });
+    obs.subscribe({ next: (quote) => { localStorage.removeItem(this.DRAFT_KEY); this.toastService.success(this.isEditMode ? 'Devis mis à jour.' : 'Devis créé avec succès.'); this.router.navigate([this.isEditMode ? '/quotes/' + quote.id : '/quotes']); }, error: (err) => { this.saving = false; this.error = err.error?.message || 'Une erreur est survenue.'; this.toastService.error(err.error?.message || 'Une erreur est survenue.'); } });
   }
 }

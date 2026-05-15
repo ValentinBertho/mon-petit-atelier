@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -17,6 +17,8 @@ import { InspectionTemplateSettingsComponent } from '../inspection-template-sett
 import { OrTemplateSettingsComponent } from '../or-template-settings/or-template-settings.component';
 import { NotificationsLogComponent } from '../notifications-log/notifications-log.component';
 import { MessageTemplatesSettingsComponent } from '../message-templates-settings/message-templates-settings.component';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'app-garage-settings',
@@ -28,13 +30,15 @@ import { MessageTemplatesSettingsComponent } from '../message-templates-settings
   templateUrl: './garage-settings.component.html',
   styleUrl: './garage-settings.component.scss'
 })
-export class GarageSettingsComponent implements OnInit {
+export class GarageSettingsComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private garageService = inject(GarageService);
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
   private fileUploadService = inject(FileUploadService);
   private confirmService = inject(ConfirmDialogService);
+
+  private readonly destroy$ = new Subject<void>();
 
   form!: FormGroup;
   serviceForm!: FormGroup;
@@ -63,6 +67,11 @@ export class GarageSettingsComponent implements OnInit {
   activeTab: 'info' | 'services' | 'catalog' | 'mechanics' | 'msg-templates' | 'availabilities' | 'closures' | 'automations' | 'inspection-template' | 'or-templates' | 'notifications-log' | 'rgpd' = 'info';
   downloadingRgpd = false;
   lineTypes = ['PART', 'LABOR', 'OTHER'];
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
 
   ngOnInit(): void {
     this.form = this.fb.group({
@@ -123,7 +132,7 @@ export class GarageSettingsComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
-    this.garageService.getGarage(garageId).subscribe({
+    this.garageService.getGarage(garageId).pipe(takeUntil(this.destroy$)).subscribe({
       next: (garage) => {
         this.garage = garage;
         this.form.patchValue({
@@ -148,7 +157,7 @@ export class GarageSettingsComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
-    this.garageService.getServices(garageId).subscribe({
+    this.garageService.getServices(garageId).pipe(takeUntil(this.destroy$)).subscribe({
       next: (services) => (this.services = services)
     });
   }
@@ -157,7 +166,7 @@ export class GarageSettingsComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
-    this.garageService.getCatalogItems(garageId, true).subscribe({
+    this.garageService.getCatalogItems(garageId, true).pipe(takeUntil(this.destroy$)).subscribe({
       next: (items) => (this.catalogItems = items)
     });
   }
@@ -193,6 +202,7 @@ export class GarageSettingsComponent implements OnInit {
         logoUrl: this.garage?.logoUrl,
         allowedTvaRates: this.allowedTvaRates
       })
+      .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (updatedGarage) => {
           this.garage = updatedGarage;
@@ -214,12 +224,12 @@ export class GarageSettingsComponent implements OnInit {
     const file = input.files?.[0];
     if (!file) return;
     this.uploadingLogo = true;
-    this.fileUploadService.upload(file).subscribe({
+    this.fileUploadService.upload(file).pipe(takeUntil(this.destroy$)).subscribe({
       next: (url) => {
         this.uploadingLogo = false;
         const garageId = this.authService.getGarageId();
         if (!garageId || !this.garage) return;
-        this.garageService.updateGarage(garageId, { ...this.form.value, logoUrl: url, allowedTvaRates: this.allowedTvaRates }).subscribe({
+        this.garageService.updateGarage(garageId, { ...this.form.value, logoUrl: url, allowedTvaRates: this.allowedTvaRates }).pipe(takeUntil(this.destroy$)).subscribe({
           next: (g) => { this.garage = g; this.toastService.success('Logo mis à jour.'); },
           error: () => this.toastService.error('Erreur lors de la sauvegarde du logo.')
         });
@@ -231,7 +241,7 @@ export class GarageSettingsComponent implements OnInit {
   removeLogo(): void {
     const garageId = this.authService.getGarageId();
     if (!garageId || !this.garage) return;
-    this.garageService.updateGarage(garageId, { ...this.form.value, logoUrl: null, allowedTvaRates: this.allowedTvaRates }).subscribe({
+    this.garageService.updateGarage(garageId, { ...this.form.value, logoUrl: null, allowedTvaRates: this.allowedTvaRates }).pipe(takeUntil(this.destroy$)).subscribe({
       next: (g) => { this.garage = g; this.toastService.success('Logo supprimé.'); },
       error: () => this.toastService.error('Erreur lors de la suppression du logo.')
     });
@@ -245,7 +255,7 @@ export class GarageSettingsComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
     this.downloadingRgpd = true;
-    this.garageService.downloadRgpdRegister(garageId).subscribe({
+    this.garageService.downloadRgpdRegister(garageId).pipe(takeUntil(this.destroy$)).subscribe({
       next: (blob) => {
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -301,14 +311,14 @@ export class GarageSettingsComponent implements OnInit {
     };
 
     if (this.editingServiceId) {
-      this.garageService.updateService(garageId, this.editingServiceId, data).subscribe({
+      this.garageService.updateService(garageId, this.editingServiceId, data).pipe(takeUntil(this.destroy$)).subscribe({
         next: onDone,
         error: () => { this.savingService = false; this.toastService.error('Erreur lors de la mise à jour du service.'); }
       });
       return;
     }
 
-    this.garageService.addService(garageId, data).subscribe({
+    this.garageService.addService(garageId, data).pipe(takeUntil(this.destroy$)).subscribe({
       next: onDone,
       error: () => { this.savingService = false; this.toastService.error('Erreur lors de la création du service.'); }
     });
@@ -320,7 +330,7 @@ export class GarageSettingsComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
-    this.garageService.deleteService(garageId, id).subscribe({
+    this.garageService.deleteService(garageId, id).pipe(takeUntil(this.destroy$)).subscribe({
       next: () => { this.toastService.success('Service supprimé.'); this.loadServices(); },
       error: () => this.toastService.error('Erreur lors de la suppression du service.')
     });
@@ -335,6 +345,7 @@ export class GarageSettingsComponent implements OnInit {
         ...service,
         active: !service.active
       })
+      .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: () => { this.toastService.success('Statut du service mis à jour.'); this.loadServices(); },
         error: () => this.toastService.error('Erreur lors de la mise à jour du service.')
@@ -385,14 +396,14 @@ export class GarageSettingsComponent implements OnInit {
     };
 
     if (this.editingCatalogId) {
-      this.garageService.updateCatalogItem(garageId, this.editingCatalogId, data).subscribe({
+      this.garageService.updateCatalogItem(garageId, this.editingCatalogId, data).pipe(takeUntil(this.destroy$)).subscribe({
         next: onDone,
         error: () => { this.savingCatalog = false; this.toastService.error('Erreur lors de la mise à jour de l\'article.'); }
       });
       return;
     }
 
-    this.garageService.addCatalogItem(garageId, data).subscribe({
+    this.garageService.addCatalogItem(garageId, data).pipe(takeUntil(this.destroy$)).subscribe({
       next: onDone,
       error: () => { this.savingCatalog = false; this.toastService.error('Erreur lors de la création de l\'article.'); }
     });
@@ -404,7 +415,7 @@ export class GarageSettingsComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
-    this.garageService.deleteCatalogItem(garageId, id).subscribe({
+    this.garageService.deleteCatalogItem(garageId, id).pipe(takeUntil(this.destroy$)).subscribe({
       next: () => { this.toastService.success('Article supprimé.'); this.loadCatalog(); },
       error: () => this.toastService.error('Erreur lors de la suppression de l\'article.')
     });
@@ -419,6 +430,7 @@ export class GarageSettingsComponent implements OnInit {
         ...item,
         active: !item.active
       })
+      .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: () => { this.toastService.success('Statut de l\'article mis à jour.'); this.loadCatalog(); },
         error: () => this.toastService.error('Erreur lors de la mise à jour de l\'article.')

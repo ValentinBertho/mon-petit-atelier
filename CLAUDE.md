@@ -186,13 +186,28 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (mai 2026 — v0.24.0 / frontend 1.24.0)
+### État actuel (mai 2026 — v0.28.0 / frontend 1.29.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- 41 migrations Liquibase appliquées (001 → 041)
+- 42 migrations Liquibase appliquées (001 → 042)
 - Toutes les fonctionnalités core implémentées
 
 ### Dernières évolutions significatives
+
+- **Sécurité renforcée & améliorations UX** (v0.28.0 / frontend 1.29.0) :
+  - SEC-01: `GarageAccessValidator` + `@PreAuthorize` sur tous les contrôleurs scoped par `garageId`
+  - SEC-02: Tokens SSE éphémères (UUID 30s, single-use) — plus de JWT en query param
+  - SEC-03: Headers HTTP sécurité (CSP, HSTS, X-Frame-Options, Referrer-Policy, Permissions-Policy)
+  - SEC-04: JWT durée réduite (1h accès / 7j refresh) + endpoint `POST /auth/refresh` avec rotation du refresh token
+  - SEC-05: Race condition `QuoteService.generateQuoteNumber()` corrigée — table `quote_sequences` + `@Lock(PESSIMISTIC_WRITE)`
+  - UX-01: `StatusLabelPipe` (pipe pur standalone) mappant tous les statuts enum vers le français
+  - UX-02: `ConfirmDialogService` + `ConfirmDialogComponent` — remplace les 22 `window.confirm()` natifs dans 20 fichiers
+  - UX-03: Bouton FAB mobile sur les 4 pages de liste (RDV, devis, factures, OR)
+  - UX-04: Pattern `takeUntil(destroy$)` ajouté sur les 5 composants prioritaires
+  - UX-05: Sous-composants extraits : `<app-client-selector>`, `<app-vehicle-selector>`, `<app-line-items-editor>`
+  - UX-06: Auto-save localStorage (debounce 2s) + bannière brouillon sur quote-form, invoice-form, repair-order-form
+  - UX-07: `<app-skeleton-list>` et `<app-skeleton-card>` — composants shimmer pour remplacer les spinners
+  - UX-08: Vue liste mobile par défaut sur l'agenda (<768px)
 
 - **Correctifs sécurité & RGPD** (v0.24.0) : Suppression de compte RGPD sécurisée — `GdprController.deleteAccount` exige désormais une confirmation par mot de passe (BCrypt) avant anonymisation. Fichiers uploadés (photos d'inspection) supprimés physiquement (local ou S3) lors de l'anonymisation RGPD (`GdprService.anonymizeClient`). Journal de notifications corrigé : toutes les méthodes d'`EmailService` acceptent un `UUID garageId` en premier paramètre, propagé depuis `NotificationTriggerService` — les emails automatiques sont maintenant correctement associés au garage dans `EmailQueue`. Confirmation native avant annulation de RDV depuis l'agenda (évite les miss-clicks).
 

@@ -173,12 +173,17 @@
           </div>
         }
         @for (appt of weekAppointmentsList; track appt.id) {
-          <div class="list-appt status-{{ appt.status }}" (click)="selectAppointment(appt)">
-            <div class="list-appt-date">{{ formatDayShort(appt.startTime) }}</div>
+          <a class="list-appt status-{{ appt.status }}" [routerLink]="['/appointments', appt.id]">
+            <div class="list-appt-time-col">
+              <span class="list-appt-time mono">{{ formatTime(appt.startTime) }}</span>
+              <span class="list-appt-date-sub">{{ formatDayShort(appt.startTime) }}</span>
+            </div>
             <div class="list-appt-body">
-              <div class="list-appt-time mono">{{ formatTime(appt.startTime) }}</div>
               <div class="list-appt-service">{{ appt.serviceName }}</div>
               <div class="list-appt-client">{{ appt.clientFullName }}</div>
+              @if (appt.vehicleInfo) {
+                <div class="list-appt-vehicle">{{ appt.vehicleInfo }}</div>
+              }
               @if (appt.mechanicFullName) {
                 <div class="list-appt-mechanic">
                   <span class="avatar avatar-xs {{ getMechanicToneClass(appt) }}" aria-hidden="true">
@@ -189,9 +194,9 @@
               }
             </div>
             <div class="list-appt-status">
-              <span class="list-status-dot status-dot--{{ appt.status }}" aria-hidden="true"></span>
+              <app-badge [status]="appt.status">{{ getStatusLabel(appt.status) }}</app-badge>
             </div>
-          </div>
+          </a>
         }
       </div>
     }

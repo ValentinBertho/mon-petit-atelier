@@ -1,8 +1,9 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, FormArray, Validators, FormsModule } from '@angular/forms';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
-import { switchMap, of } from 'rxjs';
+import { switchMap, of, Subject, takeUntil } from 'rxjs';
+import { debounceTime } from 'rxjs/operators';
 import { RepairOrderService } from '../../../core/services/repair-order.service';
 import { ClientService } from '../../../core/services/client.service';
 import { VehicleService } from '../../../core/services/vehicle.service';
@@ -23,7 +24,7 @@ import { CarSideComponent } from '../../../shared/illustrations/car-side.compone
   templateUrl: './repair-order-form.component.html',
   styleUrl: './repair-order-form.component.scss'
 })
-export class RepairOrderFormComponent implements OnInit {
+export class RepairOrderFormComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private repairOrderService = inject(RepairOrderService);
   private clientService = inject(ClientService);
