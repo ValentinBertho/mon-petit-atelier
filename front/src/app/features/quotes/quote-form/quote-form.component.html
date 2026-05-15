@@ -17,6 +17,13 @@
   <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
 
   <form [formGroup]="form" (ngSubmit)="onSubmit()">
+  @if (hasDraft) {
+    <div class="draft-banner">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2z"/><path d="M12 8v4l3 3"/></svg>
+      Brouillon restauré
+      <button type="button" class="draft-clear" (click)="clearDraft()">Effacer</button>
+    </div>
+  }
   <div class="qf-layout">
   <div class="qf-main">
 

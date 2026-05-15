@@ -1,8 +1,9 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, FormArray, Validators, FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { switchMap, of } from 'rxjs';
+import { switchMap, of, Subject, takeUntil } from 'rxjs';
+import { debounceTime } from 'rxjs/operators';
 import { InvoiceService } from '../../../core/services/invoice.service';
 import { ClientService } from '../../../core/services/client.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -20,7 +21,7 @@ import { SearchableSelectComponent, SelectOption } from '../../../shared/compone
   templateUrl: './invoice-form.component.html',
   styleUrl: './invoice-form.component.scss'
 })
-export class InvoiceFormComponent implements OnInit {
+export class InvoiceFormComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private invoiceService = inject(InvoiceService);
   private clientService = inject(ClientService);
@@ -50,6 +51,9 @@ export class InvoiceFormComponent implements OnInit {
   ];
 
   clientMode: 'existing' | 'new' = 'existing';
+  hasDraft = false;
+  private readonly DRAFT_KEY = 'draft_invoice';
+  private destroy$ = new Subject<void>();
 
   get clientOptions(): SelectOption[] {
     return this.clients.map(c => ({ id: c.id, label: `${c.firstName} ${c.lastName}` }));
@@ -86,17 +90,45 @@ export class InvoiceFormComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
-    this.garageService.getGarage(garageId).subscribe({
+    const saved = localStorage.getItem(this.DRAFT_KEY);
+    if (saved) {
+      try {
+        const data = JSON.parse(saved);
+        this.form.patchValue(data);
+        this.hasDraft = true;
+      } catch { localStorage.removeItem(this.DRAFT_KEY); }
+    }
+
+    this.form.valueChanges.pipe(
+      debounceTime(2000),
+      takeUntil(this.destroy$)
+    ).subscribe(() => {
+      localStorage.setItem(this.DRAFT_KEY, JSON.stringify(this.form.value));
+    });
+
+    this.garageService.getGarage(garageId).pipe(takeUntil(this.destroy$)).subscribe({
       next: (g) => {
         this.defaultTvaRate = g.defaultTvaRate ?? 20;
         this.tvaOptions = g.allowedTvaRates?.length ? g.allowedTvaRates : this.tvaOptions;
       }
     });
-    this.garageService.getCatalogItems(garageId).subscribe({ next: (items) => this.catalogItems = items });
-    this.templateService.getTemplates(garageId).subscribe({ next: (t) => this.templates = t });
-    this.clientService.getClients(garageId, 0, 1000).subscribe({
+    this.garageService.getCatalogItems(garageId).pipe(takeUntil(this.destroy$)).subscribe({ next: (items) => this.catalogItems = items });
+    this.templateService.getTemplates(garageId).pipe(takeUntil(this.destroy$)).subscribe({ next: (t) => this.templates = t });
+    this.clientService.getClients(garageId, 0, 1000).pipe(takeUntil(this.destroy$)).subscribe({
       next: (data) => { this.clients = data.content || []; }
     });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  clearDraft(): void {
+    localStorage.removeItem(this.DRAFT_KEY);
+    this.hasDraft = false;
+    this.form.reset({ dueDate: this.form.get('dueDate')?.value });
+    while (this.lines.length) this.lines.removeAt(0);
   }
 
   setClientMode(mode: 'existing' | 'new'): void {
@@ -205,6 +237,7 @@ export class InvoiceFormComponent implements OnInit {
     };
     this.invoiceService.createInvoice(garageId, payload).subscribe({
       next: (invoice) => {
+        localStorage.removeItem(this.DRAFT_KEY);
         this.toastService.success('Facture créée.');
         this.router.navigate(['/invoices', invoice.id]);
       },

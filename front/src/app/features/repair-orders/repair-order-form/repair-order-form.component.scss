@@ -965,3 +965,17 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
+
+.draft-banner {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--amber-soft, #fef3c7); color: var(--amber-dark, #92400e);
+  border: 1px solid var(--amber-border, #fbbf24);
+  border-radius: var(--radius-md, 8px);
+  padding: 10px 14px; font-size: var(--text-sm); margin-bottom: 16px;
+  svg { flex-shrink: 0; }
+  .draft-clear {
+    margin-left: auto; background: none; border: none;
+    color: var(--amber-dark, #92400e); text-decoration: underline;
+    cursor: pointer; font-size: var(--text-sm); padding: 0;
+  }
+}

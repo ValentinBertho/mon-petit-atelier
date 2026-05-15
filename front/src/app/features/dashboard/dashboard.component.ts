@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, Router } from '@angular/router';
 import { DashboardService, DayOverview, DayOverviewAppointment } from '../../core/services/dashboard.service';
@@ -14,6 +14,8 @@ import {
   BadgeComponent,
   SparklineComponent,
 } from '../../shared/components';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'app-dashboard',
@@ -29,13 +31,15 @@ import {
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss'
 })
-export class DashboardComponent implements OnInit {
+export class DashboardComponent implements OnInit, OnDestroy {
   private dashboardService = inject(DashboardService);
   private authService = inject(AuthService);
   private garageService = inject(GarageService);
   private reminderService = inject(ReminderService);
   private appointmentService = inject(AppointmentService);
   private router = inject(Router);
+
+  private readonly destroy$ = new Subject<void>();
 
   stats: DashboardStats | null = null;
   dayOverview: DayOverview | null = null;
@@ -48,11 +52,16 @@ export class DashboardComponent implements OnInit {
   // Placeholder sparkline data until backend exposes weekly revenue endpoint
   weeklySparkData = [28, 32, 24, 40, 36, 44, 42, 52, 48, 60];
 
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
   ngOnInit(): void {
     this.currentUser = this.authService.getCurrentUser();
     const garageId = this.authService.getGarageId();
     if (garageId) {
-      this.garageService.getGarage(garageId).subscribe({
+      this.garageService.getGarage(garageId).pipe(takeUntil(this.destroy$)).subscribe({
         next: (garage) => {
           if (!garage.onboardingCompleted) {
             this.router.navigate(['/onboarding']);
@@ -71,7 +80,7 @@ export class DashboardComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
     this.loading = true;
-    this.dashboardService.getDashboardStats(garageId).subscribe({
+    this.dashboardService.getDashboardStats(garageId).pipe(takeUntil(this.destroy$)).subscribe({
       next: (data) => {
         this.stats = data;
         this.loading = false;
@@ -88,7 +97,7 @@ export class DashboardComponent implements OnInit {
   loadDayOverview(): void {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
-    this.dashboardService.getDayOverview(garageId).subscribe({
+    this.dashboardService.getDayOverview(garageId).pipe(takeUntil(this.destroy$)).subscribe({
       next: (data) => this.dayOverview = data,
       error: () => {}
     });
@@ -97,7 +106,7 @@ export class DashboardComponent implements OnInit {
   loadReminderPreview(): void {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
-    this.reminderService.preview(garageId).subscribe({
+    this.reminderService.preview(garageId).pipe(takeUntil(this.destroy$)).subscribe({
       next: (items) => this.reminders = items.slice(0, 6),
       error: () => this.reminders = []
     });
@@ -107,7 +116,7 @@ export class DashboardComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
     this.sendingReminders = true;
-    this.reminderService.dispatch(garageId).subscribe({
+    this.reminderService.dispatch(garageId).pipe(takeUntil(this.destroy$)).subscribe({
       next: () => {
         this.sendingReminders = false;
         this.loadReminderPreview();
@@ -238,7 +247,7 @@ export class DashboardComponent implements OnInit {
   terminateAppointment(id: string): void {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
-    this.appointmentService.completeAppointment(garageId, id).subscribe({
+    this.appointmentService.completeAppointment(garageId, id).pipe(takeUntil(this.destroy$)).subscribe({
       next: () => this.loadDayOverview(),
       error: () => {}
     });

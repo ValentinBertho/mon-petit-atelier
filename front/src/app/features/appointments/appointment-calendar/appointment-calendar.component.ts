@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -11,6 +11,8 @@ import { ToastService } from '../../../shared/components/toast/toast.service';
 import { MechanicService } from '../../../core/services/mechanic.service';
 import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 import { avatarTone } from '../../../shared/utils/avatar-tone';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'app-appointment-calendar',
@@ -19,13 +21,15 @@ import { avatarTone } from '../../../shared/utils/avatar-tone';
   templateUrl: './appointment-calendar.component.html',
   styleUrl: './appointment-calendar.component.scss'
 })
-export class AppointmentCalendarComponent implements OnInit {
+export class AppointmentCalendarComponent implements OnInit, OnDestroy {
   private appointmentService = inject(AppointmentService);
   private repairOrderService = inject(RepairOrderService);
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
   private mechanicService = inject(MechanicService);
   private confirmService = inject(ConfirmDialogService);
+
+  private readonly destroy$ = new Subject<void>();
 
   currentWeekStart = this.getMonday(new Date());
   appointments: Appointment[] = [];
@@ -56,6 +60,12 @@ export class AppointmentCalendarComponent implements OnInit {
     this.loadAppointments();
     this.loadMechanics();
     this.loadActiveRepairOrders();
+    if (window.innerWidth < 768) this.viewMode = 'liste';
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   private getMonday(d: Date): Date {
@@ -79,7 +89,7 @@ export class AppointmentCalendarComponent implements OnInit {
   loadMechanics(): void {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
-    this.mechanicService.getMechanics(garageId).subscribe({
+    this.mechanicService.getMechanics(garageId).pipe(takeUntil(this.destroy$)).subscribe({
       next: (data) => this.mechanics = data || [],
       error: () => this.mechanics = []
     });
@@ -90,7 +100,7 @@ export class AppointmentCalendarComponent implements OnInit {
     if (!garageId) return;
     this.loading = true;
     const weekStart = this.formatDate(this.currentWeekStart);
-    this.appointmentService.getWeekAppointments(garageId, weekStart).subscribe({
+    this.appointmentService.getWeekAppointments(garageId, weekStart).pipe(takeUntil(this.destroy$)).subscribe({
       next: (data) => {
         this.appointments = data;
         this.loading = false;
@@ -148,7 +158,7 @@ export class AppointmentCalendarComponent implements OnInit {
   loadActiveRepairOrders(): void {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
-    this.repairOrderService.getRepairOrders(garageId, 0, 30).subscribe({
+    this.repairOrderService.getRepairOrders(garageId, 0, 30).pipe(takeUntil(this.destroy$)).subscribe({
       next: (data) => {
         const items = data?.content || (Array.isArray(data) ? data : []);
         this.activeRepairOrders = items.filter((ro: any) =>
@@ -222,7 +232,7 @@ export class AppointmentCalendarComponent implements OnInit {
       default: return;
     }
 
-    obs.subscribe({
+    obs.pipe(takeUntil(this.destroy$)).subscribe({
       next: () => {
         this.toastService.success(successMessage);
         this.selectedAppointment = null;
@@ -279,7 +289,7 @@ export class AppointmentCalendarComponent implements OnInit {
     this.appointmentService.updateAppointment(garageId, this.selectedAppointment.id, {
       startTime: new Date(this.selectedNewStartTime).toISOString(),
       serviceId: this.selectedAppointment.serviceId
-    }).subscribe({
+    }).pipe(takeUntil(this.destroy$)).subscribe({
       next: (updated) => {
         this.selectedAppointment = updated;
         this.toastService.success('Rendez-vous replanifié ✅');
@@ -294,7 +304,7 @@ export class AppointmentCalendarComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
-    this.appointmentService.assignMechanic(garageId, this.selectedAppointment.id, this.selectedMechanicId).subscribe({
+    this.appointmentService.assignMechanic(garageId, this.selectedAppointment.id, this.selectedMechanicId).pipe(takeUntil(this.destroy$)).subscribe({
       next: (updated) => {
         this.selectedAppointment = updated;
         this.toastService.success('Mécanicien assigné 👨‍🔧');

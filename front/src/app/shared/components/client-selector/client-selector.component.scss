@@ -1,0 +1,94 @@
+.cs-mode-toggle {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.cs-mode-btn {
+  padding: 5px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--line-soft, #e2e8f0);
+  background: transparent;
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--ink-muted, #64748b);
+  transition: all 0.15s;
+
+  &.active {
+    background: var(--orange, #E8531A);
+    color: #fff;
+    border-color: var(--orange, #E8531A);
+  }
+}
+
+.cs-client-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--paper-2, #f8fafc);
+  border: 1px solid var(--line-soft, #e2e8f0);
+  border-radius: 8px;
+}
+
+.cs-client-av {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--orange-tint, #fff3ee);
+  color: var(--orange, #E8531A);
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cs-client-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cs-client-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink, #1e293b);
+}
+
+.cs-client-meta {
+  font-size: 12px;
+  color: var(--ink-muted, #64748b);
+}
+
+.cs-client-clear {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--ink-muted, #64748b);
+
+  &:hover {
+    background: var(--line-soft, #e2e8f0);
+  }
+}
+
+.cs-inline-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--blue-tint, #eff6ff);
+  border: 1px solid var(--blue-line, #bfdbfe);
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--blue, #1E3A8A);
+  margin-bottom: 12px;
+}
