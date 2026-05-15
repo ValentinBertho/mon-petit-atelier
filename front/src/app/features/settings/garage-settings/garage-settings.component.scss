@@ -1,57 +1,60 @@
-// Settings category tabs
-.settings-category-tabs {
+// Settings tabs
+.settings-tabs {
   display: flex;
   gap: 4px;
+  margin-bottom: var(--sp-4);
   background: var(--bg-sunken);
   border-radius: var(--radius-md);
   padding: 4px;
-  margin-bottom: 24px;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
 }
 
-.settings-cat-btn {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
+.tab-btn {
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 10px 8px;
+  gap: 6px;
+  flex: 0 0 auto;
+  justify-content: center;
+  white-space: nowrap;
+  padding: 10px 16px;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: transparent;
   border: none;
   border-radius: var(--radius);
-  background: none;
-  color: var(--text-secondary);
-  font-family: inherit;
-  font-size: 11px;
-  font-weight: 600;
   cursor: pointer;
-  white-space: nowrap;
   transition: all 0.15s ease;
-  min-width: 64px;
 
-  svg { width: 20px; height: 20px; }
+  &:hover:not(.active) {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.5);
+  }
 
   &.active {
     background: var(--bg-raised);
-    color: var(--primary);
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+    color: var(--text);
+    font-weight: 600;
+    box-shadow: var(--shadow-xs);
   }
-
-  &:hover:not(.active) { color: var(--text); }
 }
 
-// Sub-section title separator within category tabs
-.settings-sub-title {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  margin: 24px 0 12px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--border);
+.tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  background: var(--primary-light);
+  color: var(--primary);
+  border-radius: var(--radius-full);
 }
 
 // Form actions
@@ -369,14 +372,19 @@
     justify-content: flex-end;
   }
 
-  .settings-category-tabs {
-    gap: 2px;
-  }
+  .settings-tabs {
+    flex-direction: row;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
 
-  .settings-cat-btn {
-    font-size: 10px;
-    padding: 8px 6px;
-    min-width: 56px;
+    .tab-btn {
+      flex-shrink: 0;
+      font-size: 0.8125rem;
+      padding: 9px 12px;
+      gap: 4px;
+    }
   }
 
   .form-actions {
