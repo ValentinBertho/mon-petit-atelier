@@ -6,7 +6,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--sp-4);
-  height: 100%;
 }
 
 .crm-topbar {
@@ -394,7 +393,6 @@
 @media (min-width: 1024px) {
   .crm-table-wrap { display: block; }
   .mobile-cards   { display: none !important; }
-  .crm-body       { min-height: 520px; }
 }
 
 @media (max-width: 1023px) {

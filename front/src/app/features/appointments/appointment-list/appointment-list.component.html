@@ -1,185 +1,314 @@
-<div class="page-header">
-  <h1>📅 Liste des rendez-vous</h1>
-  <div class="actions">
-    <a routerLink="/appointments" class="btn btn-secondary">Vue planning</a>
-    <a routerLink="/appointments/new" class="btn btn-primary">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-        <line x1="12" y1="5" x2="12" y2="19"/>
-        <line x1="5" y1="12" x2="19" y2="12"/>
-      </svg>
-      Nouveau RDV
-    </a>
-  </div>
-</div>
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     CRM Split-View Rendez-vous
+     ═══════════════════════════════════════════════════════════════════════════ -->
 
-<app-card [padding]="'sm'" class="mb-4">
-  <div class="flex items-center gap-4">
-    <label for="date" class="font-medium">Date :</label>
-    <input id="date" type="date" class="form-control" style="flex: 0 1 200px;" [(ngModel)]="selectedDate" (change)="onDateChange()" />
-  </div>
-</app-card>
+<div class="crm-root">
 
-<div class="status-tabs">
-  @for (tab of statusTabs; track tab.value) {
-    <button
-      class="status-tab"
-      [class.active]="activeFilter === tab.value"
-      (click)="setFilter(tab.value)">
-      {{ tab.label }}
-      <span class="tab-count">{{ getFilterCount(tab.value) }}</span>
-    </button>
-  }
-</div>
-
-<div class="search-bar">
-  <input
-    type="text"
-    class="form-control search-input"
-    placeholder="Rechercher par client, téléphone, véhicule, service..."
-    [(ngModel)]="searchQuery" />
-</div>
-
-@if (loading) {
-  <app-spinner [center]="true" message="Chargement des rendez-vous..."></app-spinner>
-}
-
-@if (!loading) {
-  <app-card>
-    @if (filteredAppointments.length > 0) {
-      <div class="apt-list-mobile">
-        @for (apt of filteredAppointments; track apt.id) {
-          <div class="apt-card"
-            appSwipeAction
-            (swipeLeft)="onSwipeLeft(apt)"
-            (swipeRight)="onSwipeRight(apt)">
-            @if (getPrimaryAction(apt)) {
-              <div class="swipe-hint">
-                <span class="swipe-hint-left" aria-hidden="true">← {{ getPrimaryAction(apt)?.label }}</span>
-                <span class="swipe-hint-right" aria-hidden="true">Détail →</span>
-              </div>
-            }
-            <a [routerLink]="['/appointments', apt.id]" class="apt-card-main">
-              <div class="apt-card-top">
-                <span class="apt-time">{{ apt.startTime | date:'HH:mm' }} - {{ apt.endTime | date:'HH:mm' }}</span>
-                <app-badge [status]="apt.status">{{ getStatusLabel(apt.status) }}</app-badge>
-              </div>
-              <div class="apt-client">{{ apt.clientFullName }}</div>
-              @if (apt.clientPhone) {
-                <div class="apt-card-phone">{{ apt.clientPhone }}</div>
-              }
-              <div class="apt-card-meta">
-                <span class="apt-vehicle">{{ apt.vehicleInfo || '' }}</span>
-                @if (apt.vehicleInfo && apt.serviceName) {<span class="apt-sep">•</span>}
-                <span class="apt-service">{{ apt.serviceName || '' }}</span>
-              </div>
-            </a>
-
-            <div class="apt-card-actions">
-              @if (getPrimaryAction(apt); as primaryAction) {
-                <button [class]="primaryAction.btnClass" (click)="runPrimaryAction(apt)">{{ primaryAction.label }}</button>
-              }
-
-              <details class="action-menu">
-                <summary class="btn btn-sm btn-ghost">Plus d'actions</summary>
-                <div class="action-menu-panel">
-                  <a [routerLink]="['/appointments', apt.id]" class="btn btn-sm btn-ghost">Voir le détail</a>
-                  @if (apt.status !== 'CANCELLED' && apt.status !== 'COMPLETED') {
-                    <button class="btn btn-sm btn-danger" (click)="cancelAppointment(apt.id)">Annuler</button>
-                  }
-                  @if (canCreateRepairOrder(apt)) {
-                    <button class="btn btn-sm btn-secondary" (click)="createRepairOrder(apt.id)" [disabled]="creatingRO[apt.id]">
-                      @if (creatingRO[apt.id]) { <span class="spinner spinner-sm"></span> } @else { 🔧 Créer OR }
-                    </button>
-                  }
-                  @if (apt.linkedRepairOrderId) {
-                    <a [routerLink]="['/repair-orders', apt.linkedRepairOrderId]" class="btn btn-sm btn-ghost">OR {{ apt.linkedRepairOrderNumber }}</a>
-                  }
-                </div>
-              </details>
-            </div>
-          </div>
+  <!-- ── Top bar ────────────────────────────────────────────────────────────── -->
+  <div class="crm-topbar">
+    <div class="crm-topbar__left">
+      <h1 class="crm-title">Rendez-vous</h1>
+      @if (!loading && appointments.length > 0) {
+        <span class="crm-count label-eyebrow">{{ appointments.length }} RDV</span>
+      }
+    </div>
+    <div class="crm-topbar__right">
+      <div class="date-filter">
+        <input
+          type="date"
+          class="form-control form-control-sm"
+          [(ngModel)]="selectedDate"
+          (change)="onDateChange()"
+          title="Filtrer par date" />
+        @if (selectedDate) {
+          <button class="btn btn-sm btn-ghost" (click)="selectedDate = ''; onDateChange()">Toutes les dates</button>
         }
       </div>
+      <a routerLink="/appointments" class="btn btn-sm btn-ghost hide-mobile">Vue planning</a>
+      <a routerLink="/appointments/new" class="btn btn-sm btn-primary">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        Nouveau RDV
+      </a>
+    </div>
+  </div>
 
-      <div class="apt-list-desktop">
-        <div class="table-container">
-          <table>
-            <thead>
-              <tr>
-                <th>Heure</th>
-                <th>Client</th>
-                <th>Téléphone</th>
-                <th>Véhicule</th>
-                <th>Service</th>
-                <th>Statut</th>
-                <th>Action principale</th>
-                <th>Autres actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (apt of filteredAppointments; track apt.id) {
+  <!-- ── Status tabs ────────────────────────────────────────────────────────── -->
+  <div class="status-tabs">
+    @for (tab of statusTabs; track tab.value) {
+      <button
+        class="status-tab"
+        [class.active]="activeFilter === tab.value"
+        (click)="setFilter(tab.value)">
+        {{ tab.label }}
+        <span class="tab-count">{{ getFilterCount(tab.value) }}</span>
+      </button>
+    }
+  </div>
+
+  <!-- ── Search ─────────────────────────────────────────────────────────────── -->
+  <div class="crm-search">
+    <div class="search-inner">
+      <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input
+        type="text"
+        class="form-control search-input"
+        [(ngModel)]="searchQuery"
+        placeholder="Rechercher par client, téléphone, véhicule, prestation…"
+      />
+    </div>
+  </div>
+
+  <!-- ── Loading ────────────────────────────────────────────────────────────── -->
+  @if (loading) {
+    <app-spinner [center]="true" message="Chargement des rendez-vous…"></app-spinner>
+  }
+
+  @if (!loading) {
+
+    <div class="crm-body">
+
+      <!-- ── Left: list pane ────────────────────────────────────────────────── -->
+      <div class="crm-list">
+
+        @if (filteredAppointments.length > 0) {
+
+          <!-- Desktop table -->
+          <div class="crm-table-wrap">
+            <table class="crm-table">
+              <thead>
                 <tr>
-                  <td class="font-medium">{{ apt.startTime | date:'HH:mm' }} - {{ apt.endTime | date:'HH:mm' }}</td>
-                  <td><strong>{{ apt.clientFullName }}</strong></td>
-                  <td class="text-secondary">{{ apt.clientPhone || '-' }}</td>
-                  <td class="text-secondary">{{ apt.vehicleInfo || '-' }}</td>
-                  <td>{{ apt.serviceName }}</td>
-                  <td>
-                    <app-badge [status]="apt.status">{{ getStatusLabel(apt.status) }}</app-badge>
-                  </td>
-                  <td>
-                    @if (getPrimaryAction(apt); as primaryAction) {
-                      <button [class]="primaryAction.btnClass" (click)="runPrimaryAction(apt)">{{ primaryAction.label }}</button>
-                    } @else {
-                      <span class="text-secondary">—</span>
-                    }
-                  </td>
-                  <td class="actions-cell">
-                    <a [routerLink]="['/appointments', apt.id]" class="btn btn-sm btn-ghost">Voir</a>
-                    @if (apt.status !== 'CANCELLED' && apt.status !== 'COMPLETED') {
-                      <button class="btn btn-sm btn-danger" (click)="cancelAppointment(apt.id)">Annuler</button>
-                    }
-                    @if (canCreateRepairOrder(apt)) {
-                      <button
-                        class="btn btn-sm btn-secondary"
-                        (click)="createRepairOrder(apt.id)"
-                        [disabled]="creatingRO[apt.id]">
-                        @if (creatingRO[apt.id]) {
-                          <span class="spinner spinner-sm"></span>
-                        } @else {
-                          🔧 Créer OR
-                        }
-                      </button>
-                    }
-                    @if (apt.linkedRepairOrderId) {
-                      <a [routerLink]="['/repair-orders', apt.linkedRepairOrderId]" class="btn btn-sm btn-ghost">
-                        OR {{ apt.linkedRepairOrderNumber }}
-                      </a>
-                    }
-                  </td>
+                  <th class="col-time">Heure</th>
+                  <th class="col-status">Statut</th>
+                  <th class="col-client">Client</th>
+                  <th class="col-phone">Téléphone</th>
+                  <th class="col-service">Prestation / Véhicule</th>
+                  <th class="col-chevron"></th>
                 </tr>
+              </thead>
+              <tbody>
+                @for (apt of filteredAppointments; track apt.id) {
+                  <tr
+                    class="crm-row"
+                    [class.crm-row--selected]="selectedAppointment?.id === apt.id"
+                    (click)="selectAppointment(apt)"
+                  >
+                    <td class="col-time">
+                      <span class="apt-time">{{ apt.startTime | date:'HH:mm' }}</span>
+                      <span class="apt-time-end text-muted">– {{ apt.endTime | date:'HH:mm' }}</span>
+                    </td>
+                    <td class="col-status">
+                      <app-badge [status]="apt.status">{{ getStatusLabel(apt.status) }}</app-badge>
+                    </td>
+                    <td class="col-client font-semibold">{{ apt.clientFullName }}</td>
+                    <td class="col-phone text-muted">{{ apt.clientPhone || '—' }}</td>
+                    <td class="col-service">
+                      <span class="apt-service">{{ apt.serviceName || '—' }}</span>
+                      @if (apt.vehicleInfo) {
+                        <span class="apt-vehicle text-muted">{{ apt.vehicleInfo }}</span>
+                      }
+                    </td>
+                    <td class="col-chevron">
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" class="row-chevron">
+                        <polyline points="9 18 15 12 9 6"/>
+                      </svg>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mobile cards -->
+          <div class="mobile-cards">
+            @for (apt of filteredAppointments; track apt.id) {
+              <div class="doc-card" (click)="selectAppointment(apt)">
+                <div class="doc-card-top">
+                  <span class="apt-time">{{ apt.startTime | date:'HH:mm' }} – {{ apt.endTime | date:'HH:mm' }}</span>
+                  <app-badge [status]="apt.status">{{ getStatusLabel(apt.status) }}</app-badge>
+                </div>
+                <div class="doc-card-client">{{ apt.clientFullName }}</div>
+                <div class="doc-card-meta">
+                  <span class="doc-card-sub">{{ apt.vehicleInfo || apt.serviceName || '—' }}</span>
+                  @if (apt.clientPhone) {
+                    <span class="doc-card-sub">{{ apt.clientPhone }}</span>
+                  }
+                </div>
+                <div class="doc-card-actions">
+                  <a [routerLink]="['/appointments', apt.id]" class="btn btn-sm btn-ghost" (click)="$event.stopPropagation()">Voir</a>
+                  @if (getPrimaryAction(apt); as action) {
+                    <button [class]="action.btnClass" (click)="runPrimaryAction(apt); $event.stopPropagation()">{{ action.label }}</button>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+
+        } @else {
+          <app-card>
+            <div class="empty-state">
+              <div class="empty-icon"><span>📅</span></div>
+              @if (searchQuery || activeFilter !== 'ALL') {
+                <h3>Aucun résultat</h3>
+                <p>Aucun rendez-vous ne correspond aux filtres.</p>
+                <button class="btn btn-secondary" (click)="activeFilter = 'ALL'; searchQuery = ''">Réinitialiser</button>
+              } @else {
+                <h3>Aucun rendez-vous</h3>
+                <p>Pas de rendez-vous{{ selectedDate ? ' pour cette date' : '' }}.</p>
+                <a routerLink="/appointments/new" class="btn btn-primary">Nouveau RDV</a>
               }
-            </tbody>
-          </table>
-        </div>
-      </div>
-    }
+            </div>
+          </app-card>
+        }
 
-    @if (filteredAppointments.length === 0 && appointments.length > 0) {
-      <div class="empty-state">
-        <div class="empty-icon"><span>🔍</span></div>
-        <h3>Aucun résultat</h3>
-        <p>Aucun rendez-vous ne correspond aux filtres sélectionnés.</p>
-      </div>
-    }
+      </div><!-- /crm-list -->
 
-    @if (appointments.length === 0) {
-      <div class="empty-state">
-        <div class="empty-icon"><span>📅</span></div>
-        <h3>Aucun rendez-vous</h3>
-        <p>Pas de rendez-vous pour cette date.</p>
-        <a routerLink="/appointments/new" class="btn btn-primary">Planifier un rendez-vous</a>
-      </div>
-    }
-  </app-card>
-}
+      <!-- ── Right: detail rail ─────────────────────────────────────────────── -->
+      <aside class="crm-rail" [class.crm-rail--open]="selectedAppointment !== null">
+
+        @if (!selectedAppointment) {
+          <div class="rail-empty">
+            <div class="rail-empty__icon">
+              <svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="var(--ink-4)" stroke-width="1.5">
+                <rect x="8" y="4" width="32" height="40" rx="3"/>
+                <line x1="16" y1="14" x2="32" y2="14"/>
+                <line x1="16" y1="22" x2="32" y2="22"/>
+                <line x1="16" y1="30" x2="24" y2="30"/>
+              </svg>
+            </div>
+            <p class="rail-empty__hint">Sélectionnez un rendez-vous<br>pour voir les détails</p>
+          </div>
+        }
+
+        @if (selectedAppointment) {
+          <!-- Rail header -->
+          <div class="rail-header">
+            <button class="rail-close" (click)="closeRail()" aria-label="Fermer">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+            <div class="rail-doc-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+            </div>
+            <div class="rail-doc-info">
+              <h2 class="rail-doc-number">{{ selectedAppointment.startTime | date:'HH:mm' }}</h2>
+              <p class="rail-doc-date">{{ selectedAppointment.startTime | date:'EEEE d MMMM':'':'fr' }}</p>
+              <div class="rail-doc-status">
+                <app-badge [status]="selectedAppointment.status">{{ getStatusLabel(selectedAppointment.status) }}</app-badge>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rail CTAs -->
+          <div class="rail-cta">
+            <a [routerLink]="['/appointments', selectedAppointment.id]" class="btn btn-sm btn-primary rail-cta-btn">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+              </svg>
+              Ouvrir
+            </a>
+            @if (getPrimaryAction(selectedAppointment); as action) {
+              <button [class]="action.btnClass + ' rail-cta-btn'" (click)="runPrimaryAction(selectedAppointment)">
+                {{ action.label }}
+              </button>
+            }
+            @if (selectedAppointment.status !== 'CANCELLED' && selectedAppointment.status !== 'COMPLETED') {
+              <button class="btn btn-sm btn-ghost rail-cta-btn" style="color:var(--danger)"
+                (click)="cancelAppointment(selectedAppointment.id)">
+                Annuler
+              </button>
+            }
+          </div>
+
+          <!-- Section: Infos -->
+          <div class="rail-section">
+            <h3 class="rail-section__title label-eyebrow">Informations</h3>
+            <dl class="rail-dl">
+              <div class="rail-dl-row">
+                <dt>Client</dt>
+                <dd>{{ selectedAppointment.clientFullName }}</dd>
+              </div>
+              @if (selectedAppointment.clientPhone) {
+                <div class="rail-dl-row">
+                  <dt>Téléphone</dt>
+                  <dd><a [href]="'tel:' + selectedAppointment.clientPhone" class="rail-phone">{{ selectedAppointment.clientPhone }}</a></dd>
+                </div>
+              }
+              @if (selectedAppointment.vehicleInfo) {
+                <div class="rail-dl-row">
+                  <dt>Véhicule</dt>
+                  <dd>{{ selectedAppointment.vehicleInfo }}</dd>
+                </div>
+              }
+              @if (selectedAppointment.serviceName) {
+                <div class="rail-dl-row">
+                  <dt>Prestation</dt>
+                  <dd>{{ selectedAppointment.serviceName }}</dd>
+                </div>
+              }
+              @if (selectedAppointment.mechanicFullName) {
+                <div class="rail-dl-row">
+                  <dt>Mécanicien</dt>
+                  <dd>{{ selectedAppointment.mechanicFullName }}</dd>
+                </div>
+              }
+              <div class="rail-dl-row">
+                <dt>Durée</dt>
+                <dd>{{ selectedAppointment.startTime | date:'HH:mm' }} – {{ selectedAppointment.endTime | date:'HH:mm' }}</dd>
+              </div>
+            </dl>
+          </div>
+
+          <!-- Section: Documents liés -->
+          @if (selectedAppointment.linkedQuoteId || selectedAppointment.linkedRepairOrderId || selectedAppointment.linkedInvoiceId) {
+            <div class="rail-section rail-section--last">
+              <h3 class="rail-section__title label-eyebrow">Documents liés</h3>
+              <div class="rail-linked-docs">
+                @if (selectedAppointment.linkedQuoteId) {
+                  <a [routerLink]="['/quotes', selectedAppointment.linkedQuoteId]" class="rail-doc-pill">
+                    Devis {{ selectedAppointment.linkedQuoteNumber }}
+                  </a>
+                }
+                @if (selectedAppointment.linkedRepairOrderId) {
+                  <a [routerLink]="['/repair-orders', selectedAppointment.linkedRepairOrderId]" class="rail-doc-pill">
+                    OR {{ selectedAppointment.linkedRepairOrderNumber }}
+                  </a>
+                }
+                @if (selectedAppointment.linkedInvoiceId) {
+                  <a [routerLink]="['/invoices', selectedAppointment.linkedInvoiceId]" class="rail-doc-pill">
+                    Facture {{ selectedAppointment.linkedInvoiceNumber }}
+                  </a>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Create OR section -->
+          @if (canCreateRepairOrder(selectedAppointment)) {
+            <div class="rail-section rail-section--last">
+              <button
+                class="btn btn-sm btn-ghost rail-cta-btn"
+                style="width:100%;justify-content:center"
+                (click)="createRepairOrder(selectedAppointment, $event)"
+                [disabled]="creatingRO[selectedAppointment.id]">
+                @if (creatingRO[selectedAppointment.id]) { Création… } @else { Créer un OR }
+              </button>
+            </div>
+          }
+
+        }<!-- /selectedAppointment -->
+      </aside><!-- /crm-rail -->
+
+    </div><!-- /crm-body -->
+
+  }<!-- /!loading -->
+
+</div><!-- /crm-root -->

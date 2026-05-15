@@ -33,20 +33,12 @@
   margin-bottom: 60px;
 }
 
-.login-brand-mark {
-  width: 36px;
-  height: 36px;
+.login-brand-logo {
+  width: 44px;
+  height: 44px;
   border-radius: 10px;
-  background: var(--night);
-  color: var(--orange);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-display, 'Poppins', sans-serif);
-  font-weight: 800;
-  font-size: 18px;
+  object-fit: contain;
   flex-shrink: 0;
-  user-select: none;
 }
 
 .login-brand-name {
