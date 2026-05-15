@@ -153,13 +153,23 @@
         </div>
       </div>
 
-      <!-- Existing vehicle -->
-      <div class="form-group mb-0" *ngIf="vehicleMode === 'existing' && vehicles.length > 0">
-        <label for="vehicleId">Sélectionner un véhicule</label>
-        <select id="vehicleId" class="form-control" formControlName="vehicleId">
-          <option value="">Choisir…</option>
-          <option *ngFor="let v of vehicles; trackBy: trackById" [value]="v.id">{{ v.registrationNumber }} — {{ v.brand }} {{ v.model }}</option>
-        </select>
+      <!-- Vehicle card grid (existing vehicles) -->
+      <div class="qf-vehicle-grid" *ngIf="vehicleMode === 'existing' && vehicles.length > 0">
+        <button type="button" class="qf-vehicle-card"
+          *ngFor="let v of vehicles; trackBy: trackById"
+          [class.qf-vehicle-card--selected]="isVehicleSelected(v)"
+          (click)="selectVehicle(v)">
+          <div class="qf-vehicle-car">
+            <app-car-side [width]="90" color="var(--orange-tint)" body="var(--ink)" accent="var(--paper-2)" tint="var(--line-strong)"></app-car-side>
+          </div>
+          <div class="qf-vehicle-info">
+            <span class="qf-vehicle-name">{{ getVehicleLabel(v) }}</span>
+            <span class="qf-vehicle-plate mono">{{ v.registrationNumber || '—' }}</span>
+          </div>
+          <div class="qf-vehicle-check" *ngIf="isVehicleSelected(v)">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+        </button>
       </div>
 
       <!-- New vehicle inline form -->

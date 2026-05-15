@@ -188,6 +188,48 @@
         }
       </div>
 
+      <!-- RDV en cours -->
+      @if (inProgressAppointments.length > 0) {
+        <div class="card dash-card-section dash-card-inprogress">
+          <div class="dash-section-head">
+            <div>
+              <h2 class="dash-section-head__title">
+                <span class="dash-inprogress-dot" aria-hidden="true"></span>
+                En atelier maintenant
+              </h2>
+              <span class="dash-section-head__sub">{{ inProgressAppointments.length }} RDV en cours</span>
+            </div>
+            <a routerLink="/appointments/list" class="dash-section-head__link">
+              Voir la liste
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </a>
+          </div>
+          <div class="apt-list">
+            @for (apt of inProgressAppointments; track apt.id) {
+              <div class="apt-row apt-row--inprogress">
+                <div class="apt-rail">
+                  <span class="apt-rail__time tnum">{{ formatTime(apt.startTime) }}</span>
+                  <div class="apt-rail__bar" style="background: var(--orange)"></div>
+                </div>
+                <div class="apt-body">
+                  <div class="apt-body__head">
+                    <span class="apt-body__service">{{ apt.serviceName || 'Intervention' }}</span>
+                    <span class="badge badge-in-progress">En cours</span>
+                  </div>
+                  <div class="apt-body__sub">{{ apt.clientFullName }} · {{ apt.vehicleInfo || '—' }}</div>
+                </div>
+                <div class="apt-row-actions">
+                  <a [routerLink]="['/appointments', apt.id]" class="btn btn-sm btn-ghost">Voir</a>
+                  <button class="btn btn-sm btn-success" (click)="terminateAppointment(apt.id)">Terminer</button>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
       <!-- En atelier -->
       <div class="card dash-card-section">
         <div class="dash-section-head">

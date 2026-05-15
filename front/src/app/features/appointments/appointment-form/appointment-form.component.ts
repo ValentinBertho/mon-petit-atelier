@@ -11,6 +11,7 @@ import { MechanicService } from '../../../core/services/mechanic.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { SearchableSelectComponent, SelectOption } from '../../../shared/components/searchable-select/searchable-select.component';
+import { CarSideComponent } from '../../../shared/illustrations/car-side.component';
 import { TimeSlot } from '../../../core/models/appointment.model';
 import { GarageServiceModel } from '../../../core/models/garage.model';
 import { Client } from '../../../core/models/client.model';
@@ -19,7 +20,7 @@ import { Vehicle } from '../../../core/models/vehicle.model';
 @Component({
   selector: 'app-appointment-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, FormsModule, SearchableSelectComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, FormsModule, SearchableSelectComponent, CarSideComponent],
   templateUrl: './appointment-form.component.html',
   styleUrl: './appointment-form.component.scss'
 })
@@ -264,6 +265,10 @@ export class AppointmentFormComponent implements OnInit {
       error: (err) => { this.saving = false; this.error = err.error?.message || 'Une erreur est survenue.'; this.toastService.error(err.error?.message || 'Une erreur est survenue.'); }
     });
   }
+
+  isVehicleSelected(v: any): boolean { return this.form.get('vehicleId')?.value === v.id; }
+  selectVehicle(v: any): void { this.form.get('vehicleId')?.setValue(v.id); }
+  getVehicleLabel(v: any): string { return [v.brand, v.model].filter(Boolean).join(' ') || 'Véhicule'; }
 
   trackById = (i: number, item: any) => item?.id ?? i;
   trackByValue = (i: number, v: any) => v;
