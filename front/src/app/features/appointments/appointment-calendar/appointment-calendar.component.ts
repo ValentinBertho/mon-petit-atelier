@@ -287,7 +287,7 @@ export class AppointmentCalendarComponent implements OnInit, OnDestroy {
     if (!garageId) return;
 
     this.appointmentService.updateAppointment(garageId, this.selectedAppointment.id, {
-      startTime: new Date(this.selectedNewStartTime).toISOString(),
+      startTime: this.selectedNewStartTime,
       serviceId: this.selectedAppointment.serviceId
     }).pipe(takeUntil(this.destroy$)).subscribe({
       next: (updated) => {

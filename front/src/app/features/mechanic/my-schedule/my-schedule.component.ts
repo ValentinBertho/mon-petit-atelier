@@ -19,7 +19,7 @@ export class MyScheduleComponent implements OnInit {
   private appointmentService = inject(AppointmentService);
   private authService = inject(AuthService);
 
-  selectedDate = new Date().toISOString().split('T')[0];
+  selectedDate = this.todayLocalDate();
   appointments: Appointment[] = [];
   loading = true;
 
@@ -68,12 +68,17 @@ export class MyScheduleComponent implements OnInit {
   }
 
   goToToday(): void {
-    this.selectedDate = new Date().toISOString().split('T')[0];
+    this.selectedDate = this.todayLocalDate();
     this.loadAppointments();
   }
 
   isToday(): boolean {
-    return this.selectedDate === new Date().toISOString().split('T')[0];
+    return this.selectedDate === this.todayLocalDate();
+  }
+
+  private todayLocalDate(): string {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   }
 
   formatDateLabel(): string {
