@@ -6,6 +6,7 @@ import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { environment } from '../../../../environments/environment';
+import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 
 interface ClosureDay {
   id?: string;
@@ -24,6 +25,7 @@ export class ClosureDaysComponent implements OnInit {
   private http = inject(HttpClient);
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
+  private confirmService = inject(ConfirmDialogService);
   private apiUrl = environment.apiUrl;
 
   closureDays: ClosureDay[] = [];
@@ -84,8 +86,8 @@ export class ClosureDaysComponent implements OnInit {
     });
   }
 
-  deleteClosureDay(id: string): void {
-    if (!confirm('Supprimer ce jour de fermeture ?')) return;
+  async deleteClosureDay(id: string): Promise<void> {
+    if (!await this.confirmService.confirm('Supprimer ce jour de fermeture ?')) return;
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 

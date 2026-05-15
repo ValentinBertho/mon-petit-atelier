@@ -17,6 +17,7 @@ import { InternalNotesComponent } from '../../../shared/components/internal-note
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { MessageTemplateService } from '../../../core/services/message-template.service';
 import { PerfEdgeComponent } from '../../../shared/illustrations/perf-edge.component';
+import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 
 @Component({
   selector: 'app-invoice-detail',
@@ -39,6 +40,7 @@ export class InvoiceDetailComponent implements OnInit {
   private garageService = inject(GarageService);
   private toastService = inject(ToastService);
   private messageTemplateService = inject(MessageTemplateService);
+  private confirmService = inject(ConfirmDialogService);
 
   garage: Garage | null = null;
   get siretMissing(): boolean {
@@ -246,11 +248,11 @@ export class InvoiceDetailComponent implements OnInit {
     });
   }
 
-  cancelDraft(): void {
+  async cancelDraft(): Promise<void> {
     if (!this.invoice) return;
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
-    if (!confirm('Annuler définitivement ce brouillon ? Cette action est irréversible.')) return;
+    if (!await this.confirmService.confirm('Annuler définitivement ce brouillon ? Cette action est irréversible.')) return;
     this.cancellingInvoice = true;
     this.invoiceService.cancelInvoice(garageId, this.invoice.id).subscribe({
       next: () => {

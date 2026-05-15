@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { MechanicService } from '../../../core/services/mechanic.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../shared/components/toast/toast.service';
+import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 
 @Component({
   selector: 'app-mechanic-settings',
@@ -20,6 +21,7 @@ export class MechanicSettingsComponent implements OnInit {
   private authService = inject(AuthService);
   private fb = inject(FormBuilder);
   private toastService = inject(ToastService);
+  private confirmService = inject(ConfirmDialogService);
 
   mechanics: any[] = [];
   loading = true;
@@ -96,8 +98,8 @@ export class MechanicSettingsComponent implements OnInit {
     });
   }
 
-  deleteMechanic(mechanic: any): void {
-    if (!confirm(`Supprimer le mecanicien ${mechanic.firstName} ${mechanic.lastName} ?`)) return;
+  async deleteMechanic(mechanic: any): Promise<void> {
+    if (!await this.confirmService.confirm(`Supprimer le mecanicien ${mechanic.firstName} ${mechanic.lastName} ?`)) return;
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
     this.mechanicService.deleteMechanic(garageId, mechanic.id).subscribe({

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ClientPortalService } from '../../../core/services/client-portal.service';
+import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
 import { ModalComponent } from '../../../shared/components/modal/modal.component';
 
@@ -19,6 +20,7 @@ export class PortalQuoteDetailComponent implements OnInit {
   private portalService = inject(ClientPortalService);
   private route = inject(ActivatedRoute);
   private sanitizer = inject(DomSanitizer);
+  private confirmService = inject(ConfirmDialogService);
 
   quote: any = null;
   loading = true;
@@ -117,8 +119,8 @@ export class PortalQuoteDetailComponent implements OnInit {
     this.submitStatus('ACCEPTED');
   }
 
-  refuseQuote(): void {
-    if (!confirm('Refuser ce devis ?')) return;
+  async refuseQuote(): Promise<void> {
+    if (!await this.confirmService.confirm('Refuser ce devis ?')) return;
     this.submitStatus('REFUSED');
   }
 

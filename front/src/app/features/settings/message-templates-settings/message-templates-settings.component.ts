@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MessageTemplateService } from '../../../core/services/message-template.service';
 import { ToastService } from '../../../shared/components/toast/toast.service';
+import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 
 @Component({
   selector: 'app-message-templates-settings',
@@ -14,6 +15,7 @@ import { ToastService } from '../../../shared/components/toast/toast.service';
 export class MessageTemplatesSettingsComponent implements OnInit {
   private templateService = inject(MessageTemplateService);
   private toastService = inject(ToastService);
+  private confirmService = inject(ConfirmDialogService);
 
   templates: string[] = [];
 
@@ -40,8 +42,8 @@ export class MessageTemplatesSettingsComponent implements OnInit {
     this.toastService.success('Modèles de messages enregistrés.');
   }
 
-  reset(): void {
-    if (!confirm('Restaurer les modèles par défaut ?')) return;
+  async reset(): Promise<void> {
+    if (!await this.confirmService.confirm('Restaurer les modèles par défaut ?')) return;
     this.templateService.resetToDefaults();
     this.templates = this.templateService.getTemplates();
     this.toastService.success('Modèles restaurés.');

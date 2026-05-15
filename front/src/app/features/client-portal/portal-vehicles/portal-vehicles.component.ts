@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ClientPortalService } from '../../../core/services/client-portal.service';
 import { VehicleLabelService, VehicleType } from '../../../core/services/vehicle-label.service';
+import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 
 @Component({
   selector: 'app-portal-vehicles',
@@ -14,6 +15,7 @@ import { VehicleLabelService, VehicleType } from '../../../core/services/vehicle
 export class PortalVehiclesComponent implements OnInit {
   private portalService = inject(ClientPortalService);
   labelService = inject(VehicleLabelService);
+  private confirmService = inject(ConfirmDialogService);
   vehicles: any[] = [];
   loading = true;
   showModal = false;
@@ -146,8 +148,8 @@ export class PortalVehiclesComponent implements OnInit {
     }
   }
 
-  deleteVehicle(vehicle: any): void {
-    if (!confirm(`Archiver ce véhicule (${vehicle.brand} ${vehicle.model}) ? Il ne sera plus visible mais vos données seront conservées.`)) {
+  async deleteVehicle(vehicle: any): Promise<void> {
+    if (!await this.confirmService.confirm(`Archiver ce véhicule (${vehicle.brand} ${vehicle.model}) ? Il ne sera plus visible mais vos données seront conservées.`)) {
       return;
     }
 

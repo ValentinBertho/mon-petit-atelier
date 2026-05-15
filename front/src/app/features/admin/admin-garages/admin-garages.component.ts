@@ -6,6 +6,7 @@ import { AdminService } from '../../../core/services/admin.service';
 import { BadgeComponent, SpinnerComponent, CardComponent } from '../../../shared/components';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { Garage } from '../../../core/models/garage.model';
+import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 
 @Component({
   selector: 'app-admin-garages',
@@ -18,6 +19,7 @@ export class AdminGaragesComponent implements OnInit {
   private adminService = inject(AdminService);
   private toastService = inject(ToastService);
   private router = inject(Router);
+  private confirmService = inject(ConfirmDialogService);
 
   garages: Garage[] = [];
   filteredGarages: Garage[] = [];
@@ -152,8 +154,8 @@ export class AdminGaragesComponent implements OnInit {
     });
   }
 
-  deleteGarage(garage: Garage): void {
-    if (!confirm(`Supprimer le garage "${garage.name}" ? Cette action est irréversible.`)) return;
+  async deleteGarage(garage: Garage): Promise<void> {
+    if (!await this.confirmService.confirm(`Supprimer le garage "${garage.name}" ? Cette action est irréversible.`)) return;
 
     this.adminService.deleteGarage(garage.id).subscribe({
       next: () => {
