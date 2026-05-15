@@ -85,6 +85,7 @@ export class AppointmentNewComponent implements OnInit {
   readonly ganttHours    = Array.from({ length: 10 }, (_, i) => i + this.GANTT_START_H);
 
   // ── UI toggles ────────────────────────────────────────────────────────────
+  showAdvancedOptions = false;
   sendSmsConfirmation = true;
   /** Visual-only — no backend field yet */
   selectedPontIndex: number | null = null;

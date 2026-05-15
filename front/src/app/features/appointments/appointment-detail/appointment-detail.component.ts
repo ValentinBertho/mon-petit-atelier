@@ -14,7 +14,6 @@ import { BadgeComponent } from '../../../shared/components/badge/badge.component
 import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/breadcrumb/breadcrumb.component';
 import { InternalNotesComponent } from '../../../shared/components/internal-notes/internal-notes.component';
 import { ToastService } from '../../../shared/components/toast/toast.service';
-import { CarSideComponent } from '../../../shared/illustrations/car-side.component';
 import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 import { avatarTone } from '../../../shared/utils/avatar-tone';
 
@@ -38,7 +37,7 @@ interface NextAction {
   imports: [
     CommonModule, RouterModule, FormsModule,
     SpinnerComponent, BadgeComponent, BreadcrumbComponent,
-    InternalNotesComponent, CarSideComponent,
+    InternalNotesComponent,
   ],
   templateUrl: './appointment-detail.component.html',
   styleUrls: ['./appointment-detail.component.scss']

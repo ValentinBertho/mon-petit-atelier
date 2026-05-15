@@ -21,11 +21,10 @@
 
     <div class="an-header-actions">
       <button type="button" class="btn btn-sm btn-ghost" (click)="cancel()">Annuler</button>
-      <button type="button" class="btn btn-sm btn-secondary"
+      <button type="button" class="btn btn-sm btn-ghost an-draft-link"
         [disabled]="saving || confirming"
         (click)="onSubmit(false)">
-        @if (saving) { <span class="spinner spinner-sm"></span> }
-        Brouillon
+        Enregistrer en brouillon
       </button>
       <button type="button" class="btn btn-sm btn-primary"
         [disabled]="!formValid || saving || confirming"
@@ -50,7 +49,6 @@
       <!-- ── Section 01 · Client ─────────────────────────────────────────── -->
       <section class="an-section" [class.an-section--invalid]="section01Invalid">
         <div class="an-section-hd">
-          <span class="an-step mono">01</span>
           <h2 class="an-section-title">Client</h2>
           <div class="an-mode-toggle">
             <button type="button" class="an-mode-btn" [class.an-mode-btn--active]="clientMode === 'existing'" (click)="setClientMode('existing')">Existant</button>
@@ -127,7 +125,6 @@
       <!-- ── Section 02 · Véhicule ───────────────────────────────────────── -->
       <section class="an-section" [class.an-section--locked]="!hasClientIdentified">
         <div class="an-section-hd">
-          <span class="an-step mono">02</span>
           <h2 class="an-section-title">Véhicule</h2>
           @if (hasClientIdentified && vehicles.length > 0) {
             <button type="button" class="an-section-action" (click)="setVehicleMode('none')">
@@ -215,7 +212,6 @@
       <!-- ── Section 03 · Prestation ─────────────────────────────────────── -->
       <section class="an-section" [class.an-section--invalid]="section03Invalid">
         <div class="an-section-hd">
-          <span class="an-step mono">03</span>
           <h2 class="an-section-title">Prestation</h2>
         </div>
 
@@ -253,43 +249,56 @@
         }
       </section>
 
-      <!-- ── Section 04 · Affectation ────────────────────────────────────── -->
-      <section class="an-section">
-        <div class="an-section-hd">
-          <span class="an-step mono">04</span>
-          <h2 class="an-section-title">Affectation</h2>
-        </div>
+      <!-- ── Options avancées ──────────────────────────────────────────────── -->
+      <div class="an-advanced-toggle">
+        <button type="button" class="an-advanced-btn" (click)="showAdvancedOptions = !showAdvancedOptions">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+          </svg>
+          {{ showAdvancedOptions ? 'Masquer les options' : 'Options avancées' }}
+        </button>
+      </div>
 
-        <!-- Mécaniciens chips -->
-        <div class="an-assign-group">
-          <span class="an-assign-label label-eyebrow">Mécanicien</span>
-          <div class="an-chips">
-            @for (m of mechanics; track m.id) {
-              <button type="button" class="an-chip"
-                [class.an-chip--selected]="isMechanicSelected(m.id)"
-                (click)="selectMechanic(m.id)">
-                <div class="an-chip-av">{{ m.firstName?.charAt(0) || '?' }}{{ m.lastName?.charAt(0) || '' }}</div>
-                {{ m.firstName }} {{ m.lastName }}
-              </button>
-            }
-            @if (mechanics.length === 0) {
-              <span class="an-assign-empty">Aucun mécanicien configuré</span>
-            }
+      @if (showAdvancedOptions) {
+        <section class="an-section an-section--advanced an-section--last">
+          <!-- Affectation mécanicien -->
+          <div class="an-section-hd">
+            <h2 class="an-section-title">Affectation</h2>
           </div>
-        </div>
+          <div class="an-assign-group">
+            <span class="an-assign-label label-eyebrow">Mécanicien</span>
+            <div class="an-chips">
+              @for (m of mechanics; track m.id) {
+                <button type="button" class="an-chip"
+                  [class.an-chip--selected]="isMechanicSelected(m.id)"
+                  (click)="selectMechanic(m.id)">
+                  <div class="an-chip-av">{{ m.firstName?.charAt(0) || '?' }}{{ m.lastName?.charAt(0) || '' }}</div>
+                  {{ m.firstName }} {{ m.lastName }}
+                </button>
+              }
+              @if (mechanics.length === 0) {
+                <span class="an-assign-empty">Aucun mécanicien configuré</span>
+              }
+            </div>
+          </div>
 
-      </section>
+          <!-- Note interne -->
+          <div class="an-section-hd" style="margin-top: 20px;">
+            <h2 class="an-section-title">Note interne</h2>
+          </div>
+          <textarea class="form-control an-notes" [formControl]="$any(form.controls['clientNotes'])"
+            rows="3" placeholder="Instructions particulières, demandes spéciales…">
+          </textarea>
 
-      <!-- ── Section 05 · Note interne ───────────────────────────────────── -->
-      <section class="an-section an-section--last">
-        <div class="an-section-hd">
-          <span class="an-step mono">05</span>
-          <h2 class="an-section-title">Note interne</h2>
-        </div>
-        <textarea class="form-control an-notes" [formControl]="$any(form.controls['clientNotes'])"
-          rows="3" placeholder="Instructions particulières, demandes spéciales…">
-        </textarea>
-      </section>
+          <!-- Confirmation SMS -->
+          <div class="an-sms-check" style="margin-top: 16px;">
+            <label class="an-sms-label">
+              <input type="checkbox" [(ngModel)]="sendSmsConfirmation" class="an-sms-input"/>
+              <span class="an-sms-text">Envoyer une confirmation SMS au client</span>
+            </label>
+          </div>
+        </section>
+      }
 
     </div><!-- /an-form -->
 
@@ -424,13 +433,6 @@
         </div>
       }
 
-      <!-- SMS checkbox -->
-      <div class="an-sms-check">
-        <label class="an-sms-label">
-          <input type="checkbox" [(ngModel)]="sendSmsConfirmation" class="an-sms-input"/>
-          <span class="an-sms-text">Envoyer une confirmation SMS au client</span>
-        </label>
-      </div>
 
     </aside><!-- /an-rail -->
 

@@ -612,3 +612,53 @@ details[open] .insp-collapsible-chevron {
   width: 100%;
   border: none;
 }
+
+// ── Mileage badge ─────────────────────────────────────────────────────────────
+.or-mileage-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: var(--ink-3);
+}
+
+// ── More actions dropdown ─────────────────────────────────────────────────────
+.ord-more-menu {
+  position: relative;
+}
+
+.ord-more-dropdown {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  min-width: 170px;
+  z-index: 100;
+  overflow: hidden;
+}
+
+.ord-more-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 14px;
+  background: none;
+  border: none;
+  font-size: 0.875rem;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.12s;
+  &:hover { background: var(--canvas); }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+  & + & { border-top: 1px solid var(--line); }
+}
+
+.ord-more-item--danger {
+  color: var(--danger, #B2382A);
+  &:hover { background: var(--danger-bg, #FDECEA); }
+}

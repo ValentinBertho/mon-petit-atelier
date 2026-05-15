@@ -960,6 +960,25 @@
   letter-spacing: 0.05em;
 }
 
+// ── Advanced toggle ───────────────────────────────────────────────────────────
+.qf-advanced-toggle {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0 8px;
+}
+
+.qf-advanced-btn {
+  background: none;
+  border: none;
+  font-size: 0.8rem;
+  color: var(--ink-3);
+  cursor: pointer;
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  transition: color 0.15s, background 0.15s;
+  &:hover { color: var(--ink); background: var(--canvas); }
+}
+
 // ── Draft banner ──────────────────────────────────────────────────────────────
 .draft-banner {
   display: flex; align-items: center; gap: 8px;

@@ -47,6 +47,7 @@ export class QuoteFormComponent implements OnInit, OnDestroy {
   selectedTemplateId = '';
   tvaOptions: number[] = [20, 10, 5.5, 0];
   defaultTvaRate = 20;
+  showQuoteAdvanced = false;
   saving = false;
   error = '';
   quoteId: string | null = null;

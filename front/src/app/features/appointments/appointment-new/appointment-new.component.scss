@@ -105,13 +105,6 @@
   border-bottom: 1px solid var(--line);
 }
 
-.an-step {
-  font-size: var(--text-sm);
-  font-weight: 700;
-  color: var(--orange);
-  letter-spacing: 0.04em;
-  flex-shrink: 0;
-}
 
 .an-section-title {
   font-family: var(--font-display);
@@ -933,4 +926,40 @@
 
   .an-day-name { font-size: 9px; }
   .an-day-num  { font-size: var(--text-xs); }
+}
+
+// ── Brouillon link ─────────────────────────────────────────────────────────────
+.an-draft-link {
+  opacity: 0.6;
+  font-size: 0.8rem;
+  &:hover { opacity: 0.85; }
+}
+
+// ── Options avancées toggle ────────────────────────────────────────────────────
+.an-advanced-toggle {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0 4px;
+}
+
+.an-advanced-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  transition: color 0.15s, background 0.15s;
+  &:hover { color: var(--ink); background: var(--canvas); }
+}
+
+.an-section--advanced {
+  background: var(--canvas);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-md);
+  padding: 20px;
 }

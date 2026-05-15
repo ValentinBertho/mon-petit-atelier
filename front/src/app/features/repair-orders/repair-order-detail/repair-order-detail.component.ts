@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -18,7 +18,6 @@ import { ToastService } from '../../../shared/components/toast/toast.service';
 import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 import { MessageTemplateService } from '../../../core/services/message-template.service';
 import { CarSideComponent } from '../../../shared/illustrations/car-side.component';
-import { CarTopComponent, CarTopZones } from '../../../shared/illustrations/car-top.component';
 
 @Component({
   selector: 'app-repair-order-detail',
@@ -26,7 +25,7 @@ import { CarTopComponent, CarTopZones } from '../../../shared/illustrations/car-
   imports: [
     CommonModule, FormsModule, RouterLink,
     SpinnerComponent, ModalComponent, BreadcrumbComponent, InternalNotesComponent,
-    CarSideComponent, CarTopComponent,
+    CarSideComponent,
   ],
   templateUrl: './repair-order-detail.component.html',
   styleUrl: './repair-order-detail.component.scss'
@@ -62,6 +61,15 @@ export class RepairOrderDetailComponent implements OnInit {
   duplicating = false;
   showSignatureModal = false;
   showMessageModal = false;
+  showMoreActions = false;
+  showCloseModal = false;
+  closeForm: { nextServiceMonths: number | null } = { nextServiceMonths: null };
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+    if (!target.closest('.ord-more-menu')) this.showMoreActions = false;
+  }
   messageText = '';
   sendingMessage = false;
   private drawing = false;
@@ -74,6 +82,39 @@ export class RepairOrderDetailComponent implements OnInit {
   async cancelRepairOrder(): Promise<void> {
     if (!await this.confirmService.confirm('Annuler cet ordre de réparation ? Il sera masqué de la liste principale.')) return;
     this.updateStatus('CANCELLED');
+  }
+
+  openCloseModal(): void { this.closeForm = { nextServiceMonths: null }; this.showCloseModal = true; }
+  cancelCloseModal(): void { this.showCloseModal = false; }
+
+  confirmClose(): void {
+    this.showCloseModal = false;
+    if (this.closeForm.nextServiceMonths && this.repairOrder) {
+      const garageId = this.authService.getGarageId();
+      if (!garageId) return;
+      const d = new Date();
+      d.setMonth(d.getMonth() + this.closeForm.nextServiceMonths);
+      const nextServiceDate = d.toISOString().split('T')[0];
+      this.updatingStatus = true;
+      const ro = this.repairOrder;
+      this.repairOrderService.updateRepairOrder(garageId, ro.id, {
+        clientId: ro.clientId, vehicleId: ro.vehicleId, mechanicId: ro.mechanicId,
+        mileageAtEntry: ro.mileageAtEntry, nextMotDate: ro.nextMotDate, nextServiceDate,
+        lines: ro.lines?.map(l => ({ description: l.description, quantity: l.quantity, unitPrice: l.unitPrice, tvaRate: l.tvaRate, lineType: l.lineType }))
+      }).subscribe({
+        next: (updated) => { this.repairOrder = updated; this.updateStatus('COMPLETED'); },
+        error: () => { this.updatingStatus = false; this.toastService.error('Erreur lors de l\'enregistrement.'); }
+      });
+    } else {
+      this.updateStatus('COMPLETED');
+    }
+  }
+
+  getNextServiceDatePreview(): string {
+    if (!this.closeForm.nextServiceMonths) return '';
+    const d = new Date();
+    d.setMonth(d.getMonth() + this.closeForm.nextServiceMonths);
+    return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
   }
 
   ngOnInit(): void {
@@ -106,26 +147,6 @@ export class RepairOrderDetailComponent implements OnInit {
   get okCount(): number { return this.inspectionItems.filter(i => i.status === 'GREEN').length; }
   get warnCount(): number { return this.inspectionItems.filter(i => i.status === 'ORANGE').length; }
   get badCount(): number { return this.inspectionItems.filter(i => i.status === 'RED').length; }
-
-  getInspectionZones(): CarTopZones {
-    const items = this.inspectionItems;
-    const statusOf = (cat: string): 'ok' | 'warn' | 'bad' | undefined => {
-      const catItems = items.filter(i => i.category === cat);
-      if (!catItems.length) return undefined;
-      if (catItems.some(i => i.status === 'RED')) return 'bad';
-      if (catItems.some(i => i.status === 'ORANGE')) return 'warn';
-      return 'ok';
-    };
-    return {
-      engine:    statusOf('FLUIDS'),
-      brakes_fl: statusOf('BRAKES'),
-      brakes_fr: statusOf('BRAKES'),
-      brakes_rl: statusOf('BRAKES'),
-      brakes_rr: statusOf('BRAKES'),
-      battery:   statusOf('BATTERY'),
-      exhaust:   statusOf('SUSPENSION'),
-    };
-  }
 
   /** Category → icon SVG path data */
   getCategoryIcon(category: string): string {
