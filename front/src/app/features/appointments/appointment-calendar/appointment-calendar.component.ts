@@ -2,7 +2,6 @@ import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 import { AppointmentService } from '../../../core/services/appointment.service';
 import { RepairOrderService } from '../../../core/services/repair-order.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -15,7 +14,7 @@ import { avatarTone } from '../../../shared/utils/avatar-tone';
 @Component({
   selector: 'app-appointment-calendar',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, DragDropModule, BadgeComponent, SpinnerComponent],
+  imports: [CommonModule, FormsModule, RouterLink, BadgeComponent, SpinnerComponent],
   templateUrl: './appointment-calendar.component.html',
   styleUrl: './appointment-calendar.component.scss'
 })
@@ -31,7 +30,6 @@ export class AppointmentCalendarComponent implements OnInit {
   loading = true;
   selectedAppointment: Appointment | null = null;
   weekDays: Date[] = [];
-  dayIds: string[] = [];
   mechanics: any[] = [];
   selectedMechanicId = "";
   selectedNewStartTime = "";
@@ -69,12 +67,10 @@ export class AppointmentCalendarComponent implements OnInit {
 
   buildWeekDays(): void {
     this.weekDays = [];
-    this.dayIds = [];
     for (let i = 0; i < 7; i++) {
       const d = new Date(this.currentWeekStart);
       d.setDate(d.getDate() + i);
       this.weekDays.push(d);
-      this.dayIds.push('day-' + i);
     }
   }
 
@@ -195,34 +191,6 @@ export class AppointmentCalendarComponent implements OnInit {
 
   closeDetail(): void {
     this.selectedAppointment = null;
-  }
-
-  onAppointmentDrop(event: CdkDragDrop<Date>): void {
-    const appointment = event.item.data as Appointment;
-    const newDate = event.container.data;
-
-    if (this.formatDate(new Date(appointment.startTime)) === this.formatDate(newDate)) {
-      return;
-    }
-
-    const garageId = this.authService.getGarageId();
-    if (!garageId) return;
-
-    const oldStart = new Date(appointment.startTime);
-    const newStart = new Date(newDate);
-    newStart.setHours(oldStart.getHours(), oldStart.getMinutes(), 0, 0);
-
-    this.appointmentService.updateAppointment(garageId, appointment.id, {
-      startTime: newStart.toISOString()
-    }).subscribe({
-      next: () => {
-        this.toastService.success('Rendez-vous déplacé 📅');
-        this.loadAppointments();
-      },
-      error: () => {
-        this.toastService.error('Impossible de déplacer le rendez-vous');
-      }
-    });
   }
 
   updateStatus(id: string, action: string): void {

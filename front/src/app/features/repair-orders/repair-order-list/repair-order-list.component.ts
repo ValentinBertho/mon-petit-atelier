@@ -1,6 +1,6 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { RouterLink, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { RepairOrderService } from '../../../core/services/repair-order.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -20,10 +20,11 @@ interface StatusTab {
   templateUrl: './repair-order-list.component.html',
   styleUrl: './repair-order-list.component.scss'
 })
-export class RepairOrderListComponent implements OnInit {
+export class RepairOrderListComponent implements OnInit, OnDestroy {
   private repairOrderService = inject(RepairOrderService);
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
+  private router = inject(Router);
 
   repairOrders: RepairOrder[] = [];
   loading = true;
@@ -33,6 +34,10 @@ export class RepairOrderListComponent implements OnInit {
   totalElements = 0;
   activeFilter = 'ALL';
   searchQuery = '';
+
+  // ── CRM split-view ────────────────────────────────────────────────────────
+  selectedOrder: RepairOrder | null = null;
+  isDesktop = false;
 
   statusTabs: StatusTab[] = [
     { label: 'Tous', value: 'ALL' },
@@ -54,7 +59,28 @@ export class RepairOrderListComponent implements OnInit {
   };
 
   ngOnInit(): void {
+    this.checkViewport();
     this.loadRepairOrders();
+  }
+
+  ngOnDestroy(): void {}
+
+  @HostListener('window:resize')
+  checkViewport(): void {
+    this.isDesktop = window.innerWidth >= 1024;
+    if (!this.isDesktop) this.selectedOrder = null;
+  }
+
+  selectOrder(ro: RepairOrder): void {
+    if (!this.isDesktop) {
+      this.router.navigate(['/repair-orders', ro.id]);
+      return;
+    }
+    this.selectedOrder = this.selectedOrder?.id === ro.id ? null : ro;
+  }
+
+  closeRail(): void {
+    this.selectedOrder = null;
   }
 
   loadRepairOrders(): void {

@@ -1,6 +1,6 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { RouterLink, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { InvoiceService } from '../../../core/services/invoice.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -20,10 +20,11 @@ interface StatusTab {
   templateUrl: './invoice-list.component.html',
   styleUrl: './invoice-list.component.scss'
 })
-export class InvoiceListComponent implements OnInit {
+export class InvoiceListComponent implements OnInit, OnDestroy {
   private invoiceService = inject(InvoiceService);
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
+  private router = inject(Router);
 
   invoices: Invoice[] = [];
   loading = true;
@@ -35,6 +36,10 @@ export class InvoiceListComponent implements OnInit {
   searchQuery = '';
   exportFrom = '';
   exportTo = '';
+
+  // ── CRM split-view ────────────────────────────────────────────────────────
+  selectedInvoice: Invoice | null = null;
+  isDesktop = false;
 
   statusTabs: StatusTab[] = [
     { label: 'Toutes', value: 'ALL' },
@@ -56,7 +61,28 @@ export class InvoiceListComponent implements OnInit {
   };
 
   ngOnInit(): void {
+    this.checkViewport();
     this.loadInvoices();
+  }
+
+  ngOnDestroy(): void {}
+
+  @HostListener('window:resize')
+  checkViewport(): void {
+    this.isDesktop = window.innerWidth >= 1024;
+    if (!this.isDesktop) this.selectedInvoice = null;
+  }
+
+  selectInvoice(inv: Invoice): void {
+    if (!this.isDesktop) {
+      this.router.navigate(['/invoices', inv.id]);
+      return;
+    }
+    this.selectedInvoice = this.selectedInvoice?.id === inv.id ? null : inv;
+  }
+
+  closeRail(): void {
+    this.selectedInvoice = null;
   }
 
   loadInvoices(): void {

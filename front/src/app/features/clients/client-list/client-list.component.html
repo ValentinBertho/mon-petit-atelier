@@ -65,23 +65,8 @@
 
   @if (!loading) {
 
-    <!-- ── Toolbar: filters + sort ──────────────────────────────────────── -->
+    <!-- ── Toolbar: sort ──────────────────────────────────────────────── -->
     <div class="crm-toolbar">
-      <div class="filter-chips">
-        @for (f of filters; track f.key) {
-          <button
-            class="filter-chip"
-            [class.filter-chip--active]="activeFilter === f.key"
-            (click)="setFilter(f.key)"
-          >
-            {{ f.label }}
-            @if (getFilterCount(f.key) !== null) {
-              <span class="filter-chip__badge">{{ getFilterCount(f.key) }}</span>
-            }
-          </button>
-        }
-      </div>
-
       <!-- Sort dropdown -->
       <div class="sort-wrap">
         <button class="btn btn-sm btn-ghost sort-btn" (click)="toggleSortDropdown()">
@@ -124,6 +109,8 @@
               <thead>
                 <tr>
                   <th class="col-client">Client</th>
+                  <th class="col-phone">Téléphone</th>
+                  <th class="col-city">Ville</th>
                   <th class="col-vehicles">Véhicules</th>
                   <th class="col-chevron"></th>
                 </tr>
@@ -135,7 +122,7 @@
                     [class.crm-row--selected]="selectedClient?.id === client.id"
                     (click)="selectClient(client)"
                   >
-                    <!-- Client: avatar + name -->
+                    <!-- Client: avatar + name + email -->
                     <td class="col-client">
                       <div class="row-client">
                         <div class="row-av">{{ getClientInitials(client) }}</div>
@@ -148,12 +135,29 @@
                       </div>
                     </td>
 
+                    <!-- Phone -->
+                    <td class="col-phone">
+                      @if (client.phone) {
+                        <a [href]="'tel:' + client.phone" class="row-phone mono" (click)="$event.stopPropagation()">{{ client.phone }}</a>
+                      } @else {
+                        <span class="row-empty">—</span>
+                      }
+                    </td>
+
+                    <!-- City -->
+                    <td class="col-city">
+                      @if (client.city) {
+                        <span class="row-city">{{ client.city }}</span>
+                      } @else {
+                        <span class="row-empty">—</span>
+                      }
+                    </td>
+
                     <!-- Vehicles count -->
                     <td class="col-vehicles">
                       <span class="mono tnum row-vehicle-count">{{ client.vehicleCount || 0 }}</span>
                       <span class="row-vehicle-label"> véh.</span>
                     </td>
-
 
                     <!-- Chevron -->
                     <td class="col-chevron">
@@ -397,16 +401,6 @@
                 </div>
               }
             </dl>
-          </div>
-
-          <!-- Section: Activité -->
-          <div class="rail-section">
-            <h3 class="rail-section__title label-eyebrow">Activité</h3>
-            <div class="rail-stats">
-              <app-stat-tile label="CA total"    value="—"></app-stat-tile>
-              <app-stat-tile label="Visites"     value="—"></app-stat-tile>
-              <app-stat-tile label="Ticket moy." value="—"></app-stat-tile>
-            </div>
           </div>
 
           <!-- Section: Véhicules -->

@@ -11,9 +11,6 @@ import { Vehicle } from '../../../core/models/vehicle.model';
 import { CardComponent, SpinnerComponent } from '../../../shared/components';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { CarSideComponent } from '../../../shared/illustrations/car-side.component';
-import { StatTileComponent } from '../../../shared/illustrations/stat-tile.component';
-
-export type FilterKey = 'all' | 'new_this_month' | 'vip' | 'to_follow_up' | 'outstanding';
 export type SortKey = 'name' | 'recent' | 'vehicles';
 
 @Component({
@@ -26,7 +23,6 @@ export type SortKey = 'name' | 'recent' | 'vehicles';
     CardComponent,
     SpinnerComponent,
     CarSideComponent,
-    StatTileComponent,
   ],
   templateUrl: './client-list.component.html',
   styleUrl: './client-list.component.scss'
@@ -56,7 +52,7 @@ export class ClientListComponent implements OnInit, OnDestroy {
   selectedClient: Client | null = null;
   clientVehicles: Vehicle[]     = [];
   loadingVehicles               = false;
-  activeFilter: FilterKey       = 'all';
+  activeFilter                  = 'all';
   sortBy: SortKey               = 'name';
   showSortDropdown              = false;
   isDesktop                     = false;
@@ -72,15 +68,6 @@ export class ClientListComponent implements OnInit, OnDestroy {
   };
 
   readonly sortKeys: SortKey[] = ['name', 'recent', 'vehicles'];
-
-  // ── Filter definitions ────────────────────────────────────────────────────
-  readonly filters: { key: FilterKey; label: string }[] = [
-    { key: 'all',          label: 'Tous' },
-    { key: 'new_this_month', label: 'Nouveaux ce mois' },
-    { key: 'vip',          label: 'VIP' },
-    { key: 'to_follow_up', label: 'À relancer' },
-    { key: 'outstanding',  label: 'Impayés' },
-  ];
 
   // ── Lifecycle ─────────────────────────────────────────────────────────────
   ngOnInit(): void {
@@ -209,8 +196,8 @@ export class ClientListComponent implements OnInit, OnDestroy {
     this.selectedClient = null;
   }
 
-  // ── CRM: filters & sort ───────────────────────────────────────────────────
-  setFilter(key: FilterKey): void {
+  // ── CRM: sort ─────────────────────────────────────────────────────────────
+  setFilter(key: string): void {
     this.activeFilter   = key;
     this.selectedClient = null;
   }
@@ -227,25 +214,6 @@ export class ClientListComponent implements OnInit, OnDestroy {
   get filteredClients(): Client[] {
     let list = [...this.clients];
 
-    switch (this.activeFilter) {
-      case 'new_this_month': {
-        const now   = new Date();
-        const year  = now.getFullYear();
-        const month = now.getMonth();
-        list = list.filter(c => {
-          const d = new Date(c.createdAt);
-          return d.getFullYear() === year && d.getMonth() === month;
-        });
-        break;
-      }
-      // vip / to_follow_up / outstanding need backend data — returns empty for now
-      case 'vip':
-      case 'to_follow_up':
-      case 'outstanding':
-        list = [];
-        break;
-    }
-
     switch (this.sortBy) {
       case 'name':
         list.sort((a, b) =>
@@ -261,18 +229,6 @@ export class ClientListComponent implements OnInit, OnDestroy {
     }
 
     return list;
-  }
-
-  getFilterCount(key: FilterKey): number | null {
-    if (key === 'all') return null;
-    if (key === 'new_this_month') {
-      const now = new Date();
-      return this.clients.filter(c => {
-        const d = new Date(c.createdAt);
-        return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
-      }).length;
-    }
-    return 0;
   }
 
   // ── Archive / restore ─────────────────────────────────────────────────────
