@@ -231,7 +231,7 @@
 
       <!-- Action primaire selon le statut -->
       @if (repairOrder.status === 'OPEN') {
-        <button class="btn btn-primary ord-primary-btn" [class.ord-primary-btn--pulse]="true" (click)="updateStatus('IN_PROGRESS')" [disabled]="updatingStatus" type="button">
+        <button class="btn btn-primary ord-primary-btn" [class.ord-primary-btn--pulse]="repairOrder.status === 'OPEN'" (click)="updateStatus('IN_PROGRESS')" [disabled]="updatingStatus" type="button">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <polygon points="5 3 19 12 5 21 5 3"/>
           </svg>

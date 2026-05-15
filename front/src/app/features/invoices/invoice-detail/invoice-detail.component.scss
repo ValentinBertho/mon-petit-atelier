@@ -177,6 +177,13 @@
 .pill-green         { background: var(--success-bg, #D1FAE5); color: var(--success, #166534); }
 .pill-red           { background: var(--danger-bg, #FDECEA); color: var(--danger, #B2382A); }
 .pill-credit-note   { background: var(--info-bg, #E0F2FE); color: var(--info, #0369A1); }
+// Invoice-specific status pills (mapped by getStatusPillClass())
+.pill-draft     { background: var(--paper-sunk); color: var(--ink-2); }
+.pill-issued    { background: var(--info-bg, #E0F2FE); color: var(--info, #0369A1); }
+.pill-paid      { background: var(--success-bg, #D1FAE5); color: var(--success, #166534); }
+.pill-partial   { background: var(--warning-bg, #FEF3CD); color: var(--warning, #C97A0F); }
+.pill-overdue   { background: var(--danger-bg, #FDECEA); color: var(--danger, #B2382A); }
+.pill-cancelled { background: var(--paper-sunk); color: var(--ink-3); }
 
 // ── Meta grid (dates + client) ────────────────────────────────────────────────
 
