@@ -186,13 +186,24 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (mai 2026 — v0.28.0 / frontend 1.29.0)
+### État actuel (mai 2026 — v0.30.0 / frontend 1.31.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- 42 migrations Liquibase appliquées (001 → 042)
+- 44 migrations Liquibase appliquées (001 → 044)
 - Toutes les fonctionnalités core implémentées
 
 ### Dernières évolutions significatives
+
+- **UX Phase 3 & correctifs backend** (v0.30.0 / frontend 1.31.0) :
+  - UX : Fiche OR — suppression du schéma voiture, badge kilométrage repositionné, bouton "Démarrer les travaux" visible pour DRAFT et OPEN, dropdown "..." pour actions secondaires, modal de clôture avec champ prochaine révision
+  - UX : Fiche devis — refonte actions sur le modèle OR/Facture (petits boutons carrés + dropdown "...")
+  - UX : Formulaire RDV — suppression indicateurs d'étapes, section avancée repliable, SMS checkbox déplacée
+  - UX : Formulaire devis — Notes dans un toggle repliable
+  - UX : Fiche RDV — suppression illustration `.apdt-hero-car`
+  - FIX : Dropdown "..." — fond opaque (`var(--paper-2)`) au lieu de `var(--surface)` non défini
+  - FIX : Devis → OR — recalcul des totaux ligne (HT/TTC) depuis `unitPriceHt * qty` pour éviter les écarts d'arrondi
+  - FIX : Numéro de facture dupliqué — contrainte unique globale `invoices_invoice_number_key` remplacée par index partiel per-garage (migration 044)
+  - FIX : Recherche par plaque — `VehicleService.searchByPlate` filtre en Java après déchiffrement JPA (les JPQL tournaient sur le ciphertext AES-256-GCM)
 
 - **Sécurité renforcée & améliorations UX** (v0.28.0 / frontend 1.29.0) :
   - SEC-01: `GarageAccessValidator` + `@PreAuthorize` sur tous les contrôleurs scoped par `garageId`

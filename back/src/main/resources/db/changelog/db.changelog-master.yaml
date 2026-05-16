@@ -102,3 +102,5 @@ databaseChangeLog:
       file: db/changelog/changes/042-quote-sequences.yaml
   - include:
       file: db/changelog/changes/043-repair-order-sequences.yaml
+  - include:
+      file: db/changelog/changes/044-fix-invoice-number-unique-per-garage.yaml

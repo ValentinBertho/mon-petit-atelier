@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: 044-fix-invoice-number-unique-per-garage
+      author: system
+      comment: "Invoice numbers must be unique per garage, not globally. Two garages generating their first invoice of the month both get FA-YYYYMM-0001, causing a duplicate key violation on the global unique constraint."
+      changes:
+        - dropUniqueConstraint:
+            tableName: invoices
+            constraintName: invoices_invoice_number_key
+        - sql:
+            sql: >
+              CREATE UNIQUE INDEX invoices_invoice_number_garage_uniq
+              ON invoices (invoice_number, garage_id)
+              WHERE invoice_number IS NOT NULL;
