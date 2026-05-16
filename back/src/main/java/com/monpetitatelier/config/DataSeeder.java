@@ -6,6 +6,7 @@ import com.monpetitatelier.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -56,6 +57,7 @@ public class DataSeeder implements CommandLineRunner {
     private final InvoiceRepository invoiceRepository;
     private final NotificationRepository notificationRepository;
     private final WorkshopCatalogItemRepository workshopCatalogItemRepository;
+    private final JdbcTemplate jdbcTemplate;
 
     private static final String DEFAULT_PASSWORD = "Test1234!";
 
@@ -1306,6 +1308,18 @@ public class DataSeeder implements CommandLineRunner {
         saveInvoiceLine(inv10, "Silencieux arrière", 1, "145.00", "20.00");
         saveInvoiceLine(inv10, "Main d'oeuvre (1h)", 1, "65.00", "20.00");
         saveInvoiceLine(inv10, "Diagnostic préalable", 1, "49.00", "10.00");
+
+        // Initialise invoice_sequences so new invoices don't collide with seeded ones.
+        jdbcTemplate.execute(
+            "INSERT INTO invoice_sequences (garage_id, year_month, prefix, next_val) " +
+            "SELECT garage_id, " +
+            "  SUBSTRING(invoice_number FROM 4 FOR 6), " +
+            "  SUBSTRING(invoice_number FROM 1 FOR 2), " +
+            "  MAX(CAST(SUBSTRING(invoice_number FROM 11) AS INTEGER)) " +
+            "FROM invoices WHERE invoice_number IS NOT NULL " +
+            "GROUP BY garage_id, SUBSTRING(invoice_number FROM 4 FOR 6), SUBSTRING(invoice_number FROM 1 FOR 2) " +
+            "ON CONFLICT (garage_id, year_month, prefix) DO UPDATE SET next_val = EXCLUDED.next_val"
+        );
 
         log.info("  +4 factures (PAID x2, ISSUED, OVERDUE)");
 

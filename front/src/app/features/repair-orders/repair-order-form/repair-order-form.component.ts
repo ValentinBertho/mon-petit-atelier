@@ -126,7 +126,33 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
     this.garageService.getCatalogItems(garageId).pipe(takeUntil(this.destroy$)).subscribe({ next: (items) => this.catalogItems = items });
     this.templateService.getTemplates(garageId).pipe(takeUntil(this.destroy$)).subscribe({ next: (t) => this.templates = t });
 
-    this.clientService.getClients(garageId, 0, 1000).pipe(takeUntil(this.destroy$)).subscribe({ next: (data) => { this.clients = data.content || []; if (this.isEditMode && this.repairOrderId) this.loadRepairOrderData(garageId, this.repairOrderId); } });
+    this.clientService.getClients(garageId, 0, 1000).pipe(takeUntil(this.destroy$)).subscribe({ next: (data) => {
+      this.clients = data.content || [];
+      if (this.isEditMode && this.repairOrderId) {
+        this.loadRepairOrderData(garageId, this.repairOrderId);
+      } else {
+        const qp = this.route.snapshot.queryParamMap;
+        const preClientId = qp.get('clientId');
+        const preVehicleId = qp.get('vehicleId');
+        if (preClientId) {
+          this.clientMode = 'existing';
+          this.form.patchValue({ clientId: preClientId });
+          this.hasDraft = false;
+          localStorage.removeItem(this.DRAFT_KEY);
+          this.vehicleService.getByClient(garageId, preClientId).pipe(takeUntil(this.destroy$)).subscribe({
+            next: (vehicles) => {
+              this.vehicles = vehicles;
+              if (preVehicleId && vehicles.some(v => v.id === preVehicleId)) {
+                this.vehicleMode = 'existing';
+                this.form.patchValue({ vehicleId: preVehicleId });
+              } else {
+                this.vehicleMode = vehicles.length > 0 ? 'existing' : 'none';
+              }
+            }
+          });
+        }
+      }
+    }});
   }
 
   ngOnDestroy(): void {
