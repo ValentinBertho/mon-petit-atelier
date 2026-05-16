@@ -30,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -244,14 +245,19 @@ public class RepairOrderController {
             saved.getLines().clear();
 
             for (QuoteLine quoteLine : quote.getLines()) {
+                BigDecimal unitPriceHt = quoteLine.getUnitPriceHt() != null ? quoteLine.getUnitPriceHt() : BigDecimal.ZERO;
+                BigDecimal tvaRate = quoteLine.getTvaRate() != null ? quoteLine.getTvaRate() : BigDecimal.ZERO;
+                BigDecimal qty = BigDecimal.valueOf(quoteLine.getQuantity() != null ? quoteLine.getQuantity() : 1);
+                BigDecimal lineHt = unitPriceHt.multiply(qty).setScale(2, RoundingMode.HALF_UP);
+                BigDecimal lineTtc = lineHt.add(lineHt.multiply(tvaRate).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP));
                 RepairOrderLine line = RepairOrderLine.builder()
                         .description(quoteLine.getDescription())
                         .quantity(quoteLine.getQuantity())
-                        .unitPrice(quoteLine.getUnitPriceHt())
-                        .tvaRate(quoteLine.getTvaRate())
-                        .totalHt(quoteLine.getTotalHt())
-                        .totalTtc(quoteLine.getTotalTtc())
-                        .totalPrice(quoteLine.getTotalTtc())
+                        .unitPrice(unitPriceHt)
+                        .tvaRate(tvaRate)
+                        .totalHt(lineHt)
+                        .totalTtc(lineTtc)
+                        .totalPrice(lineTtc)
                         .lineType(quoteLine.getLineType() != null ? quoteLine.getLineType() : "OTHER")
                         .repairOrder(saved)
                         .build();

@@ -164,7 +164,15 @@ public class VehicleService {
     }
 
     public List<Vehicle> searchByPlate(UUID garageId, String plate) {
-        return vehicleRepository.findByGarageIdAndPlateContaining(garageId, plate);
+        // registrationNumber is encrypted at rest — DB-level LIKE/REPLACE queries run on ciphertext.
+        // Load all non-archived vehicles for the garage (JPA decrypts via EncryptedStringConverter)
+        // then filter in Java on the plaintext value.
+        String normalized = plate.toUpperCase().replaceAll("[\\-\\s]", "");
+        if (normalized.isBlank()) return List.of();
+        return vehicleRepository.findByGarageId(garageId).stream()
+                .filter(v -> v.getRegistrationNumber() != null &&
+                        v.getRegistrationNumber().toUpperCase().replaceAll("[\\-\\s]", "").contains(normalized))
+                .collect(java.util.stream.Collectors.toList());
     }
 
     @Transactional
