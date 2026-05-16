@@ -3,6 +3,7 @@ package com.monpetitatelier.config;
 import com.monpetitatelier.entity.*;
 import com.monpetitatelier.entity.enums.*;
 import com.monpetitatelier.repository.*;
+import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
@@ -60,6 +61,7 @@ public class DataSeeder implements CommandLineRunner {
     private final NotificationRepository notificationRepository;
     private final WorkshopCatalogItemRepository workshopCatalogItemRepository;
     private final JdbcTemplate jdbcTemplate;
+    private final EntityManager entityManager;
 
     private static final String DEFAULT_PASSWORD = "Test1234!";
 
@@ -1311,8 +1313,10 @@ public class DataSeeder implements CommandLineRunner {
         saveInvoiceLine(inv10, "Main d'oeuvre (1h)", 1, "65.00", "20.00");
         saveInvoiceLine(inv10, "Diagnostic préalable", 1, "49.00", "10.00");
 
-        // Initialize invoice_sequences from Java objects (no DB read — avoids JPA flush issue).
-        // Without this, nextSequenceValue() starts at 1 and conflicts with seeded invoice numbers.
+        // Flush JPA context so garages and invoices are visible to jdbcTemplate (JDBC bypasses cache).
+        entityManager.flush();
+
+        // Initialize invoice_sequences from Java objects — avoids re-reading from DB.
         Map<String, Integer> seqMap = new HashMap<>();
         for (Invoice inv : java.util.Arrays.asList(inv1, inv2, inv3, inv4, inv5, inv6, inv7, inv8, inv9, inv10)) {
             String num = inv.getInvoiceNumber();
