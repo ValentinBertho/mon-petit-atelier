@@ -1,127 +1,131 @@
-// Search
-.search-bar {
+// ---------------------------------------------------------------------------
+// Portal Quotes list — design system tokens only
+// ---------------------------------------------------------------------------
+
+.cp-search {
   margin-bottom: var(--sp-4);
+  max-width: 420px;
 
-  .search-input {
-    max-width: 400px;
+  @media (max-width: 768px) { max-width: 100%; }
+}
+
+// ── Quote request card ────────────────────────────────────────────────────────
+.cp-quote-request {
+  background: var(--primary-wash);
+  border: 1px solid var(--primary-light);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-4) var(--sp-5);
+  margin-bottom: var(--sp-5);
+
+  h3 {
+    font-size: var(--text-base);
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 var(--sp-1);
+    font-family: var(--font-display);
+  }
+
+  p {
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+    margin: 0 0 var(--sp-3);
   }
 }
 
-table {
-  td, th {
-    vertical-align: middle;
-    padding: 12px 8px;
-  }
-
-  th {
-    white-space: nowrap;
-  }
-}
-
-.quote-link {
-  color: var(--primary);
-  text-decoration: none;
-  font-weight: 600;
-
-  &:hover {
-    text-decoration: underline;
-  }
-}
-
-.text-right {
-  text-align: right !important;
-}
-
-.actions-cell {
+.cp-assign-row {
   display: flex;
-  gap: var(--sp-1);
-  flex-wrap: nowrap;
-  align-items: center;
+  gap: var(--sp-2);
+
+  input { flex: 1; }
+
+  @media (max-width: 480px) {
+    flex-direction: column;
+  }
 }
 
-// ---------------------------------------------------------------------------
-// Mobile / Desktop visibility toggles
-// ---------------------------------------------------------------------------
-.pq-list-mobile  { display: none; }
-.pq-list-desktop { display: block; }
+// ── Mobile/Desktop visibility ─────────────────────────────────────────────────
+.cp-q-list-mobile  { display: none; }
+.cp-q-list-desktop { display: block; }
 
-// ---------------------------------------------------------------------------
-// Mobile portal quote card
-// ---------------------------------------------------------------------------
-.pq-card {
-  border: 1px solid var(--border);
+// ── Mobile card ───────────────────────────────────────────────────────────────
+.cp-q-card {
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   margin-bottom: var(--sp-3);
   overflow: hidden;
-  background: var(--bg-raised);
+  background: var(--paper-2);
 }
 
-.pq-card-main {
+.cp-q-card-main {
   display: block;
-  padding: var(--sp-4);
+  padding: var(--sp-4) var(--sp-5);
   text-decoration: none;
   color: inherit;
+  transition: background var(--duration) var(--ease);
 
-  &:hover { background: var(--bg-sunken); }
+  &:hover { background: var(--paper-sunk); }
 }
 
-.pq-card-top {
+.cp-q-card-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--sp-3);
   margin-bottom: var(--sp-2);
 }
 
-.pq-number {
-  font-size: 0.9375rem;
+.cp-q-number {
+  font-size: var(--text-md);
   font-weight: 700;
   color: var(--primary);
+  font-family: var(--font-mono);
 }
 
-.pq-vehicle {
-  font-size: 1rem;
+.cp-q-vehicle {
+  font-size: var(--text-base);
   font-weight: 600;
-  color: var(--text);
+  color: var(--ink);
   margin-bottom: var(--sp-1);
 }
 
-.pq-card-meta {
+.cp-q-card-meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.875rem;
-  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  color: var(--ink-3);
 }
 
-.pq-amount {
-  font-size: 0.9375rem;
+.cp-q-amount {
+  font-size: var(--text-md);
   font-weight: 700;
-  color: var(--text);
+  color: var(--ink);
   white-space: nowrap;
+  font-family: var(--font-mono);
 }
 
-.pq-card-actions {
+.cp-q-card-actions {
   display: flex;
   gap: var(--sp-2);
   padding: var(--sp-3) var(--sp-4);
-  border-top: 1px solid var(--border);
-  background: var(--bg-sunken);
+  border-top: 1px solid var(--line);
+  background: var(--paper-sunk);
 
   .btn { flex: 1; justify-content: center; }
 }
 
-// ---------------------------------------------------------------------------
-// Responsive
-// ---------------------------------------------------------------------------
+// ── Table link ────────────────────────────────────────────────────────────────
+.cp-quote-link {
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 600;
+  font-family: var(--font-mono);
+
+  &:hover { text-decoration: underline; }
+}
+
+// ── Responsive ───────────────────────────────────────────────────────────────
 @media (max-width: 768px) {
-  .pq-list-mobile  { display: block; }
-  .pq-list-desktop { display: none; }
-
-  .status-tabs {
-    padding-bottom: 0;
-  }
-
-  .search-bar .search-input {
-    max-width: 100%;
-  }
+  .cp-q-list-mobile  { display: block; }
+  .cp-q-list-desktop { display: none; }
 }

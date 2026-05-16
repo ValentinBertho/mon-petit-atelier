@@ -1,57 +1,65 @@
-<div class="pref-page">
+<div class="cp-pref-page">
+
   <div class="page-header">
-    <h1>Confidentialité &amp; préférences</h1>
-    <p class="subtitle">Gérez vos consentements et vos données personnelles conformément au RGPD</p>
+    <div>
+      <h1>Confidentialité &amp; préférences</h1>
+      <p class="subtitle">Gérez vos consentements et vos données personnelles conformément au RGPD</p>
+    </div>
   </div>
 
   @if (loading) {
-    <div class="loading-hint">Chargement…</div>
+    <app-spinner [center]="true" message="Chargement…"></app-spinner>
   }
 
   @if (!loading) {
-    <!-- ── Canal de communication ───────────────────────────────────── -->
-    <div class="card pref-section">
-      <h2 class="pref-section-title">📬 Canal de communication préféré</h2>
-      <p class="pref-section-desc">Choisissez comment vous souhaitez être contacté par le garage</p>
-      <div class="channel-grid">
+
+    <!-- Canal de communication -->
+    <div class="card cp-pref-section">
+      <div class="cp-pref-section-header">
+        <h2 class="cp-pref-section-title">Canal de communication préféré</h2>
+        <p class="cp-pref-section-desc">Choisissez comment vous souhaitez être contacté par le garage</p>
+      </div>
+      <div class="cp-channel-grid">
         @for (ch of communicationChannels; track ch.value) {
-          <label class="channel-card" [class.selected]="preferences.preferredCommunicationChannel === ch.value">
+          <label class="cp-channel-card" [class.cp-channel-card--selected]="preferences.preferredCommunicationChannel === ch.value">
             <input type="radio" name="channel" [value]="ch.value"
                    [(ngModel)]="preferences.preferredCommunicationChannel"
                    (change)="saveChannel()" />
-            <span class="ch-icon">{{ ch.icon }}</span>
-            <span class="ch-label">{{ ch.label }}</span>
+            <span class="cp-ch-icon">{{ ch.icon }}</span>
+            <span class="cp-ch-label">{{ ch.label }}</span>
           </label>
         }
       </div>
     </div>
 
-    <!-- ── Consentements granulaires ────────────────────────────────── -->
-    <div class="card pref-section">
-      <h2 class="pref-section-title">🔒 Gestion des consentements</h2>
-      <p class="pref-section-desc">
-        Conformément aux guidelines EDPB 05/2020, chaque type de traitement nécessite votre consentement distinct.
-        Vous pouvez modifier vos choix à tout moment.
-      </p>
+    <!-- Consentements granulaires -->
+    <div class="card cp-pref-section">
+      <div class="cp-pref-section-header">
+        <h2 class="cp-pref-section-title">Gestion des consentements</h2>
+        <p class="cp-pref-section-desc">
+          Conformément aux guidelines EDPB 05/2020, chaque type de traitement nécessite votre consentement distinct.
+          Vous pouvez modifier vos choix à tout moment.
+        </p>
+      </div>
 
-      <div class="consent-list">
+      <div class="cp-consent-list">
         @for (ct of consentTypes; track ct.key) {
-          <div class="consent-row">
-            <div class="consent-info">
-              <span class="consent-label">{{ ct.label }}</span>
-              <span class="consent-desc">{{ ct.description }}</span>
+          <div class="cp-consent-row">
+            <div class="cp-consent-info">
+              <span class="cp-consent-label">{{ ct.label }}</span>
+              <span class="cp-consent-desc">{{ ct.description }}</span>
               @if (getConsentDate(ct.dateKey)) {
-                <span class="consent-date">
-                  ✓ Consentement donné le {{ getConsentDate(ct.dateKey) | date:'dd/MM/yyyy à HH:mm' }}
+                <span class="cp-consent-date">
+                  Consentement donné le {{ getConsentDate(ct.dateKey) | date:'dd/MM/yyyy à HH:mm' }}
                 </span>
               }
             </div>
-            <label class="toggle-switch" [class.saving]="saving">
+            <label class="cp-toggle-switch" [class.cp-toggle-switch--saving]="saving">
               <input type="checkbox"
                      [checked]="getConsent(ct.key)"
                      (change)="toggleConsent(ct.key, $any($event.target).checked)" />
-              <span class="toggle-track">
-                <span class="toggle-thumb"></span>
+              <span class="cp-toggle-track">
+                <span class="cp-toggle-thumb"></span>
               </span>
             </label>
           </div>
@@ -59,48 +67,56 @@
       </div>
 
       @if (preferences.consentWithdrawnDate) {
-        <div class="consent-withdrawn-banner">
-          ⚠ Tous vos consentements ont été retirés le {{ preferences.consentWithdrawnDate | date:'dd/MM/yyyy à HH:mm' }}
+        <div class="alert alert-danger cp-consent-withdrawn">
+          Tous vos consentements ont été retirés le {{ preferences.consentWithdrawnDate | date:'dd/MM/yyyy à HH:mm' }}
         </div>
       }
     </div>
 
-    <!-- ── Droits RGPD ───────────────────────────────────────────────── -->
-    <div class="card pref-section">
-      <h2 class="pref-section-title">⚖️ Vos droits RGPD</h2>
+    <!-- Droits RGPD -->
+    <div class="card cp-pref-section">
+      <div class="cp-pref-section-header">
+        <h2 class="cp-pref-section-title">Vos droits RGPD</h2>
+      </div>
 
-      <div class="rights-grid">
+      <div class="cp-rights-grid">
         <!-- Article 20 — Droit à la portabilité -->
-        <div class="right-card">
-          <div class="right-icon">📄</div>
-          <div class="right-body">
-            <strong>Droit d'accès &amp; portabilité</strong>
-            <p>Téléchargez toutes vos données personnelles au format JSON (Article 15 &amp; 20)</p>
-            <button class="btn btn-ghost" (click)="showExportDialog = true" [disabled]="exportLoading">
+        <div class="cp-right-card">
+          <div class="cp-right-icon cp-right-icon--export">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          </div>
+          <div class="cp-right-body">
+            <strong class="cp-right-title">Droit d'accès &amp; portabilité</strong>
+            <p class="cp-right-desc">Téléchargez toutes vos données personnelles au format JSON (Article 15 &amp; 20)</p>
+            <button class="btn btn-ghost btn-sm" (click)="showExportDialog = true" [disabled]="exportLoading">
               Exporter mes données
             </button>
           </div>
         </div>
 
         <!-- Article 7 — Retrait de consentement -->
-        <div class="right-card">
-          <div class="right-icon">🚫</div>
-          <div class="right-body">
-            <strong>Retrait global du consentement</strong>
-            <p>Retirer l'intégralité de vos consentements en une seule action (Article 7)</p>
-            <button class="btn btn-ghost btn-danger-ghost" (click)="showWithdrawDialog = true">
+        <div class="cp-right-card">
+          <div class="cp-right-icon cp-right-icon--withdraw">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+          </div>
+          <div class="cp-right-body">
+            <strong class="cp-right-title">Retrait global du consentement</strong>
+            <p class="cp-right-desc">Retirer l'intégralité de vos consentements en une seule action (Article 7)</p>
+            <button class="btn btn-danger-ghost btn-sm" (click)="showWithdrawDialog = true">
               Retirer tous mes consentements
             </button>
           </div>
         </div>
 
         <!-- Article 17 — Droit à l'oubli -->
-        <div class="right-card right-card-danger">
-          <div class="right-icon">🗑️</div>
-          <div class="right-body">
-            <strong>Droit à l'effacement</strong>
-            <p>Supprimez votre compte — vos données personnelles sont anonymisées, vos documents comptables conservés (Article 17)</p>
-            <button class="btn btn-danger" (click)="showDeleteDialog = true">
+        <div class="cp-right-card cp-right-card--danger">
+          <div class="cp-right-icon cp-right-icon--delete">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+          </div>
+          <div class="cp-right-body">
+            <strong class="cp-right-title">Droit à l'effacement</strong>
+            <p class="cp-right-desc">Supprimez votre compte — vos données personnelles sont anonymisées, vos documents comptables conservés (Article 17)</p>
+            <button class="btn btn-danger btn-sm" (click)="showDeleteDialog = true">
               Supprimer mon compte
             </button>
           </div>
@@ -108,9 +124,9 @@
       </div>
 
       @if (preferences.consentDate) {
-        <div class="consent-history">
-          <h3>Historique</h3>
-          <ul>
+        <div class="cp-consent-history">
+          <h3 class="cp-consent-history-title">Historique</h3>
+          <ul class="cp-consent-history-list">
             <li>Consentement initial : <strong>{{ preferences.consentDate | date:'dd/MM/yyyy à HH:mm' }}</strong></li>
             @if (preferences.consentWithdrawnDate) {
               <li>Retrait global : <strong>{{ preferences.consentWithdrawnDate | date:'dd/MM/yyyy à HH:mm' }}</strong></li>
@@ -119,21 +135,22 @@
         </div>
       }
     </div>
+
   }
 
-  <!-- ── Modale : export données ─────────────────────────────────────── -->
+  <!-- Modal : export données -->
   @if (showExportDialog) {
-    <div class="modal-overlay" (click)="showExportDialog = false">
-      <div class="modal-box" (click)="$event.stopPropagation()">
-        <h2>Exporter mes données</h2>
-        <p>Le fichier JSON contiendra :</p>
-        <ul>
+    <div class="cp-modal-overlay" (click)="showExportDialog = false">
+      <div class="cp-modal-box" (click)="$event.stopPropagation()">
+        <h2 class="cp-modal-title">Exporter mes données</h2>
+        <p class="cp-modal-body">Le fichier JSON contiendra :</p>
+        <ul class="cp-modal-list">
           <li>Informations personnelles (nom, email, téléphone, adresse)</li>
           <li>Historique détaillé de tous vos consentements avec dates</li>
           <li>Véhicules enregistrés</li>
           <li>Rendez-vous, ordres de réparation, devis, factures</li>
         </ul>
-        <div class="modal-actions">
+        <div class="cp-modal-actions">
           <button class="btn btn-ghost" (click)="showExportDialog = false" [disabled]="exportLoading">Annuler</button>
           <button class="btn btn-primary" (click)="exportData()" [disabled]="exportLoading">
             {{ exportLoading ? 'Export en cours…' : 'Télécharger' }}
@@ -143,14 +160,14 @@
     </div>
   }
 
-  <!-- ── Modale : retrait global consentement ────────────────────────── -->
+  <!-- Modal : retrait global consentement -->
   @if (showWithdrawDialog) {
-    <div class="modal-overlay" (click)="showWithdrawDialog = false">
-      <div class="modal-box" (click)="$event.stopPropagation()">
-        <h2>Retirer tous vos consentements ?</h2>
-        <p>Cette action désactivera immédiatement l'ensemble de vos consentements (emails, marketing, push, SMS, analytics). Vous ne recevrez plus aucune communication.</p>
-        <p><strong>Vous pourrez réactiver chaque consentement individuellement à tout moment.</strong></p>
-        <div class="modal-actions">
+    <div class="cp-modal-overlay" (click)="showWithdrawDialog = false">
+      <div class="cp-modal-box" (click)="$event.stopPropagation()">
+        <h2 class="cp-modal-title">Retirer tous vos consentements ?</h2>
+        <p class="cp-modal-body">Cette action désactivera immédiatement l'ensemble de vos consentements (emails, marketing, push, SMS, analytics). Vous ne recevrez plus aucune communication.</p>
+        <p class="cp-modal-body"><strong>Vous pourrez réactiver chaque consentement individuellement à tout moment.</strong></p>
+        <div class="cp-modal-actions">
           <button class="btn btn-ghost" (click)="showWithdrawDialog = false">Annuler</button>
           <button class="btn btn-danger" (click)="withdrawConsent()">Retirer tous mes consentements</button>
         </div>
@@ -158,17 +175,17 @@
     </div>
   }
 
-  <!-- ── Modale : suppression compte ────────────────────────────────── -->
+  <!-- Modal : suppression compte -->
   @if (showDeleteDialog) {
-    <div class="modal-overlay" (click)="showDeleteDialog = false">
-      <div class="modal-box modal-box-danger" (click)="$event.stopPropagation()">
-        <h2>⚠️ Supprimer mon compte</h2>
-        <p><strong>Cette action est irréversible.</strong> Vos données personnelles seront anonymisées. Vos documents (factures, devis) sont conservés conformément aux obligations légales comptables (10 ans).</p>
-        <div class="form-group" style="margin-top:16px;">
-          <label>Pour confirmer, tapez <strong>SUPPRIMER</strong></label>
+    <div class="cp-modal-overlay" (click)="showDeleteDialog = false">
+      <div class="cp-modal-box cp-modal-box--danger" (click)="$event.stopPropagation()">
+        <h2 class="cp-modal-title">Supprimer mon compte</h2>
+        <p class="cp-modal-body"><strong>Cette action est irréversible.</strong> Vos données personnelles seront anonymisées. Vos documents (factures, devis) sont conservés conformément aux obligations légales comptables (10 ans).</p>
+        <div class="form-group" style="margin-top: var(--sp-4)">
+          <label class="form-label">Pour confirmer, tapez <strong>SUPPRIMER</strong></label>
           <input type="text" class="form-control" [(ngModel)]="deleteConfirmText" placeholder="SUPPRIMER" />
         </div>
-        <div class="modal-actions">
+        <div class="cp-modal-actions">
           <button class="btn btn-ghost" (click)="showDeleteDialog = false; deleteConfirmText = ''" [disabled]="deleteLoading">Annuler</button>
           <button class="btn btn-danger" (click)="deleteAccount()"
                   [disabled]="deleteLoading || deleteConfirmText !== 'SUPPRIMER'">
@@ -178,4 +195,5 @@
       </div>
     </div>
   }
+
 </div>

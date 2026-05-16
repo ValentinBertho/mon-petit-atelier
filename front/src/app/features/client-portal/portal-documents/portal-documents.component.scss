@@ -1,126 +1,119 @@
-.page-header {
-  margin-bottom: 24px;
+// ---------------------------------------------------------------------------
+// Portal Documents — design system tokens only
+// ---------------------------------------------------------------------------
 
-  h1 { font-size: 1.5rem; font-weight: 700; margin: 0 0 4px; }
-  .subtitle { color: var(--text-secondary); font-size: 0.9rem; margin: 0; }
-}
-
-.filter-bar {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 16px;
-}
-
-.filter-btn {
-  background: var(--bg-sunken);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 6px 16px;
-  font-size: 0.85rem;
-  cursor: pointer;
-  color: var(--text-secondary);
-  transition: all 0.15s;
-
-  &.active, &:hover {
-    background: #111827;
-    border-color: #111827;
-    color: #fff;
-  }
-}
-
-.documents-list {
+.cp-doc-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--sp-2);
 }
 
-.doc-row {
+.cp-doc-row {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 14px 16px;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
   text-decoration: none;
   color: inherit;
-  transition: box-shadow 0.15s, transform 0.1s;
+  transition: box-shadow var(--duration) var(--ease), transform var(--duration) var(--ease);
 
   &:hover {
-    box-shadow: 0 4px 12px rgba(0,0,0,.1);
+    box-shadow: var(--shadow-sm);
     transform: translateY(-1px);
   }
 }
 
-.doc-type-badge {
+// ── Type badge ────────────────────────────────────────────────────────────────
+.cp-doc-type-badge {
   flex-shrink: 0;
   padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 0.72rem;
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   white-space: nowrap;
-
-  &.type-quote { background: #FFF4EE; color: #C2410C; border: 1px solid #FDBA74; }
-  &.type-repair-order { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
-  &.type-invoice { background: #F0FDF4; color: #15803D; border: 1px solid #BBF7D0; }
 }
 
-.doc-main {
+.cp-doc-type--quote {
+  background: var(--primary-wash);
+  color: var(--primary);
+  border: 1px solid var(--primary-light);
+}
+
+.cp-doc-type--repair-order {
+  background: rgba(99, 102, 241, 0.08);
+  color: var(--info);
+  border: 1px solid rgba(99, 102, 241, 0.2);
+}
+
+.cp-doc-type--invoice {
+  background: var(--success-bg);
+  color: var(--success-text);
+  border: 1px solid rgba(45, 106, 79, 0.2);
+}
+
+// ── Doc info ──────────────────────────────────────────────────────────────────
+.cp-doc-main {
   flex: 1;
   min-width: 0;
 }
 
-.doc-number {
+.cp-doc-number {
+  font-size: var(--text-base);
   font-weight: 600;
-  font-size: 0.95rem;
-  color: var(--text);
+  color: var(--ink);
 }
 
-.doc-desc {
-  font-size: 0.8rem;
-  color: var(--text-secondary);
+.cp-doc-desc {
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+  margin-top: 2px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.cp-doc-date {
+  font-size: var(--text-xs);
+  color: var(--ink-4);
   margin-top: 2px;
 }
 
-.doc-date {
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  margin-top: 2px;
-}
-
-.doc-right {
+// ── Right side ────────────────────────────────────────────────────────────────
+.cp-doc-right {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 4px;
+  gap: var(--sp-1);
   flex-shrink: 0;
 }
 
-.doc-amount {
-  font-weight: 600;
-  font-size: 0.95rem;
-  color: var(--text);
+.cp-doc-amount {
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--ink);
 }
 
-.doc-status {
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-
-.doc-arrow {
-  color: var(--text-muted);
+.cp-doc-arrow {
   flex-shrink: 0;
-  font-size: 1rem;
+  color: var(--ink-4);
+  display: flex;
+  align-items: center;
 }
 
-.empty-card {
-  padding: 32px;
-  text-align: center;
-  color: var(--text-secondary);
+// ── Responsive ───────────────────────────────────────────────────────────────
+@media (max-width: 480px) {
+  .cp-doc-row {
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+  }
+
+  .cp-doc-type-badge {
+    order: -1;
+  }
+
+  .cp-doc-arrow {
+    display: none;
+  }
 }

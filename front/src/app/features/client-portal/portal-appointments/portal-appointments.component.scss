@@ -1,103 +1,173 @@
-// Search
-.search-bar {
-  margin-bottom: var(--sp-4);
+// ---------------------------------------------------------------------------
+// Portal Appointments list — design system tokens only
+// ---------------------------------------------------------------------------
 
-  .search-input {
-    max-width: 400px;
-  }
-}
-
-.date-cell {
+// ── Topbar ───────────────────────────────────────────────────────────────────
+.cp-topbar {
   display: flex;
-  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-6);
+  flex-wrap: wrap;
 
-  .date-main {
-    font-weight: 600;
+  h1 {
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    color: var(--ink);
+    font-family: var(--font-display);
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+    margin: 0 0 2px;
   }
 
-  .date-time {
-    font-size: 0.75rem;
-    color: var(--text-secondary);
-    margin-top: 2px;
+  .subtitle {
+    font-size: var(--text-sm);
+    color: var(--ink-3);
+    margin: 0;
   }
 }
 
-.clickable-row {
-  cursor: pointer;
-  transition: background var(--duration-fast) var(--ease);
+// ── Search bar ───────────────────────────────────────────────────────────────
+.cp-search {
+  margin-bottom: var(--sp-4);
+  max-width: 420px;
 
-  &:hover {
-    background: var(--bg-sunken);
+  @media (max-width: 768px) {
+    max-width: 100%;
   }
 }
 
-// ---------------------------------------------------------------------------
-// Mobile / Desktop visibility toggles
-// ---------------------------------------------------------------------------
-.papt-list-mobile  { display: none; }
-.papt-list-desktop { display: block; }
+// ── Mobile card list ──────────────────────────────────────────────────────────
+.cp-apt-list-mobile { display: none; }
+.cp-apt-list-desktop { display: block; }
 
-// ---------------------------------------------------------------------------
-// Mobile portal appointment card
-// ---------------------------------------------------------------------------
-.papt-card {
+// Appointment card (mobile)
+.cp-apt-card {
   display: block;
-  padding: var(--sp-4);
-  border: 1px solid var(--border);
+  padding: var(--sp-4) var(--sp-5);
+  background: var(--paper-2);
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   margin-bottom: var(--sp-3);
   text-decoration: none;
   color: inherit;
-  background: var(--bg-raised);
-  transition: background var(--duration-fast) var(--ease);
+  cursor: pointer;
+  transition: box-shadow var(--duration) var(--ease), border-color var(--duration) var(--ease);
 
-  &:hover { background: var(--bg-sunken); }
+  &:hover {
+    box-shadow: var(--shadow);
+    border-color: var(--orange);
+  }
 }
 
-.papt-card-top {
+.cp-apt-card-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--sp-3);
   margin-bottom: var(--sp-2);
 }
 
-.papt-date {
-  font-weight: 600;
-  font-size: 0.9375rem;
-  color: var(--text);
+.cp-apt-date-block {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
 }
 
-.papt-service {
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--text);
+.cp-apt-date-badge {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  background: var(--primary-wash);
+  border: 1px solid var(--primary-light);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  .cp-date-day {
+    font-size: var(--text-base);
+    font-weight: 700;
+    color: var(--primary);
+    font-family: var(--font-mono);
+    line-height: 1;
+  }
+
+  .cp-date-month {
+    font-size: 0.625rem;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 600;
+    line-height: 1;
+    margin-top: 1px;
+  }
+}
+
+.cp-apt-service {
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: var(--ink);
   margin-bottom: var(--sp-1);
 }
 
-.papt-meta {
+.cp-apt-meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.875rem;
-  color: var(--text-secondary);
+  gap: var(--sp-3);
+  font-size: var(--text-sm);
+  color: var(--ink-3);
 }
 
-.papt-time {
+.cp-apt-vehicle {
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-// ---------------------------------------------------------------------------
-// Responsive
-// ---------------------------------------------------------------------------
+.cp-apt-time {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+// ── Desktop table ─────────────────────────────────────────────────────────────
+.cp-apt-table {
+  .clickable-row {
+    cursor: pointer;
+    transition: background var(--duration) var(--ease);
+
+    &:hover {
+      background: var(--paper-sunk);
+    }
+  }
+}
+
+.cp-date-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  .cp-date-main {
+    font-weight: 600;
+    color: var(--ink);
+    font-size: var(--text-base);
+  }
+
+  .cp-date-time {
+    font-size: var(--text-xs);
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+  }
+}
+
+// ── Responsive ───────────────────────────────────────────────────────────────
 @media (max-width: 768px) {
-  .papt-list-mobile  { display: block; }
-  .papt-list-desktop { display: none; }
-
-  .status-tabs {
-    padding-bottom: 0;
-  }
-
-  .search-bar .search-input {
-    max-width: 100%;
-  }
+  .cp-apt-list-mobile { display: block; }
+  .cp-apt-list-desktop { display: none; }
 }

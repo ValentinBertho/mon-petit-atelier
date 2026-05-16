@@ -4,8 +4,8 @@
     <p class="subtitle">Gérez vos véhicules et cycles</p>
   </div>
   <div class="actions">
-    <button class="btn btn-primary" (click)="openCreateModal()">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+    <button class="btn btn-primary btn-sm" (click)="openCreateModal()">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
         <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
       </svg>
       Ajouter un véhicule
@@ -14,7 +14,7 @@
 </div>
 
 @if (loading) {
-  <div class="pv-loading">
+  <div class="cp-vehicles-loading">
     <div class="spinner"></div>
     <p>Chargement…</p>
   </div>
@@ -22,76 +22,78 @@
 
 @if (!loading) {
   @if (vehicles.length > 0) {
-    <div class="vehicles-grid">
+    <div class="cp-vehicles-grid">
       @for (v of vehicles; track v.id) {
-        <div class="pv-card" [class.pv-card--cycle]="v.vehicleType === 'CYCLE'">
+        <div class="cp-vehicle-card" [class.cp-vehicle-card--cycle]="v.vehicleType === 'CYCLE'">
 
           <!-- Top: icon + identity -->
-          <div class="pv-top">
-            <div class="pv-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <div class="cp-vehicle-top">
+            <div class="cp-vehicle-icon">
+              <svg viewBox="0 0 24 24">
                 <path [attr.d]="getVehicleIcon(v.vehicleType)"/>
               </svg>
             </div>
-            <div class="pv-identity">
-              <div class="pv-title-row">
-                <h3 class="pv-brand">{{ v.brand }} {{ v.model }}</h3>
-                <span class="pv-type-badge" [class.pv-type-badge--cycle]="v.vehicleType === 'CYCLE'">
+            <div class="cp-vehicle-identity">
+              <div class="cp-vehicle-title-row">
+                <h3 class="cp-vehicle-brand">{{ v.brand }} {{ v.model }}</h3>
+                <span class="cp-vehicle-type-badge" [class.cp-type-badge--cycle]="v.vehicleType === 'CYCLE'">
                   {{ v.vehicleType === 'CYCLE' ? 'Cycle' : 'Auto' }}
                 </span>
               </div>
-              <div class="pv-plate">
-                <span class="pv-plate-label">{{ getRegistrationLabel(v.vehicleType) }}</span>
-                <span class="pv-plate-value">{{ v.vehicleType === 'CYCLE' ? (v.serialNumber || '—') : (v.registrationNumber || '—') }}</span>
+              <div class="cp-plate">
+                <span class="cp-plate-label">{{ getRegistrationLabel(v.vehicleType) }}</span>
+                <span class="cp-plate-value">{{ v.vehicleType === 'CYCLE' ? (v.serialNumber || '—') : (v.registrationNumber || '—') }}</span>
               </div>
             </div>
           </div>
 
           <!-- Details grid -->
-          <div class="pv-details">
-            @if (v.year) {
-              <div class="pv-detail">
-                <span class="pv-detail-label">Année</span>
-                <span class="pv-detail-value">{{ v.year }}</span>
-              </div>
-            }
-            @if (v.vehicleType !== 'CYCLE' && v.fuelType) {
-              <div class="pv-detail">
-                <span class="pv-detail-label">Carburant</span>
-                <span class="pv-detail-value pv-fuel">{{ v.fuelType }}</span>
-              </div>
-            }
-            @if (v.mileage) {
-              <div class="pv-detail">
-                <span class="pv-detail-label">Kilométrage</span>
-                <span class="pv-detail-value">{{ v.mileage | number }} km</span>
-              </div>
-            }
-            @if (v.nextMotDate && v.vehicleType !== 'CYCLE') {
-              <div class="pv-detail">
-                <span class="pv-detail-label">Prochain CT</span>
-                <span class="pv-detail-value">{{ v.nextMotDate | date:'dd/MM/yyyy' }}</span>
-              </div>
-            }
-            @if (v.nextServiceDate) {
-              <div class="pv-detail">
-                <span class="pv-detail-label">Entretien</span>
-                <span class="pv-detail-value">{{ v.nextServiceDate | date:'dd/MM/yyyy' }}</span>
-              </div>
-            }
-          </div>
+          @if (v.year || v.fuelType || v.mileage || v.nextMotDate || v.nextServiceDate) {
+            <div class="cp-vehicle-details">
+              @if (v.year) {
+                <div class="cp-vehicle-detail">
+                  <span class="cp-detail-label">Année</span>
+                  <span class="cp-detail-value">{{ v.year }}</span>
+                </div>
+              }
+              @if (v.vehicleType !== 'CYCLE' && v.fuelType) {
+                <div class="cp-vehicle-detail">
+                  <span class="cp-detail-label">Carburant</span>
+                  <span class="cp-detail-value">{{ v.fuelType }}</span>
+                </div>
+              }
+              @if (v.mileage) {
+                <div class="cp-vehicle-detail">
+                  <span class="cp-detail-label">Kilométrage</span>
+                  <span class="cp-detail-value">{{ v.mileage | number }} km</span>
+                </div>
+              }
+              @if (v.nextMotDate && v.vehicleType !== 'CYCLE') {
+                <div class="cp-vehicle-detail">
+                  <span class="cp-detail-label">Prochain CT</span>
+                  <span class="cp-detail-value">{{ v.nextMotDate | date:'dd/MM/yyyy' }}</span>
+                </div>
+              }
+              @if (v.nextServiceDate) {
+                <div class="cp-vehicle-detail">
+                  <span class="cp-detail-label">Entretien</span>
+                  <span class="cp-detail-value">{{ v.nextServiceDate | date:'dd/MM/yyyy' }}</span>
+                </div>
+              }
+            </div>
+          }
 
           <!-- Actions -->
-          <div class="pv-actions">
-            <button class="pv-action-btn" (click)="openEditModal(v)" title="Modifier">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <div class="cp-vehicle-actions">
+            <button class="btn btn-ghost btn-sm" style="flex:1;justify-content:center;" (click)="openEditModal(v)">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                 <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
                 <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
               </svg>
               Modifier
             </button>
-            <button class="pv-action-btn pv-action-btn--danger" (click)="deleteVehicle(v)" title="Supprimer">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <button class="btn btn-ghost btn-sm" style="flex:1;justify-content:center;color:var(--danger);" (click)="deleteVehicle(v)">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                 <polyline points="3 6 5 6 21 6"/>
                 <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
                 <path d="M10 11v6M14 11v6"/>
@@ -99,35 +101,36 @@
               Supprimer
             </button>
           </div>
+
         </div>
       }
     </div>
   } @else {
-    <div class="pv-empty">
-      <div class="pv-empty-icon">
-        <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+    <div class="empty-state">
+      <div class="empty-state-icon">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
           <path d="M5 17h14M5 17a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1l2-3h8l2 3h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2M5 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm14 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/>
         </svg>
       </div>
       <h3>Aucun véhicule enregistré</h3>
       <p>Ajoutez votre premier véhicule pour commencer</p>
-      <button class="btn btn-primary" (click)="openCreateModal()">Ajouter un véhicule</button>
+      <button class="btn btn-primary btn-sm" (click)="openCreateModal()">Ajouter un véhicule</button>
     </div>
   }
 }
 
-<!-- Modal -->
+<!-- Modal ajout/édition -->
 @if (showModal) {
-  <div class="modal-overlay" (click)="closeModal()">
-    <div class="modal" (click)="$event.stopPropagation()">
-      <div class="modal-header">
+  <div class="cp-modal-overlay" (click)="closeModal()">
+    <div class="cp-modal" (click)="$event.stopPropagation()">
+      <div class="cp-modal-header">
         <h2>{{ editingVehicle ? 'Modifier le véhicule' : 'Ajouter un véhicule' }}</h2>
-        <button class="modal-close" (click)="closeModal()">&times;</button>
+        <button class="cp-modal-close" (click)="closeModal()">&times;</button>
       </div>
-      <div class="modal-body">
+      <div class="cp-modal-body">
         <form (ngSubmit)="saveVehicle()">
           <div class="form-group">
-            <label for="vehicleType">Type</label>
+            <label for="vehicleType">Type de véhicule</label>
             <select id="vehicleType" class="form-control" [(ngModel)]="form.vehicleType" name="vehicleType">
               <option value="AUTO">Véhicule automobile</option>
               <option value="CYCLE">Cycle / Vélo</option>
@@ -168,7 +171,7 @@
               <div class="form-group">
                 <label for="fuelType">Carburant</label>
                 <select id="fuelType" class="form-control" [(ngModel)]="form.fuelType" name="fuelType">
-                  <option value="">-- Sélectionner --</option>
+                  <option value="">— Sélectionner —</option>
                   <option value="Essence">Essence</option>
                   <option value="Diesel">Diesel</option>
                   <option value="Hybride">Hybride</option>
@@ -191,7 +194,7 @@
             <textarea id="notes" class="form-control" [(ngModel)]="form.notes" name="notes" rows="3" placeholder="Informations complémentaires..."></textarea>
           </div>
 
-          <div class="modal-actions">
+          <div class="cp-modal-actions">
             <button type="button" class="btn btn-ghost" (click)="closeModal()">Annuler</button>
             <button type="submit" class="btn btn-primary" [disabled]="saving">
               {{ saving ? 'Enregistrement...' : (editingVehicle ? 'Mettre à jour' : 'Ajouter') }}

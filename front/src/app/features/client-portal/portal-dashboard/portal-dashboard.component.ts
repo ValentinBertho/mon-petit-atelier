@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { catchError, of } from 'rxjs';
 import { ClientPortalService } from '../../../core/services/client-portal.service';
+import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-portal-dashboard',
@@ -14,6 +15,14 @@ import { ClientPortalService } from '../../../core/services/client-portal.servic
 })
 export class PortalDashboardComponent implements OnInit {
   private portalService = inject(ClientPortalService);
+  private authService = inject(AuthService);
+
+  get currentUser() { return this.authService.getCurrentUser(); }
+  get userInitials(): string {
+    const u = this.currentUser;
+    if (!u) return '?';
+    return ((u.firstName?.charAt(0) ?? '') + (u.lastName?.charAt(0) ?? '')).toUpperCase();
+  }
 
   dashboard: any = null;
   vehicles: any[] = [];

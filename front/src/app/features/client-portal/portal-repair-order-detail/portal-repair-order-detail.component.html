@@ -3,233 +3,255 @@
 }
 
 @if (!loading && order) {
-  <div class="detail-page">
-  <!-- Header -->
-  <div class="pord-header card">
-    <a routerLink="/mon-espace/reparations" class="back-link">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="15 18 9 12 15 6"/>
-      </svg>
-      Mes réparations
-    </a>
-    <div class="pord-title-row">
-      <h1 class="pord-number">OR {{ order.orderNumber }}</h1>
-      <span class="badge badge-{{ order.status }}">{{ statusLabels[order.status] || order.status }}</span>
-    </div>
-    @if (order.vehicleInfo) {
-      <div class="pord-meta">🚗 {{ order.vehicleInfo }}</div>
-    }
-    @if (order.garageName) {
-      <div class="pord-meta pord-garage">🔧 {{ order.garageName }}</div>
-    }
-    <div class="pord-date">Créé le {{ order.createdAt | date:'dd/MM/yyyy' }}</div>
-  </div>
+  <div class="cp-detail-page">
 
-  <div class="card workflow-card">
-    <div class="workflow-stepper workflow-stepper-4">
-      <div class="workflow-step done">RDV</div>
-      <div class="workflow-step" [class.done]="!!(order.linkedQuoteId || order.quoteId)" [class.active]="!!(order.linkedQuoteId || order.quoteId)">Devis</div>
-      <div class="workflow-step done" [class.active]="order.status !== 'INVOICED'">OR</div>
-      <div class="workflow-step" [class.done]="!!(order.linkedInvoiceId || order.invoiceId) || order.status === 'INVOICED'" [class.active]="order.status === 'INVOICED'">Facture</div>
-    </div>
-    <div class="doc-links" style="margin-top:12px;">
-      @if (order.linkedQuoteId || order.quoteId) {
-        <a [routerLink]="['/mon-espace/devis', order.linkedQuoteId || order.quoteId]" class="doc-pill">Devis {{ order.linkedQuoteNumber || order.quoteNumber || '' }}</a>
-      }
-      <span class="doc-pill active">OR {{ order.orderNumber }}</span>
-      @if (order.linkedInvoiceId || order.invoiceId) {
-        <a [routerLink]="['/mon-espace/factures', order.linkedInvoiceId || order.invoiceId]" class="doc-pill">Facture {{ order.linkedInvoiceNumber || order.invoiceNumber || '' }}</a>
-      }
-    </div>
-  </div>
-
-
-  <!-- Progress bar -->
-  <div class="card progress-card">
-    <div class="progress-label">Avancement des travaux</div>
-    <div class="progress-steps">
-      <div class="progress-step" [class.done]="isStatusReached('IN_PROGRESS')" [class.active]="order.status === 'DRAFT'">
-        <div class="step-dot"></div>
-        <div class="step-label">Ouvert</div>
+    <!-- Header card -->
+    <div class="card cp-ro-header">
+      <a routerLink="/mon-espace/reparations" class="cp-back-link">
+        <svg viewBox="0 0 24 24" width="18" height="18"><polyline points="15 18 9 12 15 6"/></svg>
+        Mes réparations
+      </a>
+      <div class="cp-ro-title-row">
+        <h1 class="cp-ro-number">OR <span class="mono">{{ order.orderNumber }}</span></h1>
+        <span class="badge badge-{{ order.status }}">{{ statusLabels[order.status] || order.status }}</span>
       </div>
-      <div class="progress-connector" [class.done]="isStatusReached('IN_PROGRESS')"></div>
-      <div class="progress-step" [class.done]="isStatusReached('COMPLETED')" [class.active]="order.status === 'IN_PROGRESS' || order.status === 'WAITING_PARTS'">
-        <div class="step-dot"></div>
-        <div class="step-label">En cours</div>
-      </div>
-      <div class="progress-connector" [class.done]="isStatusReached('COMPLETED')"></div>
-      <div class="progress-step" [class.done]="isStatusReached('INVOICED')" [class.active]="order.status === 'COMPLETED'">
-        <div class="step-dot"></div>
-        <div class="step-label">Terminé</div>
-      </div>
-      <div class="progress-connector" [class.done]="order.status === 'INVOICED'"></div>
-      <div class="progress-step" [class.done]="order.status === 'INVOICED'" [class.active]="order.status === 'INVOICED'">
-        <div class="step-dot"></div>
-        <div class="step-label">Facturé</div>
-      </div>
-    </div>
-    @if (order.status === 'WAITING_PARTS') {
-      <div class="waiting-parts-banner">⏳ En attente de pièces — nos équipes reprennent dès que les pièces arrivent.</div>
-    }
-  </div>
-
-  <!-- Description / Notes -->
-  @if (order.description || order.notes) {
-    <div class="card notes-card">
-      @if (order.description) {
-        <div class="note-block">
-          <span class="note-label">Description des travaux</span>
-          <p class="note-text">{{ order.description }}</p>
+      @if (order.vehicleInfo) {
+        <div class="cp-ro-meta">
+          <svg viewBox="0 0 24 24" width="15" height="15"><path d="M5 17h14M5 17a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1l2-3h8l2 3h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2M5 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm14 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>
+          {{ order.vehicleInfo }}
         </div>
       }
-      @if (order.notes) {
-        <div class="note-block">
-          <span class="note-label">Notes</span>
-          <p class="note-text">{{ order.notes }}</p>
+      @if (order.garageName) {
+        <div class="cp-ro-meta">
+          <svg viewBox="0 0 24 24" width="15" height="15"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          {{ order.garageName }}
         </div>
       }
+      <div class="cp-ro-date">Créé le {{ order.createdAt | date:'dd/MM/yyyy' }}</div>
     </div>
-  }
 
-  <!-- Lignes -->
-  @if (order.lines && order.lines.length > 0) {
-    <div class="card">
-      <div class="card-header">
-        <h3>Détail des travaux</h3>
+    <!-- Workflow -->
+    <div class="card cp-workflow-card">
+      <div class="cp-workflow-stepper cp-stepper-4">
+        <div class="cp-workflow-step done">RDV</div>
+        <div class="cp-workflow-step" [class.done]="!!(order.linkedQuoteId || order.quoteId)" [class.active]="!!(order.linkedQuoteId || order.quoteId)">Devis</div>
+        <div class="cp-workflow-step done" [class.active]="order.status !== 'INVOICED'">OR</div>
+        <div class="cp-workflow-step" [class.done]="!!(order.linkedInvoiceId || order.invoiceId) || order.status === 'INVOICED'" [class.active]="order.status === 'INVOICED'">Facture</div>
       </div>
-      <!-- Mobile stacked -->
-      <div class="lines-mobile">
-        @for (line of order.lines; track line.id) {
-          <div class="line-item">
-            <div class="line-left">
-              <div class="line-desc">{{ line.description }}</div>
-              <div class="line-qty">{{ line.quantity }} × {{ line.unitPrice | currency:'EUR':'symbol':'1.2-2' }}</div>
-            </div>
-            <div class="line-total">{{ line.totalPrice | currency:'EUR':'symbol':'1.2-2' }}</div>
+      <div class="cp-doc-links">
+        @if (order.linkedQuoteId || order.quoteId) {
+          <a [routerLink]="['/mon-espace/devis', order.linkedQuoteId || order.quoteId]" class="cp-doc-pill">Devis {{ order.linkedQuoteNumber || order.quoteNumber || '' }}</a>
+        }
+        <span class="cp-doc-pill active">OR {{ order.orderNumber }}</span>
+        @if (order.linkedInvoiceId || order.invoiceId) {
+          <a [routerLink]="['/mon-espace/factures', order.linkedInvoiceId || order.invoiceId]" class="cp-doc-pill">Facture {{ order.linkedInvoiceNumber || order.invoiceNumber || '' }}</a>
+        }
+      </div>
+    </div>
+
+    <!-- Progress bar -->
+    <div class="card cp-progress-card">
+      <span class="cp-progress-label">Avancement des travaux</span>
+      <div class="cp-progress-steps">
+        <div class="cp-progress-step" [class.done]="isStatusReached('IN_PROGRESS')" [class.active]="order.status === 'DRAFT'">
+          <div class="cp-step-dot"></div>
+          <div class="cp-step-label">Ouvert</div>
+        </div>
+        <div class="cp-progress-connector" [class.done]="isStatusReached('IN_PROGRESS')"></div>
+        <div class="cp-progress-step" [class.done]="isStatusReached('COMPLETED')" [class.active]="order.status === 'IN_PROGRESS' || order.status === 'WAITING_PARTS'">
+          <div class="cp-step-dot"></div>
+          <div class="cp-step-label">En cours</div>
+        </div>
+        <div class="cp-progress-connector" [class.done]="isStatusReached('COMPLETED')"></div>
+        <div class="cp-progress-step" [class.done]="isStatusReached('INVOICED')" [class.active]="order.status === 'COMPLETED'">
+          <div class="cp-step-dot"></div>
+          <div class="cp-step-label">Terminé</div>
+        </div>
+        <div class="cp-progress-connector" [class.done]="order.status === 'INVOICED'"></div>
+        <div class="cp-progress-step" [class.done]="order.status === 'INVOICED'" [class.active]="order.status === 'INVOICED'">
+          <div class="cp-step-dot"></div>
+          <div class="cp-step-label">Facturé</div>
+        </div>
+      </div>
+      @if (order.status === 'WAITING_PARTS') {
+        <div class="cp-waiting-parts-banner">⏳ En attente de pièces — nos équipes reprennent dès que les pièces arrivent.</div>
+      }
+    </div>
+
+    <!-- Description / Notes -->
+    @if (order.description || order.notes) {
+      <div class="card cp-notes-card">
+        @if (order.description) {
+          <div class="cp-note-block">
+            <span class="cp-note-label">Description des travaux</span>
+            <p class="cp-note-text">{{ order.description }}</p>
+          </div>
+        }
+        @if (order.notes) {
+          <div class="cp-note-block">
+            <span class="cp-note-label">Notes</span>
+            <p class="cp-note-text">{{ order.notes }}</p>
           </div>
         }
       </div>
-      <!-- Desktop table -->
-      <div class="lines-desktop">
-        <div class="table-container">
-          <table>
-            <thead>
-              <tr>
-                <th>Description</th>
-                <th class="text-right">Qté</th>
-                <th class="text-right">Prix unit.</th>
-                <th class="text-right">Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (line of order.lines; track line.id) {
+    }
+
+    <!-- Lignes de prestation -->
+    @if (order.lines && order.lines.length > 0) {
+      <div class="card">
+        <div class="cp-card-header">
+          <h3>Détail des travaux</h3>
+        </div>
+
+        <!-- Mobile stacked -->
+        <div class="cp-lines-mobile">
+          @for (line of order.lines; track line.id) {
+            <div class="cp-line-item">
+              <div class="cp-line-left">
+                <div class="cp-line-desc">{{ line.description }}</div>
+                <div class="cp-line-qty">{{ line.quantity }} × {{ line.unitPrice | currency:'EUR':'symbol':'1.2-2' }}</div>
+              </div>
+              <div class="cp-line-total">{{ line.totalPrice | currency:'EUR':'symbol':'1.2-2' }}</div>
+            </div>
+          }
+        </div>
+
+        <!-- Desktop table -->
+        <div class="cp-lines-desktop">
+          <div class="table-container">
+            <table>
+              <thead>
                 <tr>
-                  <td>{{ line.description }}</td>
-                  <td class="text-right">{{ line.quantity }}</td>
-                  <td class="text-right">{{ line.unitPrice | currency:'EUR':'symbol':'1.2-2' }}</td>
-                  <td class="text-right font-semibold">{{ line.totalPrice | currency:'EUR':'symbol':'1.2-2' }}</td>
+                  <th>Description</th>
+                  <th class="text-right">Qté</th>
+                  <th class="text-right">Prix unit.</th>
+                  <th class="text-right">Total</th>
                 </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <!-- Total -->
-      <div class="total-summary">
-        <div class="total-line grand-total">
-          <span>Montant total</span>
-          <span>{{ order.totalAmount | currency:'EUR':'symbol':'1.2-2' }}</span>
-        </div>
-      </div>
-    </div>
-  }
-
-  <!-- Rapport d'inspection -->
-  @if (inspectionReport) {
-    <div class="card inspection-report-card">
-      <div class="ir-header">
-        <div class="ir-title">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          Rapport d'inspection
-        </div>
-        <span class="ir-sent-badge">Envoyé le {{ inspectionReport.sentAt | date:'dd/MM/yyyy' }}</span>
-      </div>
-
-      @if (inspectionReport.notes) {
-        <p class="ir-notes">{{ inspectionReport.notes }}</p>
-      }
-
-      <div class="ir-items">
-        @for (item of inspectionReport.items; track item.label) {
-          <div class="ir-item ir-item--{{ item.status.toLowerCase() }}">
-            <div class="ir-item-dot"></div>
-            <div class="ir-item-body">
-              <span class="ir-item-label">{{ item.label }}</span>
-              @if (item.notes) { <span class="ir-item-notes">{{ item.notes }}</span> }
-            </div>
-            <span class="ir-item-badge ir-badge--{{ item.status.toLowerCase() }}">{{ statusItemLabels[item.status] }}</span>
+              </thead>
+              <tbody>
+                @for (line of order.lines; track line.id) {
+                  <tr>
+                    <td>{{ line.description }}</td>
+                    <td class="text-right">{{ line.quantity }}</td>
+                    <td class="text-right mono">{{ line.unitPrice | currency:'EUR':'symbol':'1.2-2' }}</td>
+                    <td class="text-right font-semibold mono">{{ line.totalPrice | currency:'EUR':'symbol':'1.2-2' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
           </div>
+        </div>
+
+        <!-- Total -->
+        <div class="cp-total-summary">
+          <div class="cp-total-line cp-grand-total">
+            <span>Montant total</span>
+            <span>{{ order.totalAmount | currency:'EUR':'symbol':'1.2-2' }}</span>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Rapport d'inspection -->
+    @if (inspectionReport) {
+      <div class="card cp-ir-card">
+        <div class="cp-ir-header">
+          <div class="cp-ir-title">
+            <svg width="16" height="16" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            Rapport d'inspection
+          </div>
+          <span class="cp-ir-sent-badge">Envoyé le {{ inspectionReport.sentAt | date:'dd/MM/yyyy' }}</span>
+        </div>
+
+        @if (inspectionReport.notes) {
+          <p class="cp-ir-notes">{{ inspectionReport.notes }}</p>
         }
+
+        <div class="cp-ir-items">
+          @for (item of inspectionReport.items; track item.label) {
+            <div class="cp-ir-item cp-ir-item--{{ item.status.toLowerCase() }}">
+              <div class="cp-ir-item-dot"></div>
+              <div class="cp-ir-item-body">
+                <span class="cp-ir-item-label">{{ item.label }}</span>
+                @if (item.notes) { <span class="cp-ir-item-notes">{{ item.notes }}</span> }
+              </div>
+              <span class="cp-ir-item-badge cp-ir-badge--{{ item.status.toLowerCase() }}">{{ statusItemLabels[item.status] }}</span>
+            </div>
+          }
+        </div>
+
+        <div class="cp-ir-actions">
+          <button class="btn btn-ghost btn-sm" (click)="previewInspectionPdf()">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            Aperçu PDF
+          </button>
+          <button class="btn btn-ghost btn-sm" (click)="downloadInspectionPdf()">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Télécharger
+          </button>
+        </div>
       </div>
+    }
 
-      <div class="ir-actions">
-        <button class="btn btn-ghost btn-sm" (click)="previewInspectionPdf()">👁 Aperçu PDF</button>
-        <button class="btn btn-secondary btn-sm" (click)="downloadInspectionPdf()">⬇ Télécharger</button>
+    <!-- Actions (desktop) -->
+    <div class="cp-ro-actions">
+      <button class="btn btn-ghost" (click)="previewPdf()">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        Aperçu PDF
+      </button>
+      <button class="btn btn-primary" (click)="downloadPdf()">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Télécharger le PDF
+      </button>
+    </div>
+
+    <!-- Mobile FAB -->
+    <details class="cp-mobile-fab">
+      <summary class="cp-mobile-fab-trigger" aria-label="Actions">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </summary>
+      <div class="cp-mobile-fab-panel">
+        <button class="btn btn-ghost" (click)="previewPdf()">Aperçu PDF</button>
+        <button class="btn btn-primary" (click)="downloadPdf()">Télécharger le PDF</button>
       </div>
-    </div>
-  }
+    </details>
 
-  <!-- Action -->
-  <div class="pord-actions">
-    <button class="btn btn-ghost" (click)="previewPdf()">👁 Aperçu PDF</button>
-    <button class="btn btn-primary pord-pdf-btn" (click)="downloadPdf()">⬇ Télécharger le PDF</button>
-  </div>
-
-  <details class="mobile-actions-fab">
-    <summary class="mobile-actions-fab-trigger" aria-label="Actions">⚡</summary>
-    <div class="mobile-actions-fab-panel">
-      <button class="btn btn-ghost" (click)="previewPdf()">👁 Aperçu PDF</button>
-      <button class="btn btn-primary" (click)="downloadPdf()">⬇ Télécharger le PDF</button>
-    </div>
-  </details>
-  </div>
+  </div><!-- /.cp-detail-page -->
 
   @if (showPdfPreview && pdfPreviewUrl) {
-    <div class="pdf-preview-overlay" (click)="closePdfPreview()">
-      <div class="pdf-preview-modal" (click)="$event.stopPropagation()">
-        <div class="pdf-preview-header">
+    <div class="cp-pdf-overlay" (click)="closePdfPreview()">
+      <div class="cp-pdf-modal" (click)="$event.stopPropagation()">
+        <div class="cp-pdf-header">
           <span>Aperçu — OR {{ order.orderNumber }}</span>
-          <div class="pdf-preview-actions">
-            <button class="btn btn-ghost btn-sm" (click)="downloadPdf()">⬇ Télécharger</button>
-            <button class="btn btn-ghost btn-sm" (click)="closePdfPreview()">✕ Fermer</button>
+          <div class="cp-pdf-actions">
+            <button class="btn btn-ghost btn-sm" (click)="downloadPdf()">Télécharger</button>
+            <button class="btn btn-ghost btn-sm" (click)="closePdfPreview()">Fermer</button>
           </div>
         </div>
-        <iframe [src]="pdfPreviewUrl" class="pdf-preview-frame"></iframe>
+        <iframe [src]="pdfPreviewUrl" class="cp-pdf-frame"></iframe>
       </div>
     </div>
   }
 }
 
 @if (showInspectionPdfPreview && inspectionPdfPreviewUrl) {
-  <div class="pdf-preview-overlay" (click)="closeInspectionPdfPreview()">
-    <div class="pdf-preview-modal" (click)="$event.stopPropagation()">
-      <div class="pdf-preview-header">
-        <span>Rapport d'inspection — OR {{ order.orderNumber }}</span>
-        <div class="pdf-preview-actions">
-          <button class="btn btn-ghost btn-sm" (click)="downloadInspectionPdf()">⬇ Télécharger</button>
-          <button class="btn btn-ghost btn-sm" (click)="closeInspectionPdfPreview()">✕ Fermer</button>
+  <div class="cp-pdf-overlay" (click)="closeInspectionPdfPreview()">
+    <div class="cp-pdf-modal" (click)="$event.stopPropagation()">
+      <div class="cp-pdf-header">
+        <span>Rapport d'inspection — OR {{ order?.orderNumber }}</span>
+        <div class="cp-pdf-actions">
+          <button class="btn btn-ghost btn-sm" (click)="downloadInspectionPdf()">Télécharger</button>
+          <button class="btn btn-ghost btn-sm" (click)="closeInspectionPdfPreview()">Fermer</button>
         </div>
       </div>
-      <iframe [src]="inspectionPdfPreviewUrl" class="pdf-preview-frame"></iframe>
+      <iframe [src]="inspectionPdfPreviewUrl" class="cp-pdf-frame"></iframe>
     </div>
   </div>
 }
 
 @if (!loading && !order) {
-  <div class="card">
-    <div class="empty-state">
-      <h3>Réparation introuvable</h3>
-      <a routerLink="/mon-espace/reparations" class="btn btn-primary">Retour</a>
-    </div>
+  <div class="empty-state">
+    <h3>Réparation introuvable</h3>
+    <a routerLink="/mon-espace/reparations" class="btn btn-primary btn-sm">Retour</a>
   </div>
 }

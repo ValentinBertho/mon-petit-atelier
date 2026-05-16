@@ -3,146 +3,176 @@
 }
 
 @if (!loading && invoice) {
-  <div class="detail-page">
-  <!-- Header -->
-  <div class="pid-header card">
-    <a routerLink="/mon-espace/factures" class="back-link">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="15 18 9 12 15 6"/>
-      </svg>
-      Mes factures
-    </a>
-    <div class="pid-title-row">
-      <h1 class="pid-number">{{ invoice.invoiceNumber }}</h1>
-      <span class="badge badge-{{ invoice.status }}">{{ statusLabels[invoice.status] || invoice.status }}</span>
-    </div>
-    @if (invoice.garageName) {
-      <div class="pid-meta">🔧 {{ invoice.garageName }}</div>
-    }
-    <div class="pid-dates">
-      Émise le {{ invoice.issueDate | date:'dd/MM/yyyy' }}
-      @if (invoice.dueDate) { · Échéance {{ invoice.dueDate | date:'dd/MM/yyyy' }}
-      }
-    </div>
-  </div>
+  <div class="cp-detail-page">
 
-  <div class="card workflow-card">
-    <div class="workflow-stepper workflow-stepper-4">
-      <div class="workflow-step done">RDV</div>
-      <div class="workflow-step" [class.done]="!!(invoice.linkedQuoteId || invoice.quoteId)">Devis</div>
-      <div class="workflow-step" [class.done]="!!(invoice.linkedRepairOrderId || invoice.repairOrderId)">OR</div>
-      <div class="workflow-step done active">Facture</div>
-    </div>
-    <div class="doc-links" style="margin-top:12px;">
-      @if (invoice.linkedQuoteId || invoice.quoteId) {
-        <a [routerLink]="['/mon-espace/devis', invoice.linkedQuoteId || invoice.quoteId]" class="doc-pill">Devis {{ invoice.linkedQuoteNumber || invoice.quoteNumber || '' }}</a>
-      }
-      @if (invoice.linkedRepairOrderId || invoice.repairOrderId) {
-        <a [routerLink]="['/mon-espace/reparations', invoice.linkedRepairOrderId || invoice.repairOrderId]" class="doc-pill">OR {{ invoice.linkedRepairOrderNumber || invoice.repairOrderNumber || '' }}</a>
-      }
-      <span class="doc-pill active">Facture {{ invoice.invoiceNumber }}</span>
-    </div>
-  </div>
-
-
-  <!-- Notes -->
-  @if (invoice.notes) {
-    <div class="card notes-card">
-      <span class="note-label">Notes</span>
-      <p class="note-text">{{ invoice.notes }}</p>
-    </div>
-  }
-
-  <!-- Lignes -->
-  @if (invoice.lines && invoice.lines.length > 0) {
-    <div class="card">
-      <div class="card-header">
-        <h3>Détail de la facture</h3>
-      </div>
-      <!-- Mobile stacked -->
-      <div class="lines-mobile">
-        @for (line of invoice.lines; track line.id) {
-          <div class="line-item">
-            <div class="line-left">
-              <div class="line-desc">{{ line.description }}</div>
-              <div class="line-qty">{{ line.quantity }} × {{ line.unitPriceHt | currency:'EUR':'symbol':'1.2-2' }} HT</div>
-            </div>
-            <div class="line-total">{{ line.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</div>
-          </div>
+    <!-- Header card -->
+    <div class="card cp-pid-header">
+      <a routerLink="/mon-espace/factures" class="cp-back-link">
+        <svg viewBox="0 0 24 24" width="18" height="18"><polyline points="15 18 9 12 15 6"/></svg>
+        Mes factures
+      </a>
+      <div class="cp-pid-title-row">
+        <h1 class="cp-pid-number mono">{{ invoice.invoiceNumber }}</h1>
+        @if (invoice.type === 'CREDIT_NOTE') {
+          <span class="badge badge-CREDIT_NOTE">Avoir</span>
+        } @else {
+          <span class="badge badge-{{ invoice.status }}">{{ statusLabels[invoice.status] || invoice.status }}</span>
         }
       </div>
-      <!-- Desktop table -->
-      <div class="lines-desktop">
-        <div class="table-container">
-          <table>
-            <thead>
-              <tr>
-                <th>Description</th>
-                <th class="text-right">Qté</th>
-                <th class="text-right">Prix unit. HT</th>
-                <th class="text-right">TVA</th>
-                <th class="text-right">Total TTC</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (line of invoice.lines; track line.id) {
-                <tr>
-                  <td>{{ line.description }}</td>
-                  <td class="text-right">{{ line.quantity }}</td>
-                  <td class="text-right">{{ line.unitPriceHt | currency:'EUR':'symbol':'1.2-2' }}</td>
-                  <td class="text-right">{{ line.vatRate }}%</td>
-                  <td class="text-right font-semibold">{{ line.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
+      @if (invoice.garageName) {
+        <div class="cp-pid-meta">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          {{ invoice.garageName }}
+        </div>
+      }
+      <div class="cp-pid-dates">
+        @if (invoice.issueDate) { Émise le {{ invoice.issueDate | date:'dd/MM/yyyy' }} }
+        @if (invoice.dueDate) { · Échéance {{ invoice.dueDate | date:'dd/MM/yyyy' }} }
+      </div>
+    </div>
+
+    <!-- Workflow -->
+    <div class="card cp-workflow-card">
+      <div class="cp-workflow-stepper cp-stepper-4">
+        <div class="cp-workflow-step done">RDV</div>
+        <div class="cp-workflow-step" [class.done]="!!(invoice.linkedQuoteId || invoice.quoteId)">Devis</div>
+        <div class="cp-workflow-step" [class.done]="!!(invoice.linkedRepairOrderId || invoice.repairOrderId)">OR</div>
+        <div class="cp-workflow-step done active">Facture</div>
+      </div>
+      <div class="cp-doc-links">
+        @if (invoice.linkedQuoteId || invoice.quoteId) {
+          <a [routerLink]="['/mon-espace/devis', invoice.linkedQuoteId || invoice.quoteId]" class="cp-doc-pill">Devis {{ invoice.linkedQuoteNumber || invoice.quoteNumber || '' }}</a>
+        }
+        @if (invoice.linkedRepairOrderId || invoice.repairOrderId) {
+          <a [routerLink]="['/mon-espace/reparations', invoice.linkedRepairOrderId || invoice.repairOrderId]" class="cp-doc-pill">OR {{ invoice.linkedRepairOrderNumber || invoice.repairOrderNumber || '' }}</a>
+        }
+        <span class="cp-doc-pill active">Facture {{ invoice.invoiceNumber }}</span>
+      </div>
+    </div>
+
+    <!-- Acompte -->
+    @if (invoice.depositAmount && invoice.depositAmount > 0) {
+      <div class="card cp-deposit-card">
+        <div class="cp-deposit-row">
+          <span class="cp-deposit-label">Acompte versé</span>
+          <span class="cp-deposit-amount">{{ invoice.depositAmount | currency:'EUR':'symbol':'1.2-2' }}</span>
+        </div>
+        <div class="cp-deposit-row cp-deposit-remaining">
+          <span>Reste à payer</span>
+          <span class="mono">{{ (invoice.totalTtc - invoice.depositAmount) | currency:'EUR':'symbol':'1.2-2' }}</span>
         </div>
       </div>
-      <!-- Total -->
-      <div class="total-summary">
-        <div class="total-line"><span>Total HT</span><span>{{ invoice.totalHt | currency:'EUR':'symbol':'1.2-2' }}</span></div>
-        <div class="total-line"><span>TVA</span><span>{{ invoice.totalTva | currency:'EUR':'symbol':'1.2-2' }}</span></div>
-        <div class="total-line grand-total"><span>Total TTC</span><span>{{ invoice.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</span></div>
+    }
+
+    <!-- Notes -->
+    @if (invoice.notes) {
+      <div class="card cp-notes-card">
+        <span class="cp-note-label">Notes</span>
+        <p class="cp-note-text">{{ invoice.notes }}</p>
       </div>
-    </div>
-  }
+    }
 
-  <!-- PDF -->
-  <div class="pid-footer">
-    <button class="btn btn-ghost" (click)="previewPdf()">👁 Aperçu PDF</button>
-    <button class="btn btn-primary pid-pdf-btn" (click)="downloadPdf()">⬇ Télécharger le PDF</button>
-  </div>
+    <!-- Lignes -->
+    @if (invoice.lines && invoice.lines.length > 0) {
+      <div class="card">
+        <div class="cp-card-header">
+          <h3>Détail de la facture</h3>
+        </div>
 
-  <details class="mobile-actions-fab">
-    <summary class="mobile-actions-fab-trigger" aria-label="Actions">⚡</summary>
-    <div class="mobile-actions-fab-panel">
-      <button class="btn btn-ghost" (click)="previewPdf()">👁 Aperçu PDF</button>
-      <button class="btn btn-primary" (click)="downloadPdf()">⬇ Télécharger le PDF</button>
-    </div>
-  </details>
-  </div>
+        <!-- Mobile stacked -->
+        <div class="cp-lines-mobile">
+          @for (line of invoice.lines; track line.id) {
+            <div class="cp-line-item">
+              <div class="cp-line-left">
+                <div class="cp-line-desc">{{ line.description }}</div>
+                <div class="cp-line-qty">{{ line.quantity }} × {{ line.unitPriceHt | currency:'EUR':'symbol':'1.2-2' }} HT</div>
+              </div>
+              <div class="cp-line-total">{{ line.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</div>
+            </div>
+          }
+        </div>
 
-  @if (showPdfPreview && pdfPreviewUrl) {
-    <div class="pdf-preview-overlay" (click)="closePdfPreview()">
-      <div class="pdf-preview-modal" (click)="$event.stopPropagation()">
-        <div class="pdf-preview-header">
-          <span>Aperçu — {{ invoice.invoiceNumber }}</span>
-          <div class="pdf-preview-actions">
-            <button class="btn btn-ghost btn-sm" (click)="downloadPdf()">⬇ Télécharger</button>
-            <button class="btn btn-ghost btn-sm" (click)="closePdfPreview()">✕ Fermer</button>
+        <!-- Desktop table -->
+        <div class="cp-lines-desktop">
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Description</th>
+                  <th class="text-right">Qté</th>
+                  <th class="text-right">Prix unit. HT</th>
+                  <th class="text-right">TVA</th>
+                  <th class="text-right">Total TTC</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (line of invoice.lines; track line.id) {
+                  <tr>
+                    <td>{{ line.description }}</td>
+                    <td class="text-right">{{ line.quantity }}</td>
+                    <td class="text-right mono">{{ line.unitPriceHt | currency:'EUR':'symbol':'1.2-2' }}</td>
+                    <td class="text-right text-muted">{{ line.vatRate }}%</td>
+                    <td class="text-right font-semibold mono">{{ line.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
           </div>
         </div>
-        <iframe [src]="pdfPreviewUrl" class="pdf-preview-frame"></iframe>
+
+        <!-- Total -->
+        <div class="cp-total-summary">
+          <div class="cp-total-line"><span>Total HT</span><span class="mono">{{ invoice.totalHt | currency:'EUR':'symbol':'1.2-2' }}</span></div>
+          <div class="cp-total-line"><span>TVA</span><span class="mono">{{ invoice.totalTva | currency:'EUR':'symbol':'1.2-2' }}</span></div>
+          <div class="cp-total-line cp-grand-total"><span>Total TTC</span><span>{{ invoice.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</span></div>
+        </div>
+      </div>
+    }
+
+    <!-- Footer PDF (desktop) -->
+    <div class="cp-pid-footer">
+      <button class="btn btn-ghost" (click)="previewPdf()">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        Aperçu PDF
+      </button>
+      <button class="btn btn-ghost" (click)="downloadPdf()">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Télécharger le PDF
+      </button>
+    </div>
+
+    <!-- Mobile FAB -->
+    <details class="cp-mobile-fab">
+      <summary class="cp-mobile-fab-trigger" aria-label="Actions">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </summary>
+      <div class="cp-mobile-fab-panel">
+        <button class="btn btn-ghost" (click)="previewPdf()">Aperçu PDF</button>
+        <button class="btn btn-ghost" (click)="downloadPdf()">Télécharger le PDF</button>
+      </div>
+    </details>
+
+  </div><!-- /.cp-detail-page -->
+
+  @if (showPdfPreview && pdfPreviewUrl) {
+    <div class="cp-pdf-overlay" (click)="closePdfPreview()">
+      <div class="cp-pdf-modal" (click)="$event.stopPropagation()">
+        <div class="cp-pdf-header">
+          <span>Aperçu — {{ invoice.invoiceNumber }}</span>
+          <div class="cp-pdf-actions">
+            <button class="btn btn-ghost btn-sm" (click)="downloadPdf()">Télécharger</button>
+            <button class="btn btn-ghost btn-sm" (click)="closePdfPreview()">Fermer</button>
+          </div>
+        </div>
+        <iframe [src]="pdfPreviewUrl" class="cp-pdf-frame"></iframe>
       </div>
     </div>
   }
 }
 
 @if (!loading && !invoice) {
-  <div class="card">
-    <div class="empty-state">
-      <h3>Facture introuvable</h3>
-      <a routerLink="/mon-espace/factures" class="btn btn-primary">Retour</a>
-    </div>
+  <div class="empty-state">
+    <h3>Facture introuvable</h3>
+    <a routerLink="/mon-espace/factures" class="btn btn-primary btn-sm">Retour</a>
   </div>
 }

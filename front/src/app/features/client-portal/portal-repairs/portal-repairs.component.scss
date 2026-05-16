@@ -1,114 +1,86 @@
-// Search
-.search-bar {
+// ---------------------------------------------------------------------------
+// Portal Repairs list — design system tokens only
+// ---------------------------------------------------------------------------
+
+.cp-search {
   margin-bottom: var(--sp-4);
+  max-width: 420px;
 
-  .search-input {
-    max-width: 400px;
-  }
+  @media (max-width: 768px) { max-width: 100%; }
 }
 
-table {
-  td, th {
-    vertical-align: middle;
-    padding: 12px 8px;
-  }
+// ── Mobile/Desktop visibility ─────────────────────────────────────────────────
+.cp-ro-list-mobile  { display: none; }
+.cp-ro-list-desktop { display: block; }
 
-  th {
-    white-space: nowrap;
-  }
-}
-
-.order-link {
-  color: var(--primary);
-  text-decoration: none;
-  font-weight: 600;
-
-  &:hover {
-    text-decoration: underline;
-  }
-}
-
-.text-right {
-  text-align: right !important;
-}
-
-.actions-cell {
-  display: flex;
-  gap: var(--sp-1);
-  flex-wrap: nowrap;
-  align-items: center;
-}
-
-// ---------------------------------------------------------------------------
-// Mobile / Desktop visibility toggles
-// ---------------------------------------------------------------------------
-.pro-list-mobile  { display: none; }
-.pro-list-desktop { display: block; }
-
-// ---------------------------------------------------------------------------
-// Mobile portal repair card
-// ---------------------------------------------------------------------------
-.pro-card {
+// ── Mobile card ───────────────────────────────────────────────────────────────
+.cp-ro-card {
   display: block;
-  padding: var(--sp-4);
-  border: 1px solid var(--border);
+  padding: var(--sp-4) var(--sp-5);
+  background: var(--paper-2);
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   margin-bottom: var(--sp-3);
   text-decoration: none;
   color: inherit;
-  background: var(--bg-raised);
-  transition: background var(--duration-fast) var(--ease);
+  transition: box-shadow var(--duration) var(--ease), border-color var(--duration) var(--ease);
 
-  &:hover { background: var(--bg-sunken); }
+  &:hover {
+    box-shadow: var(--shadow);
+    border-color: var(--orange);
+  }
 }
 
-.pro-card-top {
+.cp-ro-card-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--sp-3);
   margin-bottom: var(--sp-2);
 }
 
-.pro-number {
-  font-size: 0.9375rem;
+.cp-ro-number {
+  font-size: var(--text-md);
   font-weight: 700;
   color: var(--primary);
+  font-family: var(--font-mono);
 }
 
-.pro-vehicle {
-  font-size: 1rem;
+.cp-ro-vehicle {
+  font-size: var(--text-base);
   font-weight: 600;
-  color: var(--text);
+  color: var(--ink);
   margin-bottom: var(--sp-1);
 }
 
-.pro-card-meta {
+.cp-ro-card-meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.875rem;
-  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  color: var(--ink-3);
 }
 
-.pro-amount {
-  font-size: 0.9375rem;
+.cp-ro-amount {
+  font-size: var(--text-md);
   font-weight: 700;
-  color: var(--text);
+  color: var(--ink);
   white-space: nowrap;
+  font-family: var(--font-mono);
 }
 
-// ---------------------------------------------------------------------------
-// Responsive
-// ---------------------------------------------------------------------------
+// ── Table link ────────────────────────────────────────────────────────────────
+.cp-order-link {
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 600;
+  font-family: var(--font-mono);
+
+  &:hover { text-decoration: underline; }
+}
+
+// ── Responsive ───────────────────────────────────────────────────────────────
 @media (max-width: 768px) {
-  .pro-list-mobile  { display: block; }
-  .pro-list-desktop { display: none; }
-
-  .status-tabs {
-    padding-bottom: 0;
-  }
-
-  .search-bar .search-input {
-    max-width: 100%;
-  }
+  .cp-ro-list-mobile  { display: block; }
+  .cp-ro-list-desktop { display: none; }
 }
