@@ -3,26 +3,34 @@
 }
 
 @if (!loading && quote) {
-  <app-breadcrumb [items]="breadcrumbs"></app-breadcrumb>
-  <div class="detail-page">
-  <div class="detail-header card">
-    <h1 class="detail-number">{{ quote.quoteNumber }}</h1>
-    <span [class]="getStatusBadgeClass(quote.status)">{{ getStatusLabel(quote.status) }}</span>
-    <div class="detail-meta"><strong>{{ quote.clientFullName }}</strong></div>
-    @if (quote.clientId) {
-      <div class="detail-meta"><a [routerLink]="['/clients', quote.clientId]">Voir la fiche client</a></div>
-    }
-    <div class="journey-step">Étape 2/6 · Valider le devis avec signature client</div>
-  </div>
+  <div class="qd-page">
 
+    <!-- Back link -->
+    <a routerLink="/quotes" class="back-link">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      Devis
+    </a>
 
-  <div class="card">
-    <h3>Navigation documents</h3>
-    <div class="doc-links">
+    <!-- ═══ Header compact ═══ -->
+    <div class="qd-header card">
+      <div class="qd-header-main">
+        <div class="qd-number">{{ quote.quoteNumber }}</div>
+        <span class="qd-client">{{ quote.clientFullName }}</span>
+      </div>
+      <span class="or-status-pill pill {{ getStatusPillClass(quote.status) }}">
+        <span class="pill-dot" aria-hidden="true"></span>
+        {{ getStatusLabel(quote.status) }}
+      </span>
+    </div>
+
+    <!-- ═══ Document links ═══ -->
+    <div class="doc-links-row">
       @if (quote.appointmentId) {
         <a [routerLink]="['/appointments', quote.appointmentId]" class="doc-pill">RDV</a>
       }
-      <span class="doc-pill active">Devis</span>
+      <span class="doc-pill doc-pill-active">Devis {{ quote.quoteNumber }}</span>
       @if (quote.repairOrderId) {
         <a [routerLink]="['/repair-orders', quote.repairOrderId]" class="doc-pill">OR {{ quote.repairOrderNumber }}</a>
       }
@@ -30,113 +38,177 @@
         <a [routerLink]="['/invoices', quote.linkedInvoiceId]" class="doc-pill">Facture {{ quote.linkedInvoiceNumber }}</a>
       }
     </div>
-  </div>
 
-  <div class="card">
-    <h3>Total TTC : {{ quote.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</h3>
-    @if (quote.lines.length) {
+    <!-- ═══ Lignes + totaux ═══ -->
+    <div class="totals-card card">
       @for (line of quote.lines; track line.id) {
-        <div class="line-item">
-          <span>{{ line.description }}</span>
-          <strong>{{ line.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</strong>
+        <div class="totals-line">
+          <span class="totals-line-desc">{{ line.description }}</span>
+          @if (line.quantity !== 1) {
+            <span class="mono totals-line-qty">× {{ line.quantity }}</span>
+          }
+          <span class="mono totals-line-price">{{ (line.totalTtc ?? 0) | currency:'EUR':'symbol':'1.2-2' }}</span>
         </div>
       }
-    }
-  </div>
 
-  @if (quote.status === 'ACCEPTED' && quote.signedAt) {
-    <div class="card signature-audit">
-      <h3>Signature électronique</h3>
-      <div class="sig-row">
-        <span class="sig-label">Signé le</span>
-        <span>{{ quote.signedAt | date:'dd/MM/yyyy à HH:mm' }}</span>
+      @if (quote.lines?.length) {
+        <div class="totals-sep" aria-hidden="true"></div>
+      }
+
+      <div class="totals-grand">
+        <span>Total TTC</span>
+        <span class="totals-grand-value">
+          {{ (quote.totalTtc || 0).toLocaleString('fr-FR', { minimumFractionDigits: 2 }) }}
+          <span class="totals-grand-cur">€</span>
+        </span>
       </div>
-      @if (quote.signatureIp) {
-        <div class="sig-row">
-          <span class="sig-label">Adresse IP</span>
-          <span class="sig-ip">{{ quote.signatureIp }}</span>
+
+      @if (quote.validUntil) {
+        <div class="qd-valid-until">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          Valable jusqu'au {{ quote.validUntil | date:'dd/MM/yyyy' }}
         </div>
       }
     </div>
-  }
 
-  <!-- ═══ Plus d'actions (collapsible) ═══ -->
-  <details class="collapsible-section">
-    <summary class="collapsible-summary">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>
-      </svg>
-      Plus d'actions
-      <svg class="collapsible-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <polyline points="6 9 12 15 18 9"/>
-      </svg>
-    </summary>
-    <div class="collapsible-body extra-actions">
-      @if (canEditQuote()) {
-        <button class="btn btn-ghost btn-sm" (click)="goToEditQuote()" type="button">Modifier le devis</button>
+    <!-- ═══ Signature électronique ═══ -->
+    @if (quote.status === 'ACCEPTED' && quote.signedAt) {
+      <div class="qd-sig-card card">
+        <div class="qd-sig-label">Signature électronique</div>
+        <div class="qd-sig-row">
+          <span>Signé le</span>
+          <span>{{ quote.signedAt | date:'dd/MM/yyyy à HH:mm' }}</span>
+        </div>
+        @if (quote.signatureIp) {
+          <div class="qd-sig-row">
+            <span>IP</span>
+            <span class="mono" style="font-size: 0.8rem; color: var(--ink-3)">{{ quote.signatureIp }}</span>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- ═══ Notes internes ═══ -->
+    @if (quote.id) {
+      <app-internal-notes entityType="QUOTE" [entityId]="quote.id"></app-internal-notes>
+    }
+
+    <!-- ═══ Actions contextuelles ═══ -->
+    <div class="ord-action-card">
+
+      <!-- Action primaire selon statut -->
+      @if (quote.status === 'DRAFT') {
+        <button class="btn btn-primary ord-primary-btn" (click)="sendByEmail()" [disabled]="sendingEmail" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
+          </svg>
+          {{ sendingEmail ? 'Envoi...' : 'Envoyer le devis' }}
+        </button>
       }
-      <button class="btn btn-ghost btn-sm" (click)="openMessageModal()" type="button">Message client</button>
-      <button class="btn btn-ghost btn-sm" (click)="duplicateQuote()" [disabled]="duplicatingQuote" type="button">
-        {{ duplicatingQuote ? 'Duplication...' : 'Dupliquer' }}
-      </button>
-      <button class="btn btn-ghost btn-sm" (click)="previewPdf()" [disabled]="loadingPreview" type="button">Aperçu PDF</button>
-      <button class="btn btn-ghost btn-sm" (click)="downloadPdf()" type="button">Télécharger PDF</button>
-      @if (quote.status === 'DRAFT' || quote.status === 'SENT') {
-        <button class="btn btn-ghost btn-sm" style="color: var(--danger)" (click)="cancelQuote()" [disabled]="updatingStatus" type="button">Annuler le devis</button>
+      @if (quote.status === 'SENT') {
+        <button class="btn btn-primary ord-primary-btn" (click)="openSignatureModal()" [disabled]="updatingStatus" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          Signer et valider
+        </button>
       }
+      @if (quote.status === 'ACCEPTED' && !quote.repairOrderId) {
+        <button class="btn btn-primary ord-primary-btn" (click)="createRepairOrder()" [disabled]="creatingRepairOrder" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/>
+          </svg>
+          {{ creatingRepairOrder ? 'Création...' : 'Générer l\'OR' }}
+        </button>
+      }
+
+      <!-- Actions secondaires -->
+      <div class="ord-secondary-actions">
+        @if (canEditQuote()) {
+          <button class="ord-sec-btn" (click)="goToEditQuote()" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+            <span>Modifier</span>
+          </button>
+        }
+        <button class="ord-sec-btn" (click)="openMessageModal()" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span>Message</span>
+        </button>
+        <button class="ord-sec-btn" (click)="previewPdf()" [disabled]="loadingPreview" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+          </svg>
+          <span>PDF</span>
+        </button>
+
+        <!-- "..." more actions -->
+        <div class="qd-more-menu ord-more-menu">
+          <button class="ord-sec-btn ord-more-trigger" type="button" (click)="showMoreActions = !showMoreActions" [attr.aria-expanded]="showMoreActions">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>
+            </svg>
+            <span>Plus</span>
+          </button>
+          @if (showMoreActions) {
+            <div class="ord-more-dropdown">
+              @if (quote.status === 'SENT') {
+                <button class="ord-more-item" (click)="updateStatus('REFUSED'); showMoreActions = false" [disabled]="updatingStatus" type="button">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
+                  </svg>
+                  Refuser
+                </button>
+              }
+              <button class="ord-more-item" (click)="duplicateQuote(); showMoreActions = false" [disabled]="duplicatingQuote" type="button">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                Dupliquer
+              </button>
+              <button class="ord-more-item" (click)="downloadPdf(); showMoreActions = false" type="button">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                Télécharger PDF
+              </button>
+              @if (quote.status === 'DRAFT' || quote.status === 'SENT') {
+                <button class="ord-more-item ord-more-item--danger" (click)="cancelQuote(); showMoreActions = false" [disabled]="updatingStatus" type="button">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
+                  </svg>
+                  Annuler le devis
+                </button>
+              }
+            </div>
+          }
+        </div>
+      </div>
     </div>
-  </details>
 
-  <!-- ═══ Barre d'actions sticky ═══ -->
-  <div class="appt-actions">
-    @if (quote.status === 'SENT') {
-      <button class="btn btn-ghost appt-action-secondary" (click)="updateStatus('REFUSED')" [disabled]="updatingStatus" type="button">
-        Refuser
-      </button>
-    }
-    @if (quote.status === 'DRAFT') {
-      <button class="btn btn-primary appt-action-primary" (click)="sendByEmail()" [disabled]="sendingEmail" type="button">
-        {{ sendingEmail ? 'Envoi...' : 'Envoyer le devis' }}
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
-        </svg>
-      </button>
-    }
-    @if (quote.status === 'SENT') {
-      <button class="btn btn-primary appt-action-primary" (click)="openSignatureModal()" [disabled]="updatingStatus" type="button">
-        Signer et valider
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
-        </svg>
-      </button>
-    }
-    @if (quote.status === 'ACCEPTED' && !quote.repairOrderId) {
-      <button class="btn btn-primary appt-action-primary" (click)="createRepairOrder()" [disabled]="creatingRepairOrder" type="button">
-        {{ creatingRepairOrder ? 'Création...' : 'Générer l\'OR' }}
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
-        </svg>
-      </button>
-    }
   </div>
+}
 
-  @if (quote.id) {
-    <app-internal-notes entityType="QUOTE" [entityId]="quote.id"></app-internal-notes>
-  }
-
-  <app-modal [isOpen]="showMessageModal" title="Envoyer un message au client" (close)="closeMessageModal()" [size]="'md'">
-    <p>Le message sera envoyé par email au client concernant le devis <strong>{{ quote.quoteNumber }}</strong>.</p>
+<!-- ═══ Message modal ═══ -->
+@if (quote) {
+  <app-modal [isOpen]="showMessageModal" title="Message au client" (close)="closeMessageModal()" [size]="'md'">
+    <p>Message envoyé par email concernant le devis <strong>{{ quote.quoteNumber }}</strong>.</p>
     @if (messageTemplates.length > 0) {
-    <div class="msg-templates">
-      @for (tpl of messageTemplates; track tpl) {
-        <button class="msg-tpl-btn" type="button" (click)="messageText = tpl">{{ tpl }}</button>
-      }
-    </div>
+      <div class="msg-templates">
+        @for (tpl of messageTemplates; track tpl) {
+          <button class="msg-tpl-btn" type="button" (click)="messageText = tpl">{{ tpl }}</button>
+        }
+      </div>
     }
-    <div class="form-group" style="margin-top:8px;">
+    <div class="form-group" style="margin-top: 8px;">
       <label>Message</label>
       <textarea class="form-control" [(ngModel)]="messageText" rows="4"
-        placeholder="Ex : Votre devis est prêt, n'hésitez pas à nous contacter pour toute question…"></textarea>
+        placeholder="Ex : Votre devis est prêt, n'hésitez pas à nous contacter…"></textarea>
     </div>
     <div modal-footer>
       <button class="btn btn-ghost" (click)="closeMessageModal()">Annuler</button>
@@ -146,28 +218,29 @@
     </div>
   </app-modal>
 
+  <!-- ═══ Signature modal ═══ -->
   <app-modal [isOpen]="showSignatureModal" title="Signature client" (close)="closeSignatureModal()" [size]="'md'">
     <p>Faites signer le client sur smartphone puis validez.</p>
     <canvas #signatureCanvas class="signature-canvas" (pointerdown)="startDrawing($event)" (pointermove)="draw($event)" (pointerup)="stopDrawing()" (pointerleave)="stopDrawing()"></canvas>
     <div modal-footer>
       <button class="btn btn-ghost" (click)="clearSignature()">Effacer</button>
-      <button class="btn btn-success" (click)="confirmQuoteWithSignature()">Valider le devis</button>
+      <button class="btn btn-primary" (click)="confirmQuoteWithSignature()">Valider le devis</button>
     </div>
   </app-modal>
-  <!-- PDF Preview modal -->
-  @if (showPdfPreview && pdfPreviewUrl) {
-    <div class="pdf-preview-overlay" (click)="closePdfPreview()">
-      <div class="pdf-preview-modal" (click)="$event.stopPropagation()">
-        <div class="pdf-preview-header">
-          <span>Aperçu — {{ quote.quoteNumber }}</span>
-          <div class="pdf-preview-actions">
-            <button class="btn btn-ghost btn-sm" (click)="downloadPdf()">⬇ Télécharger</button>
-            <button class="btn btn-ghost btn-sm" (click)="closePdfPreview()">✕ Fermer</button>
-          </div>
+}
+
+<!-- ═══ PDF preview overlay ═══ -->
+@if (showPdfPreview && pdfPreviewUrl) {
+  <div class="pdf-preview-overlay" (click)="closePdfPreview()">
+    <div class="pdf-preview-modal" (click)="$event.stopPropagation()">
+      <div class="pdf-preview-header">
+        <span>{{ quote?.quoteNumber }}</span>
+        <div class="pdf-preview-actions">
+          <button class="btn btn-ghost btn-sm" (click)="downloadPdf()">Télécharger</button>
+          <button class="btn btn-ghost btn-sm" (click)="closePdfPreview()">✕</button>
         </div>
-        <iframe [src]="pdfPreviewUrl" class="pdf-preview-frame"></iframe>
       </div>
+      <iframe [src]="pdfPreviewUrl" class="pdf-preview-frame"></iframe>
     </div>
-  }
   </div>
 }
