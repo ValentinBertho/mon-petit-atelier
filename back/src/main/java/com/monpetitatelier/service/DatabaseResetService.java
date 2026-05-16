@@ -46,13 +46,17 @@ public class DatabaseResetService {
         deleteAll("repair_order_sequences"); // → garages
 
         // ── 3. Lignes de documents ────────────────────────────────────────────
-        deleteAll("invoice_lines");          // → invoices
-        deleteAll("quote_lines");            // → quotes
-        deleteAll("repair_order_lines");     // → repair_orders
-        deleteAll("repair_order_template_lines"); // → repair_order_templates
-        deleteAll("inspection_report_items"); // → inspection_reports, garage_services, workshop_catalog_items
+        deleteAll("invoice_lines");                  // → invoices
+        deleteAll("quote_lines");                    // → quotes
+        deleteAll("repair_order_lines");             // → repair_orders
+        deleteAll("repair_order_template_lines");    // → repair_order_templates
+        deleteAll("inspection_item_catalog_links");  // → inspection_report_items, workshop_catalog_items
+        deleteAll("inspection_report_items");        // → inspection_reports
 
         // ── 4. Documents (ordre imposé par les FK croisées) ───────────────────
+        // invoices.credit_note_for_invoice_id est une FK auto-référentielle (avoir → facture).
+        // ON DELETE SET NULL ne suffit pas pour un DELETE en masse : on coupe d'abord le lien.
+        jdbcTemplate.update("UPDATE invoices SET credit_note_for_invoice_id = NULL");
         deleteAll("invoices");               // → repair_orders, quotes, clients, garages
         deleteAll("inspection_reports");     // → repair_orders
         deleteAll("quotes");                 // → repair_orders, appointments, clients, vehicles, garages
