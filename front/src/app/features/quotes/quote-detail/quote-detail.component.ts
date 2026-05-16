@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -52,9 +52,16 @@ export class QuoteDetailComponent implements OnInit {
   duplicatingQuote = false;
   showSignatureModal = false;
   showMessageModal = false;
+  showMoreActions = false;
   messageText = '';
   sendingMessage = false;
   private drawing = false;
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+    if (!target.closest('.qd-more-menu')) this.showMoreActions = false;
+  }
 
   readonly statusLabels: Record<string, string> = { DRAFT: 'Brouillon', SENT: 'Envoyé', ACCEPTED: 'Accepté', REFUSED: 'Refusé', EXPIRED: 'Expiré', CANCELLED: 'Annulé' };
 
@@ -79,6 +86,14 @@ export class QuoteDetailComponent implements OnInit {
 
   getStatusBadgeClass(status: string): string { return 'badge badge-' + status; }
   getStatusLabel(status: string): string { return this.statusLabels[status] || status; }
+
+  getStatusPillClass(status: string): string {
+    const map: Record<string, string> = {
+      DRAFT: 'pill-soft', SENT: 'pill-amber', ACCEPTED: 'pill-green',
+      REFUSED: 'pill-red', EXPIRED: 'pill-red', CANCELLED: 'pill-red',
+    };
+    return map[status] || 'pill-soft';
+  }
 
   canEditQuote(): boolean {
     return !!this.quote && this.quote.status === 'DRAFT';
