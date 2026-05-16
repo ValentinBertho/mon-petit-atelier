@@ -4,11 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ClientPortalService } from '../../../core/services/client-portal.service';
 import { VehicleLabelService, GarageType } from '../../../core/services/vehicle-label.service';
+import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
 
 @Component({
   selector: 'app-portal-garages',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, SpinnerComponent],
   templateUrl: './portal-garages.component.html',
   styleUrl: './portal-garages.component.scss'
 })

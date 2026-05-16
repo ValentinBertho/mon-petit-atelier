@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
 import { ToastService } from '../../../shared/components/toast/toast.service';
+import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
 
 interface Preferences {
   preferredCommunicationChannel: string;
@@ -24,7 +25,7 @@ interface Preferences {
 @Component({
   selector: 'app-portal-preferences',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, SpinnerComponent],
   templateUrl: './portal-preferences.component.html',
   styleUrl: './portal-preferences.component.scss'
 })
