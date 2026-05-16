@@ -225,8 +225,8 @@ export class ClientDetailComponent implements OnInit {
     return ((this.client.firstName?.[0] || '') + (this.client.lastName?.[0] || '')).toUpperCase();
   }
 
-  getAvatarTone(): string {
-    if (!this.client) return '';
+  getAvatarTone(): number {
+    if (!this.client) return 1;
     return avatarTone(`${this.client.firstName} ${this.client.lastName}`);
   }
 }
