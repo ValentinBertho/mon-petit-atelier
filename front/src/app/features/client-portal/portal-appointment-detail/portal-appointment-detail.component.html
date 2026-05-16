@@ -1,211 +1,207 @@
-<div class="detail-page">
-<div class="af-header">
-  <button class="af-back" (click)="backToList()" aria-label="Retour">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-  </button>
-  <div class="af-title">
+<div class="cp-detail-page">
+
+  <div class="cp-back-header">
+    <button class="cp-back-btn" (click)="backToList()" aria-label="Retour">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
     <h1>Détail du rendez-vous</h1>
-  </div>
-  @if (appointment && canCancel()) {
-    <button class="btn btn-sm btn-danger" (click)="openCancelModal()" style="margin-left:auto;flex-shrink:0;">Annuler</button>
-  }
-  @if (appointment && getCancellationBlockedReason()) {
-    <span style="margin-left:auto;font-size:0.78rem;color:#9A3412;background:#FEF2F2;border:1px solid #FECACA;padding:4px 10px;border-radius:6px;flex-shrink:0;max-width:240px;text-align:right;">
-      {{ getCancellationBlockedReason() }}
-    </span>
-  }
-</div>
-
-@if (loading) {
-  <div class="loading">Chargement...</div>
-}
-
-@if (error) {
-  <div class="card error-card">
-    <p>{{ error }}</p>
-    <button class="btn btn-primary" (click)="backToList()">Retour à la liste</button>
-  </div>
-}
-
-@if (!loading && !error && appointment) {
-  <div class="appointment-detail-container">
-
-    <div class="card workflow-card">
-      <div class="workflow-stepper">
-        @for (step of getWorkflowSteps(); track step.label) {
-          <div class="workflow-step" [class.done]="step.done" [class.active]="step.active">{{ step.label }}</div>
-        }
-      </div>
-      <div class="doc-links" style="margin-top:12px;">
-        <span class="doc-pill active">RDV</span>
-        @if (appointment.linkedQuoteId) {
-          <a [routerLink]="['/mon-espace/devis', appointment.linkedQuoteId]" class="doc-pill">Devis {{ appointment.linkedQuoteNumber || '' }}</a>
-        }
-        @if (appointment.linkedRepairOrderId) {
-          <a [routerLink]="['/mon-espace/reparations', appointment.linkedRepairOrderId]" class="doc-pill">OR {{ appointment.linkedRepairOrderNumber || '' }}</a>
-        }
-        @if (appointment.linkedInvoiceId) {
-          <a [routerLink]="['/mon-espace/factures', appointment.linkedInvoiceId]" class="doc-pill">Facture {{ appointment.linkedInvoiceNumber || '' }}</a>
-        }
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-header">
-        <h2>Informations générales</h2>
-        <span [class]="'status-badge ' + getStatusClass(appointment.status)">
-          {{ getStatusLabel(appointment.status) }}
-        </span>
-      </div>
-
-      <div class="card-body">
-        <div class="info-grid">
-          <div class="info-item">
-            <label>Date</label>
-            <p><strong>{{ appointment.appointmentDate | date:'fullDate':'':'fr' }}</strong></p>
-          </div>
-
-          <div class="info-item">
-            <label>Heure</label>
-            <p><strong>{{ appointment.startTime | date:'HH:mm' }} - {{ appointment.endTime | date:'HH:mm' }}</strong></p>
-          </div>
-
-          <div class="info-item">
-            <label>Garage</label>
-            <p><strong>{{ appointment.garageName }}</strong></p>
-          </div>
-
-          <div class="info-item">
-            <label>Service</label>
-            <p><strong>{{ appointment.serviceName }}</strong></p>
-          </div>
-
-          @if (appointment.vehicleInfo) {
-            <div class="info-item full-width">
-              <label>Véhicule</label>
-              <p><strong>{{ appointment.vehicleInfo }}</strong></p>
-            </div>
-          }
-
-          @if (appointment.description) {
-            <div class="info-item full-width">
-              <label>Description</label>
-              <p>{{ appointment.description }}</p>
-            </div>
-          }
-
-          @if (appointment.notes) {
-            <div class="info-item full-width">
-              <label>Notes du garage</label>
-              <p class="notes">{{ appointment.notes }}</p>
-            </div>
-          }
-        </div>
-      </div>
-    </div>
-
-    @if (appointment.linkedRepairOrderId) {
-      <div class="card">
-        <div class="card-header">
-          <h2>Ordre de réparation associé</h2>
-        </div>
-        <div class="card-body">
-          <p>Ce rendez-vous est lié à l'ordre de réparation <strong>{{ appointment.linkedRepairOrderNumber }}</strong></p>
-          <a [routerLink]="['/mon-espace/reparations', appointment.linkedRepairOrderId]" class="btn btn-primary">
-            Voir l'ordre de réparation
-          </a>
-        </div>
-      </div>
+    @if (appointment && canCancel()) {
+      <button class="btn btn-sm btn-danger" (click)="openCancelModal()" style="margin-left:auto;flex-shrink:0;">Annuler</button>
     }
+    @if (appointment && getCancellationBlockedReason()) {
+      <span class="cp-cancel-blocked">{{ getCancellationBlockedReason() }}</span>
+    }
+  </div>
 
-    <!-- Discussion section -->
+  @if (loading) {
+    <div class="loading"><div class="spinner"></div> Chargement...</div>
+  }
+
+  @if (error) {
     <div class="card">
-      <div class="card-header">
-        <h2>Discussion</h2>
+      <div class="empty-state">
+        <p class="text-muted">{{ error }}</p>
+        <button class="btn btn-primary btn-sm" (click)="backToList()">Retour à la liste</button>
       </div>
-      <div class="card-body">
-        @if (loadingMessages) {
-          <div class="loading-messages">Chargement des messages...</div>
-        } @else {
-          <div class="messages-container">
-            @if (messages.length === 0) {
-              <p class="no-messages">Aucun message pour le moment. Posez vos questions au garage !</p>
-            } @else {
-              @for (msg of messages; track msg.id) {
-                <div class="message" [class.message-client]="msg.sender === 'CLIENT'" [class.message-garage]="msg.sender === 'GARAGE'">
-                  <div class="message-header">
-                    <strong>{{ msg.senderName }}</strong>
-                    <span class="message-time">{{ msg.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+    </div>
+  }
+
+  @if (!loading && !error && appointment) {
+    <div class="cp-detail-stack">
+
+      <!-- Workflow -->
+      <div class="card cp-workflow-card">
+        <div class="cp-workflow-stepper">
+          @for (step of getWorkflowSteps(); track step.label) {
+            <div class="cp-workflow-step" [class.done]="step.done" [class.active]="step.active">{{ step.label }}</div>
+          }
+        </div>
+        <div class="cp-doc-links">
+          <span class="cp-doc-pill active">RDV</span>
+          @if (appointment.linkedQuoteId) {
+            <a [routerLink]="['/mon-espace/devis', appointment.linkedQuoteId]" class="cp-doc-pill">Devis {{ appointment.linkedQuoteNumber || '' }}</a>
+          }
+          @if (appointment.linkedRepairOrderId) {
+            <a [routerLink]="['/mon-espace/reparations', appointment.linkedRepairOrderId]" class="cp-doc-pill">OR {{ appointment.linkedRepairOrderNumber || '' }}</a>
+          }
+          @if (appointment.linkedInvoiceId) {
+            <a [routerLink]="['/mon-espace/factures', appointment.linkedInvoiceId]" class="cp-doc-pill">Facture {{ appointment.linkedInvoiceNumber || '' }}</a>
+          }
+        </div>
+      </div>
+
+      <!-- Informations générales -->
+      <div class="card">
+        <div class="cp-card-header">
+          <h2>Informations générales</h2>
+          <span class="badge badge-{{ appointment.status }}">{{ getStatusLabel(appointment.status) }}</span>
+        </div>
+        <div class="cp-card-body">
+          <div class="cp-info-grid">
+            <div class="cp-info-item">
+              <label>Date</label>
+              <p>{{ appointment.appointmentDate | date:'fullDate':'':'fr' }}</p>
+            </div>
+            <div class="cp-info-item">
+              <label>Heure</label>
+              <p>{{ appointment.startTime | date:'HH:mm' }} – {{ appointment.endTime | date:'HH:mm' }}</p>
+            </div>
+            <div class="cp-info-item">
+              <label>Garage</label>
+              <p>{{ appointment.garageName }}</p>
+            </div>
+            <div class="cp-info-item">
+              <label>Service</label>
+              <p>{{ appointment.serviceName }}</p>
+            </div>
+            @if (appointment.vehicleInfo) {
+              <div class="cp-info-item full-width">
+                <label>Véhicule</label>
+                <p>{{ appointment.vehicleInfo }}</p>
+              </div>
+            }
+            @if (appointment.description) {
+              <div class="cp-info-item full-width">
+                <label>Description</label>
+                <p>{{ appointment.description }}</p>
+              </div>
+            }
+            @if (appointment.notes) {
+              <div class="cp-info-item full-width">
+                <label>Notes du garage</label>
+                <p class="cp-notes-text">{{ appointment.notes }}</p>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Ordre de réparation lié -->
+      @if (appointment.linkedRepairOrderId) {
+        <div class="card">
+          <div class="cp-card-header">
+            <h2>Ordre de réparation associé</h2>
+          </div>
+          <div class="cp-card-body">
+            <p class="text-muted" style="margin-bottom:var(--sp-3);">Ce rendez-vous est lié à l'ordre de réparation <strong class="mono">{{ appointment.linkedRepairOrderNumber }}</strong></p>
+            <a [routerLink]="['/mon-espace/reparations', appointment.linkedRepairOrderId]" class="btn btn-primary btn-sm">
+              Voir l'ordre de réparation
+            </a>
+          </div>
+        </div>
+      }
+
+      <!-- Discussion -->
+      <div class="card">
+        <div class="cp-card-header">
+          <h2>Discussion avec le garage</h2>
+        </div>
+        <div class="cp-card-body">
+          @if (loadingMessages) {
+            <div class="loading"><div class="spinner spinner-sm"></div> Chargement des messages...</div>
+          } @else {
+            <div class="cp-messages-container">
+              @if (messages.length === 0) {
+                <p class="cp-no-messages">Aucun message pour le moment. Posez vos questions au garage !</p>
+              } @else {
+                @for (msg of messages; track msg.id) {
+                  <div class="cp-message" [class.cp-msg-client]="msg.sender === 'CLIENT'" [class.cp-msg-garage]="msg.sender === 'GARAGE'">
+                    <div class="cp-msg-header">
+                      <strong>{{ msg.senderName }}</strong>
+                      <span class="cp-msg-time">{{ msg.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+                    </div>
+                    <div class="cp-msg-body">{{ msg.message }}</div>
                   </div>
-                  <div class="message-content">{{ msg.message }}</div>
-                </div>
+                }
+              }
+            </div>
+
+            <div class="cp-message-form">
+              <textarea
+                class="form-control"
+                placeholder="Votre message..."
+                [(ngModel)]="newMessage"
+                rows="3"
+                [disabled]="sendingMessage"></textarea>
+              <button
+                class="btn btn-primary btn-sm"
+                (click)="sendMessage()"
+                [disabled]="!newMessage.trim() || sendingMessage">
+                {{ sendingMessage ? 'Envoi...' : 'Envoyer le message' }}
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Annulation réussie -->
+      @if (cancelSuccess) {
+        <div class="card cp-cancel-success">
+          <div class="alert alert-success">
+            <strong>Rendez-vous annulé avec succès.</strong>
+            @if (suggestedSlots.length > 0) {
+              <p style="margin-top:var(--sp-2);">Des créneaux alternatifs ont été envoyés par email :</p>
+              <ul style="margin-top:var(--sp-1);padding-left:var(--sp-5);">
+                @for (slot of suggestedSlots; track slot) {
+                  <li>{{ slot }}</li>
+                }
+              </ul>
+              @if (bookingUrl) {
+                <a [href]="bookingUrl" class="btn btn-primary btn-sm" style="margin-top:var(--sp-3);display:inline-flex;">
+                  Reprendre rendez-vous
+                </a>
               }
             }
           </div>
+        </div>
+      }
 
-          <div class="message-form">
-            <textarea
-              class="form-control"
-              placeholder="Votre message..."
-              [(ngModel)]="newMessage"
-              rows="3"
-              [disabled]="sendingMessage"></textarea>
-            <button
-              class="btn btn-primary"
-              (click)="sendMessage()"
-              [disabled]="!newMessage.trim() || sendingMessage">
-              {{ sendingMessage ? 'Envoi...' : 'Envoyer' }}
-            </button>
-          </div>
-        }
-      </div>
-    </div>
+    </div><!-- /.cp-detail-stack -->
+  }
 
-    <!-- Cancel success banner -->
-    @if (cancelSuccess) {
-      <div class="card success-banner" style="background:#ECFDF5;border-color:#6EE7B7;padding:16px;">
-        <p><i class="fas fa-check-circle" style="color:#059669;margin-right:8px;"></i><strong>Rendez-vous annulé avec succès.</strong></p>
-        @if (suggestedSlots.length > 0) {
-          <p style="margin-top:8px;">Des créneaux alternatifs ont été envoyés par email :</p>
-          <ul style="margin-top:4px;padding-left:20px;">
-            @for (slot of suggestedSlots; track slot) {
-              <li>{{ slot }}</li>
-            }
-          </ul>
-          @if (bookingUrl) {
-            <a [href]="bookingUrl" class="btn btn-primary" style="margin-top:12px;display:inline-block;">
-              Reprendre rendez-vous
-            </a>
-          }
-        }
-      </div>
-    }
-  </div>
-}
+</div><!-- /.cp-detail-page -->
 
-</div><!-- /.detail-page -->
-
-<!-- Cancel confirmation modal -->
+<!-- Modal d'annulation -->
 @if (showCancelModal) {
-  <div class="modal-overlay" (click)="closeCancelModal()" style="position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:1000;">
-    <div class="modal-dialog" (click)="$event.stopPropagation()" style="background:#fff;border-radius:12px;padding:24px;max-width:480px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.2);">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-        <h3 style="margin:0;">Annuler le rendez-vous</h3>
-        <button (click)="closeCancelModal()" style="background:none;border:none;cursor:pointer;font-size:24px;color:#6B7280;">×</button>
+  <div class="cp-modal-overlay" (click)="closeCancelModal()">
+    <div class="cp-modal-dialog" (click)="$event.stopPropagation()">
+      <div class="cp-modal-head">
+        <h3>Annuler le rendez-vous</h3>
+        <button class="cp-modal-close" (click)="closeCancelModal()">×</button>
       </div>
       <p>Êtes-vous sûr de vouloir annuler ce rendez-vous ? Le garage sera notifié.</p>
-      <div style="margin-top:16px;">
-        <label style="display:block;margin-bottom:6px;font-weight:500;">Motif <span style="color:#9CA3AF;">(optionnel)</span></label>
+      <div class="form-group">
+        <label class="cp-reason-label">Motif <span class="cp-optional">(optionnel)</span></label>
         <textarea
           class="form-control"
           [(ngModel)]="cancelReason"
           placeholder="Indisponibilité, raison personnelle..."
-          rows="3"
-          style="width:100%;padding:8px;border:1px solid #E5E7EB;border-radius:8px;"></textarea>
+          rows="3"></textarea>
       </div>
       @if (cancelError) {
-        <p style="color:#EF4444;margin-top:8px;">{{ cancelError }}</p>
+        <div class="cp-cancel-error">{{ cancelError }}</div>
       }
-      <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:20px;">
+      <div class="cp-modal-actions">
         <button class="btn btn-ghost" (click)="closeCancelModal()" [disabled]="cancelling">Conserver</button>
         <button class="btn btn-danger" (click)="confirmCancel()" [disabled]="cancelling">
           {{ cancelling ? 'Annulation...' : 'Confirmer l\'annulation' }}

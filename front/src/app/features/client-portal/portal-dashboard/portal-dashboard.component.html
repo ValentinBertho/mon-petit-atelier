@@ -3,118 +3,162 @@
 }
 
 @if (!loading && dashboard) {
-  <div class="page-header">
-    <h1>Bienvenue sur votre espace client</h1>
-    @if (dashboard.garage) {
-      <p class="subtitle">{{ dashboard.garage.name }}</p>
+  <!-- Welcome section -->
+  <div class="cp-welcome">
+    <div class="cp-welcome-greeting">
+      <div class="cp-avatar">{{ userInitials }}</div>
+      <div class="cp-hello-text">
+        <span class="cp-hello-label">Mon espace</span>
+        <span class="cp-hello-name">Bonjour {{ currentUser?.firstName }} !</span>
+        @if (dashboard.garage) {
+          <span class="cp-hello-garage">{{ dashboard.garage.name }}</span>
+        }
+      </div>
+    </div>
+    @if (dashboard.garage?.slug) {
+      <div class="cp-welcome-cta">
+        <a [routerLink]="['/garage', dashboard.garage.slug, 'book']" class="btn btn-primary btn-sm">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          Prendre RDV
+        </a>
+      </div>
     }
   </div>
 
-  <!-- Proactive alerts -->
+  <!-- Alerts -->
   @if (getAlerts().length > 0) {
-    <div class="alerts-section">
+    <div class="cp-alerts">
       @for (alert of getAlerts(); track alert.message) {
-        <div class="alert-banner" [class.alert-urgent]="alert.type === 'urgent'" [class.alert-info]="alert.type === 'info'">
-          <span class="alert-icon">{{ alert.icon }}</span>
-          <span class="alert-message">{{ alert.message }}</span>
+        <a
+          class="cp-alert"
+          [class.cp-alert-urgent]="alert.type === 'urgent'"
+          [class.cp-alert-info]="alert.type === 'info'"
+          [routerLink]="alert.link || null">
+          <span class="cp-alert-icon">{{ alert.icon }}</span>
+          <span class="cp-alert-message">{{ alert.message }}</span>
           @if (alert.link) {
-            <a [routerLink]="alert.link" class="alert-action">Voir →</a>
+            <span class="cp-alert-link">Voir →</span>
           }
-        </div>
+        </a>
       }
     </div>
   }
 
-  <!-- Stats -->
-  <div class="stats-grid">
-    <a routerLink="/mon-espace/vehicules" class="stat-card stat-card-link">
-      <div class="stat-number">{{ dashboard.vehicleCount }}</div>
-      <div class="stat-label">Vehicule(s)</div>
-    </a>
-    <a routerLink="/mon-espace/rendez-vous" class="stat-card stat-card-link">
-      <div class="stat-number">{{ dashboard.appointmentCount }}</div>
-      <div class="stat-label">Rendez-vous</div>
-    </a>
-    <a routerLink="/mon-espace/reparations" class="stat-card stat-card-link">
-      <div class="stat-number">{{ dashboard.repairOrderCount }}</div>
-      <div class="stat-label">Reparation(s)</div>
-    </a>
-    <a routerLink="/mon-espace/factures" class="stat-card stat-card-link">
-      <div class="stat-number">{{ dashboard.invoiceCount }}</div>
-      <div class="stat-label">Facture(s)</div>
-    </a>
+  <!-- Hero stats dark card -->
+  <div class="cp-stats-hero">
+    <span class="cp-stats-hero-label">Vue d'ensemble</span>
+    <div class="cp-stats-grid">
+      <a routerLink="/mon-espace/vehicules" class="cp-stat-tile">
+        <span class="cp-stat-number">{{ dashboard.vehicleCount }}</span>
+        <span class="cp-stat-label">Véhicule(s)</span>
+      </a>
+      <a routerLink="/mon-espace/rendez-vous" class="cp-stat-tile">
+        <span class="cp-stat-number">{{ dashboard.appointmentCount }}</span>
+        <span class="cp-stat-label">Rendez-vous</span>
+      </a>
+      <a routerLink="/mon-espace/reparations" class="cp-stat-tile">
+        <span class="cp-stat-number">{{ dashboard.repairOrderCount }}</span>
+        <span class="cp-stat-label">Réparation(s)</span>
+      </a>
+      <a routerLink="/mon-espace/factures" class="cp-stat-tile">
+        <span class="cp-stat-number">{{ dashboard.invoiceCount }}</span>
+        <span class="cp-stat-label">Facture(s)</span>
+      </a>
+    </div>
   </div>
 
-  <div class="dashboard-grid">
+  <!-- Sections grid -->
+  <div class="cp-sections-grid">
+
     <!-- Upcoming appointments -->
-    <div class="card">
-      <div class="card-header">
+    <div class="cp-section-card">
+      <div class="cp-section-head">
         <h3>Prochains rendez-vous</h3>
-        <a routerLink="/mon-espace/rendez-vous" class="link-sm">Voir tout</a>
+        <a routerLink="/mon-espace/rendez-vous" class="btn btn-ghost btn-sm">Voir tout</a>
       </div>
       @if (dashboard.upcomingAppointments?.length > 0) {
         @for (apt of dashboard.upcomingAppointments; track apt.id) {
-          <a [routerLink]="['/mon-espace/rendez-vous', apt.id]" class="list-item clickable">
-            <div class="list-item-main">
-              <span class="list-item-title">{{ apt.serviceName }}</span>
-              <span class="list-item-sub">{{ apt.startTime | date:'dd/MM/yyyy HH:mm' }} - {{ apt.vehicleInfo }}</span>
+          <a [routerLink]="['/mon-espace/rendez-vous', apt.id]" class="cp-list-item">
+            <div class="cp-item-date-badge">
+              <span class="cp-date-day">{{ apt.startTime | date:'dd' }}</span>
+              <span class="cp-date-month">{{ apt.startTime | date:'MMM' }}</span>
             </div>
-            <span class="badge badge-{{ apt.status }}">{{ statusLabels[apt.status] || apt.status }}</span>
+            <div class="cp-item-content">
+              <span class="cp-item-title">{{ apt.serviceName }}</span>
+              <span class="cp-item-sub">{{ apt.vehicleInfo }} · {{ apt.startTime | date:'HH:mm' }}</span>
+            </div>
+            <div class="cp-item-right">
+              <span class="badge badge-{{ apt.status }}">{{ statusLabels[apt.status] || apt.status }}</span>
+            </div>
+            <span class="cp-item-chevron">
+              <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </span>
           </a>
         }
       } @else {
-        <p class="empty-text">Aucun rendez-vous a venir</p>
+        <div class="cp-empty-msg">Aucun rendez-vous à venir</div>
       }
       @if (dashboard.garage?.slug) {
-        <div class="card-action">
+        <div class="cp-book-cta">
           <a [routerLink]="['/garage', dashboard.garage.slug, 'book']" class="btn btn-primary btn-sm">Prendre rendez-vous</a>
         </div>
       }
     </div>
 
     <!-- Active repairs -->
-    <div class="card">
-      <div class="card-header">
-        <h3>Reparations en cours</h3>
-        <a routerLink="/mon-espace/reparations" class="link-sm">Voir tout</a>
+    <div class="cp-section-card">
+      <div class="cp-section-head">
+        <h3>Réparations en cours</h3>
+        <a routerLink="/mon-espace/reparations" class="btn btn-ghost btn-sm">Voir tout</a>
       </div>
       @if (dashboard.activeRepairOrders?.length > 0) {
         @for (ro of dashboard.activeRepairOrders; track ro.id) {
-          <a [routerLink]="['/mon-espace/reparations', ro.id]" class="list-item clickable">
-            <div class="list-item-main">
-              <span class="list-item-title">{{ ro.orderNumber }}</span>
-              <span class="list-item-sub">{{ ro.description }}</span>
+          <a [routerLink]="['/mon-espace/reparations', ro.id]" class="cp-list-item">
+            <div class="cp-item-content">
+              <span class="cp-item-title">{{ ro.orderNumber }}</span>
+              <span class="cp-item-sub">{{ ro.description || ro.vehicleInfo || '—' }}</span>
             </div>
-            <span class="badge badge-{{ ro.status }}">{{ statusLabels[ro.status] || ro.status }}</span>
+            <div class="cp-item-right">
+              <span class="badge badge-{{ ro.status }}">{{ statusLabels[ro.status] || ro.status }}</span>
+            </div>
+            <span class="cp-item-chevron">
+              <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </span>
           </a>
         }
       } @else {
-        <p class="empty-text">Aucune reparation en cours</p>
+        <div class="cp-empty-msg">Aucune réparation en cours</div>
       }
     </div>
 
-    <!-- Unpaid invoices -->
-    <div class="card">
-      <div class="card-header">
+    <!-- Unpaid invoices — full width -->
+    <div class="cp-section-card cp-section-full">
+      <div class="cp-section-head">
         <h3>Factures en attente</h3>
-        <a routerLink="/mon-espace/factures" class="link-sm">Voir tout</a>
+        <a routerLink="/mon-espace/factures" class="btn btn-ghost btn-sm">Voir tout</a>
       </div>
       @if (dashboard.unpaidInvoices?.length > 0) {
         @for (inv of dashboard.unpaidInvoices; track inv.id) {
-          <a [routerLink]="['/mon-espace/factures', inv.id]" class="list-item clickable">
-            <div class="list-item-main">
-              <span class="list-item-title">{{ inv.invoiceNumber }}</span>
-              <span class="list-item-sub">Echeance : {{ inv.dueDate | date:'dd/MM/yyyy' }}</span>
+          <a [routerLink]="['/mon-espace/factures', inv.id]" class="cp-list-item">
+            <div class="cp-item-content">
+              <span class="cp-item-title">{{ inv.invoiceNumber }}</span>
+              <span class="cp-item-sub">Échéance : {{ inv.dueDate | date:'dd/MM/yyyy' }}</span>
             </div>
-            <div class="list-item-right">
-              <span class="amount">{{ inv.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</span>
+            <div class="cp-item-right">
+              <span class="cp-amount">{{ inv.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</span>
               <span class="badge badge-{{ inv.status }}">{{ statusLabels[inv.status] || inv.status }}</span>
             </div>
+            <span class="cp-item-chevron">
+              <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </span>
           </a>
         }
       } @else {
-        <p class="empty-text">Toutes vos factures sont a jour</p>
+        <div class="cp-empty-msg">Toutes vos factures sont à jour</div>
       }
     </div>
+
   </div>
 }

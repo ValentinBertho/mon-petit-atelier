@@ -1,6 +1,8 @@
 <div class="page-header">
-  <h1>Mes réparations</h1>
-  <p class="subtitle">Suivez l'état de vos réparations en cours</p>
+  <div>
+    <h1>Mes réparations</h1>
+    <p class="subtitle">Suivez l'état de vos réparations en cours</p>
+  </div>
 </div>
 
 <!-- Status filter tabs -->
@@ -17,14 +19,12 @@
 </div>
 
 <!-- Search bar -->
-<div class="search-bar">
-  <div class="search-input">
-    <input
-      type="text"
-      class="form-control"
-      placeholder="Rechercher par numéro, véhicule ou description..."
-      [(ngModel)]="searchQuery" />
-  </div>
+<div class="cp-search">
+  <input
+    type="text"
+    class="form-control"
+    placeholder="Rechercher par numéro, véhicule ou description..."
+    [(ngModel)]="searchQuery" />
 </div>
 
 @if (loading) {
@@ -34,25 +34,25 @@
 @if (!loading) {
   @if (filteredOrders.length > 0) {
 
-    <!-- ── Mobile card list (< 768 px) ─────────────────────────────── -->
-    <div class="pro-list-mobile">
+    <!-- Mobile card list -->
+    <div class="cp-ro-list-mobile">
       @for (ro of filteredOrders; track ro.id) {
-        <a [routerLink]="['/mon-espace/reparations', ro.id]" class="pro-card">
-          <div class="pro-card-top">
-            <span class="pro-number">{{ ro.orderNumber }}</span>
-            <span [class]="getStatusBadgeClass(ro.status)">{{ statusLabels[ro.status] || ro.status }}</span>
+        <a [routerLink]="['/mon-espace/reparations', ro.id]" class="cp-ro-card">
+          <div class="cp-ro-card-top">
+            <span class="cp-ro-number">{{ ro.orderNumber }}</span>
+            <span class="badge badge-{{ ro.status }}">{{ statusLabels[ro.status] || ro.status }}</span>
           </div>
-          <div class="pro-vehicle">{{ ro.vehicleInfo || '—' }}</div>
-          <div class="pro-card-meta">
-            <span class="pro-date">{{ ro.createdAt | date:'dd/MM/yyyy' }}</span>
-            <span class="pro-amount">{{ ro.totalAmount | currency:'EUR':'symbol':'1.2-2' }}</span>
+          <div class="cp-ro-vehicle">{{ ro.vehicleInfo || '—' }}</div>
+          <div class="cp-ro-card-meta">
+            <span>{{ ro.createdAt | date:'dd/MM/yyyy' }}</span>
+            <span class="cp-ro-amount">{{ ro.totalAmount | currency:'EUR':'symbol':'1.2-2' }}</span>
           </div>
         </a>
       }
     </div>
 
-    <!-- ── Desktop table (≥ 768 px) ────────────────────────────────── -->
-    <div class="pro-list-desktop">
+    <!-- Desktop table -->
+    <div class="cp-ro-list-desktop">
       <div class="table-container">
         <table>
           <thead>
@@ -63,22 +63,20 @@
               <th>Véhicule</th>
               <th class="text-right">Montant</th>
               <th>Date</th>
-              <th>Actions</th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
             @for (ro of filteredOrders; track ro.id) {
               <tr>
-                <td><a [routerLink]="['/mon-espace/reparations', ro.id]" class="order-link">{{ ro.orderNumber }}</a></td>
-                <td><span [class]="getStatusBadgeClass(ro.status)">{{ statusLabels[ro.status] || ro.status }}</span></td>
-                <td>{{ ro.description || '-' }}</td>
-                <td class="text-secondary">{{ ro.vehicleInfo }}</td>
-                <td class="text-right font-semibold">{{ ro.totalAmount | currency:'EUR':'symbol':'1.2-2' }}</td>
-                <td class="text-secondary">{{ ro.createdAt | date:'dd/MM/yyyy' }}</td>
+                <td><a [routerLink]="['/mon-espace/reparations', ro.id]" class="cp-order-link">{{ ro.orderNumber }}</a></td>
+                <td><span class="badge badge-{{ ro.status }}">{{ statusLabels[ro.status] || ro.status }}</span></td>
+                <td>{{ ro.description || '—' }}</td>
+                <td class="text-muted">{{ ro.vehicleInfo }}</td>
+                <td class="text-right font-semibold mono">{{ ro.totalAmount | currency:'EUR':'symbol':'1.2-2' }}</td>
+                <td class="text-muted">{{ ro.createdAt | date:'dd/MM/yyyy' }}</td>
                 <td>
-                  <div class="actions-cell">
-                    <a [routerLink]="['/mon-espace/reparations', ro.id]" class="btn btn-sm btn-ghost">Voir</a>
-                  </div>
+                  <a [routerLink]="['/mon-espace/reparations', ro.id]" class="btn btn-sm btn-ghost">Voir</a>
                 </td>
               </tr>
             }
@@ -86,17 +84,21 @@
         </table>
       </div>
     </div>
+
   } @else {
-    <div class="card">
-      <div class="empty-state">
-        <h3>Aucune réparation</h3>
-        @if (activeFilter !== 'ALL' || searchQuery) {
-          <p>Aucun résultat pour les filtres sélectionnés.</p>
-          <button class="btn btn-secondary" (click)="activeFilter = 'ALL'; searchQuery = ''">Réinitialiser les filtres</button>
-        } @else {
-          <p>Vos réparations apparaîtront ici.</p>
-        }
+    <div class="empty-state">
+      <div class="empty-state-icon">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+        </svg>
       </div>
+      <h3>Aucune réparation</h3>
+      @if (activeFilter !== 'ALL' || searchQuery) {
+        <p>Aucun résultat pour les filtres sélectionnés.</p>
+        <button class="btn btn-ghost btn-sm" (click)="activeFilter = 'ALL'; searchQuery = ''">Réinitialiser les filtres</button>
+      } @else {
+        <p>Vos réparations apparaîtront ici.</p>
+      }
     </div>
   }
 }

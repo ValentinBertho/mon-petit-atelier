@@ -1,150 +1,156 @@
-<div class="profile-page">
-<div class="af-header">
-  <a routerLink="/mon-espace" class="af-back" aria-label="Retour">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-  </a>
-  <div class="af-title">
-    <h1>Mon profil</h1>
+<div class="cp-profile-page">
+
+  <div class="cp-profile-header">
+    <a routerLink="/mon-espace" class="cp-back-link" aria-label="Retour">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </a>
+    <h1 class="cp-profile-title">Mon profil</h1>
+    @if (!editing) {
+      <button class="btn btn-sm btn-primary" (click)="startEdit()">Modifier</button>
+    }
   </div>
-  @if (!editing) {
-    <button class="btn btn-sm btn-primary" (click)="startEdit()" style="margin-left:auto;flex-shrink:0;">Modifier</button>
+
+  @if (loading) {
+    <app-spinner [center]="true" message="Chargement..."></app-spinner>
+  }
+
+  @if (!loading && profile) {
+
+    <!-- Info card -->
+    <div class="card cp-profile-card">
+      @if (!editing) {
+        <div class="cp-profile-grid">
+          <div class="cp-profile-field">
+            <span class="cp-field-label">Prénom</span>
+            <span class="cp-field-value">{{ profile.firstName }}</span>
+          </div>
+          <div class="cp-profile-field">
+            <span class="cp-field-label">Nom</span>
+            <span class="cp-field-value">{{ profile.lastName }}</span>
+          </div>
+          <div class="cp-profile-field">
+            <span class="cp-field-label">Email</span>
+            <span class="cp-field-value">{{ profile.email }}</span>
+          </div>
+          <div class="cp-profile-field">
+            <span class="cp-field-label">Téléphone</span>
+            <span class="cp-field-value">{{ profile.phone || '—' }}</span>
+          </div>
+          <div class="cp-profile-field">
+            <span class="cp-field-label">Adresse</span>
+            <span class="cp-field-value">{{ profile.addressLine1 || '—' }}</span>
+          </div>
+          <div class="cp-profile-field">
+            <span class="cp-field-label">Code postal</span>
+            <span class="cp-field-value">{{ profile.zipCode || '—' }}</span>
+          </div>
+          <div class="cp-profile-field">
+            <span class="cp-field-label">Ville</span>
+            <span class="cp-field-value">{{ profile.city || '—' }}</span>
+          </div>
+        </div>
+      } @else {
+        <form (ngSubmit)="saveProfile()" class="cp-edit-form">
+          <div class="cp-form-grid">
+            <div class="form-group">
+              <label class="form-label">Téléphone</label>
+              <input type="text" class="form-control" [(ngModel)]="editData.phone" name="phone">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Adresse</label>
+              <input type="text" class="form-control" [(ngModel)]="editData.addressLine1" name="addressLine1">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Code postal</label>
+              <input type="text" class="form-control" [(ngModel)]="editData.zipCode" name="zipCode">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Ville</label>
+              <input type="text" class="form-control" [(ngModel)]="editData.city" name="city">
+            </div>
+          </div>
+          <div class="cp-form-actions">
+            <button type="submit" class="btn btn-primary" [disabled]="saving">
+              {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+            </button>
+            <button type="button" class="btn btn-ghost" (click)="cancelEdit()">Annuler</button>
+          </div>
+        </form>
+      }
+    </div>
+
+    <!-- Security card -->
+    <div class="card cp-profile-card">
+      <div class="cp-card-header">
+        <h3>Sécurité</h3>
+        @if (!changingPassword) {
+          <button class="btn btn-sm btn-ghost" (click)="startPasswordChange()">Changer le mot de passe</button>
+        }
+      </div>
+      @if (!changingPassword) {
+        <p class="cp-security-hint">Cliquez sur le bouton pour modifier votre mot de passe</p>
+      } @else {
+        <form (ngSubmit)="changePassword()" class="cp-password-form">
+          <div class="form-group">
+            <label class="form-label">Mot de passe actuel</label>
+            <input type="password" class="form-control" [(ngModel)]="passwordData.currentPassword" name="currentPassword" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nouveau mot de passe (min. 6 caractères)</label>
+            <input type="password" class="form-control" [(ngModel)]="passwordData.newPassword" name="newPassword" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirmer le nouveau mot de passe</label>
+            <input type="password" class="form-control" [(ngModel)]="passwordData.confirmPassword" name="confirmPassword" required>
+          </div>
+
+          @if (passwordError) {
+            <div class="alert alert-danger">{{ passwordError }}</div>
+          }
+          @if (passwordSuccess) {
+            <div class="alert alert-success">{{ passwordSuccess }}</div>
+          }
+
+          <div class="cp-form-actions">
+            <button type="submit" class="btn btn-primary" [disabled]="savingPassword">
+              {{ savingPassword ? 'Modification...' : 'Modifier le mot de passe' }}
+            </button>
+            <button type="button" class="btn btn-ghost" (click)="cancelPasswordChange()">Annuler</button>
+          </div>
+        </form>
+      }
+    </div>
+
+    <!-- Associated garages -->
+    @if (profile.garages && profile.garages.length > 0) {
+      <div class="card cp-profile-card">
+        <div class="cp-card-header">
+          <h3>Mes garages</h3>
+        </div>
+        @for (garage of profile.garages; track garage.id) {
+          <div class="cp-garage-row">
+            <div class="cp-profile-grid cp-garage-grid">
+              <div class="cp-profile-field">
+                <span class="cp-field-label">Nom</span>
+                <span class="cp-field-value">{{ garage.name }}</span>
+              </div>
+              <div class="cp-profile-field">
+                <span class="cp-field-label">Téléphone</span>
+                <span class="cp-field-value">{{ garage.phone }}</span>
+              </div>
+              <div class="cp-profile-field">
+                <span class="cp-field-label">Email</span>
+                <span class="cp-field-value">{{ garage.email }}</span>
+              </div>
+              <div class="cp-profile-field">
+                <span class="cp-field-label">Adresse</span>
+                <span class="cp-field-value">{{ garage.address }}, {{ garage.city }}</span>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
   }
 </div>
-
-@if (loading) {
-  <div class="loading"><div class="spinner"></div> Chargement...</div>
-}
-
-@if (!loading && profile) {
-  <div class="card">
-    @if (!editing) {
-      <div class="profile-grid">
-        <div class="profile-field">
-          <span class="label">Prenom</span>
-          <span class="value">{{ profile.firstName }}</span>
-        </div>
-        <div class="profile-field">
-          <span class="label">Nom</span>
-          <span class="value">{{ profile.lastName }}</span>
-        </div>
-        <div class="profile-field">
-          <span class="label">Email</span>
-          <span class="value">{{ profile.email }}</span>
-        </div>
-        <div class="profile-field">
-          <span class="label">Telephone</span>
-          <span class="value">{{ profile.phone || '-' }}</span>
-        </div>
-        <div class="profile-field">
-          <span class="label">Adresse</span>
-          <span class="value">{{ profile.addressLine1 || '-' }}</span>
-        </div>
-        <div class="profile-field">
-          <span class="label">Code postal</span>
-          <span class="value">{{ profile.zipCode || '-' }}</span>
-        </div>
-        <div class="profile-field">
-          <span class="label">Ville</span>
-          <span class="value">{{ profile.city || '-' }}</span>
-        </div>
-      </div>
-    } @else {
-      <form (ngSubmit)="saveProfile()">
-        <div class="form-grid">
-          <div class="form-group">
-            <label>Telephone</label>
-            <input type="text" [(ngModel)]="editData.phone" name="phone">
-          </div>
-          <div class="form-group">
-            <label>Adresse</label>
-            <input type="text" [(ngModel)]="editData.addressLine1" name="addressLine1">
-          </div>
-          <div class="form-group">
-            <label>Code postal</label>
-            <input type="text" [(ngModel)]="editData.zipCode" name="zipCode">
-          </div>
-          <div class="form-group">
-            <label>Ville</label>
-            <input type="text" [(ngModel)]="editData.city" name="city">
-          </div>
-        </div>
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary" [disabled]="saving">
-            {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
-          </button>
-          <button type="button" class="btn btn-ghost" (click)="cancelEdit()">Annuler</button>
-        </div>
-      </form>
-    }
-  </div>
-
-  <div class="card" style="margin-top: 16px;">
-    <div class="card-header">
-      <h3>Sécurité</h3>
-      @if (!changingPassword) {
-        <button class="btn btn-primary" (click)="startPasswordChange()">Changer le mot de passe</button>
-      }
-    </div>
-    @if (!changingPassword) {
-      <p style="padding: 16px; color: #666;">Cliquez sur le bouton pour modifier votre mot de passe</p>
-    } @else {
-      <form (ngSubmit)="changePassword()" style="padding: 16px;">
-        <div class="form-group">
-          <label>Mot de passe actuel</label>
-          <input type="password" [(ngModel)]="passwordData.currentPassword" name="currentPassword" class="form-control" required>
-        </div>
-        <div class="form-group">
-          <label>Nouveau mot de passe (min. 6 caractères)</label>
-          <input type="password" [(ngModel)]="passwordData.newPassword" name="newPassword" class="form-control" required>
-        </div>
-        <div class="form-group">
-          <label>Confirmer le nouveau mot de passe</label>
-          <input type="password" [(ngModel)]="passwordData.confirmPassword" name="confirmPassword" class="form-control" required>
-        </div>
-
-        @if (passwordError) {
-          <div class="alert alert-danger">{{ passwordError }}</div>
-        }
-        @if (passwordSuccess) {
-          <div class="alert alert-success">{{ passwordSuccess }}</div>
-        }
-
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary" [disabled]="savingPassword">
-            {{ savingPassword ? 'Modification...' : 'Modifier le mot de passe' }}
-          </button>
-          <button type="button" class="btn btn-ghost" (click)="cancelPasswordChange()">Annuler</button>
-        </div>
-      </form>
-    }
-  </div>
-
-  @if (profile.garages && profile.garages.length > 0) {
-    <div class="card" style="margin-top: 16px;">
-      <div class="card-header">
-        <h3>Mes garages</h3>
-      </div>
-      @for (garage of profile.garages; track garage.id) {
-        <div class="profile-grid" style="padding: 16px; border-bottom: 1px solid #eee;">
-          <div class="profile-field">
-            <span class="label">Nom</span>
-            <span class="value">{{ garage.name }}</span>
-          </div>
-          <div class="profile-field">
-            <span class="label">Telephone</span>
-            <span class="value">{{ garage.phone }}</span>
-          </div>
-          <div class="profile-field">
-            <span class="label">Email</span>
-            <span class="value">{{ garage.email }}</span>
-          </div>
-          <div class="profile-field">
-            <span class="label">Adresse</span>
-            <span class="value">{{ garage.address }}, {{ garage.city }}</span>
-          </div>
-        </div>
-      }
-    </div>
-  }
-}
-</div><!-- /.profile-page -->

@@ -1,6 +1,8 @@
 <div class="page-header">
-  <h1>Mes factures</h1>
-  <p class="subtitle">Consultez vos factures et suivez les paiements</p>
+  <div>
+    <h1>Mes factures</h1>
+    <p class="subtitle">Consultez vos factures et suivez les paiements</p>
+  </div>
 </div>
 
 <!-- Status filter tabs -->
@@ -17,14 +19,12 @@
 </div>
 
 <!-- Search bar -->
-<div class="search-bar">
-  <div class="search-input">
-    <input
-      type="text"
-      class="form-control"
-      placeholder="Rechercher par numero..."
-      [(ngModel)]="searchQuery" />
-  </div>
+<div class="cp-search">
+  <input
+    type="text"
+    class="form-control"
+    placeholder="Rechercher par numéro..."
+    [(ngModel)]="searchQuery" />
 </div>
 
 @if (loading) {
@@ -34,36 +34,36 @@
 @if (!loading) {
   @if (filteredInvoices.length > 0) {
 
-    <!-- ── Mobile card list (< 768 px) ─────────────────────────────── -->
-    <div class="pinv-list-mobile">
+    <!-- Mobile card list -->
+    <div class="cp-inv-list-mobile">
       @for (inv of filteredInvoices; track inv.id) {
-        <a [routerLink]="['/mon-espace/factures', inv.id]" class="pinv-card">
-          <div class="pinv-card-top">
-            <span class="pinv-number" [class.credit-note-link]="inv.type === 'CREDIT_NOTE'">{{ inv.invoiceNumber }}</span>
+        <a [routerLink]="['/mon-espace/factures', inv.id]" class="cp-inv-card">
+          <div class="cp-inv-card-top">
+            <span class="cp-inv-number" [class.cp-credit-note-link]="inv.type === 'CREDIT_NOTE'">{{ inv.invoiceNumber }}</span>
             @if (inv.type === 'CREDIT_NOTE') {
               <span class="badge badge-CREDIT_NOTE">Avoir</span>
             } @else {
-              <span [class]="getStatusBadgeClass(inv.status)">{{ statusLabels[inv.status] || inv.status }}</span>
+              <span class="badge badge-{{ inv.status }}">{{ statusLabels[inv.status] || inv.status }}</span>
             }
           </div>
-          <div class="pinv-card-meta">
-            <span class="pinv-dates">Éch. {{ inv.dueDate | date:'dd/MM/yyyy' }}</span>
-            <span class="pinv-amount">{{ inv.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</span>
+          <div class="cp-inv-card-meta">
+            <span>Éch. {{ inv.dueDate | date:'dd/MM/yyyy' }}</span>
+            <span class="cp-inv-amount">{{ inv.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</span>
           </div>
         </a>
       }
     </div>
 
-    <!-- ── Desktop table (≥ 768 px) ────────────────────────────────── -->
-    <div class="pinv-list-desktop">
+    <!-- Desktop table -->
+    <div class="cp-inv-list-desktop">
       <div class="table-container">
         <table>
           <thead>
             <tr>
-              <th>Numero</th>
+              <th>Numéro</th>
               <th>Type / Statut</th>
-              <th>Date emission</th>
-              <th>Echeance</th>
+              <th>Date émission</th>
+              <th>Échéance</th>
               <th class="text-right">Total HT</th>
               <th class="text-right">Total TTC</th>
               <th>Actions</th>
@@ -72,22 +72,26 @@
           <tbody>
             @for (inv of filteredInvoices; track inv.id) {
               <tr>
-                <td><a [routerLink]="['/mon-espace/factures', inv.id]" class="invoice-link" [class.credit-note-link]="inv.type === 'CREDIT_NOTE'">{{ inv.invoiceNumber }}</a></td>
+                <td>
+                  <a [routerLink]="['/mon-espace/factures', inv.id]"
+                     class="cp-invoice-link"
+                     [class.cp-credit-note-link]="inv.type === 'CREDIT_NOTE'">
+                    {{ inv.invoiceNumber }}
+                  </a>
+                </td>
                 <td>
                   @if (inv.type === 'CREDIT_NOTE') {
                     <span class="badge badge-CREDIT_NOTE">Avoir</span>
                   } @else {
-                    <span [class]="getStatusBadgeClass(inv.status)">{{ statusLabels[inv.status] || inv.status }}</span>
+                    <span class="badge badge-{{ inv.status }}">{{ statusLabels[inv.status] || inv.status }}</span>
                   }
                 </td>
-                <td class="text-secondary">{{ inv.issueDate | date:'dd/MM/yyyy' }}</td>
-                <td class="text-secondary">{{ inv.dueDate | date:'dd/MM/yyyy' }}</td>
-                <td class="text-right">{{ inv.totalHt | currency:'EUR':'symbol':'1.2-2' }}</td>
-                <td class="text-right font-semibold">{{ inv.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</td>
+                <td class="text-muted">{{ inv.issueDate | date:'dd/MM/yyyy' }}</td>
+                <td class="text-muted">{{ inv.dueDate | date:'dd/MM/yyyy' }}</td>
+                <td class="text-right mono">{{ inv.totalHt | currency:'EUR':'symbol':'1.2-2' }}</td>
+                <td class="text-right font-semibold mono">{{ inv.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</td>
                 <td>
-                  <div class="actions-cell">
-                    <a [routerLink]="['/mon-espace/factures', inv.id]" class="btn btn-sm btn-ghost">Voir</a>
-                  </div>
+                  <a [routerLink]="['/mon-espace/factures', inv.id]" class="btn btn-sm btn-ghost">Voir</a>
                 </td>
               </tr>
             }
@@ -95,17 +99,22 @@
         </table>
       </div>
     </div>
+
   } @else {
-    <div class="card">
-      <div class="empty-state">
-        <h3>Aucune facture</h3>
-        @if (activeFilter !== 'ALL' || searchQuery) {
-          <p>Aucun resultat pour les filtres selectionnes.</p>
-          <button class="btn btn-secondary" (click)="activeFilter = 'ALL'; searchQuery = ''">Reinitialiser les filtres</button>
-        } @else {
-          <p>Vous n'avez pas encore de factures.</p>
-        }
+    <div class="empty-state">
+      <div class="empty-state-icon">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="1" x2="12" y2="23"/>
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+        </svg>
       </div>
+      <h3>Aucune facture</h3>
+      @if (activeFilter !== 'ALL' || searchQuery) {
+        <p>Aucun résultat pour les filtres sélectionnés.</p>
+        <button class="btn btn-ghost btn-sm" (click)="activeFilter = 'ALL'; searchQuery = ''">Réinitialiser les filtres</button>
+      } @else {
+        <p>Vous n'avez pas encore de factures.</p>
+      }
     </div>
   }
 }

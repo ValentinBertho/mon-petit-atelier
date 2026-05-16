@@ -1,6 +1,8 @@
 <div class="page-header">
-  <h1>Mes devis</h1>
-  <p class="subtitle">Consultez vos devis et gérez leur statut</p>
+  <div>
+    <h1>Mes devis</h1>
+    <p class="subtitle">Consultez vos devis et gérez leur statut</p>
+  </div>
 </div>
 
 <!-- Status filter tabs -->
@@ -17,23 +19,23 @@
 </div>
 
 <!-- Search bar -->
-<div class="search-bar">
-  <div class="search-input">
-    <input
-      type="text"
-      class="form-control"
-      placeholder="Rechercher par numero ou vehicule..."
-      [(ngModel)]="searchQuery" />
-  </div>
+<div class="cp-search">
+  <input
+    type="text"
+    class="form-control"
+    placeholder="Rechercher par numéro ou véhicule..."
+    [(ngModel)]="searchQuery" />
 </div>
 
-
-<div class="card" style="margin-bottom:12px;">
+<!-- Demander un devis -->
+<div class="cp-quote-request">
   <h3>Demander un devis</h3>
-  <p class="text-sm text-secondary">Décrivez votre besoin, votre garage vous répondra avec un devis.</p>
-  <div class="assign-row">
-    <input class="form-control" [(ngModel)]="quoteRequestMessage" placeholder="Ex: bruit à l'avant droit + besoin d'un devis complet" />
-    <button class="btn btn-primary" (click)="requestQuote()" [disabled]="requestingQuote">{{ requestingQuote ? 'Envoi...' : 'Envoyer' }}</button>
+  <p>Décrivez votre besoin, votre garage vous répondra avec un devis.</p>
+  <div class="cp-assign-row">
+    <input class="form-control" [(ngModel)]="quoteRequestMessage" placeholder="Ex : bruit à l'avant droit + besoin d'un devis complet" />
+    <button class="btn btn-primary btn-sm" (click)="requestQuote()" [disabled]="requestingQuote">
+      {{ requestingQuote ? 'Envoi...' : 'Envoyer' }}
+    </button>
   </div>
 </div>
 
@@ -44,23 +46,23 @@
 @if (!loading) {
   @if (filteredQuotes.length > 0) {
 
-    <!-- ── Mobile card list (< 768 px) ─────────────────────────────── -->
-    <div class="pq-list-mobile">
+    <!-- Mobile card list -->
+    <div class="cp-q-list-mobile">
       @for (q of filteredQuotes; track q.id) {
-        <div class="pq-card">
-          <a [routerLink]="['/mon-espace/devis', q.id]" class="pq-card-main">
-            <div class="pq-card-top">
-              <span class="pq-number">{{ q.quoteNumber }}</span>
-              <span [class]="getStatusBadgeClass(q.status)">{{ statusLabels[q.status] || q.status }}</span>
+        <div class="cp-q-card">
+          <a [routerLink]="['/mon-espace/devis', q.id]" class="cp-q-card-main">
+            <div class="cp-q-card-top">
+              <span class="cp-q-number">{{ q.quoteNumber }}</span>
+              <span class="badge badge-{{ q.status }}">{{ statusLabels[q.status] || q.status }}</span>
             </div>
-            <div class="pq-vehicle">{{ q.vehicleInfo || '—' }}</div>
-            <div class="pq-card-meta">
-              <span class="pq-expiry">Val. {{ q.validUntil | date:'dd/MM/yyyy' }}</span>
-              <span class="pq-amount">{{ q.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</span>
+            <div class="cp-q-vehicle">{{ q.vehicleInfo || '—' }}</div>
+            <div class="cp-q-card-meta">
+              <span>Val. {{ q.validUntil | date:'dd/MM/yyyy' }}</span>
+              <span class="cp-q-amount">{{ q.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</span>
             </div>
           </a>
           @if (q.status === 'SENT') {
-            <div class="pq-card-actions">
+            <div class="cp-q-card-actions">
               <button class="btn btn-sm btn-success" (click)="acceptQuote(q.id)" [disabled]="updating[q.id]">Accepter</button>
               <button class="btn btn-sm btn-danger" (click)="refuseQuote(q.id)" [disabled]="updating[q.id]">Refuser</button>
             </div>
@@ -69,15 +71,15 @@
       }
     </div>
 
-    <!-- ── Desktop table (≥ 768 px) ────────────────────────────────── -->
-    <div class="pq-list-desktop">
+    <!-- Desktop table -->
+    <div class="cp-q-list-desktop">
       <div class="table-container">
         <table>
           <thead>
             <tr>
-              <th>Numero</th>
+              <th>Numéro</th>
               <th>Statut</th>
-              <th>Vehicule</th>
+              <th>Véhicule</th>
               <th>Valide jusqu'au</th>
               <th class="text-right">Total HT</th>
               <th class="text-right">Total TTC</th>
@@ -88,15 +90,15 @@
           <tbody>
             @for (q of filteredQuotes; track q.id) {
               <tr>
-                <td><a [routerLink]="['/mon-espace/devis', q.id]" class="quote-link">{{ q.quoteNumber }}</a></td>
-                <td><span [class]="getStatusBadgeClass(q.status)">{{ statusLabels[q.status] || q.status }}</span></td>
-                <td>{{ q.vehicleInfo || '-' }}</td>
-                <td class="text-secondary">{{ q.validUntil | date:'dd/MM/yyyy' }}</td>
-                <td class="text-right">{{ q.totalHt | currency:'EUR':'symbol':'1.2-2' }}</td>
-                <td class="text-right font-semibold">{{ q.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</td>
-                <td class="text-secondary">{{ q.createdAt | date:'dd/MM/yyyy' }}</td>
+                <td><a [routerLink]="['/mon-espace/devis', q.id]" class="cp-quote-link">{{ q.quoteNumber }}</a></td>
+                <td><span class="badge badge-{{ q.status }}">{{ statusLabels[q.status] || q.status }}</span></td>
+                <td>{{ q.vehicleInfo || '—' }}</td>
+                <td class="text-muted">{{ q.validUntil | date:'dd/MM/yyyy' }}</td>
+                <td class="text-right mono">{{ q.totalHt | currency:'EUR':'symbol':'1.2-2' }}</td>
+                <td class="text-right font-semibold mono">{{ q.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</td>
+                <td class="text-muted">{{ q.createdAt | date:'dd/MM/yyyy' }}</td>
                 <td>
-                  <div class="actions-cell">
+                  <div style="display:flex;gap:var(--sp-1);align-items:center;">
                     <a [routerLink]="['/mon-espace/devis', q.id]" class="btn btn-sm btn-ghost">Voir</a>
                     @if (q.status === 'SENT') {
                       <button class="btn btn-sm btn-success" (click)="acceptQuote(q.id)" [disabled]="updating[q.id]">Accepter</button>
@@ -110,17 +112,22 @@
         </table>
       </div>
     </div>
+
   } @else {
-    <div class="card">
-      <div class="empty-state">
-        <h3>Aucun devis</h3>
-        @if (activeFilter !== 'ALL' || searchQuery) {
-          <p>Aucun resultat pour les filtres selectionnes.</p>
-          <button class="btn btn-secondary" (click)="activeFilter = 'ALL'; searchQuery = ''">Reinitialiser les filtres</button>
-        } @else {
-          <p>Vous n'avez pas encore de devis.</p>
-        }
+    <div class="empty-state">
+      <div class="empty-state-icon">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
       </div>
+      <h3>Aucun devis</h3>
+      @if (activeFilter !== 'ALL' || searchQuery) {
+        <p>Aucun résultat pour les filtres sélectionnés.</p>
+        <button class="btn btn-ghost btn-sm" (click)="activeFilter = 'ALL'; searchQuery = ''">Réinitialiser les filtres</button>
+      } @else {
+        <p>Vous n'avez pas encore de devis.</p>
+      }
     </div>
   }
 }

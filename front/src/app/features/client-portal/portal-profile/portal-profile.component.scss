@@ -1,75 +1,142 @@
-.profile-page { max-width: 760px; margin: 0 auto; }
+// ---------------------------------------------------------------------------
+// Portal Profile — design system tokens only
+// ---------------------------------------------------------------------------
 
-.af-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 20px;
+.cp-profile-page {
+  max-width: 760px;
+  margin: 0 auto;
 }
 
-.af-back {
+// ── Page header ───────────────────────────────────────────────────────────────
+.cp-profile-header {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+
+.cp-back-link {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
-  border-radius: var(--radius-md);
-  background: var(--bg-raised);
-  border: 1.5px solid var(--border);
-  color: var(--text-secondary);
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  border-radius: var(--radius);
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  color: var(--ink-2);
   text-decoration: none;
-  transition: background var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+  transition: background var(--duration) var(--ease), color var(--duration) var(--ease);
   flex-shrink: 0;
 
-  svg { width: 18px; height: 18px; }
-  &:hover { background: var(--bg-sunken); color: var(--text); }
+  &:hover { background: var(--paper-sunk); color: var(--ink); }
 }
 
-.af-title h1 {
-  font-size: 1.375rem;
+.cp-profile-title {
+  flex: 1;
+  font-size: var(--text-xl);
   font-weight: 700;
-  color: var(--text);
-  letter-spacing: -0.03em;
-  line-height: 1.2;
+  color: var(--ink);
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
   margin: 0;
 }
 
-.profile-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr;
-  }
+// ── Profile card ──────────────────────────────────────────────────────────────
+.cp-profile-card {
+  padding: 0;
+  margin-bottom: var(--sp-4);
+  overflow: hidden;
 }
 
-.profile-field {
-  .label {
-    display: block;
-    font-size: 0.8rem;
-    color: var(--text-light, #64748b);
-    margin-bottom: 4px;
-  }
-  .value {
-    font-weight: 500;
-    font-size: 0.95rem;
-  }
-}
-
-.form-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-bottom: 16px;
-
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr;
-  }
-}
-
-.form-actions {
+.cp-card-header {
   display: flex;
-  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-4) var(--sp-5);
+  border-bottom: 1px solid var(--line);
+
+  h3 { margin: 0; font-size: var(--text-md); font-weight: 700; color: var(--ink); font-family: var(--font-display); }
+}
+
+// ── Profile grid ──────────────────────────────────────────────────────────────
+.cp-profile-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: var(--sp-4) var(--sp-5);
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cp-profile-field {
+  padding: var(--sp-2) 0;
+}
+
+.cp-field-label {
+  display: block;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-4);
+  margin-bottom: 3px;
+}
+
+.cp-field-value {
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+// ── Edit form ─────────────────────────────────────────────────────────────────
+.cp-edit-form {
+  padding: var(--sp-4) var(--sp-5);
+}
+
+.cp-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cp-form-actions {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+// ── Password form ─────────────────────────────────────────────────────────────
+.cp-security-hint {
+  padding: var(--sp-4) var(--sp-5);
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+  margin: 0;
+}
+
+.cp-password-form {
+  padding: var(--sp-4) var(--sp-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+
+  .cp-form-actions { margin-top: var(--sp-1); }
+}
+
+// ── Garage rows ───────────────────────────────────────────────────────────────
+.cp-garage-row {
+  border-bottom: 1px solid var(--line);
+  &:last-child { border-bottom: none; }
+}
+
+.cp-garage-grid {
+  padding: var(--sp-3) var(--sp-5);
+  gap: 0;
 }

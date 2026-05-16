@@ -1,6 +1,8 @@
-<div class="page-header">
-  <h1>Mes rendez-vous</h1>
-  <p class="subtitle">Consultez vos rendez-vous passés et à venir</p>
+<div class="cp-topbar">
+  <div>
+    <h1>Mes rendez-vous</h1>
+    <p class="subtitle">Consultez vos rendez-vous passés et à venir</p>
+  </div>
 </div>
 
 <!-- Status filter tabs -->
@@ -17,14 +19,12 @@
 </div>
 
 <!-- Search bar -->
-<div class="search-bar">
-  <div class="search-input">
-    <input
-      type="text"
-      class="form-control"
-      placeholder="Rechercher par service, véhicule ou notes..."
-      [(ngModel)]="searchQuery" />
-  </div>
+<div class="cp-search">
+  <input
+    type="text"
+    class="form-control"
+    placeholder="Rechercher par service, véhicule ou notes..."
+    [(ngModel)]="searchQuery" />
 </div>
 
 @if (loading) {
@@ -34,30 +34,35 @@
 @if (!loading) {
   @if (filteredAppointments.length > 0) {
 
-    <!-- ── Mobile card list (< 768 px) ─────────────────────────────── -->
-    <div class="papt-list-mobile">
+    <!-- Mobile card list (< 768px) -->
+    <div class="cp-apt-list-mobile">
       @for (a of filteredAppointments; track a.id) {
-        <a class="papt-card" (click)="viewAppointment(a.id)" style="cursor:pointer;">
-          <div class="papt-card-top">
-            <span class="papt-date">{{ a.startTime | date:'dd/MM/yyyy' }}</span>
-            <span [class]="getStatusBadgeClass(a.status)">{{ statusLabels[a.status] || a.status }}</span>
+        <div class="cp-apt-card" (click)="viewAppointment(a.id)">
+          <div class="cp-apt-card-top">
+            <div class="cp-apt-date-block">
+              <div class="cp-apt-date-badge">
+                <span class="cp-date-day">{{ a.startTime | date:'dd' }}</span>
+                <span class="cp-date-month">{{ a.startTime | date:'MMM' }}</span>
+              </div>
+              <span class="badge badge-{{ a.status }}">{{ statusLabels[a.status] || a.status }}</span>
+            </div>
           </div>
-          <div class="papt-service">{{ a.serviceName }}</div>
-          <div class="papt-meta">
-            <span class="papt-vehicle">{{ a.vehicleInfo || '' }}</span>
-            <span class="papt-time">{{ a.startTime | date:'HH:mm' }} - {{ a.endTime | date:'HH:mm' }}</span>
+          <div class="cp-apt-service">{{ a.serviceName }}</div>
+          <div class="cp-apt-meta">
+            <span class="cp-apt-vehicle">{{ a.vehicleInfo || '' }}</span>
+            <span class="cp-apt-time">{{ a.startTime | date:'HH:mm' }} – {{ a.endTime | date:'HH:mm' }}</span>
           </div>
-        </a>
+        </div>
       }
     </div>
 
-    <!-- ── Desktop table (≥ 768 px) ────────────────────────────────── -->
-    <div class="papt-list-desktop">
+    <!-- Desktop table (≥ 768px) -->
+    <div class="cp-apt-list-desktop cp-apt-table">
       <div class="table-container">
         <table>
           <thead>
             <tr>
-              <th>Date & Heure</th>
+              <th>Date &amp; Heure</th>
               <th>Statut</th>
               <th>Service</th>
               <th>Véhicule</th>
@@ -68,32 +73,36 @@
             @for (a of filteredAppointments; track a.id) {
               <tr class="clickable-row" (click)="viewAppointment(a.id)">
                 <td>
-                  <div class="date-cell">
-                    <span class="date-main">{{ a.startTime | date:'dd/MM/yyyy' }}</span>
-                    <span class="date-time">{{ a.startTime | date:'HH:mm' }} - {{ a.endTime | date:'HH:mm' }}</span>
+                  <div class="cp-date-cell">
+                    <span class="cp-date-main">{{ a.startTime | date:'dd/MM/yyyy' }}</span>
+                    <span class="cp-date-time">{{ a.startTime | date:'HH:mm' }} – {{ a.endTime | date:'HH:mm' }}</span>
                   </div>
                 </td>
-                <td><span [class]="getStatusBadgeClass(a.status)">{{ statusLabels[a.status] || a.status }}</span></td>
+                <td><span class="badge badge-{{ a.status }}">{{ statusLabels[a.status] || a.status }}</span></td>
                 <td class="font-semibold">{{ a.serviceName }}</td>
-                <td class="text-secondary">{{ a.vehicleInfo }}</td>
-                <td class="text-secondary">{{ a.clientNotes || '-' }}</td>
+                <td class="text-muted">{{ a.vehicleInfo }}</td>
+                <td class="text-muted">{{ a.clientNotes || '—' }}</td>
               </tr>
             }
           </tbody>
         </table>
       </div>
     </div>
+
   } @else {
-    <div class="card">
-      <div class="empty-state">
-        <h3>Aucun rendez-vous</h3>
-        @if (activeFilter !== 'ALL' || searchQuery) {
-          <p>Aucun résultat pour les filtres sélectionnés.</p>
-          <button class="btn btn-secondary" (click)="activeFilter = 'ALL'; searchQuery = ''">Réinitialiser les filtres</button>
-        } @else {
-          <p>Vous n'avez pas encore de rendez-vous.</p>
-        }
+    <div class="empty-state">
+      <div class="empty-state-icon">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
       </div>
+      <h3>Aucun rendez-vous</h3>
+      @if (activeFilter !== 'ALL' || searchQuery) {
+        <p>Aucun résultat pour les filtres sélectionnés.</p>
+        <button class="btn btn-secondary btn-sm" (click)="activeFilter = 'ALL'; searchQuery = ''">Réinitialiser les filtres</button>
+      } @else {
+        <p>Vous n'avez pas encore de rendez-vous.</p>
+      }
     </div>
   }
 }
