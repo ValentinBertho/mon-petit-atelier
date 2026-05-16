@@ -461,3 +461,12 @@
   gap: 6px;
   @media (min-width: 600px) { flex: unset; }
 }
+
+.veh-action-new {
+  flex: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  @media (min-width: 600px) { flex: unset; }
+}

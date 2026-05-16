@@ -1,6 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { avatarTone } from '../../../shared/utils/avatar-tone';
 import { ClientService } from '../../../core/services/client.service';
 import { VehicleService } from '../../../core/services/vehicle.service';
 import { RepairOrderService } from '../../../core/services/repair-order.service';
@@ -15,13 +16,14 @@ import { Invoice } from '../../../core/models/invoice.model';
 
 import { InternalNotesComponent } from '../../../shared/components/internal-notes/internal-notes.component';
 import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/breadcrumb/breadcrumb.component';
+import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 
 @Component({
   selector: 'app-client-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, InternalNotesComponent, BreadcrumbComponent],
+  imports: [CommonModule, RouterLink, InternalNotesComponent, BreadcrumbComponent, SpinnerComponent],
   templateUrl: './client-detail.component.html',
   styleUrl: './client-detail.component.scss'
 })
@@ -216,5 +218,15 @@ export class ClientDetailComponent implements OnInit {
   isMotOverdue(dateStr: string): boolean {
     if (!dateStr) return false;
     return new Date(dateStr) < new Date();
+  }
+
+  getInitials(): string {
+    if (!this.client) return '';
+    return ((this.client.firstName?.[0] || '') + (this.client.lastName?.[0] || '')).toUpperCase();
+  }
+
+  getAvatarTone(): string {
+    if (!this.client) return '';
+    return avatarTone(`${this.client.firstName} ${this.client.lastName}`);
   }
 }

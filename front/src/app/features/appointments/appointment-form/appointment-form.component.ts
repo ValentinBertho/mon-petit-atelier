@@ -103,6 +103,29 @@ export class AppointmentFormComponent implements OnInit {
 
     if (this.isEditMode && this.appointmentId) {
       this.loadAppointment(garageId, this.appointmentId);
+    } else {
+      const qp = this.route.snapshot.queryParamMap;
+      const preClientId = qp.get('clientId');
+      const preVehicleId = qp.get('vehicleId');
+      if (preClientId) {
+        this.form.patchValue({ clientId: preClientId });
+        this.clientMode = 'existing';
+        this.clientService.getClients(garageId, 0, 1000).subscribe({
+          next: (data) => {
+            this.clients = data.content || [];
+            this.onClientSelect(preClientId);
+            if (preVehicleId) {
+              this.vehicleService.getByClient(garageId, preClientId).subscribe({
+                next: (vehicles) => {
+                  this.vehicles = vehicles;
+                  this.form.patchValue({ vehicleId: preVehicleId });
+                  this.vehicleMode = 'existing';
+                }
+              });
+            }
+          }
+        });
+      }
     }
   }
 

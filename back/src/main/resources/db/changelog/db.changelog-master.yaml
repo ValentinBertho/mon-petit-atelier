@@ -104,3 +104,6 @@ databaseChangeLog:
       file: db/changelog/changes/043-repair-order-sequences.yaml
   - include:
       file: db/changelog/changes/044-fix-invoice-number-unique-per-garage.yaml
+
+  - include:
+      file: db/changelog/changes/045-repair-order-mileage-at-exit.yaml

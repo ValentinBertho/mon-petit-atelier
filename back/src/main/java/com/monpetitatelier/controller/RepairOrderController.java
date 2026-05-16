@@ -332,6 +332,7 @@ public class RepairOrderController {
                 .totalAmount(order.getTotalAmount())
                 .clientSignatureUrl(order.getClientSignatureUrl())
                 .mileageAtEntry(order.getMileageAtEntry())
+                .mileageAtExit(order.getMileageAtExit())
                 .nextMotDate(order.getNextMotDate())
                 .nextServiceDate(order.getNextServiceDate())
                 .clientId(order.getClient() != null ? order.getClient().getId() : null)

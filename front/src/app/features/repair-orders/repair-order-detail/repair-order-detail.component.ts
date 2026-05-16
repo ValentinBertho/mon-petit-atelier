@@ -63,7 +63,7 @@ export class RepairOrderDetailComponent implements OnInit {
   showMessageModal = false;
   showMoreActions = false;
   showCloseModal = false;
-  closeForm: { nextServiceMonths: number | null } = { nextServiceMonths: null };
+  closeForm: { nextServiceMonths: number | null; mileageAtExit: number | null; notifyClient: boolean } = { nextServiceMonths: null, mileageAtExit: null, notifyClient: true };
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
@@ -84,30 +84,48 @@ export class RepairOrderDetailComponent implements OnInit {
     this.updateStatus('CANCELLED');
   }
 
-  openCloseModal(): void { this.closeForm = { nextServiceMonths: null }; this.showCloseModal = true; }
+  openCloseModal(): void { this.closeForm = { nextServiceMonths: null, mileageAtExit: null, notifyClient: true }; this.showCloseModal = true; }
   cancelCloseModal(): void { this.showCloseModal = false; }
 
   confirmClose(): void {
     this.showCloseModal = false;
-    if (this.closeForm.nextServiceMonths && this.repairOrder) {
+    const { nextServiceMonths, mileageAtExit, notifyClient } = this.closeForm;
+    const needsUpdate = nextServiceMonths || mileageAtExit;
+
+    if (needsUpdate && this.repairOrder) {
       const garageId = this.authService.getGarageId();
       if (!garageId) return;
-      const d = new Date();
-      d.setMonth(d.getMonth() + this.closeForm.nextServiceMonths);
-      const nextServiceDate = d.toISOString().split('T')[0];
-      this.updatingStatus = true;
       const ro = this.repairOrder;
+      const nextServiceDate = nextServiceMonths
+        ? (() => { const d = new Date(); d.setMonth(d.getMonth() + nextServiceMonths); return d.toISOString().split('T')[0]; })()
+        : ro.nextServiceDate;
+      this.updatingStatus = true;
       this.repairOrderService.updateRepairOrder(garageId, ro.id, {
         clientId: ro.clientId, vehicleId: ro.vehicleId, mechanicId: ro.mechanicId,
-        mileageAtEntry: ro.mileageAtEntry, nextMotDate: ro.nextMotDate, nextServiceDate,
+        mileageAtEntry: ro.mileageAtEntry, mileageAtExit: mileageAtExit ?? undefined,
+        nextMotDate: ro.nextMotDate, nextServiceDate,
         lines: ro.lines?.map(l => ({ description: l.description, quantity: l.quantity, unitPrice: l.unitPrice, tvaRate: l.tvaRate, lineType: l.lineType }))
       }).subscribe({
-        next: (updated) => { this.repairOrder = updated; this.updateStatus('COMPLETED'); },
+        next: (updated) => {
+          this.repairOrder = updated;
+          this.doCompleteWithNotify(notifyClient);
+        },
         error: () => { this.updatingStatus = false; this.toastService.error('Erreur lors de l\'enregistrement.'); }
       });
     } else {
-      this.updateStatus('COMPLETED');
+      this.doCompleteWithNotify(notifyClient);
     }
+  }
+
+  private doCompleteWithNotify(notifyClient: boolean): void {
+    if (notifyClient && this.repairOrder) {
+      const garageId = this.authService.getGarageId();
+      if (garageId) {
+        const msg = 'Votre véhicule est prêt, vous pouvez venir le récupérer à votre convenance.';
+        this.repairOrderService.sendMessage(garageId, this.repairOrder.id, msg).subscribe();
+      }
+    }
+    this.updateStatus('COMPLETED');
   }
 
   getNextServiceDatePreview(): string {

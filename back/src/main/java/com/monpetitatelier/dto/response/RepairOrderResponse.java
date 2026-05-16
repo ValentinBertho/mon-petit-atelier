@@ -40,6 +40,8 @@ public class RepairOrderResponse {
 
     private Integer mileageAtEntry;
 
+    private Integer mileageAtExit;
+
     private java.time.LocalDate nextMotDate;
 
     private java.time.LocalDate nextServiceDate;

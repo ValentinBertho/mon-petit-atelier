@@ -11,6 +11,7 @@ export interface RepairOrder {
   totalAmount: number;
   clientSignatureUrl?: string;
   mileageAtEntry?: number;
+  mileageAtExit?: number;
   nextMotDate?: string;
   nextServiceDate?: string;
   clientFullName: string;
@@ -51,6 +52,7 @@ export interface RepairOrderRequest {
   laborHours?: number;
   hourlyRate?: number;
   mileageAtEntry?: number;
+  mileageAtExit?: number;
   nextMotDate?: string;
   nextServiceDate?: string;
   lines?: RepairOrderLineRequest[];

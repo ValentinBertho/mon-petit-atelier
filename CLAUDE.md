@@ -186,13 +186,22 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (mai 2026 — v0.30.0 / frontend 1.31.0)
+### État actuel (mai 2026 — v0.32.0 / frontend 1.33.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- 44 migrations Liquibase appliquées (001 → 044)
+- 45 migrations Liquibase appliquées (001 → 045)
 - Toutes les fonctionnalités core implémentées
 
 ### Dernières évolutions significatives
+
+- **Audit UX mécanicien & améliorations workflow** (v0.32.0 / frontend 1.33.0) :
+  - UX : Fiche client — refonte complète (hero card avec avatar, contacts chips, actions rapides, onglets Véhicules/OR/Devis/Factures avec statuts pills)
+  - UX : Fiche client → boutons "Nouveau RDV" et "Nouvel OR" pré-remplissant le client via queryParams
+  - UX : Fiche véhicule → boutons "Nouveau RDV" et "Nouvel OR" pré-remplissant client + véhicule
+  - UX : Formulaire RDV et OR — lecture des queryParams `clientId` et `vehicleId` pour pré-sélection en création
+  - UX : Liste RDV — colonne d'action inline (Planifier/Démarrer/Clôturer) remplace le chevron de navigation
+  - UX : Modale clôture OR — champ "Kilométrage de sortie" + checkbox "Envoyer email Véhicule prêt au client"
+  - DB : Migration 045 — colonne `mileage_at_exit` sur `repair_orders`
 
 - **UX Phase 3 & correctifs backend** (v0.30.0 / frontend 1.31.0) :
   - UX : Fiche OR — suppression du schéma voiture, badge kilométrage repositionné, bouton "Démarrer les travaux" visible pour DRAFT et OPEN, dropdown "..." pour actions secondaires, modal de clôture avec champ prochaine révision

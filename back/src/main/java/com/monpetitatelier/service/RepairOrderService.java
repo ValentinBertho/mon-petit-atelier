@@ -101,6 +101,9 @@ public class RepairOrderService {
         if (updates.getMileageAtEntry() != null) {
             order.setMileageAtEntry(updates.getMileageAtEntry());
         }
+        if (updates.getMileageAtExit() != null) {
+            order.setMileageAtExit(updates.getMileageAtExit());
+        }
         if (updates.getNextMotDate() != null) {
             order.setNextMotDate(updates.getNextMotDate());
         }
