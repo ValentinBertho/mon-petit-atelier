@@ -17,7 +17,9 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Données de test pour le profil dev.
@@ -1309,17 +1311,28 @@ public class DataSeeder implements CommandLineRunner {
         saveInvoiceLine(inv10, "Main d'oeuvre (1h)", 1, "65.00", "20.00");
         saveInvoiceLine(inv10, "Diagnostic préalable", 1, "49.00", "10.00");
 
-        // Initialise invoice_sequences so new invoices don't collide with seeded ones.
-        jdbcTemplate.execute(
-            "INSERT INTO invoice_sequences (garage_id, year_month, prefix, next_val) " +
-            "SELECT garage_id, " +
-            "  SUBSTRING(invoice_number FROM 4 FOR 6), " +
-            "  SUBSTRING(invoice_number FROM 1 FOR 2), " +
-            "  MAX(CAST(SUBSTRING(invoice_number FROM 11) AS INTEGER)) " +
-            "FROM invoices WHERE invoice_number IS NOT NULL " +
-            "GROUP BY garage_id, SUBSTRING(invoice_number FROM 4 FOR 6), SUBSTRING(invoice_number FROM 1 FOR 2) " +
-            "ON CONFLICT (garage_id, year_month, prefix) DO UPDATE SET next_val = EXCLUDED.next_val"
-        );
+        // Initialize invoice_sequences from Java objects (no DB read — avoids JPA flush issue).
+        // Without this, nextSequenceValue() starts at 1 and conflicts with seeded invoice numbers.
+        Map<String, Integer> seqMap = new HashMap<>();
+        for (Invoice inv : java.util.Arrays.asList(inv1, inv2, inv3, inv4, inv5, inv6, inv7, inv8, inv9, inv10)) {
+            String num = inv.getInvoiceNumber();
+            if (num == null || num.length() < 14) continue;
+            String prefix    = num.substring(0, 2);
+            String yearMonth = num.substring(3, 9);
+            int    seq       = Integer.parseInt(num.substring(10));
+            String key = inv.getGarage().getId() + "|" + yearMonth + "|" + prefix;
+            seqMap.merge(key, seq, Math::max);
+        }
+        for (Map.Entry<String, Integer> entry : seqMap.entrySet()) {
+            String[] parts = entry.getKey().split("\\|");
+            jdbcTemplate.update(
+                "INSERT INTO invoice_sequences (garage_id, year_month, prefix, next_val) " +
+                "VALUES (?::uuid, ?, ?, ?) " +
+                "ON CONFLICT (garage_id, year_month, prefix) " +
+                "DO UPDATE SET next_val = GREATEST(invoice_sequences.next_val, EXCLUDED.next_val)",
+                parts[0], parts[1], parts[2], entry.getValue()
+            );
+        }
 
         log.info("  +4 factures (PAID x2, ISSUED, OVERDUE)");
 
