@@ -47,11 +47,11 @@
           @if (line.quantity !== 1) {
             <span class="mono totals-line-qty">× {{ line.quantity }}</span>
           }
-          <span class="mono totals-line-price">{{ (line.totalTtc ?? 0) | currency:'EUR':'symbol':'1.2-2' }}</span>
+          <span class="mono totals-line-price">{{ (line.totalTtc || 0) | currency:'EUR':'symbol':'1.2-2' }}</span>
         </div>
       }
 
-      @if (quote.lines?.length) {
+      @if (quote.lines.length) {
         <div class="totals-sep" aria-hidden="true"></div>
       }
 
