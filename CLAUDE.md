@@ -186,13 +186,19 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (mai 2026 — v0.32.0 / frontend 1.33.0)
+### État actuel (mai 2026 — v0.33.0 / frontend 1.34.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - 45 migrations Liquibase appliquées (001 → 045)
 - Toutes les fonctionnalités core implémentées
 
 ### Dernières évolutions significatives
+
+- **Correctifs production** (v0.33.0 / frontend 1.34.0) :
+  - FIX : Token expiré — intercepteur retourne `EMPTY` après logout+redirect sur 401 → plus d'écran d'erreurs, toast "Session expirée"
+  - FIX : Pages détail OR/Facture/Devis — `max-width` passé de 480-560px à `min(960px, 100%-32px)` pour exploiter l'espace desktop
+  - FIX : `.btn-icon` global — ajout `display:inline-flex` + centrage → icônes téléphone/profil correctement centrées dans les boutons circulaires (RDV détail)
+  - FIX : Warnings Angular — `??` remplacé par `||` sur `totalTtc`, `?.length` → `.length` sur `lines` dans quote-detail et repair-order-detail
 
 - **Audit UX mécanicien & améliorations workflow** (v0.32.0 / frontend 1.33.0) :
   - UX : Fiche client — refonte complète (hero card avec avatar, contacts chips, actions rapides, onglets Véhicules/OR/Devis/Factures avec statuts pills)
