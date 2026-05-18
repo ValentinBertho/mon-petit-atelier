@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { catchError, throwError } from 'rxjs';
+import { catchError, throwError, EMPTY } from 'rxjs';
 import { ToastService } from '../../shared/components/toast/toast.service';
 import { AuthService } from '../services/auth.service';
 
@@ -38,8 +38,9 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
       if (error.status === 401) {
         authService.logout();
+        toastService.error('Session expirée — veuillez vous reconnecter.');
         router.navigate(['/login']);
-        return throwError(() => error);
+        return EMPTY;
       }
 
       if (error.status === 403) {

@@ -477,6 +477,9 @@ a {
 .btn-xl { height: 60px; padding: 0 32px; font-size: var(--text-lg); }
 
 .btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 44px; height: 44px;
   padding: 0;
   border-radius: var(--radius-full);
@@ -484,8 +487,11 @@ a {
   color: var(--ink);
   border: 1px solid var(--line);
   box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  text-decoration: none;
+  flex-shrink: 0;
 
-  &.btn-sm { width: 36px; height: 36px; }
+  &.btn-sm, &.btn-icon-sm { width: 36px; height: 36px; }
 }
 
 .btn-block { width: 100%; }
