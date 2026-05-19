@@ -437,11 +437,12 @@
 // ── Lines table / cards visibility ───────────────────────────────────────────
 // Desktop: show table, hide mobile cards
 .rof-lines-table        { display: table; }
+.rof-lines-table-footer { display: flex; }
 .lines-list--mobile     { display: none; }
 
 @media (max-width: 768px) {
-  .rof-lines-table        { display: none; }
-  .rof-lines-table-footer { display: none; }
+  .rof-lines-table        { display: none !important; }
+  .rof-lines-table-footer { display: none !important; }
   .lines-list--mobile     { display: flex; flex-direction: column; gap: 12px; }
 }
 
