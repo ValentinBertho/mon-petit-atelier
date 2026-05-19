@@ -73,19 +73,6 @@
             <span class="mono">{{ formatCurrency(totalTvaLines) }}</span>
           </div>
 
-          @if (repairOrder.totalParts > 0) {
-            <div class="totals-subtotal">
-              <span>Pièces TTC</span>
-              <span class="mono">{{ formatCurrency(repairOrder.totalParts) }}</span>
-            </div>
-          }
-          @if (repairOrder.totalLabor > 0) {
-            <div class="totals-subtotal">
-              <span>Main d'œuvre{{ repairOrder.laborHours ? ' (' + formatHours(repairOrder.laborHours) + ')' : '' }} TTC</span>
-              <span class="mono">{{ formatCurrency(repairOrder.totalLabor) }}</span>
-            </div>
-          }
-
           <div class="totals-grand">
             <span>Total TTC</span>
             <span class="totals-grand-value">

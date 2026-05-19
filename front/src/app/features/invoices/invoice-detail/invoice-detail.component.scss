@@ -211,6 +211,14 @@
   color: var(--ink-2);
 }
 
+.ind-payment-ttc {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+  color: var(--ink) !important;
+}
+
 .ind-payment-deposit {
   color: var(--success, #166534);
   font-weight: 500;

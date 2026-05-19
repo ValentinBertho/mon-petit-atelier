@@ -444,6 +444,22 @@ export class InvoiceDetailComponent implements OnInit {
     return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
   }
 
+  get computedTotalHt(): number {
+    return (this.invoice?.lines ?? []).reduce((s, l) => s + (l.totalHt || 0), 0);
+  }
+
+  get computedTotalTtc(): number {
+    return (this.invoice?.lines ?? []).reduce((s, l) => s + (l.totalTtc || 0), 0);
+  }
+
+  get computedTotalTva(): number {
+    return this.computedTotalTtc - this.computedTotalHt;
+  }
+
+  get computedRemainingAmount(): number {
+    return Math.max(0, this.computedTotalTtc - (this.invoice?.depositAmount || 0));
+  }
+
   formatAmount(value: number | null | undefined): string {
     if (value == null) return '0,00';
     return value.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -452,8 +468,8 @@ export class InvoiceDetailComponent implements OnInit {
   formatGrandTotal(): string {
     if (!this.invoice) return '0,00';
     const amount = this.invoice.status === 'PARTIALLY_PAID'
-      ? this.remainingAmount
-      : this.invoice.totalTtc;
+      ? this.computedRemainingAmount
+      : this.computedTotalTtc;
     return this.formatAmount(amount);
   }
 
