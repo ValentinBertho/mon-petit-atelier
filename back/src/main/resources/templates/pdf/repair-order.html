@@ -1,352 +1,159 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8"/>
-    <title>Ordre de réparation</title>
+    <title>Ordre de Réparation</title>
     <style>
-        /* ATELIER · PDF — DA carnet d'atelier */
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        :root {
-            --ink:#1B1813; --ink-2:#3C342B; --ink-3:#5A4F40; --muted:#8C7E6B;
-            --rule:#D9CDB4; --rule-soft:#E8DFCB;
-            --paper:#FBF6EB; --paper-2:#F2EBDB;
-            --copper:#B84A20; --copper-2:#D26A2E; --copper-wash:#FBE9D8; --copper-soft:#F2D9C3;
-            --warn-bg:#F4E5C8; --warn:#9A6A14;
-            --danger-bg:#F2D7D2; --danger:#993028;
-        }
-        body {
-            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-            font-size: 9.5pt; line-height: 1.55;
-            color: var(--ink-2); background: var(--paper);
-            -webkit-print-color-adjust: exact; print-color-adjust: exact;
-        }
-        .page { padding: 0; }
+        body { font-family: 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif; font-size: 9.5pt; line-height: 1.55; color: #1F2937; background: #ffffff; }
+        .page { padding: 28px 30px; }
 
-        /* HEADER */
-        .header { padding: 14mm 14mm 8mm; border-bottom: 1px solid var(--rule); }
+        /* Header */
+        .header { margin-bottom: 30px; padding-bottom: 22px; border-bottom: 2.5px solid #E8531A; }
         .header-table { width: 100%; border-collapse: collapse; }
         .header-table td { vertical-align: top; }
-        .folio-strip { margin-bottom: 18px; padding-bottom: 10px; border-bottom: 1px solid var(--rule); font-family: 'Menlo','Courier New',monospace; font-size: 7pt; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
-        .folio-strip table { width: 100%; }
-        .folio-strip .right { text-align: right; }
-        .folio-strip b { color: var(--ink); font-weight: 600; letter-spacing: 1.2px; }
-
-        .garage-brand { width: 55%; padding-right: 16px; }
-        .garage-name { font-family: Georgia, serif; font-size: 17pt; font-weight: 500; color: var(--ink); letter-spacing: -0.3pt; line-height: 1.05; }
-        .garage-tag { display: inline-block; margin-top: 4px; font-family: 'Menlo','Courier New',monospace; font-size: 6.5pt; letter-spacing: 1.5px; text-transform: uppercase; color: var(--copper); }
-        .garage-meta { margin-top: 10px; font-size: 7.8pt; color: var(--muted); line-height: 1.55; }
-
+        .garage-brand { width: 55%; }
+        .garage-name { font-size: 20pt; font-weight: 700; color: #E8531A; letter-spacing: -0.5px; line-height: 1.1; }
+        .garage-tag { display: inline-block; background: #FFF4EE; border: 1px solid #FDBA74; border-radius: 4px; padding: 2px 8px; font-size: 7.5pt; font-weight: 600; color: #C2410C; text-transform: uppercase; letter-spacing: 0.8px; margin-top: 6px; }
+        .garage-meta { margin-top: 10px; font-size: 8pt; color: #6B7280; line-height: 1.6; }
         .doc-info { width: 45%; text-align: right; }
-        .doc-eyebrow { font-family: 'Menlo','Courier New',monospace; font-size: 6.5pt; letter-spacing: 2.5px; text-transform: uppercase; color: var(--copper); }
-        .doc-type {
-            font-family: Georgia, serif; font-style: italic;
-            font-size: 24pt; font-weight: 400; color: var(--ink);
-            letter-spacing: -1pt; line-height: 0.95; margin: 4px 0 2px;
-        }
-        .doc-number { margin-top: 8px; font-family: 'Menlo','Courier New',monospace; font-size: 9pt; font-weight: 600; color: var(--copper); letter-spacing: 0.5pt; }
-        .doc-date { font-size: 7.8pt; color: var(--muted); margin-top: 2px; }
-        .status-badge { display: inline-block; margin-top: 8px; padding: 3px 9px; border-radius: 99px; font-family: 'Menlo','Courier New',monospace; font-size: 6.5pt; font-weight: 600; text-transform: uppercase; letter-spacing: 1.2px; background: var(--copper-wash); color: var(--copper); border: 1px solid var(--copper-soft); }
+        .doc-type { font-size: 22pt; font-weight: 800; color: #1F2937; letter-spacing: -1px; line-height: 1; }
+        .doc-number { margin-top: 6px; font-size: 11pt; font-weight: 700; color: #E8531A; }
+        .doc-date { font-size: 8.5pt; color: #6B7280; margin-top: 3px; }
+        .status-badge { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 20px; font-size: 8pt; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; background: #F3F4F6; color: #374151; border: 1px solid #D1D5DB; }
 
-        /* PARTIES */
-        .parties { padding: 8mm 14mm 0; }
-        .parties-table { width: 100%; border-collapse: separate; border-spacing: 10px 0; }
+        /* Parties */
+        .parties { margin-bottom: 26px; }
+        .parties-table { width: 100%; border-collapse: separate; border-spacing: 14px 0; }
         .party-cell { width: 50%; vertical-align: top; }
-        .party-box { background: var(--paper-2); border: 1px solid var(--rule-soft); border-radius: 4px; padding: 12px 14px 13px; }
-        .party-label { font-family: 'Menlo','Courier New',monospace; font-size: 6.5pt; font-weight: 600; color: var(--copper); text-transform: uppercase; letter-spacing: 1.8px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
-        .party-label::before { content: ''; display: inline-block; width: 16px; height: 1px; background: var(--copper); }
-        .party-name { font-family: Georgia, serif; font-size: 12pt; font-weight: 500; color: var(--ink); margin-bottom: 4px; letter-spacing: -0.2pt; }
-        .party-detail { font-size: 8pt; color: var(--ink-3); line-height: 1.65; }
+        .party-box { background: #FAFAFA; border: 1px solid #E5E7EB; border-top: 3px solid #E8531A; border-radius: 6px; padding: 14px 16px; }
+        .party-label { font-size: 7.5pt; font-weight: 700; color: #E8531A; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+        .party-name { font-size: 11pt; font-weight: 700; color: #111827; margin-bottom: 5px; }
+        .party-detail { font-size: 8.5pt; color: #4B5563; line-height: 1.65; }
 
-        /* VEHICLE */
-        .vehicle-box { margin: 6mm 14mm 0; padding: 12px 14px; background: var(--paper-2); border: 1px solid var(--rule-soft); border-left: 3px solid var(--copper); border-radius: 4px; }
-        .vehicle-label { font-family: 'Menlo','Courier New',monospace; font-size: 6.5pt; letter-spacing: 1.6px; text-transform: uppercase; color: var(--copper); margin-bottom: 10px; }
+        /* Vehicle */
+        .vehicle-box { background: #FFFBEB; border: 1px solid #FDE68A; border-left: 4px solid #F59E0B; border-radius: 6px; padding: 12px 16px; margin-bottom: 22px; }
+        .vehicle-label { font-size: 7.5pt; font-weight: 700; color: #92400E; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
         .vehicle-table { width: 100%; border-collapse: collapse; }
-        .vehicle-table td { padding: 4px 12px 4px 0; font-size: 8.5pt; width: 25%; vertical-align: top; }
-        .vehicle-table strong { display: block; font-family: 'Menlo','Courier New',monospace; font-size: 6.5pt; color: var(--muted); font-weight: 600; text-transform: uppercase; margin-bottom: 3px; letter-spacing: 1.2px; }
-        .vehicle-table span { font-family: Georgia, serif; font-size: 10pt; color: var(--ink); }
+        .vehicle-table td { padding: 3px 12px 3px 0; font-size: 8.5pt; width: 25%; }
+        .vehicle-table strong { display: block; font-size: 7.5pt; color: #92400E; font-weight: 600; text-transform: uppercase; margin-bottom: 1px; }
 
-        /* MECHANIC */
-        .mechanic-bar {
-            margin: 6mm 14mm 0; padding: 10px 14px;
-            border: 1px dashed var(--rule);
-            border-radius: 4px;
-            display: flex; align-items: center; gap: 14px;
-        }
-        .mechanic-label {
-            font-family: 'Menlo','Courier New',monospace;
-            font-size: 6.5pt; letter-spacing: 1.6px;
-            text-transform: uppercase; color: var(--muted);
-        }
-        .mechanic-name {
-            font-family: Georgia, serif; font-size: 11pt; font-weight: 500;
-            color: var(--ink); letter-spacing: -0.2pt;
-        }
+        /* Mechanic */
+        .mechanic-box { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px; padding: 10px 16px; margin-bottom: 22px; display: flex; align-items: center; }
+        .mechanic-label { font-size: 7.5pt; font-weight: 700; color: #374151; text-transform: uppercase; letter-spacing: 1px; margin-right: 12px; }
+        .mechanic-name { font-size: 10pt; font-weight: 700; color: #111827; }
 
-        /* DESCRIPTION (travaux à effectuer) */
-        .desc-box {
-            margin: 6mm 14mm 0; padding: 14px 16px;
-            background: var(--ink); color: var(--paper);
-            border-radius: 4px;
-        }
-        .desc-label {
-            font-family: 'Menlo','Courier New',monospace;
-            font-size: 6.5pt; letter-spacing: 1.6px;
-            text-transform: uppercase; color: var(--copper-2);
-            margin-bottom: 6px;
-            display: flex; align-items: center; gap: 8px;
-        }
-        .desc-label::before {
-            content: ''; display: inline-block;
-            width: 16px; height: 1px; background: var(--copper-2);
-        }
-        .desc-text {
-            font-family: Georgia, serif;
-            font-size: 11pt; line-height: 1.5;
-            color: var(--paper);
-            letter-spacing: -0.1pt;
-        }
+        /* Description */
+        .desc-box { background: #F0FDF4; border: 1px solid #BBF7D0; border-left: 4px solid #16A34A; border-radius: 6px; padding: 12px 16px; margin-bottom: 22px; }
+        .desc-label { font-size: 7.5pt; font-weight: 700; color: #15803D; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+        .desc-text { font-size: 8.5pt; color: #374151; line-height: 1.65; }
 
-        /* NOTES */
-        .notes-box { margin: 6mm 14mm 0; padding: 11px 14px; border-left: 2px solid var(--copper); }
-        .notes-label { font-family: 'Menlo','Courier New',monospace; font-size: 6.5pt; letter-spacing: 1.5px; text-transform: uppercase; color: var(--copper); margin-bottom: 4px; }
-        .notes-text { font-family: Georgia, serif; font-style: italic; font-size: 9pt; color: var(--ink-2); line-height: 1.55; }
+        /* Notes */
+        .notes-box { background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 6px; padding: 11px 16px; margin-bottom: 22px; }
+        .notes-label { font-size: 7.5pt; font-weight: 700; color: #92400E; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+        .notes-text { font-size: 8.5pt; color: #4B5563; line-height: 1.65; }
 
-        /* LABOR SUMMARY */
-        .labor-section {
-            margin: 6mm 14mm 0; padding: 18px 16px;
-            background: var(--paper-2); border: 1px solid var(--rule-soft);
-            border-radius: 4px;
-        }
-        .labor-label {
-            font-family: 'Menlo','Courier New',monospace;
-            font-size: 6.5pt; letter-spacing: 1.6px;
-            text-transform: uppercase; color: var(--muted);
-            margin-bottom: 12px;
-        }
+        /* Labor summary */
+        .labor-box { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px; padding: 14px 16px; margin-bottom: 22px; }
         .labor-table { width: 100%; border-collapse: collapse; }
-        .labor-table td {
-            text-align: center;
-            border-right: 1px solid var(--rule);
-            padding: 0 20px;
-        }
+        .labor-table td { padding: 0 20px; text-align: center; border-right: 1px solid #E5E7EB; }
         .labor-table td:first-child { padding-left: 0; }
         .labor-table td:last-child { border-right: none; padding-right: 0; }
-        .labor-sub {
-            font-family: 'Menlo','Courier New',monospace;
-            font-size: 6.5pt; letter-spacing: 1.4px;
-            text-transform: uppercase; color: var(--muted);
-            margin-bottom: 4px;
-        }
-        .labor-val {
-            font-family: Georgia, serif;
-            font-style: italic;
-            font-size: 18pt;
-            font-weight: 400;
-            color: var(--ink);
-            letter-spacing: -0.4pt;
-            font-feature-settings: "lnum";
-        }
-        .labor-val.copper { color: var(--copper); }
+        .labor-sub { font-size: 7.5pt; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 4px; }
+        .labor-val { font-size: 13pt; font-weight: 700; color: #1F2937; }
 
-        /* ITEMS */
-        .items-section { padding: 6mm 14mm 0; }
-        .items-table { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin-top: 8px; }
-        .items-table thead tr { background: var(--ink); color: var(--paper); }
-        .items-table thead th { padding: 8px 10px; text-align: left; font-family: 'Menlo','Courier New',monospace; font-size: 6.5pt; font-weight: 600; text-transform: uppercase; letter-spacing: 1.4px; }
+        /* Items table */
+        .items-table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 8.5pt; }
+        .items-table thead tr { background: #431407; color: #ffffff; }
+        .items-table thead th { padding: 9px 10px; text-align: left; font-size: 7.5pt; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; }
         .items-table thead th.r { text-align: right; white-space: nowrap; }
-        .items-table tbody tr { border-bottom: 1px solid var(--rule-soft); }
-        .items-table tbody tr:last-child { border-bottom: 1px solid var(--rule); }
-        .items-table tbody td { padding: 10px 10px; color: var(--ink-2); vertical-align: top; }
-        .items-table tbody td.desc { font-family: Georgia, serif; font-size: 9.5pt; color: var(--ink); line-height: 1.4; }
-        .items-table tbody td.r { text-align: right; white-space: nowrap; font-family: 'Menlo','Courier New',monospace; font-size: 8.5pt; font-feature-settings: "tnum"; }
-        .line-type { display: block; margin-top: 3px; font-family: 'Menlo','Courier New',monospace; font-size: 6.5pt; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); font-style: normal; }
+        .items-table tbody tr { border-bottom: 1px solid #F3F4F6; }
+        .items-table tbody tr:nth-child(even) { background: #FFF4EE; }
+        .items-table tbody td { padding: 9px 10px; color: #374151; vertical-align: top; }
+        .items-table tbody td.r { text-align: right; white-space: nowrap; }
+        .line-type { font-size: 7pt; color: #6B7280; font-style: italic; display: block; margin-top: 2px; }
 
-        /* TOTALS */
-        .totals-section { padding: 0 14mm; margin-top: 8mm; overflow: hidden; }
-        .totals-table { width: 72mm; float: right; border-collapse: collapse; }
-        .totals-table td { padding: 6px 14px; font-size: 9pt; }
-        .totals-table .t-label { text-align: left; color: var(--muted); font-family: 'Menlo','Courier New',monospace; font-size: 7pt; letter-spacing: 1.4px; text-transform: uppercase; }
-        .totals-table .t-amount { text-align: right; font-family: 'Menlo','Courier New',monospace; font-size: 9.5pt; font-weight: 600; color: var(--ink); font-feature-settings: "tnum"; }
-        .totals-table tr.sub { border-bottom: 1px dashed var(--rule); }
-        .totals-table tr.grand { background: var(--ink); }
-        .totals-table tr.grand .t-label { color: var(--copper-wash); font-size: 7pt; letter-spacing: 1.6px; }
-        .totals-table tr.grand .t-amount { color: var(--copper-wash); font-family: Georgia, serif; font-style: italic; font-weight: 400; font-size: 17pt; letter-spacing: -0.5pt; }
-        .totals-table tr.grand td { padding: 14px 14px; }
+        /* Totals */
+        .totals-section { margin-top: 20px; overflow: hidden; }
+        .totals-table { width: 260px; float: right; border-collapse: collapse; }
+        .totals-table td { padding: 7px 14px; font-size: 9.5pt; }
+        .totals-table .t-label { text-align: left; color: #4B5563; }
+        .totals-table .t-amount { text-align: right; font-weight: 600; color: #1F2937; }
+        .totals-table tr.sub { background: #F9FAFB; border-bottom: 1px solid #E5E7EB; }
+        .totals-table tr.grand { background: #E8531A; }
+        .totals-table tr.grand td { color: #ffffff; font-size: 11pt; font-weight: 700; padding: 10px 14px; }
         .clear { clear: both; }
 
-        /* INSPECTION */
-        .insp-section { margin: 8mm 14mm 0; }
-        .insp-head {
-            display: flex; align-items: baseline; gap: 14px;
-            padding-bottom: 8px;
-            border-bottom: 1px solid var(--rule);
-        }
-        .insp-eyebrow {
-            font-family: 'Menlo','Courier New',monospace;
-            font-size: 6.5pt; letter-spacing: 1.6px;
-            text-transform: uppercase; color: var(--copper);
-        }
-        .insp-title {
-            font-family: Georgia, serif;
-            font-size: 12pt; font-weight: 500;
-            color: var(--ink); letter-spacing: -0.2pt;
-        }
-        .insp-title em { font-style: italic; color: var(--copper); }
-        .insp-table {
-            width: 100%; border-collapse: collapse;
-            font-size: 8.5pt; margin-top: 10px;
-        }
-        .insp-table thead tr { background: var(--ink); color: var(--paper); }
-        .insp-table thead th {
-            padding: 7px 10px; text-align: left;
-            font-family: 'Menlo','Courier New',monospace;
-            font-size: 6.5pt; font-weight: 600;
-            text-transform: uppercase; letter-spacing: 1.2px;
-        }
-        .insp-table tbody td {
-            padding: 9px 10px; border-bottom: 1px solid var(--rule-soft);
-            color: var(--ink-2); vertical-align: top;
-        }
-        .insp-table tbody td.desc {
-            font-family: Georgia, serif; font-size: 9.5pt;
-            color: var(--ink);
-        }
-        .badge-red {
-            display: inline-block; padding: 2px 9px;
-            background: var(--danger-bg); color: var(--danger);
-            border: 1px solid #E9C5BE;
-            border-radius: 99px;
-            font-family: 'Menlo','Courier New',monospace;
-            font-size: 6.5pt; font-weight: 600;
-            letter-spacing: 1.2px; text-transform: uppercase;
-        }
-        .badge-orange {
-            display: inline-block; padding: 2px 9px;
-            background: var(--warn-bg); color: var(--warn);
-            border: 1px solid #E7D29C;
-            border-radius: 99px;
-            font-family: 'Menlo','Courier New',monospace;
-            font-size: 6.5pt; font-weight: 600;
-            letter-spacing: 1.2px; text-transform: uppercase;
-        }
+        /* Conditions */
+        .conditions-box { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px; padding: 12px 16px; margin: 22px 0; }
+        .conditions-label { font-size: 7.5pt; font-weight: 700; color: #374151; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+        .conditions-text { font-size: 8pt; color: #6B7280; line-height: 1.6; }
+        .conditions-text div { margin-bottom: 3px; }
 
-        /* CONDITIONS */
-        .conditions-section { margin: 6mm 14mm 0; padding: 12px 14px; background: var(--paper-2); border: 1px solid var(--rule-soft); border-radius: 4px; }
-        .conditions-label { font-family: 'Menlo','Courier New',monospace; font-size: 6.5pt; letter-spacing: 1.6px; text-transform: uppercase; color: var(--copper); margin-bottom: 6px; }
-        .conditions-text { font-size: 8pt; color: var(--ink-3); line-height: 1.65; }
-        .conditions-text div { padding-left: 14px; position: relative; margin-bottom: 3px; }
-        .conditions-text div::before { content: '·'; position: absolute; left: 4px; color: var(--copper); font-weight: 700; }
-
-        /* SIGNATURE */
-        .signatures { margin: 8mm 14mm 0; }
-        .sig-table { width: 100%; border-collapse: separate; border-spacing: 14px 0; }
+        /* Signature */
+        .signature-section { margin-top: 36px; }
+        .sig-table { width: 100%; border-collapse: separate; border-spacing: 20px 0; }
         .sig-cell { width: 50%; vertical-align: top; }
-        .sig-box {
-            padding: 12px 14px 14px;
-            border: 1px dashed var(--rule);
-            border-radius: 4px;
-            background: transparent;
-            min-height: 26mm;
-        }
-        .sig-label {
-            font-family: 'Menlo','Courier New',monospace;
-            font-size: 6.5pt; letter-spacing: 1.6px;
-            text-transform: uppercase; color: var(--copper);
-            margin-bottom: 6px;
-        }
-        .sig-name {
-            font-family: Georgia, serif; font-size: 10pt;
-            color: var(--ink-2); letter-spacing: -0.2pt;
-            margin-bottom: 10px;
-        }
-        .sig-baseline {
-            margin-top: 24px;
-            border-top: 1px solid var(--rule);
-            padding-top: 5px;
-            font-family: 'Menlo','Courier New',monospace;
-            font-size: 6.5pt; letter-spacing: 1.2px;
-            text-transform: uppercase;
-            color: var(--muted);
-            text-align: center;
-        }
+        .sig-box { border: 1px solid #D1D5DB; border-radius: 6px; padding: 14px 16px; min-height: 90px; background: #FAFAFA; }
+        .sig-title { font-size: 8.5pt; font-weight: 700; color: #374151; margin-bottom: 6px; }
+        .sig-status { font-size: 8pt; color: #16A34A; font-style: italic; margin-top: 8px; }
+        .sig-line { margin-top: 45px; border-top: 1px solid #9CA3AF; padding-top: 5px; font-size: 7pt; color: #9CA3AF; text-align: center; }
 
-        /* FOOTER */
-        .footer { margin: 12mm 14mm 0; padding-top: 10px; border-top: 1px solid var(--rule); text-align: center; font-size: 6.8pt; color: var(--muted); line-height: 1.7; letter-spacing: 0.2pt; }
-        .footer strong { color: var(--ink-2); font-weight: 600; }
-        .footer .sep { color: var(--rule); margin: 0 6px; }
+        /* Footer */
+        .footer { margin-top: 36px; padding-top: 14px; border-top: 1px solid #E5E7EB; text-align: center; font-size: 7pt; color: #9CA3AF; line-height: 1.7; }
 
-        @page {
-            size: A4; margin: 0;
-            @bottom-right {
-                content: "Page " counter(page) " / " counter(pages);
-                font-family: 'Menlo','Courier New',monospace; font-size: 6.5pt; color: #8C7E6B;
-                margin: 0 14mm 8mm 0;
-            }
-        }
-        .items-table, .insp-table { page-break-inside: auto; }
-        .items-table tr, .insp-table tr { page-break-inside: avoid; }
-        .signatures, .desc-box, .labor-section { page-break-inside: avoid; }
+        @page { margin: 18mm; @bottom-right { content: "Page " counter(page) " / " counter(pages); font-family: 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif; font-size: 7pt; color: #9CA3AF; } }
+
+        /* Inspection */
+        .insp-section { margin: 22px 0; }
+        .insp-title { font-size: 9pt; font-weight: 700; color: #374151; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; padding-bottom: 6px; border-bottom: 2px solid #E8531A; }
+        .insp-table { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
+        .insp-table th { background: #1F2937; color: #fff; padding: 7px 10px; text-align: left; font-size: 7.5pt; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        .insp-table td { padding: 8px 10px; border-bottom: 1px solid #F3F4F6; color: #374151; vertical-align: top; }
+        .insp-table tr:nth-child(even) td { background: #F9FAFB; }
+        .badge-red { display: inline-block; background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; border-radius: 4px; padding: 1px 7px; font-size: 7pt; font-weight: 700; text-transform: uppercase; }
+        .badge-orange { display: inline-block; background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; border-radius: 4px; padding: 1px 7px; font-size: 7pt; font-weight: 700; text-transform: uppercase; }
     </style>
 </head>
 <body>
 <div class="page">
 
-    <!-- HEADER -->
+    <!-- Header -->
     <div class="header">
-        <div class="folio-strip">
-            <table>
-                <tr>
-                    <td>Document &nbsp; · &nbsp; <b>ORDRE DE RÉPARATION</b></td>
-                    <td class="right">
-                        <span th:text="${'Édition ' + #temporals.format(createdAt, 'dd.MM.yyyy HH:mm')}">Édition 01.01.2024 10:00</span>
-                    </td>
-                </tr>
-            </table>
-        </div>
-
         <table class="header-table">
             <tr>
                 <td class="garage-brand">
-                    <img th:if="${logoDataUrl}" th:src="${logoDataUrl}" alt="Logo"
-                         style="max-height:48px;max-width:160px;margin-bottom:10px;display:block;" />
+                    <img th:if="${logoDataUrl}" th:src="${logoDataUrl}" alt="Logo" style="max-height:60px;max-width:180px;margin-bottom:8px;display:block;" />
                     <div class="garage-name" th:text="${garage.name}">Mon Garage</div>
                     <div class="garage-tag">Atelier automobile</div>
                     <div class="garage-meta">
-                        <div th:if="${garage.addressLine1}">
-                            <span th:text="${garage.addressLine1}"></span>
-                            <span th:if="${garage.zipCode != null}"> · <span th:text="${garage.zipCode + ' ' + garage.city}"></span></span>
-                        </div>
-                        <div th:if="${garage.phone}">Tél. <span th:text="${garage.phone}"></span>
-                            <span th:if="${garage.email}"> · <span th:text="${garage.email}"></span></span>
-                        </div>
-                        <div th:if="${garage.siret}">SIRET <span th:text="${garage.siret}"></span></div>
+                        <div th:if="${garage.siret}">SIRET : <span th:text="${garage.siret}"></span></div>
+                        <div th:if="${garage.phone}">Tél : <span th:text="${garage.phone}"></span></div>
+                        <div th:if="${garage.email}" th:text="${garage.email}"></div>
                     </div>
                 </td>
                 <td class="doc-info">
-                    <div class="doc-eyebrow">Intervention</div>
-                    <div class="doc-type">Ordre de<br>réparation</div>
+                    <div class="doc-type">ORDRE DE RÉPARATION</div>
                     <div class="doc-number" th:text="${'N° ' + orderNumber}">N° OR-20240101-001</div>
-                    <div class="doc-date" th:text="${'Ouvert le ' + #temporals.format(createdAt, 'dd/MM/yyyy à HH:mm')}">Ouvert le 01/01/2024 à 10:00</div>
+                    <div class="doc-date" th:text="${'Du ' + #temporals.format(createdAt, 'dd/MM/yyyy HH:mm')}">Du 01/01/2024 10:00</div>
                     <div><span class="status-badge" th:text="${status}">DRAFT</span></div>
                 </td>
             </tr>
         </table>
     </div>
 
-    <!-- PARTIES -->
+    <!-- Parties -->
     <div class="parties">
         <table class="parties-table">
             <tr>
                 <td class="party-cell">
                     <div class="party-box">
                         <div class="party-label">Professionnel</div>
-                        <div class="party-name" th:text="${garage.name}">Garage</div>
+                        <div class="party-name" th:text="${garage.name}">Garage Name</div>
                         <div class="party-detail">
-                            <div th:if="${garage.addressLine1}" th:text="${garage.addressLine1}"></div>
+                            <div th:text="${garage.addressLine1}"></div>
                             <div th:if="${garage.addressLine2}" th:text="${garage.addressLine2}"></div>
-                            <div th:if="${garage.zipCode != null}">
-                                <span th:text="${garage.zipCode}"></span> <span th:text="${garage.city}"></span>
-                            </div>
+                            <div><span th:text="${garage.zipCode}"></span> <span th:text="${garage.city}"></span></div>
                             <div th:if="${garage.email}" th:text="${garage.email}"></div>
                         </div>
                     </div>
@@ -360,7 +167,7 @@
                             <div th:if="${client.zipCode != null and client.city != null}">
                                 <span th:text="${client.zipCode}"></span> <span th:text="${client.city}"></span>
                             </div>
-                            <div th:if="${client.phone}">Tél. <span th:text="${client.phone}"></span></div>
+                            <div th:if="${client.phone}">Tél : <span th:text="${client.phone}"></span></div>
                             <div th:if="${client.email}" th:text="${client.email}"></div>
                         </div>
                     </div>
@@ -369,30 +176,30 @@
         </table>
     </div>
 
-    <!-- VEHICLE -->
+    <!-- Vehicle -->
     <div class="vehicle-box" th:if="${vehicle != null}">
         <div class="vehicle-label">Identification du véhicule</div>
         <table class="vehicle-table">
             <tr>
                 <td>
                     <strong>Marque</strong>
-                    <span th:text="${vehicle.brand}"></span>
+                    <span th:text="${vehicle.brand}">Renault</span>
                 </td>
                 <td>
                     <strong>Modèle</strong>
-                    <span th:text="${vehicle.model}"></span>
+                    <span th:text="${vehicle.model}">Clio</span>
                 </td>
                 <td>
                     <strong>Immatriculation</strong>
-                    <span th:text="${vehicle.registrationNumber}"></span>
+                    <span th:text="${vehicle.registrationNumber}">AB-123-CD</span>
                 </td>
                 <td th:if="${vehicle.mileage != null}">
                     <strong>Kilométrage</strong>
                     <span th:text="${vehicle.mileage + ' km'}"></span>
                 </td>
             </tr>
-            <tr th:if="${vehicle.vin != null or vehicle.vehicleType != null}">
-                <td th:if="${vehicle.vin != null}">
+            <tr th:if="${vehicle.vin != null}">
+                <td>
                     <strong>N° VIN</strong>
                     <span th:text="${vehicle.vin}"></span>
                 </td>
@@ -405,27 +212,26 @@
         </table>
     </div>
 
-    <!-- MECHANIC -->
-    <div class="mechanic-bar" th:if="${mechanic != null}">
-        <div class="mechanic-label">Technicien assigné</div>
-        <div class="mechanic-name" th:text="${mechanic.firstName + ' ' + mechanic.lastName}">Technicien</div>
+    <!-- Mechanic -->
+    <div class="mechanic-box" th:if="${mechanic != null}">
+        <div class="mechanic-label">Technicien assigné :</div>
+        <div class="mechanic-name" th:text="${mechanic.firstName + ' ' + mechanic.lastName}">John Doe</div>
     </div>
 
-    <!-- DESCRIPTION (travaux à effectuer) -->
+    <!-- Description -->
     <div class="desc-box" th:if="${description != null and !#strings.isEmpty(description)}">
         <div class="desc-label">Travaux à effectuer</div>
-        <div class="desc-text" th:text="${description}">Description des travaux.</div>
+        <div class="desc-text" th:text="${description}"></div>
     </div>
 
-    <!-- NOTES -->
+    <!-- Notes -->
     <div class="notes-box" th:if="${notes != null and !#strings.isEmpty(notes)}">
         <div class="notes-label">Observations</div>
         <div class="notes-text" th:text="${notes}"></div>
     </div>
 
-    <!-- LABOR SUMMARY -->
-    <div class="labor-section" th:if="${laborHours != null and hourlyRate != null}">
-        <div class="labor-label">Synthèse main-d'œuvre</div>
+    <!-- Labor Summary -->
+    <div class="labor-box" th:if="${laborHours != null and hourlyRate != null}">
         <table class="labor-table">
             <tr>
                 <td>
@@ -434,48 +240,46 @@
                 </td>
                 <td>
                     <div class="labor-sub">Taux horaire</div>
-                    <div class="labor-val" th:text="${#numbers.formatDecimal(hourlyRate, 1, 2) + ' €'}">0,00 €</div>
+                    <div class="labor-val" th:text="${#numbers.formatDecimal(hourlyRate, 1, 2) + ' €/h HT'}">0,00 €/h</div>
                 </td>
                 <td>
                     <div class="labor-sub">Total MO</div>
-                    <div class="labor-val copper" th:text="${#numbers.formatDecimal(totalLabor, 1, 2) + ' €'}">0,00 €</div>
+                    <div class="labor-val" th:text="${#numbers.formatDecimal(totalLabor, 1, 2) + ' €'}">0,00 €</div>
                 </td>
             </tr>
         </table>
     </div>
 
-    <!-- ITEMS -->
-    <div class="items-section">
-        <table class="items-table" th:if="${lines != null and !lines.isEmpty()}">
-            <thead>
-                <tr>
-                    <th style="width:33%;">Désignation</th>
-                    <th class="r" style="width:8%;">Qté</th>
-                    <th class="r" style="width:13%;">P.U.</th>
-                    <th class="r" style="width:11%;">TVA</th>
-                    <th class="r" style="width:17%;">Total HT</th>
-                    <th class="r" style="width:18%;">Total TTC</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr th:each="line : ${lines}">
-                    <td class="desc">
-                        <span th:text="${line.description}">Description</span>
-                        <span class="line-type" th:if="${line.lineType != null}"
-                              th:text="${line.lineType == 'PART' ? 'Pièce' : (line.lineType == 'LABOR' ? 'Main d''œuvre' : 'Divers')}">
-                        </span>
-                    </td>
-                    <td class="r" th:text="${line.quantity}">1</td>
-                    <td class="r" th:text="${#numbers.formatDecimal(line.unitPrice, 1, 2) + ' €'}">0,00 €</td>
-                    <td class="r" th:text="${#numbers.formatDecimal(line.tvaRate, 1, 2) + ' %'}">20,00 %</td>
-                    <td class="r" th:text="${#numbers.formatDecimal(line.totalHt, 1, 2) + ' €'}">0,00 €</td>
-                    <td class="r" th:text="${#numbers.formatDecimal(line.totalTtc, 1, 2) + ' €'}">0,00 €</td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
+    <!-- Line items -->
+    <table class="items-table" th:if="${lines != null and !lines.isEmpty()}">
+        <thead>
+        <tr>
+            <th style="width:33%;">Désignation</th>
+            <th class="r" style="width:8%;">Qté</th>
+            <th class="r" style="width:12%;">P.U.</th>
+            <th class="r" style="width:12%;">TVA</th>
+            <th class="r" style="width:12%;">Total HT</th>
+            <th class="r" style="width:12%;">Total TTC</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="line : ${lines}">
+            <td>
+                <span th:text="${line.description}">Description</span>
+                <span class="line-type" th:if="${line.lineType != null}"
+                      th:text="${line.lineType == 'PART' ? 'Pièce' : (line.lineType == 'LABOR' ? 'Main d''œuvre' : 'Divers')}">
+                </span>
+            </td>
+            <td class="r" th:text="${line.quantity}">1</td>
+            <td class="r" th:text="${#numbers.formatDecimal(line.unitPrice, 1, 2) + ' €'}">0,00 €</td>
+            <td class="r" th:text="${#numbers.formatDecimal(line.tvaRate, 1, 2) + ' %'}">20 %</td>
+            <td class="r" th:text="${#numbers.formatDecimal(line.totalHt, 1, 2) + ' €'}">0,00 €</td>
+            <td class="r" th:text="${#numbers.formatDecimal(line.totalTtc, 1, 2) + ' €'}">0,00 €</td>
+        </tr>
+        </tbody>
+    </table>
 
-    <!-- TOTALS -->
+    <!-- Totals -->
     <div class="totals-section">
         <table class="totals-table">
             <tr class="sub" th:if="${totalParts != null}">
@@ -487,87 +291,65 @@
                 <td class="t-amount" th:text="${#numbers.formatDecimal(totalLabor, 1, 2) + ' €'}">0,00 €</td>
             </tr>
             <tr class="grand">
-                <td class="t-label">Montant total</td>
+                <td class="t-label">MONTANT TOTAL</td>
                 <td class="t-amount" th:text="${#numbers.formatDecimal(totalAmount, 1, 2) + ' €'}">0,00 €</td>
             </tr>
         </table>
         <div class="clear"></div>
     </div>
 
-    <!-- INSPECTION ALERTS -->
+    <!-- Inspection Report — points d'attention -->
     <div class="insp-section" th:if="${inspectionItems != null and !inspectionItems.isEmpty()}">
-        <div class="insp-head">
-            <span class="insp-eyebrow">Rapport de contrôle</span>
-            <span class="insp-title">Points d'<em>attention</em> relevés</span>
-        </div>
+        <div class="insp-title">Rapport de contrôle — Points d'attention</div>
         <table class="insp-table">
             <thead>
-                <tr>
-                    <th style="width:36%;">Point de contrôle</th>
-                    <th style="width:18%;">État</th>
-                    <th style="width:46%;">Observations</th>
-                </tr>
+            <tr>
+                <th style="width:40%;">Point de contrôle</th>
+                <th style="width:15%;">État</th>
+                <th style="width:45%;">Observations</th>
+            </tr>
             </thead>
             <tbody>
-                <tr th:each="item : ${inspectionItems}">
-                    <td class="desc" th:text="${item.label}">Point</td>
-                    <td>
-                        <span class="badge-red" th:if="${item.status.name() == 'RED'}">Critique</span>
-                        <span class="badge-orange" th:if="${item.status.name() == 'ORANGE'}">Attention</span>
-                    </td>
-                    <td th:text="${item.notes != null ? item.notes : ''}"></td>
-                </tr>
+            <tr th:each="item : ${inspectionItems}">
+                <td th:text="${item.label}"></td>
+                <td>
+                    <span class="badge-red" th:if="${item.status.name() == 'RED'}">Critique</span>
+                    <span class="badge-orange" th:if="${item.status.name() == 'ORANGE'}">Attention</span>
+                </td>
+                <td th:text="${item.notes != null ? item.notes : ''}"></td>
+            </tr>
             </tbody>
         </table>
     </div>
 
-    <!-- CONDITIONS -->
-    <div class="conditions-section">
+    <!-- Conditions -->
+    <div class="conditions-box">
         <div class="conditions-label">Conditions générales</div>
         <div class="conditions-text">
-            <div>Le client est informé que le professionnel peut sous-traiter tout ou partie des prestations.</div>
-            <div>Les pièces d'origine ou de qualité équivalente seront utilisées sauf demande contraire du client.</div>
-            <div>Le client autorise le professionnel à effectuer les essais nécessaires du véhicule.</div>
-            <div>Les objets, accessoires et documents laissés dans le véhicule restent sous la responsabilité du client.</div>
+            <div>• Le client reconnaît avoir été informé que le professionnel peut sous-traiter tout ou partie des prestations</div>
+            <div>• Les pièces de rechange d'origine ou de qualité équivalente seront utilisées sauf demande contraire du client</div>
+            <div>• Le client autorise le professionnel à effectuer les essais nécessaires du véhicule</div>
+            <div>• Les objets, accessoires et documents laissés dans le véhicule sont sous la responsabilité du client</div>
         </div>
     </div>
 
-    <!-- SIGNATURES -->
-    <div class="signatures">
-        <table class="sig-table">
-            <tr>
-                <td class="sig-cell">
-                    <div class="sig-box">
-                        <div class="sig-label">Le client</div>
-                        <div class="sig-name" th:text="${client.firstName + ' ' + client.lastName}">Client</div>
-                        <div class="sig-baseline">Signature précédée de la mention « Bon pour accord »</div>
-                    </div>
-                </td>
-                <td class="sig-cell">
-                    <div class="sig-box">
-                        <div class="sig-label">Le professionnel</div>
-                        <div class="sig-name" th:text="${garage.name}">Garage</div>
-                        <div class="sig-baseline">Cachet et signature</div>
-                    </div>
-                </td>
-            </tr>
-        </table>
-    </div>
-
-    <!-- FOOTER -->
+    <!-- Footer -->
     <div class="footer">
         <div th:if="${garage.siret}">
             <strong th:text="${garage.name}"></strong>
-            <span th:if="${not #strings.isEmpty(garage.legalForm)}"><span class="sep">·</span><span th:text="${garage.legalForm}"></span></span>
-            <span class="sep">·</span> SIRET <span th:text="${garage.siret}"></span>
+            <span th:if="${not #strings.isEmpty(garage.legalForm)}" th:text="${' — ' + garage.legalForm}"></span>
+            — SIRET : <span th:text="${garage.siret}"></span>
         </div>
         <div th:if="${garage.addressLine1}">
             <span th:text="${garage.addressLine1}"></span>
-            <span th:if="${garage.addressLine2}"><span class="sep">·</span><span th:text="${garage.addressLine2}"></span></span>
-            <span class="sep">·</span><span th:text="${garage.zipCode + ' ' + garage.city}"></span>
+            <span th:if="${garage.addressLine2}" th:text="${' — ' + garage.addressLine2}"></span>
+            — <span th:text="${garage.zipCode + ' ' + garage.city}"></span>
         </div>
         <div th:if="${not #strings.isEmpty(garage.tvaIntracommunautaire)}">
-            TVA intracommunautaire <span th:text="${garage.tvaIntracommunautaire}"></span>
+            TVA intracommunautaire : <span th:text="${garage.tvaIntracommunautaire}"></span>
+        </div>
+        <div th:if="${not #strings.isEmpty(garage.rcs)}">
+            RCS <span th:if="${not #strings.isEmpty(garage.rcsCity)}" th:text="${garage.rcsCity + ' '}"></span><span th:text="${garage.rcs}"></span><span th:if="${not #strings.isEmpty(garage.capitalSocial)}"> — Capital social : <span th:text="${garage.capitalSocial}"></span></span>
         </div>
     </div>
 
