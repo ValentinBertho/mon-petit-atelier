@@ -95,6 +95,18 @@ export class QuoteDetailComponent implements OnInit {
     return map[status] || 'pill-soft';
   }
 
+  get computedTotalHt(): number {
+    return (this.quote?.lines ?? []).reduce((s, l) => s + (l.totalHt || 0), 0);
+  }
+
+  get computedTotalTtc(): number {
+    return (this.quote?.lines ?? []).reduce((s, l) => s + (l.totalTtc || 0), 0);
+  }
+
+  get computedTotalTva(): number {
+    return this.computedTotalTtc - this.computedTotalHt;
+  }
+
   canEditQuote(): boolean {
     return !!this.quote && this.quote.status === 'DRAFT';
   }

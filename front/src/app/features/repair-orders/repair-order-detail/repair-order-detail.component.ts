@@ -365,8 +365,12 @@ export class RepairOrderDetailComponent implements OnInit {
     return (this.repairOrder?.lines ?? []).reduce((s, l) => s + (l.totalHt || 0), 0);
   }
 
+  get totalTtcLines(): number {
+    return (this.repairOrder?.lines ?? []).reduce((s, l) => s + (l.totalTtc || (l as any).totalPrice || 0), 0);
+  }
+
   get totalTvaLines(): number {
-    return (this.repairOrder?.totalAmount || 0) - this.totalHtLines;
+    return this.totalTtcLines - this.totalHtLines;
   }
 
   formatCurrency(value: number | undefined): string {
