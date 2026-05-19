@@ -15,31 +15,65 @@
       Ordres de réparation
     </a>
 
+    <!-- ═══ Full-width header ═══ -->
+    <div class="rod-header">
+      <div class="rod-header-left">
+        <div class="rod-order-number">{{ repairOrder.orderNumber }}</div>
+        @if (repairOrder.clientFullName) {
+          <span class="rod-header-client">{{ repairOrder.clientFullName }}</span>
+        }
+      </div>
+      <span class="or-status-pill pill {{ getStatusPillClass(repairOrder.status) }}">
+        <span class="pill-dot" aria-hidden="true"></span>
+        {{ getStatusLabel(repairOrder.status) }}
+      </span>
+    </div>
+
     <!-- ═══ 2-column grid ═══ -->
-    <div class="detail-body-grid">
+    <div class="rod-body-grid">
 
       <!-- ── Main column ── -->
-      <div class="detail-main">
+      <div class="rod-main">
 
-        <!-- ═══ Inspection technique ═══ -->
-        <div class="section-hd">
-          <h2 class="section-hd-title">Inspection technique</h2>
-          @if (inspectionItems.length > 0) {
-            <div class="section-hd-pills">
-              @if (okCount > 0) {
-                <span class="insp-pill insp-pill--ok">{{ okCount }} OK</span>
+        <!-- ═══ Lignes OR + totaux ═══ -->
+        <div class="totals-card card">
+          @for (line of repairOrder.lines; track line.id) {
+            <div class="totals-line">
+              <span class="totals-line-desc">{{ line.description }}</span>
+              @if (line.quantity !== 1) {
+                <span class="mono totals-line-qty">× {{ line.quantity }}</span>
               }
-              @if (warnCount > 0) {
-                <span class="insp-pill insp-pill--warn">{{ warnCount }} à prévoir</span>
-              }
-              @if (badCount > 0) {
-                <span class="insp-pill insp-pill--bad">{{ badCount }} urgent</span>
-              }
+              <span class="mono totals-line-price">{{ formatCurrency(line.totalTtc || line.totalPrice) }}</span>
             </div>
           }
+
+          @if (repairOrder.lines.length) {
+            <div class="totals-sep" aria-hidden="true"></div>
+          }
+
+          @if (repairOrder.totalParts > 0) {
+            <div class="totals-subtotal">
+              <span>Pièces</span>
+              <span class="mono">{{ formatCurrency(repairOrder.totalParts) }}</span>
+            </div>
+          }
+          @if (repairOrder.totalLabor > 0) {
+            <div class="totals-subtotal">
+              <span>Main d'œuvre{{ repairOrder.laborHours ? ' (' + formatHours(repairOrder.laborHours) + ')' : '' }}</span>
+              <span class="mono">{{ formatCurrency(repairOrder.totalLabor) }}</span>
+            </div>
+          }
+
+          <div class="totals-grand">
+            <span>Total TTC</span>
+            <span class="totals-grand-value">
+              {{ (repairOrder.totalAmount || 0).toLocaleString('fr-FR', { minimumFractionDigits: 2 }) }}
+              <span class="totals-grand-cur">€</span>
+            </span>
+          </div>
         </div>
 
-        <!-- Inspection items (non-GREEN d'abord, puis les OK) -->
+        <!-- ═══ Inspection technique ═══ -->
         @if (inspectionItems.length > 0) {
           <details class="insp-collapsible">
             <summary class="insp-collapsible-summary">
@@ -47,7 +81,7 @@
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
                 </svg>
-                <span class="insp-collapsible-title">Points d'inspection</span>
+                <span class="insp-collapsible-title">Rapport d'inspection</span>
                 <span class="insp-collapsible-count">{{ inspectionItems.length }}</span>
               </div>
               <div class="insp-collapsible-pills">
@@ -96,55 +130,17 @@
           </details>
         }
 
-        <!-- ═══ Lignes OR + totaux ═══ -->
-        <div class="totals-card card">
-          @for (line of repairOrder.lines; track line.id) {
-            <div class="totals-line">
-              <span class="totals-line-desc">{{ line.description }}</span>
-              @if (line.quantity !== 1) {
-                <span class="mono totals-line-qty">× {{ line.quantity }}</span>
-              }
-              <span class="mono totals-line-price">{{ formatCurrency(line.totalTtc || line.totalPrice) }}</span>
-            </div>
-          }
-
-          @if (repairOrder.lines.length) {
-            <div class="totals-sep" aria-hidden="true"></div>
-          }
-
-          @if (repairOrder.totalParts > 0) {
-            <div class="totals-subtotal">
-              <span>Pièces</span>
-              <span class="mono">{{ formatCurrency(repairOrder.totalParts) }}</span>
-            </div>
-          }
-          @if (repairOrder.totalLabor > 0) {
-            <div class="totals-subtotal">
-              <span>Main d'œuvre{{ repairOrder.laborHours ? ' (' + formatHours(repairOrder.laborHours) + ')' : '' }}</span>
-              <span class="mono">{{ formatCurrency(repairOrder.totalLabor) }}</span>
-            </div>
-          }
-
-          <div class="totals-grand">
-            <span>Total TTC</span>
-            <span class="totals-grand-value">
-              {{ (repairOrder.totalAmount || 0).toLocaleString('fr-FR', { minimumFractionDigits: 2 }) }}
-              <span class="totals-grand-cur">€</span>
-            </span>
-          </div>
-        </div>
-
         <!-- ═══ Notes internes ═══ -->
         @if (repairOrder.id) {
           <app-internal-notes entityType="REPAIR_ORDER" [entityId]="repairOrder.id"></app-internal-notes>
         }
 
-      </div><!-- /detail-main -->
+      </div><!-- /rod-main -->
 
-      <!-- ── Aside column ── -->
-      <div class="detail-aside">
+      <!-- ── Sidebar column ── -->
+      <div class="rod-sidebar">
 
-        <!-- ═══ Vehicle compact card ═══ -->
+        <!-- ═══ Vehicle + client card ═══ -->
         <div class="vehicle-card card">
           <div class="vehicle-car-thumb" aria-hidden="true">
             <app-car-side [width]="70" color="#7A5C3E" tint="#E8D9C7" body="#15110D" accent="#FBF7F1"/>
@@ -163,11 +159,17 @@
               }
             </div>
           </div>
-          <span class="or-status-pill pill {{ getStatusPillClass(repairOrder.status) }}">
-            <span class="pill-dot" aria-hidden="true"></span>
-            {{ getStatusLabel(repairOrder.status) }}
-          </span>
         </div>
+
+        <!-- ═══ Kilométrage entrée ═══ -->
+        @if (repairOrder.mileageAtEntry) {
+          <div class="or-mileage-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 6v4l3 3"/>
+            </svg>
+            Entrée : <span class="mono">{{ repairOrder.mileageAtEntry | number }} km</span>
+          </div>
+        }
 
         <!-- ═══ Document links ═══ -->
         <div class="doc-links-row">
@@ -182,16 +184,6 @@
             <a [routerLink]="['/invoices', repairOrder.linkedInvoiceId]" class="doc-pill">Facture {{ repairOrder.linkedInvoiceNumber }}</a>
           }
         </div>
-
-        <!-- ═══ Kilométrage entrée ═══ -->
-        @if (repairOrder.mileageAtEntry) {
-          <div class="or-mileage-badge">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-              <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 6v4l3 3"/>
-            </svg>
-            Entrée : <span class="mono">{{ repairOrder.mileageAtEntry | number }} km</span>
-          </div>
-        }
 
         <!-- ═══ Actions contextuelles ═══ -->
         <div class="ord-action-card">
@@ -297,9 +289,9 @@
           </div>
         </div>
 
-      </div><!-- /detail-aside -->
+      </div><!-- /rod-sidebar -->
 
-    </div><!-- /detail-body-grid -->
+    </div><!-- /rod-body-grid -->
 
   </div>
 }
