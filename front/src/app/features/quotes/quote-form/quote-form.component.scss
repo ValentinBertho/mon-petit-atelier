@@ -9,6 +9,170 @@
   margin: 0 auto;
 }
 
+// ── Sticky compact header ─────────────────────────────────────────────────────
+.qf-sticky-header {
+  position: sticky;
+  top: 56px; // below app nav bar
+  z-index: 10;
+  background: var(--bg-raised);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+
+  .qf-sticky-client {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .qf-sticky-av {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, var(--orange) 0%, var(--orange-deep) 100%);
+    color: #fff;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .qf-sticky-name {
+    font-weight: 600;
+    font-size: var(--text-sm);
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .qf-sticky-vehicle {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .qf-sticky-date {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 768px) {
+    top: 0;
+    border-radius: var(--radius-lg);
+    padding: 10px 12px;
+    gap: 10px;
+  }
+}
+
+// ── Lines table (desktop) ─────────────────────────────────────────────────────
+.qf-lines-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+
+  thead tr th {
+    padding: 8px 10px;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--text-muted);
+    text-align: left;
+    background: var(--bg-sunken);
+    border-bottom: 1.5px solid var(--border);
+    white-space: nowrap;
+
+    &.col-desc    { width: auto; }
+    &.col-qty     { width: 80px; }
+    &.col-price   { width: 110px; }
+    &.col-tva     { width: 80px; }
+    &.col-total   { width: 110px; text-align: right; }
+    &.col-action  { width: 48px; text-align: center; }
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+
+    &:last-child { border-bottom: none; }
+
+    &:focus-within {
+      background: var(--bg-raised);
+    }
+  }
+
+  tbody tr td {
+    padding: 8px 10px;
+    vertical-align: middle;
+
+    &.col-total { text-align: right; font-weight: 600; font-size: var(--text-sm); white-space: nowrap; }
+    &.col-action { text-align: center; }
+  }
+}
+
+// ── Lines table footer ────────────────────────────────────────────────────────
+.qf-lines-table-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 10px 0;
+  gap: 24px;
+
+  .footer-item {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: var(--text-sm);
+
+    span { color: var(--text-muted); }
+    strong { font-weight: 700; color: var(--text); }
+
+    &.footer-ttc strong {
+      font-size: var(--text-md);
+      color: var(--primary);
+    }
+  }
+}
+
+// ── Lines table / cards visibility ───────────────────────────────────────────
+.qf-lines-table         { display: table; }
+.qf-lines-table-footer  { display: flex; }
+.lines-list--mobile     { display: none; }
+
+@media (max-width: 768px) {
+  .qf-lines-table         { display: none; }
+  .qf-lines-table-footer  { display: none; }
+  .lines-list--mobile     { display: flex; flex-direction: column; gap: 12px; }
+}
+
+// ── Description input in table ────────────────────────────────────────────────
+.qf-desc-input {
+  margin-top: 6px;
+}
+
+.qf-line-type-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+// ── Notes section max-width ───────────────────────────────────────────────────
+.qf-notes-section {
+  max-width: 1040px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
 // ── Desktop 2-col layout ──────────────────────────────────────────────────────
 @media (min-width: 1100px) {
   .qf-layout {

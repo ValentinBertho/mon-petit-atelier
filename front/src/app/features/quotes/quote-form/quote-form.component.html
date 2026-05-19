@@ -197,14 +197,33 @@
       </div>
     </div>
 
+    <!-- ── Sticky compact recap bar (shown once client is set) ────────── -->
+    <div class="qf-sticky-header" *ngIf="form.get('clientId')?.value || clientMode === 'new'">
+      <div class="qf-sticky-client">
+        <div class="qf-sticky-av">
+          <ng-container *ngIf="clientMode === 'existing' && getSelectedClient()">{{ getSelectedClient()?.firstName?.charAt(0) || '' }}{{ getSelectedClient()?.lastName?.charAt(0) || '' }}</ng-container>
+          <ng-container *ngIf="clientMode === 'new'">{{ newClientForm.get('firstName')?.value?.charAt(0) || '?' }}</ng-container>
+        </div>
+        <div>
+          <div class="qf-sticky-name">
+            <ng-container *ngIf="clientMode === 'existing' && getSelectedClient()">{{ getSelectedClient()?.firstName }} {{ getSelectedClient()?.lastName }}</ng-container>
+            <ng-container *ngIf="clientMode === 'new'">{{ newClientForm.get('firstName')?.value }} {{ newClientForm.get('lastName')?.value }}</ng-container>
+          </div>
+          <div class="qf-sticky-vehicle" *ngIf="getSelectedVehicle()">{{ getVehicleLabel(getSelectedVehicle()!) }} · <span class="mono">{{ getSelectedVehicle()?.registrationNumber }}</span></div>
+        </div>
+      </div>
+      <div class="qf-sticky-date" *ngIf="form.get('validUntil')?.value">Valable jusqu'au {{ form.get('validUntil')?.value | date:'d MMM yyyy' }}</div>
+      <div class="qf-sticky-date" *ngIf="lines.length > 0">{{ lines.length }} ligne{{ lines.length > 1 ? 's' : '' }} · {{ getTotalTtc() | number:'1.2-2' }} € TTC</div>
+    </div>
+
     <!-- ── SECTION 2 : Notes (options avancées) ──────────────────────── -->
-    <div class="qf-advanced-toggle">
+    <div class="qf-advanced-toggle qf-notes-section">
       <button type="button" class="qf-advanced-btn" (click)="showQuoteAdvanced = !showQuoteAdvanced">
         {{ showQuoteAdvanced ? 'Masquer les options' : '+ Notes et options avancées' }}
       </button>
     </div>
     @if (showQuoteAdvanced) {
-      <div class="qf-card">
+      <div class="qf-card qf-notes-section">
         <div class="qf-card-header">
           <div class="qf-card-icon qf-card-icon--amber">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>

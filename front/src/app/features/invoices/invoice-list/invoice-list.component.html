@@ -217,32 +217,74 @@
             </div>
           </div>
 
+          <!-- Montant TTC mis en valeur -->
+          <div class="rail-hero-amount" [class.rail-hero-amount--paid]="selectedInvoice.status === 'PAID'">
+            <span class="rail-hero-amount__ttc">{{ selectedInvoice.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</span>
+            <span class="rail-hero-amount__ht">{{ selectedInvoice.totalHt | currency:'EUR':'symbol':'1.2-2' }} HT</span>
+          </div>
+
+          <!-- Statut paiement acompte -->
+          @if (selectedInvoice.status === 'PARTIALLY_PAID' && selectedInvoice.depositAmount) {
+            <div class="rail-deposit-bar">
+              <div class="rail-deposit-bar__row">
+                <span class="rail-deposit-bar__label">Acompte versé</span>
+                <span class="rail-deposit-bar__value rail-deposit-bar__value--paid">{{ selectedInvoice.depositAmount | currency:'EUR':'symbol':'1.2-2' }}</span>
+              </div>
+              <div class="rail-deposit-bar__row">
+                <span class="rail-deposit-bar__label">Restant dû</span>
+                <span class="rail-deposit-bar__value rail-deposit-bar__value--due">{{ selectedInvoice.totalTtc - selectedInvoice.depositAmount | currency:'EUR':'symbol':'1.2-2' }}</span>
+              </div>
+              <div class="rail-deposit-bar__track">
+                <div class="rail-deposit-bar__fill" [style.width.%]="(selectedInvoice.depositAmount / selectedInvoice.totalTtc) * 100"></div>
+              </div>
+            </div>
+          }
+
           <!-- Rail CTAs -->
           <div class="rail-cta">
             <a [routerLink]="['/invoices', selectedInvoice.id]" class="btn btn-sm btn-primary rail-cta-btn">
               <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
               </svg>
-              Ouvrir
+              Voir la facture
             </a>
-            @if (selectedInvoice.status === 'ISSUED' || selectedInvoice.status === 'OVERDUE') {
-              <button class="btn btn-sm btn-ghost rail-cta-btn" (click)="updateStatus(selectedInvoice.id, 'PAID')">
+            @if (selectedInvoice.status === 'ISSUED' || selectedInvoice.status === 'OVERDUE' || selectedInvoice.status === 'PARTIALLY_PAID') {
+              <button class="btn btn-sm btn-success rail-cta-btn" (click)="updateStatus(selectedInvoice.id, 'PAID')">
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
                   <polyline points="20 6 9 17 4 12"/>
                 </svg>
-                Marquer payée
+                Enregistrer paiement
               </button>
             }
           </div>
 
-          <!-- Section: Infos -->
+          <!-- Section: Client & Véhicule -->
           <div class="rail-section">
-            <h3 class="rail-section__title label-eyebrow">Informations</h3>
+            <h3 class="rail-section__title label-eyebrow">Client &amp; Véhicule</h3>
             <dl class="rail-dl">
               <div class="rail-dl-row">
                 <dt>Client</dt>
-                <dd>{{ selectedInvoice.clientFullName }}</dd>
+                <dd>
+                  @if (selectedInvoice.clientId) {
+                    <a [routerLink]="['/clients', selectedInvoice.clientId]" class="rail-link">{{ selectedInvoice.clientFullName }}</a>
+                  } @else {
+                    {{ selectedInvoice.clientFullName }}
+                  }
+                </dd>
               </div>
+              @if (selectedInvoice.vehicleInfo) {
+                <div class="rail-dl-row">
+                  <dt>Véhicule</dt>
+                  <dd><span class="rail-plate">{{ selectedInvoice.vehicleInfo }}</span></dd>
+                </div>
+              }
+            </dl>
+          </div>
+
+          <!-- Section: Dates -->
+          <div class="rail-section">
+            <h3 class="rail-section__title label-eyebrow">Dates</h3>
+            <dl class="rail-dl">
               @if (selectedInvoice.issueDate) {
                 <div class="rail-dl-row">
                   <dt>Émise le</dt>
@@ -252,19 +294,34 @@
               @if (selectedInvoice.dueDate) {
                 <div class="rail-dl-row">
                   <dt>Échéance</dt>
-                  <dd>{{ selectedInvoice.dueDate | date:'dd/MM/yyyy' }}</dd>
+                  <dd [class.rail-dl-overdue]="selectedInvoice.status === 'OVERDUE'">
+                    {{ selectedInvoice.dueDate | date:'dd/MM/yyyy' }}
+                    @if (selectedInvoice.status === 'OVERDUE') {
+                      <span class="rail-overdue-tag">En retard</span>
+                    }
+                  </dd>
+                </div>
+              }
+              @if (selectedInvoice.paymentDate) {
+                <div class="rail-dl-row">
+                  <dt>Payée le</dt>
+                  <dd class="rail-dl-paid">{{ selectedInvoice.paymentDate | date:'dd/MM/yyyy' }}</dd>
                 </div>
               }
             </dl>
           </div>
 
           <!-- Section: Montants -->
-          <div class="rail-section rail-section--last">
+          <div class="rail-section">
             <h3 class="rail-section__title label-eyebrow">Montants</h3>
             <div class="rail-amounts">
               <div class="rail-amount-row">
                 <span>Total HT</span>
                 <span>{{ selectedInvoice.totalHt | currency:'EUR':'symbol':'1.2-2' }}</span>
+              </div>
+              <div class="rail-amount-row">
+                <span>TVA</span>
+                <span>{{ selectedInvoice.totalTva | currency:'EUR':'symbol':'1.2-2' }}</span>
               </div>
               <div class="rail-amount-row rail-amount-row--total">
                 <span>Total TTC</span>
@@ -272,6 +329,33 @@
               </div>
             </div>
           </div>
+
+          <!-- Section: Documents liés -->
+          @if (selectedInvoice.repairOrderNumber || selectedInvoice.quoteNumber) {
+            <div class="rail-section">
+              <h3 class="rail-section__title label-eyebrow">Documents liés</h3>
+              <div class="rail-linked-docs">
+                @if (selectedInvoice.repairOrderId && selectedInvoice.repairOrderNumber) {
+                  <a [routerLink]="['/repair-orders', selectedInvoice.repairOrderId]" class="rail-doc-pill">
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                    </svg>
+                    OR {{ selectedInvoice.repairOrderNumber }}
+                  </a>
+                }
+                @if (selectedInvoice.quoteId && selectedInvoice.quoteNumber) {
+                  <a [routerLink]="['/quotes', selectedInvoice.quoteId]" class="rail-doc-pill">
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="14" y2="12"/>
+                    </svg>
+                    Devis {{ selectedInvoice.quoteNumber }}
+                  </a>
+                }
+              </div>
+            </div>
+          }
+
+          <div class="rail-section--last"></div>
 
         }<!-- /selectedInvoice -->
       </aside><!-- /crm-rail -->
