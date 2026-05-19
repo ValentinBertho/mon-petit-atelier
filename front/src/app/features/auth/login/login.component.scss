@@ -219,6 +219,21 @@
   &:hover { color: var(--orange); }
 }
 
+.login-footer--docs {
+  margin-top: 10px;
+}
+
+.login-docs-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink-3);
+  text-decoration: none;
+  font-size: 12px;
+
+  &:hover { color: var(--orange); }
+}
+
 // ── Desktop ────────────────────────────────────────────────────────────────
 @media (min-width: 640px) {
   .login-inner {
