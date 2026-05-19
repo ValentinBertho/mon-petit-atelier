@@ -381,6 +381,17 @@
   padding: 12px 22px 18px;
 }
 
+.qd-doc-totals-sub {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 4px 0;
+  font-size: 13px;
+  color: var(--ink-2);
+
+  span:last-child { font-weight: 500; }
+}
+
 .qd-doc-totals-grand {
   display: flex;
   align-items: baseline;

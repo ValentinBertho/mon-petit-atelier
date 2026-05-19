@@ -46,14 +46,12 @@
             <label for="date">Date <span class="required">*</span></label>
             <input id="date" type="date" class="form-control" [(ngModel)]="selectedDate"
               [ngModelOptions]="{standalone: true}" [min]="minDate" (change)="onServiceOrDateChange()" />
+            <span class="af-date-month" *ngIf="selectedDate">{{ selectedDate | date:'EEEE d MMMM yyyy' }}</span>
           </div>
 
           <!-- Créneaux -->
           <div class="af-slots-section" *ngIf="selectedDate && form.get('serviceId')?.value">
-            <label class="af-slots-label">
-              Créneau disponible <span class="required">*</span>
-              <span class="af-slots-month">{{ selectedDate | date:'MMMM yyyy':'':'fr' }}</span>
-            </label>
+            <label class="af-slots-label">Créneau disponible <span class="required">*</span></label>
             <div class="af-slots-loading" *ngIf="loadingSlots">
               <span class="spinner spinner-sm"></span> Chargement des créneaux…
             </div>

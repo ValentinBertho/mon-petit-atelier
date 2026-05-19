@@ -178,22 +178,22 @@
   border-top: 1px solid var(--border);
 }
 
-.af-slots-label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--text);
-  margin-bottom: 10px;
-}
-
-.af-slots-month {
+.af-date-month {
+  display: block;
+  margin-top: 5px;
   font-size: 12px;
   font-weight: 500;
   color: var(--ink-3, var(--text-muted));
   text-transform: capitalize;
   letter-spacing: 0.02em;
+}
+
+.af-slots-label {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 10px;
 }
 
 .af-slots-loading {
