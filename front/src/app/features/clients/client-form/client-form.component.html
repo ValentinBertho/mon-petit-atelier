@@ -37,6 +37,7 @@
   }
 
   <form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="cf-form-grid">
     <!-- Identity section -->
     <div class="card">
       <div class="card-header">
@@ -262,6 +263,8 @@
         }
       </div>
     }
+
+    </div><!-- /.cf-form-grid -->
 
     <!-- Actions -->
     <div class="form-actions">

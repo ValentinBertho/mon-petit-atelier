@@ -570,6 +570,11 @@ select.form-control {
   @media (max-width: 480px) { grid-template-columns: 1fr; }
 }
 
+// ── Containers de largeur réutilisables ───────────────────────────────────────
+.container-narrow   { max-width: min(720px,  100% - 32px); margin: 0 auto; }
+.container-standard { max-width: min(900px,  100% - 32px); margin: 0 auto; }
+.container-wide     { max-width: min(1200px, 100% - 32px); margin: 0 auto; }
+
 .form-hint {
   font-size: var(--text-xs);
   color: var(--text-muted);
