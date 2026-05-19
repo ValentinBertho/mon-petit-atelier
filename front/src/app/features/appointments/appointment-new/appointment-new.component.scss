@@ -598,6 +598,15 @@
 }
 
 // ── Week strip ────────────────────────────────────────────────────────────────
+.an-week-month-label {
+  padding: 8px 14px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-3);
+  text-transform: capitalize;
+  letter-spacing: 0.04em;
+}
+
 .an-week-strip {
   display: flex;
   align-items: center;

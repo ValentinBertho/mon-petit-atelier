@@ -251,16 +251,16 @@
           <div class="qd-doc-totals">
             <div class="qd-doc-totals-sub">
               <span>Total HT</span>
-              <span class="mono">{{ (quote.totalHt || 0) | currency:'EUR':'symbol':'1.2-2' }}</span>
+              <span class="mono">{{ computedTotalHt | currency:'EUR':'symbol':'1.2-2' }}</span>
             </div>
             <div class="qd-doc-totals-sub">
               <span>TVA</span>
-              <span class="mono">{{ (quote.totalTva || 0) | currency:'EUR':'symbol':'1.2-2' }}</span>
+              <span class="mono">{{ computedTotalTva | currency:'EUR':'symbol':'1.2-2' }}</span>
             </div>
             <div class="qd-doc-totals-grand">
               <span class="qd-doc-totals-grand-label">Total TTC</span>
               <span class="qd-doc-totals-grand-value">
-                {{ (quote.totalTtc || 0).toLocaleString('fr-FR', { minimumFractionDigits: 2 }) }}<span class="qd-doc-totals-grand-cur"> €</span>
+                {{ computedTotalTtc.toLocaleString('fr-FR', { minimumFractionDigits: 2 }) }}<span class="qd-doc-totals-grand-cur"> €</span>
               </span>
             </div>
           </div>
