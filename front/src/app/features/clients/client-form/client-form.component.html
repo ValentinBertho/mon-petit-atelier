@@ -1,284 +1,260 @@
 <div class="cf-page">
-<!-- Header -->
-<div class="af-header">
-  <a routerLink="/clients" class="af-back">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-  </a>
-  <div class="af-title">
-    <h1>{{ isEdit ? 'Modifier le client' : 'Nouveau client' }}</h1>
-    <p class="af-subtitle">{{ isEdit ? 'Mettez à jour les informations' : 'Ajouter un nouveau client' }}</p>
-  </div>
-</div>
 
-<!-- Loading -->
-@if (loading) {
-  <div class="loading">
-    <div class="spinner"></div>
-    Chargement des donnees...
+  <!-- Header -->
+  <div class="cf-header">
+    <a routerLink="/clients" class="cf-back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </a>
+    <div class="cf-title">
+      <h1>{{ isEdit ? 'Modifier le client' : 'Nouveau client' }}</h1>
+      <p class="cf-subtitle">{{ isEdit ? 'Mettez à jour les informations' : 'Ajouter un nouveau client' }}</p>
+    </div>
   </div>
-}
 
-<!-- Form -->
-@if (!loading) {
-  <!-- Existing client banner -->
-  @if (existingClientLoaded) {
-    <div class="info-banner">
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-      <p>Ce client existe déjà dans votre garage. La fiche a été chargée.</p>
+  <!-- Loading -->
+  @if (loading) {
+    <div class="loading">
+      <div class="spinner"></div>
+      Chargement des donnees...
     </div>
   }
 
-  <!-- Error banner -->
-  @if (error) {
-    <div class="error-banner">
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-      <p>{{ error }}</p>
-    </div>
-  }
-
-  <form [formGroup]="form" (ngSubmit)="onSubmit()">
-    <div class="cf-form-grid">
-    <!-- Identity section -->
-    <div class="card">
-      <div class="card-header">
-        <h3>
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          Identite
-        </h3>
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label for="firstName">Prenom *</label>
-          <input
-            id="firstName"
-            type="text"
-            class="form-control"
-            formControlName="firstName"
-            placeholder="Prenom du client"
-            [class.is-invalid]="hasError('firstName')"
-          />
-          @if (hasError('firstName')) {
-            <div class="error-message">{{ getError('firstName') }}</div>
-          }
-        </div>
-        <div class="form-group">
-          <label for="lastName">Nom *</label>
-          <input
-            id="lastName"
-            type="text"
-            class="form-control"
-            formControlName="lastName"
-            placeholder="Nom du client"
-            [class.is-invalid]="hasError('lastName')"
-          />
-          @if (hasError('lastName')) {
-            <div class="error-message">{{ getError('lastName') }}</div>
-          }
-        </div>
-      </div>
-    </div>
-
-    <!-- Contact section -->
-    <div class="card">
-      <div class="card-header">
-        <h3>
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-          Contact
-        </h3>
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label for="email">Email</label>
-          <input
-            id="email"
-            type="email"
-            class="form-control"
-            formControlName="email"
-            placeholder="email&#64;exemple.com"
-            [class.is-invalid]="hasError('email')"
-          />
-          @if (hasError('email')) {
-            <div class="error-message">{{ getError('email') }}</div>
-          }
-        </div>
-        <div class="form-group">
-          <label for="phone">Telephone</label>
-          <input
-            id="phone"
-            type="tel"
-            class="form-control"
-            formControlName="phone"
-            placeholder="06 12 34 56 78"
-            [class.is-invalid]="hasError('phone')"
-          />
-          @if (hasError('phone')) {
-            <div class="error-message">{{ getError('phone') }}</div>
-          }
-        </div>
-      </div>
-    </div>
-
-    <!-- Address section -->
-    <div class="card">
-      <div class="card-header">
-        <h3>
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-          Adresse
-        </h3>
-      </div>
-      <div class="form-group">
-        <label for="addressLine1">Adresse</label>
-        <input
-          id="addressLine1"
-          type="text"
-          class="form-control"
-          formControlName="addressLine1"
-          placeholder="Numero et nom de rue"
-        />
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label for="zipCode">Code postal</label>
-          <input
-            id="zipCode"
-            type="text"
-            class="form-control"
-            formControlName="zipCode"
-            placeholder="75000"
-            [class.is-invalid]="hasError('zipCode')"
-          />
-          @if (hasError('zipCode')) {
-            <div class="error-message">{{ getError('zipCode') }}</div>
-          }
-        </div>
-        <div class="form-group">
-          <label for="city">Ville</label>
-          <input
-            id="city"
-            type="text"
-            class="form-control"
-            formControlName="city"
-            placeholder="Paris"
-          />
-        </div>
-      </div>
-    </div>
-
-    <!-- Notes section -->
-    <div class="card">
-      <div class="card-header">
-        <h3>
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-          Informations complementaires
-        </h3>
-      </div>
-      <div class="form-group">
-        <label for="notes">Notes internes</label>
-        <textarea
-          id="notes"
-          class="form-control"
-          formControlName="notes"
-          rows="3"
-          placeholder="Notes visibles uniquement par l'equipe du garage..."
-        ></textarea>
-      </div>
-      <div class="toggle-row">
-        <div class="toggle-label">
-          <label for="emailOptOut"><strong>Désabonnement emails</strong></label>
-          <p>Le client ne recevra plus aucun email automatique (rappels, devis, factures…).</p>
-        </div>
-        <label class="toggle-switch">
-          <input id="emailOptOut" type="checkbox" formControlName="emailOptOut">
-          <span class="slider"></span>
-        </label>
-      </div>
-    </div>
-
-    <!-- Vehicle section (create mode only) -->
-    @if (!isEdit) {
-      <div class="card">
-        <div class="card-header vehicle-card-header">
-          <h3>
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-            Véhicule
-          </h3>
-          <button type="button" class="btn-toggle-vehicle" (click)="toggleAddVehicle()">
-            @if (!addVehicle) {
-              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              Ajouter un véhicule
-            } @else {
-              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              Annuler
-            }
-          </button>
-        </div>
-
-        @if (!addVehicle) {
-          <p class="vehicle-hint">Ajoutez optionnellement un premier véhicule pour ce client.</p>
-        }
-
-        @if (addVehicle) {
-          <div [formGroup]="vehicleForm">
-            <div class="form-group">
-              <label for="registrationNumber">Immatriculation <span class="required">*</span></label>
-              <input
-                id="registrationNumber"
-                type="text"
-                class="form-control"
-                formControlName="registrationNumber"
-                placeholder="AB-123-CD"
-                [class.is-invalid]="hasVehicleError('registrationNumber')"
-                style="text-transform: uppercase"
-              />
-              @if (hasVehicleError('registrationNumber')) {
-                <div class="error-message">Ce champ est requis.</div>
-              }
-            </div>
-            <div class="form-row">
-              <div class="form-group">
-                <label for="vBrand">Marque</label>
-                <input id="vBrand" type="text" class="form-control" formControlName="brand" placeholder="Renault, Peugeot…" />
-              </div>
-              <div class="form-group">
-                <label for="vModel">Modèle</label>
-                <input id="vModel" type="text" class="form-control" formControlName="model" placeholder="Clio, 208…" />
-              </div>
-            </div>
-            <div class="form-row">
-              <div class="form-group">
-                <label for="vYear">Année</label>
-                <input id="vYear" type="number" class="form-control" formControlName="year" placeholder="2020" min="1900" max="2030" />
-              </div>
-              <div class="form-group">
-                <label for="vFuelType">Carburant</label>
-                <select id="vFuelType" class="form-control" formControlName="fuelType">
-                  <option value="">— Sélectionner —</option>
-                  @for (ft of fuelTypes; track ft) {
-                    <option [value]="ft">{{ ft }}</option>
-                  }
-                </select>
-              </div>
-            </div>
-          </div>
-        }
+  <!-- Form -->
+  @if (!loading) {
+    <!-- Existing client banner -->
+    @if (existingClientLoaded) {
+      <div class="cf-info-banner">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <p>Ce client existe déjà dans votre garage. La fiche a été chargée.</p>
       </div>
     }
 
-    </div><!-- /.cf-form-grid -->
+    <!-- Error banner -->
+    @if (error) {
+      <div class="cf-error-banner">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <p>{{ error }}</p>
+      </div>
+    }
 
-    <!-- Actions -->
-    <div class="form-actions">
-      <button type="submit" class="btn btn-primary" [disabled]="saving">
-        @if (saving) {
-          <div class="spinner spinner-sm"></div>
-          Enregistrement...
-        } @else {
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-          {{ isEdit ? 'Enregistrer les modifications' : 'Créer le client' }}
-        }
-      </button>
-      <a routerLink="/clients" class="btn btn-secondary">Annuler</a>
-    </div>
-  </form>
-}
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+      <!-- Informations générales -->
+      <div class="cf-card">
+        <div class="cf-card-header">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <h3>Informations générales</h3>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="firstName">Prénom *</label>
+            <input
+              id="firstName"
+              type="text"
+              class="form-control"
+              formControlName="firstName"
+              placeholder="Prénom du client"
+              [class.is-invalid]="hasError('firstName')"
+            />
+            @if (hasError('firstName')) {
+              <div class="error-message">{{ getError('firstName') }}</div>
+            }
+          </div>
+          <div class="form-group">
+            <label for="lastName">Nom *</label>
+            <input
+              id="lastName"
+              type="text"
+              class="form-control"
+              formControlName="lastName"
+              placeholder="Nom du client"
+              [class.is-invalid]="hasError('lastName')"
+            />
+            @if (hasError('lastName')) {
+              <div class="error-message">{{ getError('lastName') }}</div>
+            }
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="phone">Téléphone</label>
+            <input
+              id="phone"
+              type="tel"
+              class="form-control"
+              formControlName="phone"
+              placeholder="06 12 34 56 78"
+              [class.is-invalid]="hasError('phone')"
+            />
+            @if (hasError('phone')) {
+              <div class="error-message">{{ getError('phone') }}</div>
+            }
+          </div>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input
+              id="email"
+              type="email"
+              class="form-control"
+              formControlName="email"
+              placeholder="email&#64;exemple.com"
+              [class.is-invalid]="hasError('email')"
+            />
+            @if (hasError('email')) {
+              <div class="error-message">{{ getError('email') }}</div>
+            }
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="addressLine1">Adresse</label>
+            <input
+              id="addressLine1"
+              type="text"
+              class="form-control"
+              formControlName="addressLine1"
+              placeholder="Numéro et nom de rue"
+            />
+          </div>
+          <div class="form-row cf-subrow">
+            <div class="form-group">
+              <label for="zipCode">Code postal</label>
+              <input
+                id="zipCode"
+                type="text"
+                class="form-control"
+                formControlName="zipCode"
+                placeholder="75000"
+                [class.is-invalid]="hasError('zipCode')"
+              />
+              @if (hasError('zipCode')) {
+                <div class="error-message">{{ getError('zipCode') }}</div>
+              }
+            </div>
+            <div class="form-group">
+              <label for="city">Ville</label>
+              <input
+                id="city"
+                type="text"
+                class="form-control"
+                formControlName="city"
+                placeholder="Paris"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="notes">Notes internes</label>
+          <textarea
+            id="notes"
+            class="form-control"
+            formControlName="notes"
+            rows="3"
+            placeholder="Notes visibles uniquement par l'équipe du garage..."
+          ></textarea>
+        </div>
+
+        <div class="cf-toggle-row">
+          <div class="cf-toggle-label">
+            <label for="emailOptOut"><strong>Désabonnement emails</strong></label>
+            <p>Le client ne recevra plus aucun email automatique (rappels, devis, factures…).</p>
+          </div>
+          <label class="cf-toggle-switch">
+            <input id="emailOptOut" type="checkbox" formControlName="emailOptOut">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Véhicule (création uniquement) -->
+      @if (!isEdit) {
+        <div class="cf-card">
+          <div class="cf-card-header cf-card-header--between">
+            <div class="cf-card-header-left">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+              <h3>Véhicule</h3>
+            </div>
+            <button type="button" class="cf-btn-toggle" (click)="toggleAddVehicle()">
+              @if (!addVehicle) {
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Ajouter un véhicule
+              } @else {
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Annuler
+              }
+            </button>
+          </div>
+
+          @if (!addVehicle) {
+            <p class="cf-hint">Ajoutez optionnellement un premier véhicule pour ce client.</p>
+          }
+
+          @if (addVehicle) {
+            <div [formGroup]="vehicleForm">
+              <div class="form-group">
+                <label for="registrationNumber">Immatriculation <span class="cf-required">*</span></label>
+                <input
+                  id="registrationNumber"
+                  type="text"
+                  class="form-control"
+                  formControlName="registrationNumber"
+                  placeholder="AB-123-CD"
+                  [class.is-invalid]="hasVehicleError('registrationNumber')"
+                  style="text-transform: uppercase"
+                />
+                @if (hasVehicleError('registrationNumber')) {
+                  <div class="error-message">Ce champ est requis.</div>
+                }
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="vBrand">Marque</label>
+                  <input id="vBrand" type="text" class="form-control" formControlName="brand" placeholder="Renault, Peugeot…" />
+                </div>
+                <div class="form-group">
+                  <label for="vModel">Modèle</label>
+                  <input id="vModel" type="text" class="form-control" formControlName="model" placeholder="Clio, 208…" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="vYear">Année</label>
+                  <input id="vYear" type="number" class="form-control" formControlName="year" placeholder="2020" min="1900" max="2030" />
+                </div>
+                <div class="form-group">
+                  <label for="vFuelType">Carburant</label>
+                  <select id="vFuelType" class="form-control" formControlName="fuelType">
+                    <option value="">— Sélectionner —</option>
+                    @for (ft of fuelTypes; track ft) {
+                      <option [value]="ft">{{ ft }}</option>
+                    }
+                  </select>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Actions -->
+      <div class="cf-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="saving">
+          @if (saving) {
+            <div class="spinner spinner-sm"></div>
+            Enregistrement...
+          } @else {
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            {{ isEdit ? 'Enregistrer les modifications' : 'Créer le client' }}
+          }
+        </button>
+        <a routerLink="/clients" class="btn btn-secondary">Annuler</a>
+      </div>
+
+    </form>
+  }
+
 </div>
