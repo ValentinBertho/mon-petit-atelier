@@ -197,14 +197,28 @@
             </div>
           </div>
 
+          <!-- Montant TTC mis en valeur -->
+          <div class="rail-hero-amount">
+            <span class="rail-hero-amount__ttc">{{ selectedQuote.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</span>
+            <span class="rail-hero-amount__label">Total TTC</span>
+          </div>
+
           <!-- Rail CTAs -->
           <div class="rail-cta">
             <a [routerLink]="['/quotes', selectedQuote.id]" class="btn btn-sm btn-primary rail-cta-btn">
               <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
               </svg>
-              Ouvrir
+              Voir le devis
             </a>
+            @if (selectedQuote.status === 'ACCEPTED') {
+              <a [routerLink]="['/invoices/new']" [queryParams]="{ quoteId: selectedQuote.id }" class="btn btn-sm btn-success rail-cta-btn">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><polyline points="8 12 11 15 16 10"/>
+                </svg>
+                Convertir en facture
+              </a>
+            }
             @if (selectedQuote.status === 'DRAFT') {
               <button class="btn btn-sm btn-ghost rail-cta-btn" (click)="updateStatus(selectedQuote.id, 'SENT')">
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
@@ -221,24 +235,46 @@
             </button>
           </div>
 
-          <!-- Section: Infos -->
+          <!-- Section: Client & Véhicule -->
           <div class="rail-section">
-            <h3 class="rail-section__title label-eyebrow">Informations</h3>
+            <h3 class="rail-section__title label-eyebrow">Client &amp; Véhicule</h3>
             <dl class="rail-dl">
               <div class="rail-dl-row">
                 <dt>Client</dt>
-                <dd>{{ selectedQuote.clientFullName }}</dd>
+                <dd>
+                  <a [routerLink]="['/clients', selectedQuote.clientId]" class="rail-link">{{ selectedQuote.clientFullName }}</a>
+                </dd>
               </div>
               @if (selectedQuote.vehicleInfo) {
                 <div class="rail-dl-row">
                   <dt>Véhicule</dt>
-                  <dd>{{ selectedQuote.vehicleInfo }}</dd>
+                  <dd>
+                    <span class="rail-plate">{{ selectedQuote.vehicleInfo }}</span>
+                  </dd>
+                </div>
+              }
+            </dl>
+          </div>
+
+          <!-- Section: Dates -->
+          <div class="rail-section">
+            <h3 class="rail-section__title label-eyebrow">Dates</h3>
+            <dl class="rail-dl">
+              @if (selectedQuote.createdAt) {
+                <div class="rail-dl-row">
+                  <dt>Créé le</dt>
+                  <dd>{{ selectedQuote.createdAt | date:'dd/MM/yyyy' }}</dd>
                 </div>
               }
               @if (selectedQuote.validUntil) {
                 <div class="rail-dl-row">
                   <dt>Valide jusqu'au</dt>
-                  <dd>{{ selectedQuote.validUntil | date:'dd/MM/yyyy' }}</dd>
+                  <dd [class.rail-dl-overdue]="selectedQuote.status === 'EXPIRED'">
+                    {{ selectedQuote.validUntil | date:'dd/MM/yyyy' }}
+                    @if (selectedQuote.status === 'EXPIRED') {
+                      <span class="rail-overdue-tag">Expiré</span>
+                    }
+                  </dd>
                 </div>
               }
             </dl>
@@ -252,12 +288,39 @@
                 <span>Total HT</span>
                 <span>{{ selectedQuote.totalHt | currency:'EUR':'symbol':'1.2-2' }}</span>
               </div>
+              <div class="rail-amount-row">
+                <span>TVA</span>
+                <span>{{ selectedQuote.totalTva | currency:'EUR':'symbol':'1.2-2' }}</span>
+              </div>
               <div class="rail-amount-row rail-amount-row--total">
                 <span>Total TTC</span>
                 <span class="rail-amount-big">{{ selectedQuote.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</span>
               </div>
             </div>
           </div>
+
+          <!-- Section: Lignes du devis -->
+          @if (selectedQuote.lines && selectedQuote.lines.length > 0) {
+            <div class="rail-section">
+              <h3 class="rail-section__title label-eyebrow">Prestations</h3>
+              <div class="rail-lines">
+                @for (line of selectedQuote.lines.slice(0, 5); track line.id) {
+                  <div class="rail-line">
+                    <span class="rail-line__desc">
+                      @if (line.quantity !== 1) {
+                        <span class="rail-line__qty">{{ line.quantity }}×</span>
+                      }
+                      {{ line.description }}
+                    </span>
+                    <span class="rail-line__amount">{{ line.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</span>
+                  </div>
+                }
+                @if (selectedQuote.lines.length > 5) {
+                  <div class="rail-lines-more">+ {{ selectedQuote.lines.length - 5 }} autre(s)</div>
+                }
+              </div>
+            </div>
+          }
 
           <!-- Section: Actions statut -->
           @if (selectedQuote.status === 'SENT') {
@@ -272,6 +335,8 @@
                 </button>
               </div>
             </div>
+          } @else {
+            <div class="rail-section--last"></div>
           }
 
         }<!-- /selectedQuote -->

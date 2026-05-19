@@ -434,6 +434,29 @@
   svg { width: 18px; height: 18px; }
 }
 
+// ── Lines table / cards visibility ───────────────────────────────────────────
+// Desktop: show table, hide mobile cards
+.rof-lines-table        { display: table; }
+.lines-list--mobile     { display: none; }
+
+@media (max-width: 768px) {
+  .rof-lines-table        { display: none; }
+  .rof-lines-table-footer { display: none; }
+  .lines-list--mobile     { display: flex; flex-direction: column; gap: 12px; }
+}
+
+// ── Description input in table ────────────────────────────────────────────────
+.rof-desc-input {
+  margin-top: 6px;
+}
+
+.rof-line-type-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
 // ── Lines list ────────────────────────────────────────────────────────────────
 .lines-list {
   display: flex;

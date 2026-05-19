@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -40,6 +40,8 @@ export class AppointmentCalendarComponent implements OnInit, OnDestroy {
   selectedMechanicId = "";
   selectedNewStartTime = "";
 
+  isDesktopSlideOver = false;
+
   // Active repair orders
   activeRepairOrders: any[] = [];
   showActiveORs = false;
@@ -54,7 +56,13 @@ export class AppointmentCalendarComponent implements OnInit, OnDestroy {
   readonly HOUR_HEIGHT = 60;
   readonly HOURS: number[] = Array.from({ length: 11 }, (_, i) => 8 + i);
 
+  @HostListener('window:resize')
+  onResize(): void {
+    this.isDesktopSlideOver = window.innerWidth >= 1200;
+  }
+
   ngOnInit(): void {
+    this.isDesktopSlideOver = window.innerWidth >= 1200;
     this.buildWeekDays();
     this.buildMonthDays();
     this.loadAppointments();
@@ -201,6 +209,10 @@ export class AppointmentCalendarComponent implements OnInit, OnDestroy {
   }
 
   closeDetail(): void {
+    this.selectedAppointment = null;
+  }
+
+  closeSlideover(): void {
     this.selectedAppointment = null;
   }
 
