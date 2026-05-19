@@ -336,34 +336,45 @@
 
 // Lines table
 .qd-doc-lines {
-  padding: 0 22px;
-}
-
-.qd-doc-lines-hd {
-  display: flex;
-  align-items: center;
-  padding: 10px 0 8px;
-  border-bottom: 1px solid var(--line);
-  font-size: 10px;
-  color: var(--ink-3);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-weight: 600;
-}
-
-.qd-doc-line {
-  display: flex;
-  align-items: center;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line);
+  width: 100%;
+  border-collapse: collapse;
+  margin: 4px 0 0;
   font-size: 13px;
-  color: var(--ink);
-  &:last-child { border-bottom: none; }
-}
 
-.qd-col-desc  { flex: 1; min-width: 0; padding-right: 8px; }
-.qd-col-qty   { width: 36px; text-align: right; color: var(--ink-3); font-size: 12px; }
-.qd-col-price { width: 88px; text-align: right; font-weight: 500; }
+  thead tr {
+    border-bottom: 1px solid var(--line);
+  }
+
+  th {
+    padding: 6px 8px 8px;
+    font-size: 10px;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--line);
+    &:last-child { border-bottom: none; }
+  }
+
+  td {
+    padding: 9px 8px;
+    color: var(--ink);
+    text-align: right;
+    vertical-align: middle;
+  }
+
+  .qd-col-desc { text-align: left; min-width: 120px; }
+  .qd-col-qty  { width: 40px; color: var(--ink-3); }
+  .qd-col-unit { width: 88px; }
+  .qd-col-tva  { width: 52px; color: var(--ink-3); }
+  .qd-col-ht   { width: 88px; }
+  .qd-col-ttc  { width: 88px; font-weight: 600; }
+}
 
 // Totals
 .qd-doc-totals {

@@ -37,15 +37,30 @@
 
         <!-- ═══ Lignes OR + totaux ═══ -->
         <div class="totals-card card">
-          @for (line of repairOrder.lines; track line.id) {
-            <div class="totals-line">
-              <span class="totals-line-desc">{{ line.description }}</span>
-              @if (line.quantity !== 1) {
-                <span class="mono totals-line-qty">× {{ line.quantity }}</span>
+          <table class="rod-lines-table">
+            <thead>
+              <tr>
+                <th class="rod-col-desc">Désignation</th>
+                <th class="rod-col-qty">Qté</th>
+                <th class="rod-col-unit">Prix/u HT</th>
+                <th class="rod-col-tva">TVA</th>
+                <th class="rod-col-ht">Total HT</th>
+                <th class="rod-col-ttc">Total TTC</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (line of repairOrder.lines; track line.id) {
+                <tr>
+                  <td class="rod-col-desc">{{ line.description }}</td>
+                  <td class="rod-col-qty mono">{{ line.quantity }}</td>
+                  <td class="rod-col-unit mono">{{ formatCurrency(line.unitPrice) }}</td>
+                  <td class="rod-col-tva mono">{{ line.tvaRate }}%</td>
+                  <td class="rod-col-ht mono">{{ formatCurrency(line.totalHt) }}</td>
+                  <td class="rod-col-ttc mono">{{ formatCurrency(line.totalTtc || line.totalPrice) }}</td>
+                </tr>
               }
-              <span class="mono totals-line-price">{{ formatCurrency(line.totalTtc || line.totalPrice) }}</span>
-            </div>
-          }
+            </tbody>
+          </table>
 
           @if (repairOrder.lines.length) {
             <div class="totals-sep" aria-hidden="true"></div>

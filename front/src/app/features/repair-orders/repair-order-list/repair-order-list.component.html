@@ -219,18 +219,24 @@
             }
           </div>
 
-          <!-- Section: Infos -->
+          <!-- Montant hero -->
+          <div class="rail-hero-amount">
+            <span class="rail-hero-amount__ttc">{{ selectedOrder.totalAmount | currency:'EUR':'symbol':'1.2-2' }}</span>
+            <span class="rail-hero-amount__label">Total TTC</span>
+          </div>
+
+          <!-- Section: Client & Véhicule -->
           <div class="rail-section">
-            <h3 class="rail-section__title label-eyebrow">Informations</h3>
+            <h3 class="rail-section__title label-eyebrow">Client &amp; Véhicule</h3>
             <dl class="rail-dl">
               <div class="rail-dl-row">
                 <dt>Client</dt>
-                <dd>{{ selectedOrder.clientFullName }}</dd>
+                <dd><a [routerLink]="['/clients', selectedOrder.clientId]" class="rail-link">{{ selectedOrder.clientFullName }}</a></dd>
               </div>
               @if (selectedOrder.vehicleInfo) {
                 <div class="rail-dl-row">
                   <dt>Véhicule</dt>
-                  <dd>{{ selectedOrder.vehicleInfo }}</dd>
+                  <dd><span class="rail-plate mono">{{ selectedOrder.vehicleInfo }}</span></dd>
                 </div>
               }
               <div class="rail-dl-row">
@@ -240,16 +246,23 @@
             </dl>
           </div>
 
-          <!-- Section: Montant -->
-          <div class="rail-section rail-section--last">
-            <h3 class="rail-section__title label-eyebrow">Montant</h3>
-            <div class="rail-amounts">
-              <div class="rail-amount-row rail-amount-row--total">
-                <span>Total</span>
-                <span class="rail-amount-big">{{ selectedOrder.totalAmount | currency:'EUR':'symbol':'1.2-2' }}</span>
-              </div>
+          <!-- Section: Lignes de travail -->
+          @if (selectedOrder.lines && selectedOrder.lines.length > 0) {
+            <div class="rail-section rail-section--last">
+              <h3 class="rail-section__title label-eyebrow">Prestations</h3>
+              <ul class="rail-lines-list">
+                @for (line of selectedOrder.lines.slice(0, 4); track line.id) {
+                  <li class="rail-lines-item">
+                    <span class="rail-lines-desc">{{ line.description }}</span>
+                    <span class="rail-lines-price mono">{{ (line.totalTtc || 0) | currency:'EUR':'symbol':'1.2-2' }}</span>
+                  </li>
+                }
+                @if (selectedOrder.lines.length > 4) {
+                  <li class="rail-lines-more">+ {{ selectedOrder.lines.length - 4 }} autre{{ selectedOrder.lines.length - 4 > 1 ? 's' : '' }}</li>
+                }
+              </ul>
             </div>
-          </div>
+          }
 
         }<!-- /selectedOrder -->
       </aside><!-- /crm-rail -->

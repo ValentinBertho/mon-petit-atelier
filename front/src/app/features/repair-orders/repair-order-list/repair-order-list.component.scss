@@ -442,3 +442,96 @@
 @media (max-width: 1023px) {
   .list-fab { display: flex; }
 }
+
+// ── Rail enrichments ──────────────────────────────────────────────────────────
+.rail-hero-amount {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(135deg, var(--orange-wash) 0%, var(--paper-2) 100%);
+
+  &__ttc {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--orange-deep);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  &__label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+  }
+}
+
+.rail-link {
+  color: var(--orange-deep);
+  text-decoration: none;
+  font-weight: 600;
+  &:hover { text-decoration: underline; }
+}
+
+.rail-plate {
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--paper-sunk);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 1px 6px;
+  color: var(--ink);
+  letter-spacing: 0.05em;
+}
+
+.rail-lines-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.rail-lines-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--line);
+  &:last-child { border-bottom: none; }
+}
+
+.rail-lines-desc {
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.rail-lines-price {
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-size: 13px;
+}
+
+.rail-lines-more {
+  padding: 7px 12px;
+  font-size: 12px;
+  color: var(--ink-3);
+  font-style: italic;
+  background: var(--paper-sunk);
+  text-align: center;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}

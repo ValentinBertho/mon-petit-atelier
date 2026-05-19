@@ -209,14 +209,14 @@
               <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
               </svg>
-              Voir le devis
+              Voir
             </a>
             @if (selectedQuote.status === 'ACCEPTED') {
               <a [routerLink]="['/invoices/new']" [queryParams]="{ quoteId: selectedQuote.id }" class="btn btn-sm btn-success rail-cta-btn">
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
                   <rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><polyline points="8 12 11 15 16 10"/>
                 </svg>
-                Convertir en facture
+                Convertir
               </a>
             }
             @if (selectedQuote.status === 'DRAFT') {

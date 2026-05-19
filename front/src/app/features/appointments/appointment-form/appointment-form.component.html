@@ -50,7 +50,10 @@
 
           <!-- Créneaux -->
           <div class="af-slots-section" *ngIf="selectedDate && form.get('serviceId')?.value">
-            <label class="af-slots-label">Créneau disponible <span class="required">*</span></label>
+            <label class="af-slots-label">
+              Créneau disponible <span class="required">*</span>
+              <span class="af-slots-month">{{ selectedDate | date:'MMMM yyyy':'':'fr' }}</span>
+            </label>
             <div class="af-slots-loading" *ngIf="loadingSlots">
               <span class="spinner spinner-sm"></span> Chargement des créneaux…
             </div>
