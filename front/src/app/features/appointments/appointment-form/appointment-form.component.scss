@@ -1,7 +1,16 @@
 // ── Page wrapper ─────────────────────────────────────────────────────────────
 .af-page {
-  max-width: 760px;
+  max-width: min(900px, 100% - 32px);
   margin: 0 auto;
+}
+
+@media (min-width: 1024px) {
+  .af-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
 }
 
 // ── Header ────────────────────────────────────────────────────────────────────

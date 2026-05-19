@@ -1,403 +1,504 @@
-<div class="page-header">
-  <h1>Paramètres du garage</h1>
-</div>
+<div class="settings-layout">
 
-<div class="loading" *ngIf="loading">
-  <div class="spinner"></div>
-  Chargement...
-</div>
+  <!-- ── Sidebar navigation ────────────────────────────────────────────── -->
+  <nav class="settings-nav">
 
-<div *ngIf="!loading" class="fade-in">
-  <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
-  <div class="alert alert-success" *ngIf="success">{{ success }}</div>
+    <div class="settings-nav-group">
+      <span class="settings-nav-label">Atelier</span>
 
-  <div class="settings-tabs">
-    <button class="tab-btn" [class.active]="activeTab === 'info'" (click)="setTab('info')" type="button">Informations</button>
-    <button class="tab-btn" [class.active]="activeTab === 'services'" (click)="setTab('services')" type="button">
-      Services
-      <span class="tab-count" *ngIf="services.length > 0">{{ services.length }}</span>
-    </button>
-    <button class="tab-btn" [class.active]="activeTab === 'catalog'" (click)="setTab('catalog')" type="button">
-      Catalogue atelier
-      <span class="tab-count" *ngIf="catalogItems.length > 0">{{ catalogItems.length }}</span>
-    </button>
-    <button class="tab-btn" [class.active]="activeTab === 'mechanics'" (click)="setTab('mechanics')" type="button">Mécaniciens</button>
-    <button class="tab-btn" [class.active]="activeTab === 'msg-templates'" (click)="setTab('msg-templates')" type="button">Modèles de messages</button>
-    <button class="tab-btn" [class.active]="activeTab === 'availabilities'" (click)="setTab('availabilities')" type="button">Disponibilités</button>
-    <button class="tab-btn" [class.active]="activeTab === 'closures'" (click)="setTab('closures')" type="button">Fermetures</button>
-    <button class="tab-btn" [class.active]="activeTab === 'automations'" (click)="setTab('automations')" type="button">Automatisations</button>
-    <button class="tab-btn" [class.active]="activeTab === 'inspection-template'" (click)="setTab('inspection-template')" type="button">Template contrôle</button>
-    <button class="tab-btn" [class.active]="activeTab === 'or-templates'" (click)="setTab('or-templates')" type="button">Templates OR / Devis</button>
-    <button class="tab-btn" [class.active]="activeTab === 'rgpd'" (click)="setTab('rgpd')" type="button">RGPD</button>
-  </div>
+      <button class="settings-nav-item" [class.active]="activeTab === 'info'" (click)="setTab('info')" type="button">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        Informations
+      </button>
 
-  <div *ngIf="activeTab === 'info'" class="card">
-    <div class="card-header"><h3>Informations générales</h3></div>
+      <button class="settings-nav-item" [class.active]="activeTab === 'services'" (click)="setTab('services')" type="button">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/>
+        </svg>
+        Services
+        <span class="nav-count" *ngIf="services.length > 0">{{ services.length }}</span>
+      </button>
 
-    <form [formGroup]="form" (ngSubmit)="onSubmit()">
-      <div class="form-row">
-        <div class="form-group">
-          <label>Nom du garage *</label>
-          <input class="form-control" formControlName="name" />
-        </div>
-        <div class="form-group">
-          <label>SIRET</label>
-          <input class="form-control" formControlName="siret" />
-        </div>
-      </div>
+      <button class="settings-nav-item" [class.active]="activeTab === 'catalog'" (click)="setTab('catalog')" type="button">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>
+        </svg>
+        Catalogue
+        <span class="nav-count" *ngIf="catalogItems.length > 0">{{ catalogItems.length }}</span>
+      </button>
 
-      <div class="form-row">
-        <div class="form-group">
-          <label>Type d'activité</label>
-          <select class="form-control" formControlName="garageType">
-            <option value="AUTO">Garage automobile</option>
-            <option value="CYCLE">Atelier vélo / cycle</option>
-            <option value="MULTI">Multi-activité</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="form-group"><label>Adresse</label><input class="form-control" formControlName="addressLine1" /></div>
-      <div class="form-group"><label>Complément d'adresse</label><input class="form-control" formControlName="addressLine2" /></div>
-
-      <div class="form-row">
-        <div class="form-group"><label>Code postal</label><input class="form-control" formControlName="zipCode" /></div>
-        <div class="form-group"><label>Ville</label><input class="form-control" formControlName="city" /></div>
-      </div>
-
-      <div class="form-row">
-        <div class="form-group"><label>Téléphone</label><input class="form-control" formControlName="phone" /></div>
-        <div class="form-group"><label>Email</label><input class="form-control" formControlName="email" /></div>
-      </div>
-
-      <div class="form-group"><label>Description</label><textarea class="form-control" rows="3" formControlName="description"></textarea></div>
-
-      <div class="form-row">
-        <div class="form-group">
-          <label>TVA par défaut (%)</label>
-          <input type="number" step="0.01" class="form-control" formControlName="defaultTvaRate" />
-        </div>
-        <div class="form-group">
-          <label>TVA autorisées (%)</label>
-          <input class="form-control" formControlName="allowedTvaRatesInput" placeholder="20,10,5.5,0" />
-          <small class="text-secondary">Format: valeurs séparées par des virgules.</small>
-        </div>
-      </div>
-
-      <!-- Mentions légales PDF -->
-      <div class="form-section-title" style="margin-top:24px;margin-bottom:4px;font-weight:600;font-size:13px;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;">Mentions légales (PDF)</div>
-      <div class="form-row">
-        <div class="form-group">
-          <label>Forme juridique</label>
-          <select class="form-control" formControlName="legalForm">
-            <option value="">— Sélectionner —</option>
-            <option value="EI">EI — Entreprise individuelle</option>
-            <option value="EIRL">EIRL — Entreprise individuelle à responsabilité limitée</option>
-            <option value="EURL">EURL — Entreprise unipersonnelle à responsabilité limitée</option>
-            <option value="SARL">SARL — Société à responsabilité limitée</option>
-            <option value="SAS">SAS — Société par actions simplifiée</option>
-            <option value="SASU">SASU — Société par actions simplifiée unipersonnelle</option>
-            <option value="SA">SA — Société anonyme</option>
-            <option value="SNC">SNC — Société en nom collectif</option>
-            <option value="Micro-entreprise">Micro-entreprise</option>
-          </select>
-          <small class="text-secondary">Affiché dans le pied de page de tous les documents PDF.</small>
-        </div>
-        <div class="form-group">
-          <label>N° TVA intracommunautaire</label>
-          <input class="form-control" formControlName="tvaIntracommunautaire" placeholder="FR12345678901" />
-        </div>
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label>Capital social</label>
-          <input class="form-control" formControlName="capitalSocial" placeholder="10 000 €" />
-        </div>
-        <div class="form-group">
-          <label>RCS (numéro)</label>
-          <input class="form-control" formControlName="rcs" placeholder="123 456 789" />
-          <small class="text-secondary">Numéro d'immatriculation au registre du commerce.</small>
-        </div>
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label>Ville d'immatriculation RCS</label>
-          <input class="form-control" formControlName="rcsCity" placeholder="Paris" />
-        </div>
-      </div>
-
-      <!-- Coordonnées bancaires -->
-      <div class="form-section-title" style="margin-top:24px;margin-bottom:4px;font-weight:600;font-size:13px;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;">Coordonnées bancaires (PDF facture)</div>
-      <div class="form-row">
-        <div class="form-group">
-          <label>IBAN</label>
-          <input class="form-control" formControlName="iban" placeholder="FR76 3000 6000 0112 3456 7890 189" />
-          <small class="text-secondary">Affiché sur la facture PDF si renseigné.</small>
-        </div>
-        <div class="form-group">
-          <label>BIC / SWIFT</label>
-          <input class="form-control" formControlName="bic" placeholder="BNPAFRPPXXX" />
-        </div>
-      </div>
-
-      <!-- Certifications / Labels -->
-      <div class="form-section-title" style="margin-top:24px;margin-bottom:4px;font-weight:600;font-size:13px;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;">Certifications & labels</div>
-      <div class="form-group">
-        <label>Certifications / badges</label>
-        <input class="form-control" formControlName="certifications" placeholder="Carrossier agréé, Contrôle technique, NF Réparation..." />
-        <small class="text-secondary">Séparées par des virgules — affichées sur votre page publique de réservation.</small>
-      </div>
-
-      <div class="public-url-box" *ngIf="garage?.slug">
-        <div class="public-url-label">Page de réservation publique</div>
-        <div class="public-url-row">
-          <code class="public-url-value">{{ publicUrl }}</code>
-          <button type="button" class="btn btn-sm btn-secondary" (click)="copyPublicUrl()">Copier</button>
-        </div>
-      </div>
-
-      <!-- QR Code Poster -->
-      <div class="qr-section" *ngIf="garage?.slug">
-        <div class="qr-section__header">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
-            <rect x="3" y="14" width="7" height="7"/><line x1="14" y1="14" x2="14.01" y2="14"/>
-            <line x1="18" y1="14" x2="18.01" y2="14"/><line x1="14" y1="18" x2="14.01" y2="18"/>
-            <line x1="18" y1="18" x2="18.01" y2="18"/>
-          </svg>
-          Affiche de réservation
-        </div>
-        <p class="qr-section__desc">
-          Partagez ce QR code avec vos clients. En le scannant, ils accèdent directement à votre page de prise de rendez-vous.
-        </p>
-
-        <div class="qr-layout">
-
-          <!-- Poster preview -->
-          <div class="qr-poster-card">
-            <div class="qr-poster-card__bar"></div>
-            <div class="qr-poster-card__name">{{ garage?.name }}</div>
-            <div class="qr-poster-card__tagline">Prenez rendez-vous en ligne</div>
-            <div class="qr-poster-card__sub">24h/24 · 7j/7 · Rapide et gratuit</div>
-            <div class="qr-poster-card__qr" id="qr-code-canvas">
-              <qrcode
-                [qrdata]="publicUrl"
-                [width]="180"
-                [errorCorrectionLevel]="'M'"
-                [colorDark]="'#0f172a'"
-                [colorLight]="'#ffffff'"
-                elementType="canvas">
-              </qrcode>
-            </div>
-            <ol class="qr-poster-card__steps">
-              <li>Scannez le QR code</li>
-              <li>Choisissez votre prestation</li>
-              <li>Sélectionnez un créneau</li>
-              <li>Confirmez votre réservation</li>
-            </ol>
-            <div class="qr-poster-card__footer">Propulsé par <strong>Mon Petit Atelier</strong></div>
-            <div class="qr-poster-card__bar"></div>
-          </div>
-
-          <!-- Actions + tips -->
-          <div class="qr-actions">
-            <p class="qr-actions__desc">
-              Téléchargez l'affiche prête à imprimer ou partagez le QR code seul sur vos réseaux sociaux, cartes de visite et supports de communication.
-            </p>
-            <div class="qr-actions__btns">
-              <button type="button" class="btn btn-primary" (click)="downloadQrPoster()">
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                  <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-                </svg>
-                Télécharger l'affiche
-              </button>
-              <button type="button" class="btn btn-secondary" (click)="downloadQrCode()">
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
-                  <rect x="3" y="14" width="7" height="7"/>
-                </svg>
-                QR code seul (PNG)
-              </button>
-            </div>
-            <div class="qr-tip">
-              <span class="qr-tip__icon">💡</span>
-              <p>Idées de partage : afficher à l'accueil de l'atelier, sur les cartes de visite, dans la signature email, ou en story sur vos réseaux sociaux.</p>
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-      <!-- Logo du garage -->
-      <div class="form-group logo-section">
-        <label>Logo du garage</label>
-        <div class="logo-upload-area">
-          @if (garage?.logoUrl) {
-            <div class="logo-preview">
-              <img [src]="garage!.logoUrl" alt="Logo" class="logo-img" />
-              <button type="button" class="btn btn-sm btn-ghost" (click)="removeLogo()">Supprimer</button>
-            </div>
-          } @else {
-            <div class="logo-placeholder">
-              <span>Aucun logo</span>
-            </div>
-          }
-          <label class="btn btn-secondary btn-sm logo-upload-btn" [class.uploading]="uploadingLogo">
-            <input type="file" accept="image/*" (change)="uploadLogo($event)" style="display:none" [disabled]="uploadingLogo" />
-            {{ uploadingLogo ? '⏳ Upload…' : '📂 Changer le logo' }}
-          </label>
-          <small class="text-secondary">Formats : JPG, PNG, WebP. Affiché sur les PDF.</small>
-        </div>
-      </div>
-
-      <div class="form-actions">
-        <button type="submit" class="btn btn-primary" [disabled]="saving || form.invalid">
-          {{ saving ? 'Enregistrement...' : 'Enregistrer les modifications' }}
-        </button>
-      </div>
-    </form>
-  </div>
-
-  <div *ngIf="activeTab === 'services'" class="card">
-    <div class="card-header">
-      <h3>Services proposés</h3>
-      <button class="btn btn-sm btn-primary" (click)="addService()" type="button">+ Ajouter un service</button>
-    </div>
-
-    <div class="service-form-panel" *ngIf="showServiceForm">
-      <form [formGroup]="serviceForm" (ngSubmit)="saveService()">
-        <div class="form-row">
-          <div class="form-group"><label>Nom *</label><input class="form-control" formControlName="name" /></div>
-          <div class="form-group"><label>Description</label><input class="form-control" formControlName="description" /></div>
-        </div>
-        <div class="form-row">
-          <div class="form-group"><label>Durée</label><input type="number" class="form-control" formControlName="durationMinutes" /></div>
-          <div class="form-group"><label>Prix estimé</label><input type="number" class="form-control" formControlName="estimatedPrice" /></div>
-        </div>
-        <div class="service-form-footer">
-          <button type="button" class="btn btn-secondary" (click)="cancelServiceEdit()">Annuler</button>
-          <button type="submit" class="btn btn-primary" [disabled]="savingService">{{ editingServiceId ? 'Modifier' : 'Ajouter' }}</button>
-        </div>
-      </form>
-    </div>
-
-    <div class="services-list" *ngIf="services.length > 0 && !showServiceForm">
-      <div class="service-item" *ngFor="let s of services; trackBy: trackById">
-        <div>{{ s.name }} - {{ s.estimatedPrice | number:'1.2-2' }} EUR</div>
-        <div class="service-item-actions">
-          <button class="btn btn-sm btn-ghost" (click)="toggleServiceActive(s)" type="button">{{ s.active ? 'Désactiver' : 'Activer' }}</button>
-          <button class="btn btn-sm btn-secondary" (click)="editService(s)" type="button">Modifier</button>
-          <button class="btn btn-sm btn-danger" (click)="deleteService(s.id)" type="button">Supprimer</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div *ngIf="activeTab === 'catalog'" class="card">
-    <div class="card-header">
-      <h3>Catalogue atelier</h3>
-      <button class="btn btn-sm btn-primary" type="button" (click)="addCatalogItem()">+ Ajouter un article</button>
-    </div>
-
-    <div class="service-form-panel" *ngIf="showCatalogForm">
-      <form [formGroup]="catalogForm" (ngSubmit)="saveCatalogItem()">
-        <div class="form-row">
-          <div class="form-group"><label>Nom *</label><input class="form-control" formControlName="name" /></div>
-          <div class="form-group"><label>Description</label><input class="form-control" formControlName="description" /></div>
-        </div>
-        <div class="form-row">
-          <div class="form-group"><label>Prix HT</label><input type="number" step="0.01" class="form-control" formControlName="defaultPriceHt" /></div>
-          <div class="form-group">
-            <label>TVA (%)</label>
-            <select class="form-control" formControlName="tvaRate">
-              <option *ngFor="let rate of allowedTvaRates; trackBy: trackByValue" [value]="rate">{{ rate }}%</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Type</label>
-            <select class="form-control" formControlName="lineType">
-              <option *ngFor="let lt of lineTypes; trackBy: trackByValue" [value]="lt">{{ lt }}</option>
-            </select>
-          </div>
-        </div>
-        <div class="service-form-footer">
-          <button class="btn btn-secondary" type="button" (click)="cancelCatalogEdit()">Annuler</button>
-          <button class="btn btn-primary" type="submit" [disabled]="savingCatalog">{{ editingCatalogId ? 'Modifier' : 'Ajouter' }}</button>
-        </div>
-      </form>
-    </div>
-
-    <div class="services-list" *ngIf="catalogItems.length > 0 && !showCatalogForm">
-      <div class="service-item" *ngFor="let item of catalogItems; trackBy: trackById">
-        <div>
-          {{ item.name }} · {{ item.lineType }} · {{ item.defaultPriceHt | number:'1.2-2' }} EUR HT · TVA {{ item.tvaRate }}%
-          <span class="badge" [class.badge-COMPLETED]="item.active" [class.badge-CANCELLED]="!item.active">
-            {{ item.active ? 'Actif' : 'Inactif' }}
-          </span>
-        </div>
-        <div class="service-item-actions">
-          <button class="btn btn-sm btn-ghost" type="button" (click)="toggleCatalogItemActive(item)">{{ item.active ? 'Désactiver' : 'Activer' }}</button>
-          <button class="btn btn-sm btn-secondary" type="button" (click)="editCatalogItem(item)">Modifier</button>
-          <button class="btn btn-sm btn-danger" type="button" (click)="deleteCatalogItem(item.id)">Supprimer</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="empty-state" *ngIf="catalogItems.length === 0 && !showCatalogForm">
-      <p>Aucun article dans le catalogue atelier.</p>
-      <button class="btn btn-primary" type="button" (click)="addCatalogItem()">Ajouter un article</button>
-    </div>
-  </div>
-
-  <div *ngIf="activeTab === 'mechanics'" class="embedded-settings">
-    <app-mechanic-settings [embedded]="true"></app-mechanic-settings>
-  </div>
-
-  <div *ngIf="activeTab === 'msg-templates'" class="embedded-settings">
-    <app-message-templates-settings></app-message-templates-settings>
-  </div>
-
-  <div *ngIf="activeTab === 'availabilities'" class="embedded-settings">
-    <app-availability-settings></app-availability-settings>
-  </div>
-
-  <div *ngIf="activeTab === 'closures'" class="embedded-settings">
-    <app-closure-days></app-closure-days>
-  </div>
-
-  <div *ngIf="activeTab === 'automations'" class="embedded-settings">
-    <app-automation-settings></app-automation-settings>
-  </div>
-
-  <div *ngIf="activeTab === 'inspection-template'" class="card">
-    <div class="card-header"><h3>Template de contrôle technique</h3></div>
-    <p class="text-muted" style="padding: 0 20px 8px; font-size: 13px;">
-      Définissez les points d'inspection qui seront pré-remplis à l'ouverture de chaque nouveau rapport de contrôle.
-    </p>
-    <div style="padding: 0 20px 20px;">
-      <app-inspection-template-settings></app-inspection-template-settings>
-    </div>
-  </div>
-
-  <div *ngIf="activeTab === 'or-templates'">
-    <app-or-template-settings></app-or-template-settings>
-  </div>
-
-  <div *ngIf="activeTab === 'rgpd'" class="card">
-    <div class="card-header"><h3>RGPD — Registre des traitements</h3></div>
-    <div style="padding: 20px;">
-      <p style="margin-bottom: 16px; color: #374151; font-size: 0.9rem; line-height: 1.6;">
-        Conformément à l'<strong>Article 30 du RGPD</strong>, tout responsable de traitement doit tenir un registre des activités de traitement.
-        Ce document liste les catégories de données personnelles traitées, leurs finalités, bases légales et durées de conservation.
-      </p>
-      <p style="margin-bottom: 24px; color: #6B7280; font-size: 0.85rem;">
-        Le registre pré-rempli ci-dessous couvre les traitements habituels d'un garage automobile (clients, RDV, OR, factures, emails).
-        Il doit être conservé et mis à jour régulièrement, et tenu à disposition de la CNIL sur demande.
-      </p>
-      <button class="btn btn-primary" (click)="downloadRgpdRegister()" [disabled]="downloadingRgpd">
-        {{ downloadingRgpd ? 'Génération en cours...' : '⬇ Télécharger le registre RGPD (PDF)' }}
+      <button class="settings-nav-item" [class.active]="activeTab === 'mechanics'" (click)="setTab('mechanics')" type="button">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        Mécaniciens
       </button>
     </div>
-  </div>
-</div>
+
+    <div class="settings-nav-group">
+      <span class="settings-nav-label">Documents</span>
+
+      <button class="settings-nav-item" [class.active]="activeTab === 'msg-templates'" (click)="setTab('msg-templates')" type="button">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        Messages
+      </button>
+
+      <button class="settings-nav-item" [class.active]="activeTab === 'or-templates'" (click)="setTab('or-templates')" type="button">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+        Templates OR / Devis
+      </button>
+
+      <button class="settings-nav-item" [class.active]="activeTab === 'inspection-template'" (click)="setTab('inspection-template')" type="button">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+        </svg>
+        Template contrôle
+      </button>
+    </div>
+
+    <div class="settings-nav-group">
+      <span class="settings-nav-label">Disponibilités</span>
+
+      <button class="settings-nav-item" [class.active]="activeTab === 'availabilities'" (click)="setTab('availabilities')" type="button">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+        Horaires
+      </button>
+
+      <button class="settings-nav-item" [class.active]="activeTab === 'closures'" (click)="setTab('closures')" type="button">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        Fermetures
+      </button>
+
+      <button class="settings-nav-item" [class.active]="activeTab === 'automations'" (click)="setTab('automations')" type="button">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+        Automatisations
+      </button>
+    </div>
+
+    <div class="settings-nav-group">
+      <span class="settings-nav-label">Conformité</span>
+
+      <button class="settings-nav-item" [class.active]="activeTab === 'rgpd'" (click)="setTab('rgpd')" type="button">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        RGPD
+      </button>
+    </div>
+
+  </nav>
+
+  <!-- ── Main content area ─────────────────────────────────────────────── -->
+  <div class="settings-content">
+
+    <div class="page-header">
+      <h1>Paramètres du garage</h1>
+    </div>
+
+    <div class="loading" *ngIf="loading">
+      <div class="spinner"></div>
+      Chargement...
+    </div>
+
+    <div *ngIf="!loading" class="fade-in">
+      <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+      <div class="alert alert-success" *ngIf="success">{{ success }}</div>
+
+      <!-- ── Informations générales ── -->
+      <div *ngIf="activeTab === 'info'" class="card">
+        <div class="card-header"><h3>Informations générales</h3></div>
+
+        <form [formGroup]="form" (ngSubmit)="onSubmit()">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Nom du garage *</label>
+              <input class="form-control" formControlName="name" />
+            </div>
+            <div class="form-group">
+              <label>SIRET</label>
+              <input class="form-control" formControlName="siret" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Type d'activité</label>
+              <select class="form-control" formControlName="garageType">
+                <option value="AUTO">Garage automobile</option>
+                <option value="CYCLE">Atelier vélo / cycle</option>
+                <option value="MULTI">Multi-activité</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group"><label>Adresse</label><input class="form-control" formControlName="addressLine1" /></div>
+          <div class="form-group"><label>Complément d'adresse</label><input class="form-control" formControlName="addressLine2" /></div>
+
+          <div class="form-row">
+            <div class="form-group"><label>Code postal</label><input class="form-control" formControlName="zipCode" /></div>
+            <div class="form-group"><label>Ville</label><input class="form-control" formControlName="city" /></div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group"><label>Téléphone</label><input class="form-control" formControlName="phone" /></div>
+            <div class="form-group"><label>Email</label><input class="form-control" formControlName="email" /></div>
+          </div>
+
+          <div class="form-group"><label>Description</label><textarea class="form-control" rows="3" formControlName="description"></textarea></div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>TVA par défaut (%)</label>
+              <input type="number" step="0.01" class="form-control" formControlName="defaultTvaRate" />
+            </div>
+            <div class="form-group">
+              <label>TVA autorisées (%)</label>
+              <input class="form-control" formControlName="allowedTvaRatesInput" placeholder="20,10,5.5,0" />
+              <small class="text-secondary">Format: valeurs séparées par des virgules.</small>
+            </div>
+          </div>
+
+          <!-- Mentions légales PDF -->
+          <div class="form-section-title" style="margin-top:24px;margin-bottom:4px;font-weight:600;font-size:13px;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;">Mentions légales (PDF)</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Forme juridique</label>
+              <select class="form-control" formControlName="legalForm">
+                <option value="">— Sélectionner —</option>
+                <option value="EI">EI — Entreprise individuelle</option>
+                <option value="EIRL">EIRL — Entreprise individuelle à responsabilité limitée</option>
+                <option value="EURL">EURL — Entreprise unipersonnelle à responsabilité limitée</option>
+                <option value="SARL">SARL — Société à responsabilité limitée</option>
+                <option value="SAS">SAS — Société par actions simplifiée</option>
+                <option value="SASU">SASU — Société par actions simplifiée unipersonnelle</option>
+                <option value="SA">SA — Société anonyme</option>
+                <option value="SNC">SNC — Société en nom collectif</option>
+                <option value="Micro-entreprise">Micro-entreprise</option>
+              </select>
+              <small class="text-secondary">Affiché dans le pied de page de tous les documents PDF.</small>
+            </div>
+            <div class="form-group">
+              <label>N° TVA intracommunautaire</label>
+              <input class="form-control" formControlName="tvaIntracommunautaire" placeholder="FR12345678901" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Capital social</label>
+              <input class="form-control" formControlName="capitalSocial" placeholder="10 000 €" />
+            </div>
+            <div class="form-group">
+              <label>RCS (numéro)</label>
+              <input class="form-control" formControlName="rcs" placeholder="123 456 789" />
+              <small class="text-secondary">Numéro d'immatriculation au registre du commerce.</small>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Ville d'immatriculation RCS</label>
+              <input class="form-control" formControlName="rcsCity" placeholder="Paris" />
+            </div>
+          </div>
+
+          <!-- Coordonnées bancaires -->
+          <div class="form-section-title" style="margin-top:24px;margin-bottom:4px;font-weight:600;font-size:13px;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;">Coordonnées bancaires (PDF facture)</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>IBAN</label>
+              <input class="form-control" formControlName="iban" placeholder="FR76 3000 6000 0112 3456 7890 189" />
+              <small class="text-secondary">Affiché sur la facture PDF si renseigné.</small>
+            </div>
+            <div class="form-group">
+              <label>BIC / SWIFT</label>
+              <input class="form-control" formControlName="bic" placeholder="BNPAFRPPXXX" />
+            </div>
+          </div>
+
+          <!-- Certifications / Labels -->
+          <div class="form-section-title" style="margin-top:24px;margin-bottom:4px;font-weight:600;font-size:13px;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;">Certifications & labels</div>
+          <div class="form-group">
+            <label>Certifications / badges</label>
+            <input class="form-control" formControlName="certifications" placeholder="Carrossier agréé, Contrôle technique, NF Réparation..." />
+            <small class="text-secondary">Séparées par des virgules — affichées sur votre page publique de réservation.</small>
+          </div>
+
+          <div class="public-url-box" *ngIf="garage?.slug">
+            <div class="public-url-label">Page de réservation publique</div>
+            <div class="public-url-row">
+              <code class="public-url-value">{{ publicUrl }}</code>
+              <button type="button" class="btn btn-sm btn-secondary" (click)="copyPublicUrl()">Copier</button>
+            </div>
+          </div>
+
+          <!-- QR Code Poster -->
+          <div class="qr-section" *ngIf="garage?.slug">
+            <div class="qr-section__header">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+                <rect x="3" y="14" width="7" height="7"/><line x1="14" y1="14" x2="14.01" y2="14"/>
+                <line x1="18" y1="14" x2="18.01" y2="14"/><line x1="14" y1="18" x2="14.01" y2="18"/>
+                <line x1="18" y1="18" x2="18.01" y2="18"/>
+              </svg>
+              Affiche de réservation
+            </div>
+            <p class="qr-section__desc">
+              Partagez ce QR code avec vos clients. En le scannant, ils accèdent directement à votre page de prise de rendez-vous.
+            </p>
+
+            <div class="qr-layout">
+
+              <!-- Poster preview -->
+              <div class="qr-poster-card">
+                <div class="qr-poster-card__bar"></div>
+                <div class="qr-poster-card__name">{{ garage?.name }}</div>
+                <div class="qr-poster-card__tagline">Prenez rendez-vous en ligne</div>
+                <div class="qr-poster-card__sub">24h/24 · 7j/7 · Rapide et gratuit</div>
+                <div class="qr-poster-card__qr" id="qr-code-canvas">
+                  <qrcode
+                    [qrdata]="publicUrl"
+                    [width]="180"
+                    [errorCorrectionLevel]="'M'"
+                    [colorDark]="'#0f172a'"
+                    [colorLight]="'#ffffff'"
+                    elementType="canvas">
+                  </qrcode>
+                </div>
+                <ol class="qr-poster-card__steps">
+                  <li>Scannez le QR code</li>
+                  <li>Choisissez votre prestation</li>
+                  <li>Sélectionnez un créneau</li>
+                  <li>Confirmez votre réservation</li>
+                </ol>
+                <div class="qr-poster-card__footer">Propulsé par <strong>Mon Petit Atelier</strong></div>
+                <div class="qr-poster-card__bar"></div>
+              </div>
+
+              <!-- Actions + tips -->
+              <div class="qr-actions">
+                <p class="qr-actions__desc">
+                  Téléchargez l'affiche prête à imprimer ou partagez le QR code seul sur vos réseaux sociaux, cartes de visite et supports de communication.
+                </p>
+                <div class="qr-actions__btns">
+                  <button type="button" class="btn btn-primary" (click)="downloadQrPoster()">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                      <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                    Télécharger l'affiche
+                  </button>
+                  <button type="button" class="btn btn-secondary" (click)="downloadQrCode()">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+                      <rect x="3" y="14" width="7" height="7"/>
+                    </svg>
+                    QR code seul (PNG)
+                  </button>
+                </div>
+                <div class="qr-tip">
+                  <span class="qr-tip__icon">💡</span>
+                  <p>Idées de partage : afficher à l'accueil de l'atelier, sur les cartes de visite, dans la signature email, ou en story sur vos réseaux sociaux.</p>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Logo du garage -->
+          <div class="form-group logo-section">
+            <label>Logo du garage</label>
+            <div class="logo-upload-area">
+              @if (garage?.logoUrl) {
+                <div class="logo-preview">
+                  <img [src]="garage!.logoUrl" alt="Logo" class="logo-img" />
+                  <button type="button" class="btn btn-sm btn-ghost" (click)="removeLogo()">Supprimer</button>
+                </div>
+              } @else {
+                <div class="logo-placeholder">
+                  <span>Aucun logo</span>
+                </div>
+              }
+              <label class="btn btn-secondary btn-sm logo-upload-btn" [class.uploading]="uploadingLogo">
+                <input type="file" accept="image/*" (change)="uploadLogo($event)" style="display:none" [disabled]="uploadingLogo" />
+                {{ uploadingLogo ? '⏳ Upload…' : '📂 Changer le logo' }}
+              </label>
+              <small class="text-secondary">Formats : JPG, PNG, WebP. Affiché sur les PDF.</small>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" [disabled]="saving || form.invalid">
+              {{ saving ? 'Enregistrement...' : 'Enregistrer les modifications' }}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- ── Services ── -->
+      <div *ngIf="activeTab === 'services'" class="card">
+        <div class="card-header">
+          <h3>Services proposés</h3>
+          <button class="btn btn-sm btn-primary" (click)="addService()" type="button">+ Ajouter un service</button>
+        </div>
+
+        <div class="service-form-panel" *ngIf="showServiceForm">
+          <form [formGroup]="serviceForm" (ngSubmit)="saveService()">
+            <div class="form-row">
+              <div class="form-group"><label>Nom *</label><input class="form-control" formControlName="name" /></div>
+              <div class="form-group"><label>Description</label><input class="form-control" formControlName="description" /></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Durée</label><input type="number" class="form-control" formControlName="durationMinutes" /></div>
+              <div class="form-group"><label>Prix estimé</label><input type="number" class="form-control" formControlName="estimatedPrice" /></div>
+            </div>
+            <div class="service-form-footer">
+              <button type="button" class="btn btn-secondary" (click)="cancelServiceEdit()">Annuler</button>
+              <button type="submit" class="btn btn-primary" [disabled]="savingService">{{ editingServiceId ? 'Modifier' : 'Ajouter' }}</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="services-list" *ngIf="services.length > 0 && !showServiceForm">
+          <div class="service-item" *ngFor="let s of services; trackBy: trackById">
+            <div>{{ s.name }} - {{ s.estimatedPrice | number:'1.2-2' }} EUR</div>
+            <div class="service-item-actions">
+              <button class="btn btn-sm btn-ghost" (click)="toggleServiceActive(s)" type="button">{{ s.active ? 'Désactiver' : 'Activer' }}</button>
+              <button class="btn btn-sm btn-secondary" (click)="editService(s)" type="button">Modifier</button>
+              <button class="btn btn-sm btn-danger" (click)="deleteService(s.id)" type="button">Supprimer</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Catalogue ── -->
+      <div *ngIf="activeTab === 'catalog'" class="card">
+        <div class="card-header">
+          <h3>Catalogue atelier</h3>
+          <button class="btn btn-sm btn-primary" type="button" (click)="addCatalogItem()">+ Ajouter un article</button>
+        </div>
+
+        <div class="service-form-panel" *ngIf="showCatalogForm">
+          <form [formGroup]="catalogForm" (ngSubmit)="saveCatalogItem()">
+            <div class="form-row">
+              <div class="form-group"><label>Nom *</label><input class="form-control" formControlName="name" /></div>
+              <div class="form-group"><label>Description</label><input class="form-control" formControlName="description" /></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Prix HT</label><input type="number" step="0.01" class="form-control" formControlName="defaultPriceHt" /></div>
+              <div class="form-group">
+                <label>TVA (%)</label>
+                <select class="form-control" formControlName="tvaRate">
+                  <option *ngFor="let rate of allowedTvaRates; trackBy: trackByValue" [value]="rate">{{ rate }}%</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Type</label>
+                <select class="form-control" formControlName="lineType">
+                  <option *ngFor="let lt of lineTypes; trackBy: trackByValue" [value]="lt">{{ lt }}</option>
+                </select>
+              </div>
+            </div>
+            <div class="service-form-footer">
+              <button class="btn btn-secondary" type="button" (click)="cancelCatalogEdit()">Annuler</button>
+              <button class="btn btn-primary" type="submit" [disabled]="savingCatalog">{{ editingCatalogId ? 'Modifier' : 'Ajouter' }}</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="services-list" *ngIf="catalogItems.length > 0 && !showCatalogForm">
+          <div class="service-item" *ngFor="let item of catalogItems; trackBy: trackById">
+            <div>
+              {{ item.name }} · {{ item.lineType }} · {{ item.defaultPriceHt | number:'1.2-2' }} EUR HT · TVA {{ item.tvaRate }}%
+              <span class="badge" [class.badge-COMPLETED]="item.active" [class.badge-CANCELLED]="!item.active">
+                {{ item.active ? 'Actif' : 'Inactif' }}
+              </span>
+            </div>
+            <div class="service-item-actions">
+              <button class="btn btn-sm btn-ghost" type="button" (click)="toggleCatalogItemActive(item)">{{ item.active ? 'Désactiver' : 'Activer' }}</button>
+              <button class="btn btn-sm btn-secondary" type="button" (click)="editCatalogItem(item)">Modifier</button>
+              <button class="btn btn-sm btn-danger" type="button" (click)="deleteCatalogItem(item.id)">Supprimer</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="empty-state" *ngIf="catalogItems.length === 0 && !showCatalogForm">
+          <p>Aucun article dans le catalogue atelier.</p>
+          <button class="btn btn-primary" type="button" (click)="addCatalogItem()">Ajouter un article</button>
+        </div>
+      </div>
+
+      <!-- ── Mécaniciens ── -->
+      <div *ngIf="activeTab === 'mechanics'" class="embedded-settings">
+        <app-mechanic-settings [embedded]="true"></app-mechanic-settings>
+      </div>
+
+      <!-- ── Modèles de messages ── -->
+      <div *ngIf="activeTab === 'msg-templates'" class="embedded-settings">
+        <app-message-templates-settings></app-message-templates-settings>
+      </div>
+
+      <!-- ── Disponibilités ── -->
+      <div *ngIf="activeTab === 'availabilities'" class="embedded-settings">
+        <app-availability-settings></app-availability-settings>
+      </div>
+
+      <!-- ── Fermetures ── -->
+      <div *ngIf="activeTab === 'closures'" class="embedded-settings">
+        <app-closure-days></app-closure-days>
+      </div>
+
+      <!-- ── Automatisations ── -->
+      <div *ngIf="activeTab === 'automations'" class="embedded-settings">
+        <app-automation-settings></app-automation-settings>
+      </div>
+
+      <!-- ── Template contrôle ── -->
+      <div *ngIf="activeTab === 'inspection-template'" class="card">
+        <div class="card-header"><h3>Template de contrôle technique</h3></div>
+        <p class="text-muted" style="padding: 0 20px 8px; font-size: 13px;">
+          Définissez les points d'inspection qui seront pré-remplis à l'ouverture de chaque nouveau rapport de contrôle.
+        </p>
+        <div style="padding: 0 20px 20px;">
+          <app-inspection-template-settings></app-inspection-template-settings>
+        </div>
+      </div>
+
+      <!-- ── Templates OR / Devis ── -->
+      <div *ngIf="activeTab === 'or-templates'">
+        <app-or-template-settings></app-or-template-settings>
+      </div>
+
+      <!-- ── RGPD ── -->
+      <div *ngIf="activeTab === 'rgpd'" class="card">
+        <div class="card-header"><h3>RGPD — Registre des traitements</h3></div>
+        <div style="padding: 20px;">
+          <p style="margin-bottom: 16px; color: #374151; font-size: 0.9rem; line-height: 1.6;">
+            Conformément à l'<strong>Article 30 du RGPD</strong>, tout responsable de traitement doit tenir un registre des activités de traitement.
+            Ce document liste les catégories de données personnelles traitées, leurs finalités, bases légales et durées de conservation.
+          </p>
+          <p style="margin-bottom: 24px; color: #6B7280; font-size: 0.85rem;">
+            Le registre pré-rempli ci-dessous couvre les traitements habituels d'un garage automobile (clients, RDV, OR, factures, emails).
+            Il doit être conservé et mis à jour régulièrement, et tenu à disposition de la CNIL sur demande.
+          </p>
+          <button class="btn btn-primary" (click)="downloadRgpdRegister()" [disabled]="downloadingRgpd">
+            {{ downloadingRgpd ? 'Génération en cours...' : '⬇ Télécharger le registre RGPD (PDF)' }}
+          </button>
+        </div>
+      </div>
+
+    </div><!-- /fade-in -->
+
+  </div><!-- /settings-content -->
+
+</div><!-- /settings-layout -->
