@@ -275,20 +275,30 @@
           </div>
 
           <!-- Lines table -->
-          <div class="ind-doc-lines">
-            <div class="ind-doc-lines-hd" aria-hidden="true">
-              <span class="ind-col-desc">Désignation</span>
-              <span class="ind-col-qty">Qté</span>
-              <span class="ind-col-price">Prix HT</span>
-            </div>
-            @for (line of invoice.lines; track line.id) {
-              <div class="ind-doc-line" [class.ind-doc-line--credit]="line.quantity < 0">
-                <span class="ind-col-desc">{{ line.description }}</span>
-                <span class="ind-col-qty mono">{{ line.quantity }}</span>
-                <span class="ind-col-price mono">{{ formatAmount(line.totalHt) }}</span>
-              </div>
-            }
-          </div>
+          <table class="ind-doc-lines">
+            <thead>
+              <tr>
+                <th class="ind-col-desc">Désignation</th>
+                <th class="ind-col-qty">Qté</th>
+                <th class="ind-col-unit">Prix/u HT</th>
+                <th class="ind-col-tva">TVA</th>
+                <th class="ind-col-ht">Total HT</th>
+                <th class="ind-col-ttc">Total TTC</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (line of invoice.lines; track line.id) {
+                <tr [class.ind-doc-line--credit]="line.quantity < 0">
+                  <td class="ind-col-desc">{{ line.description }}</td>
+                  <td class="ind-col-qty mono">{{ line.quantity }}</td>
+                  <td class="ind-col-unit mono">{{ formatAmount(line.unitPriceHt) }}</td>
+                  <td class="ind-col-tva mono">{{ line.tvaRate }}%</td>
+                  <td class="ind-col-ht mono">{{ formatAmount(line.totalHt) }}</td>
+                  <td class="ind-col-ttc mono">{{ formatAmount(line.totalTtc) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
 
           <!-- Totals -->
           <div class="ind-doc-totals">

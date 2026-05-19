@@ -222,20 +222,30 @@
           </div>
 
           <!-- Lines table -->
-          <div class="qd-doc-lines">
-            <div class="qd-doc-lines-hd" aria-hidden="true">
-              <span class="qd-col-desc">Désignation</span>
-              <span class="qd-col-qty">Qté</span>
-              <span class="qd-col-price">Total TTC</span>
-            </div>
-            @for (line of quote.lines; track line.id) {
-              <div class="qd-doc-line">
-                <span class="qd-col-desc">{{ line.description }}</span>
-                <span class="qd-col-qty mono">{{ line.quantity }}</span>
-                <span class="qd-col-price mono">{{ (line.totalTtc || 0) | currency:'EUR':'symbol':'1.2-2' }}</span>
-              </div>
-            }
-          </div>
+          <table class="qd-doc-lines">
+            <thead>
+              <tr>
+                <th class="qd-col-desc">Désignation</th>
+                <th class="qd-col-qty">Qté</th>
+                <th class="qd-col-unit">Prix/u HT</th>
+                <th class="qd-col-tva">TVA</th>
+                <th class="qd-col-ht">Total HT</th>
+                <th class="qd-col-ttc">Total TTC</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (line of quote.lines; track line.id) {
+                <tr>
+                  <td class="qd-col-desc">{{ line.description }}</td>
+                  <td class="qd-col-qty mono">{{ line.quantity }}</td>
+                  <td class="qd-col-unit mono">{{ (line.unitPriceHt || 0) | currency:'EUR':'symbol':'1.2-2' }}</td>
+                  <td class="qd-col-tva mono">{{ line.tvaRate }}%</td>
+                  <td class="qd-col-ht mono">{{ (line.totalHt || 0) | currency:'EUR':'symbol':'1.2-2' }}</td>
+                  <td class="qd-col-ttc mono">{{ (line.totalTtc || 0) | currency:'EUR':'symbol':'1.2-2' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
 
           <!-- Totals -->
           <div class="qd-doc-totals">

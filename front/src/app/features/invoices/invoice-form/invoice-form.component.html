@@ -102,24 +102,6 @@
       </div>
     </div>
 
-    <!-- ── Sticky compact recap bar (shown once client is set) ────────── -->
-    <div class="qf-sticky-header" *ngIf="form.get('clientId')?.value || clientMode === 'new'">
-      <div class="qf-sticky-client">
-        <div class="qf-sticky-av">
-          <ng-container *ngIf="clientMode === 'existing' && getSelectedClient()">{{ getSelectedClient()?.firstName?.charAt(0) || '' }}{{ getSelectedClient()?.lastName?.charAt(0) || '' }}</ng-container>
-          <ng-container *ngIf="clientMode === 'new'">{{ newClientForm.get('firstName')?.value?.charAt(0) || '?' }}</ng-container>
-        </div>
-        <div>
-          <div class="qf-sticky-name">
-            <ng-container *ngIf="clientMode === 'existing' && getSelectedClient()">{{ getSelectedClient()?.firstName }} {{ getSelectedClient()?.lastName }}</ng-container>
-            <ng-container *ngIf="clientMode === 'new'">{{ newClientForm.get('firstName')?.value }} {{ newClientForm.get('lastName')?.value }}</ng-container>
-          </div>
-        </div>
-      </div>
-      <div class="qf-sticky-date" *ngIf="form.get('dueDate')?.value">Échéance : {{ form.get('dueDate')?.value | date:'d MMM yyyy' }}</div>
-      <div class="qf-sticky-date" *ngIf="lines.length > 0">{{ lines.length }} ligne{{ lines.length > 1 ? 's' : '' }} · {{ getTotalTtc() | number:'1.2-2' }} € TTC</div>
-    </div>
-
     <!-- ── SECTION 2 : Notes ────────────────────────────────────────────── -->
     <div class="qf-card qf-notes-section">
       <div class="qf-card-header">
