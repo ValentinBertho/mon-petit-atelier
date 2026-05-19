@@ -361,6 +361,14 @@ export class RepairOrderDetailComponent implements OnInit {
 
   // ── Display helpers ───────────────────────────────────────────────────────
 
+  get totalHtLines(): number {
+    return (this.repairOrder?.lines ?? []).reduce((s, l) => s + (l.totalHt || 0), 0);
+  }
+
+  get totalTvaLines(): number {
+    return (this.repairOrder?.totalAmount || 0) - this.totalHtLines;
+  }
+
   formatCurrency(value: number | undefined): string {
     if (value == null) return '—';
     return value.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';

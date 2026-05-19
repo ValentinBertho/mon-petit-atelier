@@ -62,19 +62,26 @@
             </tbody>
           </table>
 
-          @if (repairOrder.lines.length) {
-            <div class="totals-sep" aria-hidden="true"></div>
-          }
+          <div class="totals-sep" aria-hidden="true"></div>
+
+          <div class="totals-subtotal">
+            <span>Total HT</span>
+            <span class="mono">{{ formatCurrency(totalHtLines) }}</span>
+          </div>
+          <div class="totals-subtotal">
+            <span>TVA</span>
+            <span class="mono">{{ formatCurrency(totalTvaLines) }}</span>
+          </div>
 
           @if (repairOrder.totalParts > 0) {
             <div class="totals-subtotal">
-              <span>Pièces</span>
+              <span>Pièces TTC</span>
               <span class="mono">{{ formatCurrency(repairOrder.totalParts) }}</span>
             </div>
           }
           @if (repairOrder.totalLabor > 0) {
             <div class="totals-subtotal">
-              <span>Main d'œuvre{{ repairOrder.laborHours ? ' (' + formatHours(repairOrder.laborHours) + ')' : '' }}</span>
+              <span>Main d'œuvre{{ repairOrder.laborHours ? ' (' + formatHours(repairOrder.laborHours) + ')' : '' }} TTC</span>
               <span class="mono">{{ formatCurrency(repairOrder.totalLabor) }}</span>
             </div>
           }
