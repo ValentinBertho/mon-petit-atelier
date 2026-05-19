@@ -98,11 +98,15 @@
         <div class="ind-payment-card">
           <div class="ind-payment-row ind-payment-sub">
             <span>Total HT</span>
-            <span class="mono">{{ formatAmount(invoice.totalHt) }} €</span>
+            <span class="mono">{{ formatAmount(computedTotalHt) }} €</span>
           </div>
           <div class="ind-payment-row ind-payment-sub">
             <span>TVA</span>
-            <span class="mono">{{ formatAmount(invoice.totalTva) }} €</span>
+            <span class="mono">{{ formatAmount(computedTotalTva) }} €</span>
+          </div>
+          <div class="ind-payment-row ind-payment-sub ind-payment-ttc">
+            <span>Total TTC</span>
+            <span class="mono">{{ formatAmount(computedTotalTtc) }} €</span>
           </div>
           @if (invoice.depositAmount && invoice.depositAmount > 0) {
             <div class="ind-payment-row ind-payment-deposit">
@@ -110,14 +114,14 @@
               <span class="mono">−{{ formatAmount(invoice.depositAmount) }} €</span>
             </div>
           }
-          <div class="ind-payment-row ind-payment-grand">
-            <span class="ind-payment-grand-label">
-              {{ invoice.status === 'PARTIALLY_PAID' ? 'Reste à payer' : 'Total TTC' }}
-            </span>
-            <span class="ind-payment-grand-value">
-              {{ formatGrandTotal() }}<span class="ind-payment-grand-cur"> €</span>
-            </span>
-          </div>
+          @if (invoice.status === 'PARTIALLY_PAID') {
+            <div class="ind-payment-row ind-payment-grand">
+              <span class="ind-payment-grand-label">Reste à payer</span>
+              <span class="ind-payment-grand-value">
+                {{ formatGrandTotal() }}<span class="ind-payment-grand-cur"> €</span>
+              </span>
+            </div>
+          }
 
           <!-- Paid info -->
           @if (invoice.status === 'PAID' && invoice.paymentDate) {
@@ -304,11 +308,11 @@
           <div class="ind-doc-totals">
             <div class="ind-doc-totals-sub">
               <span>Total HT</span>
-              <span class="mono">{{ formatAmount(invoice.totalHt) }}</span>
+              <span class="mono">{{ formatAmount(computedTotalHt) }}</span>
             </div>
             <div class="ind-doc-totals-sub">
               <span>TVA</span>
-              <span class="mono">{{ formatAmount(invoice.totalTva) }}</span>
+              <span class="mono">{{ formatAmount(computedTotalTva) }}</span>
             </div>
             @if (invoice.depositAmount && invoice.depositAmount > 0) {
               <div class="ind-doc-totals-sub ind-doc-totals-deposit">
