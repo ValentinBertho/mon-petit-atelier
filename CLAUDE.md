@@ -186,13 +186,19 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (mai 2026 — v0.33.0 / frontend 1.34.0)
+### État actuel (mai 2026 — v0.34.0 / frontend 1.35.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - 45 migrations Liquibase appliquées (001 → 045)
 - Toutes les fonctionnalités core implémentées
 
 ### Dernières évolutions significatives
+
+- **Layout 2 colonnes sur les fiches détail** (v0.34.0 / frontend 1.35.0) :
+  - UX : `repair-order-detail` — grille 65/35 sur desktop (≥960px) : colonne principale (lignes OR, rapport d'inspection, notes) + sidebar (véhicule/client, km, liens documents, actions). En-tête full-width avec numéro OR + client + statut
+  - UX : `invoice-detail` — grille 45/55 sur desktop : colonne gauche (infos client, récap paiement TTC/acompte/restant, actions) + colonne droite (rendu document HTML avec lignes, totaux, QR). En-tête full-width avec numéro + statut + liens documents
+  - UX : `quote-detail` — grille 40/60 sur desktop : colonne gauche (infos client/véhicule, validité, signature électronique, actions) + colonne droite (rendu document HTML des lignes et totaux). En-tête full-width
+  - Toutes les pages : `max-width: min(1100px, 100% - 32px)`, stack verticale sur mobile (≤768px)
 
 - **Correctifs production** (v0.33.0 / frontend 1.34.0) :
   - FIX : Token expiré — intercepteur retourne `EMPTY` après logout+redirect sur 401 → plus d'écran d'erreurs, toast "Session expirée"
