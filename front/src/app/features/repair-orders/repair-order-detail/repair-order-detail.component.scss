@@ -1,7 +1,7 @@
 // ── Page wrapper ──────────────────────────────────────────────────────────────
 
 .or-page {
-  max-width: min(960px, 100% - 32px);
+  max-width: min(1100px, 100% - 32px);
   margin: 0 auto;
   padding: 12px 16px 16px;
   display: flex;
@@ -21,6 +21,66 @@
   text-decoration: none;
   margin-bottom: 4px;
   &:hover { color: var(--ink); }
+}
+
+// ── Full-width header ─────────────────────────────────────────────────────────
+
+.rod-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 10px);
+}
+
+.rod-header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.rod-order-number {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.rod-header-client {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+// ── 2-column body grid ────────────────────────────────────────────────────────
+
+.rod-body-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  align-items: start;
+
+  @media (min-width: 960px) {
+    grid-template-columns: 65fr 35fr;
+  }
+}
+
+.rod-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.rod-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
 }
 
 // ── Vehicle compact card ──────────────────────────────────────────────────────
@@ -128,108 +188,6 @@
   pointer-events: none;
 }
 
-// ── Section header ────────────────────────────────────────────────────────────
-
-.section-hd {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 4px 0 0;
-}
-
-.section-hd-title {
-  font-family: var(--font-display);
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-  margin: 0;
-}
-
-.section-hd-pills {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-wrap: wrap;
-}
-
-.insp-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 600;
-
-  &--ok   { background: var(--success-bg, #D1FAE5); color: var(--success, #166534); }
-  &--warn { background: var(--warning-bg, #FEF3CD); color: var(--warning, #C97A0F); }
-  &--bad  { background: var(--danger-bg, #FDECEA);  color: var(--danger, #B2382A); }
-}
-
-// ── Schematic card ────────────────────────────────────────────────────────────
-
-.schematic-card {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 16px 16px 20px;
-}
-
-.schematic-diagram {
-  flex-shrink: 0;
-}
-
-.schematic-legend {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.schematic-empty {
-  font-size: 12px;
-  color: var(--ink-4);
-  margin: 0 0 4px;
-}
-
-.legend-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.legend-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.legend-text {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-
-.legend-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.legend-sub {
-  font-size: 10.5px;
-  color: var(--ink-3);
-}
-
-.insp-btn {
-  margin-top: 4px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
 // ── Inspection collapsible ────────────────────────────────────────────────────
 
 .insp-collapsible {
@@ -299,6 +257,21 @@
 
 details[open] .insp-collapsible-chevron {
   transform: rotate(180deg);
+}
+
+// ── Inspection pills ──────────────────────────────────────────────────────────
+
+.insp-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+
+  &--ok   { background: var(--success-bg, #D1FAE5); color: var(--success, #166534); }
+  &--warn { background: var(--warning-bg, #FEF3CD); color: var(--warning, #C97A0F); }
+  &--bad  { background: var(--danger-bg, #FDECEA);  color: var(--danger, #B2382A); }
 }
 
 // ── Inspection items ──────────────────────────────────────────────────────────
@@ -377,15 +350,6 @@ details[open] .insp-collapsible-chevron {
   display: flex;
   flex-direction: column;
   gap: 0;
-}
-
-.totals-km {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--ink-3);
-  margin-bottom: 12px;
 }
 
 .totals-line {

@@ -1251,3 +1251,134 @@ $gutter: 48px;
   from { transform: translateY(28px); opacity: 0; }
   to   { transform: translateY(0);   opacity: 1; }
 }
+
+// =============================================================================
+// Slide-over detail panel (desktop ≥1200px)
+// =============================================================================
+.cal-slideover-backdrop {
+  display: none;
+
+  @media (min-width: 1200px) {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 49;
+    // transparent — le backdrop ne bloque pas visuellement, ferme juste le panneau
+  }
+}
+
+.cal-slideover {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 380px;
+  background: var(--paper, #fff);
+  border-left: 1px solid var(--line, var(--border));
+  box-shadow: -4px 0 24px rgba(0, 0, 0, 0.08);
+  z-index: 50;
+  transform: translateX(100%);
+  transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  &--open {
+    transform: translateX(0);
+  }
+
+  @media (max-width: 1199px) {
+    display: none; // sur mobile/tablette, ne pas afficher — modal standard à la place
+  }
+}
+
+// Sur desktop ≥1200px, masquer la modal standard (remplacée par le slide-over)
+@media (min-width: 1200px) {
+  .appt-modal-backdrop,
+  .appt-modal {
+    display: none !important;
+  }
+}
+
+.cal-slideover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line, var(--border));
+  flex-shrink: 0;
+
+  h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+}
+
+.cal-slideover-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  color: var(--ink-3);
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    background: var(--paper-sunk);
+    color: var(--ink);
+  }
+}
+
+.cal-slideover-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cal-so-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  background: var(--paper-sunk);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.cal-so-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  span {
+    font-size: 11px;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+  }
+
+  strong {
+    font-size: 14px;
+    color: var(--ink);
+    font-weight: 500;
+  }
+}
+
+.cal-so-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

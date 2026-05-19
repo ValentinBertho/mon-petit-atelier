@@ -1,254 +1,243 @@
 <div class="vf-page">
 
-<!-- Header -->
-<div class="vf-header">
-  <a routerLink="/vehicles" class="vf-back">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-  </a>
-  <div>
-    <h1>{{ isEdit ? 'Modifier le véhicule' : 'Nouveau véhicule' }}</h1>
-    <p>{{ isEdit ? 'Mettez à jour les informations' : 'Ajouter un véhicule' }}</p>
+  <!-- Header -->
+  <div class="vf-header">
+    <a routerLink="/vehicles" class="vf-back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </a>
+    <div class="vf-title">
+      <h1>{{ isEdit ? 'Modifier le véhicule' : 'Nouveau véhicule' }}</h1>
+      <p class="vf-subtitle">{{ isEdit ? 'Mettez à jour les informations' : 'Ajouter un véhicule' }}</p>
+    </div>
   </div>
-</div>
 
-<!-- Loading -->
-@if (loading) {
-  <app-spinner [center]="true" message="Chargement..."></app-spinner>
-}
-
-<!-- Form -->
-@if (!loading) {
-
-  @if (existingVehicleLoaded) {
-    <div class="info-banner">
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-      <p>Ce véhicule existe déjà dans votre garage. La fiche a été chargée.</p>
-    </div>
+  <!-- Loading -->
+  @if (loading) {
+    <app-spinner [center]="true" message="Chargement..."></app-spinner>
   }
 
-  @if (error) {
-    <div class="error-banner">
-      <p>{{ error }}</p>
-    </div>
-  }
+  <!-- Form -->
+  @if (!loading) {
 
-  <div class="card">
-  <form [formGroup]="form" (ngSubmit)="onSubmit()">
-    <div class="vf-form-grid">
-    <!-- Client section -->
-    <div class="form-section">
-      <div class="form-section-header">
-        <h3 class="form-section-title">Propriétaire</h3>
-        @if (!isEdit) {
-          <div class="mode-toggle">
-            <button type="button" class="mode-btn" [class.active]="clientMode === 'existing'" (click)="setClientMode('existing')">Existant</button>
-            <button type="button" class="mode-btn" [class.active]="clientMode === 'new'" (click)="setClientMode('new')">Nouveau</button>
-          </div>
-        }
-      </div>
-
-      <!-- Existing client (search dropdown) -->
-      @if (clientMode === 'existing') {
-        <div class="form-group">
-          <label>Client *</label>
-
-          @if (selectedClientName) {
-            <div class="selected-client">
-              <span class="selected-client-name">{{ selectedClientName }}</span>
-              <button type="button" class="btn btn-sm btn-secondary" (click)="clearClient()">Changer</button>
-            </div>
-          }
-
-          @if (!selectedClientName) {
-            <div class="client-search-wrapper">
-              <input
-                type="text"
-                class="form-control"
-                [(ngModel)]="clientSearchQuery"
-                [ngModelOptions]="{ standalone: true }"
-                (input)="onClientSearch()"
-                (focus)="onClientFocus()"
-                placeholder="Rechercher un client par nom, email ou telephone..."
-              />
-              @if (showClientDropdown && filteredClients.length > 0) {
-                <div class="client-dropdown">
-                  @for (c of filteredClients; track c.id) {
-                    <div class="client-option" (mousedown)="selectClient(c)">
-                      <span class="client-option-name">{{ c.firstName }} {{ c.lastName }}</span>
-                      @if (c.email) {
-                        <span class="client-option-detail">{{ c.email }}</span>
-                      } @else if (c.phone) {
-                        <span class="client-option-detail">{{ c.phone }}</span>
-                      }
-                    </div>
-                  }
-                </div>
-              }
-              @if (showClientDropdown && filteredClients.length === 0 && clientSearchQuery) {
-                <div class="client-dropdown">
-                  <div class="client-option no-result">Aucun client trouvé</div>
-                </div>
-              }
-            </div>
-          }
-
-          @if (hasError('clientId')) {
-            <div class="error-message">{{ getError('clientId') }}</div>
-          }
-        </div>
-      }
-
-      <!-- New client inline form -->
-      @if (clientMode === 'new') {
-        <div [formGroup]="newClientForm">
-          <div class="inline-banner">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-            Le client sera créé lors de la validation du formulaire.
-          </div>
-          <div class="form-row">
-            <div class="form-group">
-              <label>Prénom <span class="required">*</span></label>
-              <input type="text" class="form-control" formControlName="firstName" placeholder="Prénom"
-                [class.is-invalid]="newClientForm.get('firstName')?.invalid && newClientForm.get('firstName')?.touched" />
-            </div>
-            <div class="form-group">
-              <label>Nom <span class="required">*</span></label>
-              <input type="text" class="form-control" formControlName="lastName" placeholder="Nom"
-                [class.is-invalid]="newClientForm.get('lastName')?.invalid && newClientForm.get('lastName')?.touched" />
-            </div>
-          </div>
-          <div class="form-row">
-            <div class="form-group">
-              <label>Téléphone</label>
-              <input type="tel" class="form-control" formControlName="phone" placeholder="06 12 34 56 78" />
-            </div>
-            <div class="form-group">
-              <label>Email</label>
-              <input type="email" class="form-control" formControlName="email" placeholder="email@exemple.com" />
-            </div>
-          </div>
-        </div>
-      }
-    </div>
-
-    <!-- Vehicle type (for CYCLE/MULTI garages) -->
-    @if (garageType === 'CYCLE' || garageType === 'MULTI') {
-      <div class="form-section">
-        <h3 class="form-section-title">Type de véhicule</h3>
-        <div class="form-group">
-          <label for="vehicleType">Type</label>
-          <select id="vehicleType" class="form-control" formControlName="vehicleType">
-            <option value="AUTO">Automobile</option>
-            <option value="CYCLE">Vélo / Cycle</option>
-          </select>
-        </div>
+    @if (existingVehicleLoaded) {
+      <div class="vf-info-banner">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <p>Ce véhicule existe déjà dans votre garage. La fiche a été chargée.</p>
       </div>
     }
 
-    <!-- Vehicle identity section -->
-    <div class="form-section">
-      <h3 class="form-section-title">Identification du véhicule</h3>
-      <div class="form-row">
-        @if (form.get('vehicleType')?.value !== 'CYCLE') {
-          <div class="form-group">
-            <label for="registrationNumber">Immatriculation</label>
-            <input id="registrationNumber" type="text" class="form-control" formControlName="registrationNumber" placeholder="AB-123-CD" />
-            @if (hasError('registrationNumber')) {
-              <div class="error-message">{{ getError('registrationNumber') }}</div>
-            }
-          </div>
-        }
-        @if (form.get('vehicleType')?.value === 'CYCLE') {
-          <div class="form-group">
-            <label for="serialNumber">Numéro de série</label>
-            <input id="serialNumber" type="text" class="form-control" formControlName="serialNumber" placeholder="Numéro de série du cadre" />
-          </div>
-        }
-        <div class="form-group">
-          <label for="vin">Numéro VIN</label>
-          <input id="vin" type="text" class="form-control" formControlName="vin" placeholder="Numéro de chassis (17 caractères)" />
-        </div>
+    @if (error) {
+      <div class="vf-error-banner">
+        <p>{{ error }}</p>
       </div>
+    }
 
-      <div class="form-row">
-        <div class="form-group">
-          <label for="brand">Marque</label>
-          <input id="brand" type="text" class="form-control" formControlName="brand" placeholder="Renault, Peugeot, Citroën..." />
-        </div>
-        <div class="form-group">
-          <label for="model">Modèle</label>
-          <input id="model" type="text" class="form-control" formControlName="model" placeholder="Clio, 308, C3..." />
-        </div>
-      </div>
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
 
-      <div class="form-row">
-        <div class="form-group">
-          <label for="year">Année</label>
-          <input id="year" type="number" class="form-control" formControlName="year" placeholder="2023" />
-          @if (hasError('year')) {
-            <div class="error-message">{{ getError('year') }}</div>
-          }
+      <!-- Identification -->
+      <div class="vf-card">
+        <div class="vf-card-header">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          <h3>Identification</h3>
         </div>
-        @if (form.get('vehicleType')?.value !== 'CYCLE') {
+
+        <!-- Vehicle type (CYCLE / MULTI garages) -->
+        @if (garageType === 'CYCLE' || garageType === 'MULTI') {
           <div class="form-group">
-            <label for="fuelType">Carburant</label>
-            <select id="fuelType" class="form-control" formControlName="fuelType">
-              <option value="">Sélectionner le type de carburant</option>
-              @for (fuel of fuelTypes; track fuel) {
-                <option [value]="fuel">{{ fuelTypeLabels[fuel] || fuel }}</option>
-              }
+            <label for="vehicleType">Type de véhicule</label>
+            <select id="vehicleType" class="form-control" formControlName="vehicleType">
+              <option value="AUTO">Automobile</option>
+              <option value="CYCLE">Vélo / Cycle</option>
             </select>
           </div>
         }
-      </div>
-    </div>
 
-    <!-- Technical section -->
-    <div class="form-section">
-      <h3 class="form-section-title">Informations techniques</h3>
-      <div class="form-row">
-        <div class="form-group">
-          <label for="mileage">Kilométrage</label>
-          <input id="mileage" type="number" class="form-control" formControlName="mileage" placeholder="50000" />
-          @if (hasError('mileage')) {
-            <div class="error-message">{{ getError('mileage') }}</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="brand">Marque</label>
+            <input id="brand" type="text" class="form-control" formControlName="brand" placeholder="Renault, Peugeot, Citroën..." />
+          </div>
+          <div class="form-group">
+            <label for="model">Modèle</label>
+            <input id="model" type="text" class="form-control" formControlName="model" placeholder="Clio, 308, C3..." />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            @if (form.get('vehicleType')?.value !== 'CYCLE') {
+              <label for="registrationNumber">Immatriculation</label>
+              <input id="registrationNumber" type="text" class="form-control" formControlName="registrationNumber" placeholder="AB-123-CD" />
+              @if (hasError('registrationNumber')) {
+                <div class="error-message">{{ getError('registrationNumber') }}</div>
+              }
+            }
+            @if (form.get('vehicleType')?.value === 'CYCLE') {
+              <label for="serialNumber">Numéro de série</label>
+              <input id="serialNumber" type="text" class="form-control" formControlName="serialNumber" placeholder="Numéro de série du cadre" />
+            }
+          </div>
+          <div class="form-group">
+            <label for="vin">Numéro VIN</label>
+            <input id="vin" type="text" class="form-control" formControlName="vin" placeholder="Numéro de chassis (17 caractères)" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="year">Année</label>
+            <input id="year" type="number" class="form-control" formControlName="year" placeholder="2023" />
+            @if (hasError('year')) {
+              <div class="error-message">{{ getError('year') }}</div>
+            }
+          </div>
+          @if (form.get('vehicleType')?.value !== 'CYCLE') {
+            <div class="form-group">
+              <label for="fuelType">Carburant</label>
+              <select id="fuelType" class="form-control" formControlName="fuelType">
+                <option value="">Sélectionner le type de carburant</option>
+                @for (fuel of fuelTypes; track fuel) {
+                  <option [value]="fuel">{{ fuelTypeLabels[fuel] || fuel }}</option>
+                }
+              </select>
+            </div>
           }
         </div>
-        @if (form.get('vehicleType')?.value !== 'CYCLE') {
+
+        <div class="form-row">
           <div class="form-group">
-            <label for="nextMotDate">Prochain contrôle technique</label>
-            <input id="nextMotDate" type="date" class="form-control" formControlName="nextMotDate" />
+            <label for="mileage">Kilométrage</label>
+            <input id="mileage" type="number" class="form-control" formControlName="mileage" placeholder="50000" />
+            @if (hasError('mileage')) {
+              <div class="error-message">{{ getError('mileage') }}</div>
+            }
+          </div>
+          @if (form.get('vehicleType')?.value !== 'CYCLE') {
+            <div class="form-group">
+              <label for="nextMotDate">Prochain contrôle technique</label>
+              <input id="nextMotDate" type="date" class="form-control" formControlName="nextMotDate" />
+            </div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="nextServiceDate">Prochain entretien</label>
+          <input id="nextServiceDate" type="date" class="form-control" formControlName="nextServiceDate" />
+        </div>
+
+        <div class="form-group">
+          <label for="notes">Notes internes</label>
+          <textarea id="notes" class="form-control" formControlName="notes" rows="3"
+            placeholder="Notes sur le véhicule (historique, particularités...)"></textarea>
+        </div>
+      </div>
+
+      <!-- Client associé -->
+      <div class="vf-card">
+        <div class="vf-card-header">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <h3>Client associé</h3>
+          @if (!isEdit) {
+            <div class="vf-mode-toggle">
+              <button type="button" class="vf-mode-btn" [class.active]="clientMode === 'existing'" (click)="setClientMode('existing')">Existant</button>
+              <button type="button" class="vf-mode-btn" [class.active]="clientMode === 'new'" (click)="setClientMode('new')">Nouveau</button>
+            </div>
+          }
+        </div>
+
+        <!-- Existing client (search dropdown) -->
+        @if (clientMode === 'existing') {
+          <div class="form-group">
+            <label>Client *</label>
+
+            @if (selectedClientName) {
+              <div class="vf-selected-client">
+                <span class="vf-selected-client-name">{{ selectedClientName }}</span>
+                <button type="button" class="btn btn-sm btn-secondary" (click)="clearClient()">Changer</button>
+              </div>
+            }
+
+            @if (!selectedClientName) {
+              <div class="vf-client-search">
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="clientSearchQuery"
+                  [ngModelOptions]="{ standalone: true }"
+                  (input)="onClientSearch()"
+                  (focus)="onClientFocus()"
+                  placeholder="Rechercher un client par nom, email ou téléphone..."
+                />
+                @if (showClientDropdown && filteredClients.length > 0) {
+                  <div class="vf-client-dropdown">
+                    @for (c of filteredClients; track c.id) {
+                      <div class="vf-client-option" (mousedown)="selectClient(c)">
+                        <span class="vf-client-name">{{ c.firstName }} {{ c.lastName }}</span>
+                        @if (c.email) {
+                          <span class="vf-client-detail">{{ c.email }}</span>
+                        } @else if (c.phone) {
+                          <span class="vf-client-detail">{{ c.phone }}</span>
+                        }
+                      </div>
+                    }
+                  </div>
+                }
+                @if (showClientDropdown && filteredClients.length === 0 && clientSearchQuery) {
+                  <div class="vf-client-dropdown">
+                    <div class="vf-client-option vf-no-result">Aucun client trouvé</div>
+                  </div>
+                }
+              </div>
+            }
+
+            @if (hasError('clientId')) {
+              <div class="error-message">{{ getError('clientId') }}</div>
+            }
+          </div>
+        }
+
+        <!-- New client inline form -->
+        @if (clientMode === 'new') {
+          <div [formGroup]="newClientForm">
+            <div class="vf-inline-banner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              Le client sera créé lors de la validation du formulaire.
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Prénom <span class="vf-required">*</span></label>
+                <input type="text" class="form-control" formControlName="firstName" placeholder="Prénom"
+                  [class.is-invalid]="newClientForm.get('firstName')?.invalid && newClientForm.get('firstName')?.touched" />
+              </div>
+              <div class="form-group">
+                <label>Nom <span class="vf-required">*</span></label>
+                <input type="text" class="form-control" formControlName="lastName" placeholder="Nom"
+                  [class.is-invalid]="newClientForm.get('lastName')?.invalid && newClientForm.get('lastName')?.touched" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Téléphone</label>
+                <input type="tel" class="form-control" formControlName="phone" placeholder="06 12 34 56 78" />
+              </div>
+              <div class="form-group">
+                <label>Email</label>
+                <input type="email" class="form-control" formControlName="email" placeholder="email@exemple.com" />
+              </div>
+            </div>
           </div>
         }
       </div>
 
-      <div class="form-group">
-        <label for="nextServiceDate">Prochain entretien</label>
-        <input id="nextServiceDate" type="date" class="form-control" formControlName="nextServiceDate" />
+      <!-- Actions -->
+      <div class="vf-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="saving">
+          {{ saving ? 'Enregistrement...' : (isEdit ? 'Enregistrer les modifications' : 'Créer le véhicule') }}
+        </button>
+        <a routerLink="/vehicles" class="btn btn-secondary">Annuler</a>
       </div>
-    </div>
 
-    <!-- Notes section -->
-    <div class="form-section">
-      <h3 class="form-section-title">Notes</h3>
-      <div class="form-group">
-        <label for="notes">Notes internes</label>
-        <textarea id="notes" class="form-control" formControlName="notes" rows="3"
-          placeholder="Notes sur le véhicule (historique, particularités...)"></textarea>
-      </div>
-    </div>
-
-    </div><!-- /.vf-form-grid -->
-
-    <!-- Actions -->
-    <div class="form-actions">
-      <button type="submit" class="btn btn-primary" [disabled]="saving">
-        {{ saving ? 'Enregistrement...' : (isEdit ? 'Enregistrer les modifications' : 'Créer le véhicule') }}
-      </button>
-      <a routerLink="/vehicles" class="btn btn-secondary">Annuler</a>
-    </div>
-  </form>
-  </div>
-}
+    </form>
+  }
 
 </div>

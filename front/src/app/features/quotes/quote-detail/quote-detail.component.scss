@@ -1,6 +1,6 @@
 // ── Page wrapper ──────────────────────────────────────────────────────────────
 .qd-page {
-  max-width: min(960px, 100% - 32px);
+  max-width: min(1100px, 100% - 32px);
   margin: 0 auto;
   padding: 12px 16px 16px;
   display: flex;
@@ -21,51 +21,92 @@
   &:hover { color: var(--ink); }
 }
 
-// ── Header compact ────────────────────────────────────────────────────────────
+// ── Full-width header ─────────────────────────────────────────────────────────
 .qd-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
-  padding: 14px;
+  gap: 16px;
+  padding: 16px 20px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 10px);
+  flex-wrap: wrap;
 }
 
-.qd-header-main {
+.qd-header-left {
   display: flex;
   flex-direction: column;
   gap: 3px;
   min-width: 0;
 }
 
-.qd-number {
+.qd-header-eyebrow {
+  font-size: 10.5px;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+
+.qd-header-number {
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: 20px;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   color: var(--ink);
 }
 
-.qd-client {
+.qd-header-client {
   font-size: 13px;
   color: var(--ink-3);
 }
 
-// ── Status pill ───────────────────────────────────────────────────────────────
-.or-status-pill {
+.qd-header-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
   flex-shrink: 0;
 }
+
+// ── Status pill ───────────────────────────────────────────────────────────────
+.or-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11.5px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.7;
+}
+
+.pill-soft   { background: var(--paper-sunk); color: var(--ink-2); }
+.pill-amber  { background: var(--warning-bg, #FEF3CD); color: var(--warning, #C97A0F); }
+.pill-green  { background: var(--success-bg, #D1FAE5); color: var(--success, #166534); }
+.pill-red    { background: var(--danger-bg, #FDECEA); color: var(--danger, #B2382A); }
 
 // ── Document links ────────────────────────────────────────────────────────────
 .doc-links-row {
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .doc-pill {
   display: inline-flex;
   align-items: center;
-  padding: 5px 10px;
+  padding: 4px 10px;
   border: 1px solid var(--line);
   border-radius: 999px;
   font-size: 12px;
@@ -80,73 +121,68 @@
   background: var(--ink);
   border-color: var(--ink);
   color: #fff;
+  pointer-events: none;
   &:hover { background: var(--ink); color: #fff; }
 }
 
-// ── Totals card ───────────────────────────────────────────────────────────────
-.totals-card {
-  padding: 14px;
+// ── 2-column body grid ────────────────────────────────────────────────────────
+.qd-body-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  align-items: start;
+
+  @media (min-width: 960px) {
+    grid-template-columns: 40fr 60fr;
+  }
 }
 
-.totals-line {
+.qd-left {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--line);
-  &:first-child { padding-top: 0; }
-  &:last-child { border-bottom: none; }
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
 }
 
-.totals-line-desc {
-  flex: 1;
-  font-size: 13.5px;
-  color: var(--ink);
+.qd-right {
+  min-width: 0;
 }
 
-.totals-line-qty {
-  font-size: 12px;
+// ── Info card ─────────────────────────────────────────────────────────────────
+.qd-info-card {
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 10px);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.qd-info-section {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.qd-info-label {
+  font-size: 10.5px;
   color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
 }
 
-.totals-line-price {
+.qd-info-value {
   font-size: 13.5px;
   font-weight: 600;
   color: var(--ink);
 }
 
-.totals-sep {
-  height: 1px;
-  background: var(--line);
-  margin: 4px 0 8px;
-}
-
-.totals-grand {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  padding-top: 4px;
-  font-weight: 700;
-}
-
-.totals-grand-value {
-  font-family: var(--font-mono, monospace);
-  font-size: 18px;
-  font-weight: 800;
-  color: var(--ink);
-}
-
-.totals-grand-cur {
-  font-size: 13px;
-  font-weight: 600;
-  margin-left: 2px;
-}
-
-.qd-valid-until {
+.qd-expiry {
   display: flex;
   align-items: center;
   gap: 5px;
-  margin-top: 10px;
   padding-top: 10px;
   border-top: 1px solid var(--line);
   font-size: 12px;
@@ -155,6 +191,9 @@
 
 // ── Signature card ────────────────────────────────────────────────────────────
 .qd-sig-card {
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 10px);
   padding: 14px;
 }
 
@@ -178,7 +217,7 @@
   span:first-child { color: var(--ink-3); }
 }
 
-// ── Action card (shared pattern with OR / Facture) ────────────────────────────
+// ── Action card ───────────────────────────────────────────────────────────────
 .ord-action-card {
   background: var(--paper-2);
   border: 1.5px solid var(--line);
@@ -232,6 +271,143 @@
   svg { width: 18px; height: 18px; }
   &:hover { background: var(--paper-sunk); color: var(--ink); border-color: var(--line-strong); }
   &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+
+// ── Document preview (right column) ──────────────────────────────────────────
+.qd-doc-preview {
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 10px);
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(21, 17, 13, 0.06);
+}
+
+// Document header
+.qd-doc-hd {
+  padding: 20px 22px 14px;
+  border-bottom: 1px dashed var(--line-strong);
+}
+
+.qd-doc-eyebrow {
+  font-size: 10px;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.qd-doc-number {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+// Document meta
+.qd-doc-meta {
+  padding: 14px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.qd-doc-meta-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.qd-doc-meta-label {
+  font-size: 10px;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+
+.qd-doc-meta-value {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+// Lines table
+.qd-doc-lines {
+  padding: 0 22px;
+}
+
+.qd-doc-lines-hd {
+  display: flex;
+  align-items: center;
+  padding: 10px 0 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: 10px;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+
+.qd-doc-line {
+  display: flex;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--ink);
+  &:last-child { border-bottom: none; }
+}
+
+.qd-col-desc  { flex: 1; min-width: 0; padding-right: 8px; }
+.qd-col-qty   { width: 36px; text-align: right; color: var(--ink-3); font-size: 12px; }
+.qd-col-price { width: 88px; text-align: right; font-weight: 500; }
+
+// Totals
+.qd-doc-totals {
+  padding: 12px 22px 18px;
+}
+
+.qd-doc-totals-grand {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1.5px solid var(--ink);
+}
+
+.qd-doc-totals-grand-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.qd-doc-totals-grand-value {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.qd-doc-totals-grand-cur {
+  font-size: 14px;
+  color: var(--ink-3);
+  font-weight: 600;
+  margin-left: 2px;
+}
+
+// Signed row
+.qd-doc-signed {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 22px 14px;
+  font-size: 12px;
+  color: var(--success, #166534);
+  border-top: 1px solid var(--line);
 }
 
 // ── More actions dropdown ─────────────────────────────────────────────────────

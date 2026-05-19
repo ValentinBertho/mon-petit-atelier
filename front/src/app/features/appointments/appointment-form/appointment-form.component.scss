@@ -1,16 +1,26 @@
 // ── Page wrapper ─────────────────────────────────────────────────────────────
 .af-page {
-  max-width: min(900px, 100% - 32px);
+  max-width: min(960px, 100% - 32px);
   margin: 0 auto;
 }
 
-@media (min-width: 1024px) {
-  .af-form-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-    align-items: start;
+// ── Form grid (2 columns on desktop) ─────────────────────────────────────────
+.af-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-6);
+  align-items: start;
+
+  @media (max-width: 959px) {
+    grid-template-columns: 1fr;
   }
+}
+
+.af-col-left,
+.af-col-right {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
 }
 
 // ── Header ────────────────────────────────────────────────────────────────────
@@ -61,7 +71,6 @@
   border: 1.5px solid var(--border);
   border-radius: var(--radius-xl);
   padding: 20px;
-  margin-bottom: 16px;
 }
 
 .af-card-header {
@@ -344,7 +353,6 @@
   .af-card {
     padding: 16px;
     border-radius: var(--radius-lg);
-    margin-bottom: 12px;
   }
 
   .af-card-header {

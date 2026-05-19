@@ -26,261 +26,324 @@
       </div>
     }
 
-    <!-- Document pills -->
-    <div class="doc-links-row">
-      @if (invoice.appointmentId) {
-        <a [routerLink]="['/appointments', invoice.appointmentId]" class="doc-pill">RDV</a>
-      }
-      @if (invoice.quoteId) {
-        <a [routerLink]="['/quotes', invoice.quoteId]" class="doc-pill">Devis {{ invoice.quoteNumber }}</a>
-      }
-      @if (invoice.repairOrderId) {
-        <a [routerLink]="['/repair-orders', invoice.repairOrderId]" class="doc-pill">OR {{ invoice.repairOrderNumber }}</a>
-      }
-      @if (invoice.type === 'CREDIT_NOTE' && invoice.creditNoteForInvoiceId) {
-        <a [routerLink]="['/invoices', invoice.creditNoteForInvoiceId]" class="doc-pill">Facture {{ invoice.creditNoteForInvoiceNumber }}</a>
-        <span class="doc-pill doc-pill-active">Avoir</span>
-      } @else {
-        <span class="doc-pill doc-pill-active">Facture</span>
-        @if (creditNoteId) {
-          <a [routerLink]="['/invoices', creditNoteId]" class="doc-pill">Avoir {{ creditNoteNumber }}</a>
-        }
-      }
+    <!-- ═══ Full-width header ═══ -->
+    <div class="ind-header">
+      <div class="ind-header-left">
+        <div class="ind-header-eyebrow">{{ invoice.type === 'CREDIT_NOTE' ? 'Avoir' : 'Facture' }}</div>
+        <div class="ind-header-number mono">
+          {{ invoice.invoiceNumber || (invoice.type === 'CREDIT_NOTE' ? 'Avoir — brouillon' : 'Facture — brouillon') }}
+        </div>
+      </div>
+      <div class="ind-header-right">
+        <span class="inv-status-pill {{ getStatusPillClass(invoice.status) }}">
+          <span class="pill-dot" aria-hidden="true"></span>
+          {{ invoice.type === 'CREDIT_NOTE' ? 'Avoir' : getStatusLabel(invoice.status) }}
+        </span>
+        <!-- Document pills -->
+        <div class="doc-links-row">
+          @if (invoice.appointmentId) {
+            <a [routerLink]="['/appointments', invoice.appointmentId]" class="doc-pill">RDV</a>
+          }
+          @if (invoice.quoteId) {
+            <a [routerLink]="['/quotes', invoice.quoteId]" class="doc-pill">Devis {{ invoice.quoteNumber }}</a>
+          }
+          @if (invoice.repairOrderId) {
+            <a [routerLink]="['/repair-orders', invoice.repairOrderId]" class="doc-pill">OR {{ invoice.repairOrderNumber }}</a>
+          }
+          @if (invoice.type === 'CREDIT_NOTE' && invoice.creditNoteForInvoiceId) {
+            <a [routerLink]="['/invoices', invoice.creditNoteForInvoiceId]" class="doc-pill">Facture {{ invoice.creditNoteForInvoiceNumber }}</a>
+            <span class="doc-pill doc-pill-active">Avoir</span>
+          } @else {
+            <span class="doc-pill doc-pill-active">Facture</span>
+            @if (creditNoteId) {
+              <a [routerLink]="['/invoices', creditNoteId]" class="doc-pill">Avoir {{ creditNoteNumber }}</a>
+            }
+          }
+        </div>
+      </div>
     </div>
 
-    <!-- ═══ Ticket ═══ -->
-    <div class="ticket-wrap">
-      <!-- Perforated top edge -->
-      <app-perf-edge [count]="16" color="var(--paper)"></app-perf-edge>
+    <!-- ═══ 2-column body grid ═══ -->
+    <div class="ind-body-grid">
 
-      <!-- Ticket body -->
-      <div class="ticket">
+      <!-- ── Left column: info + actions ── -->
+      <div class="ind-left">
 
-        <!-- ─ Header ─ -->
-        <div class="ticket-hd">
-          <div class="ticket-hd-left">
-            <!-- Logo mark -->
-            <div class="ticket-logomark" aria-hidden="true">
-              <span>{{ getGarageInitial() }}</span>
-            </div>
-            @if (garage?.name) {
-              <span class="ticket-garage-name">{{ garage!.name }}</span>
-            }
-            <div style="margin-top: 14px;">
-              <span class="label-eyebrow ticket-eyebrow">
-                {{ invoice.type === 'CREDIT_NOTE' ? 'Avoir' : 'Facture' }}
-              </span>
-              <div class="ticket-number mono">
-                {{ invoice.invoiceNumber || (invoice.type === 'CREDIT_NOTE' ? 'Avoir — brouillon' : 'Facture — brouillon') }}
+        <!-- Client + dates card -->
+        <div class="ind-info-card">
+          <div class="ind-info-section">
+            <div class="ind-info-label">Client</div>
+            <div class="ind-info-value">{{ invoice.clientFullName }}</div>
+          </div>
+
+          <div class="ind-info-row">
+            @if (invoice.issueDate) {
+              <div class="ind-info-section">
+                <div class="ind-info-label">Émise le</div>
+                <div class="ind-info-value mono">{{ formatShortDate(invoice.issueDate) }}</div>
               </div>
-            </div>
-          </div>
-          <div class="ticket-hd-right">
-            <span class="inv-status-pill {{ getStatusPillClass(invoice.status) }}">
-              <span class="pill-dot" aria-hidden="true"></span>
-              {{ invoice.type === 'CREDIT_NOTE' ? 'Avoir' : getStatusLabel(invoice.status) }}
-            </span>
-          </div>
-        </div>
-
-        <!-- ─ Date + client grid ─ -->
-        <div class="ticket-meta-grid">
-          @if (invoice.issueDate) {
-            <div class="ticket-meta-field">
-              <span class="ticket-meta-label">Émise le</span>
-              <span class="ticket-meta-value mono">{{ formatShortDate(invoice.issueDate) }}</span>
-            </div>
-          }
-          @if (invoice.dueDate) {
-            <div class="ticket-meta-field">
-              <span class="ticket-meta-label">Échéance</span>
-              <span class="ticket-meta-value mono" [class.ticket-meta-value--overdue]="isOverdue(invoice.dueDate) && invoice.status !== 'PAID'">
-                {{ formatShortDate(invoice.dueDate) }}
-              </span>
-            </div>
-          }
-          <div class="ticket-meta-field ticket-meta-field--right">
-            <span class="ticket-meta-label">Client</span>
-            <span class="ticket-meta-value">{{ invoice.clientFullName }}</span>
+            }
+            @if (invoice.dueDate) {
+              <div class="ind-info-section">
+                <div class="ind-info-label">Échéance</div>
+                <div class="ind-info-value mono" [class.ind-overdue]="isOverdue(invoice.dueDate) && invoice.status !== 'PAID'">
+                  {{ formatShortDate(invoice.dueDate) }}
+                </div>
+              </div>
+            }
           </div>
         </div>
 
-        <!-- ─ Lines table ─ -->
-        <div class="ticket-lines">
-          <div class="ticket-lines-header" aria-hidden="true">
-            <span class="tl-col-desc">Désignation</span>
-            <span class="tl-col-qty">Qté</span>
-            <span class="tl-col-price">Prix HT</span>
-          </div>
-          @for (line of invoice.lines; track line.id) {
-            <div class="ticket-line" [class.ticket-line--credit]="line.quantity < 0">
-              <span class="tl-col-desc">{{ line.description }}</span>
-              <span class="tl-col-qty mono">{{ line.quantity }}</span>
-              <span class="tl-col-price mono">
-                {{ formatAmount(line.totalHt) }}
-              </span>
-            </div>
-          }
-        </div>
-
-        <!-- ─ Totals ─ -->
-        <div class="ticket-totals">
-          <div class="ticket-totals-sub">
+        <!-- Payment summary card -->
+        <div class="ind-payment-card">
+          <div class="ind-payment-row ind-payment-sub">
             <span>Total HT</span>
-            <span class="mono">{{ formatAmount(invoice.totalHt) }}</span>
+            <span class="mono">{{ formatAmount(invoice.totalHt) }} €</span>
           </div>
-          <div class="ticket-totals-sub">
+          <div class="ind-payment-row ind-payment-sub">
             <span>TVA</span>
-            <span class="mono">{{ formatAmount(invoice.totalTva) }}</span>
+            <span class="mono">{{ formatAmount(invoice.totalTva) }} €</span>
           </div>
           @if (invoice.depositAmount && invoice.depositAmount > 0) {
-            <div class="ticket-totals-sub ticket-totals-deposit">
+            <div class="ind-payment-row ind-payment-deposit">
               <span>Acompte versé</span>
-              <span class="mono">−{{ formatAmount(invoice.depositAmount) }}</span>
+              <span class="mono">−{{ formatAmount(invoice.depositAmount) }} €</span>
             </div>
           }
-          <div class="ticket-totals-grand">
-            <span class="ticket-totals-grand-label">
+          <div class="ind-payment-row ind-payment-grand">
+            <span class="ind-payment-grand-label">
               {{ invoice.status === 'PARTIALLY_PAID' ? 'Reste à payer' : 'Total TTC' }}
             </span>
-            <span class="ticket-totals-grand-value">
-              {{ formatGrandTotal() }}
-              <span class="ticket-totals-grand-cur">€</span>
+            <span class="ind-payment-grand-value">
+              {{ formatGrandTotal() }}<span class="ind-payment-grand-cur"> €</span>
             </span>
+          </div>
+
+          <!-- Paid info -->
+          @if (invoice.status === 'PAID' && invoice.paymentDate) {
+            <div class="ind-paid-row">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--success, #166534)" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+              <span>
+                Payée le <strong>{{ formatShortDate(invoice.paymentDate) }}</strong>
+                @if (invoice.paymentMethod) {
+                  · {{ formatPaymentMethod(invoice.paymentMethod) }}
+                }
+              </span>
+            </div>
+          }
+        </div>
+
+        <!-- ═══ Notes internes ═══ -->
+        @if (invoice.id) {
+          <app-internal-notes entityType="INVOICE" [entityId]="invoice.id"></app-internal-notes>
+        }
+
+        <!-- ═══ Actions contextuelles ═══ -->
+        <div class="ord-action-card">
+
+          <!-- Action primaire selon le statut -->
+          @if (invoice.status === 'DRAFT') {
+            <button class="btn btn-primary ord-primary-btn" (click)="sendByEmail()" [disabled]="sendingEmail || issuingInvoice" type="button">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+              </svg>
+              {{ sendingEmail ? 'Envoi...' : (invoice.type === 'CREDIT_NOTE' ? 'Finaliser et envoyer l\'avoir' : 'Émettre la facture') }}
+            </button>
+          }
+          @if ((invoice.status === 'ISSUED' || invoice.status === 'OVERDUE') && invoice.type !== 'CREDIT_NOTE') {
+            <button class="btn btn-primary ord-primary-btn" (click)="openPaymentModal()" [disabled]="updatingStatus" type="button">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+              Marquer comme payée
+            </button>
+          }
+          @if (invoice.status === 'PARTIALLY_PAID' && invoice.type !== 'CREDIT_NOTE') {
+            <button class="btn btn-primary ord-primary-btn" (click)="openSettleModal()" [disabled]="updatingStatus" type="button">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+              Solder la facture (reste {{ formatAmount(remainingAmount) }} €)
+            </button>
+          }
+          @if (invoice.status === 'PAID' || invoice.status === 'CANCELLED') {
+            <button class="btn btn-primary ord-primary-btn" (click)="downloadPdf()" type="button">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              Télécharger PDF
+            </button>
+          }
+
+          <!-- Actions secondaires en ligne -->
+          <div class="ord-secondary-actions">
+            @if (invoice.status !== 'DRAFT') {
+              <button class="ord-sec-btn" (click)="previewPdf()" [disabled]="loadingPreview" type="button">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                </svg>
+                <span>Aperçu</span>
+              </button>
+              <button class="ord-sec-btn" (click)="downloadPdf()" type="button">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                <span>PDF</span>
+              </button>
+              <button class="ord-sec-btn" (click)="openMessageModal()" type="button">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+                <span>Message</span>
+              </button>
+            }
+            @if ((invoice.status === 'ISSUED' || invoice.status === 'OVERDUE') && invoice.type !== 'CREDIT_NOTE') {
+              <button class="ord-sec-btn" (click)="openDepositModal()" [disabled]="updatingStatus" type="button">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                </svg>
+                <span>Acompte</span>
+              </button>
+            }
+            @if (canEmitCreditNote) {
+              <button class="ord-sec-btn" (click)="openCreditNoteModal()" [disabled]="creatingCreditNote" type="button">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+                </svg>
+                <span>Avoir</span>
+              </button>
+            }
+            @if (invoice.status === 'DRAFT') {
+              <button class="ord-sec-btn ord-sec-btn--danger" (click)="cancelDraft()" [disabled]="cancellingInvoice" type="button">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
+                </svg>
+                <span>Annuler</span>
+              </button>
+            }
           </div>
         </div>
 
-        <!-- Payment info for paid invoices -->
-        @if (invoice.status === 'PAID' && invoice.paymentDate) {
-          <div class="ticket-payment-info">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--success, #166534)" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-              <polyline points="20 6 9 17 4 12"/>
-            </svg>
-            <span>
-              Payée le <strong>{{ formatShortDate(invoice.paymentDate) }}</strong>
-              @if (invoice.paymentMethod) {
-                · {{ formatPaymentMethod(invoice.paymentMethod) }}
-              }
-            </span>
-          </div>
-        }
+      </div><!-- /ind-left -->
 
-        <!-- ─ QR signature zone ─ -->
-        @if (invoice.status !== 'DRAFT' && invoice.invoiceNumber) {
-          <div class="ticket-dash" aria-hidden="true"></div>
-          <div class="ticket-qr-row">
-            <qrcode
-              [qrdata]="invoice.invoiceNumber"
-              [width]="72"
-              [errorCorrectionLevel]="'M'"
-              [margin]="1"
-              cssClass="ticket-qr-code"
-              aria-label="QR code de vérification">
-            </qrcode>
-            <div class="ticket-qr-text">
-              <div class="ticket-qr-title">Scanner pour vérifier</div>
-              <div class="ticket-qr-sub">
-                Signature numérique horodatée.
-                @if (invoice.issueDate) {
-                  Émise le {{ formatShortDate(invoice.issueDate) }}.
-                }
+      <!-- ── Right column: document preview ── -->
+      <div class="ind-right">
+        <div class="ind-doc-preview">
+
+          <!-- Document header -->
+          <div class="ind-doc-hd">
+            <div class="ind-doc-hd-left">
+              <div class="ind-doc-logomark" aria-hidden="true">
+                <span>{{ getGarageInitial() }}</span>
+              </div>
+              @if (garage?.name) {
+                <span class="ind-doc-garage">{{ garage!.name }}</span>
+              }
+            </div>
+            <div class="ind-doc-hd-right">
+              <div class="ind-doc-eyebrow">{{ invoice.type === 'CREDIT_NOTE' ? 'Avoir' : 'Facture' }}</div>
+              <div class="ind-doc-number mono">
+                {{ invoice.invoiceNumber || (invoice.type === 'CREDIT_NOTE' ? 'Avoir — brouillon' : 'Brouillon') }}
               </div>
             </div>
           </div>
-        }
-      </div>
-    </div>
 
-    <!-- ═══ Notes internes ═══ -->
-    @if (invoice.id) {
-      <app-internal-notes entityType="INVOICE" [entityId]="invoice.id"></app-internal-notes>
-    }
+          <!-- Meta -->
+          <div class="ind-doc-meta">
+            <div class="ind-doc-meta-field">
+              <span class="ind-doc-meta-label">Client</span>
+              <span class="ind-doc-meta-value">{{ invoice.clientFullName }}</span>
+            </div>
+            <div class="ind-doc-meta-row">
+              @if (invoice.issueDate) {
+                <div class="ind-doc-meta-field">
+                  <span class="ind-doc-meta-label">Émise le</span>
+                  <span class="ind-doc-meta-value mono">{{ formatShortDate(invoice.issueDate) }}</span>
+                </div>
+              }
+              @if (invoice.dueDate) {
+                <div class="ind-doc-meta-field">
+                  <span class="ind-doc-meta-label">Échéance</span>
+                  <span class="ind-doc-meta-value mono" [class.ind-overdue]="isOverdue(invoice.dueDate) && invoice.status !== 'PAID'">
+                    {{ formatShortDate(invoice.dueDate) }}
+                  </span>
+                </div>
+              }
+            </div>
+          </div>
 
-    <!-- ═══ Actions contextuelles ═══ -->
-    <div class="ord-action-card">
+          <!-- Lines table -->
+          <div class="ind-doc-lines">
+            <div class="ind-doc-lines-hd" aria-hidden="true">
+              <span class="ind-col-desc">Désignation</span>
+              <span class="ind-col-qty">Qté</span>
+              <span class="ind-col-price">Prix HT</span>
+            </div>
+            @for (line of invoice.lines; track line.id) {
+              <div class="ind-doc-line" [class.ind-doc-line--credit]="line.quantity < 0">
+                <span class="ind-col-desc">{{ line.description }}</span>
+                <span class="ind-col-qty mono">{{ line.quantity }}</span>
+                <span class="ind-col-price mono">{{ formatAmount(line.totalHt) }}</span>
+              </div>
+            }
+          </div>
 
-      <!-- Action primaire selon le statut -->
-      @if (invoice.status === 'DRAFT') {
-        <button class="btn btn-primary ord-primary-btn" (click)="sendByEmail()" [disabled]="sendingEmail || issuingInvoice" type="button">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
-          </svg>
-          {{ sendingEmail ? 'Envoi...' : (invoice.type === 'CREDIT_NOTE' ? 'Finaliser et envoyer l\'avoir' : 'Émettre la facture') }}
-        </button>
-      }
-      @if ((invoice.status === 'ISSUED' || invoice.status === 'OVERDUE') && invoice.type !== 'CREDIT_NOTE') {
-        <button class="btn btn-primary ord-primary-btn" (click)="openPaymentModal()" [disabled]="updatingStatus" type="button">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="20 6 9 17 4 12"/>
-          </svg>
-          Marquer comme payée
-        </button>
-      }
-      @if (invoice.status === 'PARTIALLY_PAID' && invoice.type !== 'CREDIT_NOTE') {
-        <button class="btn btn-primary ord-primary-btn" (click)="openSettleModal()" [disabled]="updatingStatus" type="button">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="20 6 9 17 4 12"/>
-          </svg>
-          Solder la facture (reste {{ formatAmount(remainingAmount) }} €)
-        </button>
-      }
-      @if (invoice.status === 'PAID' || invoice.status === 'CANCELLED') {
-        <button class="btn btn-primary ord-primary-btn" (click)="downloadPdf()" type="button">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-          </svg>
-          Télécharger PDF
-        </button>
-      }
+          <!-- Totals -->
+          <div class="ind-doc-totals">
+            <div class="ind-doc-totals-sub">
+              <span>Total HT</span>
+              <span class="mono">{{ formatAmount(invoice.totalHt) }}</span>
+            </div>
+            <div class="ind-doc-totals-sub">
+              <span>TVA</span>
+              <span class="mono">{{ formatAmount(invoice.totalTva) }}</span>
+            </div>
+            @if (invoice.depositAmount && invoice.depositAmount > 0) {
+              <div class="ind-doc-totals-sub ind-doc-totals-deposit">
+                <span>Acompte versé</span>
+                <span class="mono">−{{ formatAmount(invoice.depositAmount) }}</span>
+              </div>
+            }
+            <div class="ind-doc-totals-grand">
+              <span class="ind-doc-totals-grand-label">
+                {{ invoice.status === 'PARTIALLY_PAID' ? 'Reste à payer' : 'Total TTC' }}
+              </span>
+              <span class="ind-doc-totals-grand-value">
+                {{ formatGrandTotal() }}<span class="ind-doc-totals-grand-cur"> €</span>
+              </span>
+            </div>
+          </div>
 
-      <!-- Actions secondaires en ligne -->
-      <div class="ord-secondary-actions">
-        @if (invoice.status !== 'DRAFT') {
-          <button class="ord-sec-btn" (click)="previewPdf()" [disabled]="loadingPreview" type="button">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
-            </svg>
-            <span>Aperçu</span>
-          </button>
-          <button class="ord-sec-btn" (click)="downloadPdf()" type="button">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-            </svg>
-            <span>PDF</span>
-          </button>
-          <button class="ord-sec-btn" (click)="openMessageModal()" type="button">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-            </svg>
-            <span>Message</span>
-          </button>
-        }
-        @if ((invoice.status === 'ISSUED' || invoice.status === 'OVERDUE') && invoice.type !== 'CREDIT_NOTE') {
-          <button class="ord-sec-btn" (click)="openDepositModal()" [disabled]="updatingStatus" type="button">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-              <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
-            </svg>
-            <span>Acompte</span>
-          </button>
-        }
-        @if (canEmitCreditNote) {
-          <button class="ord-sec-btn" (click)="openCreditNoteModal()" [disabled]="creatingCreditNote" type="button">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-              <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
-            </svg>
-            <span>Avoir</span>
-          </button>
-        }
-        @if (invoice.status === 'DRAFT') {
-          <button class="ord-sec-btn ord-sec-btn--danger" (click)="cancelDraft()" [disabled]="cancellingInvoice" type="button">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
-            </svg>
-            <span>Annuler</span>
-          </button>
-        }
-      </div>
-    </div>
+          <!-- QR signature zone -->
+          @if (invoice.status !== 'DRAFT' && invoice.invoiceNumber) {
+            <div class="ind-doc-dash" aria-hidden="true"></div>
+            <div class="ind-doc-qr-row">
+              <qrcode
+                [qrdata]="invoice.invoiceNumber"
+                [width]="64"
+                [errorCorrectionLevel]="'M'"
+                [margin]="1"
+                cssClass="ticket-qr-code"
+                aria-label="QR code de vérification">
+              </qrcode>
+              <div class="ind-doc-qr-text">
+                <div class="ind-doc-qr-title">Scanner pour vérifier</div>
+                <div class="ind-doc-qr-sub">
+                  Signature numérique horodatée.
+                  @if (invoice.issueDate) {
+                    Émise le {{ formatShortDate(invoice.issueDate) }}.
+                  }
+                </div>
+              </div>
+            </div>
+          }
+
+        </div>
+      </div><!-- /ind-right -->
+
+    </div><!-- /ind-body-grid -->
 
   </div>
 }

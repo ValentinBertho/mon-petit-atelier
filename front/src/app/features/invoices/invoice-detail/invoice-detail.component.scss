@@ -1,7 +1,7 @@
 // ── Page wrapper ──────────────────────────────────────────────────────────────
 
 .inv-page {
-  max-width: min(960px, 100% - 32px);
+  max-width: min(1100px, 100% - 32px);
   margin: 0 auto;
   padding: 12px 16px 16px;
   display: flex;
@@ -49,12 +49,55 @@
   &:hover { text-decoration: underline; }
 }
 
+// ── Full-width header ─────────────────────────────────────────────────────────
+
+.ind-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 10px);
+  flex-wrap: wrap;
+}
+
+.ind-header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ind-header-eyebrow {
+  font-size: 10.5px;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+
+.ind-header-number {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+
+.ind-header-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
 // ── Document links ────────────────────────────────────────────────────────────
 
 .doc-links-row {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  justify-content: flex-end;
 }
 
 .doc-pill {
@@ -78,78 +121,140 @@
   pointer-events: none;
 }
 
-// ── Ticket wrap ───────────────────────────────────────────────────────────────
+// ── 2-column body grid ────────────────────────────────────────────────────────
 
-.ticket-wrap {
-  // The perf-edge sits above and "connects" to the ticket top
+.ind-body-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  align-items: start;
+
+  @media (min-width: 960px) {
+    grid-template-columns: 45fr 55fr;
+  }
 }
 
-// ── Ticket body ───────────────────────────────────────────────────────────────
+.ind-left {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
 
-.ticket {
+.ind-right {
+  min-width: 0;
+}
+
+// ── Info card ─────────────────────────────────────────────────────────────────
+
+.ind-info-card {
   background: var(--paper-2);
   border: 1px solid var(--line);
-  border-top: none;
-  border-radius: 0 0 var(--r-xl) var(--r-xl);
-  box-shadow: 0 4px 24px rgba(21, 17, 13, 0.08), 0 1px 4px rgba(21, 17, 13, 0.04);
-  overflow: hidden;
-}
-
-// ── Ticket header ─────────────────────────────────────────────────────────────
-
-.ticket-hd {
+  border-radius: var(--radius-md, 10px);
+  padding: 16px;
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+  flex-direction: column;
   gap: 12px;
-  padding: 20px 22px 16px;
-  border-bottom: 1px dashed var(--line-strong);
 }
 
-.ticket-hd-left {
+.ind-info-section {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ind-info-row {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.ind-info-label {
+  font-size: 10.5px;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+
+.ind-info-value {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ind-overdue {
+  color: var(--danger, #B2382A) !important;
+}
+
+// ── Payment summary card ──────────────────────────────────────────────────────
+
+.ind-payment-card {
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 10px);
+  padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 0;
 }
 
-.ticket-hd-right {
-  flex-shrink: 0;
-  padding-top: 2px;
+.ind-payment-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 5px 0;
 }
 
-.ticket-logomark {
+.ind-payment-sub {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.ind-payment-deposit {
+  color: var(--success, #166534);
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.ind-payment-grand {
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1.5px solid var(--ink);
+  align-items: center;
+}
+
+.ind-payment-grand-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ind-payment-grand-value {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.ind-payment-grand-cur {
+  font-size: 14px;
+  color: var(--ink-3);
+  font-weight: 600;
+}
+
+.ind-paid-row {
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
-  background: var(--night);
-  color: var(--orange);
-  font-family: var(--font-display);
-  font-weight: 800;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
   font-size: 12px;
-  margin-bottom: 4px;
-}
+  color: var(--ink-3);
 
-.ticket-garage-name {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: -0.005em;
-  color: var(--ink);
-}
-
-.ticket-eyebrow {
-  display: block;
-  margin-top: 14px;
-}
-
-.ticket-number {
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--ink);
-  margin-top: 2px;
+  strong { color: var(--ink); }
 }
 
 // ── Status pill ───────────────────────────────────────────────────────────────
@@ -177,7 +282,6 @@
 .pill-green         { background: var(--success-bg, #D1FAE5); color: var(--success, #166534); }
 .pill-red           { background: var(--danger-bg, #FDECEA); color: var(--danger, #B2382A); }
 .pill-credit-note   { background: var(--info-bg, #E0F2FE); color: var(--info, #0369A1); }
-// Invoice-specific status pills (mapped by getStatusPillClass())
 .pill-draft     { background: var(--paper-sunk); color: var(--ink-2); }
 .pill-issued    { background: var(--info-bg, #E0F2FE); color: var(--info, #0369A1); }
 .pill-paid      { background: var(--success-bg, #D1FAE5); color: var(--success, #166534); }
@@ -185,197 +289,7 @@
 .pill-overdue   { background: var(--danger-bg, #FDECEA); color: var(--danger, #B2382A); }
 .pill-cancelled { background: var(--paper-sunk); color: var(--ink-3); }
 
-// ── Meta grid (dates + client) ────────────────────────────────────────────────
-
-.ticket-meta-grid {
-  display: flex;
-  gap: 24px;
-  padding: 14px 22px 0;
-}
-
-.ticket-meta-field {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.ticket-meta-field--right {
-  margin-left: auto;
-  align-items: flex-end;
-}
-
-.ticket-meta-label {
-  font-size: 10.5px;
-  color: var(--ink-3);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-weight: 600;
-}
-
-.ticket-meta-value {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--ink);
-
-  &--overdue { color: var(--danger, #B2382A); }
-}
-
-// ── Lines table ───────────────────────────────────────────────────────────────
-
-.ticket-lines {
-  padding: 12px 22px 0;
-}
-
-.ticket-lines-header {
-  display: flex;
-  align-items: center;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--line);
-  font-size: 10.5px;
-  color: var(--ink-3);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-weight: 600;
-}
-
-.ticket-line {
-  display: flex;
-  align-items: center;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 13px;
-  color: var(--ink);
-
-  &:last-child { border-bottom: none; }
-
-  &--credit { color: var(--danger, #B2382A); }
-}
-
-.tl-col-desc  { flex: 1; min-width: 0; padding-right: 8px; }
-.tl-col-qty   { width: 36px; text-align: right; color: var(--ink-3); font-size: 12px; }
-.tl-col-price { width: 76px; text-align: right; font-weight: 500; }
-
-// ── Totals ────────────────────────────────────────────────────────────────────
-
-.ticket-totals {
-  padding: 8px 22px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-
-.ticket-totals-sub {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  font-size: 12.5px;
-  color: var(--ink-2);
-  padding: 5px 0;
-}
-
-.ticket-totals-deposit {
-  color: var(--success, #166534);
-  font-weight: 500;
-}
-
-.ticket-totals-grand {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-top: 12px;
-  padding-top: 14px;
-  border-top: 1.5px solid var(--ink);
-}
-
-.ticket-totals-grand-label {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.ticket-totals-grand-value {
-  font-family: var(--font-display);
-  font-size: 28px;
-  font-weight: 700;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.ticket-totals-grand-cur {
-  font-size: 14px;
-  color: var(--ink-3);
-  font-weight: 600;
-  margin-left: 2px;
-}
-
-// ── Payment info ──────────────────────────────────────────────────────────────
-
-.ticket-payment-info {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 22px 14px;
-  font-size: 12px;
-  color: var(--ink-3);
-  border-top: 1px solid var(--line);
-  margin-top: -2px;
-
-  strong { color: var(--ink); }
-}
-
-// ── Perforated separator ──────────────────────────────────────────────────────
-
-.ticket-dash {
-  height: 1px;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--line-strong) 0,
-    var(--line-strong) 6px,
-    transparent 6px,
-    transparent 12px
-  );
-  margin: 0 22px;
-}
-
-// ── QR zone ───────────────────────────────────────────────────────────────────
-
-.ticket-qr-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 16px 22px 20px;
-}
-
-:host ::ng-deep .ticket-qr-code img,
-:host ::ng-deep .ticket-qr-code canvas {
-  display: block;
-  width: 72px !important;
-  height: 72px !important;
-  border-radius: 8px;
-  border: 1px solid var(--line);
-  padding: 4px;
-  background: #fff;
-  flex-shrink: 0;
-}
-
-.ticket-qr-text {
-  flex: 1;
-}
-
-.ticket-qr-title {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--ink);
-  margin-bottom: 3px;
-}
-
-.ticket-qr-sub {
-  font-size: 11px;
-  color: var(--ink-3);
-  line-height: 1.45;
-}
-
-// ── Action card (shared pattern with OR detail) ───────────────────────────────
+// ── Action card ───────────────────────────────────────────────────────────────
 
 .ord-action-card {
   background: var(--paper-2);
@@ -434,6 +348,245 @@
     border-color: rgba(214, 48, 49, 0.3);
     &:hover { background: var(--danger-bg); }
   }
+}
+
+// ── Document preview (right column) ──────────────────────────────────────────
+
+.ind-doc-preview {
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 10px);
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(21, 17, 13, 0.06);
+}
+
+// Document header
+.ind-doc-hd {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 22px 16px;
+  border-bottom: 1px dashed var(--line-strong);
+}
+
+.ind-doc-hd-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ind-doc-hd-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.ind-doc-logomark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--night, #111827);
+  color: var(--orange, #E8531A);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.ind-doc-garage {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ind-doc-eyebrow {
+  font-size: 10px;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+
+.ind-doc-number {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  text-align: right;
+}
+
+// Document meta
+.ind-doc-meta {
+  padding: 14px 22px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ind-doc-meta-row {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.ind-doc-meta-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ind-doc-meta-label {
+  font-size: 10px;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+
+.ind-doc-meta-value {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+// Lines table
+.ind-doc-lines {
+  padding: 12px 22px 0;
+  margin-top: 12px;
+}
+
+.ind-doc-lines-hd {
+  display: flex;
+  align-items: center;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: 10px;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+
+.ind-doc-line {
+  display: flex;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--ink);
+
+  &:last-child { border-bottom: none; }
+  &--credit { color: var(--danger, #B2382A); }
+}
+
+.ind-col-desc  { flex: 1; min-width: 0; padding-right: 8px; }
+.ind-col-qty   { width: 36px; text-align: right; color: var(--ink-3); font-size: 12px; }
+.ind-col-price { width: 76px; text-align: right; font-weight: 500; }
+
+// Totals
+.ind-doc-totals {
+  padding: 8px 22px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.ind-doc-totals-sub {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  padding: 5px 0;
+}
+
+.ind-doc-totals-deposit {
+  color: var(--success, #166534);
+  font-weight: 500;
+}
+
+.ind-doc-totals-grand {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding-top: 14px;
+  border-top: 1.5px solid var(--ink);
+}
+
+.ind-doc-totals-grand-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ind-doc-totals-grand-value {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.ind-doc-totals-grand-cur {
+  font-size: 14px;
+  color: var(--ink-3);
+  font-weight: 600;
+  margin-left: 2px;
+}
+
+// Separator
+.ind-doc-dash {
+  height: 1px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--line-strong) 0,
+    var(--line-strong) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+  margin: 0 22px;
+}
+
+// QR zone
+.ind-doc-qr-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 22px 18px;
+}
+
+:host ::ng-deep .ticket-qr-code img,
+:host ::ng-deep .ticket-qr-code canvas {
+  display: block;
+  width: 64px !important;
+  height: 64px !important;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  padding: 4px;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.ind-doc-qr-text {
+  flex: 1;
+}
+
+.ind-doc-qr-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+
+.ind-doc-qr-sub {
+  font-size: 10.5px;
+  color: var(--ink-3);
+  line-height: 1.45;
 }
 
 // ── Modals helpers ────────────────────────────────────────────────────────────
