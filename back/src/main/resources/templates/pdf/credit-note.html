@@ -4,144 +4,94 @@
     <meta charset="UTF-8"/>
     <title>Avoir</title>
     <style>
-        /* ATELIER · PDF — Carnet d'atelier */
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-            font-size: 9.5pt; line-height: 1.55;
-            color: #3C342B; background: #FBF6EB;
-            -webkit-print-color-adjust: exact; print-color-adjust: exact;
+            font-family: 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif;
+            font-size: 9.5pt;
+            line-height: 1.55;
+            color: #1F2937;
+            background: #ffffff;
         }
-        .page { padding: 28px 30px; position: relative; }
-
-        /* Tampon décoratif AVOIR */
-        .avoir-stamp {
-            position: absolute; top: 32px; right: 30px;
-            transform: rotate(-8deg);
-            border: 2.5px solid #A6342A; color: #A6342A;
-            padding: 6px 14px 5px;
-            font-family: 'Menlo','Courier New',monospace;
-            font-size: 9pt; font-weight: 700;
-            letter-spacing: 3px; text-transform: uppercase;
-            border-radius: 4px; opacity: 0.85;
-            background: transparent; z-index: 10;
-        }
+        .page { padding: 28px 30px; }
 
         /* Header */
-        .header { margin-bottom: 28px; border-bottom: 1px solid #D9CDB4; }
-        .folio-strip {
-            margin-bottom: 18px; padding-bottom: 10px; border-bottom: 1px solid #D9CDB4;
-            font-family: 'Menlo','Courier New',monospace;
-            font-size: 7pt; letter-spacing: 1.5px; text-transform: uppercase; color: #8C7E6B;
-        }
-        .folio-strip table { width: 100%; border-collapse: collapse; }
-        .folio-strip td { padding: 0; }
-        .folio-strip .right { text-align: right; }
-        .folio-strip b { color: #1B1813; font-weight: 600; }
-        .header-table { width: 100%; border-collapse: collapse; padding-bottom: 18px; }
+        .header { margin-bottom: 30px; padding-bottom: 22px; border-bottom: 2.5px solid #7C3AED; }
+        .header-table { width: 100%; border-collapse: collapse; }
         .header-table td { vertical-align: top; }
-
-        .garage-brand { width: 55%; padding-right: 16px; }
-        .garage-name { font-family: Georgia, serif; font-size: 18pt; font-weight: 500; color: #1B1813; letter-spacing: -0.3pt; line-height: 1.05; }
-        .garage-tag { display: inline-block; margin-top: 5px; font-family: 'Menlo','Courier New',monospace; font-size: 6.5pt; letter-spacing: 1.5px; text-transform: uppercase; color: #B84A20; }
-        .garage-meta { margin-top: 10px; font-size: 8pt; color: #8C7E6B; line-height: 1.65; }
-
+        .garage-brand { width: 55%; }
+        .garage-name { font-size: 20pt; font-weight: 700; color: #7C3AED; letter-spacing: -0.5px; line-height: 1.1; }
+        .garage-tag { display: inline-block; background: #F5F3FF; border: 1px solid #DDD6FE; border-radius: 4px; padding: 2px 8px; font-size: 7.5pt; font-weight: 600; color: #5B21B6; text-transform: uppercase; letter-spacing: 0.8px; margin-top: 6px; }
+        .garage-meta { margin-top: 10px; font-size: 8pt; color: #6B7280; line-height: 1.6; }
         .doc-info { width: 45%; text-align: right; }
-        .doc-type { font-family: Georgia, serif; font-style: italic; font-size: 30pt; font-weight: 400; color: #1B1813; letter-spacing: -1.4pt; line-height: 0.95; }
-        .doc-number { margin-top: 8px; font-family: 'Menlo','Courier New',monospace; font-size: 9pt; font-weight: 600; color: #B84A20; letter-spacing: 0.5pt; }
-        .doc-date { font-size: 8pt; color: #8C7E6B; margin-top: 3px; }
-        .doc-ref { margin-top: 6px; font-size: 8.5pt; color: #8C7E6B; }
-        .doc-ref strong { color: #1B1813; }
+        .doc-type { font-size: 28pt; font-weight: 800; color: #7C3AED; letter-spacing: -1px; line-height: 1; }
+        .doc-number { margin-top: 6px; font-size: 11pt; font-weight: 700; color: #5B21B6; }
+        .doc-date { font-size: 8.5pt; color: #6B7280; margin-top: 3px; }
+        .doc-ref { margin-top: 6px; font-size: 8.5pt; color: #6B7280; }
+        .doc-ref strong { color: #5B21B6; }
 
         /* Parties */
-        .parties { margin-bottom: 22px; }
-        .parties-table { width: 100%; border-collapse: separate; border-spacing: 10px 0; }
+        .parties { margin-bottom: 26px; }
+        .parties-table { width: 100%; border-collapse: separate; border-spacing: 14px 0; }
         .party-cell { width: 50%; vertical-align: top; }
-        .party-box { background: #F2EBDB; border: 1px solid #E8DFCB; border-radius: 4px; padding: 13px 15px; }
-        .party-label { font-family: 'Menlo','Courier New',monospace; font-size: 6.5pt; font-weight: 600; color: #B84A20; text-transform: uppercase; letter-spacing: 1.8px; margin-bottom: 8px; }
-        .party-name { font-family: Georgia, serif; font-size: 12pt; font-weight: 500; color: #1B1813; margin-bottom: 5px; letter-spacing: -0.2pt; }
-        .party-detail { font-size: 8pt; color: #5A4F40; line-height: 1.65; }
+        .party-box { background: #FAFAFA; border: 1px solid #E5E7EB; border-top: 3px solid #7C3AED; border-radius: 6px; padding: 14px 16px; }
+        .party-label { font-size: 7.5pt; font-weight: 700; color: #7C3AED; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+        .party-name { font-size: 11pt; font-weight: 700; color: #111827; margin-bottom: 5px; }
+        .party-detail { font-size: 8.5pt; color: #4B5563; line-height: 1.65; }
 
         /* Info bar */
-        .info-bar { background: #F2EBDB; border: 1px solid #E8DFCB; border-radius: 4px; padding: 11px 16px; margin-bottom: 20px; font-size: 8.5pt; }
+        .info-bar { background: #F5F3FF; border: 1px solid #DDD6FE; border-radius: 6px; padding: 11px 16px; margin-bottom: 22px; font-size: 8.5pt; }
         .info-table { width: 100%; border-collapse: collapse; }
         .info-table td { padding: 2px 10px 2px 0; }
-        .dt-label { font-family: 'Menlo','Courier New',monospace; font-size: 6.5pt; letter-spacing: 1.4px; text-transform: uppercase; color: #8C7E6B; font-weight: 600; width: 160px; }
-        .dt-val { color: #1B1813; font-weight: 600; }
+        .dt-label { font-weight: 600; color: #5B21B6; width: 160px; }
+        .dt-val { color: #4C1D95; font-weight: 600; }
 
         /* Notes */
-        .notes-box { padding: 11px 14px; margin-bottom: 20px; border-left: 2px solid #B84A20; }
-        .notes-label { font-family: 'Menlo','Courier New',monospace; font-size: 6.5pt; letter-spacing: 1.5px; text-transform: uppercase; color: #B84A20; margin-bottom: 4px; }
-        .notes-text { font-family: Georgia, serif; font-style: italic; font-size: 9pt; color: #3C342B; line-height: 1.55; }
+        .notes-box { background: #F5F3FF; border: 1px solid #DDD6FE; border-radius: 6px; padding: 11px 16px; margin-bottom: 22px; }
+        .notes-label { font-size: 7.5pt; font-weight: 700; color: #5B21B6; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+        .notes-text { font-size: 8.5pt; color: #4B5563; line-height: 1.65; }
 
-        /* Items */
-        .items-table { width: 100%; border-collapse: collapse; margin: 18px 0 0; font-size: 8.5pt; }
-        .items-table thead tr { background: #1B1813; color: #FBF6EB; }
-        .items-table thead th { padding: 9px 10px; text-align: left; font-family: 'Menlo','Courier New',monospace; font-size: 6.5pt; font-weight: 600; text-transform: uppercase; letter-spacing: 1.4px; }
+        /* Items table */
+        .items-table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 8.5pt; }
+        .items-table thead tr { background: #5B21B6; color: #ffffff; }
+        .items-table thead th { padding: 9px 10px; text-align: left; font-size: 7.5pt; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; }
         .items-table thead th.r { text-align: right; white-space: nowrap; }
-        .items-table tbody tr { border-bottom: 1px solid #E8DFCB; }
-        .items-table tbody tr:last-child { border-bottom: 1px solid #D9CDB4; }
-        .items-table tbody td { padding: 10px 10px; color: #3C342B; vertical-align: top; font-family: Georgia, serif; font-size: 9.5pt; }
-        .items-table tbody td.r { text-align: right; white-space: nowrap; font-family: 'Menlo','Courier New',monospace; font-size: 8.5pt; font-feature-settings: "tnum"; }
+        .items-table tbody tr { border-bottom: 1px solid #F3F4F6; }
+        .items-table tbody tr:nth-child(even) { background: #F9FAFB; }
+        .items-table tbody td { padding: 9px 10px; color: #374151; vertical-align: top; }
+        .items-table tbody td.r { text-align: right; white-space: nowrap; }
 
         /* Totals */
         .totals-section { margin-top: 20px; overflow: hidden; }
-        .totals-table { width: 78mm; float: right; border-collapse: collapse; }
-        .totals-table td { padding: 7px 14px; font-size: 9pt; }
-        .totals-table .t-label { text-align: left; font-family: 'Menlo','Courier New',monospace; font-size: 7pt; letter-spacing: 1.4px; text-transform: uppercase; color: #8C7E6B; }
-        .totals-table .t-amount { text-align: right; font-family: 'Menlo','Courier New',monospace; font-size: 9.5pt; font-weight: 600; color: #1B1813; font-feature-settings: "tnum"; }
-        .totals-table tr.sub { border-bottom: 1px dashed #D9CDB4; }
-        .totals-table tr.grand { background: #1B1813; }
-        .totals-table tr.grand .t-label { color: #FBE9D8; font-size: 7pt; letter-spacing: 1.6px; }
-        .totals-table tr.grand .t-amount { color: #FBE9D8; font-family: Georgia, serif; font-style: italic; font-weight: 400; font-size: 16pt; letter-spacing: -0.5pt; }
-        .totals-table tr.grand td { padding: 13px 14px; }
+        .totals-table { width: 260px; float: right; border-collapse: collapse; }
+        .totals-table td { padding: 7px 14px; font-size: 9.5pt; }
+        .totals-table .t-label { text-align: left; color: #4B5563; }
+        .totals-table .t-amount { text-align: right; font-weight: 600; color: #1F2937; }
+        .totals-table tr.sub { background: #F9FAFB; border-bottom: 1px solid #E5E7EB; }
+        .totals-table tr.grand { background: #7C3AED; }
+        .totals-table tr.grand td { color: #ffffff; font-size: 11pt; font-weight: 700; padding: 10px 14px; }
         .clear { clear: both; }
 
-        /* Credit notice */
-        .credit-notice { border: 1px dashed #B84A20; border-radius: 4px; padding: 13px 16px; margin: 22px 0; }
-        .credit-notice-label { font-family: 'Menlo','Courier New',monospace; font-size: 6.5pt; letter-spacing: 1.6px; text-transform: uppercase; color: #B84A20; margin-bottom: 6px; font-weight: 600; }
-        .credit-notice-text { font-family: Georgia, serif; font-style: italic; font-size: 9pt; color: #3C342B; line-height: 1.6; }
-        .credit-notice-text strong { font-style: normal; color: #1B1813; }
+        /* Credit note notice */
+        .credit-notice { background: #EDE9FE; border: 1px solid #C4B5FD; border-left: 4px solid #7C3AED; border-radius: 6px; padding: 12px 16px; margin: 22px 0; }
+        .credit-notice-label { font-size: 7.5pt; font-weight: 700; color: #5B21B6; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+        .credit-notice-text { font-size: 8.5pt; color: #4C1D95; line-height: 1.65; }
 
         /* Legal */
-        .legal-box { margin: 22px 0; padding-top: 10px; border-top: 1px solid #D9CDB4; }
-        .legal-label { font-family: 'Menlo','Courier New',monospace; font-size: 6.5pt; letter-spacing: 1.6px; text-transform: uppercase; color: #8C7E6B; font-weight: 600; margin-bottom: 5px; }
-        .legal-text { font-size: 7pt; color: #8C7E6B; line-height: 1.65; }
-        .legal-text div { margin-bottom: 2px; }
+        .legal-box { background: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 6px; padding: 12px 16px; margin: 22px 0; }
+        .legal-label { font-size: 7.5pt; font-weight: 700; color: #374151; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+        .legal-text { font-size: 7pt; color: #6B7280; line-height: 1.6; }
 
         /* Footer */
-        .footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid #D9CDB4; text-align: center; font-size: 7pt; color: #8C7E6B; line-height: 1.7; letter-spacing: 0.2pt; }
-        .footer strong { color: #3C342B; font-weight: 600; }
+        .footer { margin-top: 36px; padding-top: 14px; border-top: 1px solid #E5E7EB; text-align: center; font-size: 7pt; color: #9CA3AF; line-height: 1.7; }
 
-        @page {
-            size: A4; margin: 18mm;
-            @bottom-right {
-                content: "Page " counter(page) " / " counter(pages);
-                font-family: 'Menlo','Courier New',monospace; font-size: 6.5pt; color: #8C7E6B;
-            }
-        }
-        .items-table { page-break-inside: auto; }
-        .items-table tr { page-break-inside: avoid; }
+        @page { margin: 18mm; @bottom-right { content: "Page " counter(page) " / " counter(pages); font-family: 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif; font-size: 7pt; color: #9CA3AF; } }
     </style>
 </head>
 <body>
 <div class="page">
 
-    <!-- Tampon décoratif -->
-    <div class="avoir-stamp">Avoir</div>
-
     <!-- Header -->
     <div class="header">
-        <div class="folio-strip">
-            <table>
-                <tr>
-                    <td>Document &nbsp; · &nbsp; <b>AVOIR</b></td>
-                    <td class="right">
-                        <span th:text="${'Émis le ' + #temporals.format(issueDate, 'dd/MM/yyyy')}">Émis le 01/01/2024</span>
-                    </td>
-                </tr>
-            </table>
-        </div>
         <table class="header-table">
             <tr>
                 <td class="garage-brand">
@@ -159,7 +109,7 @@
                     </div>
                 </td>
                 <td class="doc-info">
-                    <div class="doc-type">Avoir</div>
+                    <div class="doc-type">AVOIR</div>
                     <div class="doc-number" th:text="${'N° ' + creditNoteNumber}">N° AV-202401-0001</div>
                     <div class="doc-date" th:text="${'Émis le ' + #temporals.format(issueDate, 'dd/MM/yyyy')}">Émis le 01/01/2024</div>
                     <div class="doc-ref" th:if="${originalInvoiceNumber != null}">
