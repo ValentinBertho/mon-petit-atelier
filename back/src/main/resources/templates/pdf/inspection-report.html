@@ -4,147 +4,141 @@
     <meta charset="UTF-8"/>
     <title>Rapport d'inspection</title>
     <style>
+        /* ATELIER · PDF — Carnet d'atelier (rapport d'inspection) */
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif; font-size: 9.5pt; line-height: 1.5; color: #1F2937; background: #ffffff; }
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 9.5pt; line-height: 1.5;
+            color: #3C342B; background: #FBF6EB;
+            -webkit-print-color-adjust: exact; print-color-adjust: exact;
+        }
         .page { padding: 0; }
 
-        /* ── TOP BANNER ─────────────────────────────────────────────────────── */
+        /* ── HEADER bandeau encre ── */
         .top-banner {
-            background: linear-gradient(135deg, #C94010 0%, #E8531A 55%, #FF7A45 100%);
+            background: #1B1813;
             padding: 24px 30px 20px;
-            color: #ffffff;
+            color: #FBF6EB;
+            position: relative;
         }
+        .top-banner::after {
+            content: ''; position: absolute; left: 0; right: 0; bottom: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #B84A20 0%, #D26A2E 50%, #B84A20 100%);
+        }
+        .folio-dark {
+            padding-bottom: 12px; margin-bottom: 14px;
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+            font-family: 'Menlo','Courier New',monospace;
+            font-size: 7pt; letter-spacing: 1.5px;
+            text-transform: uppercase; color: rgba(251,246,235,0.55);
+        }
+        .folio-dark table { width: 100%; border-collapse: collapse; }
+        .folio-dark td { padding: 0; }
+        .folio-dark .right { text-align: right; }
+        .folio-dark b { color: #D26A2E; font-weight: 600; }
+
         .banner-table { width: 100%; border-collapse: collapse; }
-        .banner-table td { vertical-align: middle; }
+        .banner-table td { vertical-align: top; }
         .banner-left { width: 60%; }
         .banner-right { width: 40%; text-align: right; }
 
-        .garage-name  { font-size: 18pt; font-weight: 800; letter-spacing: -0.5px; color: #ffffff; line-height: 1.1; }
-        .garage-meta  { margin-top: 6px; font-size: 8pt; color: rgba(255,255,255,0.75); line-height: 1.7; }
-        .doc-type     { font-size: 13pt; font-weight: 700; color: rgba(255,255,255,0.9); text-transform: uppercase; letter-spacing: 2px; }
-        .doc-number   { font-size: 22pt; font-weight: 800; color: #ffffff; letter-spacing: -1px; line-height: 1.1; margin-top: 2px; }
-        .doc-date     { font-size: 8pt; color: rgba(255,255,255,0.7); margin-top: 4px; }
-        .sent-badge   {
-            display: inline-block; margin-top: 6px;
-            background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.4);
-            border-radius: 20px; padding: 3px 12px; font-size: 7.5pt; color: #ffffff; font-weight: 600;
-        }
+        .garage-name  { font-family: Georgia, serif; font-size: 17pt; font-weight: 500; color: #FBF6EB; letter-spacing: -0.3pt; line-height: 1.05; }
+        .garage-tag   { display: inline-block; margin-top: 5px; font-family: 'Menlo','Courier New',monospace; font-size: 6.5pt; letter-spacing: 1.5px; text-transform: uppercase; color: #D26A2E; }
+        .garage-meta  { margin-top: 8px; font-size: 8pt; color: rgba(251,246,235,0.6); line-height: 1.65; }
 
-        /* ── ORANGE ACCENT STRIPE ────────────────────────────────────────────── */
-        .accent-stripe { height: 5px; background: linear-gradient(90deg, #E8531A, #F97316, #FBBC05); }
+        .doc-type     { font-family: Georgia, serif; font-style: italic; font-size: 22pt; font-weight: 400; color: #FBF6EB; letter-spacing: -0.8pt; line-height: 0.95; }
+        .doc-number   { margin-top: 8px; font-family: 'Menlo','Courier New',monospace; font-size: 9pt; font-weight: 600; color: #D26A2E; letter-spacing: 0.5pt; }
+        .doc-date     { font-size: 8pt; color: rgba(251,246,235,0.55); margin-top: 4px; }
+        .sent-badge   { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 99px; font-family: 'Menlo','Courier New',monospace; font-size: 6.5pt; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: #FBF6EB; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.06); }
 
-        /* ── BODY PADDING ────────────────────────────────────────────────────── */
+        /* ── BODY ── */
         .body { padding: 22px 30px; }
 
-        /* ── PARTIES ROW ─────────────────────────────────────────────────────── */
-        .parties-table { width: 100%; border-collapse: separate; border-spacing: 12px 0; margin-bottom: 18px; }
+        /* Parties */
+        .parties-table { width: 100%; border-collapse: separate; border-spacing: 10px 0; margin-bottom: 18px; }
         .party-cell { width: 50%; vertical-align: top; }
-        .party-box {
-            background: #FAFAFA; border: 1px solid #E5E7EB;
-            border-top: 3px solid #E8531A; border-radius: 6px; padding: 12px 14px;
-        }
-        .party-label { font-size: 7pt; font-weight: 700; color: #E8531A; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 6px; }
-        .party-name  { font-size: 10.5pt; font-weight: 700; color: #111827; margin-bottom: 4px; }
-        .party-detail{ font-size: 8pt; color: #4B5563; line-height: 1.65; }
+        .party-box { background: #F2EBDB; border: 1px solid #E8DFCB; border-radius: 4px; padding: 13px 15px; }
+        .party-label { font-family: 'Menlo','Courier New',monospace; font-size: 6.5pt; font-weight: 600; color: #B84A20; text-transform: uppercase; letter-spacing: 1.8px; margin-bottom: 8px; }
+        .party-name { font-family: Georgia, serif; font-size: 12pt; font-weight: 500; color: #1B1813; margin-bottom: 5px; letter-spacing: -0.2pt; }
+        .party-detail { font-size: 8pt; color: #5A4F40; line-height: 1.65; }
 
-        /* ── VEHICLE BOX ──────────────────────────────────────────────────────── */
-        .vehicle-box {
-            background: #FFFBEB; border: 1px solid #FDE68A; border-left: 4px solid #F59E0B;
-            border-radius: 6px; padding: 10px 14px; margin-bottom: 18px;
-        }
-        .vehicle-label { font-size: 7pt; font-weight: 700; color: #92400E; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+        /* Vehicle */
+        .vehicle-box { background: #F2EBDB; border: 1px solid #E8DFCB; border-left: 3px solid #B84A20; border-radius: 4px; padding: 12px 16px; margin-bottom: 20px; }
+        .vehicle-label { font-family: 'Menlo','Courier New',monospace; font-size: 6.5pt; font-weight: 600; color: #B84A20; text-transform: uppercase; letter-spacing: 1.8px; margin-bottom: 10px; }
         .vehicle-table { width: 100%; border-collapse: collapse; }
-        .vehicle-table td { padding: 2px 10px 2px 0; font-size: 8.5pt; width: 25%; }
-        .vehicle-table strong { display: block; font-size: 7pt; color: #92400E; font-weight: 600; text-transform: uppercase; margin-bottom: 1px; }
+        .vehicle-table td { padding: 4px 12px 4px 0; font-size: 8.5pt; width: 25%; vertical-align: top; }
+        .vehicle-table strong { display: block; font-family: 'Menlo','Courier New',monospace; font-size: 6.5pt; color: #8C7E6B; font-weight: 600; text-transform: uppercase; margin-bottom: 3px; letter-spacing: 1.2px; }
+        .vehicle-table span { font-family: Georgia, serif; font-size: 10pt; color: #1B1813; }
 
-        /* ── STATS BAR ────────────────────────────────────────────────────────── */
+        /* Stats bar */
         .stats-bar { margin-bottom: 20px; }
         .stats-table { width: 100%; border-collapse: separate; border-spacing: 10px 0; }
-        .stat-cell { vertical-align: top; width: 33.3%; }
-        .stat-box {
-            border-radius: 8px; padding: 14px 16px; text-align: center;
-            border: 1px solid transparent;
-        }
-        .stat-box-green  { background: #F0FDF4; border-color: #86EFAC; }
-        .stat-box-orange { background: #FFFBEB; border-color: #FCD34D; }
-        .stat-box-red    { background: #FEF2F2; border-color: #FECACA; }
-        .stat-num        { font-size: 30pt; font-weight: 900; line-height: 1; }
-        .stat-box-green  .stat-num { color: #16A34A; }
-        .stat-box-orange .stat-num { color: #D97706; }
-        .stat-box-red    .stat-num { color: #DC2626; }
-        .stat-icon  { font-size: 14pt; line-height: 1; margin-bottom: 2px; }
-        .stat-lbl   { font-size: 7.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: #6B7280; margin-top: 4px; }
+        .stat-cell { vertical-align: top; width: 33.33%; }
+        .stat-box { padding: 16px 14px; border-radius: 6px; border: 1px solid; text-align: left; }
+        .stat-box-green  { background: #E4E9D8; border-color: #CFD9B6; }
+        .stat-box-orange { background: #F4E5C8; border-color: #E7D29C; }
+        .stat-box-red    { background: #F2D7D2; border-color: #E9C5BE; }
+        .stat-eyebrow { font-family: 'Menlo','Courier New',monospace; font-size: 6.5pt; letter-spacing: 1.4px; text-transform: uppercase; margin-bottom: 8px; font-weight: 600; }
+        .stat-box-green  .stat-eyebrow { color: #4A6B3E; }
+        .stat-box-orange .stat-eyebrow { color: #9A6A14; }
+        .stat-box-red    .stat-eyebrow { color: #993028; }
+        .stat-num { font-family: Georgia, serif; font-style: italic; font-weight: 400; font-size: 32pt; line-height: 0.9; letter-spacing: -1.2pt; }
+        .stat-box-green  .stat-num { color: #4A6B3E; }
+        .stat-box-orange .stat-num { color: #9A6A14; }
+        .stat-box-red    .stat-num { color: #993028; }
+        .stat-lbl { margin-top: 8px; font-family: Georgia, serif; font-size: 9.5pt; font-weight: 500; color: #1B1813; letter-spacing: -0.1pt; }
 
-        /* ── GENERAL NOTES ────────────────────────────────────────────────────── */
-        .notes-box {
-            background: #F8FAFC; border: 1px solid #CBD5E1; border-left: 4px solid #64748B;
-            border-radius: 6px; padding: 10px 14px; margin-bottom: 18px;
-        }
-        .notes-lbl  { font-size: 7pt; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
-        .notes-text { font-size: 8.5pt; color: #374151; line-height: 1.65; }
+        /* General notes */
+        .notes-box { padding: 11px 14px; margin-bottom: 18px; border-left: 2px solid #B84A20; }
+        .notes-lbl { font-family: 'Menlo','Courier New',monospace; font-size: 6.5pt; font-weight: 600; color: #B84A20; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 4px; }
+        .notes-text { font-family: Georgia, serif; font-style: italic; font-size: 9pt; color: #3C342B; line-height: 1.55; }
 
-        /* ── CATEGORY SECTION ─────────────────────────────────────────────────── */
+        /* Category section */
         .cat-section { margin-bottom: 18px; page-break-inside: avoid; }
-        .cat-header {
-            padding: 7px 12px; border-radius: 5px 5px 0 0;
-            background: #1F2937; color: #ffffff;
-            font-size: 8pt; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
-        }
-        .cat-count-badge {
-            display: inline-block; background: rgba(255,255,255,0.2); border-radius: 10px;
-            padding: 1px 8px; font-size: 7pt; font-weight: 600; margin-left: 8px;
-        }
-        .cat-count-badge.alert { background: #EF4444; }
+        .cat-header { padding: 9px 14px 8px; background: #1B1813; color: #FBF6EB; border-radius: 4px 4px 0 0; }
+        .cat-header-table { width: 100%; }
+        .cat-header-table td { vertical-align: middle; padding: 0; }
+        .cat-name { font-family: Georgia, serif; font-size: 11pt; font-weight: 500; letter-spacing: -0.2pt; }
+        .cat-count-badge { display: inline-block; font-family: 'Menlo','Courier New',monospace; font-size: 6.5pt; font-weight: 600; letter-spacing: 1.3px; text-transform: uppercase; padding: 3px 9px; border-radius: 99px; background: rgba(255,255,255,0.10); color: rgba(251,246,235,0.75); border: 1px solid rgba(255,255,255,0.18); }
+        .cat-count-badge.alert { background: #B84A20; color: #FBF6EB; border-color: #D26A2E; }
 
-        /* ── ITEMS TABLE ──────────────────────────────────────────────────────── */
-        .items-table { width: 100%; border-collapse: collapse; font-size: 8.5pt; border: 1px solid #E5E7EB; border-top: none; }
-        .items-table thead tr { background: #F1F5F9; }
-        .items-table thead th {
-            padding: 7px 10px; text-align: left; font-size: 7pt; font-weight: 700;
-            text-transform: uppercase; letter-spacing: 0.5px; color: #374151;
-            border-bottom: 1px solid #E2E8F0;
-        }
-        .items-table tbody tr { border-bottom: 1px solid #F3F4F6; }
-        .items-table tbody tr:last-child { border-bottom: none; }
-        .items-table tbody td { padding: 9px 10px; color: #374151; vertical-align: middle; }
+        /* Items table */
+        .items-table { width: 100%; border-collapse: collapse; font-size: 8.5pt; border: 1px solid #E8DFCB; border-top: none; }
+        .items-table thead tr { background: #F2EBDB; }
+        .items-table thead th { padding: 7px 12px; text-align: left; font-family: 'Menlo','Courier New',monospace; font-size: 6.5pt; font-weight: 600; text-transform: uppercase; letter-spacing: 1.3px; color: #8C7E6B; border-bottom: 1px solid #E8DFCB; }
+        .items-table tbody td { padding: 10px 12px; border-bottom: 1px solid #E8DFCB; color: #3C342B; vertical-align: middle; }
+        .items-table tbody tr:last-child td { border-bottom: none; }
+        .items-table tbody td:first-child { font-family: Georgia, serif; font-size: 10pt; color: #1B1813; letter-spacing: -0.1pt; }
 
         /* Row coloring by status */
-        .row-green  { background: #F0FDF4; }
-        .row-orange { background: #FFFBEB; }
-        .row-red    { background: #FEF2F2; }
-
-        /* Left indicator bar */
-        .items-table tbody tr.row-green  td:first-child { border-left: 3px solid #22C55E; }
-        .items-table tbody tr.row-orange td:first-child { border-left: 3px solid #F59E0B; }
-        .items-table tbody tr.row-red    td:first-child { border-left: 3px solid #EF4444; }
+        .row-green  td:first-child { border-left: 3px solid #4A6B3E; }
+        .row-orange td:first-child { border-left: 3px solid #9A6A14; }
+        .row-red    td:first-child { border-left: 3px solid #993028; }
 
         /* Status badges */
-        .bdg { display: inline-block; border-radius: 20px; padding: 2px 9px; font-size: 7pt; font-weight: 700; white-space: nowrap; }
-        .bdg-green  { background: #D1FAE5; color: #065F46; border: 1px solid #6EE7B7; }
-        .bdg-orange { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
-        .bdg-red    { background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; }
+        .bdg { display: inline-block; padding: 2px 9px; border-radius: 99px; font-family: 'Menlo','Courier New',monospace; font-size: 6.5pt; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; white-space: nowrap; border: 1px solid; }
+        .bdg-green  { background: #E4E9D8; color: #4A6B3E; border-color: #CFD9B6; }
+        .bdg-orange { background: #F4E5C8; color: #9A6A14; border-color: #E7D29C; }
+        .bdg-red    { background: #F2D7D2; color: #993028; border-color: #E9C5BE; }
 
         /* Notes column */
-        .item-notes-text { color: #6B7280; font-size: 8pt; font-style: italic; margin-top: 2px; }
+        .item-notes-text { color: #5A4F40; font-size: 8.5pt; font-family: Georgia, serif; font-style: italic; line-height: 1.5; }
 
         /* Photo thumbnail */
-        .item-photo { max-width: 80px; max-height: 60px; border-radius: 4px; border: 1px solid #E5E7EB; display: block; }
-        .no-photo   { color: #D1D5DB; font-size: 8pt; }
+        .item-photo { max-width: 72px; max-height: 54px; border-radius: 3px; border: 2px solid #FBF6EB; display: block; box-shadow: 0 1px 3px rgba(40,20,5,0.08); }
+        .no-photo { color: #D9CDB4; font-family: 'Menlo','Courier New',monospace; font-size: 8pt; }
 
-        /* ── FOOTER ─────────────────────────────────────────────────────────── */
-        .doc-footer {
-            margin-top: 24px; padding-top: 12px;
-            border-top: 2px solid #E5E7EB;
-            text-align: center; font-size: 7pt; color: #9CA3AF; line-height: 1.8;
-        }
-        .doc-footer strong { color: #6B7280; }
+        /* Footer */
+        .doc-footer { margin-top: 24px; padding-top: 12px; border-top: 1px solid #D9CDB4; text-align: center; font-size: 7pt; color: #8C7E6B; line-height: 1.8; letter-spacing: 0.2pt; }
+        .doc-footer strong { color: #3C342B; }
+        .doc-footer .signature { margin-top: 4px; font-family: Georgia, serif; font-style: italic; color: #B84A20; font-size: 7.5pt; }
 
         @page {
-            margin: 15mm 15mm 20mm;
+            size: A4; margin: 15mm 15mm 20mm;
             @bottom-right {
                 content: "Page " counter(page) " / " counter(pages);
-                font-family: 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif;
-                font-size: 7pt; color: #9CA3AF;
+                font-family: 'Menlo','Courier New',monospace; font-size: 6.5pt; color: #8C7E6B;
             }
         }
     </style>
@@ -154,12 +148,23 @@
 
     <!-- ── TOP BANNER ── -->
     <div class="top-banner">
+        <div class="folio-dark">
+            <table>
+                <tr>
+                    <td>Document &nbsp; · &nbsp; <b>RAPPORT D'INSPECTION</b></td>
+                    <td class="right">
+                        <span th:text="${'Établi le ' + #temporals.format(createdAt, 'dd/MM/yyyy')}">Établi le 01/01/2024</span>
+                    </td>
+                </tr>
+            </table>
+        </div>
         <table class="banner-table">
             <tr>
                 <td class="banner-left">
                     <img th:if="${logoDataUrl}" th:src="${logoDataUrl}"
                          alt="Logo" style="max-height:55px;max-width:160px;margin-bottom:10px;display:block;border-radius:4px;" />
                     <div class="garage-name" th:text="${garage.name}">Mon Garage</div>
+                    <div class="garage-tag">Atelier automobile</div>
                     <div class="garage-meta">
                         <span th:if="${garage.siret}">SIRET : <span th:text="${garage.siret}"></span> &#160;·&#160;</span>
                         <span th:if="${garage.phone}" th:text="${garage.phone}"></span>
@@ -175,14 +180,12 @@
                     <div class="doc-number" th:text="${'OR ' + orderNumber}">OR-2024-001</div>
                     <div class="doc-date" th:text="${'Établi le ' + #temporals.format(createdAt, 'dd/MM/yyyy')}"></div>
                     <div th:if="${sentAt != null}">
-                        <span class="sent-badge">✓ Envoyé le <span th:text="${#temporals.format(sentAt, 'dd/MM/yyyy')}"></span></span>
+                        <span class="sent-badge">Envoyé le <span th:text="${#temporals.format(sentAt, 'dd/MM/yyyy')}"></span></span>
                     </div>
                 </td>
             </tr>
         </table>
     </div>
-
-    <div class="accent-stripe"></div>
 
     <!-- ── BODY ── -->
     <div class="body">
@@ -207,7 +210,7 @@
                         <div class="party-name" th:if="${client != null}" th:text="${client.firstName + ' ' + client.lastName}">Client</div>
                         <div class="party-name" th:if="${client == null}">Client anonymisé</div>
                         <div class="party-detail" th:if="${client != null}">
-                            <div th:if="${client.phone}">📞 <span th:text="${client.phone}"></span></div>
+                            <div th:if="${client.phone}">Tél : <span th:text="${client.phone}"></span></div>
                             <div th:if="${client.email}" th:text="${client.email}"></div>
                         </div>
                     </div>
@@ -217,7 +220,7 @@
 
         <!-- Vehicle -->
         <div class="vehicle-box" th:if="${vehicle != null}">
-            <div class="vehicle-label">🚗 Identification du véhicule</div>
+            <div class="vehicle-label">Identification du véhicule</div>
             <table class="vehicle-table">
                 <tr>
                     <td><strong>Marque</strong><span th:text="${vehicle.brand}"></span></td>
@@ -243,23 +246,23 @@
                 <tr>
                     <td class="stat-cell">
                         <div class="stat-box stat-box-green">
-                            <div class="stat-icon">✅</div>
+                            <div class="stat-eyebrow">Bon état</div>
                             <div class="stat-num" th:text="${countGreen}">0</div>
-                            <div class="stat-lbl">Bon état</div>
+                            <div class="stat-lbl">Conformes</div>
                         </div>
                     </td>
                     <td class="stat-cell">
                         <div class="stat-box stat-box-orange">
-                            <div class="stat-icon">⚠️</div>
+                            <div class="stat-eyebrow">À surveiller</div>
                             <div class="stat-num" th:text="${countOrange}">0</div>
-                            <div class="stat-lbl">À surveiller</div>
+                            <div class="stat-lbl">Suivi recommandé</div>
                         </div>
                     </td>
                     <td class="stat-cell">
                         <div class="stat-box stat-box-red">
-                            <div class="stat-icon">🔴</div>
+                            <div class="stat-eyebrow">Attention requise</div>
                             <div class="stat-num" th:text="${countRed}">0</div>
-                            <div class="stat-lbl">Attention requise</div>
+                            <div class="stat-lbl">Intervention conseillée</div>
                         </div>
                     </td>
                 </tr>
@@ -268,18 +271,26 @@
 
         <!-- General notes -->
         <div class="notes-box" th:if="${generalNotes != null and !#strings.isEmpty(generalNotes)}">
-            <div class="notes-lbl">📋 Notes générales</div>
+            <div class="notes-lbl">Notes générales</div>
             <div class="notes-text" th:text="${generalNotes}"></div>
         </div>
 
         <!-- Category sections -->
         <div th:each="catGroup : ${categoryGroups}" class="cat-section">
             <div class="cat-header">
-                <span th:text="${catGroup.label}">Catégorie</span>
-                <span th:if="${catGroup.alertCount > 0}" class="cat-count-badge alert"
-                      th:text="${catGroup.alertCount + ' alerte' + (catGroup.alertCount > 1 ? 's' : '')}"></span>
-                <span th:if="${catGroup.alertCount == 0}" class="cat-count-badge"
-                      th:text="${catGroup.items.size() + ' point' + (catGroup.items.size() > 1 ? 's' : '')}"></span>
+                <table class="cat-header-table">
+                    <tr>
+                        <td>
+                            <span class="cat-name" th:text="${catGroup.label}">Catégorie</span>
+                        </td>
+                        <td style="text-align:right;">
+                            <span th:if="${catGroup.alertCount > 0}" class="cat-count-badge alert"
+                                  th:text="${catGroup.alertCount + ' alerte' + (catGroup.alertCount > 1 ? 's' : '')}"></span>
+                            <span th:if="${catGroup.alertCount == 0}" class="cat-count-badge"
+                                  th:text="${catGroup.items.size() + ' point' + (catGroup.items.size() > 1 ? 's' : '')}"></span>
+                        </td>
+                    </tr>
+                </table>
             </div>
             <table class="items-table">
                 <thead>
@@ -297,15 +308,15 @@
                         <span th:text="${item.label}"></span>
                     </td>
                     <td>
-                        <span class="bdg bdg-green"  th:if="${item.status == 'GREEN'}">✅ Bon état</span>
-                        <span class="bdg bdg-orange" th:if="${item.status == 'ORANGE'}">⚠️ Surveiller</span>
-                        <span class="bdg bdg-red"    th:if="${item.status == 'RED'}">🔴 Critique</span>
+                        <span class="bdg bdg-green"  th:if="${item.status == 'GREEN'}">Bon état</span>
+                        <span class="bdg bdg-orange" th:if="${item.status == 'ORANGE'}">Surveiller</span>
+                        <span class="bdg bdg-red"    th:if="${item.status == 'RED'}">Critique</span>
                     </td>
                     <td>
                         <span th:if="${item.notes != null and !#strings.isEmpty(item.notes)}"
                               class="item-notes-text" th:text="${item.notes}"></span>
                         <span th:if="${item.notes == null or #strings.isEmpty(item.notes)}"
-                              style="color:#D1D5DB;">—</span>
+                              style="color:#D9CDB4;">—</span>
                     </td>
                     <td>
                         <img th:if="${item.photoDataUrl != null}"
@@ -326,7 +337,7 @@
             <div th:if="${garage.addressLine1}">
                 <span th:text="${garage.addressLine1}"></span> — <span th:text="${garage.zipCode + ' ' + garage.city}"></span>
             </div>
-            <div>Document généré par <strong>Mon Petit Atelier</strong> · Ce rapport est confidentiel</div>
+            <div class="signature">Document généré par Mon Petit Atelier · Ce rapport est confidentiel</div>
         </div>
 
     </div><!-- /body -->

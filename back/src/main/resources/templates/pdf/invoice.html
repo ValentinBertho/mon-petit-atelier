@@ -4,96 +4,254 @@
     <meta charset="UTF-8"/>
     <title>Facture</title>
     <style>
+        /* ═════════════════════════════════════════════════════════════════
+           ATELIER · PDF — Carnet d'atelier
+           Polices print-safe (Georgia / Helvetica / Menlo)
+           ═════════════════════════════════════════════════════════════════ */
         * { margin: 0; padding: 0; box-sizing: border-box; }
+
         body {
-            font-family: 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
             font-size: 9.5pt;
             line-height: 1.55;
-            color: #1F2937;
-            background: #ffffff;
+            color: #3C342B;
+            background: #FBF6EB;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
         }
         .page { padding: 28px 30px; }
 
         /* Header */
-        .header { margin-bottom: 30px; padding-bottom: 22px; border-bottom: 2.5px solid #E8531A; }
-        .header-table { width: 100%; border-collapse: collapse; }
+        .header { margin-bottom: 28px; padding-bottom: 0; border-bottom: 1px solid #D9CDB4; }
+        .folio-strip {
+            margin-bottom: 18px; padding-bottom: 10px;
+            border-bottom: 1px solid #D9CDB4;
+            font-family: 'Menlo','Courier New',monospace;
+            font-size: 7pt; letter-spacing: 1.5px;
+            text-transform: uppercase; color: #8C7E6B;
+        }
+        .folio-strip table { width: 100%; border-collapse: collapse; }
+        .folio-strip td { padding: 0; }
+        .folio-strip .right { text-align: right; }
+        .folio-strip b { color: #1B1813; font-weight: 600; }
+        .header-table { width: 100%; border-collapse: collapse; padding-bottom: 18px; }
         .header-table td { vertical-align: top; }
-        .garage-brand { width: 55%; }
-        .garage-name { font-size: 20pt; font-weight: 700; color: #E8531A; letter-spacing: -0.5px; line-height: 1.1; }
-        .garage-tag { display: inline-block; background: #FFF4EE; border: 1px solid #FDBA74; border-radius: 4px; padding: 2px 8px; font-size: 7.5pt; font-weight: 600; color: #C2410C; text-transform: uppercase; letter-spacing: 0.8px; margin-top: 6px; }
-        .garage-meta { margin-top: 10px; font-size: 8pt; color: #6B7280; line-height: 1.6; }
+
+        .garage-brand { width: 55%; padding-right: 16px; }
+        .garage-name {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 18pt; font-weight: 500;
+            color: #1B1813; letter-spacing: -0.3pt; line-height: 1.05;
+        }
+        .garage-tag {
+            display: inline-block; margin-top: 5px;
+            font-family: 'Menlo','Courier New',monospace;
+            font-size: 6.5pt; letter-spacing: 1.5px;
+            text-transform: uppercase; color: #B84A20;
+        }
+        .garage-meta { margin-top: 10px; font-size: 8pt; color: #8C7E6B; line-height: 1.65; }
+
         .doc-info { width: 45%; text-align: right; }
-        .doc-type { font-size: 28pt; font-weight: 800; color: #1F2937; letter-spacing: -1px; line-height: 1; }
-        .doc-number { margin-top: 6px; font-size: 11pt; font-weight: 700; color: #E8531A; }
-        .doc-date { font-size: 8.5pt; color: #6B7280; margin-top: 3px; }
-        .status-badge { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 20px; font-size: 8pt; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; background: #F3F4F6; color: #374151; border: 1px solid #D1D5DB; }
+        .doc-type {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-style: italic; font-size: 30pt; font-weight: 400;
+            color: #1B1813; letter-spacing: -1.4pt; line-height: 0.95;
+        }
+        .doc-number {
+            margin-top: 8px;
+            font-family: 'Menlo','Courier New',monospace;
+            font-size: 9pt; font-weight: 600;
+            color: #B84A20; letter-spacing: 0.5pt;
+        }
+        .doc-date { font-size: 8pt; color: #8C7E6B; margin-top: 3px; }
+        .status-badge {
+            display: inline-block; margin-top: 8px;
+            padding: 3px 10px; border-radius: 99px;
+            font-family: 'Menlo','Courier New',monospace;
+            font-size: 6.5pt; font-weight: 600;
+            letter-spacing: 1.2px; text-transform: uppercase;
+            background: #FBE9D8; color: #B84A20; border: 1px solid #F2D9C3;
+        }
 
         /* Parties */
-        .parties { margin-bottom: 26px; }
-        .parties-table { width: 100%; border-collapse: separate; border-spacing: 14px 0; }
+        .parties { margin-bottom: 22px; }
+        .parties-table { width: 100%; border-collapse: separate; border-spacing: 10px 0; }
         .party-cell { width: 50%; vertical-align: top; }
-        .party-box { background: #FAFAFA; border: 1px solid #E5E7EB; border-top: 3px solid #E8531A; border-radius: 6px; padding: 14px 16px; }
-        .party-label { font-size: 7.5pt; font-weight: 700; color: #E8531A; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
-        .party-name { font-size: 11pt; font-weight: 700; color: #111827; margin-bottom: 5px; }
-        .party-detail { font-size: 8.5pt; color: #4B5563; line-height: 1.65; }
+        .party-box {
+            background: #F2EBDB;
+            border: 1px solid #E8DFCB;
+            border-radius: 4px;
+            padding: 13px 15px;
+        }
+        .party-label {
+            font-family: 'Menlo','Courier New',monospace;
+            font-size: 6.5pt; font-weight: 600;
+            color: #B84A20; text-transform: uppercase;
+            letter-spacing: 1.8px; margin-bottom: 8px;
+        }
+        .party-name {
+            font-family: Georgia, serif;
+            font-size: 12pt; font-weight: 500;
+            color: #1B1813; margin-bottom: 5px; letter-spacing: -0.2pt;
+        }
+        .party-detail { font-size: 8pt; color: #5A4F40; line-height: 1.65; }
 
         /* Dates */
-        .dates-bar { background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 6px; padding: 11px 16px; margin-bottom: 22px; font-size: 8.5pt; }
+        .dates-bar {
+            background: #F2EBDB; border: 1px solid #E8DFCB;
+            border-radius: 4px; padding: 11px 16px; margin-bottom: 20px;
+            font-size: 8.5pt;
+        }
         .dates-table { width: 100%; border-collapse: collapse; }
         .dates-table td { padding: 2px 10px 2px 0; }
-        .dt-label { font-weight: 600; color: #9A3412; width: 150px; }
-        .dt-val { color: #431407; font-weight: 600; }
+        .dt-label {
+            font-family: 'Menlo','Courier New',monospace;
+            font-size: 6.5pt; letter-spacing: 1.4px;
+            text-transform: uppercase; color: #8C7E6B; font-weight: 600;
+            width: 150px;
+        }
+        .dt-val { color: #1B1813; font-weight: 600; font-size: 8.5pt; }
 
         /* Notes */
-        .notes-box { background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 6px; padding: 11px 16px; margin-bottom: 22px; }
-        .notes-label { font-size: 7.5pt; font-weight: 700; color: #92400E; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
-        .notes-text { font-size: 8.5pt; color: #4B5563; line-height: 1.65; }
+        .notes-box {
+            padding: 11px 14px; margin-bottom: 20px;
+            border-left: 2px solid #B84A20;
+        }
+        .notes-label {
+            font-family: 'Menlo','Courier New',monospace;
+            font-size: 6.5pt; letter-spacing: 1.5px;
+            text-transform: uppercase; color: #B84A20; margin-bottom: 4px;
+        }
+        .notes-text {
+            font-family: Georgia, serif; font-style: italic;
+            font-size: 9pt; color: #3C342B; line-height: 1.55;
+        }
 
-        /* Items table */
-        .items-table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 8.5pt; }
-        .items-table thead tr { background: #1F2937; color: #ffffff; }
-        .items-table thead th { padding: 9px 10px; text-align: left; font-size: 7.5pt; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; }
+        /* Items */
+        .items-table {
+            width: 100%; border-collapse: collapse;
+            margin: 18px 0 0; font-size: 8.5pt;
+        }
+        .items-table thead tr { background: #1B1813; color: #FBF6EB; }
+        .items-table thead th {
+            padding: 9px 10px; text-align: left;
+            font-family: 'Menlo','Courier New',monospace;
+            font-size: 6.5pt; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 1.4px;
+        }
         .items-table thead th.r { text-align: right; white-space: nowrap; }
-        .items-table tbody tr { border-bottom: 1px solid #F3F4F6; }
-        .items-table tbody tr:nth-child(even) { background: #F9FAFB; }
-        .items-table tbody td { padding: 9px 10px; color: #374151; vertical-align: top; }
-        .items-table tbody td.r { text-align: right; white-space: nowrap; }
+        .items-table tbody tr { border-bottom: 1px solid #E8DFCB; }
+        .items-table tbody tr:last-child { border-bottom: 1px solid #D9CDB4; }
+        .items-table tbody td {
+            padding: 10px 10px; color: #3C342B; vertical-align: top;
+            font-family: Georgia, serif; font-size: 9.5pt;
+        }
+        .items-table tbody td.r {
+            text-align: right; white-space: nowrap;
+            font-family: 'Menlo','Courier New',monospace;
+            font-size: 8.5pt; font-feature-settings: "tnum";
+        }
 
         /* Totals */
         .totals-section { margin-top: 20px; overflow: hidden; }
-        .totals-table { width: 260px; float: right; border-collapse: collapse; }
-        .totals-table td { padding: 7px 14px; font-size: 9.5pt; }
-        .totals-table .t-label { text-align: left; color: #4B5563; }
-        .totals-table .t-amount { text-align: right; font-weight: 600; color: #1F2937; }
-        .totals-table tr.sub { background: #F9FAFB; border-bottom: 1px solid #E5E7EB; }
-        .totals-table tr.grand { background: #E8531A; }
-        .totals-table tr.grand td { color: #ffffff; font-size: 11pt; font-weight: 700; padding: 10px 14px; }
+        .totals-table { width: 78mm; float: right; border-collapse: collapse; }
+        .totals-table td { padding: 7px 14px; font-size: 9pt; }
+        .totals-table .t-label {
+            text-align: left;
+            font-family: 'Menlo','Courier New',monospace;
+            font-size: 7pt; letter-spacing: 1.4px;
+            text-transform: uppercase; color: #8C7E6B;
+        }
+        .totals-table .t-amount {
+            text-align: right;
+            font-family: 'Menlo','Courier New',monospace;
+            font-size: 9.5pt; font-weight: 600; color: #1B1813;
+            font-feature-settings: "tnum";
+        }
+        .totals-table tr.sub { border-bottom: 1px dashed #D9CDB4; }
+        .totals-table tr.grand { background: #1B1813; }
+        .totals-table tr.grand .t-label { color: #FBE9D8; font-size: 7pt; letter-spacing: 1.6px; }
+        .totals-table tr.grand .t-amount {
+            color: #FBE9D8;
+            font-family: Georgia, serif; font-style: italic;
+            font-weight: 400; font-size: 16pt; letter-spacing: -0.5pt;
+        }
+        .totals-table tr.grand td { padding: 13px 14px; }
         .clear { clear: both; }
 
         /* Payment */
-        .payment-box { background: #EFF6FF; border: 1px solid #BFDBFE; border-left: 4px solid #2563EB; border-radius: 6px; padding: 12px 16px; margin: 22px 0; }
-        .payment-label { font-size: 7.5pt; font-weight: 700; color: #1E40AF; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
-        .payment-text { font-size: 8.5pt; color: #1E3A8A; line-height: 1.65; }
+        .payment-box {
+            margin: 22px 0;
+            background: #F2EBDB; border: 1px solid #E8DFCB;
+            border-radius: 4px; padding: 13px 16px;
+        }
+        .payment-label {
+            font-family: 'Menlo','Courier New',monospace;
+            font-size: 6.5pt; letter-spacing: 1.6px;
+            text-transform: uppercase; color: #B84A20;
+            margin-bottom: 6px; font-weight: 600;
+        }
+        .payment-text { font-size: 8.5pt; color: #5A4F40; line-height: 1.65; }
         .payment-text div { margin-bottom: 3px; }
+        .payment-text strong { color: #1B1813; font-weight: 600; }
 
         /* IBAN */
-        .iban-box { border-top: 1px solid #E5E7EB; padding: 8px 0 0 0; margin: 16px 0 0 0; }
-        .iban-label { font-size: 7pt; font-weight: 600; color: #9CA3AF; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 3px; }
-        .iban-text { font-size: 7.5pt; color: #6B7280; line-height: 1.7; }
-
-        /* Pagination */
-        @page { margin: 18mm; @bottom-right { content: "Page " counter(page) " / " counter(pages); font-family: 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif; font-size: 7pt; color: #9CA3AF; } }
+        .iban-box {
+            margin: 12px 0 22px;
+            padding: 10px 16px;
+            border-top: 1px solid #D9CDB4;
+        }
+        .iban-label {
+            font-family: 'Menlo','Courier New',monospace;
+            font-size: 6.5pt; letter-spacing: 1.4px;
+            text-transform: uppercase; color: #8C7E6B;
+            font-weight: 600; margin-bottom: 4px;
+        }
+        .iban-text {
+            font-family: 'Menlo','Courier New',monospace;
+            font-size: 8.5pt; color: #3C342B; line-height: 1.7;
+            letter-spacing: 0.3pt;
+        }
+        .iban-text strong { color: #1B1813; font-weight: 600; }
 
         /* Legal */
-        .legal-box { background: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 6px; padding: 12px 16px; margin: 22px 0; }
-        .legal-label { font-size: 7.5pt; font-weight: 700; color: #374151; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
-        .legal-text { font-size: 7pt; color: #6B7280; line-height: 1.6; }
-        .legal-text div { margin-bottom: 3px; }
+        .legal-box {
+            margin: 22px 0;
+            padding-top: 10px;
+            border-top: 1px solid #D9CDB4;
+        }
+        .legal-label {
+            font-family: 'Menlo','Courier New',monospace;
+            font-size: 6.5pt; letter-spacing: 1.6px;
+            text-transform: uppercase; color: #8C7E6B;
+            font-weight: 600; margin-bottom: 5px;
+        }
+        .legal-text { font-size: 7pt; color: #8C7E6B; line-height: 1.65; }
+        .legal-text div { margin-bottom: 2px; }
+        .legal-text strong { color: #3C342B; font-weight: 600; }
 
         /* Footer */
-        .footer { margin-top: 36px; padding-top: 14px; border-top: 1px solid #E5E7EB; text-align: center; font-size: 7pt; color: #9CA3AF; line-height: 1.7; }
+        .footer {
+            margin-top: 32px; padding-top: 12px;
+            border-top: 1px solid #D9CDB4;
+            text-align: center;
+            font-size: 7pt; color: #8C7E6B; line-height: 1.7;
+            letter-spacing: 0.2pt;
+        }
+        .footer strong { color: #3C342B; font-weight: 600; }
 
-        /* base @page replaced above with paginated version */
+        /* Pagination */
+        @page {
+            size: A4;
+            margin: 18mm;
+            @bottom-right {
+                content: "Page " counter(page) " / " counter(pages);
+                font-family: 'Menlo','Courier New',monospace;
+                font-size: 6.5pt; color: #8C7E6B;
+            }
+        }
+        .items-table { page-break-inside: auto; }
+        .items-table tr { page-break-inside: avoid; }
     </style>
 </head>
 <body>
@@ -101,6 +259,16 @@
 
     <!-- Header -->
     <div class="header">
+        <div class="folio-strip">
+            <table>
+                <tr>
+                    <td>Document &nbsp; · &nbsp; <b th:text="${documentType}">FACTURE</b></td>
+                    <td class="right">
+                        <span th:text="${'Édition ' + #temporals.format(issueDate, 'dd/MM/yyyy')}">Édition 01/01/2024</span>
+                    </td>
+                </tr>
+            </table>
+        </div>
         <table class="header-table">
             <tr>
                 <td class="garage-brand">
@@ -121,8 +289,8 @@
                     <div class="doc-type" th:text="${documentType}">FACTURE</div>
                     <div class="doc-number" th:text="${'N° ' + invoiceNumber}">N° FA-202401-0001</div>
                     <div class="doc-date" th:text="${'Émise le ' + #temporals.format(issueDate, 'dd/MM/yyyy')}">Émise le 01/01/2024</div>
-                    <div th:if="${originalInvoiceNumber != null}" style="margin-top:5px;font-size:8.5pt;color:#6B7280;">
-                        Avoir pour la facture <strong style="color:#374151;" th:text="${originalInvoiceNumber}"></strong>
+                    <div th:if="${originalInvoiceNumber != null}" style="margin-top:5px;font-size:8.5pt;color:#8C7E6B;">
+                        Avoir pour la facture <strong style="color:#1B1813;" th:text="${originalInvoiceNumber}"></strong>
                     </div>
                     <div><span class="status-badge" th:text="${status}">DRAFT</span></div>
                 </td>
@@ -157,10 +325,10 @@
     <div class="dates-bar">
         <table class="dates-table">
             <tr>
-                <td><span class="dt-label">Date d'émission :</span></td>
+                <td><span class="dt-label">Date d'émission</span></td>
                 <td class="dt-val" th:text="${#temporals.format(issueDate, 'dd/MM/yyyy')}">01/01/2024</td>
                 <td style="width:50px;"></td>
-                <td><span class="dt-label">Date d'échéance :</span></td>
+                <td><span class="dt-label">Date d'échéance</span></td>
                 <td class="dt-val" th:text="${#temporals.format(dueDate, 'dd/MM/yyyy')}">31/01/2024</td>
             </tr>
         </table>
@@ -227,9 +395,9 @@
     </div>
 
     <!-- Avoir notice -->
-    <div class="payment-box" th:if="${originalInvoiceNumber != null}" style="background:#F5F3FF;border-color:#DDD6FE;border-left-color:#7C3AED;">
-        <div class="payment-label" style="color:#5B21B6;">Note — Document comptable</div>
-        <div class="payment-text" style="color:#4C1D95;">
+    <div class="payment-box" th:if="${originalInvoiceNumber != null}">
+        <div class="payment-label" style="color:#B84A20;">Note — Document comptable</div>
+        <div class="payment-text">
             <div>Cet avoir annule partiellement ou totalement la facture <strong th:text="${originalInvoiceNumber}"></strong>.</div>
             <div>Il ne constitue pas une facture et ne donne pas lieu à paiement. Conformément à l'article 289 du CGI.</div>
         </div>
@@ -255,22 +423,22 @@
     </div>
 
     <!-- QR Code — Client Portal -->
-    <div th:if="${qrCodeDataUrl != null}" style="margin:22px 0;padding:14px 16px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;overflow:hidden;">
+    <div th:if="${qrCodeDataUrl != null}" style="margin:22px 0;padding:14px 16px;background:#F2EBDB;border:1px solid #E8DFCB;border-radius:4px;overflow:hidden;">
         <table style="width:100%;border-collapse:collapse;">
             <tr>
                 <td style="vertical-align:middle;padding-right:16px;width:84px;">
                     <img th:src="${qrCodeDataUrl}" alt="QR Code portail client" width="80" height="80"
-                         style="display:block;border:3px solid #ffffff;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.12);" />
+                         style="display:block;border:3px solid #ffffff;border-radius:4px;box-shadow:0 1px 4px rgba(40,20,5,.12);" />
                 </td>
                 <td style="vertical-align:middle;">
-                    <div style="font-size:10pt;font-weight:700;color:#15803D;margin-bottom:4px;">
+                    <div style="font-family:Georgia,serif;font-size:11pt;font-weight:500;color:#1B1813;margin-bottom:4px;letter-spacing:-0.2pt;">
                         Retrouvez cette facture en ligne
                     </div>
-                    <div style="font-size:8.5pt;color:#166534;line-height:1.55;">
+                    <div style="font-size:8.5pt;color:#5A4F40;line-height:1.6;">
                         Scannez le QR code pour accéder à votre espace client et consulter
                         toutes vos factures, devis et rendez-vous à tout moment.
                     </div>
-                    <div style="margin-top:5px;font-size:8pt;color:#4B5563;" th:text="${portalUrl}"></div>
+                    <div style="margin-top:5px;font-family:'Menlo','Courier New',monospace;font-size:7pt;color:#8C7E6B;" th:text="${portalUrl}"></div>
                 </td>
             </tr>
         </table>
