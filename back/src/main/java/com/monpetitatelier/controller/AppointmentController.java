@@ -22,6 +22,8 @@ import com.monpetitatelier.entity.AppointmentMessage;
 import com.monpetitatelier.entity.enums.MessageSender;
 import com.monpetitatelier.repository.AppointmentMessageRepository;
 import com.monpetitatelier.security.UserPrincipal;
+import com.monpetitatelier.entity.enums.GarageModule;
+import com.monpetitatelier.security.RequiresModule;
 import com.monpetitatelier.service.AppointmentMessageService;
 import com.monpetitatelier.service.AppointmentService;
 import com.monpetitatelier.service.ClientService;
@@ -52,6 +54,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 @PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
+@RequiresModule(GarageModule.BOOKING)
 public class AppointmentController {
 
     private final AppointmentService appointmentService;

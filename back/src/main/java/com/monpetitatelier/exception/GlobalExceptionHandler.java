@@ -88,6 +88,13 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.CONFLICT, "Conflit de modification concurrent. Veuillez réessayer.", request);
     }
 
+    @ExceptionHandler(ModuleNotEnabledException.class)
+    public ResponseEntity<Map<String, Object>> handleModuleNotEnabledException(
+            ModuleNotEnabledException ex, WebRequest request) {
+        log.warn("[MODULE_DISABLED] {} | path={}", ex.getMessage(), extractPath(request));
+        return error(HttpStatus.FORBIDDEN, ex.getMessage(), request);
+    }
+
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<Map<String, Object>> handleAccessDeniedException(
             AccessDeniedException ex, WebRequest request) {

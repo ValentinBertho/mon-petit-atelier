@@ -1,5 +1,7 @@
 package com.monpetitatelier.controller;
 
+import com.monpetitatelier.entity.enums.GarageModule;
+import com.monpetitatelier.security.RequiresModule;
 import com.monpetitatelier.dto.request.WorkshopCatalogItemRequest;
 import com.monpetitatelier.dto.response.WorkshopCatalogItemResponse;
 import com.monpetitatelier.entity.WorkshopCatalogItem;
@@ -18,6 +20,7 @@ import java.util.UUID;
 @RequestMapping("/garages/{garageId}/catalog-items")
 @RequiredArgsConstructor
 @PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
+@RequiresModule(GarageModule.COMMERCIAL)
 public class WorkshopCatalogController {
 
     private final WorkshopCatalogService workshopCatalogService;

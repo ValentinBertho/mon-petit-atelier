@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
 import java.util.UUID;
 
 @Data
@@ -31,4 +32,6 @@ public class AuthResponse {
 
     /** Populated only for magic-link authentication — front-end redirect target. */
     private String redirectUrl;
+
+    private List<String> activeModules;
 }

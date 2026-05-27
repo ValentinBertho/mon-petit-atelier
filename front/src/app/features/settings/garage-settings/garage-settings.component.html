@@ -13,6 +13,7 @@
         Informations
       </button>
 
+      @if (moduleService.hasBooking) {
       <button class="settings-nav-item" [class.active]="activeTab === 'services'" (click)="setTab('services')" type="button">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/>
@@ -20,7 +21,9 @@
         Services
         <span class="nav-count" *ngIf="services.length > 0">{{ services.length }}</span>
       </button>
+      }
 
+      @if (moduleService.hasCommercial) {
       <button class="settings-nav-item" [class.active]="activeTab === 'catalog'" (click)="setTab('catalog')" type="button">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>
@@ -28,6 +31,7 @@
         Catalogue
         <span class="nav-count" *ngIf="catalogItems.length > 0">{{ catalogItems.length }}</span>
       </button>
+      }
 
       <button class="settings-nav-item" [class.active]="activeTab === 'mechanics'" (click)="setTab('mechanics')" type="button">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -37,6 +41,7 @@
       </button>
     </div>
 
+    @if (moduleService.hasCommercial) {
     <div class="settings-nav-group">
       <span class="settings-nav-label">Documents</span>
 
@@ -61,7 +66,9 @@
         Template contrôle
       </button>
     </div>
+    }
 
+    @if (moduleService.hasBooking) {
     <div class="settings-nav-group">
       <span class="settings-nav-label">Disponibilités</span>
 
@@ -86,6 +93,7 @@
         Automatisations
       </button>
     </div>
+    }
 
     <div class="settings-nav-group">
       <span class="settings-nav-label">Conformité</span>

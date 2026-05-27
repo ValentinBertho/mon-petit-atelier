@@ -38,9 +38,15 @@ export class AdminGaragesComponent implements OnInit {
     phone: '',
     email: '',
     description: '',
-    garageType: 'INDEPENDENT',
+    garageType: 'AUTO',
     subscriptionPlan: 'STARTER'
   };
+
+  // Module management
+  moduleGarage: Garage | null = null;
+  garageModules: { module: string; enabled: boolean; enabledAt: string | null }[] = [];
+  modulesLoading = false;
+  showModulesPanel = false;
 
   ngOnInit(): void {
     this.loadGarages();
@@ -89,7 +95,7 @@ export class AdminGaragesComponent implements OnInit {
         phone: garage.phone || '',
         email: garage.email || '',
         description: garage.description || '',
-        garageType: garage.garageType || 'INDEPENDENT',
+        garageType: garage.garageType || 'AUTO',
         subscriptionPlan: garage.subscriptionPlan || 'STARTER'
       };
     } else {
@@ -104,7 +110,7 @@ export class AdminGaragesComponent implements OnInit {
         phone: '',
         email: '',
         description: '',
-        garageType: 'INDEPENDENT',
+        garageType: 'AUTO',
         subscriptionPlan: 'STARTER'
       };
     }
@@ -175,5 +181,74 @@ export class AdminGaragesComponent implements OnInit {
       month: '2-digit',
       year: 'numeric'
     });
+  }
+
+  // ── Module management ──────────────────────────────────────────────────
+
+  openModulesPanel(garage: Garage): void {
+    this.moduleGarage = garage;
+    this.showModulesPanel = true;
+    this.loadModules(garage.id);
+  }
+
+  closeModulesPanel(): void {
+    this.showModulesPanel = false;
+    this.moduleGarage = null;
+    this.garageModules = [];
+  }
+
+  loadModules(garageId: string): void {
+    this.modulesLoading = true;
+    this.adminService.getGarageModules(garageId).subscribe({
+      next: (modules) => {
+        this.garageModules = modules;
+        this.modulesLoading = false;
+      },
+      error: () => {
+        this.toastService.error('Erreur lors du chargement des modules');
+        this.modulesLoading = false;
+      }
+    });
+  }
+
+  toggleModule(module: string, enabled: boolean): void {
+    if (!this.moduleGarage) return;
+    this.adminService.toggleGarageModule(this.moduleGarage.id, module, enabled).subscribe({
+      next: () => {
+        const m = this.garageModules.find(gm => gm.module === module);
+        if (m) m.enabled = enabled;
+        this.toastService.success(`Module ${this.getModuleLabel(module)} ${enabled ? 'activé' : 'désactivé'}`);
+      },
+      error: () => {
+        this.toastService.error('Erreur lors de la modification du module');
+        this.loadModules(this.moduleGarage!.id);
+      }
+    });
+  }
+
+  getModuleLabel(module: string): string {
+    const labels: Record<string, string> = {
+      'BOOKING': 'Prise de RDV',
+      'COMMERCIAL': 'Devis / OR / Factures'
+    };
+    return labels[module] || module;
+  }
+
+  getModuleDescription(module: string): string {
+    const descriptions: Record<string, string> = {
+      'BOOKING': 'Agenda, rendez-vous en ligne, vue journée, rappels automatiques',
+      'COMMERCIAL': 'Devis, ordres de réparation, factures, avoirs, catalogue pièces'
+    };
+    return descriptions[module] || '';
+  }
+
+  getGarageTypeLabel(type: string): string {
+    const labels: Record<string, string> = {
+      'AUTO': 'Auto',
+      'MOTO': 'Moto',
+      'CYCLE': 'Cycle',
+      'MULTI': 'Multi'
+    };
+    return labels[type] || type;
   }
 }

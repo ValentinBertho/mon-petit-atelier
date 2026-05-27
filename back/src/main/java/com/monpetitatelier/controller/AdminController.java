@@ -6,8 +6,11 @@ import com.monpetitatelier.entity.EmailQueue;
 import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.User;
 import com.monpetitatelier.repository.EmailQueueRepository;
+import com.monpetitatelier.entity.GarageModuleEntity;
+import com.monpetitatelier.entity.enums.GarageModule;
 import com.monpetitatelier.entity.enums.GarageType;
 import com.monpetitatelier.entity.enums.UserRole;
+import com.monpetitatelier.service.GarageModuleService;
 import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.AppointmentMessageRepository;
 import com.monpetitatelier.repository.AppointmentRepository;
@@ -74,6 +77,7 @@ public class AdminController {
     private final EmailQueueRepository emailQueueRepository;
     private final com.monpetitatelier.service.GdprService gdprService;
     private final com.monpetitatelier.service.AuditLogService auditLogService;
+    private final GarageModuleService garageModuleService;
 
     @Value("${app.features.db-reset-enabled:false}")
     private boolean dbResetEnabled;
@@ -261,6 +265,7 @@ public class AdminController {
                 .build();
 
         Garage saved = garageRepository.save(garage);
+        garageModuleService.initializeModulesForGarage(saved);
         return ResponseEntity.status(HttpStatus.CREATED).body(mapGarageDetailed(saved));
     }
 
@@ -412,6 +417,7 @@ public class AdminController {
 
         if (newStatus == WorkshopRequestStatus.APPROVED && previousStatus != WorkshopRequestStatus.APPROVED) {
             Garage createdGarage = createGarageFromWorkshopRequest(workshopRequest);
+            garageModuleService.initializeModulesForGarage(createdGarage);
             createdGarageId = createdGarage.getId();
 
             User ownerUser = createOrUpdateOwnerFromWorkshopRequest(workshopRequest, createdGarage);
@@ -541,6 +547,8 @@ public class AdminController {
         map.put("description", g.getDescription());
         map.put("logoUrl", g.getLogoUrl());
         map.put("active", g.isActive());
+        map.put("activeModules", garageModuleService.getEnabledModules(g.getId()).stream()
+                .map(GarageModule::name).toList());
         map.put("createdAt", g.getCreatedAt());
         map.put("updatedAt", g.getUpdatedAt());
         return map;
@@ -639,6 +647,50 @@ public class AdminController {
     public ResponseEntity<Void> restoreVehicle(@PathVariable UUID garageId, @PathVariable UUID id) {
         vehicleService.restoreVehicle(id, garageId);
         return ResponseEntity.noContent().build();
+    }
+
+    // ── Module management ─────────────────────────────────────────────────
+
+    @GetMapping("/garages/{garageId}/modules")
+    public ResponseEntity<List<Map<String, Object>>> getGarageModules(@PathVariable UUID garageId) {
+        garageRepository.findById(garageId)
+                .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
+        List<GarageModuleEntity> modules = garageModuleService.getAllModules(garageId);
+        List<Map<String, Object>> result = modules.stream().map(m -> {
+            Map<String, Object> map = new LinkedHashMap<>();
+            map.put("module", m.getModule().name());
+            map.put("enabled", m.isEnabled());
+            map.put("enabledAt", m.getEnabledAt());
+            return map;
+        }).toList();
+
+        // Ensure all possible modules are represented
+        for (GarageModule module : GarageModule.values()) {
+            boolean found = result.stream().anyMatch(m -> module.name().equals(m.get("module")));
+            if (!found) {
+                Map<String, Object> map = new LinkedHashMap<>();
+                map.put("module", module.name());
+                map.put("enabled", false);
+                map.put("enabledAt", null);
+                result = new java.util.ArrayList<>(result);
+                result.add(map);
+            }
+        }
+        return ResponseEntity.ok(result);
+    }
+
+    @PatchMapping("/garages/{garageId}/modules/{module}")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> toggleGarageModule(
+            @PathVariable UUID garageId,
+            @PathVariable String module,
+            @RequestBody Map<String, Boolean> body) {
+        garageRepository.findById(garageId)
+                .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
+        GarageModule garageModule = GarageModule.valueOf(module.toUpperCase());
+        boolean enabled = body.getOrDefault("enabled", true);
+        garageModuleService.toggleModule(garageId, garageModule, enabled);
+        return ResponseEntity.ok(Map.of("module", garageModule.name(), "enabled", enabled));
     }
 
     // ── Communications: Email log ───────────────────────────────────────────

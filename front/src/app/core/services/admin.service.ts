@@ -84,4 +84,12 @@ export class AdminService {
   resetDatabase(confirmationPassword: string): Observable<any> {
     return this.http.post<any>(`${this.apiUrl}/admin/reset-database`, { confirmationPassword });
   }
+
+  getGarageModules(garageId: string): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/admin/garages/${garageId}/modules`);
+  }
+
+  toggleGarageModule(garageId: string, module: string, enabled: boolean): Observable<any> {
+    return this.http.patch<any>(`${this.apiUrl}/admin/garages/${garageId}/modules/${module}`, { enabled });
+  }
 }
