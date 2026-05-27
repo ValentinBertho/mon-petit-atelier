@@ -45,7 +45,9 @@ public class AutomationSettingsService {
         settings.setQuoteFollowupJ2(patch.isQuoteFollowupJ2());
         settings.setInvoiceAutoSendOnCreation(patch.isInvoiceAutoSendOnCreation());
         settings.setInvoiceUnpaidReminderJ3(patch.isInvoiceUnpaidReminderJ3());
+        settings.setInvoiceUnpaidReminderJ7(patch.isInvoiceUnpaidReminderJ7());
         settings.setInvoiceUnpaidReminderJ14(patch.isInvoiceUnpaidReminderJ14());
+        settings.setInvoiceUnpaidReminderJ30(patch.isInvoiceUnpaidReminderJ30());
         settings.setSmsEnabled(patch.isSmsEnabled());
         settings.setSmsReminderJ1(patch.isSmsReminderJ1());
         settings.setSmsConfirmation(patch.isSmsConfirmation());

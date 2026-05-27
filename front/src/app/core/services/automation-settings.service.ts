@@ -16,7 +16,9 @@ export interface AutomationSettings {
   // Factures
   invoiceAutoSendOnCreation: boolean;
   invoiceUnpaidReminderJ3: boolean;
+  invoiceUnpaidReminderJ7: boolean;
   invoiceUnpaidReminderJ14: boolean;
+  invoiceUnpaidReminderJ30: boolean;
   // CT
   motReminderEnabled: boolean;
   motReminderDaysBefore: number;

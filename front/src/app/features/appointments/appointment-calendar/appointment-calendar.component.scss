@@ -587,8 +587,41 @@ $gutter: 48px;
 
 .week-view-toggle {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin-bottom: 12px;
+}
+
+// Mobile week list — shown on <768px, hidden on larger screens
+.wk-mobile-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--paper-2);
+}
+
+@media (min-width: 768px) {
+  .wk-mobile-list {
+    display: none !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .wk-scroll-wrapper {
+    display: none !important;
+  }
+
+  .week-view-toggle {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+
+    .seg-toggle { align-self: flex-end; }
+  }
 }
 
 .wk-scroll-wrapper {

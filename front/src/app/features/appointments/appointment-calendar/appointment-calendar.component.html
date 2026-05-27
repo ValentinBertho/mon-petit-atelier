@@ -209,11 +209,53 @@
 
     <!-- Mobile toggle header inside week view -->
     <div class="week-view-toggle">
+      <div class="day-header-left">
+        <h2 class="day-title">{{ formatWeekRange() }}</h2>
+        <span class="count-pill {{ weekAppointmentsList.length === 0 ? 'count-pill-empty' : '' }}">{{ weekAppointmentsList.length }} RDV</span>
+      </div>
       <div class="seg-toggle" role="group" aria-label="Mode d'affichage">
         <button [class.active]="viewMode === 'jour'" (click)="setViewMode('jour')">Jour</button>
         <button [class.active]="viewMode === 'sem'" (click)="setViewMode('sem')">Sem.</button>
         <button [class.active]="viewMode === 'liste'" (click)="setViewMode('liste')">Liste</button>
       </div>
+    </div>
+
+    <!-- Mobile week list (hidden on >=768px) -->
+    <div class="wk-mobile-list">
+      @if (weekAppointmentsList.length === 0) {
+        <div class="list-view-empty">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--ink-4)" stroke-width="1.3" stroke-linecap="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          <p>Aucun rendez-vous cette semaine</p>
+        </div>
+      }
+      @for (appt of weekAppointmentsList; track appt.id) {
+        <a class="list-appt status-{{ appt.status }}" [routerLink]="['/appointments', appt.id]">
+          <div class="list-appt-time-col">
+            <span class="list-appt-time mono">{{ formatTime(appt.startTime) }}</span>
+            <span class="list-appt-date-sub">{{ formatDayShort(appt.startTime) }}</span>
+          </div>
+          <div class="list-appt-body">
+            <div class="list-appt-service">{{ appt.serviceName }}</div>
+            <div class="list-appt-client">{{ appt.clientFullName }}</div>
+            @if (appt.vehicleInfo) {
+              <div class="list-appt-vehicle">{{ appt.vehicleInfo }}</div>
+            }
+            @if (appt.mechanicFullName) {
+              <div class="list-appt-mechanic">
+                <span class="avatar avatar-xs {{ getMechanicToneClass(appt) }}" aria-hidden="true">
+                  {{ getMechanicInitials(appt.mechanicFullName) }}
+                </span>
+                {{ appt.mechanicFullName }}
+              </div>
+            }
+          </div>
+          <div class="list-appt-status">
+            <app-badge [status]="appt.status">{{ getStatusLabel(appt.status) }}</app-badge>
+          </div>
+        </a>
+      }
     </div>
 
     <div class="wk-scroll-wrapper">

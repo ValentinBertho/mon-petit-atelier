@@ -147,6 +147,14 @@ export class InvoiceListComponent implements OnInit, OnDestroy {
     return result;
   }
 
+  getOverdueDays(invoice: Invoice): number {
+    if (!invoice.dueDate) return 0;
+    const due = new Date(invoice.dueDate);
+    const now = new Date();
+    const diff = Math.floor((now.getTime() - due.getTime()) / (1000 * 60 * 60 * 24));
+    return diff > 0 ? diff : 0;
+  }
+
   getStatusBadgeClass(status: string): string {
     return 'badge badge-' + status.toLowerCase().replace('_', '-');
   }

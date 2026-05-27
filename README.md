@@ -1,8 +1,8 @@
 # Mon Petit Atelier
 
-> Plateforme SaaS de gestion complète pour garages automobiles indépendants — v0.19.0
+> Plateforme SaaS de gestion complète pour ateliers indépendants (auto, moto, cycle) — v0.36.0
 
-Rendez-vous en ligne, ordres de réparation, rapports d'inspection, devis, factures PDF, portail client self-service et tableau de bord en temps réel.
+Rendez-vous en ligne, ordres de réparation, rapports d'inspection, devis, factures PDF, portail client self-service, export comptable FEC et tableau de bord en temps réel.
 
 ---
 
@@ -15,16 +15,21 @@ Rendez-vous en ligne, ordres de réparation, rapports d'inspection, devis, factu
 - [Démarrage rapide](#démarrage-rapide)
 - [Variables d'environnement](#variables-denvironnement)
 - [Structure du projet](#structure-du-projet)
+- [Système de modules (briques SaaS)](#système-de-modules-briques-saas)
 - [API](#api)
 - [Rôles et permissions](#rôles-et-permissions)
-- [Conformité RGPD](#conformité-rgpd)
+- [Conformité légale et RGPD](#conformité-légale-et-rgpd)
 - [Documentation](#documentation)
 
 ---
 
 ## Présentation
 
-**Mon Petit Atelier** est une application web complète destinée aux gérants de garages automobiles indépendants. Elle centralise toutes les opérations du quotidien : prise de rendez-vous en ligne, suivi des véhicules et de leur historique, rapport d'inspection technique, création de devis et factures PDF, gestion des ordres de réparation, et communication client automatisée par e-mail et notifications push.
+**Mon Petit Atelier** est une application web SaaS destinée aux gérants d'ateliers indépendants : garages automobiles, ateliers moto et ateliers vélo/cycle. Elle centralise toutes les opérations du quotidien : prise de rendez-vous en ligne, suivi des véhicules et de leur historique, rapport d'inspection technique, création de devis et factures PDF conformes, gestion des ordres de réparation, PV de réception véhicule, export comptable FEC, et communication client automatisée par e-mail et notifications push.
+
+L'application est commercialisée par **briques fonctionnelles** activables indépendamment :
+- **Module Prise de RDV** : agenda, rendez-vous en ligne, vue journée, rappels automatiques
+- **Module Commercial** : devis, ordres de réparation, factures, avoirs, catalogue pièces, templates
 
 Les clients disposent de leur propre portail sécurisé (accès par lien magique, sans mot de passe) pour consulter leurs rendez-vous, signer électroniquement leurs devis, accéder à leurs factures et visualiser leurs rapports d'inspection.
 
@@ -32,55 +37,69 @@ Les clients disposent de leur propre portail sécurisé (accès par lien magique
 
 ## Fonctionnalités
 
-### Gestion du garage
-- Multi-garage : un compte admin peut gérer plusieurs établissements
-- Types d'atelier : automobile, moto, utilitaires
+### Gestion de l'atelier
+- Multi-atelier : un compte admin peut gérer plusieurs établissements
+- Types d'atelier : automobile, moto, cycle (vélo/VAE), multi-activité
+- Système de modules SaaS : activation/désactivation des briques par atelier depuis l'admin
 - Catalogue de services personnalisable avec tarifs
 - Jours de fermeture exceptionnels et plages de disponibilités configurables
-- Logo garage uploadé (stockage local ou S3-compatible) affiché dans tous les PDF
+- Logo atelier uploadé (stockage local ou S3-compatible) affiché dans tous les PDF
 - Page vitrine publique : contacts cliquables, horaires, bouton "Réserver" par prestation, QR code
-- Vue journée du garage : synthèse des RDV du jour et des OR actifs
+- Vue journée de l'atelier : synthèse des RDV du jour et des OR actifs
 
 ### Clients et véhicules
-- Fiche client complète avec consentement RGPD, opt-out email, archivage per-garage
+- Fiche client complète avec consentement RGPD granulaire (5 types), opt-out email, archivage per-atelier
 - Déduplication automatique à la création (par e-mail ou plaque d'immatriculation)
-- Archivage soft-delete par garage (les autres garages du client ne sont pas affectés)
+- Archivage soft-delete par atelier (les autres ateliers du client ne sont pas affectés)
 - Suppression/anonymisation RGPD : données personnelles effacées, documents comptables conservés
 - Historique véhicule unifié : timeline chronologique OR + RDV + factures
+- PV de réception véhicule : checklist standardisée (extérieur, vitrages, pneumatiques, intérieur, équipements) avec photos et notation par item
+- Chiffrement au repos AES-256-GCM : VIN, plaques d'immatriculation, IBAN, BIC
 - Portail client : connexion par lien magique, mise à jour du profil, historique complet
 - Suppression de véhicule par le client depuis son portail
 
-### Rendez-vous
+### Rendez-vous (module BOOKING)
 - Réservation en ligne 24h/24 via lien public ou QR code, sans création de compte
+- Vue semaine avec grille horaire 8h-19h et positionnement visuel des RDV
 - Disponibilités temps réel calculées dynamiquement
-- Rappels automatiques par e-mail (J-1 ou délai configurable)
-- Messagerie intégrée garage ↔ client avec bulles de conversation
+- Rappels automatiques par e-mail (J-1, H-2) et SMS (optionnel)
+- Messagerie intégrée atelier ↔ client avec bulles de conversation
 - Confirmation, annulation, et suivi de statut en temps réel
+- Drag-drop pour replanifier (vue semaine desktop)
 
-### Devis
+### Devis (module COMMERCIAL)
 - Création depuis un OR, un RDV ou à la volée
-- PDF professionnel avec logo garage et QR code portail client
+- PDF professionnel avec logo atelier, QR code portail client et mentions légales conformes
 - Signature électronique légale (IP, user-agent, horodatage) capturée à l'acceptation
 - Statuts : `DRAFT → SENT → ACCEPTED / REFUSED / EXPIRED / CANCELLED`
-- Verrouillage automatique après envoi (plus modifiable en `SENT` / `REFUSED` / `EXPIRED`)
-- Duplication d'un devis en un clic (quel que soit le statut)
+- Verrouillage automatique après envoi
+- Duplication d'un devis en un clic
 - Génération de devis directement depuis un rapport d'inspection
+- Mentions légales : garantie de conformité (L217-3), médiateur consommation (L612-1), droit de rétractation (L221-28)
 
-### Facturation
+### Facturation (module COMMERCIAL)
 - Conversion devis ou OR → facture en un clic
-- Statuts : `DRAFT → SENT → PAID / PARTIALLY_PAID / CANCELLED`
+- Statuts : `DRAFT → ISSUED → PAID / PARTIALLY_PAID / OVERDUE / CANCELLED`
 - Enregistrement d'un acompte avec calcul du solde restant
-- PDF professionnel avec QR code de paiement
+- Avoirs (avoir total, partiel ou libre) avec liaison à la facture d'origine
+- PDF professionnel avec QR code de paiement et mentions légales conformes
+- **Export FEC comptable** (Fichier des Écritures Comptables) conforme DGFiP : journal des ventes + journal de banque, format pipe-delimited, montants en notation française
+- Export CSV du journal des ventes
+- Suivi des impayés : indicateur visuel J+X sur les factures en retard
+- Relances automatiques échelonnées : J+3, J+7, J+14, J+30 (configurables)
 - Tableau de bord financier : CA du mois, en attente, déjà encaissé
+- Mentions légales : pénalités de retard, indemnité 40€ recouvrement, escompte (L441-10), TVA intracommunautaire
 
-### Ordres de réparation
+### Ordres de réparation (module COMMERCIAL)
 - Création depuis un RDV ou à la volée
 - Suivi des pièces (catalogue), de la main-d'œuvre et des totaux HT/TTC
 - Application de templates de prestations pré-configurés
 - Duplication d'OR en un clic
 - Statuts : `OPEN → IN_PROGRESS → WAITING_PARTS → COMPLETED / CANCELLED`
-- Annulation douce (soft-cancel) : visible dans l'onglet "Annulé", masqué du filtre "Tous"
+- Annulation douce (soft-cancel)
+- PV de réception véhicule lié
 - Aperçu PDF inline (overlay iframe) sans téléchargement
+- Mentions légales : garantie 2 ans (L217-3), restitution des pièces (L224-70), médiateur consommation
 
 ### Rapport d'inspection
 - Mode flashcard item par item (plein écran, validation GREEN / ORANGE / RED / NA)
@@ -90,18 +109,25 @@ Les clients disposent de leur propre portail sécurisé (accès par lien magique
 - Génération de devis en un clic depuis le rapport d'inspection
 - Consultation du rapport dans le portail client (PDF + liste des items)
 
+### Recherche globale (Cmd+K)
+- Palette de commande accessible via `Cmd+K` (Mac) / `Ctrl+K` (Windows/Linux)
+- Recherche unifiée : clients, véhicules (par plaque normalisée), OR, devis, factures
+- Navigation directe vers la fiche correspondante
+- Recherche par plaque normalisée (strip non-alphanumérique, insensible à la casse et aux tirets)
+
 ### Notifications et communications
-- **E-mails clients** : confirmation RDV, rappel, annulation, envoi de devis, véhicule prêt, facture émise, facture payée, devis accepté/refusé, nouveau message, rapport d'inspection, relance entretien périodique
-- **Push notifications garage** (WebPush VAPID) : nouveau RDV, devis refusé, facture payée, nouveau message, devis expiré, nouveau client
+- **E-mails clients** : confirmation RDV, rappel, annulation, envoi de devis, véhicule prêt, facture émise, facture payée, devis accepté/refusé, nouveau message, rapport d'inspection, relance entretien périodique, relances impayés échelonnées
+- **Push notifications atelier** (WebPush VAPID) : nouveau RDV, devis refusé, facture payée, nouveau message, devis expiré, nouveau client
 - File d'attente des e-mails avec retry automatique (jusqu'à 3 tentatives, toutes les 60 s)
-- Opt-out email RGPD par lien de désinscription (`/public/unsubscribe?token=xxx`)
+- Opt-out email RGPD par lien de désinscription
 - Journal des 50 derniers e-mails envoyés dans les paramètres
-- Envoi de test pour chaque template e-mail directement depuis les paramètres
+- Envoi de test pour chaque template e-mail
 
 ### Paramètres et automatisations
-- Activation/désactivation des e-mails automatiques
+- Activation/désactivation des e-mails automatiques par type
 - Délai de rappel RDV configurable
-- Toggle relance entretien périodique + seuil de jours avant la date prévue
+- Toggle relance entretien périodique + seuil de jours
+- Relances impayés : toggles J+3, J+7, J+14, J+30
 - Gestion des templates d'OR réutilisables
 - Journal des notifications avec statut, tentatives et sujet
 
@@ -111,26 +137,35 @@ Les clients disposent de leur propre portail sécurisé (accès par lien magique
 - Aperçu PDF inline pour factures, devis et OR
 - Consultation du rapport d'inspection avec items colorés et PDF téléchargeable
 - Signature électronique des devis
-- Mise à jour du profil et gestion des véhicules
+- Mise à jour du profil, gestion des véhicules, préférences RGPD granulaires
+- Export JSON des données personnelles (Article 20 RGPD)
 
 ### Pages publiques
 - Landing page marketing complète (hero, fonctionnalités, FAQ, support)
-- Page CGU (`/cgu`)
+- Page CGU (`/cgu`) et politique de confidentialité
 - Formulaire d'inscription professionnel avec validation (`/inscription`)
-- Bouton FAB "Support" flottant dans l'application → e-mail pré-rempli
+- Bouton FAB "Support" flottant dans l'application
 
 ### Administration
-- Gestion des utilisateurs et des garages (CRUD)
+- Gestion des utilisateurs et des ateliers (CRUD)
+- Gestion des modules SaaS par atelier (toggles BOOKING / COMMERCIAL)
 - Workflow d'approbation des demandes de création d'atelier
-- Statistiques plateforme globales
-- Réinitialisation de la base (environnement de démonstration)
+- Statistiques plateforme globales (ateliers, utilisateurs, OR, devis, factures, RDV)
+- Journal des communications email (par atelier, stats mensuelles sur 6 mois)
+- Réinitialisation de la base (environnement de démonstration, protégée par mot de passe)
 
-### Sécurité et monitoring
-- Authentification JWT HS512 (access + refresh token, 30 jours)
+### Sécurité
+- Authentification JWT HS512 (access 1h + refresh 7j avec rotation)
+- Token blacklist serveur-side (table `token_blacklist`, nettoyage horaire)
+- Cookie httpOnly pour le JWT (dual header+cookie)
 - Rate limiting par IP : auth (5/min), upload (10/min), réservation (10/min), public (30/min)
-- Sentry : monitoring des erreurs backend et frontend avec profiling
+- Chiffrement AES-256-GCM au repos (VIN, plaques, IBAN, BIC)
+- Headers de sécurité HTTP (CSP, HSTS, X-Frame-Options, Referrer-Policy, Permissions-Policy)
+- Validation VAPID/FIELD_ENCRYPTION_KEY au démarrage en profil prod
+- Race condition protection : `@Transactional(isolation = SERIALIZABLE)` sur création RDV, `@Lock(PESSIMISTIC_WRITE)` sur séquences devis/factures/OR
+- Sentry : monitoring erreurs backend et frontend
 - Spring Actuator : endpoints health, metrics, loggers (sécurisés)
-- Tous les uploads validés : images uniquement, 5 Mo max
+- Uploads : images uniquement, 5 Mo max
 
 ---
 
@@ -146,16 +181,14 @@ Les clients disposent de leur propre portail sécurisé (accès par lien magique
 | Migrations DB | Liquibase (YAML) | — |
 | Authentification | JWT HS512 + Magic Links | — |
 | Mapping objet | MapStruct + Lombok | — |
-| PDF | iTextPDF + OpenHtmlToPDF | 7.2.5 / 1.0.10 |
-| Templates PDF/e-mail | Thymeleaf | — |
+| PDF | OpenHtmlToPDF (Thymeleaf templates) | 1.0.10 |
 | QR Code | ZXing | 3.5.3 |
 | E-mail | Resend (via Spring Mail SMTP) | — |
 | SMS | Twilio | 10.1.0 |
 | Push notifications | WebPush VAPID (`nl.martijndwars:web-push`) | 5.1.1 |
-| Stockage fichiers | Local filesystem ou S3-compatible (AWS, Cloudflare R2, MinIO) | — |
+| Stockage fichiers | Local filesystem ou S3-compatible | — |
 | Documentation API | Springdoc OpenAPI / Swagger | 2.3.0 |
 | Monitoring erreurs | Sentry (backend + frontend) | 8.x |
-| Build frontend | Angular CLI | 17.3 |
 | Déploiement frontend | Vercel | — |
 | Déploiement backend | Docker / Docker Compose | — |
 
@@ -167,18 +200,19 @@ Les clients disposent de leur propre portail sécurisé (accès par lien magique
 mon-petit-atelier/
 ├── back/
 │   └── src/main/java/com/monpetitatelier/
-│       ├── controller/     # Contrôleurs REST
-│       ├── service/        # Logique métier
-│       ├── entity/         # Entités JPA (héritent de BaseEntity)
+│       ├── config/         # Configuration Spring (Security, CORS, intercepteurs modules)
+│       ├── controller/     # ~25 contrôleurs REST
+│       ├── service/        # Logique métier (~28 services)
+│       ├── entity/         # Entités JPA (25+ tables, héritent de BaseEntity)
 │       ├── repository/     # Spring Data JPA repositories
 │       ├── dto/            # Request / Response DTOs (séparés)
-│       ├── security/       # JWT, filtres Spring Security, UserDetails
-│       ├── scheduler/      # Tâches planifiées (rappels, file d'e-mails, expirations)
+│       ├── security/       # JWT, filtres, UserDetails, @RequiresModule, GarageAccessValidator
+│       ├── scheduler/      # Tâches planifiées (rappels, file d'e-mails, expirations, RGPD)
 │       └── exception/      # GlobalExceptionHandler, exceptions métier
 │
 │   └── src/main/resources/
-│       ├── db/changelog/changes/   # Migrations Liquibase (001 → 034+)
-│       └── templates/pdf/          # Templates HTML pour génération PDF
+│       ├── db/changelog/changes/   # Migrations Liquibase (001 → 049)
+│       └── templates/pdf/          # Templates HTML Thymeleaf pour génération PDF
 │
 ├── front/
 │   └── src/app/
@@ -194,23 +228,23 @@ mon-petit-atelier/
 | Module | Description |
 |--------|-------------|
 | `auth` | Connexion, inscription, reset mot de passe |
-| `dashboard` | Tableau de bord + vue journée |
+| `dashboard` | Tableau de bord adaptatif + vue journée |
 | `clients` | Gestion des clients, archivage, RGPD |
-| `vehicles` | Gestion des véhicules, historique unifié |
-| `appointments` | Rendez-vous, messagerie, agenda |
+| `vehicles` | Gestion des véhicules, historique unifié, PV de réception |
+| `appointments` | Rendez-vous, messagerie, agenda semaine/jour/liste |
 | `quotes` | Devis, signature électronique, PDF |
-| `invoices` | Factures, acomptes, PDF |
+| `invoices` | Factures, acomptes, export FEC/CSV, suivi impayés |
 | `repair-orders` | OR, rapport d'inspection, templates |
 | `client-portal` | Espace client self-service complet |
-| `settings` | Paramètres garage, automatisations, journal |
-| `admin` | Interface d'administration plateforme |
+| `settings` | Paramètres atelier, automatisations, journal |
+| `admin` | Interface d'administration plateforme + gestion modules |
 | `notifications` | Centre de notifications push |
 | `mechanic` | Vue dédiée mécanicien |
 | `owner` | Vue dédiée propriétaire |
 
 ### Composants partagés (shared/components/)
 
-`toast` · `searchable-select` · `modal` · `spinner` · `badge` · `card` · `stat-card` · `empty-state` · `internal-notes` · `pwa-install-banner` · `cookie-banner`
+`toast` · `searchable-select` · `modal` · `spinner` · `badge` · `card` · `stat-card` · `empty-state` · `internal-notes` · `command-palette` · `confirm-dialog` · `skeleton-list` · `skeleton-card` · `pwa-install-banner` · `cookie-banner`
 
 ---
 
@@ -265,7 +299,8 @@ ng serve
 
 | Variable | Description | Défaut |
 |----------|-------------|--------|
-| `JWT_SECRET` | Clé secrète JWT HS512 (≥ 64 caractères) | `default-dev-secret…` |
+| `JWT_SECRET` | Clé secrète JWT HS512 (min 64 caractères, validé au démarrage en prod) | `default-dev-secret…` |
+| `FIELD_ENCRYPTION_KEY` | Clé AES-256 (64 hex) pour chiffrement VIN/plaques/IBAN | — |
 | `CORS_ORIGINS` | Origines CORS autorisées | `http://localhost:4200` |
 | `FRONTEND_URL` | URL publique du frontend | `http://localhost:4200` |
 
@@ -274,52 +309,57 @@ ng serve
 | Variable | Description | Défaut |
 |----------|-------------|--------|
 | `MAIL_ENABLED` | Activer l'envoi d'e-mails | `false` |
-| `MAIL_PROVIDER` | Provider (`resend`) | `resend` |
 | `RESEND_API_KEY` | Clé API Resend | — |
 | `MAIL_FROM` | Adresse expéditrice | `noreply@monpetitatelier.com` |
-| `MAIL_FROM_NAME` | Nom d'expéditeur | `Mon Petit Atelier` |
 
 ### Push notifications (WebPush VAPID)
 
 | Variable | Description |
 |----------|-------------|
-| `VAPID_PUBLIC_KEY` | Clé publique VAPID (générer avec `web-push generate-vapid-keys`) |
+| `VAPID_PUBLIC_KEY` | Clé publique VAPID |
 | `VAPID_PRIVATE_KEY` | Clé privée VAPID |
-| `PUSH_SUBJECT` | Subject VAPID (ex: `mailto:admin@monpetitatelier.com`) |
 
 ### Stockage fichiers
-
-Par défaut, les fichiers (logos, photos d'inspection) sont stockés sur le disque local. Pour utiliser un stockage S3-compatible en production :
 
 | Variable | Description | Défaut |
 |----------|-------------|--------|
 | `STORAGE_TYPE` | `local` ou `s3` | `local` |
 | `UPLOAD_DIR` | Dossier local (si `local`) | `uploads` |
-| `S3_ENDPOINT` | URL de l'endpoint S3 | — |
+| `S3_ENDPOINT` | URL endpoint S3 (AWS, Cloudflare R2, MinIO) | — |
 | `S3_BUCKET` | Nom du bucket | — |
-| `S3_ACCESS_KEY` | Access Key ID | — |
-| `S3_SECRET_KEY` | Secret Access Key | — |
-| `S3_REGION` | Région (`auto` pour Cloudflare R2) | `auto` |
-| `S3_PUBLIC_URL` | URL publique pour servir les fichiers | — |
-
-Compatible avec : AWS S3, Cloudflare R2 (Railway Object Storage), MinIO.
+| `S3_ACCESS_KEY` / `S3_SECRET_KEY` | Credentials S3 | — |
 
 ### SMS (Twilio, optionnel)
 
-| Variable | Description | Défaut |
-|----------|-------------|--------|
-| `SMS_ENABLED` | Activer les SMS | `false` |
-| `TWILIO_ACCOUNT_SID` | SID du compte Twilio | — |
-| `TWILIO_AUTH_TOKEN` | Token d'authentification Twilio | — |
-| `TWILIO_FROM_NUMBER` | Numéro expéditeur | — |
+| Variable | Description |
+|----------|-------------|
+| `SMS_ENABLED` | Activer les SMS (`false` par défaut) |
+| `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` / `TWILIO_FROM_NUMBER` | Credentials Twilio |
 
 ### Monitoring (Sentry, optionnel)
 
 | Variable | Description |
 |----------|-------------|
-| `SENTRY_DSN` | DSN Sentry backend |
+| `SENTRY_DSN` | DSN Sentry backend (frontend : `environment.sentryDsn`) |
 
-Côté frontend, renseigner `sentryDsn` dans `environment.ts`.
+---
+
+## Système de modules (briques SaaS)
+
+L'application est vendue par briques activables indépendamment par atelier :
+
+| Module | Slug | Fonctionnalités |
+|--------|------|-----------------|
+| **Prise de RDV** | `BOOKING` | Agenda, RDV en ligne, vue journée/semaine, rappels, page vitrine |
+| **Commercial** | `COMMERCIAL` | Devis, OR, factures, avoirs, catalogue pièces, templates OR, rapport d'inspection, export FEC |
+
+**Socle commun** (toujours actif) : Dashboard, Clients, Véhicules, Paramètres, Notifications, RGPD, Portail client.
+
+### Architecture technique
+- Table `garage_modules` avec activation par atelier
+- Annotation `@RequiresModule` + `ModuleAccessInterceptor` côté backend (HTTP 403 si désactivé)
+- `ModuleService` côté frontend : sidebar, dashboard, paramètres s'adaptent dynamiquement
+- Gestion admin : toggles visuels par atelier dans le panneau d'administration
 
 ---
 
@@ -327,67 +367,58 @@ Côté frontend, renseigner `sentryDsn` dans `environment.ts`.
 
 ### Backend — principaux contrôleurs
 
-| Contrôleur | Préfixe route | Description |
-|------------|---------------|-------------|
-| `AuthController` | `/api/auth` | Connexion, inscription, refresh token |
-| `PublicController` | `/api/public` | Réservation publique, désinscription e-mail, vitrine garage |
-| `ClientController` | `/api/garages/{id}/clients` | CRUD clients, archivage, RGPD |
-| `VehicleController` | `/api/garages/{id}/vehicles` | CRUD véhicules, archivage |
-| `AppointmentController` | `/api/garages/{id}/appointments` | Rendez-vous, messagerie |
-| `QuoteController` | `/api/garages/{id}/quotes` | Devis, envoi, duplication, PDF |
-| `InvoiceController` | `/api/garages/{id}/invoices` | Factures, acompte, PDF |
-| `RepairOrderController` | `/api/garages/{id}/repair-orders` | OR, rapport d'inspection, PDF |
-| `DashboardController` | `/api/garages/{id}/dashboard` | Statistiques, vue journée |
-| `GarageController` | `/api/garages` | Paramètres garage, logo, catalogue |
-| `FileUploadController` | `/api/upload` | Upload d'images (logo, photos inspection) |
-| `ClientPortalController` | `/api/client-portal` | Portail client (RDV, OR, devis, factures, rapports) |
-| `NotificationController` | `/api/garages/{id}/notifications` | Notifications push, journal e-mails |
-| `AdminController` | `/api/admin` | Administration plateforme (ADMIN uniquement) |
-| `PushSubscriptionController` | `/api/push` | Abonnement WebPush VAPID |
+| Contrôleur | Préfixe route | Module requis |
+|------------|---------------|---------------|
+| `AuthController` | `/auth` | — |
+| `PublicController` | `/public` | — |
+| `ClientController` | `/garages/{id}/clients` | — |
+| `VehicleController` | `/garages/{id}/vehicles` | — |
+| `AppointmentController` | `/garages/{id}/appointments` | BOOKING |
+| `QuoteController` | `/garages/{id}/quotes` | COMMERCIAL |
+| `InvoiceController` | `/garages/{id}/invoices` | COMMERCIAL |
+| `RepairOrderController` | `/garages/{id}/repair-orders` | COMMERCIAL |
+| `InspectionReportController` | `/garages/{id}/repair-orders/{id}/inspection` | COMMERCIAL |
+| `RepairOrderTemplateController` | `/garages/{id}/repair-order-templates` | COMMERCIAL |
+| `WorkshopCatalogController` | `/garages/{id}/catalog-items` | COMMERCIAL |
+| `VehicleReceptionController` | `/garages/{id}/vehicle-receptions` | — |
+| `DashboardController` | `/garages/{id}/dashboard` | — |
+| `GarageController` | `/garages` | — |
+| `ClientPortalController` | `/client-portal` | — |
+| `AdminController` | `/admin` | — (ADMIN only) |
 
 ### Statuts métier
 
 | Entité | Cycle de vie |
 |--------|-------------|
-| `Appointment` | `PENDING → CONFIRMED → COMPLETED / CANCELLED` |
+| `Appointment` | `PENDING → CONFIRMED → IN_PROGRESS → COMPLETED / CANCELLED` |
 | `Quote` | `DRAFT → SENT → ACCEPTED / REFUSED / EXPIRED / CANCELLED` |
-| `Invoice` | `DRAFT → SENT → PAID / PARTIALLY_PAID / CANCELLED` |
+| `Invoice` | `DRAFT → ISSUED → PAID / PARTIALLY_PAID / OVERDUE / CANCELLED` |
 | `RepairOrder` | `OPEN → IN_PROGRESS → WAITING_PARTS → COMPLETED / CANCELLED` |
 
 ### Migrations Liquibase
 
-Les migrations sont numérotées dans `back/src/main/resources/db/changelog/changes/` (001 → 034+). Chaque changement de schéma fait l'objet d'un fichier YAML distinct.
+49 migrations numérotées dans `back/src/main/resources/db/changelog/changes/` (001 → 049). Chaque changement de schéma fait l'objet d'un fichier YAML distinct, référencé dans `db.changelog-master.yaml`.
 
 ---
 
 ## API
 
-Conventions REST appliquées :
-
-- `GET` — lecture
-- `POST` — création (retourne `201 Created`)
-- `PUT` — mise à jour complète
-- `PATCH` — mise à jour partielle (archivage, changement de statut, acompte…)
-- `DELETE` — suppression (définitive pour ADMIN, logique pour les autres rôles)
-
-**Authentification :** `Authorization: Bearer <jwt>` sur toutes les routes sauf `/api/public/**`, `/api/auth/**` et `/api/client-portal/**` (ces dernières utilisent un token de portail).
+**Authentification :** `Authorization: Bearer <jwt>` sur toutes les routes sauf `/public/**` et `/auth/**`.
 
 **Codes de retour notables :**
 
 | Code | Cas |
 |------|-----|
-| `200` | Lecture, ou création si l'entité existait déjà (déduplication) |
-| `201` | Création réelle |
+| `200` | Lecture ou mise à jour |
+| `201` | Création |
 | `204` | Suppression |
-| `400` | Validation échouée (champs manquants ou invalides) |
-| `403` | Accès refusé (rôle insuffisant ou ressource d'un autre garage) |
+| `400` | Validation échouée |
+| `403` | Accès refusé (rôle insuffisant, module désactivé, ou ressource d'un autre atelier) |
 | `404` | Ressource introuvable |
+| `409` | Conflit (contrainte d'intégrité, modification concurrente) |
 | `429` | Rate limit dépassé |
 
-**Documentation interactive Swagger :**
-```
-http://localhost:8080/api/swagger-ui.html
-```
+**Documentation Swagger :** `http://localhost:8080/api/swagger-ui.html`
 
 ---
 
@@ -395,33 +426,37 @@ http://localhost:8080/api/swagger-ui.html
 
 | Rôle | Description |
 |------|-------------|
-| `ADMIN` | Accès total à la plateforme, suppression définitive, gestion de tous les garages |
-| `GARAGE_OWNER` | Gestion complète de son garage : clients, véhicules, OR, devis, factures, paramètres |
-| `MECHANIC` | Accès aux rendez-vous et ordres de réparation de son garage |
-| `CLIENT` | Accès à son portail self-service uniquement (via magic link, sans mot de passe) |
-
-### Règles d'archivage et de suppression
-
-| Action | Qui peut le faire |
-|--------|-------------------|
-| Archiver un client (soft-delete par garage) | `GARAGE_OWNER`, `MECHANIC` — uniquement pour leur propre vue, les autres garages du client ne sont pas affectés |
-| Archiver un véhicule | `GARAGE_OWNER`, `MECHANIC`, `CLIENT` (son propre véhicule) |
-| Restaurer un client/véhicule archivé | `GARAGE_OWNER`, `ADMIN` |
-| Supprimer définitivement un véhicule | `CLIENT` (depuis le portail), `ADMIN` |
-| Anonymiser un client (RGPD) | `GARAGE_OWNER` via demande, `CLIENT` via portail |
+| `ADMIN` | Supervision plateforme, gestion ateliers/modules, statistiques globales |
+| `GARAGE_OWNER` | Gestion complète de son atelier : clients, véhicules, OR, devis, factures, paramètres |
+| `MECHANIC` | Accès aux rendez-vous et ordres de réparation de son atelier |
+| `CLIENT` | Portail self-service uniquement (via magic link, sans mot de passe) |
 
 ---
 
-## Conformité RGPD
+## Conformité légale et RGPD
 
+### Conformité facturation française
+| Obligation | Implémentation |
+|------------|----------------|
+| Export FEC (art. L47 A-I LPF) | `GET /garages/{id}/exports/fec` — fichier pipe-delimited conforme DGFiP |
+| Mentions légales factures | Pénalités de retard, indemnité recouvrement 40€, escompte (L441-10), TVA intracommunautaire |
+| Mentions légales devis | Garantie conformité (L217-3), médiateur (L612-1), rétractation (L221-28) |
+| Mentions légales OR | Garantie 2 ans, restitution pièces (L224-70), médiateur consommation |
+| Numérotation séquentielle | Séquences atomiques per-garage (PostgreSQL `INSERT ON CONFLICT`) |
+| Conservation des factures | `@PreRemove` empêche la suppression physique (L123-22 Code de commerce) |
+
+### RGPD
 | Fonctionnalité | Implémentation |
 |----------------|----------------|
-| Consentement | Champ `gdprConsent` + `gdprConsentDate` sur `Client` |
-| Droit à l'oubli | `GdprService.anonymizeClient()` : nom → "Client Anonymisé", e-mail/téléphone effacés, véhicules supprimés, magic links supprimés, push subscriptions supprimées |
-| Conservation comptable | Devis, factures et OR sont conservés mais référencent le client anonymisé |
-| Opt-out e-mail | Champ `emailOptOut` + `unsubscribeToken` unique. Lien de désinscription dans chaque e-mail : `GET /public/unsubscribe?token=xxx` |
-| Archivage per-garage | Un garage ne peut archiver un client que pour sa propre vue (`client_archived_garages`) |
-| Portail client | Le client peut supprimer ses propres véhicules (`DELETE /client-portal/vehicles/{id}`) |
+| Consentement granulaire | 5 types : emails transactionnels, marketing, push, SMS, analytics + date/IP/user-agent |
+| Registre des consentements | Table `consent_history` + PDF téléchargeable |
+| Droit à l'oubli (Art. 17) | `GdprService.anonymizeClient()` : anonymisation complète, suppression fichiers |
+| Portabilité (Art. 20) | Export JSON des données personnelles depuis le portail client |
+| Retrait consentement (Art. 7) | Reset global des consentements depuis le portail |
+| Opt-out e-mail | Lien de désinscription dans chaque email |
+| Rétention automatique | Scheduler quotidien 01h30 : purge des données expirées |
+| Conservation comptable | Devis, factures et OR conservés avec client anonymisé |
+| Chiffrement au repos | AES-256-GCM sur VIN, plaques, IBAN, BIC |
 
 ---
 
@@ -434,12 +469,11 @@ http://localhost:8080/api/swagger-ui.html
 | `docs/PRESENTATION-CLIENT.html` | Présentation commerciale |
 | `docs/02-FICHE-FONCTIONNALITES.md` | Liste exhaustive des fonctionnalités |
 | `docs/03-SPECIFICATIONS-TECHNIQUES.md` | Spécifications techniques détaillées |
-| `docs/04-ROADMAP.md` | Feuille de route produit |
 | `CLAUDE.md` | Référence persistante pour les sessions de développement IA |
 
 ---
 
 ## Licence
 
-Projet privé — tous droits réservés.  
+Projet privé — tous droits réservés.
 Contact : Valentin BERTHO — valentin.bertho@gmail.com

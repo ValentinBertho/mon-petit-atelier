@@ -1,0 +1,126 @@
+databaseChangeLog:
+  - changeSet:
+      id: 048-create-vehicle-receptions
+      author: valentin
+      changes:
+        - createTable:
+            tableName: vehicle_receptions
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: garage_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_vehicle_receptions_garage
+                    references: garages(id)
+              - column:
+                  name: vehicle_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_vehicle_receptions_vehicle
+                    references: vehicles(id)
+              - column:
+                  name: client_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_vehicle_receptions_client
+                    references: clients(id)
+              - column:
+                  name: repair_order_id
+                  type: uuid
+                  constraints:
+                    nullable: true
+                    foreignKeyName: fk_vehicle_receptions_repair_order
+                    references: repair_orders(id)
+              - column:
+                  name: type
+                  type: varchar(10)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: mileage
+                  type: int
+              - column:
+                  name: fuel_level
+                  type: varchar(10)
+              - column:
+                  name: notes
+                  type: varchar(2000)
+              - column:
+                  name: performed_by
+                  type: varchar(255)
+              - column:
+                  name: performed_at
+                  type: timestamp
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: now()
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp
+                  defaultValueComputed: now()
+
+  - changeSet:
+      id: 048-create-vehicle-reception-items
+      author: valentin
+      changes:
+        - createTable:
+            tableName: vehicle_reception_items
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: reception_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_vehicle_reception_items_reception
+                    references: vehicle_receptions(id)
+              - column:
+                  name: category
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: label
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: notes
+                  type: varchar(500)
+              - column:
+                  name: photo_url
+                  type: varchar(500)
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: now()
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp
+                  defaultValueComputed: now()

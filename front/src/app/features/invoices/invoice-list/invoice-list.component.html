@@ -97,9 +97,14 @@
                       </span>
                     </td>
                     <td class="col-status">
-                      <app-badge [status]="inv.type === 'CREDIT_NOTE' ? 'CREDIT_NOTE' : inv.status">
-                        {{ inv.type === 'CREDIT_NOTE' ? 'Avoir' : getStatusLabel(inv.status) }}
-                      </app-badge>
+                      <span class="status-with-overdue">
+                        <app-badge [status]="inv.type === 'CREDIT_NOTE' ? 'CREDIT_NOTE' : inv.status">
+                          {{ inv.type === 'CREDIT_NOTE' ? 'Avoir' : getStatusLabel(inv.status) }}
+                        </app-badge>
+                        @if ((inv.status === 'ISSUED' || inv.status === 'OVERDUE') && getOverdueDays(inv) > 0) {
+                          <span class="overdue-badge">J+{{ getOverdueDays(inv) }}</span>
+                        }
+                      </span>
                     </td>
                     <td class="col-client">{{ inv.clientFullName }}</td>
                     <td class="col-date text-muted">{{ inv.issueDate | date:'dd/MM/yyyy' }}</td>
@@ -124,9 +129,14 @@
                   <span class="doc-number" [class.credit-note]="inv.type === 'CREDIT_NOTE'">
                     {{ inv.invoiceNumber || '— Brouillon' }}
                   </span>
-                  <app-badge [status]="inv.type === 'CREDIT_NOTE' ? 'CREDIT_NOTE' : inv.status">
-                    {{ inv.type === 'CREDIT_NOTE' ? 'Avoir' : getStatusLabel(inv.status) }}
-                  </app-badge>
+                  <span class="status-with-overdue">
+                    <app-badge [status]="inv.type === 'CREDIT_NOTE' ? 'CREDIT_NOTE' : inv.status">
+                      {{ inv.type === 'CREDIT_NOTE' ? 'Avoir' : getStatusLabel(inv.status) }}
+                    </app-badge>
+                    @if ((inv.status === 'ISSUED' || inv.status === 'OVERDUE') && getOverdueDays(inv) > 0) {
+                      <span class="overdue-badge">J+{{ getOverdueDays(inv) }}</span>
+                    }
+                  </span>
                 </div>
                 <div class="doc-card-client">{{ inv.clientFullName }}</div>
                 <div class="doc-card-meta">

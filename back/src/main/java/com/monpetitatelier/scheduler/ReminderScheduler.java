@@ -30,7 +30,7 @@ import java.util.UUID;
  * Schedule summary:
  *  07:55 — RDV H-2 reminder (every hour)
  *  08:00 — RDV J-1 reminder
- *  08:30 — Invoice unpaid reminders (J+3, J+7, J+14)
+ *  08:30 — Invoice unpaid reminders (J+3, J+7, J+14, J+30)
  *  09:00 — Quote expiration reminders (J-7, J-3, J-1)
  *  09:30 — Quote follow-up (J+2, J+5 after sent)
  *  10:00 — MOT/CT reminder
@@ -187,10 +187,10 @@ public class ReminderScheduler {
         }
     }
 
-    // ── Invoice unpaid reminders J+3 et J+14 (08:30) ────────────────────────
+    // ── Invoice unpaid reminders J+3, J+7, J+14, J+30 (08:30) ────────────────
     @Scheduled(cron = "0 30 8 * * *")
     public void sendInvoiceUnpaidReminders() {
-        int[] days = {3, 14}; // J+7 supprimé : peu de valeur ajoutée entre J+3 et J+14
+        int[] days = {3, 7, 14, 30};
         for (int d : days) {
             LocalDate sentOn = LocalDate.now().minusDays(d);
             List<Invoice> invoices = invoiceRepository.findUnpaidSentOn(sentOn);
@@ -198,9 +198,13 @@ public class ReminderScheduler {
                 try {
                     if (inv.getClient() == null || inv.getClient().getEmail() == null) continue;
                     AutomationSettings settings = getSettings(inv.getGarage().getId());
-                    boolean enabled = d == 3
-                            ? settings.isInvoiceUnpaidReminderJ3()
-                            : settings.isInvoiceUnpaidReminderJ14();
+                    boolean enabled = switch (d) {
+                        case 3 -> settings.isInvoiceUnpaidReminderJ3();
+                        case 7 -> settings.isInvoiceUnpaidReminderJ7();
+                        case 14 -> settings.isInvoiceUnpaidReminderJ14();
+                        case 30 -> settings.isInvoiceUnpaidReminderJ30();
+                        default -> false;
+                    };
                     if (!enabled) continue;
                     if (alreadySent("INVOICE_UNPAID_J" + d, "INVOICE", inv.getId())) continue;
 
