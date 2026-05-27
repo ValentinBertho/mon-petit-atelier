@@ -73,5 +73,12 @@ export class GarageService {
   downloadRgpdRegister(garageId: string): Observable<Blob> {
     return this.http.get(`${this.apiUrl}/garages/${garageId}/rgpd-register`, { responseType: 'blob' });
   }
+
+  exportFec(garageId: string, startDate: string, endDate: string): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/garages/${garageId}/exports/fec`, {
+      params: { startDate, endDate },
+      responseType: 'blob'
+    });
+  }
 }
 

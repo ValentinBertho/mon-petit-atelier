@@ -17,6 +17,7 @@ import { ToastContainerComponent } from './shared/components/toast/toast.compone
 import { CookieBannerComponent } from './shared/components/cookie-banner/cookie-banner.component';
 import { PwaInstallBannerComponent } from './shared/components/pwa-install-banner/pwa-install-banner.component';
 import { ConfirmDialogComponent } from './shared/components/confirm-dialog/confirm-dialog.component';
+import { CommandPaletteComponent } from './shared/components/command-palette/command-palette.component';
 import { interval, Subscription } from 'rxjs';
 import { NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
@@ -25,7 +26,7 @@ import { environment } from '../environments/environment';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterOutlet, RouterLink, RouterLinkActive, ToastContainerComponent, CookieBannerComponent, PwaInstallBannerComponent, ConfirmDialogComponent],
+  imports: [CommonModule, FormsModule, RouterOutlet, RouterLink, RouterLinkActive, ToastContainerComponent, CookieBannerComponent, PwaInstallBannerComponent, ConfirmDialogComponent, CommandPaletteComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
@@ -43,6 +44,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   isOnline$ = this.connectivityService.isOnline$;
   mobileSidebarOpen = false;
+  commandPaletteOpen = false;
   userDropdownOpen = false;
   notificationPanelOpen = false;
   unreadCount = 0;
@@ -202,6 +204,16 @@ export class AppComponent implements OnInit, OnDestroy {
     if (diffHours < 24) return `${diffHours}h`;
     if (diffDays === 1) return 'Hier';
     return date.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onKeyDown(event: KeyboardEvent): void {
+    if ((event.metaKey || event.ctrlKey) && event.key === 'k') {
+      event.preventDefault();
+      if (this.isLoggedIn && !this.isPublicRoute) {
+        this.commandPaletteOpen = !this.commandPaletteOpen;
+      }
+    }
   }
 
   @HostListener('document:click', ['$event'])
