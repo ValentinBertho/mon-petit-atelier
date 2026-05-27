@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -47,6 +47,12 @@ export class AdminGaragesComponent implements OnInit {
   garageModules: { module: string; enabled: boolean; enabledAt: string | null }[] = [];
   modulesLoading = false;
   showModulesPanel = false;
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.showModulesPanel) { this.closeModulesPanel(); return; }
+    if (this.showForm) { this.closeForm(); }
+  }
 
   ngOnInit(): void {
     this.loadGarages();

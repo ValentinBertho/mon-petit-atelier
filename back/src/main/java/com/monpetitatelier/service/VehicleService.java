@@ -167,11 +167,11 @@ public class VehicleService {
         // registrationNumber is encrypted at rest — DB-level LIKE/REPLACE queries run on ciphertext.
         // Load all non-archived vehicles for the garage (JPA decrypts via EncryptedStringConverter)
         // then filter in Java on the plaintext value.
-        String normalized = plate.toUpperCase().replaceAll("[\\-\\s]", "");
+        String normalized = plate.toUpperCase().replaceAll("[^A-Z0-9]", "");
         if (normalized.isBlank()) return List.of();
         return vehicleRepository.findByGarageId(garageId).stream()
                 .filter(v -> v.getRegistrationNumber() != null &&
-                        v.getRegistrationNumber().toUpperCase().replaceAll("[\\-\\s]", "").contains(normalized))
+                        v.getRegistrationNumber().toUpperCase().replaceAll("[^A-Z0-9]", "").contains(normalized))
                 .collect(java.util.stream.Collectors.toList());
     }
 

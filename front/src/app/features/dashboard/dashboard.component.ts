@@ -165,7 +165,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   searchByPlate(): void {
-    const plate = this.quickPlate.trim();
+    const plate = this.quickPlate.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
     if (!plate) return;
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
