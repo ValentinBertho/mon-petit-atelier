@@ -13,6 +13,7 @@ import com.monpetitatelier.entity.GarageService;
 import com.monpetitatelier.repository.EmailQueueRepository;
 import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.service.GarageManagementService;
+import com.monpetitatelier.service.GarageModuleService;
 import com.monpetitatelier.service.InspectionTemplateService;
 import com.monpetitatelier.service.PdfGeneratorService;
 import jakarta.validation.Valid;
@@ -34,6 +35,7 @@ import java.util.stream.Collectors;
 public class GarageController {
 
     private final GarageManagementService garageManagementService;
+    private final GarageModuleService garageModuleService;
     private final InspectionTemplateService inspectionTemplateService;
     private final EmailQueueRepository emailQueueRepository;
     private final GarageRepository garageRepository;
@@ -179,6 +181,8 @@ public class GarageController {
                 .legalForm(garage.getLegalForm())
                 .onboardingCompleted(garage.isOnboardingCompleted())
                 .createdAt(garage.getCreatedAt())
+                .activeModules(garageModuleService.getEnabledModules(garage.getId()).stream()
+                        .map(Enum::name).toList())
                 .build();
     }
 

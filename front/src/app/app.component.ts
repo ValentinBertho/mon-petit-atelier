@@ -5,6 +5,7 @@ import { RouterOutlet, RouterLink, RouterLinkActive, Router } from '@angular/rou
 import { HttpClient } from '@angular/common/http';
 import { SwUpdate } from '@angular/service-worker';
 import { AuthService } from './core/services/auth.service';
+import { ModuleService } from './core/services/module.service';
 import { NotificationService } from './core/services/notification.service';
 import { PushNotificationService } from './core/services/push-notification.service';
 import { MechanicService } from './core/services/mechanic.service';
@@ -30,6 +31,7 @@ import { environment } from '../environments/environment';
 })
 export class AppComponent implements OnInit, OnDestroy {
   authService = inject(AuthService);
+  moduleService = inject(ModuleService);
   private router = inject(Router);
   private http = inject(HttpClient);
   private swUpdate = inject(SwUpdate);

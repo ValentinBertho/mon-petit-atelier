@@ -80,7 +80,7 @@
             <div class="garage-meta">
               <div class="meta-item">
                 <span class="meta-label">Type:</span>
-                <span class="meta-value">{{ garage.garageType }}</span>
+                <span class="meta-value">{{ getGarageTypeLabel(garage.garageType) }}</span>
               </div>
               <div class="meta-item">
                 <span class="meta-label">Plan:</span>
@@ -93,6 +93,15 @@
             </div>
 
             <div class="garage-card-actions">
+              <button class="btn btn-sm btn-primary" (click)="openModulesPanel(garage)">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="7" height="7" rx="1"/>
+                  <rect x="14" y="3" width="7" height="7" rx="1"/>
+                  <rect x="3" y="14" width="7" height="7" rx="1"/>
+                  <rect x="14" y="14" width="7" height="7" rx="1"/>
+                </svg>
+                Modules
+              </button>
               <button class="btn btn-sm btn-secondary" (click)="openForm(garage)">
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
@@ -191,8 +200,10 @@
           <div class="form-group">
             <label for="garageType">Type de garage</label>
             <select id="garageType" class="form-control" [(ngModel)]="garageForm.garageType" name="garageType">
-              <option value="AUTO">Auto</option>
-              <option value="CYCLE">Cycle</option>
+              <option value="AUTO">Automobile</option>
+              <option value="MOTO">Moto</option>
+              <option value="CYCLE">Cycle / Vélo</option>
+              <option value="MULTI">Multi-activité</option>
             </select>
           </div>
 
@@ -218,6 +229,59 @@
           </button>
         </div>
       </form>
+    </app-card>
+  </div>
+}
+
+<!-- Modules Panel -->
+@if (showModulesPanel && moduleGarage) {
+  <div class="modal-overlay" (click)="closeModulesPanel()">
+    <app-card class="modal-content modules-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Modules — {{ moduleGarage.name }}</h2>
+        <button class="btn btn-ghost btn-icon btn-sm" (click)="closeModulesPanel()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modules-intro">
+        <p>Activez ou désactivez les briques fonctionnelles pour cet atelier. Les modules désactivés masquent les fonctionnalités correspondantes dans l'interface.</p>
+      </div>
+
+      @if (modulesLoading) {
+        <app-spinner [center]="true" message="Chargement..."></app-spinner>
+      } @else {
+        <div class="modules-list">
+          @for (mod of garageModules; track mod.module) {
+            <div class="module-card" [class.module-enabled]="mod.enabled">
+              <div class="module-info">
+                <div class="module-header">
+                  <span class="module-icon">{{ mod.module === 'BOOKING' ? '📅' : '📄' }}</span>
+                  <div>
+                    <h3 class="module-name">{{ getModuleLabel(mod.module) }}</h3>
+                    <p class="module-desc">{{ getModuleDescription(mod.module) }}</p>
+                  </div>
+                </div>
+              </div>
+              <label class="module-toggle">
+                <input
+                  type="checkbox"
+                  [checked]="mod.enabled"
+                  (change)="toggleModule(mod.module, !mod.enabled)"
+                />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          }
+        </div>
+      }
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeModulesPanel()">Fermer</button>
+      </div>
     </app-card>
   </div>
 }

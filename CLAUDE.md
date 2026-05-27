@@ -186,13 +186,30 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (mai 2026 — v0.35.0 / frontend 1.36.0)
+### État actuel (mai 2026 — v0.36.0 / frontend 1.37.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- 45 migrations Liquibase appliquées (001 → 045)
+- 46 migrations Liquibase appliquées (001 → 046)
 - Toutes les fonctionnalités core implémentées
 
 ### Dernières évolutions significatives
+
+- **Système de modules (briques) SaaS** (v0.36.0 / frontend 1.37.0) :
+  - ARCH : Table `garage_modules` (migration 046) — chaque garage a des modules activables indépendamment
+  - ARCH : Enum `GarageModule` : `BOOKING` (agenda, RDV en ligne, vue journée) et `COMMERCIAL` (devis, OR, factures, catalogue, templates)
+  - ARCH : Annotation `@RequiresModule` + `ModuleAccessInterceptor` — vérifie que le module est actif avant d'autoriser l'accès aux endpoints. Retourne HTTP 403 si module désactivé
+  - ARCH : Controllers annotés : `AppointmentController` → BOOKING ; `QuoteController`, `InvoiceController`, `RepairOrderController`, `InspectionReportController`, `RepairOrderTemplateController`, `WorkshopCatalogController` → COMMERCIAL
+  - BACK : `GarageModuleService` — gestion des modules (toggle, initialisation, vérification)
+  - BACK : `AuthResponse` et `GarageResponse` incluent `activeModules` (liste des modules actifs)
+  - BACK : Endpoints admin `GET /admin/garages/{id}/modules` et `PATCH /admin/garages/{id}/modules/{module}` pour la gestion par garage
+  - BACK : Initialisation automatique de tous les modules lors de la création d'un garage (admin ou approbation de demande)
+  - BACK : Seed migration — tous les garages existants reçoivent les 2 modules actifs (rétrocompatibilité)
+  - FRONT : `ModuleService` — expose `hasBooking` / `hasCommercial`, charge les modules depuis `AuthResponse`
+  - FRONT : Sidebar et bottom nav adaptatives — masquent les items selon les modules actifs
+  - FRONT : Dashboard adaptatif — KPI et actions rapides conditionnés par module
+  - FRONT : Paramètres — onglets Documents/Disponibilités masqués si module correspondant inactif
+  - FRONT : Admin garages — panneau "Modules" avec toggles visuels par garage, labels et descriptions françaises
+  - ENUM : `GarageType` enrichi avec `MOTO` (AUTO, MOTO, CYCLE, MULTI) — préparation Phase 2 multi-type ateliers
 
 - **Layout 2 colonnes sur les fiches détail** (v0.34.0 / frontend 1.35.0) :
   - UX : `repair-order-detail` — grille 65/35 sur desktop (≥960px) : colonne principale (lignes OR, rapport d'inspection, notes) + sidebar (véhicule/client, km, liens documents, actions). En-tête full-width avec numéro OR + client + statut

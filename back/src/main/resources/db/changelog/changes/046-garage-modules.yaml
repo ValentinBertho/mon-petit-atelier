@@ -1,0 +1,74 @@
+databaseChangeLog:
+  - changeSet:
+      id: 046-create-garage-modules
+      author: valentin
+      changes:
+        - createTable:
+            tableName: garage_modules
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: garage_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_garage_modules_garage
+                    references: garages(id)
+              - column:
+                  name: module
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: enabled
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: enabled_at
+                  type: timestamp
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: now()
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp
+                  defaultValueComputed: now()
+                  constraints:
+                    nullable: false
+        - addUniqueConstraint:
+            tableName: garage_modules
+            columnNames: garage_id, module
+            constraintName: uq_garage_modules_garage_module
+
+  - changeSet:
+      id: 046-seed-existing-garages-modules
+      author: valentin
+      comment: Seed all existing garages with both modules enabled (backward compatibility)
+      changes:
+        - sql:
+            sql: >
+              INSERT INTO garage_modules (id, garage_id, module, enabled, enabled_at, created_at, updated_at)
+              SELECT gen_random_uuid(), g.id, 'BOOKING', true, now(), now(), now()
+              FROM garages g
+              WHERE NOT EXISTS (
+                SELECT 1 FROM garage_modules gm WHERE gm.garage_id = g.id AND gm.module = 'BOOKING'
+              );
+        - sql:
+            sql: >
+              INSERT INTO garage_modules (id, garage_id, module, enabled, enabled_at, created_at, updated_at)
+              SELECT gen_random_uuid(), g.id, 'COMMERCIAL', true, now(), now(), now()
+              FROM garages g
+              WHERE NOT EXISTS (
+                SELECT 1 FROM garage_modules gm WHERE gm.garage_id = g.id AND gm.module = 'COMMERCIAL'
+              );

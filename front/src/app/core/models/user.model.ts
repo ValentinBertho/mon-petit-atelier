@@ -32,4 +32,5 @@ export interface AuthResponse {
   garageId: string;
   clientId: string;
   redirectUrl?: string;
+  activeModules?: string[];
 }

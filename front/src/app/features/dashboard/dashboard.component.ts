@@ -5,6 +5,7 @@ import { RouterLink, Router } from '@angular/router';
 import { DashboardService, DayOverview, DayOverviewAppointment, DayOverviewRepairOrder } from '../../core/services/dashboard.service';
 import { AuthService } from '../../core/services/auth.service';
 import { GarageService } from '../../core/services/garage.service';
+import { ModuleService } from '../../core/services/module.service';
 import { VehicleService } from '../../core/services/vehicle.service';
 import { AppointmentService } from '../../core/services/appointment.service';
 import { DashboardStats } from '../../core/models/dashboard.model';
@@ -25,6 +26,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private dashboardService = inject(DashboardService);
   private authService = inject(AuthService);
   private garageService = inject(GarageService);
+  moduleService = inject(ModuleService);
   private reminderService = inject(ReminderService);
   private appointmentService = inject(AppointmentService);
   private vehicleService = inject(VehicleService);

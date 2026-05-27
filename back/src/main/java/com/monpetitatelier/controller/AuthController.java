@@ -9,8 +9,10 @@ import com.monpetitatelier.entity.VerificationToken;
 import com.monpetitatelier.entity.enums.UserRole;
 import com.monpetitatelier.repository.ClientRepository;
 import com.monpetitatelier.security.JwtTokenProvider;
+import com.monpetitatelier.entity.enums.GarageModule;
 import com.monpetitatelier.service.AuditLogService;
 import com.monpetitatelier.service.AuthService;
+import com.monpetitatelier.service.GarageModuleService;
 import com.monpetitatelier.service.SseTokenService;
 import com.monpetitatelier.service.TokenBlacklistService;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -42,6 +44,7 @@ public class AuthController {
     private final TokenBlacklistService tokenBlacklistService;
     private final SseTokenService sseTokenService;
     private final UserDetailsService userDetailsService;
+    private final GarageModuleService garageModuleService;
 
     @PostMapping("/register")
     public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
@@ -67,6 +70,7 @@ public class AuthController {
                 .role(user.getRole().name())
                 .garageId(user.getGarage() != null ? user.getGarage().getId() : null)
                 .clientId(resolveClientId(user))
+                .activeModules(resolveActiveModules(user))
                 .build();
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -109,6 +113,7 @@ public class AuthController {
                     .role(user.getRole().name())
                     .garageId(user.getGarage() != null ? user.getGarage().getId() : null)
                     .clientId(resolveClientId(user))
+                    .activeModules(resolveActiveModules(user))
                     .build();
 
             return ResponseEntity.ok(response);
@@ -130,6 +135,7 @@ public class AuthController {
                 .role(user.getRole().name())
                 .garageId(user.getGarage() != null ? user.getGarage().getId() : null)
                 .clientId(resolveClientId(user))
+                .activeModules(resolveActiveModules(user))
                 .build();
 
         return ResponseEntity.ok(response);
@@ -361,5 +367,14 @@ public class AuthController {
                     .orElse(null);
         }
         return null;
+    }
+
+    private List<String> resolveActiveModules(User user) {
+        if (user.getGarage() == null) {
+            return List.of();
+        }
+        return garageModuleService.getEnabledModules(user.getGarage().getId()).stream()
+                .map(GarageModule::name)
+                .toList();
     }
 }

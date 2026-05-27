@@ -16,6 +16,8 @@ import com.monpetitatelier.entity.enums.QuoteStatus;
 import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.AppointmentRepository;
 import com.monpetitatelier.repository.InvoiceRepository;
+import com.monpetitatelier.entity.enums.GarageModule;
+import com.monpetitatelier.security.RequiresModule;
 import com.monpetitatelier.service.ClientService;
 import com.monpetitatelier.service.EmailService;
 import com.monpetitatelier.service.GarageManagementService;
@@ -51,6 +53,7 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 @Slf4j
 @PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
+@RequiresModule(GarageModule.COMMERCIAL)
 public class QuoteController {
 
     private final QuoteService quoteService;

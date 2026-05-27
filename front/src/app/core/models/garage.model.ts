@@ -27,6 +27,7 @@ export interface Garage {
   certifications?: string;
   legalForm?: string;
   onboardingCompleted: boolean;
+  activeModules?: string[];
   createdAt: string;
 }
 

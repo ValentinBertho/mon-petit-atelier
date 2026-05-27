@@ -41,6 +41,7 @@
         <span class="nav-label">Tableau de bord</span>
       </a>
 
+      @if (moduleService.hasBooking) {
       <a class="nav-item" routerLink="/jour" routerLinkActive="active" (click)="closeMobileSidebar()">
         <span class="nav-icon">
           <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="14" x2="8" y2="18"/><line x1="12" y1="14" x2="12" y2="18"/><line x1="16" y1="14" x2="16" y2="18"/></svg>
@@ -54,6 +55,7 @@
         </span>
         <span class="nav-label">Rendez-vous</span>
       </a>
+      }
 
       <a class="nav-item" routerLink="/clients" routerLinkActive="active" (click)="closeMobileSidebar()">
         <span class="nav-icon">
@@ -69,6 +71,7 @@
         <span class="nav-label">V&#233;hicules</span>
       </a>
 
+      @if (moduleService.hasCommercial) {
       <div class="nav-section-label">Documents</div>
 
       <a class="nav-item" routerLink="/repair-orders" routerLinkActive="active" (click)="closeMobileSidebar()">
@@ -91,6 +94,7 @@
         </span>
         <span class="nav-label">Factures</span>
       </a>
+      }
       }
 
       @if (currentUser?.role === 'GARAGE_OWNER') {
@@ -318,6 +322,7 @@
       <span class="bn-label">Accueil</span>
     </a>
 
+    @if (moduleService.hasBooking) {
     <a class="bn-item" routerLink="/appointments" routerLinkActive="bn-active"
        (click)="closeMobileSidebar()">
       <span class="bn-icon-wrap">
@@ -340,6 +345,7 @@
       </span>
       <span class="bn-label">Ma journée</span>
     </a>
+    }
 
     <button class="bn-item" (click)="toggleMobileSidebar()">
       <span class="bn-icon-wrap bn-menu-wrap">

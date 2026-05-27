@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { QRCodeModule } from 'angularx-qrcode';
 import { GarageService } from '../../../core/services/garage.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { ModuleService } from '../../../core/services/module.service';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { FileUploadService } from '../../../core/services/file-upload.service';
 import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
@@ -34,6 +35,7 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private garageService = inject(GarageService);
   private authService = inject(AuthService);
+  moduleService = inject(ModuleService);
   private toastService = inject(ToastService);
   private fileUploadService = inject(FileUploadService);
   private confirmService = inject(ConfirmDialogService);

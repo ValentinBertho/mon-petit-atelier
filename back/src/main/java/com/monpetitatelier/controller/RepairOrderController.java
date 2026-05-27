@@ -6,7 +6,9 @@ import com.monpetitatelier.dto.request.StatusUpdateRequest;
 import com.monpetitatelier.dto.response.RepairOrderLineResponse;
 import com.monpetitatelier.dto.response.RepairOrderResponse;
 import com.monpetitatelier.entity.*;
+import com.monpetitatelier.entity.enums.GarageModule;
 import com.monpetitatelier.entity.enums.RepairOrderStatus;
+import com.monpetitatelier.security.RequiresModule;
 import com.monpetitatelier.repository.InvoiceRepository;
 import com.monpetitatelier.repository.QuoteRepository;
 import com.monpetitatelier.service.AppointmentService;
@@ -42,6 +44,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 @PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
+@RequiresModule(GarageModule.COMMERCIAL)
 public class RepairOrderController {
 
     private final RepairOrderService repairOrderService;

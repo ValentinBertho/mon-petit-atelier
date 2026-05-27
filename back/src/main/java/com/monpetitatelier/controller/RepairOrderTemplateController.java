@@ -1,5 +1,7 @@
 package com.monpetitatelier.controller;
 
+import com.monpetitatelier.entity.enums.GarageModule;
+import com.monpetitatelier.security.RequiresModule;
 import com.monpetitatelier.dto.request.RepairOrderTemplateRequest;
 import com.monpetitatelier.dto.response.RepairOrderTemplateLineResponse;
 import com.monpetitatelier.dto.response.RepairOrderTemplateResponse;
@@ -22,6 +24,7 @@ import java.util.stream.Collectors;
 @RequestMapping("/garages/{garageId}/repair-order-templates")
 @RequiredArgsConstructor
 @PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
+@RequiresModule(GarageModule.COMMERCIAL)
 public class RepairOrderTemplateController {
 
     private final RepairOrderTemplateService templateService;

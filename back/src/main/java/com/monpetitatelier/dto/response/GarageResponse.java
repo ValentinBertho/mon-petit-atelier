@@ -67,4 +67,6 @@ public class GarageResponse {
     private String certifications;
 
     private String legalForm;
+
+    private List<String> activeModules;
 }

@@ -2,6 +2,8 @@ package com.monpetitatelier.controller;
 
 import com.monpetitatelier.dto.request.InspectionReportRequest;
 import com.monpetitatelier.dto.response.InspectionReportResponse;
+import com.monpetitatelier.entity.enums.GarageModule;
+import com.monpetitatelier.security.RequiresModule;
 import com.monpetitatelier.service.InspectionReportService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +21,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 @PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
+@RequiresModule(GarageModule.COMMERCIAL)
 public class InspectionReportController {
 
     private final InspectionReportService inspectionReportService;

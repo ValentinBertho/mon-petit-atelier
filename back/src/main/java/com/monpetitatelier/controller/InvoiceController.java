@@ -25,6 +25,8 @@ import com.monpetitatelier.service.RepairOrderService;
 import com.monpetitatelier.service.QuoteService;
 import com.monpetitatelier.service.VehicleService;
 import com.monpetitatelier.service.NotificationTriggerService;
+import com.monpetitatelier.entity.enums.GarageModule;
+import com.monpetitatelier.security.RequiresModule;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -51,6 +53,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 @PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
+@RequiresModule(GarageModule.COMMERCIAL)
 public class InvoiceController {
 
     private final InvoiceService invoiceService;
