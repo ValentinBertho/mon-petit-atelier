@@ -153,4 +153,18 @@ export class ClientPortalService {
   cancelAppointment(appointmentId: string, reason?: string): Observable<any> {
     return this.http.post<any>(`${this.apiUrl}/appointments/${appointmentId}/cancel`, { reason });
   }
+
+  getMyReceptions(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/vehicle-receptions`);
+  }
+
+  getMyReception(id: string): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/vehicle-receptions/${id}`);
+  }
+
+  downloadReceptionPdf(id: string): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/vehicle-receptions/${id}/pdf`, {
+      responseType: 'blob'
+    });
+  }
 }

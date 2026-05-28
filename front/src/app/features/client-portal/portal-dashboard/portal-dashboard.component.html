@@ -66,6 +66,10 @@
         <span class="cp-stat-number">{{ dashboard.invoiceCount }}</span>
         <span class="cp-stat-label">Facture(s)</span>
       </a>
+      <a routerLink="/mon-espace/receptions" class="cp-stat-tile">
+        <span class="cp-stat-number">{{ dashboard.receptionCount || 0 }}</span>
+        <span class="cp-stat-label">PV de réception</span>
+      </a>
     </div>
   </div>
 

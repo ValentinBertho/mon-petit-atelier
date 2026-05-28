@@ -124,6 +124,57 @@
       </a>
     }
 
+    <!-- ═══ PV de réception ═══ -->
+    <div class="receptions-section">
+      <div class="receptions-header">
+        <h2 class="logbook-title">PV de réception</h2>
+        @if (vehicle.clientId) {
+          <a [routerLink]="['/vehicles', vehicle.id, 'reception']" class="btn btn-ghost btn-sm">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Nouveau PV
+          </a>
+        }
+      </div>
+
+      @if (loadingReceptions) {
+        <app-spinner [center]="true" message="Chargement..."></app-spinner>
+      }
+
+      @if (!loadingReceptions) {
+        @if (receptions.length > 0) {
+          <div class="receptions-list">
+            @for (rec of receptions; track rec.id) {
+              <a [routerLink]="['/vehicles', vehicle.id, 'reception', rec.id]" class="reception-row">
+                <span class="reception-badge" [class.badge-entry]="rec.type === 'ENTRY'" [class.badge-exit]="rec.type === 'EXIT'">
+                  {{ rec.type === 'ENTRY' ? 'ENTRÉE' : 'SORTIE' }}
+                </span>
+                <div class="reception-meta">
+                  <div class="reception-date">{{ formatReceptionDate(rec.createdAt) }}</div>
+                  @if (rec.performedBy) {
+                    <div class="reception-sub">Par {{ rec.performedBy }}</div>
+                  }
+                </div>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ink-3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </a>
+            }
+          </div>
+        } @else {
+          <div class="receptions-empty">
+            <p>Aucun PV de réception pour ce véhicule.</p>
+            @if (vehicle.clientId) {
+              <a [routerLink]="['/vehicles', vehicle.id, 'reception']" class="btn btn-primary btn-sm">
+                Créer un PV de réception
+              </a>
+            }
+          </div>
+        }
+      }
+    </div>
+
     <!-- ═══ Carnet d'entretien ═══ -->
     <div class="logbook-header">
       <h2 class="logbook-title">Carnet d'entretien</h2>

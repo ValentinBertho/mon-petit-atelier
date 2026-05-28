@@ -418,6 +418,9 @@
     <div class="cal-so-actions">
       <a [routerLink]="['/appointments', selectedAppointment.id]" class="btn btn-primary btn-sm">Voir la fiche</a>
       <a [routerLink]="['/appointments', selectedAppointment.id, 'edit']" class="btn btn-ghost btn-sm">Modifier</a>
+      @if (canCreateReception(selectedAppointment.status) && selectedAppointment.vehicleId) {
+        <button type="button" class="btn btn-ghost btn-sm" (click)="goToCreateReception()">Faire un PV d'entrée</button>
+      }
     </div>
   </div>
 </div>
@@ -535,12 +538,15 @@
     </div>
 
     <!-- Footer actions -->
-    @if (getAvailableActions(selectedAppointment.status).length > 0) {
+    @if (getAvailableActions(selectedAppointment.status).length > 0 || (canCreateReception(selectedAppointment.status) && selectedAppointment.vehicleId)) {
       <div class="appt-modal-footer">
         @for (act of getAvailableActions(selectedAppointment.status); track act.action) {
           <button [class]="act.btnClass" (click)="updateStatus(selectedAppointment!.id, act.action)">
             {{ act.label }}
           </button>
+        }
+        @if (canCreateReception(selectedAppointment.status) && selectedAppointment.vehicleId) {
+          <button class="btn btn-ghost btn-sm" type="button" (click)="goToCreateReception()">Faire un PV d'entrée</button>
         }
       </div>
     }

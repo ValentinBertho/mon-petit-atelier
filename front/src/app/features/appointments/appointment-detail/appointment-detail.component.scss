@@ -785,3 +785,74 @@ details[open] .apdt-chevron { transform: rotate(180deg); }
   .apdt-hero-car { display: none; }
   .apdt-hero-vehicle { font-size: 1.5rem; }
 }
+
+// ── PV de réception ───────────────────────────────────────────────────────────
+
+.apdt-reception-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.apdt-reception-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.apdt-reception-btn {
+  background: transparent;
+  border: 1px solid var(--line, #E5E7EB);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  &:hover { background: var(--paper-sunk, #f3f4f6); color: var(--ink, #111827); }
+}
+
+.apdt-reception-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.apdt-reception-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--ink-2);
+  text-decoration: none;
+  transition: background 0.15s;
+  &:hover { background: var(--paper-sunk, #f3f4f6); }
+}
+
+.apdt-reception-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.apdt-reception-badge--entry { background: #DBEAFE; color: #1E40AF; }
+.apdt-reception-badge--exit { background: #DCFCE7; color: #15803D; }
+
+.apdt-reception-date { font-weight: 500; }
+.apdt-reception-by { color: var(--ink-3); }
+
+.apdt-reception-empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-3);
+}

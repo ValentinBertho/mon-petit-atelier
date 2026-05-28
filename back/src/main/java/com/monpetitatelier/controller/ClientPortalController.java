@@ -44,6 +44,8 @@ public class ClientPortalController {
     private final GarageRepository garageRepository;
     private final AppointmentMessageRepository appointmentMessageRepository;
     private final com.monpetitatelier.repository.InspectionReportRepository inspectionReportRepository;
+    private final VehicleReceptionRepository vehicleReceptionRepository;
+    private final VehicleReceptionService vehicleReceptionService;
     private final AppointmentMessageService messageService;
     private final PdfGeneratorService pdfGeneratorService;
     private final PasswordEncoder passwordEncoder;
@@ -372,6 +374,7 @@ public class ClientPortalController {
                 client.getId(), org.springframework.data.domain.PageRequest.of(0, 200));
         List<RepairOrder> orders = repairOrderRepository.findByClientId(client.getId());
         List<Invoice> invoices = invoiceRepository.findByClientId(client.getId());
+        List<VehicleReception> receptions = vehicleReceptionRepository.findByClientId(client.getId());
 
         // Upcoming appointments
         List<Map<String, Object>> upcomingAppointments = appointments.stream()
@@ -420,6 +423,7 @@ public class ClientPortalController {
         dashboard.put("appointmentCount", appointments.size());
         dashboard.put("repairOrderCount", orders.size());
         dashboard.put("invoiceCount", invoices.size());
+        dashboard.put("receptionCount", receptions.size());
         dashboard.put("upcomingAppointments", upcomingAppointments);
         dashboard.put("activeRepairOrders", activeOrders);
         dashboard.put("unpaidInvoices", unpaidInvoices);
@@ -890,6 +894,49 @@ public class ClientPortalController {
         return ResponseEntity.ok()
                 .headers(headers)
                 .body(pdfBytes);
+    }
+
+    // ========== VEHICLE RECEPTIONS (PV de réception) ==========
+
+    @GetMapping("/vehicle-receptions")
+    public ResponseEntity<List<com.monpetitatelier.dto.response.VehicleReceptionResponse>> getMyReceptions(
+            @AuthenticationPrincipal UserPrincipal principal) {
+        Client client = getClientByUser(principal);
+        return ResponseEntity.ok(vehicleReceptionService.getByClient(client.getId()));
+    }
+
+    @GetMapping("/vehicle-receptions/{id}")
+    public ResponseEntity<com.monpetitatelier.dto.response.VehicleReceptionResponse> getMyReception(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable UUID id) {
+        Client client = getClientByUser(principal);
+        VehicleReception reception = vehicleReceptionRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("VehicleReception", "id", id));
+
+        if (!reception.getClient().getId().equals(client.getId())) {
+            throw new ResourceNotFoundException("VehicleReception", "id", id);
+        }
+        return ResponseEntity.ok(vehicleReceptionService.toResponseDto(reception));
+    }
+
+    @GetMapping(value = "/vehicle-receptions/{id}/pdf", produces = org.springframework.http.MediaType.APPLICATION_PDF_VALUE)
+    public ResponseEntity<byte[]> downloadMyReceptionPdf(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable UUID id) {
+        Client client = getClientByUser(principal);
+        VehicleReception reception = vehicleReceptionRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("VehicleReception", "id", id));
+
+        if (!reception.getClient().getId().equals(client.getId())) {
+            throw new ResourceNotFoundException("VehicleReception", "id", id);
+        }
+
+        byte[] pdf = pdfGeneratorService.generateVehicleReceptionPdf(reception);
+        org.springframework.http.HttpHeaders headers = new org.springframework.http.HttpHeaders();
+        headers.setContentType(org.springframework.http.MediaType.APPLICATION_PDF);
+        headers.setContentDispositionFormData("inline", "PV-reception.pdf");
+        headers.setCacheControl("must-revalidate, post-check=0, pre-check=0");
+        return ResponseEntity.ok().headers(headers).body(pdf);
     }
 
     // ========== APPOINTMENT CANCELLATION ==========

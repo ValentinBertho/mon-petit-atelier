@@ -186,13 +186,20 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (mai 2026 — v0.38.0 / frontend 1.39.0)
+### État actuel (mai 2026 — v0.40.0 / frontend 1.41.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - 49 migrations Liquibase appliquées (001 → 049)
 - Toutes les fonctionnalités core implémentées
 
 ### Dernières évolutions significatives
+
+- **PV de réception intégré au workflow OR et RDV** (v0.40.0 / frontend 1.41.0) :
+  - FRONT : Section "PV de réception" discrète sur la fiche OR (en haut de la colonne principale, avant les lignes) — liste les PV liés (badges ENTRÉE/SORTIE, date, opérateur) avec boutons "+ Entrée" / "+ Sortie" (Sortie uniquement si OR `IN_PROGRESS` ou `COMPLETED`). CTA inline "Aucun PV de réception · Faire un PV d'entrée" si aucun PV
+  - FRONT : Section "PV de réception" sur la fiche RDV (colonne principale, après les documents liés) — affiche les PV du véhicule créés à ±1 jour du RDV, avec bouton "+ Entrée" qui propage `repairOrderId` si le RDV a un OR lié
+  - FRONT : Bouton "Faire un PV d'entrée" dans le slideover (desktop) et le modal détail (mobile) de l'agenda RDV — visible uniquement si statut `CONFIRMED` ou `IN_PROGRESS`, propage `repairOrderId` si présent
+  - FRONT : `vehicle-reception.component` lit désormais le queryParam `type` (`ENTRY`/`EXIT`) pour pré-sélectionner le type. Après soumission : redirection vers la fiche OR si `repairOrderId` était fourni, sinon vers la fiche véhicule. Toast "PV enregistré"
+  - Réutilise les endpoints existants : `GET /garages/{id}/vehicle-receptions/repair-order/{orId}`, `GET .../vehicle/{vehicleId}`, `POST .../vehicle-receptions` — aucune modification backend
 
 - **Capacité multi-créneaux exposée dans les paramètres de disponibilité** (v0.38.0 / frontend 1.39.0) :
   - BACK : `AvailabilityRequest` et `AvailabilityResponse` exposent désormais `maxConcurrentAppointments` (validation `@Min(1) @Max(20)`)

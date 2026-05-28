@@ -213,6 +213,35 @@
         </div>
       }
 
+      <!-- PV de réception -->
+      @if (appointment.vehicleId) {
+        <div class="apdt-card apdt-reception-card">
+          <div class="apdt-reception-head">
+            <span class="apdt-card-title">PV de réception</span>
+            <button class="apdt-reception-btn" (click)="goToCreateReception('ENTRY')" type="button">+ Entrée</button>
+          </div>
+          @if (receptions.length > 0) {
+            <div class="apdt-reception-list">
+              @for (rec of receptions; track rec.id) {
+                <a [routerLink]="['/vehicles', appointment.vehicleId, 'reception', rec.id]" class="apdt-reception-row">
+                  <span class="apdt-reception-badge"
+                        [class.apdt-reception-badge--entry]="rec.type === 'ENTRY'"
+                        [class.apdt-reception-badge--exit]="rec.type === 'EXIT'">
+                    {{ getReceptionLabel(rec.type) }}
+                  </span>
+                  <span class="apdt-reception-date">{{ rec.createdAt | date:'dd/MM HH:mm' }}</span>
+                  @if (rec.performedBy) {
+                    <span class="apdt-reception-by">· {{ rec.performedBy }}</span>
+                  }
+                </a>
+              }
+            </div>
+          } @else {
+            <p class="apdt-reception-empty">Aucun PV pour ce RDV.</p>
+          }
+        </div>
+      }
+
       <!-- Notes internes -->
       @if (appointment.id) {
         <app-internal-notes entityType="APPOINTMENT" [entityId]="appointment.id"></app-internal-notes>

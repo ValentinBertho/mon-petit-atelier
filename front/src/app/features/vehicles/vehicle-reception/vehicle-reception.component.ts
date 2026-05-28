@@ -997,6 +997,10 @@ export class VehicleReceptionComponent implements OnInit {
   ngOnInit(): void {
     this.vehicleId = this.route.snapshot.paramMap.get('id') || '';
     this.repairOrderId = this.route.snapshot.queryParamMap.get('repairOrderId');
+    const typeParam = this.route.snapshot.queryParamMap.get('type');
+    if (typeParam === 'ENTRY' || typeParam === 'EXIT') {
+      this.receptionType = typeParam;
+    }
     this.garageId = this.authService.getGarageId() || '';
 
     const user = this.authService.getCurrentUser();
@@ -1174,8 +1178,12 @@ export class VehicleReceptionComponent implements OnInit {
 
     this.receptionService.create(this.garageId, payload).subscribe({
       next: () => {
-        this.toast.success('PV de réception enregistré.');
-        this.router.navigate(['/vehicles', this.vehicleId]);
+        this.toast.success('PV enregistré');
+        if (this.repairOrderId) {
+          this.router.navigate(['/repair-orders', this.repairOrderId]);
+        } else {
+          this.router.navigate(['/vehicles', this.vehicleId]);
+        }
       },
       error: () => {
         this.toast.error('Erreur lors de l\'enregistrement.');

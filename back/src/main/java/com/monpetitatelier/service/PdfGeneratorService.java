@@ -9,6 +9,7 @@ import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel;
 import com.monpetitatelier.config.AppProperties;
 import com.monpetitatelier.entity.*;
 import com.monpetitatelier.entity.enums.InspectionItemStatus;
+import com.monpetitatelier.entity.enums.ReceptionItemStatus;
 import com.monpetitatelier.repository.InspectionReportRepository;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 import lombok.AllArgsConstructor;
@@ -263,6 +264,71 @@ public class PdfGeneratorService {
         } catch (Exception e) {
             log.error("Error generating inspection report PDF: {}", e.getMessage(), e);
             throw new RuntimeException("Error generating inspection report PDF", e);
+        }
+    }
+
+    // ─── Vehicle reception ────────────────────────────────────────────────────
+
+    @Data @AllArgsConstructor
+    public static class ReceptionItemView {
+        private String label;
+        private Object status;   // enum from VehicleReceptionItem.status (Thymeleaf reads .name())
+        private String notes;
+        private String photoDataUrl;
+    }
+
+    public byte[] generateVehicleReceptionPdf(VehicleReception reception) {
+        try {
+            Context context = new Context();
+
+            // Short ID for display (8 first chars of UUID)
+            String shortId = reception.getId() != null
+                    ? reception.getId().toString().substring(0, 8).toUpperCase()
+                    : "—";
+            context.setVariable("receptionNumber", shortId);
+
+            context.setVariable("reception", reception);
+            context.setVariable("performedAt", reception.getPerformedAt());
+            context.setVariable("garage", reception.getGarage());
+            context.setVariable("client", reception.getClient());
+            context.setVariable("vehicle", reception.getVehicle());
+            context.setVariable("repairOrder", reception.getRepairOrder());
+            context.setVariable("logoDataUrl", resolveLogoDataUrl(
+                    reception.getGarage() != null ? reception.getGarage().getLogoUrl() : null));
+
+            // Count by status
+            long countOk         = reception.getItems().stream().filter(i -> i.getStatus() == ReceptionItemStatus.OK).count();
+            long countDamaged    = reception.getItems().stream().filter(i -> i.getStatus() == ReceptionItemStatus.DAMAGED).count();
+            long countMissing    = reception.getItems().stream().filter(i -> i.getStatus() == ReceptionItemStatus.MISSING).count();
+            long countNotChecked = reception.getItems().stream().filter(i -> i.getStatus() == ReceptionItemStatus.NOT_CHECKED).count();
+            context.setVariable("countOk", countOk);
+            context.setVariable("countDamaged", countDamaged);
+            context.setVariable("countMissing", countMissing);
+            context.setVariable("countNotChecked", countNotChecked);
+
+            // Group items by category preserving insertion order
+            Map<String, List<ReceptionItemView>> categories = new LinkedHashMap<>();
+            for (VehicleReceptionItem item : reception.getItems()) {
+                String cat = item.getCategory() != null ? item.getCategory() : "Autre";
+                String photoDataUrl = null;
+                if (item.getPhotoUrl() != null && !item.getPhotoUrl().isBlank()) {
+                    photoDataUrl = resolveLogoDataUrl(item.getPhotoUrl());
+                }
+                categories.computeIfAbsent(cat, k -> new ArrayList<>())
+                        .add(new ReceptionItemView(
+                                item.getLabel(),
+                                item.getStatus(),
+                                item.getNotes(),
+                                photoDataUrl
+                        ));
+            }
+            context.setVariable("categories", categories);
+
+            String html = templateEngine.process("pdf/vehicle-reception", context);
+            return convertHtmlToPdf(html);
+        } catch (Exception e) {
+            log.error("Error generating vehicle reception PDF: {}", e.getMessage(), e);
+            throw new RuntimeException("Error generating vehicle reception PDF", e);
         }
     }
 
