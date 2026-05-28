@@ -194,6 +194,14 @@ mon-petit-atelier/
 
 ### Dernières évolutions significatives
 
+- **Capacité multi-créneaux exposée dans les paramètres de disponibilité** (v0.38.0 / frontend 1.39.0) :
+  - BACK : `AvailabilityRequest` et `AvailabilityResponse` exposent désormais `maxConcurrentAppointments` (validation `@Min(1) @Max(20)`)
+  - BACK : `AvailabilityController` et `AvailabilityService.updateAvailability` propagent la valeur vers l'entité
+  - BACK : Validation des réservations déjà câblée — `AppointmentService` respectait déjà `maxConcurrentAppointments` lors des holds et confirmations
+  - FRONT : Champ "Simultanés" (input number 1-10, RDV) ajouté à côté du créneau dans `availability-settings` — texte d'aide expliquant qu'il représente le nombre de baies/mécaniciens
+  - FRONT : Interface `Availability`, payload service et form model étendus pour `maxConcurrentAppointments`
+  - L'affectation d'un mécanicien spécifique à un RDV (utile quand `maxConcurrentAppointments > 1`) est déjà supportée dans le formulaire et la fiche RDV existants
+
 - **Drag & drop sur l'agenda hebdomadaire** (v0.37.0 / frontend 1.38.0) :
   - UX : Les blocs de RDV en vue Semaine sont déplaçables (HTML5 drag-and-drop natif, pas de nouvelle dépendance) — desktop/tablette ≥768px uniquement
   - UX : Seuls les statuts PENDING et CONFIRMED sont draggables (CANCELLED, COMPLETED, IN_PROGRESS verrouillés)
