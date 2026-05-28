@@ -78,6 +78,7 @@ public class AvailabilityController {
                 .startTime(availability.getStartTime())
                 .endTime(availability.getEndTime())
                 .slotDurationMinutes(availability.getSlotDurationMinutes())
+                .maxConcurrentAppointments(availability.getMaxConcurrentAppointments())
                 .active(availability.isActive())
                 .build();
     }
