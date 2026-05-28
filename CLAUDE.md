@@ -186,13 +186,21 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (mai 2026 — v0.36.0 / frontend 1.37.0)
+### État actuel (mai 2026 — v0.37.0 / frontend 1.38.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - 49 migrations Liquibase appliquées (001 → 049)
 - Toutes les fonctionnalités core implémentées
 
 ### Dernières évolutions significatives
+
+- **Drag & drop sur l'agenda hebdomadaire** (v0.37.0 / frontend 1.38.0) :
+  - UX : Les blocs de RDV en vue Semaine sont déplaçables (HTML5 drag-and-drop natif, pas de nouvelle dépendance) — desktop/tablette ≥768px uniquement
+  - UX : Seuls les statuts PENDING et CONFIRMED sont draggables (CANCELLED, COMPLETED, IN_PROGRESS verrouillés)
+  - UX : Snap automatique sur intervalles de 15 minutes ; la durée du RDV est conservée (uniquement déplacement, pas de resize)
+  - UX : Highlight orange de la colonne survolée + opacité réduite sur le bloc en cours de drag (cursor: grab/grabbing)
+  - UX : `ConfirmDialogService` affiche l'ancienne et nouvelle date/heure avant la mise à jour
+  - BACK : Réutilise l'endpoint existant `PATCH /garages/{id}/appointments/{id}` (champ `startTime`) — aucune modification backend
 
 - **Système de modules (briques) SaaS** (v0.36.0 / frontend 1.37.0) :
   - ARCH : Table `garage_modules` (migration 046) — chaque garage a des modules activables indépendamment
