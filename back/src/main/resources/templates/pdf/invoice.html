@@ -248,9 +248,12 @@
     <div class="legal-box">
         <div class="legal-label">Mentions légales</div>
         <div class="legal-text">
-            <div><strong>En cas de retard de paiement :</strong> pénalités au taux de 3× le taux d'intérêt légal en vigueur.</div>
+            <div><strong>En cas de retard de paiement :</strong> pénalités au taux de 3× le taux d'intérêt légal en vigueur (art. L441-10 du Code de commerce).</div>
             <div>Indemnité forfaitaire pour frais de recouvrement : 40 € (Décret n° 2012-1115 du 2 octobre 2012).</div>
+            <div>Pas d'escompte en cas de règlement anticipé (art. L441-10 du Code de commerce).</div>
             <div>Tout règlement partiel sera affecté à l'extinction de la dette la plus ancienne.</div>
+            <div th:if="${not #strings.isEmpty(garage.tvaIntracommunautaire)}">TVA applicable sur les prestations — N° TVA intracommunautaire : <span th:text="${garage.tvaIntracommunautaire}"></span></div>
+            <div th:if="${#strings.isEmpty(garage.tvaIntracommunautaire)}">TVA applicable sur les prestations selon la législation en vigueur.</div>
         </div>
     </div>
 

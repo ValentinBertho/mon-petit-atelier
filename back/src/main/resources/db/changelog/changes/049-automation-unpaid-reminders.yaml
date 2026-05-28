@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - changeSet:
+      id: 049-add-unpaid-reminder-j7-j30
+      author: monpetitatelier
+      changes:
+        - addColumn:
+            tableName: automation_settings
+            columns:
+              - column:
+                  name: invoice_unpaid_reminder_j7
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: invoice_unpaid_reminder_j30
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false

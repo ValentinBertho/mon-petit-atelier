@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -103,6 +103,13 @@ export class PortalPreferencesComponent implements OnInit {
   exportLoading = false;
   deleteLoading = false;
   deleteConfirmText = '';
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.showDeleteDialog) { this.showDeleteDialog = false; this.deleteConfirmText = ''; return; }
+    if (this.showWithdrawDialog) { this.showWithdrawDialog = false; return; }
+    if (this.showExportDialog) { this.showExportDialog = false; }
+  }
 
   ngOnInit(): void {
     this.loadPreferences();

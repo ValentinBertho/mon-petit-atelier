@@ -1,0 +1,19 @@
+package com.monpetitatelier.repository;
+
+import com.monpetitatelier.entity.VehicleReception;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+@Repository
+public interface VehicleReceptionRepository extends JpaRepository<VehicleReception, UUID> {
+
+    List<VehicleReception> findByGarageIdAndVehicleIdOrderByCreatedAtDesc(UUID garageId, UUID vehicleId);
+
+    List<VehicleReception> findByRepairOrderId(UUID repairOrderId);
+
+    Optional<VehicleReception> findByIdAndGarageId(UUID id, UUID garageId);
+}

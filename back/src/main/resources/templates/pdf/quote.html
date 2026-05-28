@@ -232,9 +232,13 @@
     <div class="conditions-box">
         <div class="conditions-label">Conditions générales</div>
         <div class="conditions-text">
-            <div>• Devis gratuit conforme à l'article L214-1 du Code de la consommation</div>
-            <div>• Prix exprimés en euros TTC — TVA applicable selon législation en vigueur</div>
-            <div>• Le professionnel est engagé par ce devis après acceptation écrite du client</div>
+            <div>• Devis gratuit conforme à l'article L214-1 du Code de la consommation.</div>
+            <div>• Prix exprimés en euros TTC — TVA applicable selon législation en vigueur.</div>
+            <div>• Le professionnel est engagé par ce devis après acceptation écrite du client.</div>
+            <div th:if="${validUntil != null}">• Validité du devis : jusqu'au <span th:text="${#temporals.format(validUntil, 'dd/MM/yyyy')}"></span>. Passé ce délai, un nouveau devis pourra être établi.</div>
+            <div>• Garantie légale de conformité (art. L217-3 à L217-14 du Code de la consommation) : les pièces fournies et la main d'œuvre sont couvertes conformément aux dispositions légales.</div>
+            <div>• Droit de rétractation : non applicable aux prestations de services pleinement exécutées (art. L221-28 du Code de la consommation).</div>
+            <div>• En cas de litige, le consommateur peut recourir gratuitement au médiateur de la consommation (art. L612-1 du Code de la consommation). Les coordonnées du médiateur sont disponibles sur demande auprès du professionnel.</div>
         </div>
     </div>
 

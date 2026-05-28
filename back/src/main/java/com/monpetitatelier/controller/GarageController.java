@@ -7,6 +7,7 @@ import com.monpetitatelier.dto.response.EmailQueueResponse;
 import com.monpetitatelier.dto.response.GarageResponse;
 import com.monpetitatelier.dto.response.GarageServiceResponse;
 import com.monpetitatelier.dto.response.InspectionTemplateResponse;
+import com.monpetitatelier.dto.response.SearchResponse;
 import com.monpetitatelier.entity.EmailQueue;
 import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.GarageService;
@@ -16,6 +17,8 @@ import com.monpetitatelier.service.GarageManagementService;
 import com.monpetitatelier.service.GarageModuleService;
 import com.monpetitatelier.service.InspectionTemplateService;
 import com.monpetitatelier.service.PdfGeneratorService;
+import com.monpetitatelier.service.SearchService;
+import com.monpetitatelier.service.FecExportService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
@@ -37,6 +40,8 @@ public class GarageController {
     private final GarageManagementService garageManagementService;
     private final GarageModuleService garageModuleService;
     private final InspectionTemplateService inspectionTemplateService;
+    private final SearchService searchService;
+    private final FecExportService fecExportService;
     private final EmailQueueRepository emailQueueRepository;
     private final GarageRepository garageRepository;
     private final PdfGeneratorService pdfGeneratorService;
@@ -231,6 +236,33 @@ public class GarageController {
     }
 
     // ── RGPD register ────────────────────────────────────────────────────────
+
+    @GetMapping("/{garageId}/search")
+    public ResponseEntity<SearchResponse> search(@PathVariable UUID garageId,
+                                                  @RequestParam(name = "q", defaultValue = "") String query) {
+        return ResponseEntity.ok(searchService.search(garageId, query));
+    }
+
+    @GetMapping("/{garageId}/exports/fec")
+    @PreAuthorize("hasRole('GARAGE_OWNER')")
+    public ResponseEntity<byte[]> exportFec(@PathVariable UUID garageId,
+                                             @RequestParam String startDate,
+                                             @RequestParam String endDate) {
+        Garage garage = garageRepository.findById(garageId)
+                .orElseThrow(() -> new RuntimeException("Garage not found"));
+        java.time.LocalDate start = java.time.LocalDate.parse(startDate);
+        java.time.LocalDate end = java.time.LocalDate.parse(endDate);
+        String fec = fecExportService.generateFec(garageId, start, end);
+
+        String siren = garage.getSiret() != null && garage.getSiret().length() >= 9
+                ? garage.getSiret().substring(0, 9) : "000000000";
+        String filename = "FEC_" + siren + "_" + end.format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd")) + ".txt";
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.parseMediaType("text/plain;charset=UTF-8"));
+        headers.setContentDispositionFormData("attachment", filename);
+        return ResponseEntity.ok().headers(headers).body(fec.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
 
     @GetMapping(value = "/{garageId}/rgpd-register", produces = MediaType.APPLICATION_PDF_VALUE)
     @PreAuthorize("hasRole('GARAGE_OWNER')")

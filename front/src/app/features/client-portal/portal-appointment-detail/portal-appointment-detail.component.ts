@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -40,6 +40,11 @@ export class PortalAppointmentDetailComponent implements OnInit {
     private router: Router,
     private portalService: ClientPortalService
   ) {}
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.showCancelModal) this.closeCancelModal();
+  }
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -52,6 +52,11 @@ export class AdminDashboardComponent implements OnInit {
   loading = true;
   healthLoading = true;
   readonly appVersion = environment.appVersion || 'dev';
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.showResetConfirm) this.cancelReset();
+  }
 
   ngOnInit(): void {
     this.loadDashboardData();

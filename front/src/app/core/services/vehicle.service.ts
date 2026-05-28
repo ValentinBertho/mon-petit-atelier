@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { Vehicle, VehicleRequest } from '../models/vehicle.model';
 import { environment } from '../../../environments/environment';
 
@@ -47,7 +47,9 @@ export class VehicleService {
   }
 
   searchByPlate(garageId: string, plate: string): Observable<Vehicle[]> {
-    const params = new HttpParams().set('plate', plate);
+    const normalized = plate.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!normalized) return of([]);
+    const params = new HttpParams().set('plate', normalized);
     return this.http.get<Vehicle[]>(`${this.apiUrl}/garages/${garageId}/vehicles/search`, { params });
   }
 }

@@ -27,7 +27,9 @@ export class AutomationSettingsComponent implements OnInit {
     quoteFollowupJ2: true,
     invoiceAutoSendOnCreation: true,
     invoiceUnpaidReminderJ3: true,
+    invoiceUnpaidReminderJ7: true,
     invoiceUnpaidReminderJ14: true,
+    invoiceUnpaidReminderJ30: true,
     motReminderEnabled: true,
     motReminderDaysBefore: 30,
     maintenanceReminderEnabled: true,
@@ -50,11 +52,14 @@ export class AutomationSettingsComponent implements OnInit {
   }
 
   get invoiceUnpaidReminder(): boolean {
-    return this.settings.invoiceUnpaidReminderJ3 || this.settings.invoiceUnpaidReminderJ14;
+    return this.settings.invoiceUnpaidReminderJ3 || this.settings.invoiceUnpaidReminderJ7
+      || this.settings.invoiceUnpaidReminderJ14 || this.settings.invoiceUnpaidReminderJ30;
   }
   set invoiceUnpaidReminder(val: boolean) {
     this.settings.invoiceUnpaidReminderJ3 = val;
+    this.settings.invoiceUnpaidReminderJ7 = val;
     this.settings.invoiceUnpaidReminderJ14 = val;
+    this.settings.invoiceUnpaidReminderJ30 = val;
   }
 
   ngOnInit(): void {

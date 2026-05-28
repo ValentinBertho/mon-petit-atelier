@@ -110,3 +110,9 @@ databaseChangeLog:
 
   - include:
       file: db/changelog/changes/046-garage-modules.yaml
+
+  - include:
+      file: db/changelog/changes/048-vehicle-reception.yaml
+
+  - include:
+      file: db/changelog/changes/049-automation-unpaid-reminders.yaml

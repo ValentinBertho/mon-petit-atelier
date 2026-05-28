@@ -420,6 +420,11 @@
 </div>
 }
 
+<!-- Command Palette (Cmd+K) -->
+@if (commandPaletteOpen) {
+  <app-command-palette (close)="commandPaletteOpen = false"></app-command-palette>
+}
+
 <!-- Toast Notifications -->
 <app-toast-container></app-toast-container>
 

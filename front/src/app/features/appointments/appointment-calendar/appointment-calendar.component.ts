@@ -61,6 +61,11 @@ export class AppointmentCalendarComponent implements OnInit, OnDestroy {
     this.isDesktopSlideOver = window.innerWidth >= 1200;
   }
 
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.selectedAppointment) this.closeSlideover();
+  }
+
   ngOnInit(): void {
     this.isDesktopSlideOver = window.innerWidth >= 1200;
     this.buildWeekDays();

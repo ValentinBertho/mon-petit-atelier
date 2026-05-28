@@ -57,11 +57,17 @@ public class AutomationSettings extends BaseEntity {
     @Builder.Default
     private boolean invoiceUnpaidReminderJ3 = true;
 
-    // invoice_unpaid_reminder_j7 supprimé : peu de valeur entre J+3 et J+14
+    @Column(name = "invoice_unpaid_reminder_j7", nullable = false)
+    @Builder.Default
+    private boolean invoiceUnpaidReminderJ7 = true;
 
     @Column(name = "invoice_unpaid_reminder_j14", nullable = false)
     @Builder.Default
     private boolean invoiceUnpaidReminderJ14 = true;
+
+    @Column(name = "invoice_unpaid_reminder_j30", nullable = false)
+    @Builder.Default
+    private boolean invoiceUnpaidReminderJ30 = true;
 
     // ── Contrôle technique ────────────────────────────────────────────────────
     @Column(name = "mot_reminder_enabled", nullable = false)
