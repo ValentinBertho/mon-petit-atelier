@@ -40,6 +40,7 @@ public class AvailabilityController {
                 .startTime(request.getStartTime())
                 .endTime(request.getEndTime())
                 .slotDurationMinutes(request.getSlotDurationMinutes())
+                .maxConcurrentAppointments(Math.max(1, request.getMaxConcurrentAppointments()))
                 .active(true)
                 .build();
 
@@ -56,6 +57,7 @@ public class AvailabilityController {
                 .startTime(request.getStartTime())
                 .endTime(request.getEndTime())
                 .slotDurationMinutes(request.getSlotDurationMinutes())
+                .maxConcurrentAppointments(Math.max(1, request.getMaxConcurrentAppointments()))
                 .build();
 
         Availability updated = availabilityService.updateAvailability(id, availability);
@@ -76,6 +78,7 @@ public class AvailabilityController {
                 .startTime(availability.getStartTime())
                 .endTime(availability.getEndTime())
                 .slotDurationMinutes(availability.getSlotDurationMinutes())
+                .maxConcurrentAppointments(availability.getMaxConcurrentAppointments())
                 .active(availability.isActive())
                 .build();
     }

@@ -27,6 +27,8 @@
     <p class="hint-text">
       Configurez vos créneaux disponibles. Vous pouvez ajouter plusieurs plages horaires par jour
       (ex. matin 8h–12h et après-midi 14h–18h) pour gérer la pause déjeuner.
+      Le champ <strong>Simultanés</strong> indique combien de rendez-vous peuvent être pris à la même heure
+      (ex. nombre de baies ou de mécaniciens disponibles).
     </p>
 
     <div class="schedule-grid">
@@ -82,6 +84,21 @@
                       step="15"
                     />
                     <span class="slot-unit">min</span>
+                  </div>
+                </div>
+                <div class="time-field slot-field">
+                  <label class="time-field-label" title="Combien de rendez-vous peuvent être pris à la même heure ? (ex: nombre de baies/mécaniciens disponibles)">Simultanés</label>
+                  <div class="slot-input-group">
+                    <input
+                      type="number"
+                      class="form-control slot-input"
+                      [(ngModel)]="win.maxConcurrentAppointments"
+                      min="1"
+                      max="10"
+                      step="1"
+                      title="Combien de rendez-vous peuvent être pris à la même heure ? (ex: nombre de baies/mécaniciens disponibles)"
+                    />
+                    <span class="slot-unit">RDV</span>
                   </div>
                 </div>
                 <button

@@ -9,10 +9,12 @@ import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
 
+type ItemStatus = 'OK' | 'DAMAGED' | 'MISSING' | 'NOT_CHECKED';
+
 interface ChecklistItem {
   category: string;
   label: string;
-  status: 'OK' | 'DAMAGED' | 'MISSING' | 'NOT_CHECKED';
+  status: ItemStatus;
   notes: string;
   photoUrl: string;
   uploading: boolean;
@@ -20,6 +22,7 @@ interface ChecklistItem {
 
 interface ChecklistCategory {
   name: string;
+  expanded: boolean;
   items: ChecklistItem[];
 }
 
@@ -35,139 +38,286 @@ interface ChecklistCategory {
     @if (!loading) {
       <div class="reception-page">
 
-        <a [routerLink]="['/vehicles', vehicleId]" class="back-link">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="15 18 9 12 15 6"/>
-          </svg>
-          Retour au vehicule
-        </a>
-
-        <div class="reception-header">
-          <h1>PV de reception</h1>
-          @if (vehicleInfo) {
-            <p class="vehicle-info-sub">{{ vehicleInfo }}</p>
-          }
-        </div>
-
-        <!-- Type toggle -->
-        <div class="type-toggle">
-          <button type="button"
-                  class="toggle-btn"
-                  [class.active]="receptionType === 'ENTRY'"
-                  (click)="receptionType = 'ENTRY'">
-            Entree
-          </button>
-          <button type="button"
-                  class="toggle-btn"
-                  [class.active]="receptionType === 'EXIT'"
-                  (click)="receptionType = 'EXIT'">
-            Sortie
-          </button>
-        </div>
-
-        <!-- Mileage & Fuel -->
-        <div class="info-row">
-          <div class="info-field">
-            <label>Kilometrage</label>
-            <input type="number" [(ngModel)]="mileage" placeholder="ex: 85000" class="input">
-          </div>
-          <div class="info-field">
-            <label>Niveau carburant</label>
-            <div class="fuel-buttons">
-              @for (level of fuelLevels; track level) {
-                <button type="button"
-                        class="fuel-btn"
-                        [class.active]="fuelLevel === level"
-                        (click)="fuelLevel = level">
-                  {{ level }}
-                </button>
-              }
-            </div>
-          </div>
-        </div>
-
-        <!-- Performed by -->
-        <div class="info-field full-width">
-          <label>Realise par</label>
-          <input type="text" [(ngModel)]="performedBy" class="input">
-        </div>
-
-        <!-- Quick action -->
-        <div class="quick-actions">
-          <button type="button" class="btn btn-success-outline" (click)="setAllOk()">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="20 6 9 17 4 12"/>
+        <!-- Sticky header with progress -->
+        <div class="sticky-header">
+          <a [routerLink]="['/vehicles', vehicleId]" class="back-link">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"/>
             </svg>
-            Tout OK
-          </button>
+            Retour
+          </a>
+
+          <div class="step-indicator">
+            <span class="step-label">Étape {{ currentStep }} sur 3 — {{ stepTitle() }}</span>
+            @if (vehicleInfo) {
+              <span class="vehicle-info-sub">{{ vehicleInfo }}</span>
+            }
+          </div>
+
+          <div class="progress-bar">
+            <div class="progress-fill" [style.width.%]="(currentStep / 3) * 100"></div>
+          </div>
         </div>
 
-        <!-- Checklist -->
-        @for (cat of categories; track cat.name) {
-          <div class="category-section">
-            <h2 class="category-title">{{ cat.name }}</h2>
-            <div class="items-grid">
-              @for (item of cat.items; track item.label) {
-                <div class="checklist-item" [class]="'item-' + item.status.toLowerCase().replace('_', '-')">
-                  <div class="item-header">
-                    <span class="item-label">{{ item.label }}</span>
-                    <div class="status-buttons">
-                      <button type="button" class="status-btn ok" [class.active]="item.status === 'OK'"
-                              (click)="item.status = 'OK'" title="OK">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
-                      </button>
-                      <button type="button" class="status-btn damaged" [class.active]="item.status === 'DAMAGED'"
-                              (click)="item.status = 'DAMAGED'" title="Endommage">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                      </button>
-                      <button type="button" class="status-btn missing" [class.active]="item.status === 'MISSING'"
-                              (click)="item.status = 'MISSING'" title="Manquant">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                      </button>
-                      <button type="button" class="status-btn not-checked" [class.active]="item.status === 'NOT_CHECKED'"
-                              (click)="item.status = 'NOT_CHECKED'" title="Non verifie">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                      </button>
-                    </div>
-                  </div>
-                  @if (item.status === 'DAMAGED' || item.status === 'MISSING') {
-                    <div class="item-details">
-                      <input type="text" [(ngModel)]="item.notes" placeholder="Remarque..." class="input input-sm">
-                      <div class="photo-actions">
-                        @if (item.photoUrl) {
-                          <img [src]="item.photoUrl" alt="Photo" class="item-photo-thumb">
-                        }
-                        <label class="btn-photo" [class.uploading]="item.uploading">
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
-                          </svg>
-                          {{ item.uploading ? 'Envoi...' : 'Photo' }}
-                          <input type="file" accept="image/*" capture="environment"
-                                 (change)="uploadPhoto(item, $event)" hidden>
-                        </label>
-                      </div>
-                    </div>
-                  }
-                </div>
-              }
+        <!-- STEP 1: Infos rapides -->
+        @if (currentStep === 1) {
+          <div class="step-content">
+
+            <div class="field-group">
+              <label class="field-label">Type</label>
+              <div class="type-toggle">
+                <button type="button"
+                        class="toggle-btn"
+                        [class.active]="receptionType === 'ENTRY'"
+                        (click)="receptionType = 'ENTRY'">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/>
+                  </svg>
+                  Entrée
+                </button>
+                <button type="button"
+                        class="toggle-btn"
+                        [class.active]="receptionType === 'EXIT'"
+                        (click)="receptionType = 'EXIT'">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/>
+                  </svg>
+                  Sortie
+                </button>
+              </div>
             </div>
+
+            <div class="field-group">
+              <label class="field-label" for="mileage-input">Kilométrage</label>
+              <input id="mileage-input" type="number" inputmode="numeric" [(ngModel)]="mileage" placeholder="ex: 85000" class="input input-lg">
+            </div>
+
+            <div class="field-group">
+              <label class="field-label">Niveau carburant</label>
+              <div class="fuel-buttons">
+                @for (level of fuelLevels; track level) {
+                  <button type="button"
+                          class="fuel-btn"
+                          [class.active]="fuelLevel === level"
+                          (click)="fuelLevel = level">
+                    {{ level }}
+                  </button>
+                }
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="performed-by-input">Réalisé par</label>
+              <input id="performed-by-input" type="text" [(ngModel)]="performedBy" class="input input-lg">
+            </div>
+
           </div>
         }
 
-        <!-- Notes -->
-        <div class="info-field full-width">
-          <label>Notes generales</label>
-          <textarea [(ngModel)]="notes" rows="3" class="input" placeholder="Remarques supplementaires..."></textarea>
-        </div>
+        <!-- STEP 2: Inspection rapide -->
+        @if (currentStep === 2) {
+          <div class="step-content">
 
-        <!-- Submit -->
-        <div class="submit-row">
-          <button type="button" class="btn btn-primary btn-lg" (click)="submit()" [disabled]="submitting">
-            @if (submitting) {
-              <span class="btn-spinner"></span>
+            <div class="counter-bar">
+              <div class="counter-chip counter-ok">
+                <span class="counter-num">{{ countByStatus('OK') }}</span>
+                <span class="counter-text">OK</span>
+              </div>
+              <div class="counter-chip counter-warn">
+                <span class="counter-num">{{ countToReview() }}</span>
+                <span class="counter-text">À vérifier</span>
+              </div>
+              <button type="button" class="btn-reset-ok" (click)="setAllOk()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+                Tout OK
+              </button>
+            </div>
+
+            @for (cat of categories; track cat.name) {
+              <div class="category-section" [class.collapsed]="!cat.expanded">
+                <button type="button" class="category-header" (click)="cat.expanded = !cat.expanded">
+                  <span class="category-title">{{ cat.name }}</span>
+                  <span class="category-badge" [class.has-issue]="categoryIssueCount(cat) > 0">
+                    @if (categoryIssueCount(cat) > 0) {
+                      {{ categoryIssueCount(cat) }} à vérifier
+                    } @else {
+                      OK
+                    }
+                  </span>
+                  <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="6 9 12 15 18 9"/>
+                  </svg>
+                </button>
+
+                @if (cat.expanded) {
+                  <div class="items-grid">
+                    @for (item of cat.items; track item.label) {
+                      <div class="checklist-item" [class]="'item-' + item.status.toLowerCase().replace('_', '-')">
+                        <div class="item-header">
+                          <span class="item-label">{{ item.label }}</span>
+                          <div class="status-pills">
+                            <button type="button" class="status-pill ok" [class.active]="item.status === 'OK'"
+                                    (click)="item.status = 'OK'" aria-label="OK">
+                              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            </button>
+                            <button type="button" class="status-pill damaged" [class.active]="item.status === 'DAMAGED'"
+                                    (click)="item.status = 'DAMAGED'" aria-label="Endommagé">
+                              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                            </button>
+                            <button type="button" class="status-pill missing" [class.active]="item.status === 'MISSING'"
+                                    (click)="item.status = 'MISSING'" aria-label="Manquant">
+                              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                            </button>
+                            <button type="button" class="status-pill not-checked" [class.active]="item.status === 'NOT_CHECKED'"
+                                    (click)="item.status = 'NOT_CHECKED'" aria-label="Non vérifié">
+                              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            </button>
+                          </div>
+                        </div>
+                        @if (item.status === 'DAMAGED' || item.status === 'MISSING') {
+                          <div class="item-details">
+                            <input type="text" [(ngModel)]="item.notes" placeholder="Remarque..." class="input input-sm">
+                            <div class="photo-actions">
+                              @if (item.photoUrl) {
+                                <img [src]="item.photoUrl" alt="Photo" class="item-photo-thumb">
+                              }
+                              <label class="btn-photo" [class.uploading]="item.uploading">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                  <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+                                </svg>
+                                {{ item.uploading ? 'Envoi...' : (item.photoUrl ? 'Changer' : 'Photo') }}
+                                <input type="file" accept="image/*" capture="environment"
+                                       (change)="uploadPhoto(item, $event)" hidden>
+                              </label>
+                            </div>
+                          </div>
+                        }
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
             }
-            Enregistrer le PV
-          </button>
+          </div>
+        }
+
+        <!-- STEP 3: Validation -->
+        @if (currentStep === 3) {
+          <div class="step-content">
+
+            <div class="summary-counters">
+              <div class="summary-card summary-ok">
+                <span class="summary-num">{{ countByStatus('OK') }}</span>
+                <span class="summary-label">OK</span>
+              </div>
+              <div class="summary-card summary-damaged">
+                <span class="summary-num">{{ countByStatus('DAMAGED') }}</span>
+                <span class="summary-label">Endommagé</span>
+              </div>
+              <div class="summary-card summary-missing">
+                <span class="summary-num">{{ countByStatus('MISSING') }}</span>
+                <span class="summary-label">Manquant</span>
+              </div>
+              <div class="summary-card summary-nv">
+                <span class="summary-num">{{ countByStatus('NOT_CHECKED') }}</span>
+                <span class="summary-label">Non vérifié</span>
+              </div>
+            </div>
+
+            <div class="recap-block">
+              <h3 class="recap-title">Récapitulatif rapide</h3>
+              <div class="recap-list">
+                <div class="recap-row">
+                  <span class="recap-key">Type</span>
+                  <span class="recap-val">{{ receptionType === 'ENTRY' ? 'Entrée' : 'Sortie' }}</span>
+                </div>
+                <div class="recap-row">
+                  <span class="recap-key">Kilométrage</span>
+                  <span class="recap-val">{{ mileage ? mileage + ' km' : '—' }}</span>
+                </div>
+                <div class="recap-row">
+                  <span class="recap-key">Carburant</span>
+                  <span class="recap-val">{{ fuelLevel || '—' }}</span>
+                </div>
+                <div class="recap-row">
+                  <span class="recap-key">Réalisé par</span>
+                  <span class="recap-val">{{ performedBy || '—' }}</span>
+                </div>
+              </div>
+            </div>
+
+            @if (issueItems().length > 0) {
+              <div class="recap-block">
+                <h3 class="recap-title">Points à signaler ({{ issueItems().length }})</h3>
+                <div class="issues-list">
+                  @for (item of issueItems(); track item.label) {
+                    <div class="issue-card" [class]="'issue-' + item.status.toLowerCase()">
+                      <div class="issue-header">
+                        <span class="issue-status-dot" [class]="'dot-' + item.status.toLowerCase()"></span>
+                        <span class="issue-label">{{ item.label }}</span>
+                        <span class="issue-status-text">{{ statusLabel(item.status) }}</span>
+                      </div>
+                      @if (item.notes) {
+                        <div class="issue-notes">{{ item.notes }}</div>
+                      }
+                      @if (item.photoUrl) {
+                        <img [src]="item.photoUrl" alt="Photo" class="issue-photo">
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+
+            <div class="recap-block">
+              <button type="button" class="notes-toggle" (click)="notesExpanded = !notesExpanded">
+                <svg class="chevron" [class.open]="notesExpanded" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+                Notes générales (optionnel)
+              </button>
+              @if (notesExpanded) {
+                <textarea [(ngModel)]="notes" rows="3" class="input" placeholder="Remarques supplémentaires..."></textarea>
+              }
+            </div>
+
+          </div>
+        }
+
+        <!-- Sticky footer navigation -->
+        <div class="sticky-footer">
+          @if (currentStep > 1) {
+            <button type="button" class="btn btn-secondary" (click)="prevStep()" [disabled]="submitting">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"/>
+              </svg>
+              Précédent
+            </button>
+          } @else {
+            <span class="footer-spacer"></span>
+          }
+
+          @if (currentStep < 3) {
+            <button type="button" class="btn btn-primary" (click)="nextStep()" [disabled]="!canProceed()">
+              Suivant
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+          } @else {
+            <button type="button" class="btn btn-primary btn-submit" (click)="submit()" [disabled]="submitting">
+              @if (submitting) {
+                <span class="btn-spinner"></span>
+              } @else {
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              }
+              Valider et enregistrer
+            </button>
+          }
         </div>
 
       </div>
@@ -175,9 +325,22 @@ interface ChecklistCategory {
   `,
   styles: [`
     .reception-page {
-      max-width: min(800px, 100% - 32px);
+      max-width: min(720px, 100% - 24px);
       margin: 0 auto;
-      padding: 16px 0 80px;
+      padding: 0 0 100px;
+    }
+
+    /* Sticky header */
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--paper-0, #fff);
+      padding: 10px 0 0;
+      margin: 0 -12px 16px;
+      padding-left: 12px;
+      padding-right: 12px;
+      border-bottom: 1px solid var(--border);
     }
 
     .back-link {
@@ -186,64 +349,64 @@ interface ChecklistCategory {
       gap: 4px;
       color: var(--ink-3);
       text-decoration: none;
-      font-size: 0.875rem;
-      margin-bottom: 12px;
+      font-size: 0.8125rem;
       &:hover { color: var(--ink-1); }
     }
 
-    .reception-header {
-      margin-bottom: 20px;
-      h1 { font-size: 1.5rem; font-weight: 700; margin: 0 0 4px; }
-      .vehicle-info-sub { color: var(--ink-3); font-size: 0.875rem; margin: 0; }
-    }
-
-    .type-toggle {
-      display: flex;
-      gap: 0;
-      margin-bottom: 20px;
-      border-radius: 10px;
-      overflow: hidden;
-      border: 1.5px solid var(--border);
-      width: fit-content;
-    }
-
-    .toggle-btn {
-      padding: 8px 24px;
-      border: none;
-      background: var(--paper-1);
-      color: var(--ink-2);
-      font-weight: 600;
-      font-size: 0.875rem;
-      cursor: pointer;
-      transition: all 0.15s;
-      &.active {
-        background: var(--primary);
-        color: #fff;
-      }
-    }
-
-    .info-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-
-    .info-field {
+    .step-indicator {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      margin-bottom: 12px;
-      label { font-size: 0.8125rem; font-weight: 600; color: var(--ink-2); }
+      gap: 2px;
+      margin: 8px 0 10px;
     }
 
-    .full-width { width: 100%; }
+    .step-label {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink-1);
+    }
+
+    .vehicle-info-sub {
+      color: var(--ink-3);
+      font-size: 0.8125rem;
+    }
+
+    .progress-bar {
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-bottom: 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.3s ease;
+    }
+
+    /* Step content */
+    .step-content {
+      padding: 4px 0;
+    }
+
+    .field-group {
+      margin-bottom: 20px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--ink-2);
+      margin-bottom: 8px;
+    }
 
     .input {
-      padding: 8px 12px;
+      padding: 10px 14px;
       border: 1.5px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.875rem;
+      border-radius: 10px;
+      font-size: 0.9375rem;
       background: var(--paper-1);
       color: var(--ink-1);
       width: 100%;
@@ -251,111 +414,219 @@ interface ChecklistCategory {
       &:focus { outline: none; border-color: var(--primary); }
     }
 
-    .input-sm { padding: 6px 10px; font-size: 0.8125rem; }
+    .input-lg {
+      padding: 14px 16px;
+      font-size: 1rem;
+      min-height: 48px;
+    }
+
+    .input-sm { padding: 8px 12px; font-size: 0.875rem; }
 
     textarea.input { resize: vertical; font-family: inherit; }
 
-    .fuel-buttons {
-      display: flex;
-      gap: 0;
-      border-radius: 8px;
-      overflow: hidden;
-      border: 1.5px solid var(--border);
+    /* Type toggle */
+    .type-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
 
-    .fuel-btn {
-      flex: 1;
-      padding: 8px 0;
-      border: none;
-      border-right: 1px solid var(--border);
+    .toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 16px;
+      min-height: 52px;
+      border: 1.5px solid var(--border);
       background: var(--paper-1);
       color: var(--ink-2);
       font-weight: 600;
-      font-size: 0.8125rem;
+      font-size: 0.9375rem;
+      border-radius: 10px;
       cursor: pointer;
       transition: all 0.15s;
-      &:last-child { border-right: none; }
       &.active {
         background: var(--primary);
         color: #fff;
+        border-color: var(--primary);
       }
     }
 
-    .quick-actions {
-      margin-bottom: 20px;
+    /* Fuel buttons */
+    .fuel-buttons {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
     }
 
-    .btn-success-outline {
+    .fuel-btn {
+      padding: 14px 0;
+      min-height: 48px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: var(--paper-1);
+      color: var(--ink-2);
+      font-weight: 700;
+      font-size: 0.9375rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      &.active {
+        background: var(--primary);
+        color: #fff;
+        border-color: var(--primary);
+      }
+    }
+
+    /* Counter bar (step 2) */
+    .counter-bar {
+      position: sticky;
+      top: 92px;
+      z-index: 5;
+      background: var(--paper-0, #fff);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .counter-chip {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+
+    .counter-ok { background: #dcfce7; color: #15803d; }
+    .counter-warn { background: #fef3c7; color: #b45309; }
+
+    .counter-num { font-size: 1rem; font-weight: 800; }
+    .counter-text { font-weight: 600; }
+
+    .btn-reset-ok {
+      margin-left: auto;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 8px 16px;
+      gap: 4px;
+      padding: 8px 14px;
       border: 1.5px solid #22c55e;
       background: transparent;
-      color: #22c55e;
+      color: #15803d;
       border-radius: 8px;
       font-weight: 600;
-      font-size: 0.875rem;
+      font-size: 0.8125rem;
       cursor: pointer;
       transition: all 0.15s;
       &:hover { background: #22c55e; color: #fff; }
     }
 
+    /* Category sections (collapsible) */
     .category-section {
-      margin-bottom: 24px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--paper-1);
+    }
+
+    .category-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      min-height: 52px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s;
+      &:hover { background: var(--paper-2, #f5f5f5); }
     }
 
     .category-title {
-      font-size: 1rem;
+      flex: 1;
+      font-size: 0.9375rem;
       font-weight: 700;
       color: var(--ink-1);
-      margin: 0 0 10px;
-      padding-bottom: 6px;
-      border-bottom: 2px solid var(--border);
+    }
+
+    .category-badge {
+      padding: 4px 10px;
+      background: #dcfce7;
+      color: #15803d;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 999px;
+      &.has-issue {
+        background: #fef3c7;
+        color: #b45309;
+      }
+    }
+
+    .chevron {
+      transition: transform 0.2s;
+      color: var(--ink-3);
+    }
+
+    .category-section.collapsed .chevron {
+      transform: rotate(-90deg);
     }
 
     .items-grid {
       display: flex;
       flex-direction: column;
       gap: 6px;
+      padding: 6px 10px 10px;
     }
 
+    /* Checklist item */
     .checklist-item {
       padding: 10px 12px;
-      border-radius: 8px;
+      border-radius: 10px;
       border: 1.5px solid var(--border);
-      background: var(--paper-1);
+      background: var(--paper-0, #fff);
       transition: border-color 0.15s, background 0.15s;
     }
 
-    .item-ok { border-left: 3px solid #22c55e; }
-    .item-damaged { border-left: 3px solid #f59e0b; background: #fefce8; }
-    .item-missing { border-left: 3px solid #ef4444; background: #fef2f2; }
-    .item-not-checked { border-left: 3px solid #9ca3af; }
+    .item-ok { border-left: 4px solid #22c55e; }
+    .item-damaged { border-left: 4px solid #f59e0b; background: #fefce8; }
+    .item-missing { border-left: 4px solid #ef4444; background: #fef2f2; }
+    .item-not-checked { border-left: 4px solid #9ca3af; }
 
     .item-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .item-label {
-      font-size: 0.875rem;
+      font-size: 0.9375rem;
       font-weight: 500;
       color: var(--ink-1);
+      flex: 1;
+      min-width: 120px;
     }
 
-    .status-buttons {
+    .status-pills {
       display: flex;
       gap: 4px;
       flex-shrink: 0;
     }
 
-    .status-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 6px;
+    .status-pill {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 8px;
       border: 1.5px solid var(--border);
       background: var(--paper-1);
       cursor: pointer;
@@ -364,6 +635,7 @@ interface ChecklistCategory {
       justify-content: center;
       transition: all 0.15s;
       color: var(--ink-3);
+      padding: 0;
 
       &.ok.active { background: #22c55e; border-color: #22c55e; color: #fff; }
       &.damaged.active { background: #f59e0b; border-color: #f59e0b; color: #fff; }
@@ -372,7 +644,7 @@ interface ChecklistCategory {
     }
 
     .item-details {
-      margin-top: 8px;
+      margin-top: 10px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -381,13 +653,13 @@ interface ChecklistCategory {
     .photo-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
     }
 
     .item-photo-thumb {
-      width: 48px;
-      height: 48px;
-      border-radius: 6px;
+      width: 56px;
+      height: 56px;
+      border-radius: 8px;
       object-fit: cover;
       border: 1px solid var(--border);
     }
@@ -395,13 +667,14 @@ interface ChecklistCategory {
     .btn-photo {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 6px 12px;
+      gap: 6px;
+      padding: 10px 14px;
+      min-height: 40px;
       border: 1.5px solid var(--border);
-      border-radius: 6px;
+      border-radius: 8px;
       background: var(--paper-1);
       color: var(--ink-2);
-      font-size: 0.8125rem;
+      font-size: 0.875rem;
       font-weight: 500;
       cursor: pointer;
       transition: all 0.15s;
@@ -409,34 +682,211 @@ interface ChecklistCategory {
       &.uploading { opacity: 0.6; pointer-events: none; }
     }
 
-    .submit-row {
-      margin-top: 24px;
-      display: flex;
-      justify-content: center;
+    /* Step 3: validation */
+    .summary-counters {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
     }
+
+    .summary-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 8px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--paper-1);
+      text-align: center;
+    }
+
+    .summary-ok { border-color: #22c55e; background: #f0fdf4; }
+    .summary-damaged { border-color: #f59e0b; background: #fffbeb; }
+    .summary-missing { border-color: #ef4444; background: #fef2f2; }
+    .summary-nv { border-color: #9ca3af; background: #f9fafb; }
+
+    .summary-num {
+      font-size: 1.75rem;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--ink-1);
+    }
+
+    .summary-label {
+      margin-top: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+
+    .recap-block {
+      margin-bottom: 20px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--paper-1);
+    }
+
+    .recap-title {
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: var(--ink-1);
+      margin: 0 0 10px;
+    }
+
+    .recap-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .recap-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.875rem;
+    }
+
+    .recap-key { color: var(--ink-3); }
+    .recap-val { color: var(--ink-1); font-weight: 600; }
+
+    .issues-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .issue-card {
+      padding: 12px;
+      border-radius: 10px;
+      border-left: 4px solid var(--border);
+      background: var(--paper-0, #fff);
+      border: 1px solid var(--border);
+    }
+
+    .issue-damaged { border-left-color: #f59e0b; background: #fffbeb; }
+    .issue-missing { border-left-color: #ef4444; background: #fef2f2; }
+
+    .issue-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .issue-status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot-damaged { background: #f59e0b; }
+    .dot-missing { background: #ef4444; }
+
+    .issue-label {
+      flex: 1;
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--ink-1);
+    }
+
+    .issue-status-text {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-3);
+    }
+
+    .issue-notes {
+      margin-top: 8px;
+      font-size: 0.875rem;
+      color: var(--ink-2);
+      font-style: italic;
+    }
+
+    .issue-photo {
+      display: block;
+      margin-top: 10px;
+      max-width: 120px;
+      max-height: 120px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+
+    .notes-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: none;
+      color: var(--ink-2);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+      margin-bottom: 10px;
+      .chevron { transition: transform 0.2s; }
+      .chevron.open { transform: rotate(90deg); }
+    }
+
+    /* Sticky footer */
+    .sticky-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      background: var(--paper-0, #fff);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -4px 12px rgba(0,0,0,0.05);
+    }
+
+    .footer-spacer { flex: 1; }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
+      padding: 14px 20px;
+      min-height: 48px;
       border: none;
       border-radius: 10px;
-      font-weight: 600;
+      font-weight: 700;
+      font-size: 0.9375rem;
       cursor: pointer;
       transition: all 0.15s;
-      &:disabled { opacity: 0.6; cursor: not-allowed; }
+      &:disabled { opacity: 0.5; cursor: not-allowed; }
     }
 
     .btn-primary {
       background: var(--primary);
       color: #fff;
+      flex: 1;
+      max-width: 280px;
+      margin-left: auto;
       &:hover:not(:disabled) { filter: brightness(1.1); }
     }
 
-    .btn-lg {
-      padding: 12px 32px;
-      font-size: 1rem;
+    .btn-submit {
+      max-width: none;
+      flex: 2;
+    }
+
+    .btn-secondary {
+      background: var(--paper-2, #f3f4f6);
+      color: var(--ink-1);
+      border: 1px solid var(--border);
+      &:hover:not(:disabled) { background: var(--paper-1); }
     }
 
     .btn-spinner {
@@ -451,8 +901,10 @@ interface ChecklistCategory {
     @keyframes spin { to { transform: rotate(360deg); } }
 
     @media (max-width: 640px) {
-      .info-row { grid-template-columns: 1fr; }
-      .reception-page { padding: 12px 0 80px; }
+      .summary-counters { grid-template-columns: repeat(2, 1fr); }
+      .item-label { font-size: 0.875rem; }
+      .status-pill { width: 42px; height: 42px; min-width: 42px; min-height: 42px; }
+      .counter-bar { top: 88px; }
     }
   `]
 })
@@ -473,9 +925,12 @@ export class VehicleReceptionComponent implements OnInit {
   clientId = '';
   garageId = '';
 
+  currentStep: 1 | 2 | 3 = 1;
+  notesExpanded = false;
+
   receptionType: 'ENTRY' | 'EXIT' = 'ENTRY';
   mileage: number | null = null;
-  fuelLevel = '';
+  fuelLevel = '1/2';
   performedBy = '';
   notes = '';
 
@@ -483,53 +938,58 @@ export class VehicleReceptionComponent implements OnInit {
 
   categories: ChecklistCategory[] = [
     {
-      name: 'Exterieur',
+      name: 'Extérieur',
+      expanded: true,
       items: [
-        { category: 'EXTERIEUR', label: 'Pare-chocs AV', status: 'NOT_CHECKED', notes: '', photoUrl: '', uploading: false },
-        { category: 'EXTERIEUR', label: 'Pare-chocs AR', status: 'NOT_CHECKED', notes: '', photoUrl: '', uploading: false },
-        { category: 'EXTERIEUR', label: 'Aile AV G', status: 'NOT_CHECKED', notes: '', photoUrl: '', uploading: false },
-        { category: 'EXTERIEUR', label: 'Aile AV D', status: 'NOT_CHECKED', notes: '', photoUrl: '', uploading: false },
-        { category: 'EXTERIEUR', label: 'Aile AR G', status: 'NOT_CHECKED', notes: '', photoUrl: '', uploading: false },
-        { category: 'EXTERIEUR', label: 'Aile AR D', status: 'NOT_CHECKED', notes: '', photoUrl: '', uploading: false },
-        { category: 'EXTERIEUR', label: 'Capot', status: 'NOT_CHECKED', notes: '', photoUrl: '', uploading: false },
-        { category: 'EXTERIEUR', label: 'Coffre', status: 'NOT_CHECKED', notes: '', photoUrl: '', uploading: false },
+        { category: 'EXTERIEUR', label: 'Pare-chocs AV', status: 'OK', notes: '', photoUrl: '', uploading: false },
+        { category: 'EXTERIEUR', label: 'Pare-chocs AR', status: 'OK', notes: '', photoUrl: '', uploading: false },
+        { category: 'EXTERIEUR', label: 'Aile AV G', status: 'OK', notes: '', photoUrl: '', uploading: false },
+        { category: 'EXTERIEUR', label: 'Aile AV D', status: 'OK', notes: '', photoUrl: '', uploading: false },
+        { category: 'EXTERIEUR', label: 'Aile AR G', status: 'OK', notes: '', photoUrl: '', uploading: false },
+        { category: 'EXTERIEUR', label: 'Aile AR D', status: 'OK', notes: '', photoUrl: '', uploading: false },
+        { category: 'EXTERIEUR', label: 'Capot', status: 'OK', notes: '', photoUrl: '', uploading: false },
+        { category: 'EXTERIEUR', label: 'Coffre', status: 'OK', notes: '', photoUrl: '', uploading: false },
       ]
     },
     {
       name: 'Vitrages',
+      expanded: false,
       items: [
-        { category: 'VITRAGES', label: 'Pare-brise', status: 'NOT_CHECKED', notes: '', photoUrl: '', uploading: false },
-        { category: 'VITRAGES', label: 'Lunette AR', status: 'NOT_CHECKED', notes: '', photoUrl: '', uploading: false },
-        { category: 'VITRAGES', label: 'Retroviseur G', status: 'NOT_CHECKED', notes: '', photoUrl: '', uploading: false },
-        { category: 'VITRAGES', label: 'Retroviseur D', status: 'NOT_CHECKED', notes: '', photoUrl: '', uploading: false },
+        { category: 'VITRAGES', label: 'Pare-brise', status: 'OK', notes: '', photoUrl: '', uploading: false },
+        { category: 'VITRAGES', label: 'Lunette AR', status: 'OK', notes: '', photoUrl: '', uploading: false },
+        { category: 'VITRAGES', label: 'Rétroviseur G', status: 'OK', notes: '', photoUrl: '', uploading: false },
+        { category: 'VITRAGES', label: 'Rétroviseur D', status: 'OK', notes: '', photoUrl: '', uploading: false },
       ]
     },
     {
       name: 'Pneumatiques',
+      expanded: false,
       items: [
-        { category: 'PNEUMATIQUES', label: 'Pneu AV G', status: 'NOT_CHECKED', notes: '', photoUrl: '', uploading: false },
-        { category: 'PNEUMATIQUES', label: 'Pneu AV D', status: 'NOT_CHECKED', notes: '', photoUrl: '', uploading: false },
-        { category: 'PNEUMATIQUES', label: 'Pneu AR G', status: 'NOT_CHECKED', notes: '', photoUrl: '', uploading: false },
-        { category: 'PNEUMATIQUES', label: 'Pneu AR D', status: 'NOT_CHECKED', notes: '', photoUrl: '', uploading: false },
-        { category: 'PNEUMATIQUES', label: 'Roue de secours', status: 'NOT_CHECKED', notes: '', photoUrl: '', uploading: false },
+        { category: 'PNEUMATIQUES', label: 'Pneu AV G', status: 'OK', notes: '', photoUrl: '', uploading: false },
+        { category: 'PNEUMATIQUES', label: 'Pneu AV D', status: 'OK', notes: '', photoUrl: '', uploading: false },
+        { category: 'PNEUMATIQUES', label: 'Pneu AR G', status: 'OK', notes: '', photoUrl: '', uploading: false },
+        { category: 'PNEUMATIQUES', label: 'Pneu AR D', status: 'OK', notes: '', photoUrl: '', uploading: false },
+        { category: 'PNEUMATIQUES', label: 'Roue de secours', status: 'OK', notes: '', photoUrl: '', uploading: false },
       ]
     },
     {
-      name: 'Interieur',
+      name: 'Intérieur',
+      expanded: false,
       items: [
-        { category: 'INTERIEUR', label: 'Sieges', status: 'NOT_CHECKED', notes: '', photoUrl: '', uploading: false },
-        { category: 'INTERIEUR', label: 'Moquettes', status: 'NOT_CHECKED', notes: '', photoUrl: '', uploading: false },
-        { category: 'INTERIEUR', label: 'Tableau de bord', status: 'NOT_CHECKED', notes: '', photoUrl: '', uploading: false },
-        { category: 'INTERIEUR', label: 'Volant', status: 'NOT_CHECKED', notes: '', photoUrl: '', uploading: false },
+        { category: 'INTERIEUR', label: 'Sièges', status: 'OK', notes: '', photoUrl: '', uploading: false },
+        { category: 'INTERIEUR', label: 'Moquettes', status: 'OK', notes: '', photoUrl: '', uploading: false },
+        { category: 'INTERIEUR', label: 'Tableau de bord', status: 'OK', notes: '', photoUrl: '', uploading: false },
+        { category: 'INTERIEUR', label: 'Volant', status: 'OK', notes: '', photoUrl: '', uploading: false },
       ]
     },
     {
-      name: 'Equipements',
+      name: 'Équipements',
+      expanded: false,
       items: [
-        { category: 'EQUIPEMENTS', label: 'Gilet securite', status: 'NOT_CHECKED', notes: '', photoUrl: '', uploading: false },
-        { category: 'EQUIPEMENTS', label: 'Triangle', status: 'NOT_CHECKED', notes: '', photoUrl: '', uploading: false },
-        { category: 'EQUIPEMENTS', label: 'Cric', status: 'NOT_CHECKED', notes: '', photoUrl: '', uploading: false },
-        { category: 'EQUIPEMENTS', label: 'Carte grise', status: 'NOT_CHECKED', notes: '', photoUrl: '', uploading: false },
+        { category: 'EQUIPEMENTS', label: 'Gilet sécurité', status: 'OK', notes: '', photoUrl: '', uploading: false },
+        { category: 'EQUIPEMENTS', label: 'Triangle', status: 'OK', notes: '', photoUrl: '', uploading: false },
+        { category: 'EQUIPEMENTS', label: 'Cric', status: 'OK', notes: '', photoUrl: '', uploading: false },
+        { category: 'EQUIPEMENTS', label: 'Carte grise', status: 'OK', notes: '', photoUrl: '', uploading: false },
       ]
     }
   ];
@@ -553,14 +1013,103 @@ export class VehicleReceptionComponent implements OnInit {
       next: (vehicle) => {
         this.vehicleInfo = [vehicle.registrationNumber, vehicle.brand, vehicle.model].filter(Boolean).join(' ');
         this.clientId = vehicle.clientId || '';
-        this.mileage = vehicle.mileage || null;
+        if (vehicle.mileage) {
+          this.mileage = vehicle.mileage;
+        }
         this.loading = false;
       },
       error: () => {
-        this.toast.error('Impossible de charger le vehicule.');
+        this.toast.error('Impossible de charger le véhicule.');
         this.loading = false;
       }
     });
+  }
+
+  // Step navigation
+  stepTitle(): string {
+    switch (this.currentStep) {
+      case 1: return 'Infos rapides';
+      case 2: return 'Inspection rapide';
+      case 3: return 'Validation';
+      default: return '';
+    }
+  }
+
+  canProceed(): boolean {
+    if (this.currentStep === 1) {
+      return !!this.performedBy && !!this.fuelLevel;
+    }
+    return true;
+  }
+
+  nextStep(): void {
+    if (this.currentStep < 3 && this.canProceed()) {
+      this.currentStep = (this.currentStep + 1) as 1 | 2 | 3;
+      this.scrollToTop();
+    }
+  }
+
+  prevStep(): void {
+    if (this.currentStep > 1) {
+      this.currentStep = (this.currentStep - 1) as 1 | 2 | 3;
+      this.scrollToTop();
+    }
+  }
+
+  private scrollToTop(): void {
+    try {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch {
+      window.scrollTo(0, 0);
+    }
+  }
+
+  // Status counters & helpers
+  countByStatus(status: ItemStatus): number {
+    let count = 0;
+    for (const cat of this.categories) {
+      for (const item of cat.items) {
+        if (item.status === status) count++;
+      }
+    }
+    return count;
+  }
+
+  countToReview(): number {
+    let count = 0;
+    for (const cat of this.categories) {
+      for (const item of cat.items) {
+        if (item.status === 'DAMAGED' || item.status === 'MISSING' || item.status === 'NOT_CHECKED') count++;
+      }
+    }
+    return count;
+  }
+
+  categoryIssueCount(cat: ChecklistCategory): number {
+    let count = 0;
+    for (const item of cat.items) {
+      if (item.status === 'DAMAGED' || item.status === 'MISSING') count++;
+    }
+    return count;
+  }
+
+  issueItems(): ChecklistItem[] {
+    const out: ChecklistItem[] = [];
+    for (const cat of this.categories) {
+      for (const item of cat.items) {
+        if (item.status === 'DAMAGED' || item.status === 'MISSING') out.push(item);
+      }
+    }
+    return out;
+  }
+
+  statusLabel(status: ItemStatus): string {
+    switch (status) {
+      case 'OK': return 'OK';
+      case 'DAMAGED': return 'Endommagé';
+      case 'MISSING': return 'Manquant';
+      case 'NOT_CHECKED': return 'Non vérifié';
+    }
   }
 
   setAllOk(): void {
@@ -569,6 +1118,7 @@ export class VehicleReceptionComponent implements OnInit {
         item.status = 'OK';
       }
     }
+    this.toast.success('Tous les éléments marqués OK.');
   }
 
   uploadPhoto(item: ChecklistItem, event: Event): void {
@@ -591,7 +1141,7 @@ export class VehicleReceptionComponent implements OnInit {
 
   submit(): void {
     if (!this.clientId) {
-      this.toast.error('Client introuvable pour ce vehicule.');
+      this.toast.error('Client introuvable pour ce véhicule.');
       return;
     }
 
@@ -624,7 +1174,7 @@ export class VehicleReceptionComponent implements OnInit {
 
     this.receptionService.create(this.garageId, payload).subscribe({
       next: () => {
-        this.toast.success('PV de reception enregistre.');
+        this.toast.success('PV de réception enregistré.');
         this.router.navigate(['/vehicles', this.vehicleId]);
       },
       error: () => {

@@ -101,6 +101,7 @@ export interface Availability {
   startTime: string;
   endTime: string;
   slotDurationMinutes: number;
+  maxConcurrentAppointments: number;
   active: boolean;
 }
 

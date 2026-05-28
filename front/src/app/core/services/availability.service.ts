@@ -4,7 +4,7 @@ import { Observable, forkJoin, map, of } from 'rxjs';
 import { Availability } from '../models/appointment.model';
 import { environment } from '../../../environments/environment';
 
-type AvailabilityPayload = Pick<Availability, 'dayOfWeek' | 'startTime' | 'endTime' | 'slotDurationMinutes'>;
+type AvailabilityPayload = Pick<Availability, 'dayOfWeek' | 'startTime' | 'endTime' | 'slotDurationMinutes' | 'maxConcurrentAppointments'>;
 
 @Injectable({ providedIn: 'root' })
 export class AvailabilityService {
@@ -61,7 +61,8 @@ export class AvailabilityService {
       dayOfWeek: availability.dayOfWeek,
       startTime: availability.startTime,
       endTime: availability.endTime,
-      slotDurationMinutes: availability.slotDurationMinutes
+      slotDurationMinutes: availability.slotDurationMinutes,
+      maxConcurrentAppointments: availability.maxConcurrentAppointments
     };
   }
 }

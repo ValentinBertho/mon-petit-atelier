@@ -67,14 +67,16 @@ public class VehicleController {
         List<Invoice> invoices = invoiceRepository.findByGarageIdAndRepairOrderVehicleIdOrderByIssueDateDesc(garageId, vehicleId);
 
         Map<String, Object> response = new LinkedHashMap<>();
-        response.put("appointments", appointments.stream().map(a -> Map.of(
-                "id", a.getId(),
-                "date", a.getStartTime(),
-                "status", a.getStatus().name(),
-                "notes", a.getNotes() == null ? "" : a.getNotes(),
-                "clientNotes", a.getClientNotes() == null ? "" : a.getClientNotes(),
-                "service", a.getService() != null ? a.getService().getName() : ""
-        )).toList());
+        response.put("appointments", appointments.stream().map(a -> {
+            java.util.Map<String, Object> map = new java.util.LinkedHashMap<>();
+            map.put("id", a.getId());
+            map.put("date", a.getStartTime());
+            map.put("status", a.getStatus().name());
+            map.put("notes", a.getNotes() == null ? "" : a.getNotes());
+            map.put("clientNotes", a.getClientNotes() == null ? "" : a.getClientNotes());
+            map.put("service", a.getService() != null && a.getService().getName() != null ? a.getService().getName() : "");
+            return map;
+        }).toList());
         response.put("repairOrders", repairOrders.stream().map(ro -> {
             java.util.Map<String, Object> map = new java.util.LinkedHashMap<>();
             map.put("id", ro.getId());
@@ -87,14 +89,16 @@ public class VehicleController {
             if (ro.getMileageAtEntry() != null) map.put("mileageAtEntry", ro.getMileageAtEntry());
             return map;
         }).toList());
-        response.put("invoices", invoices.stream().map(inv -> Map.of(
-                "id", inv.getId(),
-                "invoiceNumber", inv.getInvoiceNumber(),
-                "issueDate", inv.getIssueDate(),
-                "status", inv.getStatus().name(),
-                "totalTtc", inv.getTotalTtc() == null ? 0 : inv.getTotalTtc(),
-                "notes", inv.getNotes() == null ? "" : inv.getNotes()
-        )).toList());
+        response.put("invoices", invoices.stream().map(inv -> {
+            java.util.Map<String, Object> map = new java.util.LinkedHashMap<>();
+            map.put("id", inv.getId());
+            map.put("invoiceNumber", inv.getInvoiceNumber() == null ? "" : inv.getInvoiceNumber());
+            map.put("issueDate", inv.getIssueDate());
+            map.put("status", inv.getStatus().name());
+            map.put("totalTtc", inv.getTotalTtc() == null ? 0 : inv.getTotalTtc());
+            map.put("notes", inv.getNotes() == null ? "" : inv.getNotes());
+            return map;
+        }).toList());
 
         return ResponseEntity.ok(response);
     }

@@ -41,6 +41,10 @@ export class AppointmentCalendarComponent implements OnInit, OnDestroy {
   selectedNewStartTime = "";
 
   isDesktopSlideOver = false;
+  canDragDrop = false;
+
+  draggingAppointment: Appointment | null = null;
+  dragOverDayKey: string | null = null;
 
   // Active repair orders
   activeRepairOrders: any[] = [];
@@ -59,6 +63,7 @@ export class AppointmentCalendarComponent implements OnInit, OnDestroy {
   @HostListener('window:resize')
   onResize(): void {
     this.isDesktopSlideOver = window.innerWidth >= 1200;
+    this.canDragDrop = window.innerWidth >= 768;
   }
 
   @HostListener('document:keydown.escape')
@@ -68,6 +73,7 @@ export class AppointmentCalendarComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.isDesktopSlideOver = window.innerWidth >= 1200;
+    this.canDragDrop = window.innerWidth >= 768;
     this.buildWeekDays();
     this.buildMonthDays();
     this.loadAppointments();
@@ -466,5 +472,99 @@ export class AppointmentCalendarComponent implements OnInit, OnDestroy {
   formatCurrentTime(): string {
     const now = new Date();
     return now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  // ── Drag & drop replanification (desktop only) ───────────────────────────
+
+  isDraggable(appt: Appointment): boolean {
+    return this.canDragDrop && (appt.status === 'PENDING' || appt.status === 'CONFIRMED');
+  }
+
+  onDragStart(event: DragEvent, appt: Appointment): void {
+    if (!this.isDraggable(appt)) {
+      event.preventDefault();
+      return;
+    }
+    this.draggingAppointment = appt;
+    if (event.dataTransfer) {
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', appt.id);
+    }
+  }
+
+  onDragEnd(): void {
+    this.draggingAppointment = null;
+    this.dragOverDayKey = null;
+  }
+
+  onDragOver(event: DragEvent, dayKey: string): void {
+    if (!this.draggingAppointment) return;
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+    this.dragOverDayKey = dayKey;
+  }
+
+  onDragLeave(dayKey: string): void {
+    if (this.dragOverDayKey === dayKey) this.dragOverDayKey = null;
+  }
+
+  async onDrop(event: DragEvent, day: Date): Promise<void> {
+    event.preventDefault();
+    const appt = this.draggingAppointment;
+    this.dragOverDayKey = null;
+    this.draggingAppointment = null;
+    if (!appt) return;
+
+    const column = event.currentTarget as HTMLElement;
+    const rect = column.getBoundingClientRect();
+    const offsetY = event.clientY - rect.top;
+
+    const totalMinutesFromStart = (offsetY / this.HOUR_HEIGHT) * 60;
+    const startHour = this.HOURS[0];
+    const lastHour = this.HOURS[this.HOURS.length - 1];
+
+    let rawMinutes = Math.max(0, totalMinutesFromStart);
+    rawMinutes = Math.round(rawMinutes / 15) * 15;
+
+    let hour = startHour + Math.floor(rawMinutes / 60);
+    let minute = rawMinutes % 60;
+
+    if (hour > lastHour) { hour = lastHour; minute = 0; }
+    if (hour < startHour) { hour = startHour; minute = 0; }
+
+    const dayStr = this.formatDate(day);
+    const hh = String(hour).padStart(2, '0');
+    const mm = String(minute).padStart(2, '0');
+    const newStartTime = `${dayStr}T${hh}:${mm}:00`;
+
+    const oldDate = new Date(appt.startTime);
+    const newDate = new Date(newStartTime);
+    if (oldDate.getTime() === newDate.getTime()) return;
+
+    const fmt = (d: Date) => d.toLocaleDateString('fr-FR', {
+      weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
+    });
+    const confirmed = await this.confirmService.confirm(
+      `Replanifier ce rendez-vous du ${fmt(oldDate)} au ${fmt(newDate)} ?`
+    );
+    if (!confirmed) return;
+
+    await this.rescheduleAppointment(appt.id, newStartTime, appt.serviceId);
+  }
+
+  private async rescheduleAppointment(id: string, newStartTime: string, serviceId?: string): Promise<void> {
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+
+    const payload: any = { startTime: newStartTime };
+    if (serviceId) payload.serviceId = serviceId;
+
+    this.appointmentService.updateAppointment(garageId, id, payload).pipe(takeUntil(this.destroy$)).subscribe({
+      next: () => {
+        this.toastService.success('Rendez-vous replanifié ✅');
+        this.loadAppointments();
+      },
+      error: () => this.toastService.error('Impossible de replanifier ce rendez-vous')
+    });
   }
 }

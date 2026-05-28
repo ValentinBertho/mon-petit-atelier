@@ -14,6 +14,7 @@ interface TimeWindow {
   startTime: string;
   endTime: string;
   slotDurationMinutes: number;
+  maxConcurrentAppointments: number;
 }
 
 interface DayConfig {
@@ -72,7 +73,7 @@ export class AvailabilitySettingsComponent implements OnInit {
             return {
               dayOfWeek: day,
               active: false,
-              windows: [{ id: '', startTime: '08:00', endTime: '12:00', slotDurationMinutes: 30 }],
+              windows: [{ id: '', startTime: '08:00', endTime: '12:00', slotDurationMinutes: 30, maxConcurrentAppointments: 1 }],
               deletedIds: []
             };
           }
@@ -83,7 +84,8 @@ export class AvailabilitySettingsComponent implements OnInit {
               id: a.id || '',
               startTime: a.startTime,
               endTime: a.endTime,
-              slotDurationMinutes: a.slotDurationMinutes
+              slotDurationMinutes: a.slotDurationMinutes,
+              maxConcurrentAppointments: a.maxConcurrentAppointments ?? 1
             })),
             deletedIds: []
           };
@@ -100,7 +102,7 @@ export class AvailabilitySettingsComponent implements OnInit {
   toggleDay(day: DayConfig): void {
     day.active = !day.active;
     if (day.active && day.windows.length === 0) {
-      day.windows.push({ id: '', startTime: '08:00', endTime: '18:00', slotDurationMinutes: 30 });
+      day.windows.push({ id: '', startTime: '08:00', endTime: '18:00', slotDurationMinutes: 30, maxConcurrentAppointments: 1 });
     }
   }
 
@@ -108,7 +110,7 @@ export class AvailabilitySettingsComponent implements OnInit {
     // Default: afternoon slot (14:00–18:00) if morning already exists
     const lastEnd = day.windows.length > 0 ? day.windows[day.windows.length - 1].endTime : '08:00';
     const defaultStart = lastEnd >= '12:00' ? '14:00' : lastEnd;
-    day.windows.push({ id: '', startTime: defaultStart, endTime: '18:00', slotDurationMinutes: 30 });
+    day.windows.push({ id: '', startTime: defaultStart, endTime: '18:00', slotDurationMinutes: 30, maxConcurrentAppointments: 1 });
   }
 
   removeWindow(day: DayConfig, index: number): void {
@@ -157,7 +159,8 @@ export class AvailabilitySettingsComponent implements OnInit {
           dayOfWeek: day.dayOfWeek,
           startTime: window.startTime,
           endTime: window.endTime,
-          slotDurationMinutes: window.slotDurationMinutes
+          slotDurationMinutes: window.slotDurationMinutes,
+          maxConcurrentAppointments: Math.max(1, window.maxConcurrentAppointments || 1)
         };
         if (window.id) {
           requests.push(this.availabilityService.updateAvailability(garageId, window.id, payload));

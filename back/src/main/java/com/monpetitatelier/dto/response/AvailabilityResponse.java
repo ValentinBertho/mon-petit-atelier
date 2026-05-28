@@ -24,5 +24,7 @@ public class AvailabilityResponse {
 
     private Integer slotDurationMinutes;
 
+    private int maxConcurrentAppointments;
+
     private boolean active;
 }

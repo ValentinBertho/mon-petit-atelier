@@ -295,7 +295,11 @@
             class="wk-day-col"
             [class.is-today]="isToday(day)"
             [class.is-off]="isOffDay(day)"
+            [class.drag-over]="dragOverDayKey === formatDate(day)"
             [style.height.px]="HOUR_HEIGHT * HOURS.length"
+            (dragover)="onDragOver($event, formatDate(day))"
+            (dragleave)="onDragLeave(formatDate(day))"
+            (drop)="onDrop($event, day)"
           >
             <!-- Hour lines -->
             @for (h of HOURS; track h; let i = $index) {
@@ -322,8 +326,13 @@
                 class="wk-appt status-{{ appt.status }}"
                 [class.wk-appt-selected]="selectedAppointment?.id === appt.id"
                 [class.wk-appt--compact]="isCompactAppt(appt)"
+                [class.wk-appt--draggable]="isDraggable(appt)"
+                [class.wk-appt--dragging]="draggingAppointment?.id === appt.id"
                 [style.top.px]="toY(appt.startTime) + 1"
                 [style.height.px]="getAppointmentHeight(appt)"
+                [attr.draggable]="isDraggable(appt) ? 'true' : 'false'"
+                (dragstart)="onDragStart($event, appt)"
+                (dragend)="onDragEnd()"
                 (click)="selectAppointment(appt)"
                 [attr.aria-label]="appt.serviceName + ' · ' + appt.clientFullName"
               >
