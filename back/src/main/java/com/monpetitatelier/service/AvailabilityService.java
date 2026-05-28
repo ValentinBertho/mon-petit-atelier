@@ -48,6 +48,9 @@ public class AvailabilityService {
         if (updates.getSlotDurationMinutes() != null) {
             availability.setSlotDurationMinutes(updates.getSlotDurationMinutes());
         }
+        if (updates.getMaxConcurrentAppointments() > 0) {
+            availability.setMaxConcurrentAppointments(updates.getMaxConcurrentAppointments());
+        }
 
         return availabilityRepository.save(availability);
     }

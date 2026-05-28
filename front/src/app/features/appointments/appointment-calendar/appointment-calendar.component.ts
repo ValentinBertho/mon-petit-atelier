@@ -41,6 +41,10 @@ export class AppointmentCalendarComponent implements OnInit, OnDestroy {
   selectedNewStartTime = "";
 
   isDesktopSlideOver = false;
+  canDragDrop = false;
+
+  draggingAppointment: Appointment | null = null;
+  dragOverDayKey: string | null = null;
 
   // Active repair orders
   activeRepairOrders: any[] = [];
@@ -59,6 +63,7 @@ export class AppointmentCalendarComponent implements OnInit, OnDestroy {
   @HostListener('window:resize')
   onResize(): void {
     this.isDesktopSlideOver = window.innerWidth >= 1200;
+    this.canDragDrop = window.innerWidth >= 768;
   }
 
   @HostListener('document:keydown.escape')
@@ -68,6 +73,7 @@ export class AppointmentCalendarComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.isDesktopSlideOver = window.innerWidth >= 1200;
+    this.canDragDrop = window.innerWidth >= 768;
     this.buildWeekDays();
     this.buildMonthDays();
     this.loadAppointments();
