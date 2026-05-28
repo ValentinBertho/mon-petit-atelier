@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>PV de réception véhicule</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif; font-size: 9.5pt; line-height: 1.55; color: #1F2937; background: #ffffff; }
+        .page { padding: 28px 30px; }
+
+        /* Header */
+        .header { margin-bottom: 30px; padding-bottom: 22px; border-bottom: 2.5px solid #E8531A; }
+        .header-table { width: 100%; border-collapse: collapse; }
+        .header-table td { vertical-align: top; }
+        .garage-brand { width: 55%; }
+        .garage-name { font-size: 20pt; font-weight: 700; color: #E8531A; letter-spacing: -0.5px; line-height: 1.1; }
+        .garage-tag { display: inline-block; background: #FFF4EE; border: 1px solid #FDBA74; border-radius: 4px; padding: 2px 8px; font-size: 7.5pt; font-weight: 600; color: #C2410C; text-transform: uppercase; letter-spacing: 0.8px; margin-top: 6px; }
+        .garage-meta { margin-top: 10px; font-size: 8pt; color: #6B7280; line-height: 1.6; }
+        .doc-info { width: 45%; text-align: right; }
+        .doc-type { font-size: 18pt; font-weight: 800; color: #1F2937; letter-spacing: -0.5px; line-height: 1.1; }
+        .doc-number { margin-top: 6px; font-size: 10pt; font-weight: 700; color: #E8531A; }
+        .doc-date { font-size: 8.5pt; color: #6B7280; margin-top: 3px; }
+        .type-badge { display: inline-block; margin-top: 10px; padding: 5px 14px; border-radius: 20px; font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+        .type-badge.entry { background: #DBEAFE; color: #1E3A8A; border: 1px solid #93C5FD; }
+        .type-badge.exit { background: #FFEDD5; color: #C2410C; border: 1px solid #FDBA74; }
+
+        /* Parties */
+        .parties { margin-bottom: 22px; }
+        .parties-table { width: 100%; border-collapse: separate; border-spacing: 14px 0; }
+        .party-cell { width: 50%; vertical-align: top; }
+        .party-box { background: #FAFAFA; border: 1px solid #E5E7EB; border-top: 3px solid #E8531A; border-radius: 6px; padding: 14px 16px; }
+        .party-label { font-size: 7.5pt; font-weight: 700; color: #E8531A; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+        .party-name { font-size: 11pt; font-weight: 700; color: #111827; margin-bottom: 5px; }
+        .party-detail { font-size: 8.5pt; color: #4B5563; line-height: 1.65; }
+
+        /* Vehicle */
+        .vehicle-box { background: #FFFBEB; border: 1px solid #FDE68A; border-left: 4px solid #F59E0B; border-radius: 6px; padding: 12px 16px; margin-bottom: 18px; }
+        .vehicle-label { font-size: 7.5pt; font-weight: 700; color: #92400E; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+        .vehicle-table { width: 100%; border-collapse: collapse; }
+        .vehicle-table td { padding: 3px 12px 3px 0; font-size: 8.5pt; width: 25%; }
+        .vehicle-table strong { display: block; font-size: 7.5pt; color: #92400E; font-weight: 600; text-transform: uppercase; margin-bottom: 1px; }
+
+        /* Linked OR */
+        .linked-or { background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 6px; padding: 10px 16px; margin-bottom: 18px; }
+        .linked-or-label { font-size: 7.5pt; font-weight: 700; color: #1E3A8A; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
+        .linked-or-value { font-size: 9.5pt; font-weight: 700; color: #1E40AF; }
+
+        /* Meta info */
+        .meta-box { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px; padding: 12px 16px; margin-bottom: 22px; }
+        .meta-table { width: 100%; border-collapse: collapse; }
+        .meta-table td { padding: 3px 12px 3px 0; font-size: 8.5pt; width: 33%; }
+        .meta-table strong { display: block; font-size: 7.5pt; color: #374151; font-weight: 600; text-transform: uppercase; margin-bottom: 1px; letter-spacing: 0.5px; }
+
+        /* Checklist */
+        .checklist-section { margin: 18px 0; }
+        .section-title { font-size: 10pt; font-weight: 700; color: #374151; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; padding-bottom: 6px; border-bottom: 2px solid #E8531A; }
+        .category-block { margin-bottom: 18px; }
+        .category-title { font-size: 9.5pt; font-weight: 700; color: #1F2937; background: #F3F4F6; padding: 7px 12px; border-left: 3px solid #E8531A; border-radius: 3px; margin-bottom: 8px; }
+        .item-row { padding: 8px 12px; border-bottom: 1px solid #F3F4F6; }
+        .item-row:nth-child(even) { background: #FAFAFA; }
+        .item-table { width: 100%; border-collapse: collapse; }
+        .item-table td { vertical-align: top; padding: 0; }
+        .item-label-cell { width: 60%; font-size: 9pt; font-weight: 600; color: #1F2937; }
+        .item-status-cell { width: 40%; text-align: right; }
+        .item-notes { margin-top: 4px; font-size: 8pt; color: #6B7280; font-style: italic; }
+        .item-photo { margin-top: 6px; max-width: 150px; max-height: 100px; border: 1px solid #E5E7EB; border-radius: 4px; }
+
+        .badge { display: inline-block; padding: 2px 9px; border-radius: 12px; font-size: 7.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        .badge-ok { background: #DCFCE7; color: #15803D; border: 1px solid #86EFAC; }
+        .badge-damaged { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
+        .badge-missing { background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; }
+        .badge-notchecked { background: #F3F4F6; color: #6B7280; border: 1px solid #D1D5DB; }
+
+        /* Summary */
+        .summary-box { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px; padding: 14px 16px; margin: 22px 0; }
+        .summary-label { font-size: 7.5pt; font-weight: 700; color: #374151; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+        .summary-table { width: 100%; border-collapse: collapse; }
+        .summary-table td { padding: 0 16px; text-align: center; border-right: 1px solid #E5E7EB; }
+        .summary-table td:first-child { padding-left: 0; }
+        .summary-table td:last-child { border-right: none; padding-right: 0; }
+        .summary-count { font-size: 18pt; font-weight: 800; line-height: 1; }
+        .summary-sub { font-size: 7.5pt; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; margin-top: 4px; }
+        .c-ok { color: #16A34A; }
+        .c-damaged { color: #D97706; }
+        .c-missing { color: #DC2626; }
+        .c-notchecked { color: #6B7280; }
+
+        /* Notes */
+        .notes-box { background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 6px; padding: 11px 16px; margin-bottom: 22px; }
+        .notes-label { font-size: 7.5pt; font-weight: 700; color: #92400E; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+        .notes-text { font-size: 8.5pt; color: #4B5563; line-height: 1.65; }
+
+        /* Signature */
+        .signature-section { margin-top: 30px; }
+        .sig-table { width: 100%; border-collapse: separate; border-spacing: 20px 0; }
+        .sig-cell { width: 50%; vertical-align: top; }
+        .sig-box { border: 1px solid #D1D5DB; border-radius: 6px; padding: 14px 16px; min-height: 110px; background: #FAFAFA; }
+        .sig-title { font-size: 8.5pt; font-weight: 700; color: #374151; margin-bottom: 6px; }
+        .sig-date-line { margin-top: 10px; font-size: 7.5pt; color: #6B7280; }
+        .sig-line { margin-top: 55px; border-top: 1px solid #9CA3AF; padding-top: 5px; font-size: 7pt; color: #9CA3AF; text-align: center; }
+
+        /* Legal */
+        .legal-box { background: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 6px; padding: 12px 16px; margin: 22px 0 0 0; }
+        .legal-text { font-size: 8pt; color: #4B5563; line-height: 1.6; font-style: italic; }
+
+        /* Footer */
+        .footer { margin-top: 30px; padding-top: 14px; border-top: 1px solid #E5E7EB; text-align: center; font-size: 7pt; color: #9CA3AF; line-height: 1.7; }
+
+        @page { margin: 18mm; @bottom-right { content: "Page " counter(page) " / " counter(pages); font-family: 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif; font-size: 7pt; color: #9CA3AF; } }
+    </style>
+</head>
+<body>
+<div class="page">
+
+    <!-- Header -->
+    <div class="header">
+        <table class="header-table">
+            <tr>
+                <td class="garage-brand">
+                    <img th:if="${logoDataUrl}" th:src="${logoDataUrl}" alt="Logo" style="max-height:60px;max-width:180px;margin-bottom:8px;display:block;" />
+                    <div class="garage-name" th:text="${garage.name}">Mon Garage</div>
+                    <div class="garage-tag">Atelier automobile</div>
+                    <div class="garage-meta">
+                        <div th:if="${garage.siret}">SIRET : <span th:text="${garage.siret}"></span></div>
+                        <div th:if="${garage.phone}">Tél : <span th:text="${garage.phone}"></span></div>
+                        <div th:if="${garage.email}" th:text="${garage.email}"></div>
+                    </div>
+                </td>
+                <td class="doc-info">
+                    <div class="doc-type">PV DE RÉCEPTION VÉHICULE</div>
+                    <div class="doc-number" th:text="${'N° ' + receptionNumber}">N° 12345678</div>
+                    <div class="doc-date" th:text="${performedAt != null ? 'Du ' + #temporals.format(performedAt, 'dd/MM/yyyy HH:mm') : ''}">Du 01/01/2024 10:00</div>
+                    <div>
+                        <span class="type-badge entry" th:if="${reception.type.name() == 'ENTRY'}">ENTRÉE</span>
+                        <span class="type-badge exit" th:if="${reception.type.name() == 'EXIT'}">SORTIE</span>
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Parties -->
+    <div class="parties">
+        <table class="parties-table">
+            <tr>
+                <td class="party-cell">
+                    <div class="party-box">
+                        <div class="party-label">Professionnel</div>
+                        <div class="party-name" th:text="${garage.name}">Garage Name</div>
+                        <div class="party-detail">
+                            <div th:if="${garage.addressLine1}" th:text="${garage.addressLine1}"></div>
+                            <div th:if="${garage.addressLine2}" th:text="${garage.addressLine2}"></div>
+                            <div><span th:text="${garage.zipCode}"></span> <span th:text="${garage.city}"></span></div>
+                            <div th:if="${garage.email}" th:text="${garage.email}"></div>
+                        </div>
+                    </div>
+                </td>
+                <td class="party-cell">
+                    <div class="party-box">
+                        <div class="party-label">Client</div>
+                        <div class="party-name" th:text="${client.firstName + ' ' + client.lastName}">Client</div>
+                        <div class="party-detail">
+                            <div th:if="${client.phone}">Tél : <span th:text="${client.phone}"></span></div>
+                            <div th:if="${client.email}" th:text="${client.email}"></div>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Vehicle -->
+    <div class="vehicle-box" th:if="${vehicle != null}">
+        <div class="vehicle-label">Identification du véhicule</div>
+        <table class="vehicle-table">
+            <tr>
+                <td>
+                    <strong>Marque</strong>
+                    <span th:text="${vehicle.brand}">Renault</span>
+                </td>
+                <td>
+                    <strong>Modèle</strong>
+                    <span th:text="${vehicle.model}">Clio</span>
+                </td>
+                <td>
+                    <strong>Immatriculation</strong>
+                    <span th:text="${vehicle.registrationNumber}">AB-123-CD</span>
+                </td>
+                <td th:if="${vehicle.vin != null}">
+                    <strong>N° VIN</strong>
+                    <span th:text="${vehicle.vin}"></span>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Linked OR -->
+    <div class="linked-or" th:if="${repairOrder != null}">
+        <div class="linked-or-label">Lié à l'ordre de réparation</div>
+        <div class="linked-or-value" th:text="${'N° ' + repairOrder.orderNumber}">N° OR-20240101-001</div>
+    </div>
+
+    <!-- Meta info (mileage, fuel, performed by) -->
+    <div class="meta-box">
+        <table class="meta-table">
+            <tr>
+                <td th:if="${reception.mileage != null}">
+                    <strong>Kilométrage</strong>
+                    <span th:text="${reception.mileage + ' km'}">0 km</span>
+                </td>
+                <td th:if="${reception.fuelLevel != null and !#strings.isEmpty(reception.fuelLevel)}">
+                    <strong>Niveau carburant</strong>
+                    <span th:text="${reception.fuelLevel}">1/2</span>
+                </td>
+                <td th:if="${reception.performedBy != null and !#strings.isEmpty(reception.performedBy)}">
+                    <strong>Réalisé par</strong>
+                    <span th:text="${reception.performedBy}">—</span>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Checklist -->
+    <div class="checklist-section" th:if="${categories != null and !categories.isEmpty()}">
+        <div class="section-title">Contrôle visuel</div>
+        <div class="category-block" th:each="cat : ${categories}">
+            <div class="category-title" th:text="${cat.key}">Extérieur</div>
+            <div class="item-row" th:each="item : ${cat.value}">
+                <table class="item-table">
+                    <tr>
+                        <td class="item-label-cell" th:text="${item.label}">Élément</td>
+                        <td class="item-status-cell">
+                            <span class="badge badge-ok"        th:if="${item.status.name() == 'OK'}">OK ✓</span>
+                            <span class="badge badge-damaged"   th:if="${item.status.name() == 'DAMAGED'}">Endommagé ⚠</span>
+                            <span class="badge badge-missing"   th:if="${item.status.name() == 'MISSING'}">Manquant ✗</span>
+                            <span class="badge badge-notchecked" th:if="${item.status.name() == 'NOT_CHECKED'}">Non vérifié —</span>
+                        </td>
+                    </tr>
+                </table>
+                <div class="item-notes" th:if="${item.notes != null and !#strings.isEmpty(item.notes)}" th:text="${item.notes}"></div>
+                <img class="item-photo" th:if="${item.photoDataUrl != null}" th:src="${item.photoDataUrl}" alt="Photo" />
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="summary-box">
+        <div class="summary-label">Récapitulatif du contrôle</div>
+        <table class="summary-table">
+            <tr>
+                <td>
+                    <div class="summary-count c-ok" th:text="${countOk}">0</div>
+                    <div class="summary-sub">Conformes</div>
+                </td>
+                <td>
+                    <div class="summary-count c-damaged" th:text="${countDamaged}">0</div>
+                    <div class="summary-sub">Endommagés</div>
+                </td>
+                <td>
+                    <div class="summary-count c-missing" th:text="${countMissing}">0</div>
+                    <div class="summary-sub">Manquants</div>
+                </td>
+                <td>
+                    <div class="summary-count c-notchecked" th:text="${countNotChecked}">0</div>
+                    <div class="summary-sub">Non vérifiés</div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- General notes -->
+    <div class="notes-box" th:if="${reception.notes != null and !#strings.isEmpty(reception.notes)}">
+        <div class="notes-label">Observations générales</div>
+        <div class="notes-text" th:text="${reception.notes}"></div>
+    </div>
+
+    <!-- Signatures -->
+    <div class="signature-section">
+        <table class="sig-table">
+            <tr>
+                <td class="sig-cell">
+                    <div class="sig-box">
+                        <div class="sig-title">Signature client</div>
+                        <div class="sig-date-line">Date : ............................................</div>
+                        <div class="sig-line">Signature</div>
+                    </div>
+                </td>
+                <td class="sig-cell">
+                    <div class="sig-box">
+                        <div class="sig-title">Signature responsable atelier</div>
+                        <div class="sig-date-line">Date : ............................................</div>
+                        <div class="sig-line">Signature</div>
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Legal -->
+    <div class="legal-box">
+        <div class="legal-text">
+            <span th:if="${reception.type.name() == 'ENTRY'}">Ce procès-verbal engage les deux parties. Il constate l'état du véhicule au moment de l'entrée.</span>
+            <span th:if="${reception.type.name() == 'EXIT'}">Ce procès-verbal engage les deux parties. Il constate l'état du véhicule au moment de la sortie.</span>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <div th:if="${garage.siret}">
+            <strong th:text="${garage.name}"></strong>
+            <span th:if="${not #strings.isEmpty(garage.legalForm)}" th:text="${' — ' + garage.legalForm}"></span>
+            — SIRET : <span th:text="${garage.siret}"></span>
+        </div>
+        <div th:if="${garage.addressLine1}">
+            <span th:text="${garage.addressLine1}"></span>
+            <span th:if="${garage.addressLine2}" th:text="${' — ' + garage.addressLine2}"></span>
+            — <span th:text="${garage.zipCode + ' ' + garage.city}"></span>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

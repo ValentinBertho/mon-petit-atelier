@@ -6,6 +6,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { catchError, of } from 'rxjs';
 import { RepairOrderService } from '../../../core/services/repair-order.service';
 import { InvoiceService } from '../../../core/services/invoice.service';
+import { VehicleReceptionService } from '../../../core/services/vehicle-reception.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { InspectionReportService } from '../../../core/services/inspection-report.service';
 import { RepairOrder } from '../../../core/models/repair-order.model';
@@ -40,6 +41,7 @@ export class RepairOrderDetailComponent implements OnInit {
   private invoiceService = inject(InvoiceService);
   private authService = inject(AuthService);
   private inspectionService = inject(InspectionReportService);
+  private receptionService = inject(VehicleReceptionService);
   private toastService = inject(ToastService);
   private confirmService = inject(ConfirmDialogService);
   private messageTemplateService = inject(MessageTemplateService);
@@ -48,6 +50,7 @@ export class RepairOrderDetailComponent implements OnInit {
 
   repairOrder: RepairOrder | null = null;
   inspectionReport: InspectionReport | null = null;
+  receptions: any[] = [];
   loading = true;
 
   get breadcrumbs(): BreadcrumbItem[] {
@@ -150,10 +153,28 @@ export class RepairOrderDetailComponent implements OnInit {
           this.inspectionService.getReport(garageId, id).pipe(
             catchError(() => of(null))
           ).subscribe(report => { this.inspectionReport = report; });
+          this.loadReceptions(garageId, id);
         },
         error: () => this.loading = false
       });
     });
+  }
+
+  // ── Vehicle reception (PV) ────────────────────────────────────────────────
+
+  private loadReceptions(garageId: string, repairOrderId: string): void {
+    this.receptionService.getByRepairOrder(garageId, repairOrderId).pipe(
+      catchError(() => of([]))
+    ).subscribe(list => { this.receptions = list || []; });
+  }
+
+  canCreateExitReception(): boolean {
+    const s = this.repairOrder?.status;
+    return s === 'COMPLETED' || s === 'IN_PROGRESS';
+  }
+
+  getReceptionLabel(type: string): string {
+    return type === 'EXIT' ? 'SORTIE' : 'ENTRÉE';
   }
 
   // ── Inspection helpers ────────────────────────────────────────────────────

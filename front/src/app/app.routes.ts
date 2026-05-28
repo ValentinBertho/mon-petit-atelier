@@ -56,7 +56,8 @@ export const routes: Routes = [
       { path: 'new', loadComponent: () => import('./features/vehicles/vehicle-form/vehicle-form.component').then(m => m.VehicleFormComponent) },
       { path: ':id', loadComponent: () => import('./features/vehicles/vehicle-detail/vehicle-detail.component').then(m => m.VehicleDetailComponent) },
       { path: ':id/edit', loadComponent: () => import('./features/vehicles/vehicle-form/vehicle-form.component').then(m => m.VehicleFormComponent) },
-      { path: ':id/reception', loadComponent: () => import('./features/vehicles/vehicle-reception/vehicle-reception.component').then(m => m.VehicleReceptionComponent) }
+      { path: ':id/reception', loadComponent: () => import('./features/vehicles/vehicle-reception/vehicle-reception.component').then(m => m.VehicleReceptionComponent) },
+      { path: ':vehicleId/reception/:id', loadComponent: () => import('./features/vehicles/vehicle-reception-detail/vehicle-reception-detail.component').then(m => m.VehicleReceptionDetailComponent) }
     ]
   },
   {

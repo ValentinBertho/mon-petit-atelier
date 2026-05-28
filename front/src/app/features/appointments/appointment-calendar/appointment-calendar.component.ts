@@ -1,7 +1,7 @@
 import { Component, inject, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AppointmentService } from '../../../core/services/appointment.service';
 import { RepairOrderService } from '../../../core/services/repair-order.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -28,6 +28,7 @@ export class AppointmentCalendarComponent implements OnInit, OnDestroy {
   private toastService = inject(ToastService);
   private mechanicService = inject(MechanicService);
   private confirmService = inject(ConfirmDialogService);
+  private router = inject(Router);
 
   private readonly destroy$ = new Subject<void>();
 
@@ -225,6 +226,22 @@ export class AppointmentCalendarComponent implements OnInit, OnDestroy {
 
   closeSlideover(): void {
     this.selectedAppointment = null;
+  }
+
+  goToCreateReception(): void {
+    const appt = this.selectedAppointment;
+    if (!appt?.vehicleId) {
+      this.toastService.error('Aucun véhicule associé au RDV.');
+      return;
+    }
+    const queryParams: any = { type: 'ENTRY' };
+    if (appt.linkedRepairOrderId) queryParams.repairOrderId = appt.linkedRepairOrderId;
+    this.closeSlideover();
+    this.router.navigate(['/vehicles', appt.vehicleId, 'reception'], { queryParams });
+  }
+
+  canCreateReception(status: string): boolean {
+    return status === 'CONFIRMED' || status === 'IN_PROGRESS';
   }
 
   async updateStatus(id: string, action: string): Promise<void> {

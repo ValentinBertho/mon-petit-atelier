@@ -633,3 +633,112 @@ details[open] .insp-collapsible-chevron {
   color: var(--danger, #B2382A);
   &:hover { background: var(--danger-bg, #FDECEA); }
 }
+
+// ── PV de réception ───────────────────────────────────────────────────────────
+
+.rod-reception {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rod-reception-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rod-reception-title {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.rod-reception-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.rod-reception-link {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-2);
+  text-decoration: none;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  transition: background 0.15s, color 0.15s;
+  &:hover {
+    background: var(--paper-sunk);
+    color: var(--ink);
+  }
+}
+
+.rod-reception-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rod-reception-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper-2);
+  font-size: 13px;
+  color: var(--ink-2);
+  text-decoration: none;
+  transition: background 0.15s;
+  &:hover { background: var(--paper-sunk); }
+}
+
+.rod-reception-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: var(--paper-sunk);
+  color: var(--ink-2);
+}
+
+.rod-reception-badge--entry {
+  background: #DBEAFE;
+  color: #1E40AF;
+}
+
+.rod-reception-badge--exit {
+  background: #DCFCE7;
+  color: #15803D;
+}
+
+.rod-reception-date { font-weight: 500; color: var(--ink); }
+.rod-reception-by { color: var(--ink-3); }
+.rod-reception-sep { color: var(--ink-3); }
+
+.rod-reception-empty {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  background: transparent;
+  font-size: 13px;
+  color: var(--ink-3);
+  text-decoration: none;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  &:hover {
+    background: var(--paper-2);
+    border-color: var(--ink-3);
+    color: var(--ink-2);
+  }
+}

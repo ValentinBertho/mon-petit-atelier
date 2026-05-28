@@ -99,6 +99,85 @@ public class VehicleReceptionService {
         return toResponse(reception);
     }
 
+    @Transactional(readOnly = true)
+    public VehicleReception getEntityById(UUID garageId, UUID receptionId) {
+        return receptionRepository.findByIdAndGarageId(receptionId, garageId)
+                .orElseThrow(() -> new ResourceNotFoundException("VehicleReception", "id", receptionId));
+    }
+
+    @Transactional(readOnly = true)
+    public List<VehicleReceptionResponse> getByClient(UUID clientId) {
+        return receptionRepository.findByClientId(clientId)
+                .stream()
+                .map(this::toResponse)
+                .collect(Collectors.toList());
+    }
+
+    public VehicleReceptionResponse toResponseDto(VehicleReception reception) {
+        return toResponse(reception);
+    }
+
+    @Transactional
+    public VehicleReceptionResponse update(UUID garageId, UUID receptionId, VehicleReceptionRequest request) {
+        VehicleReception reception = receptionRepository.findByIdAndGarageId(receptionId, garageId)
+                .orElseThrow(() -> new ResourceNotFoundException("VehicleReception", "id", receptionId));
+
+        if (!reception.getVehicle().getId().equals(request.getVehicleId())) {
+            Vehicle vehicle = vehicleRepository.findById(request.getVehicleId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Vehicle", "id", request.getVehicleId()));
+            reception.setVehicle(vehicle);
+        }
+
+        if (!reception.getClient().getId().equals(request.getClientId())) {
+            Client client = clientRepository.findById(request.getClientId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Client", "id", request.getClientId()));
+            reception.setClient(client);
+        }
+
+        if (request.getRepairOrderId() != null) {
+            if (reception.getRepairOrder() == null
+                    || !reception.getRepairOrder().getId().equals(request.getRepairOrderId())) {
+                RepairOrder repairOrder = repairOrderRepository.findByIdAndGarageId(request.getRepairOrderId(), garageId)
+                        .orElseThrow(() -> new ResourceNotFoundException("RepairOrder", "id", request.getRepairOrderId()));
+                reception.setRepairOrder(repairOrder);
+            }
+        } else {
+            reception.setRepairOrder(null);
+        }
+
+        reception.setType(ReceptionType.valueOf(request.getType()));
+        reception.setMileage(request.getMileage());
+        reception.setFuelLevel(request.getFuelLevel());
+        reception.setNotes(request.getNotes());
+        reception.setPerformedBy(request.getPerformedBy());
+
+        // Replace items (orphanRemoval handles cleanup)
+        reception.getItems().clear();
+        if (request.getItems() != null) {
+            for (VehicleReceptionRequest.ItemRequest itemReq : request.getItems()) {
+                VehicleReceptionItem item = VehicleReceptionItem.builder()
+                        .reception(reception)
+                        .category(itemReq.getCategory())
+                        .label(itemReq.getLabel())
+                        .status(ReceptionItemStatus.valueOf(itemReq.getStatus()))
+                        .notes(itemReq.getNotes())
+                        .photoUrl(itemReq.getPhotoUrl())
+                        .build();
+                reception.getItems().add(item);
+            }
+        }
+
+        VehicleReception saved = receptionRepository.save(reception);
+        return toResponse(saved);
+    }
+
+    @Transactional
+    public void delete(UUID garageId, UUID receptionId) {
+        VehicleReception reception = receptionRepository.findByIdAndGarageId(receptionId, garageId)
+                .orElseThrow(() -> new ResourceNotFoundException("VehicleReception", "id", receptionId));
+        receptionRepository.delete(reception);
+    }
+
     private VehicleReceptionResponse toResponse(VehicleReception reception) {
         String vehicleInfo = null;
         if (reception.getVehicle() != null) {

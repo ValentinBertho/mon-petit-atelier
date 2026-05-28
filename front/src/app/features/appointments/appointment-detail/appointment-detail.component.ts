@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { AppointmentService } from '../../../core/services/appointment.service';
 import { QuoteService } from '../../../core/services/quote.service';
 import { RepairOrderService } from '../../../core/services/repair-order.service';
+import { VehicleReceptionService } from '../../../core/services/vehicle-reception.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { MechanicService } from '../../../core/services/mechanic.service';
 import { MessageTemplateService } from '../../../core/services/message-template.service';
@@ -56,6 +57,7 @@ export class AppointmentDetailComponent implements OnInit, AfterViewChecked {
   selectedMechanicId = '';
   messages: any[] = [];
   newMessage = '';
+  receptions: any[] = [];
 
   /** Toggle the inline mechanic-reassignment form */
   showMechanicEdit = false;
@@ -80,6 +82,7 @@ export class AppointmentDetailComponent implements OnInit, AfterViewChecked {
     private repairOrderService: RepairOrderService,
     private authService: AuthService,
     private mechanicService: MechanicService,
+    private receptionService: VehicleReceptionService,
     private toastService: ToastService,
     private confirmService: ConfirmDialogService
   ) {}
@@ -108,12 +111,46 @@ export class AppointmentDetailComponent implements OnInit, AfterViewChecked {
         this.appointment = data;
         this.selectedMechanicId = data.mechanicId || '';
         this.loading = false;
+        if (data.vehicleId) this.loadReceptions(garageId, data.vehicleId);
       },
       error: () => {
         this.error = 'Erreur lors du chargement du rendez-vous';
         this.loading = false;
       }
     });
+  }
+
+  loadReceptions(garageId: string, vehicleId: string): void {
+    this.receptionService.getByVehicle(garageId, vehicleId).subscribe({
+      next: (list) => {
+        const all = list || [];
+        if (!this.appointment) { this.receptions = []; return; }
+        const apptDate = new Date(this.appointment.startTime);
+        const minTs = new Date(apptDate); minTs.setDate(minTs.getDate() - 1); minTs.setHours(0, 0, 0, 0);
+        const maxTs = new Date(apptDate); maxTs.setDate(maxTs.getDate() + 1); maxTs.setHours(23, 59, 59, 999);
+        this.receptions = all
+          .filter(r => {
+            const t = new Date(r.createdAt).getTime();
+            return t >= minTs.getTime() && t <= maxTs.getTime();
+          })
+          .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      },
+      error: () => this.receptions = []
+    });
+  }
+
+  getReceptionLabel(type: string): string {
+    return type === 'EXIT' ? 'SORTIE' : 'ENTRÉE';
+  }
+
+  goToCreateReception(receptionType: 'ENTRY' | 'EXIT'): void {
+    if (!this.appointment?.vehicleId) {
+      this.toastService.error('Aucun véhicule associé au RDV.');
+      return;
+    }
+    const queryParams: any = { type: receptionType };
+    if (this.appointment.linkedRepairOrderId) queryParams.repairOrderId = this.appointment.linkedRepairOrderId;
+    this.router.navigate(['/vehicles', this.appointment.vehicleId, 'reception'], { queryParams });
   }
 
   loadMechanics(garageId: string): void {

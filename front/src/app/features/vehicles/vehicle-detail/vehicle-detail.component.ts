@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { VehicleService } from '../../../core/services/vehicle.service';
 import { RepairOrderService } from '../../../core/services/repair-order.service';
+import { VehicleReceptionService } from '../../../core/services/vehicle-reception.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Vehicle } from '../../../core/models/vehicle.model';
 import { RepairOrder } from '../../../core/models/repair-order.model';
@@ -41,11 +42,14 @@ export class VehicleDetailComponent implements OnInit {
   private router = inject(Router);
   private vehicleService = inject(VehicleService);
   private repairOrderService = inject(RepairOrderService);
+  private receptionService = inject(VehicleReceptionService);
   private authService = inject(AuthService);
   private confirmService = inject(ConfirmDialogService);
 
   vehicle: Vehicle | null = null;
   repairOrders: RepairOrder[] = [];
+  receptions: any[] = [];
+  loadingReceptions = false;
 
   get breadcrumbs(): BreadcrumbItem[] {
     const items: BreadcrumbItem[] = [{ label: 'Véhicules', link: '/vehicles' }];
@@ -108,6 +112,29 @@ export class VehicleDetailComponent implements OnInit {
         });
       },
       error: () => { this.loadingHistory = false; }
+    });
+
+    this.loadReceptions();
+  }
+
+  private loadReceptions(): void {
+    this.loadingReceptions = true;
+    this.receptionService.getByVehicle(this.garageId, this.vehicleId).subscribe({
+      next: (list) => {
+        this.receptions = (list || []).sort((a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        );
+        this.loadingReceptions = false;
+      },
+      error: () => { this.loadingReceptions = false; }
+    });
+  }
+
+  formatReceptionDate(dateStr: string): string {
+    if (!dateStr) return '';
+    return new Date(dateStr).toLocaleString('fr-FR', {
+      day: '2-digit', month: '2-digit', year: 'numeric',
+      hour: '2-digit', minute: '2-digit'
     });
   }
 

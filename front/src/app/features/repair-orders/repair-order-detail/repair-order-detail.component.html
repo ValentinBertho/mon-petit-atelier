@@ -35,6 +35,47 @@
       <!-- ── Main column ── -->
       <div class="rod-main">
 
+        <!-- ═══ PV de réception ═══ -->
+        <div class="rod-reception">
+          @if (receptions.length > 0) {
+            <div class="rod-reception-header">
+              <span class="rod-reception-title">PV de réception</span>
+              <div class="rod-reception-actions">
+                <a [routerLink]="['/vehicles', repairOrder.vehicleId, 'reception']"
+                   [queryParams]="{ type: 'ENTRY', repairOrderId: repairOrder.id }"
+                   class="rod-reception-link">+ Entrée</a>
+                @if (canCreateExitReception()) {
+                  <a [routerLink]="['/vehicles', repairOrder.vehicleId, 'reception']"
+                     [queryParams]="{ type: 'EXIT', repairOrderId: repairOrder.id }"
+                     class="rod-reception-link">+ Sortie</a>
+                }
+              </div>
+            </div>
+            <div class="rod-reception-list">
+              @for (rec of receptions; track rec.id) {
+                <a [routerLink]="['/vehicles', repairOrder.vehicleId, 'reception', rec.id]" class="rod-reception-card">
+                  <span class="rod-reception-badge"
+                        [class.rod-reception-badge--entry]="rec.type === 'ENTRY'"
+                        [class.rod-reception-badge--exit]="rec.type === 'EXIT'">
+                    {{ getReceptionLabel(rec.type) }}
+                  </span>
+                  <span class="rod-reception-date">{{ rec.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+                  @if (rec.performedBy) {
+                    <span class="rod-reception-sep" aria-hidden="true">·</span>
+                    <span class="rod-reception-by">{{ rec.performedBy }}</span>
+                  }
+                </a>
+              }
+            </div>
+          } @else {
+            <a [routerLink]="['/vehicles', repairOrder.vehicleId, 'reception']"
+               [queryParams]="{ type: 'ENTRY', repairOrderId: repairOrder.id }"
+               class="rod-reception-empty">
+              Aucun PV de réception · Faire un PV d'entrée
+            </a>
+          }
+        </div>
+
         <!-- ═══ Lignes OR + totaux ═══ -->
         <div class="totals-card card">
           <table class="rod-lines-table">

@@ -2,6 +2,8 @@ package com.monpetitatelier.repository;
 
 import com.monpetitatelier.entity.VehicleReception;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -16,4 +18,7 @@ public interface VehicleReceptionRepository extends JpaRepository<VehicleRecepti
     List<VehicleReception> findByRepairOrderId(UUID repairOrderId);
 
     Optional<VehicleReception> findByIdAndGarageId(UUID id, UUID garageId);
+
+    @Query("SELECT vr FROM VehicleReception vr WHERE vr.client.id = :clientId ORDER BY vr.performedAt DESC")
+    List<VehicleReception> findByClientId(@Param("clientId") UUID clientId);
 }
