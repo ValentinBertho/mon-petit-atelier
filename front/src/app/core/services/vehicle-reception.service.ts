@@ -24,4 +24,12 @@ export class VehicleReceptionService {
   get(garageId: string, id: string): Observable<any> {
     return this.http.get<any>(`${this.apiUrl}/garages/${garageId}/vehicle-receptions/${id}`);
   }
+
+  downloadPdf(garageId: string, id: string): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/garages/${garageId}/vehicle-receptions/${id}/pdf`, { responseType: 'blob' });
+  }
+
+  delete(garageId: string, id: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/garages/${garageId}/vehicle-receptions/${id}`);
+  }
 }
