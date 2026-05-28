@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (mai 2026 — v0.37.0 / frontend 1.38.0)
+### État actuel (mai 2026 — v0.38.0 / frontend 1.39.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - 49 migrations Liquibase appliquées (001 → 049)
