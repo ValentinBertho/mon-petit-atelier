@@ -101,8 +101,15 @@ public class VehicleReceptionService {
 
     @Transactional(readOnly = true)
     public VehicleReception getEntityById(UUID garageId, UUID receptionId) {
-        return receptionRepository.findByIdAndGarageId(receptionId, garageId)
+        VehicleReception reception = receptionRepository.findByIdAndGarageId(receptionId, garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("VehicleReception", "id", receptionId));
+        // Force initialization of lazy associations needed for PDF generation
+        reception.getItems().size();
+        if (reception.getGarage() != null) reception.getGarage().getName();
+        if (reception.getVehicle() != null) reception.getVehicle().getBrand();
+        if (reception.getClient() != null) reception.getClient().getFirstName();
+        if (reception.getRepairOrder() != null) reception.getRepairOrder().getOrderNumber();
+        return reception;
     }
 
     @Transactional(readOnly = true)

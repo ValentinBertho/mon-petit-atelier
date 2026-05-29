@@ -328,7 +328,7 @@ public class PdfGeneratorService {
             return convertHtmlToPdf(html);
         } catch (Exception e) {
             log.error("Error generating vehicle reception PDF: {}", e.getMessage(), e);
-            throw new RuntimeException("Error generating vehicle reception PDF", e);
+            throw new RuntimeException("Error generating vehicle reception PDF: " + e.getClass().getSimpleName() + " — " + e.getMessage(), e);
         }
     }
 
