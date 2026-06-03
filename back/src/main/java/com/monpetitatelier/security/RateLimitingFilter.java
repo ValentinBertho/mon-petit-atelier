@@ -88,9 +88,16 @@ public class RateLimitingFilter extends OncePerRequestFilter {
     }
 
     private String resolveIp(HttpServletRequest request) {
+        // X-Forwarded-For is appended left-to-right: [client, proxy1, ...]. A client can forge the
+        // left-most entries, so we take the RIGHT-MOST one (added by our trusted edge/proxy) to
+        // prevent rate-limit bypass via a spoofed header. Falls back to the socket address.
         String forwarded = request.getHeader("X-Forwarded-For");
         if (forwarded != null && !forwarded.isBlank()) {
-            return forwarded.split(",")[0].trim();
+            String[] parts = forwarded.split(",");
+            String last = parts[parts.length - 1].trim();
+            if (!last.isEmpty()) {
+                return last;
+            }
         }
         return request.getRemoteAddr();
     }

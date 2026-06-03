@@ -65,7 +65,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 return;
             }
 
-            if (StringUtils.hasText(jwt) && jwtTokenProvider.validateToken(jwt) && !tokenBlacklistService.isBlacklisted(jwt)) {
+            // A refresh token must never authenticate an API request (only /auth/refresh accepts it).
+            if (StringUtils.hasText(jwt) && jwtTokenProvider.isAccessToken(jwt) && !tokenBlacklistService.isBlacklisted(jwt)) {
                 String email = jwtTokenProvider.getUsernameFromToken(jwt);
 
                 UserDetails userDetails = userDetailsService.loadUserByUsername(email);

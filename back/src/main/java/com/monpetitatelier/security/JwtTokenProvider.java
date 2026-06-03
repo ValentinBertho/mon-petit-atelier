@@ -76,14 +76,35 @@ public class JwtTokenProvider {
      * Generates an access token for the given user.
      */
     public String generateToken(UserDetails userDetails) {
-        return buildToken(userDetails, jwtExpirationMs);
+        return buildToken(userDetails, jwtExpirationMs, "access");
     }
 
     /**
      * Generates a refresh token with a longer expiry for the given user.
      */
     public String generateRefreshToken(UserDetails userDetails) {
-        return buildToken(userDetails, jwtRefreshExpirationMs);
+        return buildToken(userDetails, jwtRefreshExpirationMs, "refresh");
+    }
+
+    /** Returns the token type claim ("access" or "refresh"), or null if absent/invalid. */
+    public String getTypeFromToken(String token) {
+        try {
+            Object type = Jwts.parser().verifyWith(signingKey).build()
+                    .parseSignedClaims(token).getPayload().get("type");
+            return type != null ? type.toString() : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** True if the token is a valid access token (signature ok, not expired, type=access). */
+    public boolean isAccessToken(String token) {
+        return validateToken(token) && !"refresh".equals(getTypeFromToken(token));
+    }
+
+    /** True if the token is a valid refresh token (signature ok, not expired, type=refresh). */
+    public boolean isRefreshToken(String token) {
+        return validateToken(token) && "refresh".equals(getTypeFromToken(token));
     }
 
     /**
@@ -153,13 +174,14 @@ public class JwtTokenProvider {
         }
     }
 
-    private String buildToken(UserDetails userDetails, long expirationMs) {
+    private String buildToken(UserDetails userDetails, long expirationMs, String type) {
         Date now = new Date();
         Date expiryDate = new Date(now.getTime() + expirationMs);
 
         return Jwts.builder()
                 .id(UUID.randomUUID().toString())
                 .subject(userDetails.getUsername())
+                .claim("type", type)
                 .issuedAt(now)
                 .expiration(expiryDate)
                 .signWith(signingKey)

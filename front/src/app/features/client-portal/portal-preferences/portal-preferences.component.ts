@@ -1,7 +1,7 @@
 import { Component, inject, OnInit, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
@@ -102,11 +102,11 @@ export class PortalPreferencesComponent implements OnInit {
   showWithdrawDialog = false;
   exportLoading = false;
   deleteLoading = false;
-  deleteConfirmText = '';
+  deleteConfirmEmail = '';
 
   @HostListener('document:keydown.escape')
   onEscape(): void {
-    if (this.showDeleteDialog) { this.showDeleteDialog = false; this.deleteConfirmText = ''; return; }
+    if (this.showDeleteDialog) { this.showDeleteDialog = false; this.deleteConfirmEmail = ''; return; }
     if (this.showWithdrawDialog) { this.showWithdrawDialog = false; return; }
     if (this.showExportDialog) { this.showExportDialog = false; }
   }
@@ -200,12 +200,14 @@ export class PortalPreferencesComponent implements OnInit {
   }
 
   deleteAccount(): void {
-    if (this.deleteConfirmText !== 'SUPPRIMER') {
-      this.toastService.error('Veuillez taper SUPPRIMER pour confirmer');
+    const email = this.deleteConfirmEmail.trim();
+    if (!email) {
+      this.toastService.error('Veuillez saisir l\'adresse email de votre compte pour confirmer');
       return;
     }
     this.deleteLoading = true;
-    this.http.delete(`${this.apiUrl}/client-portal/gdpr/delete-account`).subscribe({
+    const params = new HttpParams().set('confirmEmail', email);
+    this.http.delete(`${this.apiUrl}/client-portal/gdpr/delete-account`, { params }).subscribe({
       next: () => {
         this.deleteLoading = false;
         this.toastService.success('Compte supprimé. Redirection...');
