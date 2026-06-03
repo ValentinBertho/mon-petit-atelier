@@ -586,6 +586,42 @@ public class AdminController {
         return map;
     }
 
+    // ---- Active clients & vehicles (back-office management) ----
+
+    @GetMapping("/garages/{garageId}/clients")
+    public ResponseEntity<List<Map<String, Object>>> getActiveClients(@PathVariable UUID garageId) {
+        List<Map<String, Object>> list = clientRepository.findByGarageId(garageId).stream()
+                .map(c -> {
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("id", c.getId());
+                    m.put("firstName", c.getFirstName());
+                    m.put("lastName", c.getLastName());
+                    m.put("email", c.getEmail());
+                    m.put("phone", c.getPhone());
+                    m.put("city", c.getCity());
+                    m.put("createdAt", c.getCreatedAt());
+                    return m;
+                }).collect(Collectors.toList());
+        return ResponseEntity.ok(list);
+    }
+
+    @GetMapping("/garages/{garageId}/vehicles")
+    public ResponseEntity<List<Map<String, Object>>> getActiveVehicles(@PathVariable UUID garageId) {
+        List<Map<String, Object>> list = vehicleRepository.findByGarageId(garageId).stream()
+                .map(v -> {
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("id", v.getId());
+                    m.put("registrationNumber", v.getRegistrationNumber());
+                    m.put("brand", v.getBrand());
+                    m.put("model", v.getModel());
+                    m.put("clientFullName", v.getClient() != null
+                            ? v.getClient().getFirstName() + " " + v.getClient().getLastName() : null);
+                    m.put("createdAt", v.getCreatedAt());
+                    return m;
+                }).collect(Collectors.toList());
+        return ResponseEntity.ok(list);
+    }
+
     // ---- Archive management ----
 
     @GetMapping("/garages/{garageId}/clients/archived")

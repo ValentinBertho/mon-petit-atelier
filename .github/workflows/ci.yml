@@ -1,0 +1,111 @@
+name: CI
+
+# Build + tests à chaque push et pull request sur les branches principales.
+on:
+  push:
+    branches: [main, master, "claude/**"]
+  pull_request:
+    branches: [main, master]
+
+# Annule les exécutions précédentes encore en cours sur la même branche/PR.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ───────────────────────────────────────────────────────────────────────
+  # BACKEND : compilation + tests, puis test de démarrage réel (Liquibase)
+  # ───────────────────────────────────────────────────────────────────────
+  backend:
+    name: Backend (build + boot smoke test)
+    runs-on: ubuntu-latest
+
+    # Postgres éphémère pour valider les migrations Liquibase au démarrage.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: mpa_ci
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Build + tests (Maven)
+        working-directory: ./back
+        run: mvn -B -ntp clean verify
+
+      - name: Boot smoke test (valide les migrations Liquibase au démarrage)
+        env:
+          SPRING_PROFILES_ACTIVE: dev
+          DATABASE_URL: jdbc:postgresql://localhost:5432/mpa_ci
+          DATABASE_USERNAME: postgres
+          DATABASE_PASSWORD: postgres
+          MAIL_ENABLED: "false"
+          # Clé de chiffrement valide (64 hex) pour tester le chemin chiffré.
+          FIELD_ENCRYPTION_KEY: "0000000000000000000000000000000000000000000000000000000000000000"
+        run: |
+          java -jar back/target/*.jar > app.log 2>&1 &
+          APP_PID=$!
+          echo "App PID=$APP_PID — attente du démarrage (migrations)…"
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:8080/api/actuator/health > /dev/null; then
+              echo "✅ Démarrage OK — migrations appliquées."
+              kill $APP_PID 2>/dev/null || true
+              exit 0
+            fi
+            if ! kill -0 $APP_PID 2>/dev/null; then
+              echo "❌ L'application s'est arrêtée (migration ou démarrage en échec) :"
+              tail -n 80 app.log
+              exit 1
+            fi
+            sleep 2
+          done
+          echo "❌ L'application n'est pas devenue saine à temps :"
+          tail -n 80 app.log
+          kill $APP_PID 2>/dev/null || true
+          exit 1
+
+      - name: Log applicatif en cas d'échec
+        if: failure()
+        run: tail -n 200 app.log || true
+
+  # ───────────────────────────────────────────────────────────────────────
+  # FRONTEND : install + build de production (typecheck AOT inclus)
+  # ───────────────────────────────────────────────────────────────────────
+  frontend:
+    name: Frontend (build prod)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: front/package-lock.json
+
+      - name: Install dependencies
+        working-directory: ./front
+        run: npm ci
+
+      - name: Build (production)
+        working-directory: ./front
+        run: npm run build

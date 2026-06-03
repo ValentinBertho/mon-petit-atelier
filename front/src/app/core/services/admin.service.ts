@@ -92,4 +92,37 @@ export class AdminService {
   toggleGarageModule(garageId: string, module: string, enabled: boolean): Observable<any> {
     return this.http.patch<any>(`${this.apiUrl}/admin/garages/${garageId}/modules/${module}`, { enabled });
   }
+
+  // ── Gestion clients / véhicules d'un garage (back-office) ──────────────
+  getGarageClients(garageId: string): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/admin/garages/${garageId}/clients`);
+  }
+
+  getArchivedClients(garageId: string): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/admin/garages/${garageId}/clients/archived`);
+  }
+
+  deleteClient(garageId: string, clientId: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/admin/garages/${garageId}/clients/${clientId}`);
+  }
+
+  restoreClient(garageId: string, clientId: string): Observable<void> {
+    return this.http.patch<void>(`${this.apiUrl}/admin/garages/${garageId}/clients/${clientId}/restore`, null);
+  }
+
+  getGarageVehicles(garageId: string): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/admin/garages/${garageId}/vehicles`);
+  }
+
+  getArchivedVehicles(garageId: string): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/admin/garages/${garageId}/vehicles/archived`);
+  }
+
+  deleteVehicle(garageId: string, vehicleId: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/admin/garages/${garageId}/vehicles/${vehicleId}`);
+  }
+
+  restoreVehicle(garageId: string, vehicleId: string): Observable<void> {
+    return this.http.patch<void>(`${this.apiUrl}/admin/garages/${garageId}/vehicles/${vehicleId}/restore`, null);
+  }
 }
