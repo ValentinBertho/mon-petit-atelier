@@ -2,7 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { DashboardService, DayOverview, DayOverviewAppointment, DayOverviewRepairOrder } from '../../../core/services/dashboard.service';
+import { DashboardService, DayOverview, DayOverviewAppointment, DayOverviewRepairOrder, CashClosing } from '../../../core/services/dashboard.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { BadgeComponent } from '../../../shared/components/badge/badge.component';
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
@@ -19,6 +19,7 @@ export class DayOverviewComponent implements OnInit {
   private authService = inject(AuthService);
 
   overview: DayOverview | null = null;
+  cashClosing: CashClosing | null = null;
   loading = false;
   selectedDate: string = new Date().toISOString().slice(0, 10);
 
@@ -43,6 +44,10 @@ export class DayOverviewComponent implements OnInit {
     this.dashboardService.getDayOverview(garageId, this.selectedDate).subscribe({
       next: (data) => { this.overview = data; this.loading = false; },
       error: () => this.loading = false
+    });
+    this.dashboardService.getCashClosing(garageId, this.selectedDate).subscribe({
+      next: (data) => this.cashClosing = data,
+      error: () => this.cashClosing = null
     });
   }
 

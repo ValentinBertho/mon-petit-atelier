@@ -186,13 +186,26 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (mai 2026 — v0.40.0 / frontend 1.41.0)
+### État actuel (juin 2026 — v0.41.0 / frontend 1.42.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- 49 migrations Liquibase appliquées (001 → 049)
+- 51 migrations Liquibase appliquées (001 → 052, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 
 ### Dernières évolutions significatives
+
+- **Audit sécurité/intégrité + features (v0.41.0 / frontend 1.42.0)** :
+  - SEC : `GarageController` entièrement autorisé (`@PreAuthorize hasAccess` sur toutes les routes scoping `garageId`, création réservée ADMIN, services scopés, fin du fallback notification-log inter-garages) — corrige la fuite/écrasement IBAN
+  - SEC : Module `Appointment` — `findByIdAndGarageId` partout (get/confirm/start/complete/cancel/update/delete + messages), affectation mécanicien validée sur le garage → fin de l'IDOR cross-tenant. Idem `VehicleReception` (vehicle/client scopés)
+  - INTÉGRITÉ : Cartes de transitions de statut explicites sur `Invoice` et `RepairOrder` (rejet des transitions interdites ; INVOICED/CANCELLED terminaux ; facture émise non rétrogradable en DRAFT)
+  - INTÉGRITÉ : Recherche/dé-doublonnage plaque en **Java** (`VehicleService.findByGarageAndPlate`) — la plaque est chiffrée au repos, les requêtes SQL tournaient sur le ciphertext. Suppression des 3 requêtes cassées
+  - INTÉGRITÉ : `@Version` (verrou optimiste) sur `Invoice` (migration 050) → plus de lost-update acompte/paiement
+  - INTÉGRITÉ : Contrainte UNIQUE `reminder_history` (migration 051) + `ReminderDedupService` (réserve-puis-envoie, REQUIRES_NEW) → fin des emails de relance en double
+  - SEC : Échappement HTML des champs utilisateur dans les emails (nom, motif, message, info véhicule)
+  - BOOKING : Refonte transactionnelle — `BookingRetryService` (bean dédié → vraie tx SERIALIZABLE) + retry sur conflit 40001, contrôleurs en `NOT_SUPPORTED`. Ferme la fenêtre de double-réservation
+  - SCALE : ShedLock sur toutes les tâches `@Scheduled` (migration 052 + `ShedLockConfig`) ; dead-letter email (FAILED loggé en WARN)
+  - FEATURE : Récap caisse de fin de journée — endpoint `GET /garages/{id}/dashboard/cash-closing` + carte sur la Vue journée (encaissements par mode de paiement)
+  - FRONT : Portail client réduit à 4 entrées (Accueil / Mes rendez-vous / Mes documents / Mon profil) ; checklist de réception adaptée au type de véhicule (AUTO/MOTO/CYCLE)
 
 - **PV de réception intégré au workflow OR et RDV** (v0.40.0 / frontend 1.41.0) :
   - FRONT : Section "PV de réception" discrète sur la fiche OR (en haut de la colonne principale, avant les lignes) — liste les PV liés (badges ENTRÉE/SORTIE, date, opérateur) avec boutons "+ Entrée" / "+ Sortie" (Sortie uniquement si OR `IN_PROGRESS` ou `COMPLETED`). CTA inline "Aucun PV de réception · Faire un PV d'entrée" si aucun PV
