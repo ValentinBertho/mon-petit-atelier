@@ -1051,8 +1051,18 @@ public class ClientPortalController {
     // DELETE /client-portal/gdpr/delete-account - Right to be forgotten (GDPR Article 17)
     @DeleteMapping("/gdpr/delete-account")
     @Transactional
-    public ResponseEntity<Map<String, String>> deleteAccount(@AuthenticationPrincipal UserPrincipal principal) {
+    public ResponseEntity<Map<String, String>> deleteAccount(@AuthenticationPrincipal UserPrincipal principal,
+                                                             @RequestParam(required = false) String confirmEmail) {
         Client client = getClientByUser(principal);
+        // Étape de confirmation explicite (action destructive et irréversible) : le client doit
+        // re-saisir l'adresse email de son compte. Les comptes portail sont sans mot de passe ;
+        // combiné aux liens magiques désormais à usage unique, cela empêche une suppression
+        // accidentelle ou déclenchée à partir d'une session non maîtrisée.
+        if (confirmEmail == null || client.getEmail() == null
+                || !confirmEmail.trim().equalsIgnoreCase(client.getEmail().trim())) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "error", "Confirmation requise : saisissez l'adresse email de votre compte pour confirmer la suppression."));
+        }
         try {
             gdprService.deleteClientAccount(client.getId());
             return ResponseEntity.ok(Map.of("message", "Compte supprimé définitivement"));

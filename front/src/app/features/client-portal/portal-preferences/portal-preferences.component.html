@@ -182,13 +182,14 @@
         <h2 class="cp-modal-title">Supprimer mon compte</h2>
         <p class="cp-modal-body"><strong>Cette action est irréversible.</strong> Vos données personnelles seront anonymisées. Vos documents (factures, devis) sont conservés conformément aux obligations légales comptables (10 ans).</p>
         <div class="form-group" style="margin-top: var(--sp-4)">
-          <label class="form-label">Pour confirmer, tapez <strong>SUPPRIMER</strong></label>
-          <input type="text" class="form-control" [(ngModel)]="deleteConfirmText" placeholder="SUPPRIMER" />
+          <label class="form-label">Pour confirmer, saisissez l'adresse email de votre compte</label>
+          <input type="email" class="form-control" [(ngModel)]="deleteConfirmEmail"
+                 autocomplete="off" placeholder="vous@exemple.com" />
         </div>
         <div class="cp-modal-actions">
-          <button class="btn btn-ghost" (click)="showDeleteDialog = false; deleteConfirmText = ''" [disabled]="deleteLoading">Annuler</button>
+          <button class="btn btn-ghost" (click)="showDeleteDialog = false; deleteConfirmEmail = ''" [disabled]="deleteLoading">Annuler</button>
           <button class="btn btn-danger" (click)="deleteAccount()"
-                  [disabled]="deleteLoading || deleteConfirmText !== 'SUPPRIMER'">
+                  [disabled]="deleteLoading || !deleteConfirmEmail.trim()">
             {{ deleteLoading ? 'Suppression…' : 'Supprimer définitivement' }}
           </button>
         </div>

@@ -49,13 +49,20 @@ public class MagicLinkService {
     }
 
     /**
-     * Validates a token and returns the magic link (or null if invalid).
+     * Validates a token and CONSUMES it (single-use): the link is marked used so it cannot be
+     * replayed. Returns the link, or null if invalid/expired/already used.
      */
     @Transactional
     public MagicLink validateAndConsume(String token) {
-        return magicLinkRepository.findByToken(token)
+        MagicLink link = magicLinkRepository.findByToken(token)
                 .filter(MagicLink::isValid)
                 .orElse(null);
+        if (link == null) {
+            return null;
+        }
+        link.setUsed(true);
+        magicLinkRepository.save(link);
+        return link;
     }
 
     /**

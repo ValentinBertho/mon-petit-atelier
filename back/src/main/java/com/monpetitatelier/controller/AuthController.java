@@ -21,7 +21,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -89,20 +91,9 @@ public class AuthController {
 
             // Set httpOnly cookie alongside the response body token (backward-compatible)
             String token = tokens.get("token");
-            Cookie jwtCookie = new Cookie("jwt", token);
-            jwtCookie.setHttpOnly(true);
-            jwtCookie.setSecure(true); // HTTPS only in production
-            jwtCookie.setPath("/api");
-            jwtCookie.setMaxAge(3600); // 1h
-            httpResponse.addCookie(jwtCookie);
-
-            String refreshToken = tokens.get("refreshToken");
-            Cookie refreshCookie = new Cookie("refresh_token", refreshToken);
-            refreshCookie.setHttpOnly(true);
-            refreshCookie.setSecure(true);
-            refreshCookie.setPath("/api/auth/refresh");
-            refreshCookie.setMaxAge(7 * 24 * 60 * 60); // 7 days
-            httpResponse.addCookie(refreshCookie);
+            writeAuthCookie(httpResponse, "jwt", token, "/api", 3600);                       // 1h
+            writeAuthCookie(httpResponse, "refresh_token", tokens.get("refreshToken"),
+                    "/api/auth/refresh", 7L * 24 * 60 * 60);                                  // 7 jours
 
             AuthResponse response = AuthResponse.builder()
                     .token(token)
@@ -266,12 +257,7 @@ public class AuthController {
             }
         }
         // Clear the httpOnly cookie
-        Cookie clearCookie = new Cookie("jwt", "");
-        clearCookie.setHttpOnly(true);
-        clearCookie.setSecure(true);
-        clearCookie.setPath("/api");
-        clearCookie.setMaxAge(0);
-        httpResponse.addCookie(clearCookie);
+        writeAuthCookie(httpResponse, "jwt", "", "/api", 0);
 
         return ResponseEntity.noContent().build();
     }
@@ -305,6 +291,21 @@ public class AuthController {
         }
     }
 
+    /**
+     * Writes a hardened auth cookie: HttpOnly + Secure + SameSite=Strict.
+     * SameSite closes the CSRF vector (CSRF protection is otherwise disabled for this stateless API).
+     */
+    private void writeAuthCookie(HttpServletResponse response, String name, String value, String path, long maxAgeSeconds) {
+        ResponseCookie cookie = ResponseCookie.from(name, value)
+                .httpOnly(true)
+                .secure(true)
+                .sameSite("Strict")
+                .path(path)
+                .maxAge(maxAgeSeconds)
+                .build();
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+    }
+
     @PostMapping("/refresh")
     public ResponseEntity<?> refresh(HttpServletRequest request, HttpServletResponse httpResponse) {
         String refreshToken = null;
@@ -320,7 +321,10 @@ public class AuthController {
                 }
             }
         }
-        if (refreshToken == null || !jwtTokenProvider.validateToken(refreshToken)) {
+        // Only a genuine refresh token is accepted here (an access token must not be exchangeable).
+        // Legacy tokens issued before the "type" claim (no type) are still tolerated for migration.
+        if (refreshToken == null || !jwtTokenProvider.validateToken(refreshToken)
+                || "access".equals(jwtTokenProvider.getTypeFromToken(refreshToken))) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("error", "Invalid or missing refresh token"));
         }
@@ -337,19 +341,8 @@ public class AuthController {
         String newToken = jwtTokenProvider.generateToken(userDetails);
         String newRefreshToken = jwtTokenProvider.generateRefreshToken(userDetails);
 
-        Cookie jwtCookie = new Cookie("jwt", newToken);
-        jwtCookie.setHttpOnly(true);
-        jwtCookie.setSecure(true);
-        jwtCookie.setPath("/api");
-        jwtCookie.setMaxAge(3600);
-        httpResponse.addCookie(jwtCookie);
-
-        Cookie refreshCookie = new Cookie("refresh_token", newRefreshToken);
-        refreshCookie.setHttpOnly(true);
-        refreshCookie.setSecure(true);
-        refreshCookie.setPath("/api/auth/refresh");
-        refreshCookie.setMaxAge(7 * 24 * 3600);
-        httpResponse.addCookie(refreshCookie);
+        writeAuthCookie(httpResponse, "jwt", newToken, "/api", 3600);
+        writeAuthCookie(httpResponse, "refresh_token", newRefreshToken, "/api/auth/refresh", 7L * 24 * 3600);
 
         return ResponseEntity.ok(Map.of("token", newToken, "refreshToken", newRefreshToken));
     }
