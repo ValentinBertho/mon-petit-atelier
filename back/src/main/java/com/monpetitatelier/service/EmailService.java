@@ -59,6 +59,21 @@ public class EmailService {
         this.emailQueueRepository = emailQueueRepository;
     }
 
+    /**
+     * HTML-escape user-controlled values before interpolating them into email templates,
+     * to prevent HTML/script injection and content-spoofing/phishing in recipients' inboxes (M1).
+     * Apply to free-text / client- or garage-supplied fields (names, vehicle info, motives, messages).
+     */
+    static String esc(String value) {
+        if (value == null) return null;
+        return value
+                .replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;")
+                .replace("'", "&#39;");
+    }
+
     @Async
     public void sendEmail(String to, String subject, String htmlContent) {
         sendEmailWithAttachment(null, to, subject, htmlContent, null, null);
@@ -233,6 +248,7 @@ public class EmailService {
     }
 
     public void sendClientWelcomeEmail(String to, String firstName, String garageName, String magicLinkUrl) {
+        firstName = esc(firstName); garageName = esc(garageName);
         String subject = "Bienvenue sur votre espace client — " + garageName;
         String htmlContent = buildClientWelcomeEmail(firstName, garageName, magicLinkUrl);
         sendEmail(to, subject, htmlContent);
@@ -303,6 +319,7 @@ public class EmailService {
 
     public void sendOtpEmail(String to, String firstName, String otpCode,
                              String garageName, java.time.LocalDateTime appointmentTime) {
+        firstName = esc(firstName); garageName = esc(garageName);
         String formattedDate = appointmentTime.format(
                 java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy \u00e0 HH:mm"));
         String subject = "Votre code de confirmation - " + garageName;
@@ -446,6 +463,8 @@ public class EmailService {
     public void sendAppointmentCancelledByClientEmail(String to, String garageName,
                                                        String clientName, String appointmentDate,
                                                        String serviceName, String reason) {
+        // clientName & reason are client-supplied and rendered into the garage's inbox — escape (M1)
+        clientName = esc(clientName); reason = esc(reason); serviceName = esc(serviceName);
         String subject = "❌ Annulation RDV - " + clientName;
         String reasonBlock = reason != null && !reason.isBlank()
                 ? "<div class='info-row'><span class='label'>Motif</span><span class='value'>" + reason + "</span></div>"
@@ -672,6 +691,7 @@ public class EmailService {
     /** Message ad-hoc du garagiste vers le client (ex: "votre voiture est prête"). */
     public void sendAdHocMessageToClient(String to, String firstName, String garageName,
                                           String orderNumber, String message) {
+        firstName = esc(firstName); garageName = esc(garageName); message = esc(message);
         String subject = "Message de " + garageName + " concernant votre véhicule";
         String htmlContent = getEmailTemplate()
                 .replace("{{title}}", "Message de votre garage")
@@ -693,6 +713,7 @@ public class EmailService {
     public void sendInspectionReportEmail(String to, String firstName, String garageName,
                                            String orderNumber, String vehicleInfo,
                                            byte[] pdfBytes) {
+        firstName = esc(firstName); garageName = esc(garageName); vehicleInfo = esc(vehicleInfo);
         String subject = "Rapport d'inspection de votre véhicule - " + garageName;
         String htmlContent = getEmailTemplate()
                 .replace("{{title}}", "Rapport d'inspection")
@@ -1286,6 +1307,7 @@ public class EmailService {
     /** Notification au client d'un nouveau message envoyé par le garage. */
     public void sendNewMessageFromGarageEmail(UUID garageId, String to, String firstName, String garageName,
                                                String messageContent, String appointmentDate) {
+        firstName = esc(firstName); garageName = esc(garageName); messageContent = esc(messageContent);
         String subject = "Nouveau message de " + garageName;
         String html = getEmailTemplate()
                 .replace("{{title}}", "Nouveau message")

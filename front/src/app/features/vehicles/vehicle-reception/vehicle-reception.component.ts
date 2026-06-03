@@ -936,63 +936,50 @@ export class VehicleReceptionComponent implements OnInit {
 
   fuelLevels = ['E', '1/4', '1/2', '3/4', 'F'];
 
-  categories: ChecklistCategory[] = [
-    {
-      name: 'Extérieur',
-      expanded: true,
-      items: [
-        { category: 'EXTERIEUR', label: 'Pare-chocs AV', status: 'OK', notes: '', photoUrl: '', uploading: false },
-        { category: 'EXTERIEUR', label: 'Pare-chocs AR', status: 'OK', notes: '', photoUrl: '', uploading: false },
-        { category: 'EXTERIEUR', label: 'Aile AV G', status: 'OK', notes: '', photoUrl: '', uploading: false },
-        { category: 'EXTERIEUR', label: 'Aile AV D', status: 'OK', notes: '', photoUrl: '', uploading: false },
-        { category: 'EXTERIEUR', label: 'Aile AR G', status: 'OK', notes: '', photoUrl: '', uploading: false },
-        { category: 'EXTERIEUR', label: 'Aile AR D', status: 'OK', notes: '', photoUrl: '', uploading: false },
-        { category: 'EXTERIEUR', label: 'Capot', status: 'OK', notes: '', photoUrl: '', uploading: false },
-        { category: 'EXTERIEUR', label: 'Coffre', status: 'OK', notes: '', photoUrl: '', uploading: false },
-      ]
-    },
-    {
-      name: 'Vitrages',
-      expanded: false,
-      items: [
-        { category: 'VITRAGES', label: 'Pare-brise', status: 'OK', notes: '', photoUrl: '', uploading: false },
-        { category: 'VITRAGES', label: 'Lunette AR', status: 'OK', notes: '', photoUrl: '', uploading: false },
-        { category: 'VITRAGES', label: 'Rétroviseur G', status: 'OK', notes: '', photoUrl: '', uploading: false },
-        { category: 'VITRAGES', label: 'Rétroviseur D', status: 'OK', notes: '', photoUrl: '', uploading: false },
-      ]
-    },
-    {
-      name: 'Pneumatiques',
-      expanded: false,
-      items: [
-        { category: 'PNEUMATIQUES', label: 'Pneu AV G', status: 'OK', notes: '', photoUrl: '', uploading: false },
-        { category: 'PNEUMATIQUES', label: 'Pneu AV D', status: 'OK', notes: '', photoUrl: '', uploading: false },
-        { category: 'PNEUMATIQUES', label: 'Pneu AR G', status: 'OK', notes: '', photoUrl: '', uploading: false },
-        { category: 'PNEUMATIQUES', label: 'Pneu AR D', status: 'OK', notes: '', photoUrl: '', uploading: false },
-        { category: 'PNEUMATIQUES', label: 'Roue de secours', status: 'OK', notes: '', photoUrl: '', uploading: false },
-      ]
-    },
-    {
-      name: 'Intérieur',
-      expanded: false,
-      items: [
-        { category: 'INTERIEUR', label: 'Sièges', status: 'OK', notes: '', photoUrl: '', uploading: false },
-        { category: 'INTERIEUR', label: 'Moquettes', status: 'OK', notes: '', photoUrl: '', uploading: false },
-        { category: 'INTERIEUR', label: 'Tableau de bord', status: 'OK', notes: '', photoUrl: '', uploading: false },
-        { category: 'INTERIEUR', label: 'Volant', status: 'OK', notes: '', photoUrl: '', uploading: false },
-      ]
-    },
-    {
-      name: 'Équipements',
-      expanded: false,
-      items: [
-        { category: 'EQUIPEMENTS', label: 'Gilet sécurité', status: 'OK', notes: '', photoUrl: '', uploading: false },
-        { category: 'EQUIPEMENTS', label: 'Triangle', status: 'OK', notes: '', photoUrl: '', uploading: false },
-        { category: 'EQUIPEMENTS', label: 'Cric', status: 'OK', notes: '', photoUrl: '', uploading: false },
-        { category: 'EQUIPEMENTS', label: 'Carte grise', status: 'OK', notes: '', photoUrl: '', uploading: false },
-      ]
+  // Checklist par défaut adaptée au type de véhicule (AUTO/MOTO/CYCLE), construite au chargement.
+  categories: ChecklistCategory[] = this.buildChecklist('AUTO');
+
+  private mkItem(category: string, label: string): ChecklistItem {
+    return { category, label, status: 'OK', notes: '', photoUrl: '', uploading: false };
+  }
+
+  private mkCategory(name: string, expanded: boolean, category: string, labels: string[]): ChecklistCategory {
+    return { name, expanded, items: labels.map(l => this.mkItem(category, l)) };
+  }
+
+  /** Build the default reception checklist according to the vehicle type. */
+  private buildChecklist(vehicleType: string | undefined | null): ChecklistCategory[] {
+    const type = (vehicleType || 'AUTO').toUpperCase();
+
+    if (type === 'MOTO') {
+      return [
+        this.mkCategory('Carrosserie / carénage', true, 'EXTERIEUR', ['Carénage AV', 'Carénage AR', 'Réservoir', 'Selle', 'Garde-boue AV', 'Garde-boue AR']),
+        this.mkCategory('Optiques', false, 'EXTERIEUR', ['Phare AV', 'Feu AR', 'Clignotants', 'Rétroviseurs']),
+        this.mkCategory('Pneumatiques', false, 'PNEUMATIQUES', ['Pneu AV', 'Pneu AR']),
+        this.mkCategory('Transmission / freinage', false, 'MECANIQUE', ['Chaîne / courroie', 'Plaquettes AV', 'Plaquettes AR']),
+        this.mkCategory('Équipements', false, 'EQUIPEMENTS', ['Carte grise', 'Antivol', 'Bulle / pare-brise']),
+      ];
     }
-  ];
+
+    if (type === 'CYCLE') {
+      return [
+        this.mkCategory('Cadre & fourche', true, 'EXTERIEUR', ['Cadre', 'Fourche', 'Potence', 'Selle']),
+        this.mkCategory('Roues', false, 'PNEUMATIQUES', ['Roue AV', 'Roue AR', 'Pneu AV', 'Pneu AR']),
+        this.mkCategory('Freinage', false, 'MECANIQUE', ['Frein AV', 'Frein AR', 'Câbles / durites']),
+        this.mkCategory('Transmission', false, 'MECANIQUE', ['Chaîne', 'Dérailleur', 'Pédalier']),
+        this.mkCategory('Équipements', false, 'EQUIPEMENTS', ['Éclairage', 'Accessoires']),
+      ];
+    }
+
+    // AUTO (défaut)
+    return [
+      this.mkCategory('Extérieur', true, 'EXTERIEUR', ['Pare-chocs AV', 'Pare-chocs AR', 'Aile AV G', 'Aile AV D', 'Aile AR G', 'Aile AR D', 'Capot', 'Coffre']),
+      this.mkCategory('Vitrages', false, 'VITRAGES', ['Pare-brise', 'Lunette AR', 'Rétroviseur G', 'Rétroviseur D']),
+      this.mkCategory('Pneumatiques', false, 'PNEUMATIQUES', ['Pneu AV G', 'Pneu AV D', 'Pneu AR G', 'Pneu AR D', 'Roue de secours']),
+      this.mkCategory('Intérieur', false, 'INTERIEUR', ['Sièges', 'Moquettes', 'Tableau de bord', 'Volant']),
+      this.mkCategory('Équipements', false, 'EQUIPEMENTS', ['Gilet sécurité', 'Triangle', 'Cric', 'Carte grise']),
+    ];
+  }
 
   ngOnInit(): void {
     this.vehicleId = this.route.snapshot.paramMap.get('id') || '';
@@ -1017,6 +1004,8 @@ export class VehicleReceptionComponent implements OnInit {
       next: (vehicle) => {
         this.vehicleInfo = [vehicle.registrationNumber, vehicle.brand, vehicle.model].filter(Boolean).join(' ');
         this.clientId = vehicle.clientId || '';
+        // Adapte la checklist au type de véhicule (moto/cycle/auto)
+        this.categories = this.buildChecklist(vehicle.vehicleType);
         if (vehicle.mileage) {
           this.mileage = vehicle.mileage;
         }

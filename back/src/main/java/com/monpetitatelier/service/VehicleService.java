@@ -34,8 +34,7 @@ public class VehicleService {
 
         String reg = vehicle.getRegistrationNumber();
         if (reg != null && !reg.isBlank()) {
-            String cleaned = reg.replace("-", "").replace(".", "").replace(" ", "").toUpperCase();
-            java.util.Optional<Vehicle> existing = vehicleRepository.findByGarageIdAndCleanedRegistrationNumber(garageId, cleaned);
+            java.util.Optional<Vehicle> existing = findByGarageAndPlate(garageId, reg);
             if (existing.isPresent()) {
                 return new VehicleCreationResult(existing.get(), true);
             }
@@ -104,13 +103,24 @@ public class VehicleService {
         return vehicleRepository.save(vehicle);
     }
 
-    public java.util.Optional<Vehicle> findByRegistrationNumber(String registrationNumber) {
-        if (registrationNumber == null || registrationNumber.isBlank()) {
+    /** Normalize a plate for comparison: uppercase, alphanumeric only. */
+    private static String normalizePlate(String plate) {
+        return plate == null ? "" : plate.toUpperCase().replaceAll("[^A-Z0-9]", "");
+    }
+
+    /**
+     * Find a non-archived vehicle by plate within a garage.
+     * registrationNumber is encrypted at rest, so DB-level comparison runs on ciphertext and never
+     * matches — we load the garage's vehicles (JPA decrypts) and compare the normalized plaintext.
+     */
+    public java.util.Optional<Vehicle> findByGarageAndPlate(UUID garageId, String registrationNumber) {
+        String normalized = normalizePlate(registrationNumber);
+        if (normalized.isBlank()) {
             return java.util.Optional.empty();
         }
-        String cleaned = registrationNumber
-                .replace("-", "").replace(".", "").replace(" ", "").toUpperCase();
-        return vehicleRepository.findByCleanedRegistrationNumber(cleaned);
+        return vehicleRepository.findByGarageId(garageId).stream()
+                .filter(v -> normalizePlate(v.getRegistrationNumber()).equals(normalized))
+                .findFirst();
     }
 
     @Transactional
@@ -129,13 +139,7 @@ public class VehicleService {
             return;
         }
 
-        String cleanedNumber = registrationNumber
-                .replace("-", "")
-                .replace(".", "")
-                .replace(" ", "")
-                .toUpperCase();
-
-        vehicleRepository.findByGarageIdAndCleanedRegistrationNumber(garageId, cleanedNumber)
+        findByGarageAndPlate(garageId, registrationNumber)
                 .filter(existing -> currentVehicleId == null || !existing.getId().equals(currentVehicleId))
                 .ifPresent(existing -> {
                     throw new ConflictException("Un véhicule avec cette plaque existe déjà dans ce garage.");

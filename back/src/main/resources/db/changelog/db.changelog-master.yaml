@@ -116,3 +116,12 @@ databaseChangeLog:
 
   - include:
       file: db/changelog/changes/049-automation-unpaid-reminders.yaml
+
+  - include:
+      file: db/changelog/changes/050-invoice-optimistic-lock-version.yaml
+
+  - include:
+      file: db/changelog/changes/051-reminder-history-unique-constraint.yaml
+
+  - include:
+      file: db/changelog/changes/052-create-shedlock.yaml

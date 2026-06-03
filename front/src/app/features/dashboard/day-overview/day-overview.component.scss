@@ -105,3 +105,60 @@
   padding: 20px 0;
   text-align: center;
 }
+
+/* Récap caisse */
+.cash-card {
+  background: var(--paper-2, #fff);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 14px;
+  padding: 18px 20px;
+  margin-bottom: 20px;
+  max-width: 520px;
+}
+.cash-card__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.cash-card__title {
+  font-weight: 700;
+  font-size: 15px;
+}
+.cash-card__total {
+  font-weight: 800;
+  font-size: 22px;
+  color: var(--primary, #E8531A);
+}
+.cash-card__sub {
+  font-size: 13px;
+  color: var(--text-muted, #64748b);
+  margin: 2px 0 12px;
+}
+.cash-card__empty {
+  font-size: 14px;
+  color: var(--text-muted, #64748b);
+  padding-top: 8px;
+}
+.cash-card__methods {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cash-method {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--paper-1, #f8fafc);
+  border-radius: 10px;
+}
+.cash-method__label { font-weight: 600; font-size: 14px; }
+.cash-method__count {
+  font-size: 12px;
+  color: var(--text-muted, #64748b);
+  background: var(--paper-2, #fff);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+.cash-method__amount { font-weight: 700; font-size: 14px; }

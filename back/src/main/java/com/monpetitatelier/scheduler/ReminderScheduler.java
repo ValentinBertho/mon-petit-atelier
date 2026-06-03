@@ -13,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 import com.monpetitatelier.config.AppProperties;
 import com.monpetitatelier.exception.EmailSendException;
 import org.springframework.data.domain.PageRequest;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,7 +52,7 @@ public class ReminderScheduler {
     private final EmailService emailService;
     private final SmsService smsService;
     private final MagicLinkService magicLinkService;
-    private final ReminderHistoryRepository reminderHistoryRepository;
+    private final ReminderDedupService reminderDedupService;
     private final AppProperties appPropertiesBean;
     private final EmailQueueRepository emailQueueRepository;
     private final AuditLogRepository auditLogRepository;
@@ -64,6 +65,7 @@ public class ReminderScheduler {
 
     // ── RDV J-1 (08:00) ─────────────────────────────────────────────────────
     @Scheduled(cron = "0 0 8 * * *")
+    @SchedulerLock(name = "sendAppointmentRemindersJ1", lockAtMostFor = "PT10M", lockAtLeastFor = "PT30S")
     public void sendAppointmentRemindersJ1() {
         LocalDate tomorrow = LocalDate.now().plusDays(1);
         LocalDateTime start = tomorrow.atStartOfDay();
@@ -74,10 +76,9 @@ public class ReminderScheduler {
             try {
                 AutomationSettings settings = getSettings(a.getGarage().getId());
                 if (!settings.isAppointmentReminderJ1()) continue;
-                if (alreadySent("RDV_J1", "APPOINTMENT", a.getId())) continue;
+                if (!reminderDedupService.tryReserve("RDV_J1", "APPOINTMENT", a.getId())) continue;
 
                 notificationTriggerService.notifyAppointmentReminder(a);
-                markSent("RDV_J1", "APPOINTMENT", a.getId());
 
                 // SMS J-1 si activé
                 if (settings.isSmsEnabled() && settings.isSmsReminderJ1()
@@ -103,6 +104,7 @@ public class ReminderScheduler {
 
     // ── RDV H-2 (every hour at :55) ─────────────────────────────────────────
     @Scheduled(cron = "0 55 * * * *")
+    @SchedulerLock(name = "sendAppointmentRemindersH2", lockAtMostFor = "PT10M", lockAtLeastFor = "PT30S")
     public void sendAppointmentRemindersH2() {
         LocalDateTime from = LocalDateTime.now().plusHours(1).plusMinutes(55);
         LocalDateTime to = LocalDateTime.now().plusHours(2).plusMinutes(5);
@@ -112,8 +114,8 @@ public class ReminderScheduler {
             try {
                 AutomationSettings settings = getSettings(a.getGarage().getId());
                 if (!settings.isAppointmentReminderH2()) continue;
-                if (alreadySent("RDV_H2", "APPOINTMENT", a.getId())) continue;
                 if (a.getClient() == null || a.getClient().getEmail() == null) continue;
+                if (!reminderDedupService.tryReserve("RDV_H2", "APPOINTMENT", a.getId())) continue;
 
                 String cancelLink = magicLinkService.createMagicLink(
                         MagicLinkType.CANCEL_APPOINTMENT, a.getId(),
@@ -126,7 +128,6 @@ public class ReminderScheduler {
                         a.getClient().getEmail(),
                         a.getClient().getFirstName() != null ? a.getClient().getFirstName() : "Client",
                         a.getGarage().getName(), date, service, cancelLink, phone);
-                markSent("RDV_H2", "APPOINTMENT", a.getId());
             } catch (Exception e) {
                 log.error("Failed H-2 reminder for appointment={}", a.getId(), e);
             }
@@ -136,6 +137,7 @@ public class ReminderScheduler {
 
     // ── Quote expiration J-7 et J-1 uniquement (09:00) ───────────────────────
     @Scheduled(cron = "0 0 9 * * *")
+    @SchedulerLock(name = "sendQuoteExpirationReminders", lockAtMostFor = "PT10M", lockAtLeastFor = "PT30S")
     public void sendQuoteExpirationReminders() {
         int[] thresholds = {7, 1}; // J-3 supprimé : redondant entre J-7 et J-1
         for (int daysLeft : thresholds) {
@@ -145,10 +147,9 @@ public class ReminderScheduler {
                 try {
                     AutomationSettings settings = getSettings(q.getGarage().getId());
                     if (!settings.isQuoteFollowupJ2()) continue;
-                    if (alreadySent("QUOTE_EXP_J" + daysLeft, "QUOTE", q.getId())) continue;
+                    if (!reminderDedupService.tryReserve("QUOTE_EXP_J" + daysLeft, "QUOTE", q.getId())) continue;
 
                     notificationTriggerService.notifyQuoteExpirationReminder(q, daysLeft);
-                    markSent("QUOTE_EXP_J" + daysLeft, "QUOTE", q.getId());
                 } catch (Exception e) {
                     log.error("Failed quote expiry reminder for quote={}", q.getId(), e);
                 }
@@ -158,6 +159,7 @@ public class ReminderScheduler {
 
     // ── Quote follow-up J+2 uniquement (09:30) ───────────────────────────────
     @Scheduled(cron = "0 30 9 * * *")
+    @SchedulerLock(name = "sendQuoteFollowups", lockAtMostFor = "PT10M", lockAtLeastFor = "PT30S")
     public void sendQuoteFollowups() {
         // J+5 supprimé : trop proche des rappels d'expiration J-7/J-1, effet spam
         LocalDate sentOn = LocalDate.now().minusDays(2);
@@ -167,7 +169,7 @@ public class ReminderScheduler {
                 if (q.getClient() == null || q.getClient().getEmail() == null) continue;
                 AutomationSettings settings = getSettings(q.getGarage().getId());
                 if (!settings.isQuoteFollowupJ2()) continue;
-                if (alreadySent("QUOTE_FOLLOWUP_J2", "QUOTE", q.getId())) continue;
+                if (!reminderDedupService.tryReserve("QUOTE_FOLLOWUP_J2", "QUOTE", q.getId())) continue;
 
                 String signLink = magicLinkService.createMagicLink(
                         MagicLinkType.SIGN_QUOTE, q.getId(),
@@ -180,7 +182,6 @@ public class ReminderScheduler {
                         q.getClient().getFirstName() != null ? q.getClient().getFirstName() : "Client",
                         q.getGarage().getName(),
                         q.getQuoteNumber(), totalTtc, validUntil, signLink, 2);
-                markSent("QUOTE_FOLLOWUP_J2", "QUOTE", q.getId());
             } catch (Exception e) {
                 log.error("Failed quote followup J+2 for quote={}", q.getId(), e);
             }
@@ -189,6 +190,7 @@ public class ReminderScheduler {
 
     // ── Invoice unpaid reminders J+3, J+7, J+14, J+30 (08:30) ────────────────
     @Scheduled(cron = "0 30 8 * * *")
+    @SchedulerLock(name = "sendInvoiceUnpaidReminders", lockAtMostFor = "PT10M", lockAtLeastFor = "PT30S")
     public void sendInvoiceUnpaidReminders() {
         int[] days = {3, 7, 14, 30};
         for (int d : days) {
@@ -206,7 +208,7 @@ public class ReminderScheduler {
                         default -> false;
                     };
                     if (!enabled) continue;
-                    if (alreadySent("INVOICE_UNPAID_J" + d, "INVOICE", inv.getId())) continue;
+                    if (!reminderDedupService.tryReserve("INVOICE_UNPAID_J" + d, "INVOICE", inv.getId())) continue;
 
                     String viewLink = magicLinkService.createMagicLink(
                             MagicLinkType.VIEW_INVOICE, inv.getId(),
@@ -219,7 +221,6 @@ public class ReminderScheduler {
                             inv.getClient().getFirstName() != null ? inv.getClient().getFirstName() : "Client",
                             inv.getGarage().getName(),
                             inv.getInvoiceNumber(), totalTtc, dueDate, viewLink, d);
-                    markSent("INVOICE_UNPAID_J" + d, "INVOICE", inv.getId());
                 } catch (Exception e) {
                     log.error("Failed invoice unpaid reminder J+{} for invoice={}", d, inv.getId(), e);
                 }
@@ -229,6 +230,7 @@ public class ReminderScheduler {
 
     // ── Maintenance / entretien périodique reminder (10:30) ──────────────────
     @Scheduled(cron = "0 30 10 * * *")
+    @SchedulerLock(name = "sendMaintenanceReminders", lockAtMostFor = "PT10M", lockAtLeastFor = "PT30S")
     public void sendMaintenanceReminders() {
         for (int daysLeft = 1; daysLeft <= 31; daysLeft++) {
             LocalDate targetDate = LocalDate.now().plusDays(daysLeft);
@@ -241,7 +243,7 @@ public class ReminderScheduler {
                     AutomationSettings settings = getSettings(v.getGarage().getId());
                     if (!settings.isMaintenanceReminderEnabled()) continue;
                     if (settings.getMaintenanceReminderDaysBefore() != daysLeft) continue;
-                    if (alreadySent("MAINTENANCE_J" + daysLeft, "VEHICLE", v.getId())) continue;
+                    if (!reminderDedupService.tryReserve("MAINTENANCE_J" + daysLeft, "VEHICLE", v.getId())) continue;
 
                     String vehicleInfo = (v.getBrand() != null ? v.getBrand() + " " : "")
                             + (v.getModel() != null ? v.getModel() + " " : "")
@@ -254,7 +256,6 @@ public class ReminderScheduler {
                             v.getClient().getFirstName() != null ? v.getClient().getFirstName() : "Client",
                             v.getGarage().getName(),
                             vehicleInfo, serviceDate, bookingUrl, daysLeft);
-                    markSent("MAINTENANCE_J" + daysLeft, "VEHICLE", v.getId());
                 } catch (Exception e) {
                     log.error("Failed maintenance reminder for vehicle={}", v.getId(), e);
                 }
@@ -264,6 +265,7 @@ public class ReminderScheduler {
 
     // ── MOT / CT reminder (10:00) ─────────────────────────────────────────────
     @Scheduled(cron = "0 0 10 * * *")
+    @SchedulerLock(name = "sendMotReminders", lockAtMostFor = "PT10M", lockAtLeastFor = "PT30S")
     public void sendMotReminders() {
         // We send reminders configurable days before (default 30)
         // We check all garages that have MOT reminders enabled and find their "days before" setting
@@ -282,7 +284,7 @@ public class ReminderScheduler {
                     AutomationSettings settings = getSettings(v.getGarage().getId());
                     if (!settings.isMotReminderEnabled()) continue;
                     if (settings.getMotReminderDaysBefore() != daysLeft) continue;
-                    if (alreadySent("MOT_J" + daysLeft, "VEHICLE", v.getId())) continue;
+                    if (!reminderDedupService.tryReserve("MOT_J" + daysLeft, "VEHICLE", v.getId())) continue;
 
                     String vehicleInfo = (v.getBrand() != null ? v.getBrand() + " " : "")
                             + (v.getModel() != null ? v.getModel() + " " : "")
@@ -295,7 +297,6 @@ public class ReminderScheduler {
                             v.getClient().getFirstName() != null ? v.getClient().getFirstName() : "Client",
                             v.getGarage().getName(),
                             vehicleInfo, motDate, bookingUrl, daysLeft);
-                    markSent("MOT_J" + daysLeft, "VEHICLE", v.getId());
                 } catch (Exception e) {
                     log.error("Failed MOT reminder for vehicle={}", v.getId(), e);
                 }
@@ -305,6 +306,7 @@ public class ReminderScheduler {
 
     // ── Weekly garage health report (Monday 08:00) ───────────────────────────
     @Scheduled(cron = "0 0 8 * * MON")
+    @SchedulerLock(name = "sendWeeklyGarageHealthReports", lockAtMostFor = "PT15M", lockAtLeastFor = "PT1M")
     public void sendWeeklyGarageHealthReports() {
         LocalDate today = LocalDate.now();
         // Last Monday → last Sunday
@@ -342,6 +344,7 @@ public class ReminderScheduler {
 
     // ── Email queue processor (every 60s) ────────────────────────────────────
     @Scheduled(fixedDelay = 60000)
+    @SchedulerLock(name = "processEmailQueue", lockAtMostFor = "PT2M", lockAtLeastFor = "PT5S")
     public void processEmailQueue() {
         // Limite à 20 par run pour éviter le rate-limit Resend (5 req/s)
         List<EmailQueue> pending = emailQueueRepository.findByStatusAndAttemptsLessThan(
@@ -357,20 +360,34 @@ public class ReminderScheduler {
                 // Erreur permanente (403, 422…) : pas la peine de réessayer
                 if (e.isPermanent() || entry.getAttempts() >= 3) {
                     entry.setStatus(EmailQueueStatus.FAILED);
+                    deadLetter(entry, e.getMessage());
                 }
             } catch (Exception e) {
                 entry.setAttempts(entry.getAttempts() + 1);
                 entry.setErrorMessage(e.getMessage());
                 if (entry.getAttempts() >= 3) {
                     entry.setStatus(EmailQueueStatus.FAILED);
+                    deadLetter(entry, e.getMessage());
                 }
             }
             emailQueueRepository.save(entry);
         }
     }
 
+    /**
+     * Dead-letter handling: an email that exhausted its retries (or hit a permanent error) is left
+     * in the queue with status FAILED (visible in the garage "Journal emails") and logged at WARN so
+     * it surfaces in monitoring (BetterStack/Sentry) for manual follow-up.
+     */
+    private void deadLetter(EmailQueue entry, String error) {
+        log.warn("[EMAIL][DLQ] Email abandonné après {} tentative(s) → FAILED. dest={} sujet=\"{}\" garage={} erreur={}",
+                entry.getAttempts(), entry.getRecipient(), entry.getSubject(),
+                entry.getGarageId(), error);
+    }
+
     // ── Mark overdue invoices (daily 07:00) ──────────────────────────────────
     @Scheduled(cron = "0 0 7 * * *")
+    @SchedulerLock(name = "markOverdueInvoices", lockAtMostFor = "PT10M", lockAtLeastFor = "PT30S")
     @Transactional
     public void markOverdueInvoices() {
         List<Invoice> overdueInvoices = invoiceRepository.findByStatusInAndDueDateBefore(
@@ -393,16 +410,16 @@ public class ReminderScheduler {
 
     // ── Quote expired notification (daily 09:00) ──────────────────────────────
     @Scheduled(cron = "0 0 9 * * *")
+    @SchedulerLock(name = "notifyGarageExpiredQuotes", lockAtMostFor = "PT10M", lockAtLeastFor = "PT30S")
     public void notifyGarageExpiredQuotes() {
         List<Quote> expiredQuotes = quoteRepository.findByStatusAndValidUntilBefore(
                 QuoteStatus.SENT, LocalDate.now());
         for (Quote quote : expiredQuotes) {
-            if (!alreadySent("QUOTE_EXPIRED", "QUOTE", quote.getId())) {
+            if (reminderDedupService.tryReserve("QUOTE_EXPIRED", "QUOTE", quote.getId())) {
                 try {
                     quote.setStatus(QuoteStatus.EXPIRED);
                     quoteRepository.save(quote);
                     notificationTriggerService.notifyGarageQuoteExpired(quote);
-                    markSent("QUOTE_EXPIRED", "QUOTE", quote.getId());
                 } catch (Exception e) {
                     log.error("Error processing expired quote {}: {}", quote.getId(), e.getMessage());
                 }
@@ -413,6 +430,7 @@ public class ReminderScheduler {
     // ── Purge logs (02:00 chaque nuit) ───────────────────────────────────────
 
     @Scheduled(cron = "0 0 2 * * *")
+    @SchedulerLock(name = "purgeOldLogs", lockAtMostFor = "PT10M", lockAtLeastFor = "PT30S")
     @Transactional
     public void purgeOldLogs() {
         LocalDateTime auditCutoff = LocalDateTime.now().minusDays(90);
@@ -427,6 +445,7 @@ public class ReminderScheduler {
 
     // ── RGPD data retention purge (01:30 chaque nuit) ───────────────────────
     @Scheduled(cron = "0 30 1 * * *")
+    @SchedulerLock(name = "purgeExpiredClientData", lockAtMostFor = "PT30M", lockAtLeastFor = "PT1M")
     @Transactional
     public void purgeExpiredClientData() {
         List<com.monpetitatelier.entity.Client> expired = clientRepository.findExpiredDataRetention(LocalDateTime.now());
@@ -445,6 +464,7 @@ public class ReminderScheduler {
 
     // ── Slot holds expirés (toutes les 10 minutes) ────────────────────────────
     @Scheduled(fixedDelay = 600000)
+    @SchedulerLock(name = "cleanupExpiredSlotHolds", lockAtMostFor = "PT5M", lockAtLeastFor = "PT5S")
     @Transactional
     public void cleanupExpiredSlotHolds() {
         int deleted = slotReservationRepository.deleteExpiredReservations(LocalDateTime.now());
@@ -457,18 +477,6 @@ public class ReminderScheduler {
 
     private AutomationSettings getSettings(java.util.UUID garageId) {
         return automationSettingsService.getOrCreateForGarage(garageId);
-    }
-
-    private boolean alreadySent(String reminderType, String entityType, java.util.UUID entityId) {
-        return reminderHistoryRepository.existsByReminderTypeAndEntityTypeAndEntityId(reminderType, entityType, entityId);
-    }
-
-    private void markSent(String reminderType, String entityType, java.util.UUID entityId) {
-        reminderHistoryRepository.save(ReminderHistory.builder()
-                .reminderType(reminderType)
-                .entityType(entityType)
-                .entityId(entityId)
-                .build());
     }
 
     private AppProperties appProperties() {

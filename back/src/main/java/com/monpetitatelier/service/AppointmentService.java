@@ -212,8 +212,8 @@ public class AppointmentService {
     }
 
     @Transactional
-    public Appointment confirmAppointment(UUID id) {
-        Appointment appointment = appointmentRepository.findById(id)
+    public Appointment confirmAppointment(UUID id, UUID garageId) {
+        Appointment appointment = appointmentRepository.findByIdAndGarageId(id, garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", id));
         if (appointment.getStatus() != AppointmentStatus.PENDING) {
             throw new IllegalStateException(
@@ -225,8 +225,8 @@ public class AppointmentService {
     }
 
     @Transactional
-    public Appointment startAppointment(UUID id) {
-        Appointment appointment = appointmentRepository.findById(id)
+    public Appointment startAppointment(UUID id, UUID garageId) {
+        Appointment appointment = appointmentRepository.findByIdAndGarageId(id, garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", id));
         if (appointment.getStatus() != AppointmentStatus.CONFIRMED) {
             throw new IllegalStateException(
@@ -238,8 +238,8 @@ public class AppointmentService {
     }
 
     @Transactional
-    public Appointment completeAppointment(UUID id) {
-        Appointment appointment = appointmentRepository.findById(id)
+    public Appointment completeAppointment(UUID id, UUID garageId) {
+        Appointment appointment = appointmentRepository.findByIdAndGarageId(id, garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", id));
         if (appointment.getStatus() != AppointmentStatus.IN_PROGRESS) {
             throw new IllegalStateException(
@@ -251,8 +251,8 @@ public class AppointmentService {
     }
 
     @Transactional
-    public Appointment cancelAppointment(UUID id) {
-        Appointment appointment = appointmentRepository.findById(id)
+    public Appointment cancelAppointment(UUID id, UUID garageId) {
+        Appointment appointment = appointmentRepository.findByIdAndGarageId(id, garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", id));
         if (appointment.getStatus() == AppointmentStatus.COMPLETED
                 || appointment.getStatus() == AppointmentStatus.CANCELLED) {
@@ -264,8 +264,8 @@ public class AppointmentService {
         return appointmentRepository.save(appointment);
     }
 
-    public Appointment getAppointmentById(UUID id) {
-        return appointmentRepository.findById(id)
+    public Appointment getAppointmentById(UUID id, UUID garageId) {
+        return appointmentRepository.findByIdAndGarageId(id, garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", id));
     }
 
@@ -287,7 +287,7 @@ public class AppointmentService {
 
     @Transactional
     public Appointment updateAppointment(UUID garageId, UUID id, Appointment updates) {
-        Appointment appointment = appointmentRepository.findById(id)
+        Appointment appointment = appointmentRepository.findByIdAndGarageId(id, garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", id));
 
         if (updates.getStartTime() != null) {
@@ -340,8 +340,8 @@ public class AppointmentService {
     }
 
     @Transactional
-    public void deleteAppointment(UUID id) {
-        Appointment appointment = appointmentRepository.findById(id)
+    public void deleteAppointment(UUID id, UUID garageId) {
+        Appointment appointment = appointmentRepository.findByIdAndGarageId(id, garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", id));
         appointmentRepository.delete(appointment);
         log.info("[RDV] Supprimé id={}", id);

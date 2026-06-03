@@ -47,6 +47,7 @@ public class GarageController {
     private final PdfGeneratorService pdfGeneratorService;
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<GarageResponse> createGarage(@Valid @RequestBody GarageRequest request) {
         Garage garage = Garage.builder()
                 .name(request.getName())
@@ -75,12 +76,14 @@ public class GarageController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("@garageAccessValidator.hasAccess(authentication, #id)")
     public ResponseEntity<GarageResponse> getGarage(@PathVariable UUID id) {
         Garage garage = garageManagementService.getGarageById(id);
         return ResponseEntity.ok(mapToGarageResponse(garage));
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("@garageAccessValidator.hasAccess(authentication, #id)")
     public ResponseEntity<GarageResponse> updateGarage(@PathVariable UUID id,
                                                        @Valid @RequestBody GarageRequest request) {
         Garage garage = Garage.builder()
@@ -113,6 +116,7 @@ public class GarageController {
     }
 
     @GetMapping("/{garageId}/services")
+    @PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
     public ResponseEntity<List<GarageServiceResponse>> getGarageServices(@PathVariable UUID garageId) {
         List<GarageService> services = garageManagementService.getGarageServices(garageId);
         List<GarageServiceResponse> responses = services.stream()
@@ -122,6 +126,7 @@ public class GarageController {
     }
 
     @PostMapping("/{garageId}/services")
+    @PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
     public ResponseEntity<GarageServiceResponse> addService(@PathVariable UUID garageId,
                                                             @Valid @RequestBody GarageServiceRequest request) {
         GarageService service = GarageService.builder()
@@ -137,6 +142,7 @@ public class GarageController {
     }
 
     @PutMapping("/{garageId}/services/{serviceId}")
+    @PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
     public ResponseEntity<GarageServiceResponse> updateService(@PathVariable UUID garageId,
                                                                @PathVariable UUID serviceId,
                                                                @Valid @RequestBody GarageServiceRequest request) {
@@ -147,14 +153,15 @@ public class GarageController {
                 .estimatedPrice(request.getEstimatedPrice())
                 .build();
 
-        GarageService updated = garageManagementService.updateService(serviceId, service);
+        GarageService updated = garageManagementService.updateService(garageId, serviceId, service);
         return ResponseEntity.ok(mapToServiceResponse(updated));
     }
 
     @DeleteMapping("/{garageId}/services/{serviceId}")
+    @PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
     public ResponseEntity<Void> deleteService(@PathVariable UUID garageId,
                                               @PathVariable UUID serviceId) {
-        garageManagementService.deleteService(serviceId);
+        garageManagementService.deleteService(garageId, serviceId);
         return ResponseEntity.noContent().build();
     }
 
@@ -192,6 +199,7 @@ public class GarageController {
     }
 
     @PostMapping("/{id}/complete-onboarding")
+    @PreAuthorize("@garageAccessValidator.hasAccess(authentication, #id)")
     public ResponseEntity<GarageResponse> completeOnboarding(@PathVariable UUID id) {
         Garage updated = garageManagementService.markOnboardingComplete(id);
         return ResponseEntity.ok(mapToGarageResponse(updated));
@@ -200,11 +208,13 @@ public class GarageController {
     // ── Inspection template ───────────────────────────────────────────────────
 
     @GetMapping("/{garageId}/inspection-template")
+    @PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
     public ResponseEntity<InspectionTemplateResponse> getInspectionTemplate(@PathVariable UUID garageId) {
         return ResponseEntity.ok(inspectionTemplateService.getTemplate(garageId));
     }
 
     @PutMapping("/{garageId}/inspection-template")
+    @PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
     public ResponseEntity<InspectionTemplateResponse> saveInspectionTemplate(
             @PathVariable UUID garageId,
             @RequestBody @Valid InspectionTemplateRequest request) {
@@ -214,12 +224,9 @@ public class GarageController {
     // ── Notification log ─────────────────────────────────────────────────────
 
     @GetMapping("/{garageId}/notification-log")
-    @PreAuthorize("hasRole('GARAGE_OWNER')")
+    @PreAuthorize("hasRole('GARAGE_OWNER') and @garageAccessValidator.hasAccess(authentication, #garageId)")
     public ResponseEntity<List<EmailQueueResponse>> getNotificationLog(@PathVariable UUID garageId) {
         List<EmailQueue> entries = emailQueueRepository.findTop50ByGarageIdOrderByCreatedAtDesc(garageId);
-        if (entries.isEmpty()) {
-            entries = emailQueueRepository.findTop50ByOrderByCreatedAtDesc();
-        }
         List<EmailQueueResponse> response = entries.stream()
                 .map(e -> EmailQueueResponse.builder()
                         .id(e.getId())
@@ -238,13 +245,14 @@ public class GarageController {
     // ── RGPD register ────────────────────────────────────────────────────────
 
     @GetMapping("/{garageId}/search")
+    @PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
     public ResponseEntity<SearchResponse> search(@PathVariable UUID garageId,
                                                   @RequestParam(name = "q", defaultValue = "") String query) {
         return ResponseEntity.ok(searchService.search(garageId, query));
     }
 
     @GetMapping("/{garageId}/exports/fec")
-    @PreAuthorize("hasRole('GARAGE_OWNER')")
+    @PreAuthorize("hasRole('GARAGE_OWNER') and @garageAccessValidator.hasAccess(authentication, #garageId)")
     public ResponseEntity<byte[]> exportFec(@PathVariable UUID garageId,
                                              @RequestParam String startDate,
                                              @RequestParam String endDate) {
@@ -265,7 +273,7 @@ public class GarageController {
     }
 
     @GetMapping(value = "/{garageId}/rgpd-register", produces = MediaType.APPLICATION_PDF_VALUE)
-    @PreAuthorize("hasRole('GARAGE_OWNER')")
+    @PreAuthorize("hasRole('GARAGE_OWNER') and @garageAccessValidator.hasAccess(authentication, #garageId)")
     public ResponseEntity<byte[]> downloadRgpdRegister(@PathVariable UUID garageId) {
         Garage garage = garageRepository.findById(garageId)
                 .orElseThrow(() -> new RuntimeException("Garage not found"));

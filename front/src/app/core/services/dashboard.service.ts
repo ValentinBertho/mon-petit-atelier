@@ -31,6 +31,20 @@ export interface DayOverview {
   activeRepairOrders: DayOverviewRepairOrder[];
 }
 
+export interface CashClosingLine {
+  method: string;
+  label: string;
+  amount: number;
+  count: number;
+}
+
+export interface CashClosing {
+  date: string;
+  total: number;
+  count: number;
+  byMethod: CashClosingLine[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class DashboardService {
   private readonly apiUrl = environment.apiUrl;
@@ -44,5 +58,10 @@ export class DashboardService {
   getDayOverview(garageId: string, date?: string): Observable<DayOverview> {
     const params = date ? `?date=${date}` : '';
     return this.http.get<DayOverview>(`${this.apiUrl}/garages/${garageId}/dashboard/day-overview${params}`);
+  }
+
+  getCashClosing(garageId: string, date?: string): Observable<CashClosing> {
+    const params = date ? `?date=${date}` : '';
+    return this.http.get<CashClosing>(`${this.apiUrl}/garages/${garageId}/dashboard/cash-closing${params}`);
   }
 }
