@@ -41,8 +41,10 @@ public class GarageRequest {
 
     private List<BigDecimal> allowedTvaRates;
 
-    @Pattern(regexp = "^(FR[0-9A-Z]{2}[0-9]{9})?$",
-             message = "Le numéro de TVA intracommunautaire doit être au format FR + 2 caractères + 9 chiffres SIREN (ex: FR12345678901)")
+    // TVA intracommunautaire — format UE générique (2 lettres pays + 2 à 13 caractères),
+    // pour ne pas bloquer les ateliers/clients hors France. Champ optionnel.
+    @Pattern(regexp = "^([A-Za-z]{2}[0-9A-Za-z ]{2,13})?$",
+             message = "Le numéro de TVA doit commencer par le code pays (2 lettres), ex : FR12345678901, BE0123456789.")
     private String tvaIntracommunautaire;
 
     private String rcs;

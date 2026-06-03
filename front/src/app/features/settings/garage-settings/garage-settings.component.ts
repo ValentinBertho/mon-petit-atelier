@@ -78,7 +78,9 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.form = this.fb.group({
       name: ['', Validators.required],
-      siret: [''],
+      // Garde-fous souples (n'acceptent que des saisies manifestement aberrantes) :
+      // SIRET = 14 chiffres (espaces de regroupement tolérés).
+      siret: ['', Validators.pattern(/^[0-9 ]{14,20}$|^$/)],
       garageType: ['AUTO'],
       addressLine1: [''],
       addressLine2: [''],
@@ -89,12 +91,15 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
       description: [''],
       defaultTvaRate: [20, [Validators.required, Validators.min(0)]],
       allowedTvaRatesInput: ['20,10,5.5,0', Validators.required],
-      tvaIntracommunautaire: [''],
+      // TVA UE : code pays (2 lettres) + 2 à 13 caractères.
+      tvaIntracommunautaire: ['', Validators.pattern(/^[A-Za-z]{2}[0-9A-Za-z ]{2,13}$|^$/)],
       rcs: [''],
       rcsCity: [''],
       capitalSocial: [''],
-      iban: [''],
-      bic: [''],
+      // IBAN : 14 à 34 caractères alphanumériques (espaces de regroupement tolérés).
+      iban: ['', Validators.pattern(/^[A-Za-z0-9 ]{14,40}$|^$/)],
+      // BIC/SWIFT : 8 ou 11 caractères alphanumériques.
+      bic: ['', Validators.pattern(/^[A-Za-z0-9]{8}([A-Za-z0-9]{3})?$|^$/)],
       certifications: [''],
       legalForm: ['']
     });
@@ -173,9 +178,30 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
     });
   }
 
+  fieldInvalid(name: string): boolean {
+    const c = this.form.get(name);
+    return !!(c && c.invalid && c.touched);
+  }
+
+  fieldError(name: string): string {
+    const c = this.form.get(name);
+    if (!c || !c.errors) return '';
+    if (c.errors['email']) return 'Adresse email invalide.';
+    if (c.errors['pattern']) {
+      switch (name) {
+        case 'siret': return 'Le SIRET doit comporter 14 chiffres.';
+        case 'tvaIntracommunautaire': return 'Format attendu : code pays (2 lettres) + numéro, ex : FR12345678901.';
+        case 'iban': return 'IBAN invalide (14 à 34 caractères).';
+        case 'bic': return 'BIC/SWIFT invalide (8 ou 11 caractères).';
+      }
+    }
+    return 'Valeur invalide.';
+  }
+
   onSubmit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.error = 'Certains champs sont invalides — vérifiez les zones surlignées (SIRET, TVA, IBAN…).';
       return;
     }
 

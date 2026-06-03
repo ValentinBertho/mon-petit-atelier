@@ -40,9 +40,9 @@ export class ClientFormComponent implements OnInit {
       firstName: ['', [Validators.required, Validators.minLength(2)]],
       lastName: ['', [Validators.required, Validators.minLength(2)]],
       email: ['', [Validators.email]],
-      phone: ['', [Validators.pattern(/^[0-9+\s()-]{6,20}$/)]],
+      phone: ['', [Validators.pattern(/^[0-9+.\s()\-]{6,20}$/)]],
       addressLine1: [''],
-      zipCode: ['', [Validators.pattern(/^[0-9]{5}$/)]],
+      zipCode: ['', [Validators.pattern(/^[0-9A-Za-z \-]{3,10}$/)]],
       city: [''],
       notes: [''],
       consentGiven: [true],
@@ -160,8 +160,8 @@ export class ClientFormComponent implements OnInit {
     if (control.errors['minlength']) return `Minimum ${control.errors['minlength'].requiredLength} caracteres.`;
     if (control.errors['email']) return 'Adresse email invalide.';
     if (control.errors['pattern']) {
-      if (field === 'phone') return 'Numero de telephone invalide.';
-      if (field === 'zipCode') return 'Code postal invalide (5 chiffres).';
+      if (field === 'phone') return 'Téléphone : chiffres, espaces, points, +, ( ) et - autorisés.';
+      if (field === 'zipCode') return 'Code postal invalide (3 à 10 caractères).';
     }
     return 'Valeur invalide.';
   }
