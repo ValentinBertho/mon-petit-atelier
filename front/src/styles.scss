@@ -1481,3 +1481,17 @@ table {
     max-width: 200px;
   }
 }
+
+/* Indications de saisie sous les champs de formulaire (guidage utilisateur) */
+.field-hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-muted, #64748b);
+  line-height: 1.4;
+}
+.field-optional {
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--text-muted, #94a3b8);
+}

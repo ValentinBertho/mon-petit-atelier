@@ -136,7 +136,10 @@
             </div>
             <div class="form-group">
               <label>SIRET</label>
-              <input class="form-control" formControlName="siret" />
+              <input class="form-control" formControlName="siret" placeholder="123 456 789 00012" inputmode="numeric"
+                     [class.is-invalid]="fieldInvalid('siret')" />
+              <small class="field-hint">14 chiffres (SIRET de l'établissement).</small>
+              @if (fieldInvalid('siret')) { <div class="error-message">{{ fieldError('siret') }}</div> }
             </div>
           </div>
 
@@ -199,7 +202,11 @@
             </div>
             <div class="form-group">
               <label>N° TVA intracommunautaire</label>
-              <input class="form-control" formControlName="tvaIntracommunautaire" placeholder="FR12345678901" />
+              <input class="form-control" style="text-transform:uppercase" autocapitalize="characters"
+                     formControlName="tvaIntracommunautaire" placeholder="FR12345678901"
+                     [class.is-invalid]="fieldInvalid('tvaIntracommunautaire')" />
+              <small class="field-hint">Code pays + numéro (France : FR + 11 chiffres). Optionnel.</small>
+              @if (fieldInvalid('tvaIntracommunautaire')) { <div class="error-message">{{ fieldError('tvaIntracommunautaire') }}</div> }
             </div>
           </div>
           <div class="form-row">
@@ -225,12 +232,19 @@
           <div class="form-row">
             <div class="form-group">
               <label>IBAN</label>
-              <input class="form-control" formControlName="iban" placeholder="FR76 3000 6000 0112 3456 7890 189" />
-              <small class="text-secondary">Affiché sur la facture PDF si renseigné.</small>
+              <input class="form-control" style="text-transform:uppercase" autocapitalize="characters"
+                     formControlName="iban" placeholder="FR76 3000 6000 0112 3456 7890 189"
+                     [class.is-invalid]="fieldInvalid('iban')" />
+              <small class="field-hint">Affiché sur la facture PDF si renseigné. Les espaces sont autorisés.</small>
+              @if (fieldInvalid('iban')) { <div class="error-message">{{ fieldError('iban') }}</div> }
             </div>
             <div class="form-group">
               <label>BIC / SWIFT</label>
-              <input class="form-control" formControlName="bic" placeholder="BNPAFRPPXXX" />
+              <input class="form-control" style="text-transform:uppercase" autocapitalize="characters"
+                     formControlName="bic" placeholder="BNPAFRPPXXX"
+                     [class.is-invalid]="fieldInvalid('bic')" />
+              <small class="field-hint">8 ou 11 caractères.</small>
+              @if (fieldInvalid('bic')) { <div class="error-message">{{ fieldError('bic') }}</div> }
             </div>
           </div>
 

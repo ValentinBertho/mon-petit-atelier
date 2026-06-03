@@ -88,6 +88,7 @@
               placeholder="06 12 34 56 78"
               [class.is-invalid]="hasError('phone')"
             />
+            <small class="field-hint">Formats acceptés : 06 12 34 56 78, 06.12.34.56.78, +33 6 12 34 56 78.</small>
             @if (hasError('phone')) {
               <div class="error-message">{{ getError('phone') }}</div>
             }
@@ -130,6 +131,7 @@
                 placeholder="75000"
                 [class.is-invalid]="hasError('zipCode')"
               />
+              <small class="field-hint">France ou étranger (ex : 75000, 1201, L-1009).</small>
               @if (hasError('zipCode')) {
                 <div class="error-message">{{ getError('zipCode') }}</div>
               }
