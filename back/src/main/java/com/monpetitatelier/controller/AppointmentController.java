@@ -122,7 +122,7 @@ public class AppointmentController {
     @GetMapping("/{id}")
     public ResponseEntity<AppointmentResponse> getAppointment(@PathVariable UUID garageId,
                                                                @PathVariable UUID id) {
-        Appointment appointment = appointmentService.getAppointmentById(id);
+        Appointment appointment = appointmentService.getAppointmentById(id, garageId);
         return ResponseEntity.ok(mapToResponse(appointment));
     }
 
@@ -175,7 +175,7 @@ public class AppointmentController {
     public ResponseEntity<AppointmentResponse> updateAppointment(@PathVariable UUID garageId,
                                                                  @PathVariable UUID id,
                                                                  @RequestBody AppointmentRequest request) {
-        Appointment appointment = appointmentService.getAppointmentById(id);
+        Appointment appointment = appointmentService.getAppointmentById(id, garageId);
 
         if (request.getStartTime() != null) {
             appointment.setStartTime(request.getStartTime());
@@ -199,9 +199,7 @@ public class AppointmentController {
             }
         }
         if (request.getMechanicId() != null) {
-            User mechanic = userRepository.findById(request.getMechanicId())
-                    .orElseThrow(() -> new ResourceNotFoundException("User", "id", request.getMechanicId()));
-            appointment.setMechanic(mechanic);
+            appointment.setMechanic(resolveMechanicForGarage(request.getMechanicId(), garageId));
         }
 
         Appointment saved = appointmentService.updateAppointment(garageId, id, appointment);
@@ -212,7 +210,7 @@ public class AppointmentController {
     @Transactional
     public ResponseEntity<AppointmentResponse> confirmAppointment(@PathVariable UUID garageId,
                                                                   @PathVariable UUID id) {
-        Appointment appointment = appointmentService.confirmAppointment(id);
+        Appointment appointment = appointmentService.confirmAppointment(id, garageId);
         notificationTriggerService.notifyAppointmentStatusChanged(appointment, com.monpetitatelier.entity.enums.AppointmentStatus.CONFIRMED);
         return ResponseEntity.ok(mapToResponse(appointment));
     }
@@ -221,7 +219,7 @@ public class AppointmentController {
     @Transactional
     public ResponseEntity<AppointmentResponse> startAppointment(@PathVariable UUID garageId,
                                                                 @PathVariable UUID id) {
-        Appointment appointment = appointmentService.startAppointment(id);
+        Appointment appointment = appointmentService.startAppointment(id, garageId);
         return ResponseEntity.ok(mapToResponse(appointment));
     }
 
@@ -229,7 +227,7 @@ public class AppointmentController {
     @Transactional
     public ResponseEntity<AppointmentResponse> completeAppointment(@PathVariable UUID garageId,
                                                                    @PathVariable UUID id) {
-        Appointment appointment = appointmentService.completeAppointment(id);
+        Appointment appointment = appointmentService.completeAppointment(id, garageId);
         return ResponseEntity.ok(mapToResponse(appointment));
     }
 
@@ -237,7 +235,7 @@ public class AppointmentController {
     @Transactional
     public ResponseEntity<AppointmentResponse> cancelAppointment(@PathVariable UUID garageId,
                                                                  @PathVariable UUID id) {
-        Appointment appointment = appointmentService.cancelAppointment(id);
+        Appointment appointment = appointmentService.cancelAppointment(id, garageId);
         notificationTriggerService.notifyAppointmentStatusChanged(appointment, com.monpetitatelier.entity.enums.AppointmentStatus.CANCELLED);
         return ResponseEntity.ok(mapToResponse(appointment));
     }
@@ -247,10 +245,8 @@ public class AppointmentController {
     public ResponseEntity<AppointmentResponse> assignMechanic(@PathVariable UUID garageId,
                                                                @PathVariable UUID id,
                                                                @RequestParam UUID mechanicId) {
-        Appointment appointment = appointmentService.getAppointmentById(id);
-        User mechanic = userRepository.findById(mechanicId)
-                .orElseThrow(() -> new ResourceNotFoundException("User", "id", mechanicId));
-        appointment.setMechanic(mechanic);
+        Appointment appointment = appointmentService.getAppointmentById(id, garageId);
+        appointment.setMechanic(resolveMechanicForGarage(mechanicId, garageId));
         Appointment saved = appointmentRepository.save(appointment);
         return ResponseEntity.ok(mapToResponse(saved));
     }
@@ -259,14 +255,26 @@ public class AppointmentController {
     @Transactional
     public ResponseEntity<Void> deleteAppointment(@PathVariable UUID garageId,
                                                    @PathVariable UUID id) {
-        appointmentService.deleteAppointment(id);
+        appointmentService.deleteAppointment(id, garageId);
         return ResponseEntity.noContent().build();
+    }
+
+    /** Resolve a mechanic by id and verify it belongs to the same garage (prevents cross-tenant assignment). */
+    private User resolveMechanicForGarage(UUID mechanicId, UUID garageId) {
+        User mechanic = userRepository.findById(mechanicId)
+                .orElseThrow(() -> new ResourceNotFoundException("User", "id", mechanicId));
+        if (mechanic.getGarage() == null || !mechanic.getGarage().getId().equals(garageId)) {
+            throw new ResourceNotFoundException("User", "id", mechanicId);
+        }
+        return mechanic;
     }
 
     // Message endpoints
     @GetMapping("/{appointmentId}/messages")
     public ResponseEntity<List<AppointmentMessageResponse>> getMessages(@PathVariable UUID garageId,
                                                                          @PathVariable UUID appointmentId) {
+        // Verify the appointment belongs to this garage before exposing its conversation
+        appointmentService.getAppointmentById(appointmentId, garageId);
         List<AppointmentMessageResponse> messages = messageService.getMessages(appointmentId);
         return ResponseEntity.ok(messages);
     }
@@ -277,6 +285,8 @@ public class AppointmentController {
                                                                      @PathVariable UUID appointmentId,
                                                                      @Valid @RequestBody AppointmentMessageRequest request,
                                                                      Authentication authentication) {
+        // Verify the appointment belongs to this garage before posting into its conversation
+        appointmentService.getAppointmentById(appointmentId, garageId);
         UserPrincipal userPrincipal = (UserPrincipal) authentication.getPrincipal();
         User user = userRepository.findById(userPrincipal.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", userPrincipal.getId()));
@@ -297,6 +307,7 @@ public class AppointmentController {
     @Transactional
     public ResponseEntity<Void> markMessagesAsRead(@PathVariable UUID garageId,
                                                     @PathVariable UUID appointmentId) {
+        appointmentService.getAppointmentById(appointmentId, garageId);
         messageService.markAsReadByGarage(appointmentId);
         return ResponseEntity.ok().build();
     }

@@ -1212,7 +1212,7 @@ public class ClientPortalController {
                     .orElseThrow(() -> new ResourceNotFoundException("Vehicle", "id", request.getVehicleId()));
         }
         if (request.getRegistrationNumber() != null && !request.getRegistrationNumber().isBlank()) {
-            return vehicleService.findByRegistrationNumber(request.getRegistrationNumber())
+            return vehicleService.findByGarageAndPlate(garage.getId(), request.getRegistrationNumber())
                     .orElseGet(() -> {
                         Vehicle newVehicle = Vehicle.builder()
                                 .registrationNumber(request.getRegistrationNumber())

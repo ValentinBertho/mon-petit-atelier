@@ -32,10 +32,10 @@ public class VehicleReceptionService {
         Garage garage = garageRepository.findById(garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
 
-        Vehicle vehicle = vehicleRepository.findById(request.getVehicleId())
+        Vehicle vehicle = vehicleRepository.findByIdAndGarageId(request.getVehicleId(), garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Vehicle", "id", request.getVehicleId()));
 
-        Client client = clientRepository.findById(request.getClientId())
+        Client client = clientRepository.findByIdAndGarageId(request.getClientId(), garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Client", "id", request.getClientId()));
 
         RepairOrder repairOrder = null;
@@ -130,13 +130,13 @@ public class VehicleReceptionService {
                 .orElseThrow(() -> new ResourceNotFoundException("VehicleReception", "id", receptionId));
 
         if (!reception.getVehicle().getId().equals(request.getVehicleId())) {
-            Vehicle vehicle = vehicleRepository.findById(request.getVehicleId())
+            Vehicle vehicle = vehicleRepository.findByIdAndGarageId(request.getVehicleId(), garageId)
                     .orElseThrow(() -> new ResourceNotFoundException("Vehicle", "id", request.getVehicleId()));
             reception.setVehicle(vehicle);
         }
 
         if (!reception.getClient().getId().equals(request.getClientId())) {
-            Client client = clientRepository.findById(request.getClientId())
+            Client client = clientRepository.findByIdAndGarageId(request.getClientId(), garageId)
                     .orElseThrow(() -> new ResourceNotFoundException("Client", "id", request.getClientId()));
             reception.setClient(client);
         }

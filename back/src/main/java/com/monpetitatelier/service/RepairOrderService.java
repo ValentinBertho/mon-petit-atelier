@@ -130,9 +130,30 @@ public class RepairOrderService {
         return saved;
     }
 
+    /**
+     * Allowed OR status transitions. INVOICED and CANCELLED are terminal: once an OR is invoiced
+     * it cannot be reopened (its lines are locked, see {@link #updateRepairOrder}), preventing
+     * edition of an already-billed order. INVOICED is reachable from any active working state
+     * because invoicing can occur whatever the progress.
+     */
+    private static final java.util.Map<RepairOrderStatus, java.util.Set<RepairOrderStatus>> ALLOWED_OR_TRANSITIONS = java.util.Map.of(
+            RepairOrderStatus.DRAFT, java.util.Set.of(RepairOrderStatus.PENDING, RepairOrderStatus.IN_PROGRESS, RepairOrderStatus.WAITING_PARTS, RepairOrderStatus.COMPLETED, RepairOrderStatus.INVOICED, RepairOrderStatus.CANCELLED),
+            RepairOrderStatus.PENDING, java.util.Set.of(RepairOrderStatus.IN_PROGRESS, RepairOrderStatus.WAITING_PARTS, RepairOrderStatus.COMPLETED, RepairOrderStatus.INVOICED, RepairOrderStatus.CANCELLED),
+            RepairOrderStatus.IN_PROGRESS, java.util.Set.of(RepairOrderStatus.WAITING_PARTS, RepairOrderStatus.COMPLETED, RepairOrderStatus.INVOICED, RepairOrderStatus.CANCELLED),
+            RepairOrderStatus.WAITING_PARTS, java.util.Set.of(RepairOrderStatus.IN_PROGRESS, RepairOrderStatus.COMPLETED, RepairOrderStatus.INVOICED, RepairOrderStatus.CANCELLED),
+            RepairOrderStatus.COMPLETED, java.util.Set.of(RepairOrderStatus.IN_PROGRESS, RepairOrderStatus.WAITING_PARTS, RepairOrderStatus.INVOICED, RepairOrderStatus.CANCELLED),
+            RepairOrderStatus.INVOICED, java.util.Set.of(),
+            RepairOrderStatus.CANCELLED, java.util.Set.of()
+    );
+
     @Transactional
     public RepairOrder updateStatus(UUID id, UUID garageId, RepairOrderStatus status, String clientSignatureDataUrl) {
         RepairOrder order = getRepairOrderById(id, garageId);
+        RepairOrderStatus current = order.getStatus();
+        if (current != status && !ALLOWED_OR_TRANSITIONS.getOrDefault(current, java.util.Set.of()).contains(status)) {
+            throw new BadRequestException("Transition de statut interdite : " + current + " → " + status
+                    + (current == RepairOrderStatus.INVOICED ? " (un OR facturé ne peut plus être modifié)" : ""));
+        }
         if (status == RepairOrderStatus.IN_PROGRESS && clientSignatureDataUrl != null && !clientSignatureDataUrl.isBlank()) {
             order.setClientSignatureUrl(clientSignatureDataUrl);
         }

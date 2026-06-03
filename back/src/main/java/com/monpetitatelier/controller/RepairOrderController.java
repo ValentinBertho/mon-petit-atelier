@@ -191,7 +191,7 @@ public class RepairOrderController {
     @Transactional
     public ResponseEntity<RepairOrderResponse> createFromAppointment(@PathVariable UUID garageId,
                                                                       @PathVariable UUID appointmentId) {
-        Appointment appointment = appointmentService.getAppointmentById(appointmentId);
+        Appointment appointment = appointmentService.getAppointmentById(appointmentId, garageId);
 
         RepairOrder order = RepairOrder.builder()
                 .description(appointment.getService() != null ? appointment.getService().getName() : "")

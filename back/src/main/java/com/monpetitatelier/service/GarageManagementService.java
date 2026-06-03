@@ -129,8 +129,8 @@ public class GarageManagementService {
     }
 
     @Transactional
-    public GarageService updateService(UUID serviceId, GarageService updates) {
-        GarageService service = garageServiceRepository.findById(serviceId)
+    public GarageService updateService(UUID garageId, UUID serviceId, GarageService updates) {
+        GarageService service = garageServiceRepository.findByIdAndGarageId(serviceId, garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("GarageService", "id", serviceId));
 
         if (updates.getName() != null) {
@@ -150,8 +150,8 @@ public class GarageManagementService {
     }
 
     @Transactional
-    public void deleteService(UUID serviceId) {
-        GarageService service = garageServiceRepository.findById(serviceId)
+    public void deleteService(UUID garageId, UUID serviceId) {
+        GarageService service = garageServiceRepository.findByIdAndGarageId(serviceId, garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("GarageService", "id", serviceId));
         garageServiceRepository.delete(service);
     }

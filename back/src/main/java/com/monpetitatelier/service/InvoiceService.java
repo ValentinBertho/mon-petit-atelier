@@ -105,9 +105,30 @@ public class InvoiceService {
         return invoiceRepository.findByGarageId(garageId, pageable);
     }
 
+    /**
+     * Allowed status transitions for {@code PATCH /{id}/status}.
+     * Issuing (DRAFT → ISSUED) goes through {@link #issueInvoice} (assigns the legal number);
+     * cancelling a draft goes through {@link #cancelDraftInvoice}; an issued invoice can only be
+     * reversed by a credit note — never by reverting its status to DRAFT or CANCELLED here.
+     */
+    private static final java.util.Map<InvoiceStatus, java.util.Set<InvoiceStatus>> ALLOWED_INVOICE_TRANSITIONS = java.util.Map.of(
+            InvoiceStatus.DRAFT, java.util.Set.of(),
+            InvoiceStatus.ISSUED, java.util.Set.of(InvoiceStatus.PAID, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.OVERDUE),
+            InvoiceStatus.OVERDUE, java.util.Set.of(InvoiceStatus.PAID, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.ISSUED),
+            InvoiceStatus.PARTIALLY_PAID, java.util.Set.of(InvoiceStatus.PAID, InvoiceStatus.OVERDUE, InvoiceStatus.ISSUED),
+            InvoiceStatus.PAID, java.util.Set.of(InvoiceStatus.ISSUED, InvoiceStatus.OVERDUE, InvoiceStatus.PARTIALLY_PAID),
+            InvoiceStatus.CANCELLED, java.util.Set.of()
+    );
+
     @Transactional
     public Invoice updateInvoiceStatus(UUID id, UUID garageId, InvoiceStatus status) {
         Invoice invoice = getInvoiceById(id, garageId);
+        InvoiceStatus current = invoice.getStatus();
+        if (current != status && !ALLOWED_INVOICE_TRANSITIONS.getOrDefault(current, java.util.Set.of()).contains(status)) {
+            throw new BadRequestException("Transition de statut interdite : " + current + " → " + status
+                    + (current == InvoiceStatus.DRAFT ? " (utilisez « Finaliser la facture »)" : "")
+                    + (current == InvoiceStatus.ISSUED && status == InvoiceStatus.CANCELLED ? " (émettez un avoir pour annuler une facture émise)" : ""));
+        }
         invoice.setStatus(status);
         Invoice saved = invoiceRepository.save(invoice);
         log.info("[FACTURE] Statut {} → {} garage={}", saved.getInvoiceNumber(), status, garageId);

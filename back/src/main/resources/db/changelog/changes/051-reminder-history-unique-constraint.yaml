@@ -1,0 +1,36 @@
+databaseChangeLog:
+  - changeSet:
+      id: 051-dedup-reminder-history
+      author: claude
+      comment: >-
+        Remove any duplicate (reminder_type, entity_type, entity_id) rows, keeping the
+        earliest, so the unique constraint below can be created safely.
+      changes:
+        - sql:
+            sql: >-
+              DELETE FROM reminder_history rh
+              USING reminder_history keep
+              WHERE rh.reminder_type = keep.reminder_type
+                AND rh.entity_type = keep.entity_type
+                AND rh.entity_id = keep.entity_id
+                AND rh.created_at > keep.created_at;
+      rollback:
+        - sql:
+            sql: "SELECT 1"
+
+  - changeSet:
+      id: 051-add-unique-reminder-history
+      author: claude
+      comment: >-
+        Enforce reminder idempotency at the database level (H2): a given reminder can be
+        recorded only once per entity, so concurrent/overlapping scheduler runs cannot
+        send duplicate emails (insert-conflict is caught in code).
+      changes:
+        - addUniqueConstraint:
+            tableName: reminder_history
+            columnNames: reminder_type, entity_type, entity_id
+            constraintName: uq_reminder_history_type_entity
+      rollback:
+        - dropUniqueConstraint:
+            tableName: reminder_history
+            constraintName: uq_reminder_history_type_entity

@@ -22,27 +22,15 @@ public interface VehicleRepository extends JpaRepository<Vehicle, UUID> {
 
     Optional<Vehicle> findByIdAndGarageId(UUID id, UUID garageId);
 
-    Optional<Vehicle> findByRegistrationNumber(String registrationNumber);
-
-    @Query("SELECT v FROM Vehicle v WHERE " +
-            "REPLACE(REPLACE(v.registrationNumber, '-', ''), '.', '') = :cleanedNumber")
-    Optional<Vehicle> findByCleanedRegistrationNumber(@Param("cleanedNumber") String cleanedNumber);
-
-    @Query("SELECT v FROM Vehicle v WHERE v.garage.id = :garageId AND " +
-            "UPPER(REPLACE(REPLACE(REPLACE(v.registrationNumber, '-', ''), '.', ''), ' ', '')) = :cleanedNumber AND v.archived = false")
-    Optional<Vehicle> findByGarageIdAndCleanedRegistrationNumber(@Param("garageId") UUID garageId,
-                                                                  @Param("cleanedNumber") String cleanedNumber);
+    // NB: registrationNumber/VIN are encrypted at rest (EncryptedStringConverter), so plate lookups
+    // CANNOT be done with DB-level REPLACE/UPPER/LIKE (they run on ciphertext). Plate matching is done
+    // in Java on decrypted values — see VehicleService.findByGarageAndPlate / searchByPlate.
 
     @Query("SELECT COUNT(v) FROM Vehicle v WHERE v.garage.id = :garageId AND v.archived = false")
     long countByGarageId(@Param("garageId") UUID garageId);
 
     @Query("SELECT v FROM Vehicle v WHERE v.garage.id = :garageId AND v.archived = true ORDER BY v.archivedAt DESC")
     List<Vehicle> findArchivedByGarageId(@Param("garageId") UUID garageId);
-
-    @Query("SELECT v FROM Vehicle v WHERE v.garage.id = :garageId AND v.archived = false AND " +
-           "REPLACE(REPLACE(UPPER(v.registrationNumber), '-', ''), ' ', '') LIKE " +
-           "CONCAT('%', REPLACE(REPLACE(UPPER(:plate), '-', ''), ' ', ''), '%')")
-    List<Vehicle> findByGarageIdAndPlateContaining(@Param("garageId") UUID garageId, @Param("plate") String plate);
 
     /** Vehicles with MOT date exactly on the target date (for CT reminder). */
     @Query("SELECT v FROM Vehicle v WHERE v.archived = false AND v.nextMotDate = :targetDate AND v.client IS NOT NULL")

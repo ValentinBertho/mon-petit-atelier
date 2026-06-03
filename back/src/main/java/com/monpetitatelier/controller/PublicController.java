@@ -195,7 +195,7 @@ public class PublicController {
         // Find or create vehicle
         Vehicle vehicle = null;
         if (reservation.getRegistrationNumber() != null && !reservation.getRegistrationNumber().isBlank()) {
-            java.util.Optional<Vehicle> existingVehicle = vehicleService.findByRegistrationNumber(reservation.getRegistrationNumber());
+            java.util.Optional<Vehicle> existingVehicle = vehicleService.findByGarageAndPlate(garage.getId(), reservation.getRegistrationNumber());
             if (existingVehicle.isPresent()) {
                 Vehicle found = existingVehicle.get();
                 // Si la plaque appartient à un autre client, vérifier que l'email correspond

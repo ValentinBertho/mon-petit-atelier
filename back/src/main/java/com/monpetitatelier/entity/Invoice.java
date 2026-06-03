@@ -23,6 +23,11 @@ import java.util.List;
 @Slf4j
 public class Invoice extends BaseEntity {
 
+    /** Optimistic locking guard — prevents lost updates on concurrent deposit/payment writes. */
+    @Version
+    @Column(name = "version")
+    private Long version;
+
     @Column(name = "invoice_number", unique = true, nullable = true)
     private String invoiceNumber;
 
