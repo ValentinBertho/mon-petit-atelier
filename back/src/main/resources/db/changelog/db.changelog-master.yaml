@@ -122,3 +122,6 @@ databaseChangeLog:
 
   - include:
       file: db/changelog/changes/051-reminder-history-unique-constraint.yaml
+
+  - include:
+      file: db/changelog/changes/052-create-shedlock.yaml

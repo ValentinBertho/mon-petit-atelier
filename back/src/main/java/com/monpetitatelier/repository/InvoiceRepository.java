@@ -37,6 +37,9 @@ public interface InvoiceRepository extends JpaRepository<Invoice, UUID> {
 
     List<Invoice> findByGarageIdAndStatusInAndDueDateBefore(UUID garageId, List<InvoiceStatus> statuses, LocalDate dueDate);
 
+    /** Invoices fully paid on a given day (for the end-of-day cash closing). */
+    List<Invoice> findByGarageIdAndStatusAndPaymentDate(UUID garageId, InvoiceStatus status, LocalDate paymentDate);
+
     /** Cross-garage: find all ISSUED/SENT invoices past their due date (for OVERDUE scheduler). */
     List<Invoice> findByStatusInAndDueDateBefore(List<InvoiceStatus> statuses, LocalDate dueDate);
 

@@ -61,6 +61,14 @@ public class DashboardController {
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping("/cash-closing")
+    public ResponseEntity<com.monpetitatelier.dto.response.CashClosingResponse> getCashClosing(
+            @PathVariable UUID garageId,
+            @RequestParam(required = false) String date) {
+        LocalDate day = date != null ? LocalDate.parse(date) : LocalDate.now();
+        return ResponseEntity.ok(dashboardService.getCashClosing(garageId, day));
+    }
+
     @GetMapping("/day-overview")
     public ResponseEntity<DayOverviewResponse> getDayOverview(@PathVariable UUID garageId,
                                                                @RequestParam(required = false) String date) {

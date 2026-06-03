@@ -38,6 +38,7 @@ public class PublicController {
 
     private final GarageManagementService garageManagementService;
     private final AppointmentService appointmentService;
+    private final BookingRetryService bookingRetryService;
     private final ClientService clientService;
     private final VehicleService vehicleService;
     private final UserRepository userRepository;
@@ -179,7 +180,10 @@ public class PublicController {
      * Step 2 of the new booking flow: verify OTP and create the appointment.
      */
     @PostMapping("/garages/{slug}/confirm")
-    @Transactional
+    // Suspend the class-level read-only transaction so the appointment insert runs in its OWN
+    // fresh SERIALIZABLE transaction (via BookingRetryService) — otherwise it would join this
+    // thread's transaction and the SERIALIZABLE isolation would be silently ignored.
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
     public ResponseEntity<AppointmentResponse> confirmBooking(@PathVariable String slug,
                                                                @Valid @RequestBody ConfirmBookingRequest request) {
         Garage garage = garageManagementService.getGarageBySlug(slug);
@@ -224,19 +228,19 @@ public class PublicController {
         // Get service
         GarageService garageService = garageManagementService.getServiceById(reservation.getServiceId());
 
-        // Create the appointment
-        Appointment appointment = Appointment.builder()
+        // Create the appointment in its own SERIALIZABLE transaction, with retry on serialization
+        // conflicts (concurrent bookings on the same slot). The builder runs fresh on each attempt.
+        final Vehicle bookedVehicle = vehicle;
+        Appointment saved = bookingRetryService.createWithRetry(garage.getId(), () -> Appointment.builder()
                 .startTime(reservation.getStartTime())
                 .endTime(reservation.getEndTime())
                 .status(AppointmentStatus.PENDING)
                 .clientNotes(reservation.getClientNotes())
                 .garage(garage)
                 .client(client)
-                .vehicle(vehicle)
+                .vehicle(bookedVehicle)
                 .service(garageService)
-                .build();
-
-        Appointment saved = appointmentService.createAppointment(garage.getId(), appointment);
+                .build());
 
         // Notifie le garage du nouveau RDV (push + in-app)
         try { notificationTriggerService.notifyGarageNewAppointment(saved); } catch (Exception ignored) {}

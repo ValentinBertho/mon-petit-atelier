@@ -1,0 +1,36 @@
+databaseChangeLog:
+  - changeSet:
+      id: 052-create-shedlock
+      author: claude
+      comment: >-
+        ShedLock table — distributed lock for @Scheduled jobs so a job runs on at most one
+        instance at a time (prevents duplicate reminder emails / double processing when the
+        backend is scaled to more than one instance).
+      changes:
+        - createTable:
+            tableName: shedlock
+            columns:
+              - column:
+                  name: name
+                  type: VARCHAR(64)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: lock_until
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: locked_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: locked_by
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+      rollback:
+        - dropTable:
+            tableName: shedlock

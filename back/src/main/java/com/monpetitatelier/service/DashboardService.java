@@ -111,4 +111,53 @@ public class DashboardService {
                 miscRevenue.max(BigDecimal.ZERO)
         );
     }
+
+    private static final java.util.Map<String, String> PAYMENT_LABELS = java.util.Map.of(
+            "CB", "Carte bancaire",
+            "VIREMENT", "Virement",
+            "ESPECES", "Espèces",
+            "CHEQUE", "Chèque",
+            "AUTRE", "Autre"
+    );
+
+    /**
+     * End-of-day cash closing: invoices fully paid on {@code date}, grouped by payment method.
+     * Credit notes are excluded (they are not cash-in). Useful for the daily till reconciliation.
+     */
+    public com.monpetitatelier.dto.response.CashClosingResponse getCashClosing(UUID garageId, LocalDate date) {
+        List<com.monpetitatelier.entity.Invoice> paid = invoiceRepository
+                .findByGarageIdAndStatusAndPaymentDate(garageId, com.monpetitatelier.entity.enums.InvoiceStatus.PAID, date)
+                .stream()
+                .filter(i -> i.getType() != com.monpetitatelier.entity.enums.InvoiceType.CREDIT_NOTE)
+                .toList();
+
+        java.util.Map<String, BigDecimal> amountByMethod = new java.util.LinkedHashMap<>();
+        java.util.Map<String, Integer> countByMethod = new java.util.LinkedHashMap<>();
+        BigDecimal total = BigDecimal.ZERO;
+
+        for (com.monpetitatelier.entity.Invoice inv : paid) {
+            String method = inv.getPaymentMethod() != null ? inv.getPaymentMethod().name() : "AUTRE";
+            BigDecimal amount = inv.getTotalTtc() != null ? inv.getTotalTtc() : BigDecimal.ZERO;
+            amountByMethod.merge(method, amount, BigDecimal::add);
+            countByMethod.merge(method, 1, Integer::sum);
+            total = total.add(amount);
+        }
+
+        List<com.monpetitatelier.dto.response.CashClosingResponse.Line> lines = amountByMethod.entrySet().stream()
+                .map(e -> com.monpetitatelier.dto.response.CashClosingResponse.Line.builder()
+                        .method(e.getKey())
+                        .label(PAYMENT_LABELS.getOrDefault(e.getKey(), e.getKey()))
+                        .amount(e.getValue())
+                        .count(countByMethod.getOrDefault(e.getKey(), 0))
+                        .build())
+                .sorted((a, b) -> b.getAmount().compareTo(a.getAmount()))
+                .toList();
+
+        return com.monpetitatelier.dto.response.CashClosingResponse.builder()
+                .date(date)
+                .total(total)
+                .count(paid.size())
+                .byMethod(lines)
+                .build();
+    }
 }

@@ -58,6 +58,7 @@ import java.util.stream.Collectors;
 public class AppointmentController {
 
     private final AppointmentService appointmentService;
+    private final com.monpetitatelier.service.BookingRetryService bookingRetryService;
     private final AppointmentMessageService messageService;
     private final AppointmentMessageRepository appointmentMessageRepository;
     private final ClientService clientService;
@@ -142,28 +143,29 @@ public class AppointmentController {
     }
 
     @PostMapping
-    @Transactional
+    // Suspend the class-level read-only transaction so the insert runs in its OWN fresh
+    // SERIALIZABLE transaction (via BookingRetryService) — see BookingRetryService for the rationale.
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
     public ResponseEntity<AppointmentResponse> createAppointment(@PathVariable UUID garageId,
                                                                  @Valid @RequestBody AppointmentRequest request) {
         GarageService service = garageManagementService.getServiceById(request.getServiceId());
+        var garage = garageManagementService.getGarageById(garageId);
 
-        Appointment.AppointmentBuilder builder = Appointment.builder()
+        var vehicle = request.getVehicleId() != null
+                ? vehicleService.getVehicleById(request.getVehicleId(), garageId) : null;
+        var client = vehicle != null ? vehicle.getClient()
+                : (request.getClientId() != null ? clientService.getClientById(request.getClientId(), garageId) : null);
+
+        Appointment saved = bookingRetryService.createWithRetry(garageId, () -> Appointment.builder()
                 .startTime(request.getStartTime())
                 .endTime(request.getStartTime().plusMinutes(service.getDurationMinutes()))
                 .status(AppointmentStatus.PENDING)
                 .clientNotes(request.getClientNotes())
-                .garage(garageManagementService.getGarageById(garageId))
-                .service(service);
-
-        if (request.getVehicleId() != null) {
-            var vehicle = vehicleService.getVehicleById(request.getVehicleId(), garageId);
-            builder.vehicle(vehicle);
-            builder.client(vehicle.getClient());
-        } else if (request.getClientId() != null) {
-            builder.client(clientService.getClientById(request.getClientId(), garageId));
-        }
-
-        Appointment saved = appointmentService.createAppointment(garageId, builder.build());
+                .garage(garage)
+                .service(service)
+                .vehicle(vehicle)
+                .client(client)
+                .build());
         // Notify garage staff of new appointment
         try { notificationTriggerService.notifyGarageNewAppointment(saved); } catch (Exception ignored) {}
         return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(saved));

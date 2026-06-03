@@ -13,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 import com.monpetitatelier.config.AppProperties;
 import com.monpetitatelier.exception.EmailSendException;
 import org.springframework.data.domain.PageRequest;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -64,6 +65,7 @@ public class ReminderScheduler {
 
     // ── RDV J-1 (08:00) ─────────────────────────────────────────────────────
     @Scheduled(cron = "0 0 8 * * *")
+    @SchedulerLock(name = "sendAppointmentRemindersJ1", lockAtMostFor = "PT10M", lockAtLeastFor = "PT30S")
     public void sendAppointmentRemindersJ1() {
         LocalDate tomorrow = LocalDate.now().plusDays(1);
         LocalDateTime start = tomorrow.atStartOfDay();
@@ -102,6 +104,7 @@ public class ReminderScheduler {
 
     // ── RDV H-2 (every hour at :55) ─────────────────────────────────────────
     @Scheduled(cron = "0 55 * * * *")
+    @SchedulerLock(name = "sendAppointmentRemindersH2", lockAtMostFor = "PT10M", lockAtLeastFor = "PT30S")
     public void sendAppointmentRemindersH2() {
         LocalDateTime from = LocalDateTime.now().plusHours(1).plusMinutes(55);
         LocalDateTime to = LocalDateTime.now().plusHours(2).plusMinutes(5);
@@ -134,6 +137,7 @@ public class ReminderScheduler {
 
     // ── Quote expiration J-7 et J-1 uniquement (09:00) ───────────────────────
     @Scheduled(cron = "0 0 9 * * *")
+    @SchedulerLock(name = "sendQuoteExpirationReminders", lockAtMostFor = "PT10M", lockAtLeastFor = "PT30S")
     public void sendQuoteExpirationReminders() {
         int[] thresholds = {7, 1}; // J-3 supprimé : redondant entre J-7 et J-1
         for (int daysLeft : thresholds) {
@@ -155,6 +159,7 @@ public class ReminderScheduler {
 
     // ── Quote follow-up J+2 uniquement (09:30) ───────────────────────────────
     @Scheduled(cron = "0 30 9 * * *")
+    @SchedulerLock(name = "sendQuoteFollowups", lockAtMostFor = "PT10M", lockAtLeastFor = "PT30S")
     public void sendQuoteFollowups() {
         // J+5 supprimé : trop proche des rappels d'expiration J-7/J-1, effet spam
         LocalDate sentOn = LocalDate.now().minusDays(2);
@@ -185,6 +190,7 @@ public class ReminderScheduler {
 
     // ── Invoice unpaid reminders J+3, J+7, J+14, J+30 (08:30) ────────────────
     @Scheduled(cron = "0 30 8 * * *")
+    @SchedulerLock(name = "sendInvoiceUnpaidReminders", lockAtMostFor = "PT10M", lockAtLeastFor = "PT30S")
     public void sendInvoiceUnpaidReminders() {
         int[] days = {3, 7, 14, 30};
         for (int d : days) {
@@ -224,6 +230,7 @@ public class ReminderScheduler {
 
     // ── Maintenance / entretien périodique reminder (10:30) ──────────────────
     @Scheduled(cron = "0 30 10 * * *")
+    @SchedulerLock(name = "sendMaintenanceReminders", lockAtMostFor = "PT10M", lockAtLeastFor = "PT30S")
     public void sendMaintenanceReminders() {
         for (int daysLeft = 1; daysLeft <= 31; daysLeft++) {
             LocalDate targetDate = LocalDate.now().plusDays(daysLeft);
@@ -258,6 +265,7 @@ public class ReminderScheduler {
 
     // ── MOT / CT reminder (10:00) ─────────────────────────────────────────────
     @Scheduled(cron = "0 0 10 * * *")
+    @SchedulerLock(name = "sendMotReminders", lockAtMostFor = "PT10M", lockAtLeastFor = "PT30S")
     public void sendMotReminders() {
         // We send reminders configurable days before (default 30)
         // We check all garages that have MOT reminders enabled and find their "days before" setting
@@ -298,6 +306,7 @@ public class ReminderScheduler {
 
     // ── Weekly garage health report (Monday 08:00) ───────────────────────────
     @Scheduled(cron = "0 0 8 * * MON")
+    @SchedulerLock(name = "sendWeeklyGarageHealthReports", lockAtMostFor = "PT15M", lockAtLeastFor = "PT1M")
     public void sendWeeklyGarageHealthReports() {
         LocalDate today = LocalDate.now();
         // Last Monday → last Sunday
@@ -335,6 +344,7 @@ public class ReminderScheduler {
 
     // ── Email queue processor (every 60s) ────────────────────────────────────
     @Scheduled(fixedDelay = 60000)
+    @SchedulerLock(name = "processEmailQueue", lockAtMostFor = "PT2M", lockAtLeastFor = "PT5S")
     public void processEmailQueue() {
         // Limite à 20 par run pour éviter le rate-limit Resend (5 req/s)
         List<EmailQueue> pending = emailQueueRepository.findByStatusAndAttemptsLessThan(
@@ -350,20 +360,34 @@ public class ReminderScheduler {
                 // Erreur permanente (403, 422…) : pas la peine de réessayer
                 if (e.isPermanent() || entry.getAttempts() >= 3) {
                     entry.setStatus(EmailQueueStatus.FAILED);
+                    deadLetter(entry, e.getMessage());
                 }
             } catch (Exception e) {
                 entry.setAttempts(entry.getAttempts() + 1);
                 entry.setErrorMessage(e.getMessage());
                 if (entry.getAttempts() >= 3) {
                     entry.setStatus(EmailQueueStatus.FAILED);
+                    deadLetter(entry, e.getMessage());
                 }
             }
             emailQueueRepository.save(entry);
         }
     }
 
+    /**
+     * Dead-letter handling: an email that exhausted its retries (or hit a permanent error) is left
+     * in the queue with status FAILED (visible in the garage "Journal emails") and logged at WARN so
+     * it surfaces in monitoring (BetterStack/Sentry) for manual follow-up.
+     */
+    private void deadLetter(EmailQueue entry, String error) {
+        log.warn("[EMAIL][DLQ] Email abandonné après {} tentative(s) → FAILED. dest={} sujet=\"{}\" garage={} erreur={}",
+                entry.getAttempts(), entry.getRecipient(), entry.getSubject(),
+                entry.getGarageId(), error);
+    }
+
     // ── Mark overdue invoices (daily 07:00) ──────────────────────────────────
     @Scheduled(cron = "0 0 7 * * *")
+    @SchedulerLock(name = "markOverdueInvoices", lockAtMostFor = "PT10M", lockAtLeastFor = "PT30S")
     @Transactional
     public void markOverdueInvoices() {
         List<Invoice> overdueInvoices = invoiceRepository.findByStatusInAndDueDateBefore(
@@ -386,6 +410,7 @@ public class ReminderScheduler {
 
     // ── Quote expired notification (daily 09:00) ──────────────────────────────
     @Scheduled(cron = "0 0 9 * * *")
+    @SchedulerLock(name = "notifyGarageExpiredQuotes", lockAtMostFor = "PT10M", lockAtLeastFor = "PT30S")
     public void notifyGarageExpiredQuotes() {
         List<Quote> expiredQuotes = quoteRepository.findByStatusAndValidUntilBefore(
                 QuoteStatus.SENT, LocalDate.now());
@@ -405,6 +430,7 @@ public class ReminderScheduler {
     // ── Purge logs (02:00 chaque nuit) ───────────────────────────────────────
 
     @Scheduled(cron = "0 0 2 * * *")
+    @SchedulerLock(name = "purgeOldLogs", lockAtMostFor = "PT10M", lockAtLeastFor = "PT30S")
     @Transactional
     public void purgeOldLogs() {
         LocalDateTime auditCutoff = LocalDateTime.now().minusDays(90);
@@ -419,6 +445,7 @@ public class ReminderScheduler {
 
     // ── RGPD data retention purge (01:30 chaque nuit) ───────────────────────
     @Scheduled(cron = "0 30 1 * * *")
+    @SchedulerLock(name = "purgeExpiredClientData", lockAtMostFor = "PT30M", lockAtLeastFor = "PT1M")
     @Transactional
     public void purgeExpiredClientData() {
         List<com.monpetitatelier.entity.Client> expired = clientRepository.findExpiredDataRetention(LocalDateTime.now());
@@ -437,6 +464,7 @@ public class ReminderScheduler {
 
     // ── Slot holds expirés (toutes les 10 minutes) ────────────────────────────
     @Scheduled(fixedDelay = 600000)
+    @SchedulerLock(name = "cleanupExpiredSlotHolds", lockAtMostFor = "PT5M", lockAtLeastFor = "PT5S")
     @Transactional
     public void cleanupExpiredSlotHolds() {
         int deleted = slotReservationRepository.deleteExpiredReservations(LocalDateTime.now());
