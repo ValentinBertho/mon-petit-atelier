@@ -4,7 +4,6 @@ import com.monpetitatelier.entity.enums.VehicleType;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
@@ -15,9 +14,8 @@ import java.util.UUID;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class VehicleRequest {
 
-    @NotBlank
-    @Pattern(regexp = "^[A-Z]{2}-\\d{3}-[A-Z]{2}$|^[A-Z0-9 \\-]{2,10}$",
-             message = "Format d'immatriculation invalide")
+    @NotBlank(message = "L'immatriculation est obligatoire")
+    @Size(max = 15, message = "L'immatriculation ne doit pas dépasser 15 caractères")
     private String registrationNumber;
 
     private VehicleType vehicleType;
@@ -30,8 +28,10 @@ public class VehicleRequest {
 
     private Integer year;
 
-    @Size(min = 17, max = 17, message = "Le VIN doit contenir exactement 17 caractères")
-    @Pattern(regexp = "^[A-HJ-NPR-Z0-9]{17}$", message = "VIN invalide (17 caractères alphanumériques, I, O, Q exclus)")
+    // VIN optionnel : on accepte tout code jusqu'à 17 caractères (les véhicules anciens
+    // ou importés n'ont pas toujours un VIN normalisé). Pas de format imposé pour ne pas
+    // bloquer la saisie ; le champ peut rester vide.
+    @Size(max = 17, message = "Le VIN ne doit pas dépasser 17 caractères")
     private String vin;
 
     private String fuelType;

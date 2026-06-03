@@ -13,7 +13,7 @@ databaseChangeLog:
               WHERE rh.reminder_type = keep.reminder_type
                 AND rh.entity_type = keep.entity_type
                 AND rh.entity_id = keep.entity_id
-                AND rh.created_at > keep.created_at;
+                AND rh.ctid > keep.ctid;
       rollback:
         - sql:
             sql: "SELECT 1"

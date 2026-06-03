@@ -67,7 +67,9 @@
           <div class="form-group">
             @if (form.get('vehicleType')?.value !== 'CYCLE') {
               <label for="registrationNumber">Immatriculation</label>
-              <input id="registrationNumber" type="text" class="form-control" formControlName="registrationNumber" placeholder="AB-123-CD" />
+              <input id="registrationNumber" type="text" class="form-control" style="text-transform: uppercase"
+                     formControlName="registrationNumber" placeholder="AB-123-CD" autocapitalize="characters" />
+              <small class="field-hint">Formats récents, anciens (123 ABC 75) et étrangers acceptés.</small>
               @if (hasError('registrationNumber')) {
                 <div class="error-message">{{ getError('registrationNumber') }}</div>
               }
@@ -78,8 +80,13 @@
             }
           </div>
           <div class="form-group">
-            <label for="vin">Numéro VIN</label>
-            <input id="vin" type="text" class="form-control" formControlName="vin" placeholder="Numéro de chassis (17 caractères)" />
+            <label for="vin">Numéro VIN <span class="field-optional">(optionnel)</span></label>
+            <input id="vin" type="text" class="form-control" style="text-transform: uppercase"
+                   formControlName="vin" placeholder="17 caractères" autocapitalize="characters" maxlength="17" />
+            <small class="field-hint">Numéro de châssis, jusqu'à 17 caractères. Laissez vide si inconnu.</small>
+            @if (hasError('vin')) {
+              <div class="error-message">{{ getError('vin') }}</div>
+            }
           </div>
         </div>
 

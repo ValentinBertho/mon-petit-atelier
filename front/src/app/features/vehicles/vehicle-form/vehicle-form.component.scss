@@ -259,3 +259,17 @@
     h3 { flex: none; }
   }
 }
+
+/* Hints / guides de saisie */
+.field-hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-muted, #64748b);
+  line-height: 1.4;
+}
+.field-optional {
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--text-muted, #94a3b8);
+}
