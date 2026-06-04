@@ -1,0 +1,126 @@
+<div class="agd-page">
+  <div class="agd-header">
+    <a routerLink="/admin/garages" class="agd-back">← Garages</a>
+    <h1>{{ garage?.name || 'Garage' }}</h1>
+    @if (garage) {
+      <p class="agd-sub">{{ garage.city || '' }}<span *ngIf="garage.email"> · {{ garage.email }}</span></p>
+    }
+  </div>
+
+  <div class="agd-tabs">
+    <button class="agd-tab" [class.active]="tab === 'clients'" (click)="setTab('clients')">
+      Clients <span class="agd-count">{{ activeClients.length }}</span>
+    </button>
+    <button class="agd-tab" [class.active]="tab === 'vehicles'" (click)="setTab('vehicles')">
+      Véhicules <span class="agd-count">{{ activeVehicles.length }}</span>
+    </button>
+  </div>
+
+  <!-- ───────────── CLIENTS ───────────── -->
+  @if (tab === 'clients') {
+    <div class="agd-toolbar">
+      <input class="form-control" [(ngModel)]="clientSearch" placeholder="Rechercher un client (nom, email, téléphone, ville)…" />
+    </div>
+
+    @if (loadingClients) {
+      <app-spinner [center]="true" message="Chargement…"></app-spinner>
+    } @else {
+      <h3 class="agd-section">Clients actifs ({{ filteredActiveClients.length }})</h3>
+      @if (filteredActiveClients.length === 0) {
+        <div class="agd-empty">Aucun client actif.</div>
+      } @else {
+        <table class="agd-table">
+          <thead>
+            <tr><th>Nom</th><th>Email</th><th>Téléphone</th><th>Ville</th><th></th></tr>
+          </thead>
+          <tbody>
+            @for (c of filteredActiveClients; track c.id) {
+              <tr>
+                <td>{{ c.firstName }} {{ c.lastName }}</td>
+                <td>{{ c.email || '—' }}</td>
+                <td>{{ c.phone || '—' }}</td>
+                <td>{{ c.city || '—' }}</td>
+                <td class="agd-actions">
+                  <button class="btn btn-sm btn-ghost text-danger" (click)="deleteClient(c)">Supprimer</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+
+      @if (archivedClients.length > 0) {
+        <h3 class="agd-section agd-section--muted">Clients archivés ({{ filteredArchivedClients.length }})</h3>
+        <table class="agd-table agd-table--muted">
+          <tbody>
+            @for (c of filteredArchivedClients; track c.id) {
+              <tr>
+                <td>{{ c.firstName }} {{ c.lastName }}</td>
+                <td>{{ c.email || '—' }}</td>
+                <td>{{ c.phone || '—' }}</td>
+                <td>{{ c.city || '—' }}</td>
+                <td class="agd-actions">
+                  <button class="btn btn-sm btn-ghost" (click)="restoreClient(c)">Restaurer</button>
+                  <button class="btn btn-sm btn-ghost text-danger" (click)="deleteClient(c)">Supprimer</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    }
+  }
+
+  <!-- ───────────── VÉHICULES ───────────── -->
+  @if (tab === 'vehicles') {
+    <div class="agd-toolbar">
+      <input class="form-control" [(ngModel)]="vehicleSearch" placeholder="Rechercher un véhicule (plaque, marque, modèle, client)…" />
+    </div>
+
+    @if (loadingVehicles) {
+      <app-spinner [center]="true" message="Chargement…"></app-spinner>
+    } @else {
+      <h3 class="agd-section">Véhicules actifs ({{ filteredActiveVehicles.length }})</h3>
+      @if (filteredActiveVehicles.length === 0) {
+        <div class="agd-empty">Aucun véhicule actif.</div>
+      } @else {
+        <table class="agd-table">
+          <thead>
+            <tr><th>Immatriculation</th><th>Véhicule</th><th>Client</th><th></th></tr>
+          </thead>
+          <tbody>
+            @for (v of filteredActiveVehicles; track v.id) {
+              <tr>
+                <td>{{ v.registrationNumber || '—' }}</td>
+                <td>{{ v.brand }} {{ v.model }}</td>
+                <td>{{ v.clientFullName || '—' }}</td>
+                <td class="agd-actions">
+                  <button class="btn btn-sm btn-ghost text-danger" (click)="deleteVehicle(v)">Supprimer</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+
+      @if (archivedVehicles.length > 0) {
+        <h3 class="agd-section agd-section--muted">Véhicules archivés ({{ filteredArchivedVehicles.length }})</h3>
+        <table class="agd-table agd-table--muted">
+          <tbody>
+            @for (v of filteredArchivedVehicles; track v.id) {
+              <tr>
+                <td>{{ v.registrationNumber || '—' }}</td>
+                <td>{{ v.brand }} {{ v.model }}</td>
+                <td>{{ v.clientFullName || '—' }}</td>
+                <td class="agd-actions">
+                  <button class="btn btn-sm btn-ghost" (click)="restoreVehicle(v)">Restaurer</button>
+                  <button class="btn btn-sm btn-ghost text-danger" (click)="deleteVehicle(v)">Supprimer</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    }
+  }
+</div>
