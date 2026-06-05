@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: 053-unique-credit-note-per-invoice
+      author: claude
+      comment: >-
+        Un seul avoir actif par facture d'origine, garanti au niveau base (index unique partiel).
+        Remplace le verrou JVM `synchronized` (inopérant en multi-instance) par une vraie contrainte.
+      changes:
+        - sql:
+            sql: >-
+              CREATE UNIQUE INDEX uq_invoice_credit_note_for
+              ON invoices (credit_note_for_invoice_id)
+              WHERE credit_note_for_invoice_id IS NOT NULL;
+      rollback:
+        - sql:
+            sql: "DROP INDEX IF EXISTS uq_invoice_credit_note_for;"

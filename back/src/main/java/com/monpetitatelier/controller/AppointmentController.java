@@ -32,6 +32,7 @@ import com.monpetitatelier.service.NotificationTriggerService;
 import com.monpetitatelier.service.VehicleService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -52,6 +53,7 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/garages/{garageId}/appointments")
 @RequiredArgsConstructor
+@Slf4j
 @Transactional(readOnly = true)
 @PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
 @RequiresModule(GarageModule.BOOKING)
@@ -167,7 +169,8 @@ public class AppointmentController {
                 .client(client)
                 .build());
         // Notify garage staff of new appointment
-        try { notificationTriggerService.notifyGarageNewAppointment(saved); } catch (Exception ignored) {}
+        try { notificationTriggerService.notifyGarageNewAppointment(saved); }
+        catch (Exception e) { log.warn("[RDV] Notification garage (nouveau RDV) en échec: {}", e.getMessage()); }
         return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(saved));
     }
 
@@ -300,7 +303,7 @@ public class AppointmentController {
             appointmentMessageRepository.findById(message.getId()).ifPresent(
                     msg -> notificationTriggerService.notifyClientNewMessageFromGarage(msg));
         } catch (Exception e) {
-            // non-blocking
+            log.warn("[RDV] Notification client (nouveau message) en échec: {}", e.getMessage());
         }
         return ResponseEntity.status(HttpStatus.CREATED).body(message);
     }

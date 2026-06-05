@@ -171,8 +171,8 @@ public class InvoiceService {
     }
 
     @Transactional
-    public synchronized Invoice createCreditNote(UUID invoiceId, UUID garageId,
-                                                  com.monpetitatelier.dto.request.CreditNoteRequest req) {
+    public Invoice createCreditNote(UUID invoiceId, UUID garageId,
+                                    com.monpetitatelier.dto.request.CreditNoteRequest req) {
         Invoice original = getInvoiceById(invoiceId, garageId);
 
         if (original.getStatus() == InvoiceStatus.DRAFT || original.getStatus() == InvoiceStatus.CANCELLED) {
@@ -270,7 +270,14 @@ public class InvoiceService {
         creditNote.setLines(creditLines);
         // Number assigned at issue time (POST /{id}/issue or send-email)
         creditNote.setInvoiceNumber(null);
-        Invoice saved = invoiceRepository.save(creditNote);
+        Invoice saved;
+        try {
+            // saveAndFlush : déclenche immédiatement l'index unique uq_invoice_credit_note_for,
+            // qui garantit « un seul avoir par facture » même sous accès concurrent / multi-instance.
+            saved = invoiceRepository.saveAndFlush(creditNote);
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {
+            throw new BadRequestException("Un avoir existe déjà pour cette facture.");
+        }
         log.info("[AVOIR] Brouillon créé id={} pour facture {} mode={} garage={}", saved.getId(), original.getInvoiceNumber(), mode, garageId);
         return saved;
     }

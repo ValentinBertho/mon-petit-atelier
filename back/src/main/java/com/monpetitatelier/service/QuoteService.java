@@ -165,25 +165,25 @@ public class QuoteService {
 
     public void calculateQuoteTotals(Quote quote) {
         BigDecimal totalHt = BigDecimal.ZERO;
-        BigDecimal totalTva = BigDecimal.ZERO;
         BigDecimal totalTtc = BigDecimal.ZERO;
 
         if (quote.getLines() != null) {
             for (QuoteLine line : quote.getLines()) {
-                if (line.getTotalHt() != null) {
-                    totalHt = totalHt.add(line.getTotalHt());
-                }
-                if (line.getTotalTtc() != null) {
-                    totalTtc = totalTtc.add(line.getTotalTtc());
-                }
+                // Recalcul côté serveur : on ne fait pas confiance aux totaux envoyés par le front.
+                BigDecimal lineHt = line.getUnitPriceHt() != null
+                        ? com.monpetitatelier.util.MoneyMath.lineHt(line.getUnitPriceHt(), line.getQuantity())
+                        : (line.getTotalHt() != null ? line.getTotalHt() : BigDecimal.ZERO);
+                BigDecimal lineTtc = com.monpetitatelier.util.MoneyMath.lineTtc(lineHt, line.getTvaRate());
+                line.setTotalHt(lineHt);
+                line.setTotalTtc(lineTtc);
+                totalHt = totalHt.add(lineHt);
+                totalTtc = totalTtc.add(lineTtc);
             }
         }
 
-        totalTva = totalTtc.subtract(totalHt);
-
         quote.setTotalHt(totalHt);
-        quote.setTotalTva(totalTva);
         quote.setTotalTtc(totalTtc);
+        quote.setTotalTva(totalTtc.subtract(totalHt));
     }
 
     private String generateQuoteNumber(UUID garageId) {

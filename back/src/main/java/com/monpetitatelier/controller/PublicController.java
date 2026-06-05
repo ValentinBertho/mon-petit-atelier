@@ -243,7 +243,7 @@ public class PublicController {
                 .build());
 
         // Notifie le garage du nouveau RDV (push + in-app)
-        try { notificationTriggerService.notifyGarageNewAppointment(saved); } catch (Exception ignored) {}
+        try { notificationTriggerService.notifyGarageNewAppointment(saved); } catch (Exception e) { log.warn("[PUBLIC] Action non-bloquante (notification/email) en échec: {}", e.getMessage()); }
 
         // Handle first-connection email + appointment confirmation
         handleClientAuthentication(client, saved, garage);
@@ -347,7 +347,7 @@ public class PublicController {
                 emailService.sendAppointmentConfirmationEmail(garage.getId(), client.getEmail(), client.getFirstName(),
                         garage.getName(), formattedDate,
                         appointment.getService() != null ? appointment.getService().getName() : "Service");
-            } catch (Exception ignored) {}
+            } catch (Exception e) { log.warn("[PUBLIC] Action non-bloquante (notification/email) en échec: {}", e.getMessage()); }
             sendSmsConfirmationIfEnabled(client, appointment, garage);
             return;
         }

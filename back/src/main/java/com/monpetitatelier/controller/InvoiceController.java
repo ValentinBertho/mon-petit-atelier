@@ -33,6 +33,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.core.io.ByteArrayResource;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
@@ -51,6 +52,7 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/garages/{garageId}/invoices")
 @RequiredArgsConstructor
+@Slf4j
 @Transactional(readOnly = true)
 @PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
 @RequiresModule(GarageModule.COMMERCIAL)
@@ -150,11 +152,9 @@ public class InvoiceController {
         if (request.getLines() != null) {
             List<InvoiceLine> lines = request.getLines().stream()
                     .map(lineReq -> {
-                        BigDecimal totalHt = lineReq.getUnitPriceHt()
-                                .multiply(BigDecimal.valueOf(lineReq.getQuantity()));
-                        BigDecimal tvaAmount = totalHt.multiply(lineReq.getTvaRate())
-                                .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
-                        BigDecimal totalTtc = totalHt.add(tvaAmount);
+                        BigDecimal totalHt = com.monpetitatelier.util.MoneyMath.lineHt(
+                                lineReq.getUnitPriceHt(), lineReq.getQuantity());
+                        BigDecimal totalTtc = com.monpetitatelier.util.MoneyMath.lineTtc(totalHt, lineReq.getTvaRate());
 
                         return InvoiceLine.builder()
                                 .description(lineReq.getDescription())
@@ -199,7 +199,7 @@ public class InvoiceController {
             try {
                 notificationTriggerService.notifyInvoicePaid(invoice);
             } catch (Exception e) {
-                // non-blocking
+                log.warn("[FACTURE] Notification (facture payée) en échec: {}", e.getMessage());
             }
         }
         return ResponseEntity.ok(mapToResponse(invoice));
@@ -215,7 +215,7 @@ public class InvoiceController {
             try {
                 notificationTriggerService.notifyInvoicePaid(invoice);
             } catch (Exception e) {
-                // non-blocking
+                log.warn("[FACTURE] Notification (facture payée) en échec: {}", e.getMessage());
             }
         }
         return ResponseEntity.ok(mapToResponse(invoice));
