@@ -102,8 +102,8 @@ public class RepairOrderController {
                         BigDecimal resolvedTvaRate = lineReq.getTvaRate() != null
                                 ? lineReq.getTvaRate()
                                 : garageManagementService.getGarageById(garageId).getDefaultTvaRate();
-                        BigDecimal totalHt = lineReq.getUnitPrice().multiply(BigDecimal.valueOf(lineReq.getQuantity()));
-                        BigDecimal totalTtc = totalHt.add(totalHt.multiply(resolvedTvaRate).divide(BigDecimal.valueOf(100)));
+                        BigDecimal totalHt = com.monpetitatelier.util.MoneyMath.lineHt(lineReq.getUnitPrice(), lineReq.getQuantity());
+                        BigDecimal totalTtc = com.monpetitatelier.util.MoneyMath.lineTtc(totalHt, resolvedTvaRate);
 
                         return RepairOrderLine.builder()
                                 .description(lineReq.getDescription())
@@ -146,8 +146,8 @@ public class RepairOrderController {
                         BigDecimal resolvedTvaRate = lineReq.getTvaRate() != null
                                 ? lineReq.getTvaRate()
                                 : garageManagementService.getGarageById(garageId).getDefaultTvaRate();
-                        BigDecimal totalHt = lineReq.getUnitPrice().multiply(BigDecimal.valueOf(lineReq.getQuantity()));
-                        BigDecimal totalTtc = totalHt.add(totalHt.multiply(resolvedTvaRate).divide(BigDecimal.valueOf(100)));
+                        BigDecimal totalHt = com.monpetitatelier.util.MoneyMath.lineHt(lineReq.getUnitPrice(), lineReq.getQuantity());
+                        BigDecimal totalTtc = com.monpetitatelier.util.MoneyMath.lineTtc(totalHt, resolvedTvaRate);
 
                         return RepairOrderLine.builder()
                                 .description(lineReq.getDescription())

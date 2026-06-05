@@ -426,8 +426,9 @@ public class AdminController {
             try {
                 authService.sendFirstConnectionEmail(ownerUser.getEmail());
                 firstConnectionEmailSent = true;
-            } catch (Exception ignored) {
+            } catch (Exception e) {
                 firstConnectionEmailSent = false;
+                log.warn("[ADMIN] Email de première connexion non envoyé pour {}: {}", ownerUser.getEmail(), e.getMessage());
             }
         }
 

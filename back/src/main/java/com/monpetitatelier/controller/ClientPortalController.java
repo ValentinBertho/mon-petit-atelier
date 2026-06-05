@@ -13,6 +13,7 @@ import com.monpetitatelier.service.*;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -31,6 +32,7 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/client-portal")
 @RequiredArgsConstructor
+@Slf4j
 @PreAuthorize("hasRole('CLIENT')")
 @Transactional(readOnly = true)
 public class ClientPortalController {
@@ -677,7 +679,7 @@ public class ClientPortalController {
         if ("ACCEPTED".equals(status)) {
             try {
                 notificationTriggerService.notifyGarageQuoteAccepted(quote);
-            } catch (Exception ignored) {}
+            } catch (Exception e) { log.warn("[PORTAIL] Notification garage (devis accepté) en échec: {}", e.getMessage()); }
         }
 
         return getQuote(principal, id);
@@ -801,7 +803,7 @@ public class ClientPortalController {
             appointmentMessageRepository.findById(message.getId()).ifPresent(
                     msg -> notificationTriggerService.notifyGarageNewMessageFromClient(msg));
         } catch (Exception e) {
-            // non-blocking
+            log.warn("[PORTAIL] Notification garage (nouveau message client) en échec: {}", e.getMessage());
         }
         return ResponseEntity.status(201).body(message);
     }
@@ -982,7 +984,8 @@ public class ClientPortalController {
         String clientName = client.getFirstName() + " " + client.getLastName();
 
         // Notify garage staff via email + in-app notification
-        try { notificationTriggerService.notifyGarageAppointmentCancelledByClient(appointment); } catch (Exception ignored) {}
+        try { notificationTriggerService.notifyGarageAppointmentCancelledByClient(appointment); }
+        catch (Exception e) { log.warn("[PORTAIL] Notification garage (annulation RDV) en échec: {}", e.getMessage()); }
         if (garage != null && garage.getEmail() != null) {
             try {
                 emailService.sendAppointmentCancelledByClientEmail(
@@ -1197,7 +1200,7 @@ public class ClientPortalController {
                 emailService.sendAppointmentConfirmationEmail(
                         garage.getId(), client.getEmail(), client.getFirstName(),
                         garage.getName(), formattedDate, garageService.getName());
-            } catch (Exception ignored) {}
+            } catch (Exception e) { log.warn("[PORTAIL] Email confirmation RDV en échec: {}", e.getMessage()); }
         }
 
         Map<String, Object> response = new LinkedHashMap<>();
