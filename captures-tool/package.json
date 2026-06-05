@@ -1,0 +1,14 @@
+{
+  "name": "mpa-captures",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Génère automatiquement les captures de documentation (docs/captures/) via Playwright.",
+  "scripts": {
+    "capture": "node capture.mjs",
+    "postinstall": "playwright install chromium"
+  },
+  "dependencies": {
+    "playwright": "^1.47.0"
+  }
+}
