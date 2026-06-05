@@ -602,6 +602,10 @@
           <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v6M12 17v6M4.2 4.2l4.2 4.2M15.6 15.6l4.2 4.2M1 12h6M17 12h6M4.2 19.8l4.2-4.2M15.6 8.4l4.2-4.2"/></svg>
           <span>Paramètres</span>
         </a></li>
+        <li><a href="#admin">
+          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M12 1l9 4v6c0 5-3.8 9.4-9 11-5.2-1.6-9-6-9-11V5l9-4z"/></svg>
+          <span>Administration</span>
+        </a></li>
         <li><a href="#faq">
           <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-1 .5-1 1-1 1.7M12 17h.01"/></svg>
           <span>FAQ &amp; dépannage</span>
@@ -783,6 +787,26 @@
             <p>Le bouton <strong>« Vue journée »</strong> ouvre une vue resserrée du planning du jour avec la liste des OR actifs. Idéal au comptoir le matin.</p>
           </div>
         </div>
+
+        <h3><span class="lead-num">2.3</span> Accueil rapide (client sans rendez-vous)</h3>
+        <p>Depuis le tableau de bord, le bouton <strong>Accueil rapide</strong> permet, en saisissant une plaque, de retrouver le client et le véhicule puis de créer un OR en deux clics — idéal pour un passage au comptoir.</p>
+        <figure>
+          <div class="window">
+            <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/dashboard</span></div>
+            <div class="window-body"><img src="captures/03-accueil-rapide.png" alt="Accueil rapide — plaque vers OR" loading="lazy"></div>
+          </div>
+          <figcaption><span class="fig-num">Fig. 2.02</span><span class="fig-text">Accueil rapide : plaque → client → OR.</span><span class="fig-loc">/dashboard</span></figcaption>
+        </figure>
+
+        <h3><span class="lead-num">2.4</span> Récap caisse de fin de journée</h3>
+        <p>Dans la <strong>Vue journée</strong>, la carte <strong>Récap caisse</strong> totalise les encaissements du jour (factures payées) par mode de paiement. Le réflexe du soir pour vérifier sa caisse.</p>
+        <figure>
+          <div class="window">
+            <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/jour</span></div>
+            <div class="window-body"><img src="captures/12-recap-caisse.png" alt="Récap caisse" loading="lazy"></div>
+          </div>
+          <figcaption><span class="fig-num">Fig. 2.03</span><span class="fig-text">Encaissements du jour par mode de paiement.</span><span class="fig-loc">/jour</span></figcaption>
+        </figure>
       </section>
 
       <!-- ═══ 03 RDV ═══ -->
@@ -1003,6 +1027,26 @@
             <p>Si la date de prochaine révision est renseignée, un email de rappel est envoyé automatiquement au client selon le délai configuré dans <strong>Paramètres → Automatisations</strong>.</p>
           </div>
         </div>
+
+        <h3><span class="lead-num">5.3</span> PV de réception — checklist adaptée au véhicule</h3>
+        <p>À l'entrée comme à la sortie, le <strong>PV de réception</strong> propose une checklist en mode flashcard : validez <strong>« Tout OK »</strong> puis ne signalez que les exceptions (photo possible). La liste de points s'adapte au type de véhicule.</p>
+        <div class="figures-2">
+          <figure>
+            <div class="window"><div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/vehicles/:id/reception</span></div>
+              <div class="window-body"><img src="captures/06-reception-auto.png" alt="Réception AUTO" loading="lazy"></div></div>
+            <figcaption><span class="fig-num">Fig. 5.02</span><span class="fig-text">Checklist AUTO.</span><span></span></figcaption>
+          </figure>
+          <figure>
+            <div class="window"><div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/vehicles/:id/reception</span></div>
+              <div class="window-body"><img src="captures/06-reception-moto.png" alt="Réception MOTO" loading="lazy"></div></div>
+            <figcaption><span class="fig-num">Fig. 5.03</span><span class="fig-text">Checklist MOTO.</span><span></span></figcaption>
+          </figure>
+          <figure>
+            <div class="window"><div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/vehicles/:id/reception</span></div>
+              <div class="window-body"><img src="captures/06-reception-cycle.png" alt="Réception CYCLE" loading="lazy"></div></div>
+            <figcaption><span class="fig-num">Fig. 5.04</span><span class="fig-text">Checklist CYCLE.</span><span></span></figcaption>
+          </figure>
+        </div>
       </section>
 
       <!-- ═══ 06 DEVIS ═══ -->
@@ -1072,6 +1116,16 @@
             <div class="window-body"><img src="captures/08-quotes-list.png" alt="Liste devis" loading="lazy"></div>
           </div>
           <figcaption><span class="fig-num">Fig. 6.03</span><span class="fig-text">Liste des devis — filtrables par statut.</span><span></span></figcaption>
+        </figure>
+
+        <h3><span class="lead-num">6.5</span> Fiche devis &amp; signature électronique</h3>
+        <p>La fiche détaille les lignes et totaux. À l'acceptation, la <strong>signature électronique</strong> du client est capturée (avec date, IP et user-agent) pour valeur probante.</p>
+        <figure>
+          <div class="window">
+            <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/quotes/:id</span></div>
+            <div class="window-body"><img src="captures/08-quote-detail.png" alt="Fiche devis avec signature" loading="lazy"></div>
+          </div>
+          <figcaption><span class="fig-num">Fig. 6.04</span><span class="fig-text">Fiche devis — signature électronique à l'acceptation.</span><span class="fig-loc">/quotes/:id</span></figcaption>
         </figure>
       </section>
 
@@ -1227,6 +1281,21 @@
 
         <h3><span class="lead-num">8.4</span> Envoyer une relance</h3>
         <p>Ouvrez une facture impayée → <strong>Envoyer une relance</strong>. Un email de rappel est envoyé au client, avec le PDF en pièce jointe.</p>
+
+        <h3><span class="lead-num">8.5</span> Encaisser : paiement, acompte, solde, avoir</h3>
+        <p>Depuis la fiche facture, des actions dédiées : <strong>Payer</strong> (paiement total), <strong>Enregistrer un acompte</strong> (calcul du reste à payer), <strong>Solder</strong> le restant, ou émettre un <strong>Avoir</strong>. Le mode de paiement alimente le récap caisse.</p>
+        <div class="figures-2">
+          <figure>
+            <div class="window"><div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/invoices/:id</span></div>
+              <div class="window-body"><img src="captures/08-invoice-detail.png" alt="Fiche facture" loading="lazy"></div></div>
+            <figcaption><span class="fig-num">Fig. 8.02</span><span class="fig-text">Fiche facture &amp; actions.</span><span class="fig-loc">/invoices/:id</span></figcaption>
+          </figure>
+          <figure>
+            <div class="window"><div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/invoices/:id</span></div>
+              <div class="window-body"><img src="captures/08-invoice-actions.png" alt="Modales paiement / acompte / solde / avoir" loading="lazy"></div></div>
+            <figcaption><span class="fig-num">Fig. 8.03</span><span class="fig-text">Payer · Acompte · Solder · Avoir.</span><span></span></figcaption>
+          </figure>
+        </div>
       </section>
 
       <!-- ═══ 09 PORTAIL ═══ -->
@@ -1490,6 +1559,71 @@
             <strong>Support</strong>
             <p>Une question qui n'est pas dans cette liste ? Écrivez à <a href="mailto:valentin.bertho@gmail.com">valentin.bertho@gmail.com</a> — vous aurez une vraie réponse, par un humain.</p>
           </div>
+        </div>
+      </section>
+
+      <!-- ═══ ADMINISTRATION PLATEFORME ═══ -->
+      <section id="admin" class="section" data-screen-label="13 Administration">
+        <div class="chapter-head">
+          <div class="chapter-num">13</div>
+          <div>
+            <span class="chapter-eyebrow">Chapitre XIII · Plateforme</span>
+            <h2>Administration.</h2>
+            <p class="chapter-intro">
+              Espace réservé au rôle <strong>ADMIN</strong> : supervision des ateliers, des utilisateurs,
+              des demandes d'inscription et des communications.
+            </p>
+          </div>
+        </div>
+
+        <figure>
+          <div class="window"><div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/admin/dashboard</span></div>
+            <div class="window-body"><img src="captures/14-admin-dashboard.png" alt="Dashboard plateforme" loading="lazy"></div></div>
+          <figcaption><span class="fig-num">Fig. 13.01</span><span class="fig-text">Statistiques globales de la plateforme.</span><span class="fig-loc">/admin/dashboard</span></figcaption>
+        </figure>
+
+        <h3><span class="lead-num">13.1</span> Gérer un atelier (clients &amp; véhicules)</h3>
+        <p>Depuis <strong>Garages</strong>, le bouton <strong>Gérer</strong> ouvre la fiche d'un atelier. Onglets <strong>Clients</strong> et <strong>Véhicules</strong> : recherche, suppression (anonymisation RGPD pour les clients) et restauration des éléments archivés.</p>
+        <div class="figures-2">
+          <figure>
+            <div class="window"><div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/admin/garages</span></div>
+              <div class="window-body"><img src="captures/14-admin-garages.png" alt="Liste des garages" loading="lazy"></div></div>
+            <figcaption><span class="fig-num">Fig. 13.02</span><span class="fig-text">Liste des ateliers.</span><span></span></figcaption>
+          </figure>
+          <figure>
+            <div class="window"><div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/admin/garages/:id</span></div>
+              <div class="window-body"><img src="captures/14-admin-garage-clients.png" alt="Admin — clients d'un garage" loading="lazy"></div></div>
+            <figcaption><span class="fig-num">Fig. 13.03</span><span class="fig-text">Onglet Clients.</span><span></span></figcaption>
+          </figure>
+          <figure>
+            <div class="window"><div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/admin/garages/:id</span></div>
+              <div class="window-body"><img src="captures/14-admin-garage-vehicles.png" alt="Admin — véhicules d'un garage" loading="lazy"></div></div>
+            <figcaption><span class="fig-num">Fig. 13.04</span><span class="fig-text">Onglet Véhicules.</span><span></span></figcaption>
+          </figure>
+          <figure>
+            <div class="window"><div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/admin/garages/:id</span></div>
+              <div class="window-body"><img src="captures/14-admin-garage-modules.png" alt="Modules par garage" loading="lazy"></div></div>
+            <figcaption><span class="fig-num">Fig. 13.05</span><span class="fig-text">Modules (briques) activables par atelier.</span><span></span></figcaption>
+          </figure>
+        </div>
+
+        <h3><span class="lead-num">13.2</span> Utilisateurs, demandes &amp; communications</h3>
+        <div class="figures-2">
+          <figure>
+            <div class="window"><div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/admin/users</span></div>
+              <div class="window-body"><img src="captures/14-admin-users.png" alt="Utilisateurs" loading="lazy"></div></div>
+            <figcaption><span class="fig-num">Fig. 13.06</span><span class="fig-text">Comptes utilisateurs.</span><span></span></figcaption>
+          </figure>
+          <figure>
+            <div class="window"><div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/admin/workshop-requests</span></div>
+              <div class="window-body"><img src="captures/14-admin-workshop-requests.png" alt="Demandes d'atelier" loading="lazy"></div></div>
+            <figcaption><span class="fig-num">Fig. 13.07</span><span class="fig-text">Demandes d'inscription d'ateliers.</span><span></span></figcaption>
+          </figure>
+          <figure>
+            <div class="window"><div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/admin/communications</span></div>
+              <div class="window-body"><img src="captures/14-admin-communications.png" alt="Communications / stats emails" loading="lazy"></div></div>
+            <figcaption><span class="fig-num">Fig. 13.08</span><span class="fig-text">Statistiques d'envoi des emails.</span><span></span></figcaption>
+          </figure>
         </div>
       </section>
 
