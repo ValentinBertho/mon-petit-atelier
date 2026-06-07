@@ -227,6 +227,34 @@
             </div>
           </div>
 
+          <div class="form-group" style="margin-top:8px;">
+            <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;">
+              <input type="checkbox" formControlName="vatExempt" style="margin-top:3px;" />
+              <span>
+                Franchise en base de TVA (art. 293 B du CGI)
+                <small class="text-secondary" style="display:block;font-weight:400;">
+                  Cochez si vous ne facturez pas la TVA (auto-entrepreneur / micro-entreprise sous les seuils).
+                  Les colonnes de TVA sont masquées sur vos factures et devis, et la mention
+                  « TVA non applicable, art. 293 B du CGI » est ajoutée automatiquement.
+                </small>
+              </span>
+            </label>
+          </div>
+
+          <!-- Médiateur de la consommation -->
+          <div class="form-section-title" style="margin-top:24px;margin-bottom:4px;font-weight:600;font-size:13px;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;">Médiateur de la consommation</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Nom du médiateur</label>
+              <input class="form-control" formControlName="mediatorName" placeholder="Ex : CM2C — Centre de la médiation de la consommation" />
+              <small class="text-secondary">Obligatoire pour les pros vendant à des consommateurs (art. L616-1 du Code de la consommation). Affiché sur les devis et factures.</small>
+            </div>
+            <div class="form-group">
+              <label>Site internet du médiateur</label>
+              <input class="form-control" formControlName="mediatorUrl" placeholder="https://www.cm2c.net" />
+            </div>
+          </div>
+
           <!-- Coordonnées bancaires -->
           <div class="form-section-title" style="margin-top:24px;margin-bottom:4px;font-weight:600;font-size:13px;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;">Coordonnées bancaires (PDF facture)</div>
           <div class="form-row">

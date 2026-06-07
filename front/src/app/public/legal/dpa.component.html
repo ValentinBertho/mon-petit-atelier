@@ -1,0 +1,186 @@
+<div class="legal-page">
+  <div class="legal-topbar">
+    <a routerLink="/" class="brand">
+      <img src="assets/images/logo.png" alt="Mon Petit Atelier" />
+    </a>
+  </div>
+
+  <div class="container">
+    <a routerLink="/" class="back-link">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Retour à l'accueil
+    </a>
+
+    <div class="legal-card">
+      <h1>Accord de traitement des données (DPA)</h1>
+      <p class="last-updated">En vigueur au {{ currentDate }}</p>
+
+      <section>
+        <p>
+          Le présent Accord de traitement des données (ci-après « <strong>DPA</strong> » ou « Accord »)
+          est conclu en application de l'<strong>article 28 du Règlement (UE) 2016/679</strong> (ci-après « RGPD »)
+          entre :
+        </p>
+        <ul>
+          <li>
+            <strong>L'Utilisateur</strong> (le garage / atelier titulaire du compte), agissant en qualité de
+            <strong>Responsable du traitement</strong> des données personnelles de ses propres clients ;
+          </li>
+          <li>
+            <strong>Valentin Bertho</strong>, éditeur de la plateforme <strong>Mon Petit Atelier</strong>,
+            agissant en qualité de <strong>Sous-traitant</strong>
+            (contact : <a href="mailto:valentin.bertho@gmail.com">valentin.bertho&#64;gmail.com</a>).
+          </li>
+        </ul>
+        <p>
+          Le présent Accord est accepté lors de la création du compte et complète les
+          <a routerLink="/cgu">Conditions Générales d'Utilisation</a>. En cas de contradiction sur la
+          protection des données, le présent Accord prévaut.
+        </p>
+      </section>
+
+      <section>
+        <h2>1. Objet et durée</h2>
+        <p>
+          Le Sous-traitant traite les données personnelles pour le compte du Responsable du traitement
+          dans le seul but de fournir les services de la Plateforme (gestion des rendez-vous, ordres de
+          réparation, devis, factures, fiches clients et véhicules, portail client, communications par e-mail).
+        </p>
+        <p>
+          Le présent Accord s'applique pendant toute la durée d'utilisation de la Plateforme et prend fin
+          avec la résiliation du compte.
+        </p>
+      </section>
+
+      <section>
+        <h2>2. Nature et finalité du traitement</h2>
+        <p>
+          Le traitement consiste en la collecte, l'enregistrement, l'organisation, la structuration, la
+          conservation, la consultation, l'utilisation, la communication et l'effacement des données,
+          aux fins exclusives de l'exécution des services souscrits par le Responsable du traitement.
+        </p>
+      </section>
+
+      <section>
+        <h2>3. Catégories de données traitées</h2>
+        <ul>
+          <li>Données d'identification des clients du garage : nom, prénom, adresse postale, e-mail, téléphone</li>
+          <li>Données relatives aux véhicules : immatriculation, marque, modèle, kilométrage, VIN, historique d'entretien</li>
+          <li>Données de gestion : rendez-vous, devis, ordres de réparation, factures, messages, signatures électroniques</li>
+          <li>Données de consentement et de communication (preuves de consentement, IP, user-agent)</li>
+        </ul>
+        <p>
+          Le Responsable du traitement s'interdit de saisir dans la Plateforme des données sensibles au sens
+          de l'article 9 du RGPD (santé, opinions, etc.), la Plateforme n'étant pas conçue à cette fin.
+        </p>
+      </section>
+
+      <section>
+        <h2>4. Catégories de personnes concernées</h2>
+        <p>
+          Les clients (particuliers et professionnels) du garage, ainsi que, le cas échéant, leurs contacts
+          renseignés dans le cadre d'une prestation.
+        </p>
+      </section>
+
+      <section>
+        <h2>5. Obligations du Sous-traitant</h2>
+        <p>Conformément à l'article 28.3 du RGPD, le Sous-traitant s'engage à :</p>
+        <ul>
+          <li>Ne traiter les données que sur <strong>instruction documentée</strong> du Responsable du traitement, y compris pour les transferts hors UE ;</li>
+          <li>Garantir la <strong>confidentialité</strong> des données et s'assurer que les personnes autorisées à les traiter s'y sont engagées ;</li>
+          <li>Mettre en œuvre les <strong>mesures de sécurité techniques et organisationnelles</strong> appropriées (article 32 RGPD, voir §7) ;</li>
+          <li>Respecter les conditions de recours à un <strong>sous-traitant ultérieur</strong> (§6) ;</li>
+          <li><strong>Aider</strong> le Responsable du traitement à répondre aux demandes d'exercice des droits des personnes concernées (accès, rectification, effacement, portabilité, opposition, limitation) — des outils sont intégrés à la Plateforme à cet effet ;</li>
+          <li>Aider le Responsable du traitement à garantir la sécurité, à notifier les violations et à réaliser, le cas échéant, une analyse d'impact (AIPD) ;</li>
+          <li><strong>Supprimer ou restituer</strong> les données au terme de la prestation (§8) ;</li>
+          <li>Mettre à disposition les informations nécessaires pour démontrer le respect de ses obligations et permettre des <strong>audits</strong> (§9).</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>6. Sous-traitants ultérieurs</h2>
+        <p>
+          Le Responsable du traitement autorise le Sous-traitant à recourir aux sous-traitants ultérieurs
+          suivants pour la fourniture du service :
+        </p>
+        <ul>
+          <li><strong>Vercel Inc.</strong> (États-Unis) — hébergement de l'interface (frontend). Transferts encadrés par le Data Privacy Framework UE–USA et/ou les clauses contractuelles types.</li>
+          <li><strong>Hébergeur backend</strong> — serveurs applicatifs et base de données localisés dans l'Union Européenne. <em>[Nom et adresse de l'hébergeur à compléter avant mise en production.]</em></li>
+          <li><strong>Resend</strong> (États-Unis) — envoi des e-mails transactionnels. Transferts encadrés par le Data Privacy Framework UE–USA et/ou les clauses contractuelles types.</li>
+          <li><strong>Sentry</strong> (États-Unis) — supervision technique des erreurs (données techniques, sans PII intentionnelle). Transferts encadrés par le Data Privacy Framework UE–USA et/ou les clauses contractuelles types.</li>
+        </ul>
+        <p>
+          Le Sous-traitant informe le Responsable du traitement de tout changement prévu concernant l'ajout
+          ou le remplacement d'un sous-traitant ultérieur, par e-mail et avec un préavis raisonnable,
+          permettant au Responsable du traitement de formuler des objections.
+        </p>
+      </section>
+
+      <section>
+        <h2>7. Sécurité des données (article 32 RGPD)</h2>
+        <ul>
+          <li>Chiffrement des mots de passe (BCrypt) et chiffrement au repos des données sensibles (IBAN, VIN, immatriculation)</li>
+          <li>Communications chiffrées en transit (HTTPS / TLS 1.2+)</li>
+          <li>Authentification par jetons JWT à durée de vie courte, contrôle d'accès par garage</li>
+          <li>Accès à la base de données restreint, sauvegardes régulières chiffrées</li>
+          <li>Limitation du débit (rate limiting) sur les points d'accès sensibles</li>
+          <li>Journalisation et supervision des erreurs</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>8. Notification des violations de données</h2>
+        <p>
+          Le Sous-traitant notifie au Responsable du traitement toute violation de données à caractère
+          personnel dans les <strong>meilleurs délais</strong> après en avoir pris connaissance, en fournissant
+          les informations utiles permettant au Responsable du traitement de satisfaire à son obligation de
+          notification à la CNIL (article 33 RGPD), le cas échéant, dans les 72 heures.
+        </p>
+      </section>
+
+      <section>
+        <h2>9. Sort des données en fin de contrat</h2>
+        <p>
+          Au terme de la prestation, le Responsable du traitement peut, pendant une période de
+          <strong>30 jours</strong>, demander l'<strong>export</strong> de ses données dans un format structuré.
+          Passé ce délai, le Sous-traitant procède à la <strong>suppression définitive</strong> des données,
+          sous réserve des obligations légales de conservation (notamment les documents comptables —
+          factures — conservés 10 ans conformément au Code de commerce).
+        </p>
+      </section>
+
+      <section>
+        <h2>10. Audit</h2>
+        <p>
+          Le Sous-traitant met à disposition du Responsable du traitement, sur demande raisonnable et écrite,
+          les informations nécessaires pour démontrer le respect des obligations du présent Accord, et se
+          soumet à des audits, y compris des inspections, réalisés par le Responsable du traitement ou un
+          tiers mandaté, dans des conditions n'entravant pas le bon fonctionnement du service.
+        </p>
+      </section>
+
+      <section>
+        <h2>11. Registre des traitements</h2>
+        <p>
+          Le Responsable du traitement tient son propre registre des activités de traitement (article 30 RGPD).
+          La Plateforme met à sa disposition un modèle de registre exportable au format PDF depuis ses paramètres.
+        </p>
+      </section>
+
+      <section>
+        <h2>12. Contact</h2>
+        <p>
+          Pour toute question relative au présent Accord de traitement des données :<br>
+          Email : <a href="mailto:valentin.bertho@gmail.com">valentin.bertho&#64;gmail.com</a>
+        </p>
+      </section>
+
+      <div class="legal-footer-actions">
+        <a routerLink="/cgu" class="btn btn-secondary">CGU</a>
+        <a routerLink="/legal/privacy-policy" class="btn btn-secondary">Politique de confidentialité</a>
+        <a routerLink="/inscription" class="btn btn-primary">S'inscrire</a>
+      </div>
+    </div>
+  </div>
+</div>

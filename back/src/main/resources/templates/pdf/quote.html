@@ -180,10 +180,10 @@
         <tr>
             <th style="width:43%;">Désignation</th>
             <th class="r" style="width:7%;">Qté</th>
-            <th class="r" style="width:14%;">P.U. HT</th>
-            <th class="r" style="width:12%;">TVA</th>
-            <th class="r" style="width:12%;">HT</th>
-            <th class="r" style="width:12%;">TTC</th>
+            <th class="r" style="width:14%;" th:text="${garage.vatExempt} ? 'P.U.' : 'P.U. HT'">P.U. HT</th>
+            <th class="r" style="width:12%;" th:unless="${garage.vatExempt}">TVA</th>
+            <th class="r" style="width:12%;" th:unless="${garage.vatExempt}">HT</th>
+            <th class="r" style="width:12%;" th:text="${garage.vatExempt} ? 'Montant' : 'TTC'">TTC</th>
         </tr>
         </thead>
         <tbody>
@@ -196,9 +196,9 @@
             </td>
             <td class="r" th:text="${line.quantity}">1</td>
             <td class="r" th:text="${#numbers.formatDecimal(line.unitPriceHt, 1, 2) + ' €'}">0,00 €</td>
-            <td class="r" th:text="${#numbers.formatDecimal(line.tvaRate, 1, 2) + ' %'}">20 %</td>
-            <td class="r" th:text="${#numbers.formatDecimal(line.totalHt, 1, 2) + ' €'}">0,00 €</td>
-            <td class="r" th:text="${#numbers.formatDecimal(line.totalTtc, 1, 2) + ' €'}">0,00 €</td>
+            <td class="r" th:unless="${garage.vatExempt}" th:text="${#numbers.formatDecimal(line.tvaRate, 1, 2) + ' %'}">20 %</td>
+            <td class="r" th:unless="${garage.vatExempt}" th:text="${#numbers.formatDecimal(line.totalHt, 1, 2) + ' €'}">0,00 €</td>
+            <td class="r" th:text="${#numbers.formatDecimal(garage.vatExempt ? line.totalHt : line.totalTtc, 1, 2) + ' €'}">0,00 €</td>
         </tr>
         </tbody>
     </table>
@@ -206,17 +206,17 @@
     <!-- Totals -->
     <div class="totals-section">
         <table class="totals-table">
-            <tr class="sub">
+            <tr class="sub" th:unless="${garage.vatExempt}">
                 <td class="t-label">Total HT</td>
                 <td class="t-amount" th:text="${#numbers.formatDecimal(totalHt, 1, 2) + ' €'}">0,00 €</td>
             </tr>
-            <tr class="sub">
+            <tr class="sub" th:unless="${garage.vatExempt}">
                 <td class="t-label">TVA</td>
                 <td class="t-amount" th:text="${#numbers.formatDecimal(totalTva, 1, 2) + ' €'}">0,00 €</td>
             </tr>
             <tr class="grand">
-                <td class="t-label">TOTAL TTC</td>
-                <td class="t-amount" th:text="${#numbers.formatDecimal(totalTtc, 1, 2) + ' €'}">0,00 €</td>
+                <td class="t-label" th:text="${garage.vatExempt} ? 'TOTAL' : 'TOTAL TTC'">TOTAL TTC</td>
+                <td class="t-amount" th:text="${#numbers.formatDecimal(garage.vatExempt ? totalHt : totalTtc, 1, 2) + ' €'}">0,00 €</td>
             </tr>
         </table>
         <div class="clear"></div>
@@ -233,12 +233,14 @@
         <div class="conditions-label">Conditions générales</div>
         <div class="conditions-text">
             <div>• Devis gratuit conforme à l'article L214-1 du Code de la consommation.</div>
-            <div>• Prix exprimés en euros TTC — TVA applicable selon législation en vigueur.</div>
+            <div th:if="${garage.vatExempt}">• Prix exprimés en euros, nets de taxe — TVA non applicable, article 293 B du CGI.</div>
+            <div th:unless="${garage.vatExempt}">• Prix exprimés en euros TTC — TVA applicable selon législation en vigueur.</div>
             <div>• Le professionnel est engagé par ce devis après acceptation écrite du client.</div>
             <div th:if="${validUntil != null}">• Validité du devis : jusqu'au <span th:text="${#temporals.format(validUntil, 'dd/MM/yyyy')}"></span>. Passé ce délai, un nouveau devis pourra être établi.</div>
             <div>• Garantie légale de conformité (art. L217-3 à L217-14 du Code de la consommation) : les pièces fournies et la main d'œuvre sont couvertes conformément aux dispositions légales.</div>
             <div>• Droit de rétractation : non applicable aux prestations de services pleinement exécutées (art. L221-28 du Code de la consommation).</div>
-            <div>• En cas de litige, le consommateur peut recourir gratuitement au médiateur de la consommation (art. L612-1 du Code de la consommation). Les coordonnées du médiateur sont disponibles sur demande auprès du professionnel.</div>
+            <div th:if="${not #strings.isEmpty(garage.mediatorName)}">• En cas de litige, le consommateur peut recourir gratuitement au médiateur de la consommation (art. L612-1 du Code de la consommation) : <span th:text="${garage.mediatorName}"></span><span th:if="${not #strings.isEmpty(garage.mediatorUrl)}"> — <span th:text="${garage.mediatorUrl}"></span></span>.</div>
+            <div th:if="${#strings.isEmpty(garage.mediatorName)}">• En cas de litige, le consommateur peut recourir gratuitement au médiateur de la consommation (art. L612-1 du Code de la consommation). Les coordonnées du médiateur sont disponibles sur demande auprès du professionnel.</div>
         </div>
     </div>
 

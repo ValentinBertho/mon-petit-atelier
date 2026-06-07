@@ -12,17 +12,16 @@ import { RouterLink } from '@angular/router';
         <div class="cookie-content">
           <div class="cookie-text">
             <p>
-              <strong>🍪 Nous utilisons des cookies</strong><br>
-              Ce site utilise uniquement des cookies techniques nécessaires à son fonctionnement.
+              <strong>🍪 Cookies strictement nécessaires</strong><br>
+              Ce site utilise uniquement des cookies techniques indispensables à son fonctionnement
+              (maintien de votre session). Aucun cookie publicitaire ni traceur tiers n'est déposé,
+              et aucun consentement n'est donc requis.
               <a routerLink="/legal/privacy-policy">En savoir plus</a>
             </p>
           </div>
           <div class="cookie-actions">
-            <button class="btn btn-secondary" (click)="declineCookies()">
-              Refuser
-            </button>
-            <button class="btn btn-primary" (click)="acceptCookies()">
-              Accepter
+            <button class="btn btn-primary" (click)="dismiss()">
+              J'ai compris
             </button>
           </div>
         </div>
@@ -125,20 +124,14 @@ export class CookieBannerComponent implements OnInit {
   showBanner = false;
 
   ngOnInit(): void {
-    const cookiesChoice = localStorage.getItem('cookiesAccepted');
-    if (!cookiesChoice) {
+    const acknowledged = localStorage.getItem('cookiesNoticeAck');
+    if (!acknowledged) {
       setTimeout(() => { this.showBanner = true; }, 1000);
     }
   }
 
-  acceptCookies(): void {
-    localStorage.setItem('cookiesAccepted', 'true');
-    localStorage.setItem('cookiesAcceptedDate', new Date().toISOString());
-    this.showBanner = false;
-  }
-
-  declineCookies(): void {
-    localStorage.setItem('cookiesAccepted', 'declined');
+  dismiss(): void {
+    localStorage.setItem('cookiesNoticeAck', new Date().toISOString());
     this.showBanner = false;
   }
 }

@@ -92,6 +92,15 @@ public class GarageManagementService {
         if (updates.getTvaIntracommunautaire() != null) {
             garage.setTvaIntracommunautaire(updates.getTvaIntracommunautaire());
         }
+        if (updates.getVatExempt() != null) {
+            garage.setVatExempt(updates.getVatExempt());
+        }
+        if (updates.getMediatorName() != null) {
+            garage.setMediatorName(updates.getMediatorName());
+        }
+        if (updates.getMediatorUrl() != null) {
+            garage.setMediatorUrl(updates.getMediatorUrl());
+        }
         if (updates.getRcs() != null) {
             garage.setRcs(updates.getRcs());
         }

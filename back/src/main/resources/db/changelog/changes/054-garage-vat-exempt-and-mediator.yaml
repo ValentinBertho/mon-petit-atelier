@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - changeSet:
+      id: 054-garage-vat-exempt-and-mediator
+      author: claude
+      changes:
+        - addColumn:
+            tableName: garages
+            columns:
+              - column:
+                  name: vat_exempt
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: mediator_name
+                  type: VARCHAR(255)
+              - column:
+                  name: mediator_url
+                  type: VARCHAR(500)

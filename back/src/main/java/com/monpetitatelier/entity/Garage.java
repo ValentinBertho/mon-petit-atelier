@@ -76,6 +76,18 @@ public class Garage extends BaseEntity {
     @Column(name = "tva_intracommunautaire")
     private String tvaIntracommunautaire;
 
+    /** Franchise en base de TVA (art. 293 B du CGI) : pas de TVA facturée, mention légale dédiée sur les documents. */
+    @Column(name = "vat_exempt", nullable = false)
+    @Builder.Default
+    private Boolean vatExempt = false;
+
+    /** Médiateur de la consommation (obligation art. L616-1 / R616-1 du Code de la consommation). */
+    @Column(name = "mediator_name")
+    private String mediatorName;
+
+    @Column(name = "mediator_url")
+    private String mediatorUrl;
+
     @Column(name = "rcs")
     private String rcs;
 

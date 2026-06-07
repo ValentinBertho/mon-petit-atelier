@@ -186,13 +186,21 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (juin 2026 — v0.41.0 / frontend 1.42.0)
+### État actuel (juin 2026 — v0.44.0 / frontend 1.45.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- 51 migrations Liquibase appliquées (001 → 052, le 047 est volontairement absent)
+- Migrations Liquibase appliquées (001 → 054, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 
 ### Dernières évolutions significatives
+
+- **Audit conformité légale + correctifs (v0.44.0 / frontend 1.45.0)** :
+  - LÉGAL : Nouvelle page **DPA** (accord de sous-traitance art. 28 RGPD) à `/legal/dpa` (`public/legal/dpa.component`) — la case d'inscription pointe désormais vers un vrai document (avant : case acceptant un DPA inexistant). Liée depuis CGU §5 et les pieds de page légaux
+  - LÉGAL : **Franchise en base de TVA** (art. 293 B du CGI) — champ `vatExempt` sur `Garage` (migration 054). Quand activé, les colonnes/totaux TVA sont masqués sur les PDF facture et devis, et la mention « TVA non applicable, art. 293 B du CGI » est ajoutée. Toggle dans Paramètres > Mentions légales
+  - LÉGAL : **Médiateur de la consommation** (art. L616-1) — champs `mediatorName` / `mediatorUrl` sur `Garage` (migration 054), affichés sur devis/factures (remplace le « disponibles sur demande » non conforme). Champs dans Paramètres > Médiateur
+  - LÉGAL : **Bandeau cookies** refondu — bandeau d'information « J'ai compris » (cookies strictement nécessaires) au lieu d'un faux choix Accepter/Refuser qui ne bloquait rien
+  - LÉGAL : **Plancher de responsabilité** ajouté aux CGU §10 (plafond ≥ 500 €, exclusions dol/faute lourde/dommage corporel) — corrige le plafond à 0 € pendant la bêta gratuite
+  - À FAIRE (dépend d'infos éditeur) : compléter SIRET / adresse / forme juridique dans mentions légales + politique de confidentialité, et nom/adresse de l'hébergeur backend dans le DPA (placeholders en place)
 
 - **Audit sécurité/intégrité + features (v0.41.0 / frontend 1.42.0)** :
   - SEC : `GarageController` entièrement autorisé (`@PreAuthorize hasAccess` sur toutes les routes scoping `garageId`, création réservée ADMIN, services scopés, fin du fallback notification-log inter-garages) — corrige la fuite/écrasement IBAN
