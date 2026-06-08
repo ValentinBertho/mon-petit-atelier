@@ -93,6 +93,9 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
       allowedTvaRatesInput: ['20,10,5.5,0', Validators.required],
       // TVA UE : code pays (2 lettres) + 2 à 13 caractères.
       tvaIntracommunautaire: ['', Validators.pattern(/^[A-Za-z]{2}[0-9A-Za-z ]{2,13}$|^$/)],
+      vatExempt: [false],
+      mediatorName: [''],
+      mediatorUrl: [''],
       rcs: [''],
       rcsCity: [''],
       capitalSocial: [''],

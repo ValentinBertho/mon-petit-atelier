@@ -47,6 +47,12 @@ public class GarageRequest {
              message = "Le numéro de TVA doit commencer par le code pays (2 lettres), ex : FR12345678901, BE0123456789.")
     private String tvaIntracommunautaire;
 
+    private Boolean vatExempt;
+
+    private String mediatorName;
+
+    private String mediatorUrl;
+
     private String rcs;
 
     private String rcsCity;

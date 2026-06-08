@@ -178,10 +178,10 @@
         <tr>
             <th style="width:44%;">Désignation</th>
             <th class="r" style="width:7%;">Qté</th>
-            <th class="r" style="width:13%;">P.U. HT</th>
-            <th class="r" style="width:12%;">TVA</th>
-            <th class="r" style="width:12%;">HT</th>
-            <th class="r" style="width:12%;">TTC</th>
+            <th class="r" style="width:13%;" th:text="${garage.vatExempt} ? 'P.U.' : 'P.U. HT'">P.U. HT</th>
+            <th class="r" style="width:12%;" th:unless="${garage.vatExempt}">TVA</th>
+            <th class="r" style="width:12%;" th:unless="${garage.vatExempt}">HT</th>
+            <th class="r" style="width:12%;" th:text="${garage.vatExempt} ? 'Montant' : 'TTC'">TTC</th>
         </tr>
         </thead>
         <tbody>
@@ -189,9 +189,9 @@
             <td th:text="${line.description}">Description</td>
             <td class="r" th:text="${line.quantity}">1</td>
             <td class="r" th:text="${#numbers.formatDecimal(line.unitPriceHt, 1, 2) + ' €'}">0,00 €</td>
-            <td class="r" th:text="${#numbers.formatDecimal(line.tvaRate, 1, 2) + ' %'}">20 %</td>
-            <td class="r" th:text="${#numbers.formatDecimal(line.totalHt, 1, 2) + ' €'}">0,00 €</td>
-            <td class="r" th:text="${#numbers.formatDecimal(line.totalTtc, 1, 2) + ' €'}">0,00 €</td>
+            <td class="r" th:unless="${garage.vatExempt}" th:text="${#numbers.formatDecimal(line.tvaRate, 1, 2) + ' %'}">20 %</td>
+            <td class="r" th:unless="${garage.vatExempt}" th:text="${#numbers.formatDecimal(line.totalHt, 1, 2) + ' €'}">0,00 €</td>
+            <td class="r" th:text="${#numbers.formatDecimal(garage.vatExempt ? line.totalHt : line.totalTtc, 1, 2) + ' €'}">0,00 €</td>
         </tr>
         </tbody>
     </table>
@@ -199,17 +199,17 @@
     <!-- Totals -->
     <div class="totals-section">
         <table class="totals-table">
-            <tr class="sub">
+            <tr class="sub" th:unless="${garage.vatExempt}">
                 <td class="t-label">Total HT</td>
                 <td class="t-amount" th:text="${#numbers.formatDecimal(totalHt, 1, 2) + ' €'}">0,00 €</td>
             </tr>
-            <tr class="sub">
+            <tr class="sub" th:unless="${garage.vatExempt}">
                 <td class="t-label">TVA</td>
                 <td class="t-amount" th:text="${#numbers.formatDecimal(totalTva, 1, 2) + ' €'}">0,00 €</td>
             </tr>
             <tr class="grand">
-                <td class="t-label" th:text="${grandTotalLabel != null ? grandTotalLabel : 'NET À PAYER TTC'}">NET À PAYER TTC</td>
-                <td class="t-amount" th:text="${#numbers.formatDecimal(totalTtc, 1, 2) + ' €'}">0,00 €</td>
+                <td class="t-label" th:text="${garage.vatExempt and grandTotalLabel == null ? 'NET À PAYER' : (grandTotalLabel != null ? grandTotalLabel : 'NET À PAYER TTC')}">NET À PAYER TTC</td>
+                <td class="t-amount" th:text="${#numbers.formatDecimal(garage.vatExempt ? totalHt : totalTtc, 1, 2) + ' €'}">0,00 €</td>
             </tr>
         </table>
         <div class="clear"></div>
@@ -252,8 +252,10 @@
             <div>Indemnité forfaitaire pour frais de recouvrement : 40 € (Décret n° 2012-1115 du 2 octobre 2012).</div>
             <div>Pas d'escompte en cas de règlement anticipé (art. L441-10 du Code de commerce).</div>
             <div>Tout règlement partiel sera affecté à l'extinction de la dette la plus ancienne.</div>
-            <div th:if="${not #strings.isEmpty(garage.tvaIntracommunautaire)}">TVA applicable sur les prestations — N° TVA intracommunautaire : <span th:text="${garage.tvaIntracommunautaire}"></span></div>
-            <div th:if="${#strings.isEmpty(garage.tvaIntracommunautaire)}">TVA applicable sur les prestations selon la législation en vigueur.</div>
+            <div th:if="${garage.vatExempt}"><strong>TVA non applicable, article 293 B du CGI.</strong></div>
+            <div th:unless="${garage.vatExempt}" th:if="${not #strings.isEmpty(garage.tvaIntracommunautaire)}">TVA applicable sur les prestations — N° TVA intracommunautaire : <span th:text="${garage.tvaIntracommunautaire}"></span></div>
+            <div th:unless="${garage.vatExempt}" th:if="${#strings.isEmpty(garage.tvaIntracommunautaire)}">TVA applicable sur les prestations selon la législation en vigueur.</div>
+            <div th:if="${not #strings.isEmpty(garage.mediatorName)}">En cas de litige non résolu amiablement, médiateur de la consommation : <span th:text="${garage.mediatorName}"></span><span th:if="${not #strings.isEmpty(garage.mediatorUrl)}"> — <span th:text="${garage.mediatorUrl}"></span></span> (art. L612-1 du Code de la consommation).</div>
         </div>
     </div>
 

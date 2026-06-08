@@ -50,6 +50,12 @@ public class GarageResponse {
 
     private String tvaIntracommunautaire;
 
+    private Boolean vatExempt;
+
+    private String mediatorName;
+
+    private String mediatorUrl;
+
     private String rcs;
 
     private String rcsCity;
