@@ -648,8 +648,7 @@
         Le manuel<br>complet de votre<br><span class="ital">atelier</span>.
       </h1>
       <p class="doc-lede">
-        Tout ce que vous devez savoir, chapitre par chapitre. Gardez-le ouvert dans
-        un onglet — il sait répondre aux questions du quotidien.
+        Tout ce que vous devez savoir, chapitre par chapitre.
       </p>
 
       <div class="doc-header-grid">
@@ -705,7 +704,6 @@
             <h2>Connexion à l'application.</h2>
             <p class="chapter-intro">
               Rendez-vous sur l'application avec votre email et votre mot de passe.
-              Une porte, une clé.
             </p>
           </div>
         </div>
@@ -1036,16 +1034,6 @@
               <div class="window-body"><img src="captures/06-reception-auto.png" alt="Réception AUTO" loading="lazy"></div></div>
             <figcaption><span class="fig-num">Fig. 5.02</span><span class="fig-text">Checklist AUTO.</span><span></span></figcaption>
           </figure>
-          <figure>
-            <div class="window"><div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/vehicles/:id/reception</span></div>
-              <div class="window-body"><img src="captures/06-reception-moto.png" alt="Réception MOTO" loading="lazy"></div></div>
-            <figcaption><span class="fig-num">Fig. 5.03</span><span class="fig-text">Checklist MOTO.</span><span></span></figcaption>
-          </figure>
-          <figure>
-            <div class="window"><div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/vehicles/:id/reception</span></div>
-              <div class="window-body"><img src="captures/06-reception-cycle.png" alt="Réception CYCLE" loading="lazy"></div></div>
-            <figcaption><span class="fig-num">Fig. 5.04</span><span class="fig-text">Checklist CYCLE.</span><span></span></figcaption>
-          </figure>
         </div>
       </section>
 
@@ -1228,8 +1216,7 @@
             <span class="chapter-eyebrow">Chapitre VIII · Conformité</span>
             <h2>Facturation.</h2>
             <p class="chapter-intro">
-              Factures conformes à la législation française : numérotation séquentielle,
-              mentions légales, TVA détaillée. Tout est fait, vous validez.
+              Factures conformes à la législation française : numérotation séquentielle.
             </p>
           </div>
         </div>
@@ -1351,7 +1338,7 @@
             <span class="chapter-eyebrow">Chapitre X · Communications</span>
             <h2>Notifications &amp; emails.</h2>
             <p class="chapter-intro">
-              Les bons emails au bon moment. Pour vous, pour vos clients. Jamais en trop.
+              Les bons emails au bon moment.
             </p>
           </div>
         </div>
@@ -1557,76 +1544,10 @@
           <div class="callout-mark">✉</div>
           <div class="callout-body">
             <strong>Support</strong>
-            <p>Une question qui n'est pas dans cette liste ? Écrivez à <a href="mailto:valentin.bertho@gmail.com">valentin.bertho@gmail.com</a> — vous aurez une vraie réponse, par un humain.</p>
+            <p>Une question qui n'est pas dans cette liste ? Écrivez à <a href="mailto:valentin.bertho@gmail.com">valentin.bertho@gmail.com</a>.</p>
           </div>
         </div>
       </section>
-
-      <!-- ═══ ADMINISTRATION PLATEFORME ═══ -->
-      <section id="admin" class="section" data-screen-label="13 Administration">
-        <div class="chapter-head">
-          <div class="chapter-num">13</div>
-          <div>
-            <span class="chapter-eyebrow">Chapitre XIII · Plateforme</span>
-            <h2>Administration.</h2>
-            <p class="chapter-intro">
-              Espace réservé au rôle <strong>ADMIN</strong> : supervision des ateliers, des utilisateurs,
-              des demandes d'inscription et des communications.
-            </p>
-          </div>
-        </div>
-
-        <figure>
-          <div class="window"><div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/admin/dashboard</span></div>
-            <div class="window-body"><img src="captures/14-admin-dashboard.png" alt="Dashboard plateforme" loading="lazy"></div></div>
-          <figcaption><span class="fig-num">Fig. 13.01</span><span class="fig-text">Statistiques globales de la plateforme.</span><span class="fig-loc">/admin/dashboard</span></figcaption>
-        </figure>
-
-        <h3><span class="lead-num">13.1</span> Gérer un atelier (clients &amp; véhicules)</h3>
-        <p>Depuis <strong>Garages</strong>, le bouton <strong>Gérer</strong> ouvre la fiche d'un atelier. Onglets <strong>Clients</strong> et <strong>Véhicules</strong> : recherche, suppression (anonymisation RGPD pour les clients) et restauration des éléments archivés.</p>
-        <div class="figures-2">
-          <figure>
-            <div class="window"><div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/admin/garages</span></div>
-              <div class="window-body"><img src="captures/14-admin-garages.png" alt="Liste des garages" loading="lazy"></div></div>
-            <figcaption><span class="fig-num">Fig. 13.02</span><span class="fig-text">Liste des ateliers.</span><span></span></figcaption>
-          </figure>
-          <figure>
-            <div class="window"><div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/admin/garages/:id</span></div>
-              <div class="window-body"><img src="captures/14-admin-garage-clients.png" alt="Admin — clients d'un garage" loading="lazy"></div></div>
-            <figcaption><span class="fig-num">Fig. 13.03</span><span class="fig-text">Onglet Clients.</span><span></span></figcaption>
-          </figure>
-          <figure>
-            <div class="window"><div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/admin/garages/:id</span></div>
-              <div class="window-body"><img src="captures/14-admin-garage-vehicles.png" alt="Admin — véhicules d'un garage" loading="lazy"></div></div>
-            <figcaption><span class="fig-num">Fig. 13.04</span><span class="fig-text">Onglet Véhicules.</span><span></span></figcaption>
-          </figure>
-          <figure>
-            <div class="window"><div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/admin/garages/:id</span></div>
-              <div class="window-body"><img src="captures/14-admin-garage-modules.png" alt="Modules par garage" loading="lazy"></div></div>
-            <figcaption><span class="fig-num">Fig. 13.05</span><span class="fig-text">Modules (briques) activables par atelier.</span><span></span></figcaption>
-          </figure>
-        </div>
-
-        <h3><span class="lead-num">13.2</span> Utilisateurs, demandes &amp; communications</h3>
-        <div class="figures-2">
-          <figure>
-            <div class="window"><div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/admin/users</span></div>
-              <div class="window-body"><img src="captures/14-admin-users.png" alt="Utilisateurs" loading="lazy"></div></div>
-            <figcaption><span class="fig-num">Fig. 13.06</span><span class="fig-text">Comptes utilisateurs.</span><span></span></figcaption>
-          </figure>
-          <figure>
-            <div class="window"><div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/admin/workshop-requests</span></div>
-              <div class="window-body"><img src="captures/14-admin-workshop-requests.png" alt="Demandes d'atelier" loading="lazy"></div></div>
-            <figcaption><span class="fig-num">Fig. 13.07</span><span class="fig-text">Demandes d'inscription d'ateliers.</span><span></span></figcaption>
-          </figure>
-          <figure>
-            <div class="window"><div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/admin/communications</span></div>
-              <div class="window-body"><img src="captures/14-admin-communications.png" alt="Communications / stats emails" loading="lazy"></div></div>
-            <figcaption><span class="fig-num">Fig. 13.08</span><span class="fig-text">Statistiques d'envoi des emails.</span><span></span></figcaption>
-          </figure>
-        </div>
-      </section>
-
     </div>
   </main>
 </div>
