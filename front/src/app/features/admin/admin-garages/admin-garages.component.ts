@@ -6,7 +6,6 @@ import { AdminService } from '../../../core/services/admin.service';
 import { BadgeComponent, SpinnerComponent, CardComponent } from '../../../shared/components';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { Garage } from '../../../core/models/garage.model';
-import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 
 @Component({
   selector: 'app-admin-garages',
@@ -19,7 +18,6 @@ export class AdminGaragesComponent implements OnInit {
   private adminService = inject(AdminService);
   private toastService = inject(ToastService);
   private router = inject(Router);
-  private confirmService = inject(ConfirmDialogService);
 
   garages: Garage[] = [];
   filteredGarages: Garage[] = [];
@@ -48,8 +46,28 @@ export class AdminGaragesComponent implements OnInit {
   modulesLoading = false;
   showModulesPanel = false;
 
+  // Force-delete
+  showDeleteModal = false;
+  deleteTarget: Garage | null = null;
+  deleteSummary: { active: boolean; counts: Record<string, number> } | null = null;
+  deleteSummaryLoading = false;
+  deleteConfirmName = '';
+  deleting = false;
+
+  private readonly deleteCountLabels: Record<string, string> = {
+    clients: 'Clients',
+    vehicles: 'Véhicules',
+    appointments: 'Rendez-vous',
+    repairOrders: 'Ordres de réparation',
+    quotes: 'Devis',
+    invoices: 'Factures',
+    services: 'Prestations',
+    staffUsers: 'Comptes (propriétaire / mécaniciens)'
+  };
+
   @HostListener('document:keydown.escape')
   onEscape(): void {
+    if (this.showDeleteModal) { this.closeDeleteModal(); return; }
     if (this.showModulesPanel) { this.closeModulesPanel(); return; }
     if (this.showForm) { this.closeForm(); }
   }
@@ -166,16 +184,58 @@ export class AdminGaragesComponent implements OnInit {
     });
   }
 
-  async deleteGarage(garage: Garage): Promise<void> {
-    if (!await this.confirmService.confirm(`Supprimer le garage "${garage.name}" ? Cette action est irréversible.`)) return;
+  // ── Force-delete ───────────────────────────────────────────────────────
 
-    this.adminService.deleteGarage(garage.id).subscribe({
-      next: () => {
-        this.toastService.success('Garage supprimé');
-        this.loadGarages();
+  openDeleteModal(garage: Garage): void {
+    this.deleteTarget = garage;
+    this.deleteConfirmName = '';
+    this.deleteSummary = null;
+    this.showDeleteModal = true;
+    this.deleteSummaryLoading = true;
+    this.adminService.getGarageDeletionSummary(garage.id).subscribe({
+      next: (res) => {
+        this.deleteSummary = { active: res.active, counts: res.counts || {} };
+        this.deleteSummaryLoading = false;
       },
       error: () => {
-        this.toastService.error('Impossible de supprimer ce garage. Il a peut-être des données associées.');
+        this.deleteSummaryLoading = false;
+        this.toastService.error('Erreur lors du chargement des données associées');
+      }
+    });
+  }
+
+  closeDeleteModal(): void {
+    this.showDeleteModal = false;
+    this.deleteTarget = null;
+    this.deleteSummary = null;
+    this.deleteConfirmName = '';
+  }
+
+  get deleteConfirmValid(): boolean {
+    return !!this.deleteTarget && this.deleteConfirmName.trim() === this.deleteTarget.name;
+  }
+
+  get deleteCountList(): { label: string; value: number }[] {
+    if (!this.deleteSummary?.counts) return [];
+    return Object.entries(this.deleteSummary.counts).map(([key, value]) => ({
+      label: this.deleteCountLabels[key] || key,
+      value: value as number
+    }));
+  }
+
+  confirmForceDelete(): void {
+    if (!this.deleteTarget || !this.deleteConfirmValid || this.deleting) return;
+    this.deleting = true;
+    this.adminService.forceDeleteGarage(this.deleteTarget.id, this.deleteConfirmName.trim()).subscribe({
+      next: () => {
+        this.toastService.success('Garage supprimé définitivement');
+        this.deleting = false;
+        this.closeDeleteModal();
+        this.loadGarages();
+      },
+      error: (err) => {
+        this.deleting = false;
+        this.toastService.error(err?.error?.error || 'Erreur lors de la suppression forcée');
       }
     });
   }

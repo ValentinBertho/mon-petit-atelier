@@ -78,6 +78,7 @@ public class AdminController {
     private final com.monpetitatelier.service.GdprService gdprService;
     private final com.monpetitatelier.service.AuditLogService auditLogService;
     private final GarageModuleService garageModuleService;
+    private final com.monpetitatelier.service.GarageForceDeleteService garageForceDeleteService;
 
     @Value("${app.features.db-reset-enabled:false}")
     private boolean dbResetEnabled;
@@ -324,6 +325,61 @@ public class AdminController {
                 .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", id));
         garageRepository.delete(garage);
         return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * Aperçu des données associées à un garage avant suppression forcée.
+     */
+    @GetMapping("/garages/{id}/deletion-summary")
+    public ResponseEntity<Map<String, Object>> getGarageDeletionSummary(@PathVariable UUID id) {
+        Garage garage = garageRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", id));
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("garageId", garage.getId());
+        body.put("garageName", garage.getName());
+        body.put("active", garage.isActive());
+        body.put("counts", garageForceDeleteService.countAssociatedData(id));
+        return ResponseEntity.ok(body);
+    }
+
+    /**
+     * Suppression forcée d'un garage et de toutes ses données associées.
+     * Sécurité : exige la saisie exacte du nom du garage dans {@code confirmationName}.
+     */
+    @PostMapping("/garages/{id}/force-delete")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> forceDeleteGarage(
+            @PathVariable UUID id,
+            @RequestBody Map<String, String> body,
+            @AuthenticationPrincipal UserDetails principal,
+            HttpServletRequest request) {
+
+        Garage garage = garageRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", id));
+
+        String garageName = garage.getName();
+        String confirmation = body.getOrDefault("confirmationName", "").trim();
+        if (garageName == null || !garageName.equals(confirmation)) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("error", "Le nom de confirmation ne correspond pas au nom du garage."));
+        }
+
+        String actor = principal != null ? principal.getUsername() : "unknown";
+        String ip = resolveIp(request);
+        log.warn("[ADMIN] Suppression forcée du garage '{}' ({}) déclenchée par {} depuis {}",
+                garageName, id, actor, ip);
+
+        Map<String, Object> deleted = garageForceDeleteService.forceDeleteGarage(id);
+
+        auditLogService.log(null, actor, "ADMIN:GARAGE_FORCE_DELETE", "Garage", id.toString(),
+                "Suppression forcée du garage '" + garageName + "' depuis IP: " + ip + " — " + deleted);
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("success", true);
+        result.put("garageId", id);
+        result.put("garageName", garageName);
+        result.put("deleted", deleted);
+        return ResponseEntity.ok(result);
     }
 
 

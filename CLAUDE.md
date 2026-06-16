@@ -186,13 +186,21 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (juin 2026 — v0.45.0 / frontend 1.46.0)
+### État actuel (juin 2026 — v0.46.0 / frontend 1.47.1)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 054, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 
 ### Dernières évolutions significatives
+
+- **Fix mobile PV de réception (frontend 1.47.1)** : sur mobile, la barre de navigation globale (`.bottom-nav`, fixe ~72px, z-index 300) recouvrait le pied de page collant du PV de réception → les boutons « Précédent / Suivant / Valider » étaient masqués. Le `.sticky-footer` est désormais relevé au-dessus de la bottom-nav (`bottom: calc(72px + safe-area)`) sous ≤768px, et le bas de page de la fiche est rallongé pour ne plus masquer le dernier champ
+
+- **Suppression forcée d'un garage depuis l'admin (v0.46.0 / frontend 1.47.0)** :
+  - BACK : `GarageForceDeleteService` supprime un garage et **toutes** ses données associées dans le bon ordre FK (mêmes tables que la RAZ scopée, y compris `garage_modules`, `vehicle_receptions`/`vehicle_reception_items`). Les clients ne sont supprimés que s'ils ne sont plus rattachés à aucun autre garage (les clients multi-ateliers perdent juste l'appartenance) ; les comptes staff du garage et les comptes CLIENT devenus orphelins sont supprimés
+  - BACK : `GET /admin/garages/{id}/deletion-summary` (aperçu : nb clients/véhicules/RDV/OR/devis/factures/prestations/comptes) et `POST /admin/garages/{id}/force-delete` (exige `confirmationName` = nom exact du garage, sinon 400). Action journalisée (`ADMIN:GARAGE_FORCE_DELETE` avec acteur, IP et décompte). Contourne volontairement le `@PreRemove` JPA qui protège les factures émises
+  - FRONT : Bouton « Supprimer » de la liste admin des garages ouvre désormais une **modale de suppression forcée** — avertissement irréversible, note si le garage est encore actif, aperçu des données impactées, et saisie obligatoire du **nom exact** du garage pour activer le bouton « Supprimer définitivement »
+  - SÉCURITÉ : double garde nom-exact (front + revalidation back) + audit log ; l'ancien `DELETE /admin/garages/{id}` (échoue si données associées) est conservé
 
 - **RAZ admin scopée aux données de test (v0.45.0 / frontend 1.46.0)** :
   - FIX : `DatabaseResetService` ne supprimait pas `garage_modules` (migration 046), `vehicle_receptions` ni `vehicle_reception_items` (migration 048) avant `DELETE FROM garages` → violation de contrainte d'intégrité (« Cette opération viole une contrainte d'intégrité des données »). Ces tables sont désormais traitées
