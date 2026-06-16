@@ -29,4 +29,5 @@ public class AutomationSettingsRequest {
     private boolean smsEnabled = false;
     private boolean smsReminderJ1 = true;
     private boolean smsConfirmation = true;
+    private boolean smsVehicleReady = true;
 }

@@ -51,6 +51,7 @@ public class AutomationSettingsController {
                 .smsEnabled(request.isSmsEnabled())
                 .smsReminderJ1(request.isSmsReminderJ1())
                 .smsConfirmation(request.isSmsConfirmation())
+                .smsVehicleReady(request.isSmsVehicleReady())
                 .build();
         AutomationSettings updated = service.update(garageId, patch);
         return ResponseEntity.ok(toResponse(updated));
@@ -86,6 +87,7 @@ public class AutomationSettingsController {
                 .smsEnabled(s.isSmsEnabled())
                 .smsReminderJ1(s.isSmsReminderJ1())
                 .smsConfirmation(s.isSmsConfirmation())
+                .smsVehicleReady(s.isSmsVehicleReady())
                 .build();
     }
 }

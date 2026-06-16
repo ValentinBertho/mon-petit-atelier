@@ -18,6 +18,16 @@ public class AutomationSettingsService {
     private final GarageRepository garageRepository;
 
     /**
+     * Read-only lookup: returns existing settings or a transient default instance
+     * (SMS disabled) without writing to the database. Safe to call from a
+     * read-only transaction (e.g. notification triggers).
+     */
+    @Transactional(readOnly = true)
+    public AutomationSettings getForGarageOrDefault(UUID garageId) {
+        return settingsRepository.findByGarageId(garageId).orElseGet(AutomationSettings::new);
+    }
+
+    /**
      * Returns existing settings or creates defaults for the given garage.
      */
     @Transactional
@@ -51,6 +61,7 @@ public class AutomationSettingsService {
         settings.setSmsEnabled(patch.isSmsEnabled());
         settings.setSmsReminderJ1(patch.isSmsReminderJ1());
         settings.setSmsConfirmation(patch.isSmsConfirmation());
+        settings.setSmsVehicleReady(patch.isSmsVehicleReady());
         settings.setMotReminderEnabled(patch.isMotReminderEnabled());
         settings.setMotReminderDaysBefore(patch.getMotReminderDaysBefore());
         settings.setMaintenanceReminderEnabled(patch.isMaintenanceReminderEnabled());

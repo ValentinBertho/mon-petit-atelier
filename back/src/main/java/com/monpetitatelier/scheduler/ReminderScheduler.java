@@ -80,20 +80,11 @@ public class ReminderScheduler {
 
                 notificationTriggerService.notifyAppointmentReminder(a);
 
-                // SMS J-1 si activé
-                if (settings.isSmsEnabled() && settings.isSmsReminderJ1()
-                        && a.getClient() != null && a.getClient().getPhone() != null) {
-                    try {
-                        String date = a.getStartTime().format(DATETIME_FMT);
-                        String service = a.getService() != null ? a.getService().getName() : "Prestation";
-                        String msg = String.format(
-                                "Rappel RDV demain %s chez %s — %s. Tél : %s",
-                                date, a.getGarage().getName(), service,
-                                a.getGarage().getPhone() != null ? a.getGarage().getPhone() : "");
-                        smsService.sendSms(a.getClient().getPhone(), msg);
-                    } catch (Exception smsEx) {
-                        log.warn("Failed SMS J-1 for appointment={}", a.getId(), smsEx);
-                    }
+                // SMS J-1 (gating paramètres + présence du numéro centralisés dans SmsService)
+                try {
+                    smsService.sendAppointmentReminderJ1(a);
+                } catch (Exception smsEx) {
+                    log.warn("Failed SMS J-1 for appointment={}", a.getId(), smsEx);
                 }
             } catch (Exception e) {
                 log.error("Failed J-1 reminder for appointment={}", a.getId(), e);

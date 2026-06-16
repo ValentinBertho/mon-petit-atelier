@@ -405,30 +405,9 @@ public class PublicController {
     }
 
     private void sendSmsConfirmationIfEnabled(Client client, Appointment appointment, Garage garage) {
-        if (client.getPhone() == null || client.getPhone().isBlank()) {
-            log.debug("[SMS] Pas de numéro de téléphone pour le client {} — SMS ignoré", client.getId());
-            return;
-        }
+        // Logique centralisée dans SmsService (gating paramètres + présence du numéro + message).
         try {
-            AutomationSettings settings = automationSettingsService.getOrCreateForGarage(garage.getId());
-            if (!settings.isSmsEnabled()) {
-                log.info("[SMS] SMS désactivés dans les paramètres du garage {} — confirmation RDV non envoyée", garage.getId());
-                return;
-            }
-            if (!settings.isSmsConfirmation()) {
-                log.info("[SMS] SMS de confirmation RDV désactivé dans les paramètres du garage {} — non envoyé", garage.getId());
-                return;
-            }
-
-            String date = appointment.getStartTime().format(DateTimeFormatter.ofPattern("dd/MM/yyyy à HH:mm"));
-            String service = appointment.getService() != null ? appointment.getService().getName() : "Prestation";
-            String message = String.format(
-                    "RDV confirmé le %s chez %s — %s. Contact : %s",
-                    date, garage.getName(), service,
-                    garage.getPhone() != null ? garage.getPhone() : ""
-            );
-            log.info("[SMS] Envoi confirmation RDV → client={} tel={} rdv={}", client.getId(), client.getPhone(), appointment.getId());
-            smsService.sendSms(client.getPhone(), message);
+            smsService.sendAppointmentConfirmation(appointment);
         } catch (Exception ex) {
             log.warn("[SMS] Échec confirmation RDV → client={}", client.getId(), ex);
         }
