@@ -186,13 +186,15 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (juin 2026 — v0.46.0 / frontend 1.47.0)
+### État actuel (juin 2026 — v0.46.0 / frontend 1.47.1)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 054, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 
 ### Dernières évolutions significatives
+
+- **Fix mobile PV de réception (frontend 1.47.1)** : sur mobile, la barre de navigation globale (`.bottom-nav`, fixe ~72px, z-index 300) recouvrait le pied de page collant du PV de réception → les boutons « Précédent / Suivant / Valider » étaient masqués. Le `.sticky-footer` est désormais relevé au-dessus de la bottom-nav (`bottom: calc(72px + safe-area)`) sous ≤768px, et le bas de page de la fiche est rallongé pour ne plus masquer le dernier champ
 
 - **Suppression forcée d'un garage depuis l'admin (v0.46.0 / frontend 1.47.0)** :
   - BACK : `GarageForceDeleteService` supprime un garage et **toutes** ses données associées dans le bon ordre FK (mêmes tables que la RAZ scopée, y compris `garage_modules`, `vehicle_receptions`/`vehicle_reception_items`). Les clients ne sont supprimés que s'ils ne sont plus rattachés à aucun autre garage (les clients multi-ateliers perdent juste l'appartenance) ; les comptes staff du garage et les comptes CLIENT devenus orphelins sont supprimés

@@ -906,6 +906,18 @@ interface ChecklistCategory {
       .status-pill { width: 42px; height: 42px; min-width: 42px; min-height: 42px; }
       .counter-bar { top: 88px; }
     }
+
+    /* On mobile the global bottom navigation bar (fixed, ~72px, z-index 300)
+       would cover the step footer. Lift the footer just above it. */
+    @media (max-width: 768px) {
+      .sticky-footer {
+        bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: 12px;
+      }
+      .reception-page {
+        padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px));
+      }
+    }
   `]
 })
 export class VehicleReceptionComponent implements OnInit {
