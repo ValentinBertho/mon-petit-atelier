@@ -53,6 +53,14 @@ export class AdminService {
     return this.http.delete<void>(`${this.apiUrl}/admin/garages/${id}`);
   }
 
+  getGarageDeletionSummary(id: string): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/admin/garages/${id}/deletion-summary`);
+  }
+
+  forceDeleteGarage(id: string, confirmationName: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/admin/garages/${id}/force-delete`, { confirmationName });
+  }
+
   toggleGarageStatus(id: string): Observable<any> {
     return this.http.patch<any>(`${this.apiUrl}/admin/garages/${id}/toggle-status`, null);
   }
