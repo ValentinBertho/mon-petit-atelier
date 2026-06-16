@@ -85,6 +85,18 @@ public class DataSeeder implements CommandLineRunner {
         String yyyyMM = today.format(DateTimeFormatter.ofPattern("yyyyMM"));
         String yyyyMMdd = today.format(DateTimeFormatter.ofPattern("yyyyMMdd"));
 
+        // Créneaux à venir pour les RDV : jours ouvrés (hors dimanche) de la semaine en
+        // cours et de la semaine suivante, à partir d'aujourd'hui. Garantit un agenda de
+        // test toujours rempli sur 2 semaines, quel que soit le jour où la RAZ est lancée.
+        LocalDate weekStart = today.with(java.time.DayOfWeek.MONDAY);
+        List<LocalDate> upcomingSlots = new java.util.ArrayList<>();
+        for (int i = 0; i < 14; i++) {
+            LocalDate d = weekStart.plusDays(i);
+            if (!d.isBefore(today) && d.getDayOfWeek() != java.time.DayOfWeek.SUNDAY) {
+                upcomingSlots.add(d);
+            }
+        }
+
         // ── Garages ──────────────────────────────────────────────
         Garage garage1 = garageRepository.save(Garage.builder()
                 .name("Garage Martin & Fils")
@@ -609,15 +621,15 @@ public class DataSeeder implements CommandLineRunner {
 
         // RDV futurs
         Appointment apt6 = saveAppointment(garage1, cSophie, vBMW, sDistrib1, mechanic1,
-                today.plusDays(3), LocalTime.of(8, 0), AppointmentStatus.CONFIRMED,
+                upcoming(upcomingSlots, 0), LocalTime.of(8, 0), AppointmentStatus.CONFIRMED,
                 null, "Kit distribution à remplacer, kilométrage élevé");
 
         Appointment apt7 = saveAppointment(garage1, cJeanPaul, vC3, sClim1, mechanic1,
-                today.plusDays(5), LocalTime.of(14, 0), AppointmentStatus.PENDING,
+                upcoming(upcomingSlots, 1), LocalTime.of(14, 0), AppointmentStatus.PENDING,
                 null, "La clim ne refroidit plus du tout");
 
         Appointment apt8 = saveAppointment(garage1, cMarie, vClio, sPneus1, mechanic1,
-                today.plusDays(8), LocalTime.of(10, 0), AppointmentStatus.PENDING,
+                upcoming(upcomingSlots, 2), LocalTime.of(10, 0), AppointmentStatus.PENDING,
                 null, "Pneus hiver → été");
 
         // RDV annulé
@@ -631,11 +643,11 @@ public class DataSeeder implements CommandLineRunner {
                 "Vidange effectuée, niveau liquide de frein vérifié", null);
 
         saveAppointment(garage2, cNicolas, vA3, sFreins2, mechanic2,
-                today.plusDays(1), LocalTime.of(9, 0), AppointmentStatus.CONFIRMED,
+                upcoming(upcomingSlots, 3), LocalTime.of(9, 0), AppointmentStatus.CONFIRMED,
                 null, "Bruit de grincement au freinage");
 
         saveAppointment(garage2, cCamille, vYaris, sVidange2, mechanic2,
-                today.plusDays(4), LocalTime.of(14, 30), AppointmentStatus.PENDING,
+                upcoming(upcomingSlots, 4), LocalTime.of(14, 30), AppointmentStatus.PENDING,
                 null, null);
 
         saveAppointment(garage1, cLaura, vFiesta, sDiag1, mechanic,
@@ -643,11 +655,11 @@ public class DataSeeder implements CommandLineRunner {
                 "Batterie changée après diagnostic défaut alternateur", "Le voyant batterie s'allume de façon intermittente");
 
         saveAppointment(garage1, cEntreprise, vSprinter, sFreins1, mechanic,
-                today.plusDays(2), LocalTime.of(15, 0), AppointmentStatus.CONFIRMED,
+                upcoming(upcomingSlots, 5), LocalTime.of(15, 0), AppointmentStatus.CONFIRMED,
                 null, "Le véhicule est immobilisé la nuit, intervention souhaitée l'après-midi");
 
         saveAppointment(garage2, cYanis, vMini, sEmbray2, mechanic2,
-                today.plusDays(7), LocalTime.of(10, 30), AppointmentStatus.PENDING,
+                upcoming(upcomingSlots, 6), LocalTime.of(10, 30), AppointmentStatus.PENDING,
                 null, "Pédale d'embrayage dure et vibration en 2e");
 
         saveAppointment(garage2, cEntreprise, vPartner, sSusp2, mechanic2,
@@ -655,40 +667,40 @@ public class DataSeeder implements CommandLineRunner {
                 "Pièces non disponibles, reprogrammation nécessaire", "Je préfère reporter après réception des pièces");
 
         saveAppointment(cycleGarage, cycleClient, bike, cycleRevision, cycleMechanic,
-                today.plusDays(1), LocalTime.of(11, 0), AppointmentStatus.CONFIRMED,
+                upcoming(upcomingSlots, 7), LocalTime.of(11, 0), AppointmentStatus.CONFIRMED,
                 null, "Préparer le vélo pour un trajet longue distance");
 
         saveAppointment(cycleGarage, cycleClient, bike, cycleRepair, cycleMechanic,
                 today.minusDays(6), LocalTime.of(9, 30), AppointmentStatus.COMPLETED,
                 "Chambre à air remplacée + contrôle pression", null);
 
-        // ── RDV supplémentaires (2 semaines à venir) ─────────────
-        // Garage 1 — semaine +1 (test de concurrence l'après-midi avec 2 postes)
+        // ── RDV supplémentaires (semaine en cours + semaine suivante) ─────────────
+        // Garage 1 (test de concurrence l'après-midi avec 2 postes)
         saveAppointment(garage1, cLaura, vFiesta, sFreins1, mechanic1,
-                today.plusDays(10), LocalTime.of(14, 0), AppointmentStatus.PENDING,
+                upcoming(upcomingSlots, 8), LocalTime.of(14, 0), AppointmentStatus.PENDING,
                 null, "Grincement frein gauche arrière");
         saveAppointment(garage1, cThomas, vMegane, sPneus1, mechanic,
-                today.plusDays(10), LocalTime.of(14, 0), AppointmentStatus.CONFIRMED,
+                upcoming(upcomingSlots, 8), LocalTime.of(14, 0), AppointmentStatus.CONFIRMED,
                 null, "Passage pneus été"); // même créneau 14h — test concurrence (max 2)
         saveAppointment(garage1, cEntreprise, vSprinter, sVidange1, mechanic,
-                today.plusDays(11), LocalTime.of(9, 0), AppointmentStatus.PENDING,
+                upcoming(upcomingSlots, 9), LocalTime.of(9, 0), AppointmentStatus.PENDING,
                 null, "Vidange 15 000 km + inspection complète");
         saveAppointment(garage1, cMarie, vClio, sDiag1, mechanic1,
-                today.plusDays(12), LocalTime.of(11, 0), AppointmentStatus.PENDING,
+                upcoming(upcomingSlots, 10), LocalTime.of(11, 0), AppointmentStatus.PENDING,
                 null, "Voyant ABS allumé après stationnement");
         saveAppointment(garage1, cJeanPaul, vC3, sClim1, mechanic1,
-                today.plusDays(14), LocalTime.of(8, 0), AppointmentStatus.CONFIRMED,
+                upcoming(upcomingSlots, 11), LocalTime.of(8, 0), AppointmentStatus.CONFIRMED,
                 null, "Recharge clim avant l'été");
 
-        // Garage 2 — semaine +2
+        // Garage 2 — semaine suivante
         saveAppointment(garage2, cCamille, vYaris, sEchap2, mechanic2,
-                today.plusDays(9), LocalTime.of(9, 0), AppointmentStatus.PENDING,
+                upcoming(upcomingSlots, 9), LocalTime.of(9, 0), AppointmentStatus.PENDING,
                 null, "Bruit sourd sous le véhicule en décélération");
         saveAppointment(garage2, cEntreprise, vPartner, sFreins2, mechanic2,
-                today.plusDays(13), LocalTime.of(14, 0), AppointmentStatus.CONFIRMED,
+                upcoming(upcomingSlots, 10), LocalTime.of(14, 0), AppointmentStatus.CONFIRMED,
                 null, "Freinage long distance, pièces commandées");
         saveAppointment(garage2, cNicolas, vA3, sSusp2, mechanic2,
-                today.plusDays(15), LocalTime.of(9, 30), AppointmentStatus.PENDING,
+                upcoming(upcomingSlots, 11), LocalTime.of(9, 30), AppointmentStatus.PENDING,
                 null, "Caisse qui penche côté droit en virage");
 
         log.info("  Rendez-vous créés : 9 pour garage 1, 3 pour garage 2 + 8 RDV futurs enrichis");
@@ -1068,31 +1080,31 @@ public class DataSeeder implements CommandLineRunner {
 
         // RDV futurs supplémentaires
         saveAppointment(garage1, cRomain, vPolo, sPneus1, mechanic1,
-                today.plusDays(6), LocalTime.of(14, 0), AppointmentStatus.CONFIRMED,
+                upcoming(upcomingSlots, 12), LocalTime.of(14, 0), AppointmentStatus.CONFIRMED,
                 null, "Passage pneus été");
 
         saveAppointment(garage1, cMarc, vDuster, sDiag1, mechanic,
-                today.plusDays(9), LocalTime.of(8, 30), AppointmentStatus.PENDING,
+                upcoming(upcomingSlots, 13), LocalTime.of(8, 30), AppointmentStatus.PENDING,
                 null, "Voyant TPMS allumé depuis 1 semaine");
 
         saveAppointment(garage1, cNathalie, vSportage, sClim1, mechanic1,
-                today.plusDays(11), LocalTime.of(10, 0), AppointmentStatus.CONFIRMED,
+                upcoming(upcomingSlots, 14), LocalTime.of(10, 0), AppointmentStatus.CONFIRMED,
                 null, "Clim insuffisante, recharge demandée");
 
         saveAppointment(garage2, cAntoine, vTesla, sDiag1, mechanic2,
-                today.plusDays(4), LocalTime.of(9, 0), AppointmentStatus.PENDING,
+                upcoming(upcomingSlots, 15), LocalTime.of(9, 0), AppointmentStatus.PENDING,
                 null, "Alerte système freinage régénératif");
 
         saveAppointment(garage2, cPriya, vCivic, sVidange2, mechanic2,
-                today.plusDays(16), LocalTime.of(14, 30), AppointmentStatus.PENDING,
+                upcoming(upcomingSlots, 16), LocalTime.of(14, 30), AppointmentStatus.PENDING,
                 null, null);
 
         saveAppointment(garage1, cSophie, vBMW, sVidange1, mechanic1,
-                today.plusDays(18), LocalTime.of(8, 0), AppointmentStatus.PENDING,
+                upcoming(upcomingSlots, 17), LocalTime.of(8, 0), AppointmentStatus.PENDING,
                 null, "Vidange prévue après la distribution");
 
         saveAppointment(garage2, cIsabelle, vGolf, sCT1, mechanic2,
-                today.plusDays(20), LocalTime.of(11, 0), AppointmentStatus.CONFIRMED,
+                upcoming(upcomingSlots, 18), LocalTime.of(11, 0), AppointmentStatus.CONFIRMED,
                 null, "CT obligatoire");
 
         log.info("  +16 RDV (historique 3 mois + planning 3 semaines)");
@@ -1409,7 +1421,7 @@ public class DataSeeder implements CommandLineRunner {
 
         notificationRepository.save(Notification.builder()
                 .type(NotificationType.APPOINTMENT_CONFIRMATION)
-                .title("RDV confirmé").message("Romain Leroy a confirmé son RDV montage pneus pour le " + today.plusDays(6) + " à 14:00.")
+                .title("RDV confirmé").message("Romain Leroy a confirmé son RDV montage pneus pour le " + upcoming(upcomingSlots, 12) + " à 14:00.")
                 .read(false).garage(garage1).user(owner1).build());
 
         notificationRepository.save(Notification.builder()
@@ -1441,6 +1453,11 @@ public class DataSeeder implements CommandLineRunner {
     }
 
     // ── Helpers ──────────────────────────────────────────────────
+
+    /** Renvoie un créneau à venir (semaine en cours / suivante), cyclique si l'index dépasse. */
+    private LocalDate upcoming(List<LocalDate> slots, int index) {
+        return slots.get(index % slots.size());
+    }
 
     private GarageService saveService(Garage garage, String name, String description, int durationMinutes, String price) {
         return garageServiceRepository.save(GarageService.builder()

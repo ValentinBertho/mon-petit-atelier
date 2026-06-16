@@ -186,13 +186,19 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (juin 2026 — v0.44.0 / frontend 1.45.0)
+### État actuel (juin 2026 — v0.45.0 / frontend 1.46.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 054, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 
 ### Dernières évolutions significatives
+
+- **RAZ admin scopée aux données de test (v0.45.0 / frontend 1.46.0)** :
+  - FIX : `DatabaseResetService` ne supprimait pas `garage_modules` (migration 046), `vehicle_receptions` ni `vehicle_reception_items` (migration 048) avant `DELETE FROM garages` → violation de contrainte d'intégrité (« Cette opération viole une contrainte d'intégrité des données »). Ces tables sont désormais traitées
+  - CHANGE : La RAZ ne wipe plus toute la base. Elle ne supprime QUE les 3 garages de démonstration (slugs `garage-martin-fils`, `auto-service-dupont`, `atelier-du-cycle`) et leurs dépendances, scopés par `garage_id` (ou via le parent pour les tables filles). Les garages réels (issus d'une demande d'inscription) et leurs données ne sont plus touchés. `workshop_creation_requests`, `audit_logs`, `token_blacklist` et `shedlock` sont préservés
+  - CHANGE : Les comptes de seed sont supprimés par email connu, les clients de test par appartenance à un garage de test (`client_garages`)
+  - DATA : `DataSeeder` place désormais tous les RDV à venir sur les jours ouvrés (hors dimanche) de la **semaine en cours et de la semaine suivante**, à partir d'aujourd'hui (helper `upcoming(slots, index)`) → agenda de test toujours rempli sur 2 semaines quel que soit le jour de la RAZ. Le test de concurrence (2 RDV même créneau 14h) est conservé
 
 - **Audit conformité légale + correctifs (v0.44.0 / frontend 1.45.0)** :
   - LÉGAL : Nouvelle page **DPA** (accord de sous-traitance art. 28 RGPD) à `/legal/dpa` (`public/legal/dpa.component`) — la case d'inscription pointe désormais vers un vrai document (avant : case acceptant un DPA inexistant). Liée depuis CGU §5 et les pieds de page légaux
