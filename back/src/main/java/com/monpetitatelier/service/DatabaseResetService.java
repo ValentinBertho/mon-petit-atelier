@@ -7,11 +7,19 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collections;
+import java.util.List;
+import java.util.UUID;
+
 /**
- * Service de remise à zéro complète de la base de données.
- * Supprime toutes les données dans le bon ordre FK puis re-joue le DataSeeder.
+ * Remise à zéro des seules données de démonstration.
  *
- * Accessible uniquement via l'endpoint /admin/reset-database (rôle ADMIN).
+ * <p>Contrairement à un wipe complet, ce service ne supprime QUE les 3 garages de test
+ * créés par le {@link DataSeeder} (et tout ce qui en dépend), puis ré-injecte un jeu de
+ * test frais. Les garages réels (créés via une demande d'inscription) et leurs données
+ * ne sont jamais touchés.
+ *
+ * <p>Accessible uniquement via l'endpoint /admin/reset-database (rôle ADMIN).
  */
 @Service
 @RequiredArgsConstructor
@@ -21,87 +29,159 @@ public class DatabaseResetService {
     private final JdbcTemplate jdbcTemplate;
     private final DataSeeder dataSeeder;
 
+    /** Slugs des garages de démonstration créés par le DataSeeder. */
+    private static final List<String> TEST_GARAGE_SLUGS = List.of(
+            "garage-martin-fils", "auto-service-dupont", "atelier-du-cycle");
+
+    /** Emails des comptes (staff + clients) créés par le DataSeeder. */
+    private static final List<String> TEST_USER_EMAILS = List.of(
+            "admin@monpetitatelier.fr",
+            "pierre.martin@monpetitatelier.fr",
+            "lucas.bernard@monpetitatelier.fr",
+            "francois.dupont@monpetitatelier.fr",
+            "alexandre.roux@monpetitatelier.fr",
+            "cycle@test.com",
+            "meca-cycle@test.com",
+            "admin@test.com",
+            "meca@test.com",
+            "marie.dupont@email.fr",
+            "sophie.moreau@email.fr",
+            "isabelle.garcia@email.fr");
+
     @Transactional
     public void resetAndReseed() {
-        log.warn("=== RESET BDD : suppression de toutes les données ===");
+        log.warn("=== RESET BDD : suppression des données de démonstration ===");
 
-        // ── 1. Tables feuilles sans dépendants ───────────────────────────────
-        deleteAll("notifications");          // → users, garages
-        deleteAll("audit_logs");             // standalone
-        deleteAll("token_blacklist");        // standalone
-        deleteAll("verification_tokens");    // → users
-        deleteAll("reminder_history");       // standalone
-        deleteAll("appointment_messages");   // → appointments, users
-        deleteAll("magic_links");            // → clients, garages
-        deleteAll("internal_notes");         // → garages, users
-        deleteAll("automation_settings");    // → garages
-        deleteAll("inspection_templates");   // → garages
-        deleteAll("push_subscriptions");     // → users, garages
-        deleteAll("email_queue");            // → garages
-        deleteAll("consent_history");        // → clients
+        List<UUID> garageIds = jdbcTemplate.queryForList(
+                "SELECT id FROM garages WHERE slug IN (" + placeholders(TEST_GARAGE_SLUGS.size()) + ")",
+                UUID.class, TEST_GARAGE_SLUGS.toArray());
 
-        // ── 2. Séquences ──────────────────────────────────────────────────────
-        deleteAll("invoice_sequences");      // → garages
-        deleteAll("quote_sequences");        // → garages
-        deleteAll("repair_order_sequences"); // → garages
+        deleteTestData(garageIds);
 
-        // ── 3. Lignes de documents ────────────────────────────────────────────
-        deleteAll("invoice_lines");                  // → invoices
-        deleteAll("quote_lines");                    // → quotes
-        deleteAll("repair_order_lines");             // → repair_orders
-        deleteAll("repair_order_template_lines");    // → repair_order_templates
-        deleteAll("inspection_item_catalog_links");  // → inspection_report_items, workshop_catalog_items
-        deleteAll("inspection_report_items");        // → inspection_reports
-
-        // ── 4. Documents (ordre imposé par les FK croisées) ───────────────────
-        // invoices.credit_note_for_invoice_id est une FK auto-référentielle (avoir → facture).
-        // ON DELETE SET NULL ne suffit pas pour un DELETE en masse : on coupe d'abord le lien.
-        jdbcTemplate.update("UPDATE invoices SET credit_note_for_invoice_id = NULL");
-        deleteAll("invoices");               // → repair_orders, quotes, clients, garages
-        deleteAll("inspection_reports");     // → repair_orders
-        deleteAll("quotes");                 // → repair_orders, appointments, clients, vehicles, garages
-        deleteAll("repair_orders");          // → appointments, clients, vehicles, users, garages
-
-        // ── 5. Rendez-vous et réservations ────────────────────────────────────
-        deleteAll("appointments");           // → clients, vehicles, garage_services, users, garages
-        deleteAll("slot_reservations");      // → garages
-
-        // ── 6. Planning garage ────────────────────────────────────────────────
-        deleteAll("closure_days");           // → garages
-        deleteAll("availabilities");         // → garages
-
-        // ── 7. Catalogue / services ───────────────────────────────────────────
-        deleteAll("workshop_catalog_items"); // → garages
-        deleteAll("garage_services");        // → garages
-
-        // ── 8. Véhicules ──────────────────────────────────────────────────────
-        deleteAll("vehicles");               // → clients, garages
-
-        // ── 9. Templates OR ───────────────────────────────────────────────────
-        deleteAll("repair_order_templates");  // → garages
-
-        // ── 10. Demandes atelier ──────────────────────────────────────────────
-        deleteAll("workshop_creation_requests"); // standalone / → garages
-
-        // ── 11. Clients (junctions d'abord) ───────────────────────────────────
-        deleteAll("client_archived_garages"); // → clients, garages
-        deleteAll("client_garages");         // → clients, garages (CASCADE)
-        deleteAll("clients");                // → users
-
-        // ── 12. Utilisateurs / Garages (dépendance circulaire) ────────────────
-        // users.garage_id est nullable : on coupe le lien avant de supprimer les garages.
-        jdbcTemplate.update("UPDATE users SET garage_id = NULL");
-        deleteAll("garages");
-        deleteAll("users");
-
-        log.warn("=== RESET BDD : toutes les données supprimées ===");
-
-        // ── 13. Ré-injection des données de test ──────────────────────────────
+        log.warn("=== RESET BDD : {} garage(s) de test supprimé(s), réinjection des données ===", garageIds.size());
         dataSeeder.seedData();
     }
 
-    private void deleteAll(String table) {
-        int rows = jdbcTemplate.update("DELETE FROM " + table);
-        log.debug("  DELETE FROM {} → {} lignes supprimées", table, rows);
+    private void deleteTestData(List<UUID> garageIds) {
+        if (garageIds.isEmpty()) {
+            // Les garages de test sont déjà absents : on nettoie seulement les comptes de seed
+            // pour éviter un conflit d'unicité d'email lors de la réinjection.
+            deleteTestUsers();
+            return;
+        }
+
+        Object[] ids = garageIds.toArray();
+        String in = placeholders(garageIds.size());
+
+        // ── 1. Tables dépendantes scopées par garage ──────────────────────────
+        deleteByGarage("notifications", ids, in);
+        deleteByParentGarage("appointment_messages", "appointment_id", "appointments", ids, in);
+        deleteByGarage("magic_links", ids, in);
+        deleteByGarage("internal_notes", ids, in);
+        deleteByGarage("automation_settings", ids, in);
+        deleteByGarage("inspection_templates", ids, in);
+        deleteByGarage("email_queue", ids, in);
+
+        // ── 2. Séquences ───────────────────────────────────────────────────────
+        deleteByGarage("invoice_sequences", ids, in);
+        deleteByGarage("quote_sequences", ids, in);
+        deleteByGarage("repair_order_sequences", ids, in);
+
+        // ── 3. PV de réception (avant repair_orders / vehicles / clients) ──────
+        jdbcTemplate.update("DELETE FROM vehicle_reception_items WHERE reception_id IN " +
+                "(SELECT id FROM vehicle_receptions WHERE garage_id IN (" + in + "))", ids);
+        deleteByGarage("vehicle_receptions", ids, in);
+
+        // ── 4. Lignes de documents ─────────────────────────────────────────────
+        deleteByParentGarage("invoice_lines", "invoice_id", "invoices", ids, in);
+        deleteByParentGarage("quote_lines", "quote_id", "quotes", ids, in);
+        deleteByParentGarage("repair_order_lines", "repair_order_id", "repair_orders", ids, in);
+        deleteByParentGarage("repair_order_template_lines", "template_id", "repair_order_templates", ids, in);
+        // Les liens catalogue d'inspection sont supprimés en cascade avec les items.
+        jdbcTemplate.update("DELETE FROM inspection_report_items WHERE report_id IN " +
+                "(SELECT id FROM inspection_reports WHERE repair_order_id IN " +
+                "(SELECT id FROM repair_orders WHERE garage_id IN (" + in + ")))", ids);
+
+        // ── 5. Documents (ordre imposé par les FK croisées) ────────────────────
+        jdbcTemplate.update("UPDATE invoices SET credit_note_for_invoice_id = NULL WHERE garage_id IN (" + in + ")", ids);
+        deleteByGarage("invoices", ids, in);
+        jdbcTemplate.update("DELETE FROM inspection_reports WHERE repair_order_id IN " +
+                "(SELECT id FROM repair_orders WHERE garage_id IN (" + in + "))", ids);
+        deleteByGarage("quotes", ids, in);
+        deleteByGarage("repair_orders", ids, in);
+
+        // ── 6. Rendez-vous et réservations ─────────────────────────────────────
+        deleteByGarage("appointments", ids, in);
+        deleteByGarage("slot_reservations", ids, in);
+
+        // ── 7. Planning garage ─────────────────────────────────────────────────
+        deleteByGarage("closure_days", ids, in);
+        deleteByGarage("availabilities", ids, in);
+
+        // ── 8. Catalogue / services ────────────────────────────────────────────
+        deleteByGarage("workshop_catalog_items", ids, in);
+        deleteByGarage("garage_services", ids, in);
+
+        // ── 9. Véhicules ───────────────────────────────────────────────────────
+        deleteByGarage("vehicles", ids, in);
+
+        // ── 10. Templates OR ───────────────────────────────────────────────────
+        deleteByGarage("repair_order_templates", ids, in);
+
+        // ── 11. Modules ────────────────────────────────────────────────────────
+        deleteByGarage("garage_modules", ids, in);
+
+        // ── 12. Clients membres des garages de test ────────────────────────────
+        List<UUID> clientIds = jdbcTemplate.queryForList(
+                "SELECT DISTINCT client_id FROM client_garages WHERE garage_id IN (" + in + ")",
+                UUID.class, ids);
+        if (!clientIds.isEmpty()) {
+            Object[] cids = clientIds.toArray();
+            String cin = placeholders(clientIds.size());
+            jdbcTemplate.update("DELETE FROM consent_history WHERE client_id IN (" + cin + ")", cids);
+            jdbcTemplate.update("DELETE FROM magic_links WHERE client_id IN (" + cin + ")", cids);
+            jdbcTemplate.update("DELETE FROM client_archived_garages WHERE client_id IN (" + cin + ")", cids);
+            jdbcTemplate.update("DELETE FROM client_garages WHERE client_id IN (" + cin + ")", cids);
+            jdbcTemplate.update("DELETE FROM clients WHERE id IN (" + cin + ")", cids);
+        }
+
+        // ── 13. Comptes de seed (avant les garages : users.garage_id) ──────────
+        deleteTestUsers();
+
+        // ── 14. Garages de test ────────────────────────────────────────────────
+        jdbcTemplate.update("DELETE FROM garages WHERE id IN (" + in + ")", ids);
+    }
+
+    private void deleteTestUsers() {
+        List<UUID> userIds = jdbcTemplate.queryForList(
+                "SELECT id FROM users WHERE email IN (" + placeholders(TEST_USER_EMAILS.size()) + ")",
+                UUID.class, TEST_USER_EMAILS.toArray());
+        if (userIds.isEmpty()) return;
+
+        Object[] uids = userIds.toArray();
+        String uin = placeholders(userIds.size());
+        jdbcTemplate.update("DELETE FROM verification_tokens WHERE user_id IN (" + uin + ")", uids);
+        jdbcTemplate.update("DELETE FROM push_subscriptions WHERE user_id IN (" + uin + ")", uids);
+        // Détache les références résiduelles éventuelles avant suppression.
+        jdbcTemplate.update("UPDATE notifications SET user_id = NULL WHERE user_id IN (" + uin + ")", uids);
+        jdbcTemplate.update("UPDATE appointment_messages SET user_id = NULL WHERE user_id IN (" + uin + ")", uids);
+        jdbcTemplate.update("UPDATE internal_notes SET author_id = NULL WHERE author_id IN (" + uin + ")", uids);
+        jdbcTemplate.update("UPDATE clients SET user_id = NULL WHERE user_id IN (" + uin + ")", uids);
+        jdbcTemplate.update("DELETE FROM users WHERE id IN (" + uin + ")", uids);
+    }
+
+    private void deleteByGarage(String table, Object[] ids, String inClause) {
+        int rows = jdbcTemplate.update("DELETE FROM " + table + " WHERE garage_id IN (" + inClause + ")", ids);
+        log.debug("  DELETE FROM {} (garage) → {} lignes", table, rows);
+    }
+
+    private void deleteByParentGarage(String table, String fkColumn, String parentTable, Object[] ids, String inClause) {
+        int rows = jdbcTemplate.update("DELETE FROM " + table + " WHERE " + fkColumn + " IN " +
+                "(SELECT id FROM " + parentTable + " WHERE garage_id IN (" + inClause + "))", ids);
+        log.debug("  DELETE FROM {} (via {}) → {} lignes", table, parentTable, rows);
+    }
+
+    private String placeholders(int count) {
+        return String.join(",", Collections.nCopies(count, "?"));
     }
 }
