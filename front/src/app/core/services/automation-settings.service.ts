@@ -29,6 +29,7 @@ export interface AutomationSettings {
   smsEnabled: boolean;
   smsReminderJ1: boolean;
   smsConfirmation: boolean;
+  smsVehicleReady: boolean;
 }
 
 @Injectable({ providedIn: 'root' })

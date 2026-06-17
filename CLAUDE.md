@@ -186,13 +186,21 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (juin 2026 — v0.46.0 / frontend 1.47.1)
+### État actuel (juin 2026 — v0.47.0 / frontend 1.48.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- Migrations Liquibase appliquées (001 → 054, le 047 est volontairement absent)
+- Migrations Liquibase appliquées (001 → 055, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 
 ### Dernières évolutions significatives
+
+- **Intégration SMS complète — 3 scénarios (v0.47.0 / frontend 1.48.0)** :
+  - BACK : Logique SMS centralisée dans `SmsService` (`sendAppointmentConfirmation`, `sendAppointmentReminderJ1`, `sendVehicleReady`) — chaque scénario vérifie l'activation globale serveur (`SMS_ENABLED`/Twilio), le toggle dédié dans les paramètres d'automatisation du garage et la présence d'un numéro client
+  - BACK : **RDV confirmé** — SMS envoyé aussi quand le garage confirme un RDV (back-office, via `NotificationTriggerService.notifyAppointmentStatusChanged` à `CONFIRMED`), en plus de la réservation publique. Idempotence par `ReminderDedupService` (`SMS_CONFIRMATION`/`APPOINTMENT`) → pas de double SMS si réservation en ligne puis confirmation manuelle
+  - BACK : **Rappel J-1** — inchangé côté planning (`ReminderScheduler` 08:00), refactorisé pour appeler `SmsService.sendAppointmentReminderJ1`
+  - BACK : **Véhicule prêt** — nouveau toggle `smsVehicleReady` (migration 055) ; SMS envoyé quand un OR passe à `COMPLETED` (`notifyRepairOrderStatusChanged`), idempotent (`SMS_VEHICLE_READY`/`REPAIR_ORDER`)
+  - FRONT : Paramètres > Automatisations — nouveau toggle « SMS véhicule prêt » dans la section SMS (visible si SMS activés)
+  - CONFIG : Côté serveur, `SMS_ENABLED=true` + `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` / `TWILIO_FROM_NUMBER` requis (sinon les SMS sont logués et ignorés). Les SMS transactionnels sont gardés par les toggles garage, pas par le consentement marketing
 
 - **Fix mobile PV de réception (frontend 1.47.1)** : sur mobile, la barre de navigation globale (`.bottom-nav`, fixe ~72px, z-index 300) recouvrait le pied de page collant du PV de réception → les boutons « Précédent / Suivant / Valider » étaient masqués. Le `.sticky-footer` est désormais relevé au-dessus de la bottom-nav (`bottom: calc(72px + safe-area)`) sous ≤768px, et le bas de page de la fiche est rallongé pour ne plus masquer le dernier champ
 

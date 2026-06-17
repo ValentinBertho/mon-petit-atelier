@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: 055-add-sms-vehicle-ready-to-automation-settings
+      author: valentin
+      changes:
+        - addColumn:
+            tableName: automation_settings
+            columns:
+              - column:
+                  name: sms_vehicle_ready
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false

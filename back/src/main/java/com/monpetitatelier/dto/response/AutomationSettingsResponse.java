@@ -32,4 +32,5 @@ public class AutomationSettingsResponse {
     private boolean smsEnabled;
     private boolean smsReminderJ1;
     private boolean smsConfirmation;
+    private boolean smsVehicleReady;
 }

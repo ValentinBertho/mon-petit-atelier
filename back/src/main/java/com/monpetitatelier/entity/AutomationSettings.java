@@ -102,4 +102,9 @@ public class AutomationSettings extends BaseEntity {
     @Column(name = "sms_confirmation", nullable = false)
     @Builder.Default
     private boolean smsConfirmation = true;
+
+    /** Envoie un SMS au client lorsque son véhicule est prêt (OR passé à "Terminé") */
+    @Column(name = "sms_vehicle_ready", nullable = false)
+    @Builder.Default
+    private boolean smsVehicleReady = true;
 }

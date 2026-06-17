@@ -274,6 +274,17 @@
               <span class="slider"></span>
             </label>
           </div>
+
+          <div class="toggle-row">
+            <div class="toggle-label">
+              <strong>SMS véhicule prêt</strong>
+              <p>Envoie un SMS au client lorsque l'ordre de réparation passe à « Terminé ».</p>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" [(ngModel)]="settings.smsVehicleReady">
+              <span class="slider"></span>
+            </label>
+          </div>
         }
 
       </div>

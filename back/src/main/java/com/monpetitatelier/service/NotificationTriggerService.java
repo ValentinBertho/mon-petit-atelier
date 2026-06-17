@@ -32,6 +32,7 @@ public class NotificationTriggerService {
     private final PushNotificationService pushNotificationService;
     private final PdfGeneratorService pdfGeneratorService;
     private final AppProperties appProperties;
+    private final SmsService smsService;
 
     private static final DateTimeFormatter DATE_FMT =
             DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -121,6 +122,15 @@ public class NotificationTriggerService {
                 log.warn("Email OR non envoyé à {} : {}", client.getEmail(), e.getMessage());
             }
         }
+
+        // SMS "véhicule prêt" uniquement lorsque l'OR passe à Terminé
+        if (newStatus == RepairOrderStatus.COMPLETED) {
+            try {
+                smsService.sendVehicleReady(order);
+            } catch (Exception e) {
+                log.warn("SMS véhicule prêt non envoyé (or={}) : {}", order.getOrderNumber(), e.getMessage());
+            }
+        }
     }
 
     // -----------------------------------------------------------------------
@@ -172,6 +182,15 @@ public class NotificationTriggerService {
                 }
             } catch (Exception e) {
                 log.warn("Email RDV non envoyé à {} : {}", client.getEmail(), e.getMessage());
+            }
+        }
+
+        // SMS de confirmation (gardé par les paramètres SMS du garage + présence d'un numéro)
+        if (newStatus == AppointmentStatus.CONFIRMED) {
+            try {
+                smsService.sendAppointmentConfirmation(appointment);
+            } catch (Exception e) {
+                log.warn("SMS confirmation RDV non envoyé (rdv={}) : {}", appointment.getId(), e.getMessage());
             }
         }
     }
