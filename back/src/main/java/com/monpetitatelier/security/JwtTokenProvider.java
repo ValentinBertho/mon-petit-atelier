@@ -64,8 +64,18 @@ public class JwtTokenProvider {
                 throw new IllegalStateException(
                         "[SECURITY] VAPID_PRIVATE_KEY is not set. Push notifications will be insecure.");
             }
+            // Une clé absente OU mal formée désactive silencieusement le chiffrement dans
+            // EncryptedStringConverter : VIN, plaques, IBAN et BIC seraient alors écrits en clair.
+            // On refuse de démarrer plutôt que de laisser passer une base non chiffrée.
             if (fieldEncryptionKey == null || fieldEncryptionKey.isBlank()) {
-                log.warn("[SECURITY] FIELD_ENCRYPTION_KEY is not set. Sensitive fields (VIN, plate) stored as plaintext.");
+                throw new IllegalStateException(
+                        "[SECURITY] FIELD_ENCRYPTION_KEY is not set. Sensitive fields (VIN, plate, IBAN, BIC) "
+                        + "would be stored as plaintext. Generate one with: openssl rand -hex 32");
+            }
+            if (!fieldEncryptionKey.matches("[0-9a-fA-F]{64}")) {
+                throw new IllegalStateException(
+                        "[SECURITY] FIELD_ENCRYPTION_KEY must be exactly 64 hexadecimal characters (256 bits). "
+                        + "A malformed key silently disables encryption at rest.");
             }
         }
 

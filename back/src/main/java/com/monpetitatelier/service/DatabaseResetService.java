@@ -3,6 +3,7 @@ package com.monpetitatelier.service;
 import com.monpetitatelier.config.DataSeeder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,7 +28,13 @@ import java.util.UUID;
 public class DatabaseResetService {
 
     private final JdbcTemplate jdbcTemplate;
-    private final DataSeeder dataSeeder;
+
+    /**
+     * Optionnel : le {@link DataSeeder} est annoté {@code @Profile("!prod")} et n'existe donc pas
+     * en production. Un {@code ObjectProvider} évite de casser le démarrage du contexte prod, où
+     * l'endpoint de reset est de toute façon désactivé.
+     */
+    private final ObjectProvider<DataSeeder> dataSeederProvider;
 
     /** Slugs des garages de démonstration créés par le DataSeeder. */
     private static final List<String> TEST_GARAGE_SLUGS = List.of(
@@ -57,6 +64,13 @@ public class DatabaseResetService {
                 UUID.class, TEST_GARAGE_SLUGS.toArray());
 
         deleteTestData(garageIds);
+
+        DataSeeder dataSeeder = dataSeederProvider.getIfAvailable();
+        if (dataSeeder == null) {
+            log.warn("=== RESET BDD : {} garage(s) de test supprimé(s). Pas de réinjection "
+                    + "(DataSeeder indisponible sur ce profil) ===", garageIds.size());
+            return;
+        }
 
         log.warn("=== RESET BDD : {} garage(s) de test supprimé(s), réinjection des données ===", garageIds.size());
         dataSeeder.seedData();

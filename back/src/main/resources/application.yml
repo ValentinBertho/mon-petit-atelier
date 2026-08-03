@@ -62,8 +62,13 @@ app:
     dir: ${UPLOAD_DIR:uploads}
     base-url: ${UPLOAD_BASE_URL:/api/uploads}
   push:
-    vapid-public-key: ${VAPID_PUBLIC_KEY:BJVPS4lAvVmygXWdVuojOp8XuRTxheVRFg8dAjRSpd6X5IDf5OXTuV6EE-lVhQilx6mvdxv_PPWHspkluTccox0}
-    vapid-private-key: ${VAPID_PRIVATE_KEY:ps2Tc9j1PGFyv2DS0uemoRgSWUiT1oOzgpp2y2J_JIs}
+    # Aucune valeur par défaut volontairement : une clé privée committée est publique, et un défaut
+    # ici rendrait inopérant le contrôle de démarrage de JwtTokenProvider (le champ n'est jamais vide).
+    # Générer une paire avec : back/scripts/generate-vapid-keys.sh
+    # Sans ces variables, les notifications push sont simplement inactives (hors prod, où le
+    # démarrage échoue).
+    vapid-public-key: ${VAPID_PUBLIC_KEY:}
+    vapid-private-key: ${VAPID_PRIVATE_KEY:}
     subject: ${PUSH_SUBJECT:mailto:noreply@monpetitatelier.com}
   sms:
     enabled: ${SMS_ENABLED:false}

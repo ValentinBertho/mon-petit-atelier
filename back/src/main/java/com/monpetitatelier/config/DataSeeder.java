@@ -7,6 +7,7 @@ import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -24,6 +25,10 @@ import java.util.Map;
 
 /**
  * Données de test pour le profil dev.
+ *
+ * JAMAIS actif en production ({@code @Profile("!prod")}) : le seul garde-fou historique était
+ * {@code userRepository.count() > 0}, qui ne protège pas une base de production vierge — au premier
+ * démarrage elle recevait 3 garages fictifs et deux comptes ADMIN au mot de passe public.
  *
  * Comptes disponibles (mot de passe : Test1234!) :
  *   - admin@monpetitatelier.fr          (ADMIN)
@@ -43,6 +48,7 @@ import java.util.Map;
  */
 @Slf4j
 @Component
+@Profile("!prod")
 @RequiredArgsConstructor
 public class DataSeeder implements CommandLineRunner {
 

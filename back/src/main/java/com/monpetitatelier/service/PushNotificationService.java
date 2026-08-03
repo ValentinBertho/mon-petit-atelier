@@ -68,6 +68,14 @@ public class PushNotificationService {
         List<PushSubscription> subscriptions = pushSubscriptionRepository.findByGarageId(garageId);
         if (subscriptions.isEmpty()) return;
 
+        // Les clés VAPID n'ont plus de valeur par défaut : hors prod elles peuvent être absentes.
+        // On sort proprement plutôt que de laisser PushService lever une exception à chaque envoi.
+        if (vapidPublicKey == null || vapidPublicKey.isBlank()
+                || vapidPrivateKey == null || vapidPrivateKey.isBlank()) {
+            log.debug("[PUSH] Clés VAPID non configurées — notification push ignorée.");
+            return;
+        }
+
         // Angular ngsw-worker.js requires the "notification" wrapper to display browser notifications
         String payload = String.format(
                 "{\"notification\":{\"title\":\"%s\",\"body\":\"%s\",\"icon\":\"/assets/images/logo.png\",\"badge\":\"/assets/images/logo.png\"}}",

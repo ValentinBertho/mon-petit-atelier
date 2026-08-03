@@ -186,13 +186,40 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (juin 2026 — v0.47.0 / frontend 1.48.0)
+### État actuel (août 2026 — v0.48.0 / frontend 1.49.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 055, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
+- **Préparation bêta ouverte** : vague 0 du plan de mise en conformité livrée (voir ci-dessous).
+  Vagues 1 à 3 restant à traiter — notamment la table des règlements (`invoice_payments`), qui
+  conditionne la justesse du récap caisse et du journal de banque de l'export FEC
 
 ### Dernières évolutions significatives
+
+- **Vague 0 — prérequis bêta ouverte (v0.48.0 / frontend 1.49.0)** :
+  - SEC : `POST /auth/register` (route publique) forçait le rôle envoyé dans le body —
+    `{"role":"ADMIN"}` suffisait à obtenir un compte administrateur plateforme. Le rôle est
+    désormais forcé à `CLIENT` côté serveur et le champ a disparu du DTO et du modèle front
+  - SEC : `DataSeeder` n'était gardé que par `userRepository.count() > 0` : sur une base de
+    production vierge il créait 3 garages de démonstration et deux comptes ADMIN au mot de passe
+    public. Il est passé `@Profile("!prod")`. `DatabaseResetService` reçoit le seeder via un
+    `ObjectProvider` pour ne pas casser le contexte prod
+  - SEC : les clés VAPID avaient une valeur par défaut dans `application.yml` — clé privée donc
+    publiée dans Git, et contrôle de démarrage inopérant (le champ n'était jamais vide). Défauts
+    retirés, script `back/scripts/generate-vapid-keys.sh` ajouté. **Régénérer la paire et définir
+    `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` avant le prochain déploiement**
+  - SEC : `FIELD_ENCRYPTION_KEY` ne produisait qu'un `log.warn` en prod, alors qu'une clé absente
+    ou mal formée désactive silencieusement le chiffrement au repos (VIN, plaque, IBAN, BIC en
+    clair). Le démarrage en profil `prod` échoue désormais si la clé est absente ou n'est pas
+    exactement 64 caractères hexadécimaux
+  - MÉTIER : la réservation publique ignorait `garage.active` et le module `BOOKING`. Un atelier
+    désactivé par l'admin continuait d'encaisser des réservations ; un atelier `BOOKING` désactivé
+    créait des RDV que son propre agenda renvoyait en 403 — le client recevait pourtant sa
+    confirmation. `PublicController` valide maintenant les deux sur les 7 routes publiques
+    (`ModuleAccessInterceptor` ne peut pas les couvrir : elles sont adressées par slug, pas par
+    `garageId`). `GaragePublicResponse.bookingEnabled` permet au front de masquer le tunnel de
+    réservation et d'afficher un renvoi vers le téléphone de l'atelier
 
 - **Intégration SMS complète — 3 scénarios (v0.47.0 / frontend 1.48.0)** :
   - BACK : Logique SMS centralisée dans `SmsService` (`sendAppointmentConfirmation`, `sendAppointmentReminderJ1`, `sendVehicleReady`) — chaque scénario vérifie l'activation globale serveur (`SMS_ENABLED`/Twilio), le toggle dédié dans les paramètres d'automatisation du garage et la présence d'un numéro client

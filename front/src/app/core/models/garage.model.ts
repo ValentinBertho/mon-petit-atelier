@@ -47,6 +47,8 @@ export interface GaragePublic {
   services: GarageServiceModel[];
   availabilities: Availability[];
   certifications?: string;
+  /** False quand le module BOOKING est désactivé : la vitrine reste visible, pas la réservation. */
+  bookingEnabled?: boolean;
 }
 
 export interface GarageServiceModel {
