@@ -1,0 +1,113 @@
+databaseChangeLog:
+  - changeSet:
+      id: 056-create-invoice-payments
+      author: claude
+      comment: >-
+        Journal des règlements. Jusqu'ici Invoice ne portait qu'un seul payment_date et un seul
+        payment_method, écrits uniquement par le versement qui soldait la facture : une facture
+        réglée en plusieurs fois perdait le détail. Conséquences corrigées par cette table —
+        le récap caisse comptait le TTC entier sur le mode du dernier règlement, et l'export FEC
+        ne générait aucune écriture de banque tant que la facture n'était pas intégralement payée.
+      changes:
+        - createTable:
+            tableName: invoice_payments
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: invoice_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_invoice_payments_invoice
+                    references: invoices(id)
+                    deleteCascade: true
+              - column:
+                  name: amount
+                  type: numeric(10,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: payment_date
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: payment_method
+                  type: varchar(20)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: note
+                  type: varchar(255)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: now()
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp
+                  defaultValueComputed: now()
+                  constraints:
+                    nullable: true
+        - createIndex:
+            tableName: invoice_payments
+            indexName: idx_invoice_payments_invoice
+            columns:
+              - column:
+                  name: invoice_id
+        - createIndex:
+            tableName: invoice_payments
+            indexName: idx_invoice_payments_date
+            columns:
+              - column:
+                  name: payment_date
+      rollback:
+        - dropTable:
+            tableName: invoice_payments
+
+  - changeSet:
+      id: 056-backfill-invoice-payments
+      author: claude
+      comment: >-
+        Reprise de l'historique existant, en deux passes pour ne rien perdre ni compter deux fois.
+        Passe 1 : tout acompte déjà enregistré (deposit_amount > 0). Sa date exacte n'a jamais été
+        stockée — on retombe sur payment_date puis sur updated_at, d'où la note « date estimée ».
+        Passe 2 : pour les factures PAID, le solde restant après cet acompte.
+      changes:
+        - sql:
+            splitStatements: false
+            sql: >-
+              INSERT INTO invoice_payments (invoice_id, amount, payment_date, payment_method, note)
+              SELECT id,
+                     deposit_amount,
+                     COALESCE(payment_date, updated_at::date, created_at::date),
+                     payment_method,
+                     'Reprise migration 056 — date estimée'
+              FROM invoices
+              WHERE deposit_amount IS NOT NULL AND deposit_amount > 0;
+        - sql:
+            splitStatements: false
+            sql: >-
+              INSERT INTO invoice_payments (invoice_id, amount, payment_date, payment_method, note)
+              SELECT id,
+                     total_ttc - COALESCE(deposit_amount, 0),
+                     COALESCE(payment_date, updated_at::date, created_at::date),
+                     payment_method,
+                     'Reprise migration 056'
+              FROM invoices
+              WHERE status = 'PAID'
+                AND total_ttc IS NOT NULL
+                AND total_ttc - COALESCE(deposit_amount, 0) > 0;
+      rollback:
+        - sql:
+            sql: DELETE FROM invoice_payments WHERE note LIKE 'Reprise migration 056%';

@@ -59,6 +59,7 @@ public class ClientPortalController {
     private final EmailService emailService;
     private final QuoteService quoteService;
     private final NotificationTriggerService notificationTriggerService;
+    private final AutomationSettingsService automationSettingsService;
 
     // GET /client-portal/profile - Get client profile
     @GetMapping("/profile")
@@ -962,10 +963,30 @@ public class ClientPortalController {
             throw new ResourceNotFoundException("Appointment", "id", appointmentId);
         }
 
-        if (appointment.getStatus() == AppointmentStatus.CANCELLED ||
-                appointment.getStatus() == AppointmentStatus.COMPLETED) {
+        if (appointment.getStatus() == AppointmentStatus.CANCELLED
+                || appointment.getStatus() == AppointmentStatus.COMPLETED
+                || appointment.getStatus() == AppointmentStatus.NO_SHOW) {
             return ResponseEntity.badRequest()
                     .body(Map.of("error", "Ce rendez-vous ne peut pas être annulé"));
+        }
+
+        // Intervention déjà démarrée : le véhicule est à l'atelier, l'annulation en ligne n'a plus
+        // de sens et laisserait le travail engagé rattaché à un rendez-vous annulé.
+        if (appointment.getStatus() == AppointmentStatus.IN_PROGRESS) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "error", "L'intervention a déjà commencé. Contactez directement l'atelier."));
+        }
+
+        // Préavis minimal paramétré par l'atelier (24 h par défaut).
+        int noticeHours = automationSettingsService.getForGarageOrDefault(appointment.getGarage().getId())
+                .getClientCancellationNoticeHours();
+        if (noticeHours > 0 && appointment.getStartTime() != null
+                && java.time.LocalDateTime.now().isAfter(appointment.getStartTime().minusHours(noticeHours))) {
+            String phone = appointment.getGarage() != null ? appointment.getGarage().getPhone() : null;
+            return ResponseEntity.badRequest().body(Map.of(
+                    "error", "L'annulation en ligne n'est plus possible moins de " + noticeHours
+                            + " h avant le rendez-vous."
+                            + (phone != null ? " Contactez l'atelier au " + phone + "." : "")));
         }
 
         // Cancel the appointment

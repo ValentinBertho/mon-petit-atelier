@@ -1,0 +1,23 @@
+databaseChangeLog:
+  - changeSet:
+      id: 057-add-client-cancellation-notice-hours
+      author: claude
+      comment: >-
+        Préavis minimal, en heures, pour qu'un client puisse annuler son rendez-vous depuis le
+        portail. Jusqu'ici aucun délai n'était appliqué : un client pouvait annuler cinq minutes
+        avant le créneau, voire pendant l'intervention (seuls CANCELLED et COMPLETED bloquaient,
+        pas IN_PROGRESS). 24 h par défaut ; 0 rétablit l'ancien comportement.
+      changes:
+        - addColumn:
+            tableName: automation_settings
+            columns:
+              - column:
+                  name: client_cancellation_notice_hours
+                  type: INT
+                  defaultValueNumeric: 24
+                  constraints:
+                    nullable: false
+      rollback:
+        - dropColumn:
+            tableName: automation_settings
+            columnName: client_cancellation_notice_hours

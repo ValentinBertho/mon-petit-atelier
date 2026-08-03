@@ -24,6 +24,12 @@ import java.util.concurrent.ConcurrentHashMap;
 public class RateLimitingFilter extends OncePerRequestFilter {
 
     private static final long WINDOW_MS = 60_000L;
+    /** Un bucket sans requête depuis 10 min est supprimé. */
+    private static final long STALE_BUCKET_MS = 600_000L;
+    private static final long EVICTION_INTERVAL_MS = 60_000L;
+
+    private final java.util.concurrent.atomic.AtomicLong lastEviction =
+            new java.util.concurrent.atomic.AtomicLong(Instant.now().toEpochMilli());
 
     // key = "IP::path-bucket"  → timestamps of requests in the current window
     private final Map<String, Deque<Long>> windowMap = new ConcurrentHashMap<>();
@@ -53,8 +59,24 @@ public class RateLimitingFilter extends OncePerRequestFilter {
         chain.doFilter(request, response);
     }
 
+    /** Purge des buckets inactifs : sans elle, la map grossit indéfiniment avec les IP vues. */
+    private void evictStaleBuckets(long now) {
+        windowMap.entrySet().removeIf(entry -> {
+            Deque<Long> stamps = entry.getValue();
+            synchronized (stamps) {
+                return stamps.isEmpty() || now - stamps.peekLast() > STALE_BUCKET_MS;
+            }
+        });
+    }
+
     private boolean isAllowed(String bucket, int limit) {
         long now = Instant.now().toEpochMilli();
+
+        if (now - lastEviction.get() > EVICTION_INTERVAL_MS
+                && lastEviction.compareAndSet(lastEviction.get(), now)) {
+            evictStaleBuckets(now);
+        }
+
         Deque<Long> timestamps = windowMap.computeIfAbsent(bucket, k -> new ArrayDeque<>());
 
         synchronized (timestamps) {

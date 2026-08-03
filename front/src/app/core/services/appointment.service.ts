@@ -66,6 +66,11 @@ export class AppointmentService {
     return this.http.patch<Appointment>(`${this.apiUrl}/garages/${garageId}/appointments/${id}/cancel`, {});
   }
 
+  /** Client non présenté — distinct d'une annulation, qui elle est prévenue à l'avance. */
+  markNoShow(garageId: string, id: string): Observable<Appointment> {
+    return this.http.patch<Appointment>(`${this.apiUrl}/garages/${garageId}/appointments/${id}/no-show`, {});
+  }
+
   assignMechanic(garageId: string, appointmentId: string, mechanicId: string): Observable<Appointment> {
     const params = new HttpParams().set('mechanicId', mechanicId);
     return this.http.patch<Appointment>(`${this.apiUrl}/garages/${garageId}/appointments/${appointmentId}/assign-mechanic`, null, { params });
@@ -85,6 +90,8 @@ export class AppointmentService {
         return this.completeAppointment(garageId, id);
       case 'CANCELLED':
         return this.cancelAppointment(garageId, id);
+      case 'NO_SHOW':
+        return this.markNoShow(garageId, id);
       default:
         return this.http.patch<Appointment>(`${this.apiUrl}/garages/${garageId}/appointments/${id}/status`, { status });
     }

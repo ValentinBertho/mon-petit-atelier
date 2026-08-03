@@ -85,6 +85,7 @@ export class InvoiceDetailComponent implements OnInit {
   paymentDate = new Date().toISOString().split('T')[0];
   depositAmount: number | null = null;
   depositPaymentMethod = 'CB';
+  depositPaymentDate: string | null = null;
   paymentMethods = [
     { value: 'CB', label: 'Carte bancaire' },
     { value: 'VIREMENT', label: 'Virement' },
@@ -156,10 +157,10 @@ export class InvoiceDetailComponent implements OnInit {
   openPaymentModal(): void { this.paymentDate = new Date().toISOString().split('T')[0]; this.showPaymentModal = true; }
   closePaymentModal(): void { this.showPaymentModal = false; }
 
-  openDepositModal(): void { this.depositAmount = null; this.depositPaymentMethod = 'CB'; this.showDepositModal = true; }
+  openDepositModal(): void { this.depositAmount = null; this.depositPaymentMethod = 'CB'; this.depositPaymentDate = null; this.showDepositModal = true; }
   closeDepositModal(): void { this.showDepositModal = false; }
 
-  openSettleModal(): void { this.depositPaymentMethod = 'CB'; this.showSettleModal = true; }
+  openSettleModal(): void { this.depositPaymentMethod = 'CB'; this.depositPaymentDate = null; this.showSettleModal = true; }
   closeSettleModal(): void { this.showSettleModal = false; }
 
   confirmSettle(): void {
@@ -188,7 +189,8 @@ export class InvoiceDetailComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
     this.updatingStatus = true;
-    this.invoiceService.applyDeposit(garageId, this.invoice.id, this.depositAmount, this.depositPaymentMethod).subscribe({
+    this.invoiceService.applyDeposit(garageId, this.invoice.id, this.depositAmount,
+        this.depositPaymentMethod, this.depositPaymentDate || undefined).subscribe({
       next: (updated) => {
         this.invoice = updated;
         this.updatingStatus = false;
@@ -375,7 +377,19 @@ export class InvoiceDetailComponent implements OnInit {
 
   get remainingAmount(): number {
     if (!this.invoice) return 0;
+    // Le serveur calcule le reste depuis le journal des règlements ; on ne retombe sur le cumul
+    // d'acompte que pour les réponses antérieures à ce champ.
+    if (this.invoice.remainingAmount !== undefined && this.invoice.remainingAmount !== null) {
+      return Math.max(0, this.invoice.remainingAmount);
+    }
     return Math.max(0, this.invoice.totalTtc - (this.invoice.depositAmount || 0));
+  }
+
+  paymentMethodLabel(method?: string): string {
+    const labels: Record<string, string> = {
+      CB: 'Carte bancaire', VIREMENT: 'Virement', ESPECES: 'Espèces', CHEQUE: 'Chèque'
+    };
+    return method ? (labels[method] || method) : 'Mode non précisé';
   }
 
   downloadPdf(): void {

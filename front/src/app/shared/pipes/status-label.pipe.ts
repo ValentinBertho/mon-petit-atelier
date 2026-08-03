@@ -7,6 +7,7 @@ const STATUS_LABELS: Record<string, string> = {
   IN_PROGRESS: 'En cours',
   COMPLETED: 'Terminé',
   CANCELLED: 'Annulé',
+  NO_SHOW: 'Non présenté',
   // Quote
   DRAFT: 'Brouillon',
   SENT: 'Envoyé',

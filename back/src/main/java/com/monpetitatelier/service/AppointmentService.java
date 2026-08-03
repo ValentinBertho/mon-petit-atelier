@@ -5,6 +5,7 @@ import com.monpetitatelier.entity.Availability;
 import com.monpetitatelier.entity.GarageService;
 import com.monpetitatelier.entity.enums.AppointmentStatus;
 import com.monpetitatelier.entity.enums.DayOfWeekFlag;
+import com.monpetitatelier.exception.BadRequestException;
 import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.exception.SlotNotAvailableException;
 import com.monpetitatelier.repository.AppointmentRepository;
@@ -261,6 +262,30 @@ public class AppointmentService {
         }
         appointment.setStatus(AppointmentStatus.CANCELLED);
         log.info("[RDV] Annulé id={}", id);
+        return appointmentRepository.save(appointment);
+    }
+
+    /**
+     * Marque un rendez-vous comme « non présenté ».
+     *
+     * <p>Réservé aux créneaux déjà passés : avant l'heure du rendez-vous, le client peut encore
+     * arriver. Un rendez-vous déjà honoré ou annulé ne peut pas devenir un lapin.
+     */
+    @Transactional
+    public Appointment markNoShow(UUID id, UUID garageId) {
+        Appointment appointment = appointmentRepository.findByIdAndGarageId(id, garageId)
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", id));
+        if (appointment.getStatus() != AppointmentStatus.PENDING
+                && appointment.getStatus() != AppointmentStatus.CONFIRMED) {
+            throw new BadRequestException(
+                    "Seul un rendez-vous en attente ou confirmé peut être marqué « non présenté » (statut actuel : "
+                    + appointment.getStatus() + ").");
+        }
+        if (appointment.getStartTime() != null && appointment.getStartTime().isAfter(java.time.LocalDateTime.now())) {
+            throw new BadRequestException("Ce rendez-vous n'a pas encore commencé.");
+        }
+        appointment.setStatus(AppointmentStatus.NO_SHOW);
+        log.info("[RDV] Non présenté id={}", id);
         return appointmentRepository.save(appointment);
     }
 

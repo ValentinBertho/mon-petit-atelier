@@ -108,7 +108,13 @@
             <span>Total TTC</span>
             <span class="mono">{{ formatAmount(computedTotalTtc) }} €</span>
           </div>
-          @if (invoice.depositAmount && invoice.depositAmount > 0) {
+          @for (p of invoice.payments; track p.id) {
+            <div class="ind-payment-row ind-payment-deposit">
+              <span>Règlement du {{ p.paymentDate | date:'dd/MM/yyyy' }} · {{ paymentMethodLabel(p.paymentMethod) }}</span>
+              <span class="mono">−{{ formatAmount(p.amount) }} €</span>
+            </div>
+          }
+          @if (!invoice.payments?.length && invoice.depositAmount && invoice.depositAmount > 0) {
             <div class="ind-payment-row ind-payment-deposit">
               <span>Acompte versé</span>
               <span class="mono">−{{ formatAmount(invoice.depositAmount) }} €</span>
@@ -418,6 +424,11 @@
           <option [value]="pm.value">{{ pm.label }}</option>
         }
       </select>
+    </div>
+    <div class="form-group">
+      <label>Date d'encaissement</label>
+      <input type="date" class="form-control" [(ngModel)]="depositPaymentDate" />
+      <small class="form-hint">Laisser vide pour aujourd'hui. À renseigner pour un chèque ou un virement reçu un autre jour — c'est cette date qui alimente le récap caisse.</small>
     </div>
     <div modal-footer>
       <button class="btn btn-ghost" (click)="closeDepositModal()">Annuler</button>

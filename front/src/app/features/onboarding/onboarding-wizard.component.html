@@ -262,7 +262,7 @@
 
             <div class="wiz-actions">
               <button class="wiz-btn wiz-btn--ghost" (click)="prev()">Retour</button>
-              <button class="wiz-btn wiz-btn--primary" (click)="next()" [disabled]="saving || !garageInfo.name">
+              <button class="wiz-btn wiz-btn--primary" (click)="next()" [disabled]="saving || !step2Valid">
                 @if (saving) { <span class="spinner-sm"></span> }
                 Enregistrer et continuer
               </button>
@@ -356,9 +356,13 @@
               }
             </div>
 
+            @if (!step4Valid) {
+              <p class="wiz-hint">Activez au moins un jour d'ouverture : sans horaires, votre lien de
+                réservation et votre QR code n'afficheront aucun créneau.</p>
+            }
             <div class="wiz-actions">
               <button class="wiz-btn wiz-btn--ghost" (click)="prev()">Retour</button>
-              <button class="wiz-btn wiz-btn--primary" (click)="next()" [disabled]="saving">
+              <button class="wiz-btn wiz-btn--primary" (click)="next()" [disabled]="saving || !step4Valid">
                 @if (saving) { <span class="spinner-sm"></span> }
                 Enregistrer et continuer
               </button>

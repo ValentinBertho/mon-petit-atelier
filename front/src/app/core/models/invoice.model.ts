@@ -19,6 +19,10 @@ export interface Invoice {
   paymentDate?: string;
   paymentMethod?: string;
   depositAmount?: number;
+  /** Détail des encaissements — une facture peut être réglée en plusieurs fois. */
+  payments?: InvoicePayment[];
+  /** Reste à payer calculé côté serveur (TTC − somme des règlements). */
+  remainingAmount?: number;
   lines: InvoiceLine[];
   createdAt: string;
   type?: string;
@@ -68,4 +72,12 @@ export interface CreditNoteRequest {
 export interface CreditNoteLineRequest {
   originalLineId: string;
   quantity?: number;
+}
+
+export interface InvoicePayment {
+  id: string;
+  amount: number;
+  paymentDate: string;
+  paymentMethod?: string;
+  note?: string;
 }

@@ -186,16 +186,55 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (août 2026 — v0.48.0 / frontend 1.49.0)
+### État actuel (août 2026 — v0.49.0 / frontend 1.50.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- Migrations Liquibase appliquées (001 → 055, le 047 est volontairement absent)
+- Migrations Liquibase appliquées (001 → 057, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
-- **Préparation bêta ouverte** : vague 0 du plan de mise en conformité livrée (voir ci-dessous).
-  Vagues 1 à 3 restant à traiter — notamment la table des règlements (`invoice_payments`), qui
-  conditionne la justesse du récap caisse et du journal de banque de l'export FEC
+- **Préparation bêta ouverte** : vagues 0 et 1 du plan de mise en conformité livrées.
+  Vagues 2 et 3 restant à traiter (N+1 listes devis/factures, pagination véhicules, vue journée,
+  référence pièce, révision de devis, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Vague 1 — vérité comptable et cohérence métier (v0.49.0 / frontend 1.50.0)** :
+  - COMPTA : Table `invoice_payments` (migration 056) — jusqu'ici `Invoice` ne portait qu'un seul
+    `paymentDate` et un seul `paymentMethod`, écrits par le versement qui soldait la facture. Une
+    facture réglée en plusieurs fois perdait le détail. La migration reprend l'historique existant
+    en deux passes (acomptes puis soldes), avec note « date estimée » quand la date exacte n'a
+    jamais été stockée
+  - COMPTA : Récap caisse recalculé depuis le journal des règlements. Il comptait le TTC entier de
+    chaque facture `PAID` sur le mode du **dernier** versement : une facture de 1 000 € réglée
+    700 € par virement puis 300 € en espèces affichait « 1 000 € ESPÈCES » le jour du solde, et
+    l'acompte n'apparaissait nulle part le jour où il était encaissé
+  - COMPTA : Export FEC — une écriture de banque par règlement, à sa date et son montant réels.
+    Aucune écriture n'était générée tant que la facture n'était pas intégralement `PAID`, puis le
+    TTC entier partait à la date du dernier versement
+  - COMPTA : « Marquer payée » passe par `settleInvoice`, qui enregistre le reste à payer comme un
+    règlement daté — ce flux, le plus courant, restait invisible de la comptabilité
+  - COMPTA : Saisie de la date d'encaissement (chèque ou virement reçu un autre jour) et échéancier
+    détaillé sur la fiche facture
+  - LÉGAL : Le médiateur de la consommation est exigé à la finalisation d'une facture, au même
+    titre que le SIRET. Le bloc du PDF étant conditionnel, une facture partait sans la mention
+    obligatoire (art. L616-1) sans que le garage en soit averti
+  - MÉTIER : Statut `NO_SHOW` sur les rendez-vous — le lapin était confondu avec une annulation
+    prévenue, empêchant de le mesurer et de repérer un client récidiviste. Marquage possible
+    uniquement après l'heure du créneau, sans notification au client
+  - MÉTIER : L'annulation depuis le portail client est refusée sur un RDV `IN_PROGRESS` (véhicule
+    déjà sur le pont) et soumise à un préavis paramétrable — `clientCancellationNoticeHours`,
+    24 h par défaut (migration 057). Aucun délai n'était appliqué
+  - MÉTIER : SIRET et horaires ne sont plus esquivables à l'onboarding. Sans SIRET la première
+    facture est bloquée au comptoir ; sans horaires le lien de réservation et le QR code
+    n'affichent aucun créneau. L'onboarding n'est plus marqué terminé si l'appel serveur échoue
+  - SEC : Contrôle de propriétaire sur `markAsRead` (seul contrôleur sans garde) ; durée du JWT
+    ramenée à 1 h pour s'aligner sur le cookie (8 h contre 1 h produisait des déconnexions
+    inexpliquées) ; purge des buckets expirés du rate limiter
+  - OPS : Sentry front n'est initialisé que si un DSN réel est fourni — un placeholder faisait
+    échouer l'init en laissant croire que le monitoring était actif. **DSN à renseigner dans
+    `environment.prod.ts` avant la bêta**
+  - TESTS : Premier filet de régression (26 tests) sur les parcours qui touchent à l'argent et aux
+    droits — règlements, transitions de facture, récap caisse, FEC, no-show, forçage du rôle à
+    l'inscription
 
 - **Vague 0 — prérequis bêta ouverte (v0.48.0 / frontend 1.49.0)** :
   - SEC : `POST /auth/register` (route publique) forçait le rôle envoyé dans le body —
