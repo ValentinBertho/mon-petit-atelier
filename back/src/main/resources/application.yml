@@ -47,6 +47,12 @@ app:
     field-key: ${FIELD_ENCRYPTION_KEY:}
   features:
     db-reset-enabled: ${APP_FEATURES_DB_RESET_ENABLED:false}
+    # Jeu de données de démonstration (3 garages fictifs + leurs clients/véhicules/documents).
+    # Activé hors production ; en production il faut l'activer explicitement ET définir SEED_PASSWORD.
+    seed-enabled: ${APP_FEATURES_SEED_ENABLED:true}
+  seed:
+    # Mot de passe des comptes de démonstration. Obligatoire dès que le seeding tourne en prod.
+    password: ${SEED_PASSWORD:}
   admin:
     db-reset-password: ${APP_ADMIN_DB_RESET_PASSWORD:}
   cors:

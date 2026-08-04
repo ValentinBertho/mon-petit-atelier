@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (août 2026 — v0.49.0 / frontend 1.50.0)
+### État actuel (août 2026 — v0.50.0 / frontend 1.50.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 057, le 047 est volontairement absent)
@@ -196,6 +196,21 @@ mon-petit-atelier/
   référence pièce, révision de devis, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Seeder de démonstration réactivable en production (v0.50.0)** :
+  - Le `DataSeeder` n'est plus interdit en prod (`@Profile("!prod")`) mais conditionné à
+    `app.features.seed-enabled` — `true` hors prod, `false` en prod. Permet de conserver un atelier
+    vitrine et des entités de test en production quand c'est un choix, sans qu'il apparaisse par
+    accident sur une base vierge
+  - En prod, seeding activé : le mot de passe vient de `SEED_PASSWORD` (démarrage en échec s'il
+    manque) et **les deux comptes ADMIN plateforme ne sont pas créés** — le rôle ADMIN donne accès
+    aux données de tous les ateliers, y compris les vrais, à la suppression forcée de garage et à
+    la RAZ. Le mot de passe n'est plus journalisé en prod
+  - Rappel de l'existant, inchangé : la RAZ (`POST /admin/reset-database`, gardée par
+    `APP_FEATURES_DB_RESET_ENABLED` + mot de passe de confirmation) ne supprime que les 3 garages
+    de démonstration et leurs dépendances, scopés par `garage_id` — les ateliers réels ne sont
+    jamais touchés. Toutes les dates du seed sont relatives à `LocalDate.now()`
+  - `DatabaseResetService` supprime explicitement `invoice_payments` (table ajoutée en vague 1)
 
 - **Vague 1 — vérité comptable et cohérence métier (v0.49.0 / frontend 1.50.0)** :
   - COMPTA : Table `invoice_payments` (migration 056) — jusqu'ici `Invoice` ne portait qu'un seul

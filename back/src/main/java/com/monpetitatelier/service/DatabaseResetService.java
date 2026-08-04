@@ -108,6 +108,9 @@ public class DatabaseResetService {
 
         // ── 4. Lignes de documents ─────────────────────────────────────────────
         deleteByParentGarage("invoice_lines", "invoice_id", "invoices", ids, in);
+        // La FK porte ON DELETE CASCADE, mais on reste explicite comme pour les autres tables
+        // filles : la RAZ ne doit pas dépendre d'un détail de schéma qui peut changer.
+        deleteByParentGarage("invoice_payments", "invoice_id", "invoices", ids, in);
         deleteByParentGarage("quote_lines", "quote_id", "quotes", ids, in);
         deleteByParentGarage("repair_order_lines", "repair_order_id", "repair_orders", ids, in);
         deleteByParentGarage("repair_order_template_lines", "template_id", "repair_order_templates", ids, in);
