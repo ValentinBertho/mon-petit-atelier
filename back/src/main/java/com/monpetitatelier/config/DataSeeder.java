@@ -33,10 +33,11 @@ import java.util.Map;
  * qui ne protège pas une base de production vierge. L'opt-in explicite permet de conserver un jeu de
  * démonstration en production quand c'est voulu, sans qu'il apparaisse par accident.
  *
- * <p>Deux différences en production, même seeding activé : le mot de passe vient de
- * {@code app.seed.password} (le démarrage échoue s'il n'est pas défini) et les comptes ADMIN
- * plateforme ne sont pas créés — ils donnent accès aux données de tous les ateliers, y compris les
- * vrais.
+ * <p>Une seule différence en production, seeding activé : le mot de passe vient de
+ * {@code app.seed.password} (le démarrage échoue s'il n'est pas défini) et n'est jamais journalisé.
+ * Les comptes ADMIN plateforme sont créés comme ailleurs — ils donnent accès aux données de tous
+ * les ateliers, à la suppression forcée de garage et à la RAZ, et n'ont pour seule protection en
+ * production que la robustesse de {@code SEED_PASSWORD}.
  *
  * Comptes disponibles (mot de passe : Test1234!) :
  *   - admin@monpetitatelier.fr          (ADMIN)
@@ -105,7 +106,16 @@ public class DataSeeder implements CommandLineRunner {
         return DEV_PASSWORD;
     }
 
+    /**
+     * {@code @Transactional} est indispensable ici : {@code seedData()} porte l'annotation mais
+     * l'appel ci-dessous est une auto-invocation, qui court-circuite le proxy Spring — le seeding
+     * tournait donc sans transaction et {@code entityManager.flush()} levait une
+     * TransactionRequiredException, laissant la base à moitié peuplée (et le démarrage suivant
+     * sautait le seeding, la base n'étant plus vide). Le passage par le proxy rend aussi
+     * l'insertion atomique : en cas d'échec, rien n'est écrit.
+     */
     @Override
+    @Transactional
     public void run(String... args) {
         if (userRepository.count() > 0) {
             log.info("Données de test déjà présentes, skip du seeding.");
@@ -195,10 +205,10 @@ public class DataSeeder implements CommandLineRunner {
         String password = resolveSeedPassword();
         String encodedPassword = passwordEncoder.encode(password);
 
-        // Comptes ADMIN plateforme : jamais en production. Le rôle ADMIN donne accès aux données
-        // de TOUS les ateliers — y compris les vrais — ainsi qu'à la suppression forcée de garage
-        // et à la RAZ. Un jeu de démonstration n'en a pas besoin.
-        User admin = isProd() ? null : userRepository.save(User.builder()
+        // Comptes ADMIN plateforme, créés aussi en production. Le rôle ADMIN donne accès aux
+        // données de TOUS les ateliers — y compris les vrais — à la suppression forcée de garage
+        // et à la RAZ : en production ils ne tiennent que par la robustesse de SEED_PASSWORD.
+        User admin = userRepository.save(User.builder()
                 .email("admin@monpetitatelier.fr")
                 .password(encodedPassword)
                 .firstName("Admin")
@@ -275,8 +285,8 @@ public class DataSeeder implements CommandLineRunner {
                 .enabled(true)
                 .build());
 
-        // Additional admin user — hors production également.
-        User adminTest = isProd() ? null : userRepository.save(User.builder()
+        // Second compte ADMIN, créé dans les mêmes conditions que le premier.
+        User adminTest = userRepository.save(User.builder()
                 .email("admin@test.com")
                 .password(encodedPassword)
                 .firstName("Admin")
@@ -329,7 +339,8 @@ public class DataSeeder implements CommandLineRunner {
                 .build());
 
         if (isProd()) {
-            log.info("  Utilisateurs créés : staff + clients de démonstration (mot de passe : SEED_PASSWORD)");
+            log.info("  Utilisateurs créés : 2 ADMIN + staff + clients de démonstration "
+                    + "(mot de passe : SEED_PASSWORD)");
         } else {
             log.info("  Utilisateurs créés : 5 staff + 3 clients (mot de passe : {})", password);
         }
@@ -1495,7 +1506,10 @@ public class DataSeeder implements CommandLineRunner {
 
         log.info("  Notifications créées : 18");
         log.info("=== Données de démonstration insérées avec succès ===");
-        if (!isProd()) {
+        if (isProd()) {
+            // Emails seulement : le mot de passe de production ne doit jamais être journalisé.
+            log.info("  Comptes ADMIN : admin@monpetitatelier.fr · admin@test.com");
+        } else {
             log.info("  Connexion : admin@monpetitatelier.fr / {}", DEV_PASSWORD);
             log.info("  Connexion : pierre.martin@monpetitatelier.fr / {}", DEV_PASSWORD);
             log.info("  Connexion : francois.dupont@monpetitatelier.fr / {}", DEV_PASSWORD);
