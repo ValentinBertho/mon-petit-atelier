@@ -222,6 +222,17 @@ mon-petit-atelier/
     la sidebar est déjà un overlay piloté par la bottom-nav
   - TESTS : `EncryptedStringConverterTest` (6 tests) — clé espacée, clé mal formée, non-double
     chiffrement, chiffré conservé intact sans clé, masquage à l'affichage
+  - FIX : `DataSeeder.run()` tournait hors transaction — `seedData()` porte `@Transactional` mais
+    l'appel était une auto-invocation, qui court-circuite le proxy Spring.
+    `entityManager.flush()` levait alors une `TransactionRequiredException` et le seeding s'arrêtait
+    en cours de route, laissant la base à moitié peuplée ; le démarrage suivant sautait le seeding
+    (`userRepository.count() > 0`) et l'application restait dans cet état. `run()` est désormais
+    annotée : l'insertion est atomique. La RAZ n'était pas concernée, `DatabaseResetService`
+    appelant `seedData()` via le bean proxifié
+  - CHANGE : Les deux comptes ADMIN plateforme sont créés **aussi en production** quand le seeding
+    est activé. En prod ils n'ont plus pour protection que la robustesse de `SEED_PASSWORD` — le
+    rôle ADMIN donne accès aux données de tous les ateliers, à la suppression forcée de garage et à
+    la RAZ. Le mot de passe n'est toujours pas journalisé ; seuls les e-mails le sont
 
 - **Seeder de démonstration réactivable en production (v0.50.0)** :
   - Le `DataSeeder` n'est plus interdit en prod (`@Profile("!prod")`) mais conditionné à
