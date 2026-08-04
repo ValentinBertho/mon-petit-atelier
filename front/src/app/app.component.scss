@@ -55,7 +55,88 @@ $sidebar-width: 252px;
   border-right: 1px solid var(--sidebar-border);
   transition:
     transform 280ms cubic-bezier(0.4, 0, 0.2, 1),
-    box-shadow 280ms cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow 280ms cubic-bezier(0.4, 0, 0.2, 1),
+    width 200ms cubic-bezier(0.4, 0, 0.2, 1),
+    min-width 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+// ---------------------------------------------------------------------------
+// Sidebar repliée — desktop uniquement. Sur mobile la sidebar est un overlay
+// plein écran : la replier n'aurait aucun intérêt et casserait le menu.
+// Les libellés sont masqués, les icônes restent centrées et le `title` de
+// chaque entrée sert d'infobulle.
+// ---------------------------------------------------------------------------
+$sidebar-width-collapsed: 68px;
+
+@media (min-width: 769px) {
+  .sidebar.collapsed {
+    width: $sidebar-width-collapsed;
+    min-width: $sidebar-width-collapsed;
+
+    .sidebar-brand {
+      justify-content: center;
+      padding: 14px 8px 12px;
+    }
+
+    .brand-logo-img { height: 38px; }
+
+    .brand-info { display: none; }
+
+    .sidebar-nav { padding: 10px 6px; }
+
+    // Les intitulés de section deviennent un simple filet séparateur
+    .nav-section-label {
+      height: 1px;
+      padding: 0;
+      margin: 12px 10px 8px;
+      background: var(--sidebar-border);
+      font-size: 0;
+      color: transparent;
+      overflow: hidden;
+    }
+
+    .nav-item {
+      justify-content: center;
+      gap: 0;
+      padding: 10px 0;
+
+      .nav-label { display: none; }
+
+      .nav-badge {
+        position: absolute;
+        top: 2px;
+        right: 8px;
+      }
+
+      &.active::before { left: -6px; }
+    }
+
+    .sidebar-support-btn {
+      justify-content: center;
+      gap: 0;
+      width: calc(100% - 12px);
+      margin: 4px 6px 0;
+      padding: 9px 0;
+
+      .nav-label { display: none; }
+    }
+
+    .sidebar-footer { padding: 10px 6px; }
+
+    .sidebar-user {
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 0;
+    }
+
+    .user-details { display: none; }
+
+    // Pas de survol possible sur une ligne réduite à l'avatar : on montre
+    // toujours le bouton de déconnexion.
+    .sidebar-logout-icon { opacity: 1; }
+
+    .sidebar-legal-links { display: none; }
+  }
 }
 
 // -- Brand ----------------------------------------------------------------
@@ -421,6 +502,38 @@ $sidebar-width: 252px;
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+// Repli/déploiement de la sidebar — desktop uniquement (masqué en <=768px, où la
+// sidebar est déjà un overlay piloté par la bottom-nav).
+.sidebar-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: none;
+  background: none;
+  color: var(--ink-3);
+  cursor: pointer;
+  border-radius: 8px;
+  flex-shrink: 0;
+  transition: background 140ms ease, color 140ms ease;
+
+  &:hover {
+    background: var(--paper-sunk);
+    color: var(--ink);
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
 }
 
 .mobile-menu-btn {
@@ -1080,6 +1193,9 @@ $sidebar-width: 252px;
 
   // Le hamburger est inutile : la bottom-nav a déjà le bouton "Menu"
   .mobile-menu-btn { display: none; }
+
+  // Le repli de sidebar n'a pas de sens en overlay plein écran
+  .sidebar-toggle-btn { display: none; }
 
   // Afficher le nom de l'appli dans la barre top
   .header-brand-mobile { display: block; }

@@ -71,4 +71,29 @@ public class Vehicle extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "garage_id", nullable = false)
     private Garage garage;
+
+    /**
+     * Une valeur encore préfixée "ENC:" signifie que le déchiffrement a échoué
+     * (FIELD_ENCRYPTION_KEY absente, mal formée ou changée). On renvoie null plutôt que le
+     * chiffré : il n'a aucun sens pour l'utilisateur et polluait listes, PDF et e-mails.
+     * Hibernate accède aux champs directement, la valeur en base reste intacte.
+     */
+    public String getRegistrationNumber() {
+        return EncryptedStringConverter.isCiphertext(registrationNumber) ? null : registrationNumber;
+    }
+
+    public String getVin() {
+        return EncryptedStringConverter.isCiphertext(vin) ? null : vin;
+    }
+
+    /** Libellé « Marque Modèle - AA-123-BB ». L'immatriculation est omise si elle est illisible. */
+    @Transient
+    public String getDisplayLabel() {
+        String label = ((brand != null ? brand : "") + " " + (model != null ? model : "")).trim();
+        String plate = getRegistrationNumber();
+        if (plate == null || plate.isBlank()) {
+            return label.isEmpty() ? null : label;
+        }
+        return label.isEmpty() ? plate : label + " - " + plate;
+    }
 }

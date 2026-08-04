@@ -284,7 +284,7 @@ public class ClientPortalController {
                         map.put("servicePrice", a.getService().getEstimatedPrice());
                     }
                     if (a.getVehicle() != null) {
-                        map.put("vehicleInfo", a.getVehicle().getBrand() + " " + a.getVehicle().getModel() + " - " + a.getVehicle().getRegistrationNumber());
+                        map.put("vehicleInfo", a.getVehicle().getDisplayLabel());
                     }
                     map.put("garageName", a.getGarage() != null ? a.getGarage().getName() : null);
                     return map;
@@ -308,7 +308,7 @@ public class ClientPortalController {
                     map.put("totalAmount", ro.getTotalAmount());
                     map.put("createdAt", ro.getCreatedAt());
                     if (ro.getVehicle() != null) {
-                        map.put("vehicleInfo", ro.getVehicle().getBrand() + " " + ro.getVehicle().getModel() + " - " + ro.getVehicle().getRegistrationNumber());
+                        map.put("vehicleInfo", ro.getVehicle().getDisplayLabel());
                     }
                     return map;
                 }).collect(Collectors.toList());
@@ -470,7 +470,7 @@ public class ClientPortalController {
         map.put("createdAt", quote.getCreatedAt());
 
         if (quote.getVehicle() != null) {
-            map.put("vehicleInfo", quote.getVehicle().getBrand() + " " + quote.getVehicle().getModel() + " - " + quote.getVehicle().getRegistrationNumber());
+            map.put("vehicleInfo", quote.getVehicle().getDisplayLabel());
         }
 
         if (quote.getGarage() != null) {
@@ -564,7 +564,7 @@ public class ClientPortalController {
         map.put("createdAt", order.getCreatedAt());
 
         if (order.getVehicle() != null) {
-            map.put("vehicleInfo", order.getVehicle().getBrand() + " " + order.getVehicle().getModel() + " - " + order.getVehicle().getRegistrationNumber());
+            map.put("vehicleInfo", order.getVehicle().getDisplayLabel());
         }
 
         if (order.getGarage() != null) {

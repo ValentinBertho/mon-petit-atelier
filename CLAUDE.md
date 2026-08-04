@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (août 2026 — v0.50.0 / frontend 1.50.0)
+### État actuel (août 2026 — v0.51.0 / frontend 1.51.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 057, le 047 est volontairement absent)
@@ -196,6 +196,32 @@ mon-petit-atelier/
   référence pièce, révision de devis, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Plaques « ENC: » à l'écran + sidebar repliable (v0.51.0 / frontend 1.51.0)** :
+  - FIX : Les écrans affichaient le chiffré brut à la place de la plaque
+    (« Citroën C3 Aircross - ENC:o35k+cLxT1XOr5Pv… ») sur le tableau de bord, la vue journée, les
+    listes, les PDF et les e-mails. `EncryptedStringConverter.setFieldKey` ne faisait pas de `trim`
+    sur `FIELD_ENCRYPTION_KEY` : un espace ou un `\n` résiduel (secret monté en fichier,
+    `--env-file`) faisait échouer le contrôle de longueur, désactivait le déchiffrement et laissait
+    remonter le `ENC:…`. La clé est désormais nettoyée et validée en `[0-9a-fA-F]{64}`, avec un log
+    d'erreur explicite mentionnant la longueur reçue
+  - FIX : `convertToDatabaseColumn` refuse de chiffrer une valeur déjà préfixée `ENC:`. Sans cette
+    garde, une entité relue sans clé puis sauvegardée repartait en double chiffrement, illisible
+    même après restauration de la clé
+  - FIX : Le chiffré n'atteint plus jamais l'UI. `Vehicle.getRegistrationNumber()`/`getVin()` et
+    `Garage.getIban()`/`getBic()` renvoient `null` quand la valeur est encore préfixée `ENC:`
+    (Hibernate accède aux champs directement — la valeur en base reste intacte). Nouveau
+    `Vehicle.getDisplayLabel()` (« Marque Modèle - AA-123-BB », plaque omise si illisible) utilisé
+    par les ~14 endroits qui construisaient ce libellé à la main
+  - NB : ces garde-fous empêchent l'affichage de garbage, mais une plaque chiffrée avec une clé
+    perdue reste irrécupérable. **Vérifier que `FIELD_ENCRYPTION_KEY` est bien la clé d'origine,
+    sans espace ni retour à la ligne**, sinon les valeurs concernées resteront vides
+  - UX : Sidebar repliable sur desktop (68 px, icônes seules) via un bouton dans la barre du haut,
+    état mémorisé en `localStorage` (`mpa.sidebarCollapsed`). Les intitulés de section deviennent
+    un filet séparateur, chaque entrée porte un `title` servant d'infobulle. Sans effet ≤768px, où
+    la sidebar est déjà un overlay piloté par la bottom-nav
+  - TESTS : `EncryptedStringConverterTest` (6 tests) — clé espacée, clé mal formée, non-double
+    chiffrement, chiffré conservé intact sans clé, masquage à l'affichage
 
 - **Seeder de démonstration réactivable en production (v0.50.0)** :
   - Le `DataSeeder` n'est plus interdit en prod (`@Profile("!prod")`) mais conditionné à

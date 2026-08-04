@@ -31,6 +31,8 @@ import { environment } from '../environments/environment';
   styleUrl: './app.component.scss'
 })
 export class AppComponent implements OnInit, OnDestroy {
+  private static readonly SIDEBAR_COLLAPSED_KEY = 'mpa.sidebarCollapsed';
+
   authService = inject(AuthService);
   moduleService = inject(ModuleService);
   private router = inject(Router);
@@ -44,6 +46,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   isOnline$ = this.connectivityService.isOnline$;
   mobileSidebarOpen = false;
+  sidebarCollapsed = localStorage.getItem(AppComponent.SIDEBAR_COLLAPSED_KEY) === 'true';
   commandPaletteOpen = false;
   userDropdownOpen = false;
   notificationPanelOpen = false;
@@ -144,6 +147,11 @@ export class AppComponent implements OnInit, OnDestroy {
 
   closeMobileSidebar(): void {
     this.mobileSidebarOpen = false;
+  }
+
+  toggleSidebarCollapse(): void {
+    this.sidebarCollapsed = !this.sidebarCollapsed;
+    localStorage.setItem(AppComponent.SIDEBAR_COLLAPSED_KEY, String(this.sidebarCollapsed));
   }
 
   toggleUserDropdown(): void {

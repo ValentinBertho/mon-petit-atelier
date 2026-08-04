@@ -92,9 +92,7 @@ public class DashboardController {
                         .description(ro.getDescription())
                         .clientFullName(ro.getClient() != null
                                 ? ro.getClient().getFirstName() + " " + ro.getClient().getLastName() : null)
-                        .vehicleInfo(ro.getVehicle() != null
-                                ? ro.getVehicle().getBrand() + " " + ro.getVehicle().getModel()
-                                        + " - " + ro.getVehicle().getRegistrationNumber() : null)
+                        .vehicleInfo(ro.getVehicle() != null ? ro.getVehicle().getDisplayLabel() : null)
                         .mechanicFullName(ro.getMechanic() != null
                                 ? ro.getMechanic().getFirstName() + " " + ro.getMechanic().getLastName() : null)
                         .createdAt(ro.getCreatedAt())
@@ -124,8 +122,7 @@ public class DashboardController {
                         ? appointment.getClient().getPhone()
                         : null)
                 .vehicleInfo(appointment.getVehicle() != null
-                        ? appointment.getVehicle().getBrand() + " " + appointment.getVehicle().getModel()
-                                + " - " + appointment.getVehicle().getRegistrationNumber()
+                        ? appointment.getVehicle().getDisplayLabel()
                         : null)
                 .serviceName(appointment.getService() != null
                         ? appointment.getService().getName()

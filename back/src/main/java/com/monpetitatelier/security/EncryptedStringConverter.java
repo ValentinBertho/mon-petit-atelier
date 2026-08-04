@@ -34,22 +34,40 @@ public class EncryptedStringConverter implements AttributeConverter<String, Stri
 
     @Value("${app.encryption.field-key:}")
     public void setFieldKey(String hex) {
-        if (hex == null || hex.isBlank()) {
+        // La clé arrive souvent d'un secret monté en fichier ou d'un `docker run --env-file` :
+        // un espace ou un retour à la ligne résiduel faisait échouer le contrôle de longueur et
+        // désactivait silencieusement le déchiffrement — les écrans affichaient alors le
+        // chiffré "ENC:..." à la place de la plaque ou du VIN.
+        String key = hex == null ? "" : hex.trim();
+        if (key.isBlank()) {
             log.warn("[SECURITY] FIELD_ENCRYPTION_KEY is not set — sensitive fields stored as plaintext.");
             keyBytes = null;
             return;
         }
-        if (hex.length() != 64) {
-            log.error("[SECURITY] FIELD_ENCRYPTION_KEY must be 64 hex chars (256 bits). Encryption disabled.");
+        if (!key.matches("[0-9a-fA-F]{64}")) {
+            log.error("[SECURITY] FIELD_ENCRYPTION_KEY must be exactly 64 hexadecimal chars (256 bits), "
+                    + "got {} char(s). Encryption disabled — already encrypted values will stay unreadable.",
+                    key.length());
             keyBytes = null;
             return;
         }
-        keyBytes = hexToBytes(hex);
+        keyBytes = hexToBytes(key);
+    }
+
+    /**
+     * True when the value is still an encrypted payload, i.e. decryption did not happen
+     * (key missing, malformed or rotated). Such a value must never reach the UI.
+     */
+    public static boolean isCiphertext(String value) {
+        return value != null && value.startsWith(PREFIX);
     }
 
     @Override
     public String convertToDatabaseColumn(String plaintext) {
         if (plaintext == null || keyBytes == null) return plaintext;
+        // Valeur déjà chiffrée : elle provient d'une lecture qui n'a pas pu être déchiffrée.
+        // La ré-chiffrer produirait un double chiffrement définitivement illisible.
+        if (isCiphertext(plaintext)) return plaintext;
         try {
             byte[] iv = new byte[IV_LENGTH];
             new SecureRandom().nextBytes(iv);

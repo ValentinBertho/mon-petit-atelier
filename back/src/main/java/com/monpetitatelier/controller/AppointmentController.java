@@ -346,8 +346,7 @@ public class AppointmentController {
                         ? appointment.getClient().getPhone()
                         : null)
                 .vehicleInfo(appointment.getVehicle() != null
-                        ? appointment.getVehicle().getBrand() + " " + appointment.getVehicle().getModel()
-                                + " - " + appointment.getVehicle().getRegistrationNumber()
+                        ? appointment.getVehicle().getDisplayLabel()
                         : null)
                 .serviceName(appointment.getService() != null
                         ? appointment.getService().getName()

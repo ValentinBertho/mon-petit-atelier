@@ -140,6 +140,19 @@ public class Garage extends BaseEntity {
     @Builder.Default
     private Set<Client> clients = new HashSet<>();
 
+    /**
+     * IBAN/BIC chiffrés au repos : si la valeur est encore préfixée "ENC:", le déchiffrement a
+     * échoué (FIELD_ENCRYPTION_KEY absente, mal formée ou changée). On ne renvoie jamais le
+     * chiffré, qui apparaîtrait tel quel sur les factures PDF et dans les paramètres.
+     */
+    public String getIban() {
+        return EncryptedStringConverter.isCiphertext(iban) ? null : iban;
+    }
+
+    public String getBic() {
+        return EncryptedStringConverter.isCiphertext(bic) ? null : bic;
+    }
+
     public List<java.math.BigDecimal> getAllowedTvaRatesList() {
         if (allowedTvaRates == null || allowedTvaRates.isBlank()) {
             return List.of();

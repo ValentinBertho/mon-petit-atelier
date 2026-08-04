@@ -500,8 +500,7 @@ public class PublicController {
                         : null)
                 .clientPhone(appointment.getClient() != null ? appointment.getClient().getPhone() : null)
                 .vehicleInfo(appointment.getVehicle() != null
-                        ? appointment.getVehicle().getBrand() + " " + appointment.getVehicle().getModel()
-                                + " - " + appointment.getVehicle().getRegistrationNumber()
+                        ? appointment.getVehicle().getDisplayLabel()
                         : null)
                 .serviceName(appointment.getService() != null ? appointment.getService().getName() : null)
                 .serviceDuration(appointment.getService() != null ? appointment.getService().getDurationMinutes() : null)
