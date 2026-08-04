@@ -58,7 +58,7 @@ public class NotificationController {
     public ResponseEntity<Void> markAsRead(
             @AuthenticationPrincipal UserPrincipal userPrincipal,
             @PathVariable UUID id) {
-        notificationService.markAsRead(id);
+        notificationService.markAsRead(id, userPrincipal.getId());
         return ResponseEntity.ok().build();
     }
 

@@ -29,6 +29,7 @@ public class DashboardService {
     private final RepairOrderRepository repairOrderRepository;
     private final QuoteRepository quoteRepository;
     private final InvoiceRepository invoiceRepository;
+    private final com.monpetitatelier.repository.InvoicePaymentRepository invoicePaymentRepository;
 
     public record DashboardStats(
             long todayAppointments,
@@ -121,23 +122,27 @@ public class DashboardService {
     );
 
     /**
-     * End-of-day cash closing: invoices fully paid on {@code date}, grouped by payment method.
-     * Credit notes are excluded (they are not cash-in). Useful for the daily till reconciliation.
+     * Récap caisse de fin de journée : les sommes réellement encaissées le jour {@code date},
+     * groupées par mode de règlement. Les avoirs sont exclus (un remboursement n'est pas une
+     * entrée de caisse).
+     *
+     * <p>Le calcul part du journal des règlements, pas du statut des factures. L'ancienne version
+     * ne comptait que les factures {@code PAID} et leur imputait le TTC entier sur le mode du
+     * dernier versement : un acompte de 700 € encaissé la semaine précédente était recompté le jour
+     * du solde, et un acompte encaissé sur une facture encore partiellement payée n'apparaissait
+     * nulle part. Le total affiché ne correspondait donc pas au tiroir-caisse.
      */
     public com.monpetitatelier.dto.response.CashClosingResponse getCashClosing(UUID garageId, LocalDate date) {
-        List<com.monpetitatelier.entity.Invoice> paid = invoiceRepository
-                .findByGarageIdAndStatusAndPaymentDate(garageId, com.monpetitatelier.entity.enums.InvoiceStatus.PAID, date)
-                .stream()
-                .filter(i -> i.getType() != com.monpetitatelier.entity.enums.InvoiceType.CREDIT_NOTE)
-                .toList();
+        List<com.monpetitatelier.entity.InvoicePayment> payments =
+                invoicePaymentRepository.findCashInByGarageAndDate(garageId, date);
 
         java.util.Map<String, BigDecimal> amountByMethod = new java.util.LinkedHashMap<>();
         java.util.Map<String, Integer> countByMethod = new java.util.LinkedHashMap<>();
         BigDecimal total = BigDecimal.ZERO;
 
-        for (com.monpetitatelier.entity.Invoice inv : paid) {
-            String method = inv.getPaymentMethod() != null ? inv.getPaymentMethod().name() : "AUTRE";
-            BigDecimal amount = inv.getTotalTtc() != null ? inv.getTotalTtc() : BigDecimal.ZERO;
+        for (com.monpetitatelier.entity.InvoicePayment p : payments) {
+            String method = p.getPaymentMethod() != null ? p.getPaymentMethod().name() : "AUTRE";
+            BigDecimal amount = p.getAmount() != null ? p.getAmount() : BigDecimal.ZERO;
             amountByMethod.merge(method, amount, BigDecimal::add);
             countByMethod.merge(method, 1, Integer::sum);
             total = total.add(amount);
@@ -156,7 +161,7 @@ public class DashboardService {
         return com.monpetitatelier.dto.response.CashClosingResponse.builder()
                 .date(date)
                 .total(total)
-                .count(paid.size())
+                .count(payments.size())
                 .byMethod(lines)
                 .build();
     }

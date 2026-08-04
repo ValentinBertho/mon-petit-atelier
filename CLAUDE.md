@@ -186,13 +186,94 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (juin 2026 — v0.47.0 / frontend 1.48.0)
+### État actuel (août 2026 — v0.50.0 / frontend 1.50.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- Migrations Liquibase appliquées (001 → 055, le 047 est volontairement absent)
+- Migrations Liquibase appliquées (001 → 057, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
+- **Préparation bêta ouverte** : vagues 0 et 1 du plan de mise en conformité livrées.
+  Vagues 2 et 3 restant à traiter (N+1 listes devis/factures, pagination véhicules, vue journée,
+  référence pièce, révision de devis, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Seeder de démonstration réactivable en production (v0.50.0)** :
+  - Le `DataSeeder` n'est plus interdit en prod (`@Profile("!prod")`) mais conditionné à
+    `app.features.seed-enabled` — `true` hors prod, `false` en prod. Permet de conserver un atelier
+    vitrine et des entités de test en production quand c'est un choix, sans qu'il apparaisse par
+    accident sur une base vierge
+  - En prod, seeding activé : le mot de passe vient de `SEED_PASSWORD` (démarrage en échec s'il
+    manque) et **les deux comptes ADMIN plateforme ne sont pas créés** — le rôle ADMIN donne accès
+    aux données de tous les ateliers, y compris les vrais, à la suppression forcée de garage et à
+    la RAZ. Le mot de passe n'est plus journalisé en prod
+  - Rappel de l'existant, inchangé : la RAZ (`POST /admin/reset-database`, gardée par
+    `APP_FEATURES_DB_RESET_ENABLED` + mot de passe de confirmation) ne supprime que les 3 garages
+    de démonstration et leurs dépendances, scopés par `garage_id` — les ateliers réels ne sont
+    jamais touchés. Toutes les dates du seed sont relatives à `LocalDate.now()`
+  - `DatabaseResetService` supprime explicitement `invoice_payments` (table ajoutée en vague 1)
+
+- **Vague 1 — vérité comptable et cohérence métier (v0.49.0 / frontend 1.50.0)** :
+  - COMPTA : Table `invoice_payments` (migration 056) — jusqu'ici `Invoice` ne portait qu'un seul
+    `paymentDate` et un seul `paymentMethod`, écrits par le versement qui soldait la facture. Une
+    facture réglée en plusieurs fois perdait le détail. La migration reprend l'historique existant
+    en deux passes (acomptes puis soldes), avec note « date estimée » quand la date exacte n'a
+    jamais été stockée
+  - COMPTA : Récap caisse recalculé depuis le journal des règlements. Il comptait le TTC entier de
+    chaque facture `PAID` sur le mode du **dernier** versement : une facture de 1 000 € réglée
+    700 € par virement puis 300 € en espèces affichait « 1 000 € ESPÈCES » le jour du solde, et
+    l'acompte n'apparaissait nulle part le jour où il était encaissé
+  - COMPTA : Export FEC — une écriture de banque par règlement, à sa date et son montant réels.
+    Aucune écriture n'était générée tant que la facture n'était pas intégralement `PAID`, puis le
+    TTC entier partait à la date du dernier versement
+  - COMPTA : « Marquer payée » passe par `settleInvoice`, qui enregistre le reste à payer comme un
+    règlement daté — ce flux, le plus courant, restait invisible de la comptabilité
+  - COMPTA : Saisie de la date d'encaissement (chèque ou virement reçu un autre jour) et échéancier
+    détaillé sur la fiche facture
+  - LÉGAL : Le médiateur de la consommation est exigé à la finalisation d'une facture, au même
+    titre que le SIRET. Le bloc du PDF étant conditionnel, une facture partait sans la mention
+    obligatoire (art. L616-1) sans que le garage en soit averti
+  - MÉTIER : Statut `NO_SHOW` sur les rendez-vous — le lapin était confondu avec une annulation
+    prévenue, empêchant de le mesurer et de repérer un client récidiviste. Marquage possible
+    uniquement après l'heure du créneau, sans notification au client
+  - MÉTIER : L'annulation depuis le portail client est refusée sur un RDV `IN_PROGRESS` (véhicule
+    déjà sur le pont) et soumise à un préavis paramétrable — `clientCancellationNoticeHours`,
+    24 h par défaut (migration 057). Aucun délai n'était appliqué
+  - MÉTIER : SIRET et horaires ne sont plus esquivables à l'onboarding. Sans SIRET la première
+    facture est bloquée au comptoir ; sans horaires le lien de réservation et le QR code
+    n'affichent aucun créneau. L'onboarding n'est plus marqué terminé si l'appel serveur échoue
+  - SEC : Contrôle de propriétaire sur `markAsRead` (seul contrôleur sans garde) ; durée du JWT
+    ramenée à 1 h pour s'aligner sur le cookie (8 h contre 1 h produisait des déconnexions
+    inexpliquées) ; purge des buckets expirés du rate limiter
+  - OPS : Sentry front n'est initialisé que si un DSN réel est fourni — un placeholder faisait
+    échouer l'init en laissant croire que le monitoring était actif. **DSN à renseigner dans
+    `environment.prod.ts` avant la bêta**
+  - TESTS : Premier filet de régression (26 tests) sur les parcours qui touchent à l'argent et aux
+    droits — règlements, transitions de facture, récap caisse, FEC, no-show, forçage du rôle à
+    l'inscription
+
+- **Vague 0 — prérequis bêta ouverte (v0.48.0 / frontend 1.49.0)** :
+  - SEC : `POST /auth/register` (route publique) forçait le rôle envoyé dans le body —
+    `{"role":"ADMIN"}` suffisait à obtenir un compte administrateur plateforme. Le rôle est
+    désormais forcé à `CLIENT` côté serveur et le champ a disparu du DTO et du modèle front
+  - SEC : `DataSeeder` n'était gardé que par `userRepository.count() > 0` : sur une base de
+    production vierge il créait 3 garages de démonstration et deux comptes ADMIN au mot de passe
+    public. Il est passé `@Profile("!prod")`. `DatabaseResetService` reçoit le seeder via un
+    `ObjectProvider` pour ne pas casser le contexte prod
+  - SEC : les clés VAPID avaient une valeur par défaut dans `application.yml` — clé privée donc
+    publiée dans Git, et contrôle de démarrage inopérant (le champ n'était jamais vide). Défauts
+    retirés, script `back/scripts/generate-vapid-keys.sh` ajouté. **Régénérer la paire et définir
+    `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` avant le prochain déploiement**
+  - SEC : `FIELD_ENCRYPTION_KEY` ne produisait qu'un `log.warn` en prod, alors qu'une clé absente
+    ou mal formée désactive silencieusement le chiffrement au repos (VIN, plaque, IBAN, BIC en
+    clair). Le démarrage en profil `prod` échoue désormais si la clé est absente ou n'est pas
+    exactement 64 caractères hexadécimaux
+  - MÉTIER : la réservation publique ignorait `garage.active` et le module `BOOKING`. Un atelier
+    désactivé par l'admin continuait d'encaisser des réservations ; un atelier `BOOKING` désactivé
+    créait des RDV que son propre agenda renvoyait en 403 — le client recevait pourtant sa
+    confirmation. `PublicController` valide maintenant les deux sur les 7 routes publiques
+    (`ModuleAccessInterceptor` ne peut pas les couvrir : elles sont adressées par slug, pas par
+    `garageId`). `GaragePublicResponse.bookingEnabled` permet au front de masquer le tunnel de
+    réservation et d'afficher un renvoi vers le téléphone de l'atelier
 
 - **Intégration SMS complète — 3 scénarios (v0.47.0 / frontend 1.48.0)** :
   - BACK : Logique SMS centralisée dans `SmsService` (`sendAppointmentConfirmation`, `sendAppointmentReminderJ1`, `sendVehicleReady`) — chaque scénario vérifie l'activation globale serveur (`SMS_ENABLED`/Twilio), le toggle dédié dans les paramètres d'automatisation du garage et la présence d'un numéro client

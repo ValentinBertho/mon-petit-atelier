@@ -3,6 +3,7 @@ package com.monpetitatelier.service;
 import com.monpetitatelier.config.DataSeeder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,7 +28,13 @@ import java.util.UUID;
 public class DatabaseResetService {
 
     private final JdbcTemplate jdbcTemplate;
-    private final DataSeeder dataSeeder;
+
+    /**
+     * Optionnel : le {@link DataSeeder} est annoté {@code @Profile("!prod")} et n'existe donc pas
+     * en production. Un {@code ObjectProvider} évite de casser le démarrage du contexte prod, où
+     * l'endpoint de reset est de toute façon désactivé.
+     */
+    private final ObjectProvider<DataSeeder> dataSeederProvider;
 
     /** Slugs des garages de démonstration créés par le DataSeeder. */
     private static final List<String> TEST_GARAGE_SLUGS = List.of(
@@ -57,6 +64,13 @@ public class DatabaseResetService {
                 UUID.class, TEST_GARAGE_SLUGS.toArray());
 
         deleteTestData(garageIds);
+
+        DataSeeder dataSeeder = dataSeederProvider.getIfAvailable();
+        if (dataSeeder == null) {
+            log.warn("=== RESET BDD : {} garage(s) de test supprimé(s). Pas de réinjection "
+                    + "(DataSeeder indisponible sur ce profil) ===", garageIds.size());
+            return;
+        }
 
         log.warn("=== RESET BDD : {} garage(s) de test supprimé(s), réinjection des données ===", garageIds.size());
         dataSeeder.seedData();
@@ -94,6 +108,9 @@ public class DatabaseResetService {
 
         // ── 4. Lignes de documents ─────────────────────────────────────────────
         deleteByParentGarage("invoice_lines", "invoice_id", "invoices", ids, in);
+        // La FK porte ON DELETE CASCADE, mais on reste explicite comme pour les autres tables
+        // filles : la RAZ ne doit pas dépendre d'un détail de schéma qui peut changer.
+        deleteByParentGarage("invoice_payments", "invoice_id", "invoices", ids, in);
         deleteByParentGarage("quote_lines", "quote_id", "quotes", ids, in);
         deleteByParentGarage("repair_order_lines", "repair_order_id", "repair_orders", ids, in);
         deleteByParentGarage("repair_order_template_lines", "template_id", "repair_order_templates", ids, in);

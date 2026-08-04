@@ -57,6 +57,12 @@ public class InvoiceResponse {
 
     private String paymentMethod;
 
+    /** Détail des encaissements (date, montant, mode) — une facture peut être réglée en plusieurs fois. */
+    private List<PaymentResponse> payments;
+
+    /** Reste à payer = TTC − somme des règlements. */
+    private BigDecimal remainingAmount;
+
     private List<InvoiceLineResponse> lines;
 
     private LocalDateTime createdAt;

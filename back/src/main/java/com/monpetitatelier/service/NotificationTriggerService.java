@@ -569,6 +569,7 @@ public class NotificationTriggerService {
             case IN_PROGRESS -> "En cours";
             case COMPLETED -> "Terminé";
             case CANCELLED -> "Annulé";
+            case NO_SHOW -> "Non présenté";
         };
     }
 }

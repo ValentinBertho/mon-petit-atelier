@@ -202,6 +202,28 @@ export class AppointmentListComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** Le créneau est passé et le client n'est jamais venu — distinct d'une annulation prévenue. */
+  isNoShowCandidate(apt: Appointment): boolean {
+    if (apt.status !== 'PENDING' && apt.status !== 'CONFIRMED') return false;
+    return !!apt.startTime && new Date(apt.startTime).getTime() < Date.now();
+  }
+
+  async markNoShow(id: string): Promise<void> {
+    if (!await this.confirmService.confirm(
+      'Marquer ce rendez-vous comme « non présenté » ? Le client ne sera pas notifié.')) return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.appointmentService.markNoShow(garageId, id).subscribe({
+      next: () => {
+        this.toastService.info('Rendez-vous marqué non présenté');
+        if (this.selectedAppointment?.id === id) this.selectedAppointment = null;
+        this.loadAppointments();
+      },
+      error: (err) => this.toastService.error(
+        err?.error?.message || 'Erreur lors du marquage')
+    });
+  }
+
   createRepairOrder(apt: Appointment, event: Event): void {
     event.stopPropagation();
     const garageId = this.authService.getGarageId();

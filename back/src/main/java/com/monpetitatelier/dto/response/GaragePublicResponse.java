@@ -37,4 +37,6 @@ public class GaragePublicResponse {
 
     /** Comma-separated certifications/badges displayed on the public page. */
     private String certifications;
+    /** False when the BOOKING module is disabled: the front must hide the booking funnel. */
+    private boolean bookingEnabled;
 }

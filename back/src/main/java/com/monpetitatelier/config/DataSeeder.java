@@ -6,7 +6,10 @@ import com.monpetitatelier.repository.*;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.core.env.Environment;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -23,7 +26,17 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Données de test pour le profil dev.
+ * Jeu de données de démonstration.
+ *
+ * <p>Activation par {@code app.features.seed-enabled}, à {@code true} hors production et à
+ * {@code false} en production : le seul garde-fou historique était {@code userRepository.count() > 0},
+ * qui ne protège pas une base de production vierge. L'opt-in explicite permet de conserver un jeu de
+ * démonstration en production quand c'est voulu, sans qu'il apparaisse par accident.
+ *
+ * <p>Deux différences en production, même seeding activé : le mot de passe vient de
+ * {@code app.seed.password} (le démarrage échoue s'il n'est pas défini) et les comptes ADMIN
+ * plateforme ne sont pas créés — ils donnent accès aux données de tous les ateliers, y compris les
+ * vrais.
  *
  * Comptes disponibles (mot de passe : Test1234!) :
  *   - admin@monpetitatelier.fr          (ADMIN)
@@ -43,6 +56,7 @@ import java.util.Map;
  */
 @Slf4j
 @Component
+@ConditionalOnProperty(name = "app.features.seed-enabled", havingValue = "true")
 @RequiredArgsConstructor
 public class DataSeeder implements CommandLineRunner {
 
@@ -63,7 +77,33 @@ public class DataSeeder implements CommandLineRunner {
     private final JdbcTemplate jdbcTemplate;
     private final EntityManager entityManager;
 
-    private static final String DEFAULT_PASSWORD = "Test1234!";
+    private static final String DEV_PASSWORD = "Test1234!";
+
+    private final Environment environment;
+
+    /** Mot de passe des comptes de démonstration. Obligatoire en production. */
+    @Value("${app.seed.password:}")
+    private String seedPassword;
+
+    private boolean isProd() {
+        return java.util.Arrays.asList(environment.getActiveProfiles()).contains("prod");
+    }
+
+    /**
+     * En production, le mot de passe doit être fourni explicitement : un jeu de démonstration
+     * accessible avec un mot de passe présent dans le dépôt vaut compte ouvert.
+     */
+    private String resolveSeedPassword() {
+        if (seedPassword != null && !seedPassword.isBlank()) {
+            return seedPassword;
+        }
+        if (isProd()) {
+            throw new IllegalStateException(
+                    "[SEED] app.features.seed-enabled=true en production sans app.seed.password. "
+                    + "Définissez SEED_PASSWORD, ou désactivez le seeding.");
+        }
+        return DEV_PASSWORD;
+    }
 
     @Override
     public void run(String... args) {
@@ -152,9 +192,13 @@ public class DataSeeder implements CommandLineRunner {
         log.info("  Garages créés : {}, {} et {}", garage1.getName(), garage2.getName(), cycleGarage.getName());
 
         // ── Utilisateurs ─────────────────────────────────────────
-        String encodedPassword = passwordEncoder.encode(DEFAULT_PASSWORD);
+        String password = resolveSeedPassword();
+        String encodedPassword = passwordEncoder.encode(password);
 
-        User admin = userRepository.save(User.builder()
+        // Comptes ADMIN plateforme : jamais en production. Le rôle ADMIN donne accès aux données
+        // de TOUS les ateliers — y compris les vrais — ainsi qu'à la suppression forcée de garage
+        // et à la RAZ. Un jeu de démonstration n'en a pas besoin.
+        User admin = isProd() ? null : userRepository.save(User.builder()
                 .email("admin@monpetitatelier.fr")
                 .password(encodedPassword)
                 .firstName("Admin")
@@ -231,8 +275,8 @@ public class DataSeeder implements CommandLineRunner {
                 .enabled(true)
                 .build());
 
-        // Additional admin user
-        User adminTest = userRepository.save(User.builder()
+        // Additional admin user — hors production également.
+        User adminTest = isProd() ? null : userRepository.save(User.builder()
                 .email("admin@test.com")
                 .password(encodedPassword)
                 .firstName("Admin")
@@ -284,7 +328,11 @@ public class DataSeeder implements CommandLineRunner {
                 .enabled(true)
                 .build());
 
-        log.info("  Utilisateurs créés : 5 staff + 3 clients (mot de passe : {})", DEFAULT_PASSWORD);
+        if (isProd()) {
+            log.info("  Utilisateurs créés : staff + clients de démonstration (mot de passe : SEED_PASSWORD)");
+        } else {
+            log.info("  Utilisateurs créés : 5 staff + 3 clients (mot de passe : {})", password);
+        }
 
         // ── Services Garage 1 ────────────────────────────────────
         GarageService sVidange1 = saveService(garage1, "Vidange + filtre", "Vidange huile moteur et remplacement filtre à huile", 45, "59.90");
@@ -1446,10 +1494,12 @@ public class DataSeeder implements CommandLineRunner {
                 .read(false).garage(garage2).user(owner2).build());
 
         log.info("  Notifications créées : 18");
-        log.info("=== Données de test insérées avec succès ===");
-        log.info("  Connexion : admin@monpetitatelier.fr / {}", DEFAULT_PASSWORD);
-        log.info("  Connexion : pierre.martin@monpetitatelier.fr / {}", DEFAULT_PASSWORD);
-        log.info("  Connexion : francois.dupont@monpetitatelier.fr / {}", DEFAULT_PASSWORD);
+        log.info("=== Données de démonstration insérées avec succès ===");
+        if (!isProd()) {
+            log.info("  Connexion : admin@monpetitatelier.fr / {}", DEV_PASSWORD);
+            log.info("  Connexion : pierre.martin@monpetitatelier.fr / {}", DEV_PASSWORD);
+            log.info("  Connexion : francois.dupont@monpetitatelier.fr / {}", DEV_PASSWORD);
+        }
     }
 
     // ── Helpers ──────────────────────────────────────────────────

@@ -188,12 +188,13 @@ public class InvoiceController {
                                                         @RequestParam InvoiceStatus status,
                                                         @RequestBody(required = false) InvoiceStatusUpdateRequest body) {
         Invoice invoice = invoiceService.updateInvoiceStatus(id, garageId, status);
-        if (status == InvoiceStatus.PAID && body != null) {
-            if (body.getPaymentMethod() != null) invoice.setPaymentMethod(body.getPaymentMethod());
-            if (body.getPaymentDate() != null) invoice.setPaymentDate(body.getPaymentDate());
-            else if (invoice.getPaymentDate() == null) {
-                invoice.setPaymentDate(java.time.LocalDate.now());
-            }
+        if (status == InvoiceStatus.PAID) {
+            // Solder via le service : le reste à payer est enregistré comme un règlement daté, sinon
+            // la facture n'apparaîtrait ni au récap caisse ni au journal de banque de l'export FEC.
+            invoice = invoiceService.settleInvoice(
+                    id, garageId,
+                    body != null && body.getPaymentMethod() != null ? body.getPaymentMethod().name() : null,
+                    body != null ? body.getPaymentDate() : null);
         }
         if (status == InvoiceStatus.PAID) {
             try {
@@ -210,7 +211,8 @@ public class InvoiceController {
     public ResponseEntity<InvoiceResponse> applyDeposit(@PathVariable UUID garageId,
                                                         @PathVariable UUID id,
                                                         @RequestBody DepositRequest req) {
-        Invoice invoice = invoiceService.applyDeposit(id, garageId, req.getDepositAmount(), req.getPaymentMethod());
+        Invoice invoice = invoiceService.applyDeposit(id, garageId, req.getDepositAmount(),
+                req.getPaymentMethod(), req.getPaymentDate());
         if (invoice.getStatus() == InvoiceStatus.PAID) {
             try {
                 notificationTriggerService.notifyInvoicePaid(invoice);
@@ -390,6 +392,23 @@ public class InvoiceController {
                 ? invoice.getInvoiceNumber()
                 : (invoice.getType() == InvoiceType.CREDIT_NOTE ? "Avoir brouillon" : "Brouillon");
 
+        List<com.monpetitatelier.dto.response.PaymentResponse> paymentResponses =
+                invoiceService.getPayments(invoice.getId()).stream()
+                        .map(p -> com.monpetitatelier.dto.response.PaymentResponse.builder()
+                                .id(p.getId())
+                                .amount(p.getAmount())
+                                .paymentDate(p.getPaymentDate())
+                                .paymentMethod(p.getPaymentMethod() != null ? p.getPaymentMethod().name() : null)
+                                .note(p.getNote())
+                                .build())
+                        .collect(Collectors.toList());
+
+        java.math.BigDecimal totalPaid = paymentResponses.stream()
+                .map(com.monpetitatelier.dto.response.PaymentResponse::getAmount)
+                .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+        java.math.BigDecimal remaining = (invoice.getTotalTtc() != null
+                ? invoice.getTotalTtc() : java.math.BigDecimal.ZERO).subtract(totalPaid);
+
         return InvoiceResponse.builder()
                 .id(invoice.getId())
                 .invoiceNumber(displayNumber)
@@ -421,6 +440,8 @@ public class InvoiceController {
                 .paymentDate(invoice.getPaymentDate())
                 .paymentMethod(invoice.getPaymentMethod() != null ? invoice.getPaymentMethod().name() : null)
                 .depositAmount(invoice.getDepositAmount())
+                .payments(paymentResponses)
+                .remainingAmount(remaining)
                 .creditNoteForInvoiceId(invoice.getCreditNoteForInvoice() != null ? invoice.getCreditNoteForInvoice().getId() : null)
                 .creditNoteForInvoiceNumber(invoice.getCreditNoteForInvoice() != null ? invoice.getCreditNoteForInvoice().getInvoiceNumber() : null)
                 .creditNoteId(creditNoteObj != null ? creditNoteObj.getId() : null)

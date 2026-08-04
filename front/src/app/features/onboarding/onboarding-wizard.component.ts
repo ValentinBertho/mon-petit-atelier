@@ -100,7 +100,18 @@ export class OnboardingWizardComponent implements OnInit {
   }
 
   next(): void {
-    if (this.step === 2) { this.saveGarageInfo(); return; }
+    if (this.step === 2) {
+      if (!this.step2Valid) {
+        this.toastService.error('Le nom de l\'atelier et le SIRET sont nécessaires pour émettre des factures.');
+        return;
+      }
+      this.saveGarageInfo();
+      return;
+    }
+    if (this.step === 4 && !this.step4Valid) {
+      this.toastService.error('Indiquez au moins un jour d\'ouverture, sinon aucun créneau ne sera réservable.');
+      return;
+    }
     if (this.step === 3) { this.saveServices(); return; }
     if (this.step === 4) { this.saveSchedule(); return; }
     if (this.step < this.totalSteps) this.step++;
@@ -108,7 +119,19 @@ export class OnboardingWizardComponent implements OnInit {
 
   prev(): void { if (this.step > 1) this.step--; }
 
-  skip(): void { if (this.step < this.totalSteps) this.step++; }
+  /**
+   * Étape 2 : le SIRET conditionne la facturation, le nom identifie l'atelier. Non esquivables —
+   * sans eux la première facture ne peut pas être finalisée, et l'atelier ne le découvrirait qu'au
+   * comptoir, client devant lui.
+   */
+  get step2Valid(): boolean {
+    return !!this.garageInfo.name?.trim() && !!this.garageInfo.siret?.trim();
+  }
+
+  /** Étape 4 : au moins un jour d'ouverture, sinon aucun créneau réservable. */
+  get step4Valid(): boolean {
+    return this.schedule.some(d => d.active && !!d.startTime && !!d.endTime);
+  }
 
   private saveGarageInfo(): void {
     const id = this.garageId;
@@ -162,7 +185,12 @@ export class OnboardingWizardComponent implements OnInit {
         this.toastService.success('Votre atelier est prêt !');
         this.router.navigate(['/dashboard']);
       },
-      error: () => { this.saving = false; this.router.navigate(['/dashboard']); }
+      error: () => {
+        // Ne pas naviguer : l'onboarding n'est pas enregistré comme terminé côté serveur, on
+        // laisse l'utilisateur réessayer plutôt que de le lâcher dans une app non configurée.
+        this.saving = false;
+        this.toastService.error('Impossible de finaliser la configuration. Réessayez.');
+      }
     });
   }
 

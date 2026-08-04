@@ -68,9 +68,16 @@ public class NotificationService {
     }
 
     @Transactional
-    public void markAsRead(UUID notificationId) {
+    /**
+     * @param userId propriétaire attendu — sans ce contrôle, tout utilisateur authentifié pouvait
+     *               marquer lue la notification de n'importe qui.
+     */
+    public void markAsRead(UUID notificationId, UUID userId) {
         Notification notification = notificationRepository.findById(notificationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Notification", "id", notificationId));
+        if (notification.getUser() == null || !notification.getUser().getId().equals(userId)) {
+            throw new ResourceNotFoundException("Notification", "id", notificationId);
+        }
         notification.setRead(true);
         notificationRepository.save(notification);
     }

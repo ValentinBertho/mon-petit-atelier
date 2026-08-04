@@ -245,6 +245,14 @@ public class AppointmentController {
         return ResponseEntity.ok(mapToResponse(appointment));
     }
 
+    @PatchMapping("/{id}/no-show")
+    @Transactional
+    public ResponseEntity<AppointmentResponse> markNoShow(@PathVariable UUID garageId,
+                                                          @PathVariable UUID id) {
+        Appointment appointment = appointmentService.markNoShow(id, garageId);
+        return ResponseEntity.ok(mapToResponse(appointment));
+    }
+
     @PatchMapping("/{id}/assign-mechanic")
     @Transactional
     public ResponseEntity<AppointmentResponse> assignMechanic(@PathVariable UUID garageId,

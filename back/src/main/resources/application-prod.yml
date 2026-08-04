@@ -18,6 +18,12 @@ betterstack:
   token: ${BETTERSTACK_TOKEN:}
 
 app:
+  features:
+    # Données de démonstration désactivées par défaut en production. Pour conserver un atelier
+    # vitrine en prod : APP_FEATURES_SEED_ENABLED=true + SEED_PASSWORD.
+    # Les comptes ADMIN plateforme ne sont jamais créés en production, même seeding activé.
+    seed-enabled: ${APP_FEATURES_SEED_ENABLED:false}
+
   # REQUIRED in production: set FRONTEND_URL to your Vercel deployment URL
   # e.g. https://mon-petit-atelier.vercel.app
   # Without this, password-reset and first-connection email links will be wrong.

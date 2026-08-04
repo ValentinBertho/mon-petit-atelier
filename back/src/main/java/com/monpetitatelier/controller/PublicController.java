@@ -7,8 +7,10 @@ import com.monpetitatelier.dto.request.ResendOtpRequest;
 import com.monpetitatelier.dto.response.*;
 import com.monpetitatelier.entity.*;
 import com.monpetitatelier.entity.enums.AppointmentStatus;
+import com.monpetitatelier.entity.enums.GarageModule;
 import com.monpetitatelier.entity.enums.UserRole;
 import com.monpetitatelier.entity.enums.WorkshopRequestStatus;
+import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.ClientRepository;
 import com.monpetitatelier.repository.SlotReservationRepository;
 import com.monpetitatelier.repository.UserRepository;
@@ -53,8 +55,36 @@ public class PublicController {
     private final AutomationSettingsService automationSettingsService;
     private final NotificationTriggerService notificationTriggerService;
     private final MagicLinkService magicLinkService;
+    private final GarageModuleService garageModuleService;
 
+    /**
+     * Résout un atelier par son slug et vérifie qu'il est toujours actif.
+     *
+     * <p>Un atelier désactivé par l'admin doit disparaître de l'espace public : sans ce contrôle,
+     * sa page vitrine et son tunnel de réservation restaient servis, et des clients continuaient
+     * de réserver chez un atelier fermé.
+     */
+    private Garage resolveActiveGarage(String slug) {
+        Garage garage = garageManagementService.getGarageBySlug(slug);
+        if (!garage.isActive()) {
+            throw new ResourceNotFoundException("Garage", "slug", slug);
+        }
+        return garage;
+    }
 
+    /**
+     * Idem, plus la vérification du module BOOKING.
+     *
+     * <p>{@code ModuleAccessInterceptor} ne peut pas couvrir ces routes : il extrait un
+     * {@code garageId} de l'URL, or les routes publiques sont adressées par slug. Sans ce contrôle,
+     * un atelier BOOKING désactivé continuait d'encaisser des réservations qu'il ne pouvait pas
+     * voir dans son agenda (403 côté back-office) — le client recevait pourtant sa confirmation.
+     */
+    private Garage resolveBookableGarage(String slug) {
+        Garage garage = resolveActiveGarage(slug);
+        garageModuleService.requireModule(garage.getId(), GarageModule.BOOKING);
+        return garage;
+    }
 
     @PostMapping("/workshop-requests")
     @Transactional
@@ -92,17 +122,22 @@ public class PublicController {
 
     @GetMapping("/garages/{slug}")
     public ResponseEntity<GaragePublicResponse> getGaragePublicPage(@PathVariable String slug) {
-        Garage garage = garageManagementService.getGarageBySlug(slug);
+        Garage garage = resolveActiveGarage(slug);
+        boolean bookingEnabled = garageModuleService.isModuleEnabled(garage.getId(), GarageModule.BOOKING);
 
         List<GarageServiceResponse> services = garage.getServices().stream()
                 .filter(GarageService::isActive)
                 .map(this::mapToServiceResponse)
                 .collect(Collectors.toList());
 
-        List<AvailabilityResponse> availabilities = garage.getAvailabilities().stream()
-                .filter(Availability::isActive)
-                .map(this::mapToAvailabilityResponse)
-                .collect(Collectors.toList());
+        // Module BOOKING désactivé : la vitrine reste consultable (adresse, horaires, prestations)
+        // mais on n'expose aucun créneau, pour que le front masque le tunnel de réservation.
+        List<AvailabilityResponse> availabilities = bookingEnabled
+                ? garage.getAvailabilities().stream()
+                        .filter(Availability::isActive)
+                        .map(this::mapToAvailabilityResponse)
+                        .collect(Collectors.toList())
+                : List.of();
 
         GaragePublicResponse response = GaragePublicResponse.builder()
                 .name(garage.getName())
@@ -117,6 +152,7 @@ public class PublicController {
                 .services(services)
                 .availabilities(availabilities)
                 .certifications(garage.getCertifications())
+                .bookingEnabled(bookingEnabled)
                 .build();
 
         return ResponseEntity.ok(response);
@@ -126,7 +162,7 @@ public class PublicController {
     public ResponseEntity<List<TimeSlotResponse>> getAvailableSlots(@PathVariable String slug,
                                                                      @RequestParam LocalDate date,
                                                                      @RequestParam UUID serviceId) {
-        Garage garage = garageManagementService.getGarageBySlug(slug);
+        Garage garage = resolveBookableGarage(slug);
         List<TimeSlotResponse> slots = appointmentService.getAvailableSlots(garage.getId(), date, serviceId)
                 .stream()
                 .map(ts -> TimeSlotResponse.builder()
@@ -148,7 +184,7 @@ public class PublicController {
             @RequestParam UUID serviceId,
             @RequestParam(defaultValue = "5") int maxResults) {
 
-        Garage garage = garageManagementService.getGarageBySlug(slug);
+        Garage garage = resolveBookableGarage(slug);
         List<NearestSlotResponse> nearest = appointmentService
                 .getNearestAvailableSlots(garage.getId(), requestedDate, serviceId, maxResults, 30)
                 .stream()
@@ -169,7 +205,7 @@ public class PublicController {
     @Transactional
     public ResponseEntity<HoldSlotResponse> holdSlot(@PathVariable String slug,
                                                       @Valid @RequestBody HoldSlotRequest request) {
-        Garage garage = garageManagementService.getGarageBySlug(slug);
+        Garage garage = resolveBookableGarage(slug);
         // Enrich the request with the garage name for the OTP email
         request.setGarageName(garage.getName());
         HoldSlotResponse response = slotReservationService.holdSlot(garage.getId(), request);
@@ -186,7 +222,7 @@ public class PublicController {
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
     public ResponseEntity<AppointmentResponse> confirmBooking(@PathVariable String slug,
                                                                @Valid @RequestBody ConfirmBookingRequest request) {
-        Garage garage = garageManagementService.getGarageBySlug(slug);
+        Garage garage = resolveBookableGarage(slug);
         log.info("[RDV] Confirmation réservation → garage={} session={}", garage.getId(), request.getSessionToken());
 
         // Verify OTP and mark reservation as confirmed
@@ -258,7 +294,7 @@ public class PublicController {
     @Transactional
     public ResponseEntity<Void> resendOtp(@PathVariable String slug,
                                            @Valid @RequestBody ResendOtpRequest request) {
-        Garage garage = garageManagementService.getGarageBySlug(slug);
+        Garage garage = resolveBookableGarage(slug);
         slotReservationService.resendOtp(request.getSessionToken(), garage.getName());
         return ResponseEntity.noContent().build();
     }
@@ -417,7 +453,7 @@ public class PublicController {
     @Transactional(readOnly = false)
     public ResponseEntity<Void> sendContactForm(@PathVariable String slug,
                                                 @RequestBody @Valid com.monpetitatelier.dto.request.ContactFormRequest request) {
-        Garage garage = garageManagementService.getGarageBySlug(slug);
+        Garage garage = resolveActiveGarage(slug);
         if (garage.getEmail() == null || garage.getEmail().isBlank()) {
             return ResponseEntity.ok().build();
         }

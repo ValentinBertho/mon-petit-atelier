@@ -220,7 +220,15 @@
                 {{ action.label }}
               </button>
             }
-            @if (selectedAppointment.status !== 'CANCELLED' && selectedAppointment.status !== 'COMPLETED') {
+            @if (isNoShowCandidate(selectedAppointment)) {
+              <button class="btn btn-sm btn-ghost rail-cta-btn"
+                (click)="markNoShow(selectedAppointment.id)"
+                title="Le client n'est pas venu et n'a pas prévenu">
+                Non présenté
+              </button>
+            }
+            @if (selectedAppointment.status !== 'CANCELLED' && selectedAppointment.status !== 'COMPLETED'
+                 && selectedAppointment.status !== 'NO_SHOW') {
               <button class="btn btn-sm btn-ghost rail-cta-btn" style="color:var(--danger)"
                 (click)="cancelAppointment(selectedAppointment.id)">
                 Annuler

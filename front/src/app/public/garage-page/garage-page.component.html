@@ -39,7 +39,9 @@
             <span class="gp-topbar-phone-text">{{ garage.phone }}</span>
           </a>
         }
-        <button class="btn btn-primary btn-sm" (click)="navigateToBooking()">Prendre rendez-vous</button>
+        @if (garage.bookingEnabled) {
+          <button class="btn btn-primary btn-sm" (click)="navigateToBooking()">Prendre rendez-vous</button>
+        }
       </div>
     </div>
   </header>
@@ -62,10 +64,19 @@
       @if (garage.description) {
         <p class="gp-hero-desc">{{ garage.description }}</p>
       }
-      <button class="btn btn-xl gp-hero-cta" (click)="navigateToBooking()">
-        Prendre rendez-vous en ligne
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-      </button>
+      @if (garage.bookingEnabled) {
+        <button class="btn btn-xl gp-hero-cta" (click)="navigateToBooking()">
+          Prendre rendez-vous en ligne
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      } @else {
+        <p class="gp-hero-desc">
+          La réservation en ligne n'est pas disponible pour cet atelier.
+          @if (garage.phone) {
+            Contactez-le au <a href="tel:{{ garage.phone }}">{{ garage.phone }}</a> pour prendre rendez-vous.
+          }
+        </p>
+      }
     </div>
   </section>
 
@@ -120,7 +131,9 @@
                   <span class="gp-service-price">{{ formatPrice(service.estimatedPrice) }}</span>
                 </div>
               </div>
-              <button class="btn btn-sm btn-primary" (click)="navigateToBooking()">Réserver</button>
+              @if (garage.bookingEnabled) {
+                <button class="btn btn-sm btn-primary" (click)="navigateToBooking()">Réserver</button>
+              }
             </div>
           }
         </div>
@@ -295,14 +308,21 @@
   <section class="gp-cta-section">
     <div class="gp-container gp-cta-inner">
       <div class="gp-cta-text">
-        <h2>Prêt à prendre rendez-vous ?</h2>
-        <p>Réservez votre créneau en quelques clics, disponible 24h/24.</p>
+        @if (garage.bookingEnabled) {
+          <h2>Prêt à prendre rendez-vous ?</h2>
+          <p>Réservez votre créneau en quelques clics, disponible 24h/24.</p>
+        } @else {
+          <h2>Contactez l'atelier</h2>
+          <p>La réservation en ligne n'est pas disponible pour cet atelier.</p>
+        }
       </div>
       <div class="gp-cta-actions">
-        <button class="btn btn-xl gp-cta-btn" (click)="navigateToBooking()">
-          Prendre rendez-vous
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-        </button>
+        @if (garage.bookingEnabled) {
+          <button class="btn btn-xl gp-cta-btn" (click)="navigateToBooking()">
+            Prendre rendez-vous
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        }
         <button class="btn btn-ghost btn-sm" (click)="shareGarage()">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>

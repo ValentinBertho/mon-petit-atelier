@@ -48,17 +48,20 @@ public class AuthController {
     private final UserDetailsService userDetailsService;
     private final GarageModuleService garageModuleService;
 
+    /**
+     * Public self-registration. The role is NEVER taken from the request body: this endpoint is
+     * unauthenticated, so honouring a caller-supplied role would let anyone mint an ADMIN account.
+     * Staff accounts are created by an admin (/admin/users) or by a garage owner (/mechanics).
+     */
     @PostMapping("/register")
     public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
-        UserRole role = UserRole.valueOf(request.getRole().toUpperCase());
-
         User user = authService.register(
                 request.getEmail(),
                 request.getPassword(),
                 request.getFirstName(),
                 request.getLastName(),
                 request.getPhone(),
-                role
+                UserRole.CLIENT
         );
 
         Map<String, String> tokens = authService.login(request.getEmail(), request.getPassword());

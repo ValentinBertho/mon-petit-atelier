@@ -37,6 +37,14 @@ public class AutomationSettings extends BaseEntity {
     @Builder.Default
     private boolean appointmentCancellationSuggestSlots = true;
 
+    /**
+     * Préavis minimal (en heures) pour qu'un client annule lui-même depuis le portail.
+     * 0 = annulation possible jusqu'au dernier moment.
+     */
+    @Column(name = "client_cancellation_notice_hours", nullable = false)
+    @Builder.Default
+    private int clientCancellationNoticeHours = 24;
+
     // ── Devis ─────────────────────────────────────────────────────────────────
     @Column(name = "quote_auto_send_on_creation", nullable = false)
     @Builder.Default

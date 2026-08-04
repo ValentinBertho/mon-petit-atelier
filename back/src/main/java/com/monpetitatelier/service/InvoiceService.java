@@ -3,12 +3,14 @@ package com.monpetitatelier.service;
 import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.Invoice;
 import com.monpetitatelier.entity.InvoiceLine;
+import com.monpetitatelier.entity.InvoicePayment;
 import com.monpetitatelier.entity.enums.InvoiceStatus;
 import com.monpetitatelier.entity.enums.InvoiceType;
 import com.monpetitatelier.entity.enums.PaymentMethod;
 import com.monpetitatelier.exception.BadRequestException;
 import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.GarageRepository;
+import com.monpetitatelier.repository.InvoicePaymentRepository;
 import com.monpetitatelier.repository.InvoiceRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -32,6 +34,7 @@ import java.util.stream.Collectors;
 public class InvoiceService {
 
     private final InvoiceRepository invoiceRepository;
+    private final InvoicePaymentRepository invoicePaymentRepository;
     private final GarageRepository garageRepository;
 
     @PersistenceContext
@@ -64,6 +67,14 @@ public class InvoiceService {
         Garage garage = invoice.getGarage();
         if (garage.getSiret() == null || garage.getSiret().isBlank()) {
             throw new BadRequestException("Votre numéro SIRET doit être renseigné dans les Paramètres du garage avant de finaliser une facture.");
+        }
+        // Mention obligatoire en B2C (art. L616-1 du Code de la consommation). Le bloc du PDF est
+        // conditionnel : sans ce contrôle, une facture partait simplement sans la mention, sans
+        // que le garage soit averti qu'elle était non conforme.
+        if (garage.getMediatorName() == null || garage.getMediatorName().isBlank()) {
+            throw new BadRequestException("Le médiateur de la consommation doit être renseigné dans "
+                    + "Paramètres > Médiateur avant de finaliser une facture (mention obligatoire, "
+                    + "art. L616-1 du Code de la consommation).");
         }
         String number = invoice.getType() == InvoiceType.CREDIT_NOTE
                 ? generateCreditNoteNumber(garageId)
@@ -139,35 +150,99 @@ public class InvoiceService {
         return invoiceRepository.findByClientId(clientId);
     }
 
+    /** Total déjà encaissé sur une facture, d'après le journal des règlements. */
+    public BigDecimal getTotalPaid(UUID invoiceId) {
+        return invoicePaymentRepository.findByInvoiceIdOrderByPaymentDateAscCreatedAtAsc(invoiceId).stream()
+                .map(InvoicePayment::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    public List<InvoicePayment> getPayments(UUID invoiceId) {
+        return invoicePaymentRepository.findByInvoiceIdOrderByPaymentDateAscCreatedAtAsc(invoiceId);
+    }
+
+    /**
+     * Enregistre un règlement (acompte ou solde) sur une facture émise.
+     *
+     * <p>Chaque versement crée une ligne dans {@code invoice_payments} avec sa date et son mode
+     * propres. Les champs {@code depositAmount}, {@code paymentDate} et {@code paymentMethod} de la
+     * facture restent alimentés — ils ne portent plus la vérité comptable, seulement le cumul et le
+     * dernier versement, pour l'affichage et la rétrocompatibilité.
+     *
+     * @param paymentDate date d'encaissement réelle ; {@code null} = aujourd'hui. Permet de saisir
+     *                    a posteriori un chèque reçu la veille sans fausser le récap caisse.
+     */
     @Transactional
-    public Invoice applyDeposit(UUID id, UUID garageId, BigDecimal depositAmount, String paymentMethod) {
+    public Invoice applyDeposit(UUID id, UUID garageId, BigDecimal depositAmount,
+                                String paymentMethod, LocalDate paymentDate) {
         Invoice invoice = getInvoiceById(id, garageId);
         if (depositAmount == null || depositAmount.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new BadRequestException("Le montant de l'acompte doit être supérieur à 0.");
+            throw new BadRequestException("Le montant du règlement doit être supérieur à 0.");
         }
         if (invoice.getStatus() != InvoiceStatus.ISSUED
                 && invoice.getStatus() != InvoiceStatus.OVERDUE
                 && invoice.getStatus() != InvoiceStatus.PARTIALLY_PAID) {
-            throw new IllegalStateException("Deposit only allowed on ISSUED, OVERDUE or PARTIALLY_PAID invoices");
+            throw new BadRequestException("Un règlement ne peut être enregistré que sur une facture émise, "
+                    + "en retard ou partiellement payée.");
         }
-        BigDecimal existing = invoice.getDepositAmount() != null ? invoice.getDepositAmount() : BigDecimal.ZERO;
+        LocalDate effectiveDate = paymentDate != null ? paymentDate : LocalDate.now();
+        if (effectiveDate.isAfter(LocalDate.now())) {
+            throw new BadRequestException("La date d'encaissement ne peut pas être dans le futur.");
+        }
+
+        BigDecimal existing = getTotalPaid(invoice.getId());
         BigDecimal newTotal = existing.add(depositAmount);
         if (invoice.getTotalTtc() != null && newTotal.compareTo(invoice.getTotalTtc()) > 0) {
             BigDecimal remaining = invoice.getTotalTtc().subtract(existing);
-            throw new BadRequestException("Le montant de l'acompte dépasse le reste à payer (" + remaining + " €).");
+            throw new BadRequestException("Le montant dépasse le reste à payer (" + remaining + " €).");
         }
+
+        PaymentMethod method = paymentMethod != null ? PaymentMethod.valueOf(paymentMethod) : null;
+        recordPayment(invoice, depositAmount, effectiveDate, method);
+
         invoice.setDepositAmount(newTotal);
-        if (newTotal.compareTo(invoice.getTotalTtc()) >= 0) {
+        invoice.setPaymentMethod(method);
+        invoice.setPaymentDate(effectiveDate);
+        if (invoice.getTotalTtc() != null && newTotal.compareTo(invoice.getTotalTtc()) >= 0) {
             invoice.setStatus(InvoiceStatus.PAID);
-            invoice.setPaymentMethod(paymentMethod != null ? PaymentMethod.valueOf(paymentMethod) : null);
-            invoice.setPaymentDate(LocalDate.now());
         } else {
             invoice.setStatus(InvoiceStatus.PARTIALLY_PAID);
         }
+
         Invoice saved = invoiceRepository.save(invoice);
-        log.info("[FACTURE] Acompte {} €→ {} total={} € status={} garage={}",
-                depositAmount, saved.getInvoiceNumber(), saved.getDepositAmount(), saved.getStatus(), garageId);
+        log.info("[FACTURE] Règlement {} € le {} ({}) → {} cumul={} € status={} garage={}",
+                depositAmount, effectiveDate, method, saved.getInvoiceNumber(), newTotal,
+                saved.getStatus(), garageId);
         return saved;
+    }
+
+    private void recordPayment(Invoice invoice, BigDecimal amount, LocalDate date, PaymentMethod method) {
+        invoicePaymentRepository.save(InvoicePayment.builder()
+                .invoice(invoice)
+                .amount(amount)
+                .paymentDate(date)
+                .paymentMethod(method)
+                .build());
+    }
+
+    /**
+     * Solde une facture d'un coup (bouton « Marquer payée »).
+     *
+     * <p>Enregistre le reste à payer comme un règlement, pour que la facture apparaisse au récap
+     * caisse et au journal de banque du FEC. Sans cela, tout le flux « marquer payée » — le plus
+     * courant — restait invisible de la comptabilité.
+     */
+    @Transactional
+    public Invoice settleInvoice(UUID id, UUID garageId, String paymentMethod, LocalDate paymentDate) {
+        Invoice invoice = getInvoiceById(id, garageId);
+        BigDecimal remaining = (invoice.getTotalTtc() != null ? invoice.getTotalTtc() : BigDecimal.ZERO)
+                .subtract(getTotalPaid(invoice.getId()));
+        if (remaining.compareTo(BigDecimal.ZERO) > 0) {
+            return applyDeposit(id, garageId, remaining, paymentMethod, paymentDate);
+        }
+        // Déjà intégralement réglée : on aligne seulement le statut.
+        invoice.setStatus(InvoiceStatus.PAID);
+        return invoiceRepository.save(invoice);
     }
 
     @Transactional
