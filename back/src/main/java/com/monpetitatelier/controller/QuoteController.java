@@ -361,8 +361,7 @@ public class QuoteController {
                         : null)
                 .vehicleId(quote.getVehicle() != null ? quote.getVehicle().getId() : null)
                 .vehicleInfo(quote.getVehicle() != null
-                        ? quote.getVehicle().getBrand() + " " + quote.getVehicle().getModel()
-                                + " - " + quote.getVehicle().getRegistrationNumber()
+                        ? quote.getVehicle().getDisplayLabel()
                         : null)
                 .repairOrderNumber(quote.getRepairOrder() != null ? quote.getRepairOrder().getOrderNumber() : null)
                 .repairOrderId(quote.getRepairOrder() != null ? quote.getRepairOrder().getId() : null)

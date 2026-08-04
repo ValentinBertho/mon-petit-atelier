@@ -94,7 +94,7 @@ public class InspectionReportService {
         }
 
         String vehicleInfo = ro.getVehicle() != null
-                ? ro.getVehicle().getBrand() + " " + ro.getVehicle().getModel() + " - " + ro.getVehicle().getRegistrationNumber()
+                ? ro.getVehicle().getDisplayLabel()
                 : "Véhicule inconnu";
 
         // Generate PDF
@@ -238,7 +238,7 @@ public class InspectionReportService {
                 : Collections.emptyList();
 
         String vehicleInfo = ro.getVehicle() != null
-                ? ro.getVehicle().getBrand() + " " + ro.getVehicle().getModel() + " - " + ro.getVehicle().getRegistrationNumber()
+                ? ro.getVehicle().getDisplayLabel()
                 : null;
 
         return InspectionReportResponse.builder()

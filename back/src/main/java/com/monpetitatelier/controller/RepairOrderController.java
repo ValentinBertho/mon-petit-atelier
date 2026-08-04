@@ -344,8 +344,7 @@ public class RepairOrderController {
                         : null)
                 .vehicleId(order.getVehicle() != null ? order.getVehicle().getId() : null)
                 .vehicleInfo(order.getVehicle() != null
-                        ? order.getVehicle().getBrand() + " " + order.getVehicle().getModel()
-                                + " - " + order.getVehicle().getRegistrationNumber()
+                        ? order.getVehicle().getDisplayLabel()
                         : null)
                 .mechanicId(order.getMechanic() != null ? order.getMechanic().getId() : null)
                 .mechanicFullName(order.getMechanic() != null

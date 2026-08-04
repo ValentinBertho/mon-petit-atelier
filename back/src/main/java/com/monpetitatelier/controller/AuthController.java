@@ -174,7 +174,7 @@ public class AuthController {
                     vehicleMap.put("model", v.getModel());
                     vehicleMap.put("year", v.getYear());
                     vehicleMap.put("fuelType", v.getFuelType());
-                    vehicleMap.put("display", v.getBrand() + " " + v.getModel() + " (" + v.getRegistrationNumber() + ")");
+                    vehicleMap.put("display", v.getDisplayLabel());
                     return vehicleMap;
                 })
                 .collect(java.util.stream.Collectors.toList());

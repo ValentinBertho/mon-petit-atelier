@@ -212,7 +212,7 @@ public class ClientController {
                 .totalAmount(ro.getTotalAmount())
                 .mileageAtEntry(ro.getMileageAtEntry())
                 .clientFullName(ro.getClient() != null ? ro.getClient().getFirstName() + " " + ro.getClient().getLastName() : null)
-                .vehicleInfo(ro.getVehicle() != null ? ro.getVehicle().getBrand() + " " + ro.getVehicle().getModel() + " - " + ro.getVehicle().getRegistrationNumber() : null)
+                .vehicleInfo(ro.getVehicle() != null ? ro.getVehicle().getDisplayLabel() : null)
                 .createdAt(ro.getCreatedAt())
                 .build();
     }
@@ -227,7 +227,7 @@ public class ClientController {
                 .totalTva(q.getTotalTva())
                 .totalTtc(q.getTotalTtc())
                 .clientFullName(q.getClient() != null ? q.getClient().getFirstName() + " " + q.getClient().getLastName() : null)
-                .vehicleInfo(q.getVehicle() != null ? q.getVehicle().getBrand() + " " + q.getVehicle().getModel() + " - " + q.getVehicle().getRegistrationNumber() : null)
+                .vehicleInfo(q.getVehicle() != null ? q.getVehicle().getDisplayLabel() : null)
                 .createdAt(q.getCreatedAt())
                 .build();
     }
