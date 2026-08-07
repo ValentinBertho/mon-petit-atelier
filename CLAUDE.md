@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (août 2026 — v0.51.0 / frontend 1.51.0)
+### État actuel (août 2026 — v0.52.0 / frontend 1.52.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 057, le 047 est volontairement absent)
@@ -196,6 +196,32 @@ mon-petit-atelier/
   référence pièce, révision de devis, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **PWA iOS : bande morte en bas d'écran + ouverture sur la connexion (frontend 1.52.0)** :
+  - FIX : En mode installé, `apple-mobile-web-app-status-bar-style: black-translucent` fait
+    dimensionner le viewport à (hauteur d'écran − barre de statut) tout en l'ancrant en haut de
+    l'écran. Les 44 pt du bas devenaient inatteignables : `position: fixed; bottom: 0` (bottom-nav)
+    s'arrêtait au-dessus du bord physique et une bande de fond restait visible sous la barre de
+    navigation, sur toutes les pages. Mesuré sur capture iPhone 1125×2436 : fond de bottom-nav
+    (#FBF7F1) de y=1986 à y=2303, puis 133 px (44 pt) de fond de page jusqu'en bas
+  - CHANGE : Passage à `apple-mobile-web-app-status-bar-style: default` — iOS pose la barre de
+    statut en bandeau système et donne à l'app un viewport correct qui descend jusqu'au bord bas
+    (l'indicateur home reste géré par `env(safe-area-inset-bottom)`). `env(safe-area-inset-top)`
+    passe à 0, donc l'en-tête mobile retrouve ses 50 px sans rembourrage sous la barre de statut :
+    ~44 pt de contenu utile gagnés. Aucune règle CSS à toucher, tout est déjà piloté par `env()`
+  - CHANGE : `theme-color` (meta + manifeste) passé de `#FF6B35` à `#FFFFFF` — c'est désormais la
+    couleur du bandeau de statut, alignée sur le fond de l'en-tête de l'app. `background_color` du
+    manifeste passé de `#f8fafc` (bleuté, hérité) à `#F4EFE7` (`--canvas`) pour l'écran de
+    lancement
+  - NB : iOS lit ces métadonnées au lancement de l'app installée. **Sur un iPhone où la PWA est
+    déjà sur l'écran d'accueil, retirer puis réinstaller le raccourci** si l'ancien comportement
+    persiste après mise à jour
+  - UX : En mode installé, la racine `/` n'affiche plus la landing marketing mais la page de
+    connexion (`landingGuard` + `PwaService.isStandalone`). En navigateur mobile ou desktop la
+    landing reste inchangée (référencement, prospects). `publicOnlyGuard` reste en place sur
+    `/inscription`
+  - `.public-layout` passe en `100dvh` (fallback `100vh`) : le bas des pages publiques n'est plus
+    masqué par la barre d'adresse mobile
 
 - **Plaques « ENC: » à l'écran + sidebar repliable (v0.51.0 / frontend 1.51.0)** :
   - FIX : Les écrans affichaient le chiffré brut à la place de la plaque

@@ -15,13 +15,19 @@
   <meta name="robots" content="index, follow">
 
   <!-- PWA -->
-  <meta name="theme-color" content="#FF6B35">
+  <!-- theme-color = fond de la barre de statut en mode installé (iOS/Android).
+       Aligné sur le fond de l'en-tête de l'app pour une jonction invisible. -->
+  <meta name="theme-color" content="#FFFFFF">
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="manifest" href="manifest.webmanifest">
 
   <!-- Apple (iOS) PWA -->
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <!-- "default" et non "black-translucent" : en mode installé, black-translucent
+       dimensionne le viewport à (hauteur d'écran - barre de statut) tout en
+       l'ancrant en haut de l'écran. La bande basse (44 pt) devient inatteignable :
+       le contenu et la bottom-nav s'arrêtent au-dessus du bord physique. -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Mon Atelier">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
   <link rel="apple-touch-icon" sizes="152x152" href="assets/icons/icon-152x152.png">
