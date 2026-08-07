@@ -1,5 +1,6 @@
-import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { PwaService } from '../../../core/services/pwa.service';
 
 @Component({
   selector: 'app-pwa-install-banner',
@@ -13,13 +14,14 @@ export class PwaInstallBannerComponent implements OnInit, OnDestroy {
   isIos = false;
   isStandalone = false;
 
+  private pwaService = inject(PwaService);
+
   private deferredPrompt: any = null;
   private readonly DISMISSED_KEY = 'pwa_install_dismissed';
   private readonly DISMISS_DURATION_MS = 7 * 24 * 60 * 60 * 1000; // 7 jours
 
   ngOnInit(): void {
-    this.isStandalone = window.matchMedia('(display-mode: standalone)').matches
-      || (navigator as any).standalone === true;
+    this.isStandalone = this.pwaService.isStandalone;
 
     if (this.isStandalone) return;
 

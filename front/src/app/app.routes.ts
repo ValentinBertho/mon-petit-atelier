@@ -5,9 +5,10 @@ import { adminGuard } from './core/guards/admin.guard';
 import { garageOwnerGuard } from './core/guards/garage-owner.guard';
 import { mechanicGuard } from './core/guards/mechanic.guard';
 import { publicOnlyGuard } from './core/guards/public-only.guard';
+import { landingGuard } from './core/guards/landing.guard';
 
 export const routes: Routes = [
-  { path: '', loadComponent: () => import('./public/landing/landing.component').then(m => m.LandingComponent), canActivate: [publicOnlyGuard] },
+  { path: '', loadComponent: () => import('./public/landing/landing.component').then(m => m.LandingComponent), canActivate: [landingGuard] },
   { path: 'inscription', loadComponent: () => import('./public/inscription/inscription.component').then(m => m.InscriptionComponent), canActivate: [publicOnlyGuard] },
   { path: 'cgu', loadComponent: () => import('./public/legal/cgu.component').then(m => m.CguComponent) },
   { path: 'demander-atelier', loadComponent: () => import('./public/request-workshop/request-workshop.component').then(m => m.RequestWorkshopComponent) },

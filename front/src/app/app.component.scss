@@ -32,7 +32,8 @@
 
 // Pages publiques (vitrine garage, portail client…) — scroll autonome
 .public-layout {
-  height: 100vh;
+  height: 100vh;   // fallback
+  height: 100dvh;  // exclut la barre d'adresse mobile
   overflow-y: auto;
   overscroll-behavior: auto;
   -webkit-overflow-scrolling: touch;
