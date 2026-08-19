@@ -40,6 +40,10 @@ app:
     # Un token valide 8 h derrière un cookie d'1 h produisait des déconnexions inexpliquées.
     expiration-ms: ${JWT_EXPIRATION_MS:3600000}    # 1h
     refresh-expiration-ms: 604800000 # 7j
+    # Session « voir en tant que » (admin). Volontairement plus court qu'une session normale et
+    # non renouvelable (aucun refresh token n'est émis) : une session d'observation oubliée doit
+    # se refermer d'elle-même. Le cookie jwt est aligné sur cette durée.
+    impersonation-expiration-ms: ${JWT_IMPERSONATION_EXPIRATION_MS:1800000}    # 30 min
   encryption:
     # AES-256 key for sensitive fields at rest (VIN, plate, IBAN, BIC).
     # Must be exactly 64 hex characters (256 bits). Generate with: openssl rand -hex 32

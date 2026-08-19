@@ -21,6 +21,13 @@ public class UserPrincipal implements UserDetails {
     private final Collection<? extends GrantedAuthority> authorities;
 
     /**
+     * E-mail de l'administrateur à l'origine d'une session « voir en tant que », {@code null} pour
+     * une session normale. Sert au bandeau du front, au journal d'audit et au garde-fou
+     * {@code ImpersonationGuardInterceptor}.
+     */
+    private final String impersonatedBy;
+
+    /**
      * Creates a UserPrincipal from a User entity.
      */
     public static UserPrincipal create(User user) {
@@ -32,8 +39,18 @@ public class UserPrincipal implements UserDetails {
                 user.getId(),
                 user.getEmail(),
                 user.getPassword(),
-                authorities
+                authorities,
+                null
         );
+    }
+
+    /** Copie du principal marquée comme usurpée par {@code actorEmail}. */
+    public UserPrincipal impersonatedBy(String actorEmail) {
+        return new UserPrincipal(id, email, password, authorities, actorEmail);
+    }
+
+    public boolean isImpersonated() {
+        return impersonatedBy != null;
     }
 
     @Override

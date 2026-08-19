@@ -47,6 +47,7 @@ public class AuthController {
     private final SseTokenService sseTokenService;
     private final UserDetailsService userDetailsService;
     private final GarageModuleService garageModuleService;
+    private final com.monpetitatelier.service.ImpersonationService impersonationService;
 
     /**
      * Public self-registration. The role is NEVER taken from the request body: this endpoint is
@@ -263,6 +264,55 @@ public class AuthController {
         writeAuthCookie(httpResponse, "jwt", "", "/api", 0);
 
         return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * Referme une session « voir en tant que » et rend la main à l'administrateur.
+     *
+     * <p>Ce chemin est sous {@code /auth/**}, qui échappe au filtre JWT : le jeton est donc lu à la
+     * main, comme pour {@code /logout}. Le jeton d'usurpation est révoqué au passage, pour qu'un
+     * exemplaire copié ailleurs ne survive pas à la fin de la session.
+     */
+    @PostMapping("/stop-impersonation")
+    public ResponseEntity<AuthResponse> stopImpersonation(HttpServletRequest request,
+                                                          HttpServletResponse httpResponse) {
+        String token = extractToken(request);
+        if (token == null || !jwtTokenProvider.isAccessToken(token)
+                || tokenBlacklistService.isBlacklisted(token)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        String actorEmail = jwtTokenProvider.getActorFromToken(token);
+        if (actorEmail == null) {
+            // Jeton de session normale : il n'y a rien à refermer.
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        }
+        String targetEmail = jwtTokenProvider.getUsernameFromToken(token);
+
+        AuthResponse response = impersonationService.stopImpersonation(actorEmail, targetEmail);
+        tokenBlacklistService.blacklistToken(token);
+
+        writeAuthCookie(httpResponse, "jwt", response.getToken(), "/api", 3600);
+        writeAuthCookie(httpResponse, "refresh_token", response.getRefreshToken(),
+                "/api/auth/refresh", 7L * 24 * 60 * 60);
+
+        return ResponseEntity.ok(response);
+    }
+
+    /** Jeton porté par l'en-tête Authorization, à défaut par le cookie httpOnly. */
+    private String extractToken(HttpServletRequest request) {
+        String authHeader = request.getHeader("Authorization");
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            return authHeader.substring(7);
+        }
+        if (request.getCookies() != null) {
+            for (Cookie cookie : request.getCookies()) {
+                if ("jwt".equals(cookie.getName()) && cookie.getValue() != null && !cookie.getValue().isBlank()) {
+                    return cookie.getValue();
+                }
+            }
+        }
+        return null;
     }
 
     @PostMapping("/set-password")

@@ -49,6 +49,29 @@ export class AuthService {
     return this.currentUserSubject.value;
   }
 
+  /** true quand la session courante est une observation « voir en tant que » ouverte par un admin. */
+  isImpersonating(): boolean {
+    return !!this.getCurrentUser()?.impersonatedBy;
+  }
+
+  /**
+   * Ouvre une session d'observation sur un utilisateur. Le jeton renvoyé remplace celui de l'admin :
+   * son propre jeton n'est volontairement pas conservé côté navigateur, c'est le serveur qui le
+   * ré-émet à la sortie après avoir revérifié ses droits.
+   */
+  impersonate(userId: string): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.apiUrl}/admin/impersonate/${userId}`, {}).pipe(
+      tap(response => this.storeAuth(response))
+    );
+  }
+
+  /** Referme l'observation et restaure la session administrateur. */
+  stopImpersonation(): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.apiUrl}/auth/stop-impersonation`, {}).pipe(
+      tap(response => this.storeAuth(response))
+    );
+  }
+
   getGarageId(): string | null {
     const user = this.getCurrentUser();
     if (!user?.garageId || user.garageId === 'undefined') {

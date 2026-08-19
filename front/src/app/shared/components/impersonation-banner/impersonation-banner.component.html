@@ -1,0 +1,15 @@
+@if (isImpersonating) {
+  <div class="imp-banner" role="alert">
+    <span class="imp-dot" aria-hidden="true"></span>
+    <span class="imp-text">
+      Vous observez <strong>{{ target?.firstName }} {{ target?.lastName }}</strong>
+      <span class="imp-email">{{ target?.email }}</span>
+    </span>
+    @if (remaining) {
+      <span class="imp-timer" title="Expiration automatique de la session">{{ remaining }}</span>
+    }
+    <button class="imp-exit" (click)="stop()" [disabled]="stopping" type="button">
+      {{ stopping ? 'Retour…' : 'Revenir à mon compte' }}
+    </button>
+  </div>
+}

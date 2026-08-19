@@ -2,7 +2,9 @@
   <span>⚠️ Hors ligne — vérifiez votre connexion internet</span>
 </div>
 
-<div class="app-layout" *ngIf="isLoggedIn && !isPublicRoute; else publicLayout">
+<app-impersonation-banner></app-impersonation-banner>
+
+<div class="app-layout" [class.has-impersonation]="isImpersonating" *ngIf="isLoggedIn && !isPublicRoute; else publicLayout">
 
   <!-- Mobile backdrop -->
   <div

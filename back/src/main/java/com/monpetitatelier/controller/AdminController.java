@@ -79,6 +79,7 @@ public class AdminController {
     private final com.monpetitatelier.service.AuditLogService auditLogService;
     private final GarageModuleService garageModuleService;
     private final com.monpetitatelier.service.GarageForceDeleteService garageForceDeleteService;
+    private final com.monpetitatelier.service.ImpersonationService impersonationService;
 
     @Value("${app.features.db-reset-enabled:false}")
     private boolean dbResetEnabled;
@@ -203,6 +204,45 @@ public class AdminController {
         user.setEnabled(!user.isEnabled());
         User saved = userRepository.save(user);
         return ResponseEntity.ok(mapUser(saved));
+    }
+
+    /**
+     * Ouvre une session « voir en tant que » sur un utilisateur, pour reproduire un bug tel qu'il
+     * le vit. Renvoie un jeton court et non renouvelable ; les envois vers le client et les
+     * suppressions restent bloqués pendant toute la session
+     * ({@code ImpersonationGuardInterceptor}), et chaque écriture est journalisée.
+     */
+    @PostMapping("/impersonate/{userId}")
+    public ResponseEntity<com.monpetitatelier.dto.response.AuthResponse> impersonate(
+            @PathVariable UUID userId,
+            @AuthenticationPrincipal UserDetails principal,
+            jakarta.servlet.http.HttpServletResponse httpResponse) {
+        User actor = authService.getCurrentUser(principal.getUsername());
+        com.monpetitatelier.dto.response.AuthResponse response = impersonationService.impersonate(userId, actor);
+
+        // Le cookie httpOnly doit suivre le jeton, sinon une requête envoyée sans en-tête
+        // Authorization repartirait sur l'ancienne session admin.
+        writeCookie(httpResponse, "jwt", response.getToken(), "/api",
+                impersonationService.getImpersonationTtlSeconds());
+        // Pendant l'observation, le navigateur ne conserve aucune donnée d'authentification admin :
+        // sans cela, un appel à /auth/refresh rendrait un jeton admin frais et l'on sortirait de la
+        // session sans que rien ne le trace.
+        writeCookie(httpResponse, "refresh_token", "", "/api/auth/refresh", 0);
+
+        return ResponseEntity.ok(response);
+    }
+
+    /** Cookie d'authentification durci — mêmes attributs que ceux posés par {@code AuthController}. */
+    private void writeCookie(jakarta.servlet.http.HttpServletResponse response, String name,
+                             String value, String path, long maxAgeSeconds) {
+        org.springframework.http.ResponseCookie cookie = org.springframework.http.ResponseCookie.from(name, value)
+                .httpOnly(true)
+                .secure(true)
+                .sameSite("Strict")
+                .path(path)
+                .maxAge(maxAgeSeconds)
+                .build();
+        response.addHeader(org.springframework.http.HttpHeaders.SET_COOKIE, cookie.toString());
     }
 
     @DeleteMapping("/users/{id}")

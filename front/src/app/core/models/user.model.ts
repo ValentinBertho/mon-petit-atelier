@@ -32,4 +32,8 @@ export interface AuthResponse {
   clientId: string;
   redirectUrl?: string;
   activeModules?: string[];
+  /** E-mail de l'admin qui observe ce compte — absent hors session « voir en tant que ». */
+  impersonatedBy?: string;
+  /** Expiration du jeton d'observation (epoch ms), pour le compte à rebours du bandeau. */
+  impersonationExpiresAt?: number;
 }

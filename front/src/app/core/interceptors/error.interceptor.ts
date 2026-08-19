@@ -44,7 +44,9 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
       }
 
       if (error.status === 403) {
-        toastService.error('Accès refusé.');
+        // Le garde-fou d'usurpation explique pourquoi l'action est bloquée — le message serveur
+        // est plus utile qu'un « Accès refusé » générique.
+        toastService.error(error.error?.message || 'Accès refusé.');
         return throwError(() => error);
       }
 

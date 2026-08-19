@@ -20,6 +20,12 @@
   font-weight: 500;
 }
 
+// Décalage quand le bandeau d'observation est affiché (le bandeau est en position fixed).
+.app-layout.has-impersonation {
+  padding-top: 39px;
+  height: calc(100dvh - 39px);
+}
+
 .app-layout {
   display: flex;
   height: 100dvh;
