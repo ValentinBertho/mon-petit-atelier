@@ -549,47 +549,6 @@
 }
 
 // ---------------------------------------------------------------------------
-// Reminders
-// ---------------------------------------------------------------------------
-.dash-reminders {
-  padding: 0;
-  overflow: hidden;
-
-  .dash-section-head {
-    border-bottom: 1px solid var(--line);
-    padding: 14px 16px 12px;
-  }
-}
-
-.reminder-list {
-  display: flex;
-  flex-direction: column;
-}
-
-.reminder-row {
-  padding: 10px 16px;
-  border-top: 1px solid var(--line);
-
-  &__body {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-  }
-
-  &__vehicle {
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--ink);
-    font-family: var(--font-mono);
-  }
-
-  &__client {
-    font-size: 0.75rem;
-    color: var(--ink-3);
-  }
-}
-
-// ---------------------------------------------------------------------------
 // Empty state
 // ---------------------------------------------------------------------------
 .dash-empty {

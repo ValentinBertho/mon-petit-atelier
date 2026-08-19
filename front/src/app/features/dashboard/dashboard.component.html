@@ -214,31 +214,6 @@
           </a>
         </div>
 
-        <!-- Rappels entretien -->
-        @if (reminders.length > 0) {
-          <div class="card dash-reminders">
-            <div class="dash-section-head">
-              <div>
-                <h2 class="dash-section-head__title">Relances entretien</h2>
-                <span class="dash-section-head__sub">{{ reminders.length }} véhicule{{ reminders.length > 1 ? 's' : '' }}</span>
-              </div>
-              <button class="btn btn-secondary btn-sm" (click)="dispatchReminders()" [disabled]="sendingReminders">
-                Envoyer tout
-              </button>
-            </div>
-            <div class="reminder-list">
-              @for (r of reminders; track r.recipient) {
-                <div class="reminder-row">
-                  <div class="reminder-row__body">
-                    <span class="reminder-row__vehicle">{{ r.title }}</span>
-                    <span class="reminder-row__client">{{ r.recipient }}</span>
-                  </div>
-                </div>
-              }
-            </div>
-          </div>
-        }
-
       </div>
     </div>
 

@@ -651,7 +651,8 @@ public class ClientPortalController {
     public ResponseEntity<Map<String, Object>> updateQuoteStatus(@AuthenticationPrincipal UserPrincipal principal,
                                                                   @PathVariable UUID id,
                                                                   @RequestParam String status,
-                                                                  @RequestBody(required = false) StatusUpdateRequest request) {
+                                                                  @RequestBody(required = false) StatusUpdateRequest request,
+                                                                  HttpServletRequest httpRequest) {
         Client client = getClientByUser(principal);
         Quote quote = quoteRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Quote", "id", id));
@@ -666,11 +667,20 @@ public class ClientPortalController {
             return ResponseEntity.badRequest().build();
         }
 
-        // Store signature if provided when accepting
-        if ("ACCEPTED".equals(status) && request != null
-                && request.getClientSignatureDataUrl() != null
-                && !request.getClientSignatureDataUrl().isBlank()) {
-            quote.setClientSignatureUrl(request.getClientSignatureDataUrl());
+        // Signature et preuve d'acceptation. Ce chemin — le portail — est le plus emprunté par les
+        // clients ; il n'enregistrait ni l'horodatage ni l'IP, contrairement au parcours magic-link
+        // (QuoteController), ce qui affaiblissait la valeur probante des devis signés en ligne.
+        if ("ACCEPTED".equals(status)) {
+            if (request != null && request.getClientSignatureDataUrl() != null
+                    && !request.getClientSignatureDataUrl().isBlank()) {
+                quote.setClientSignatureUrl(request.getClientSignatureDataUrl());
+            }
+            String forwarded = httpRequest.getHeader("X-Forwarded-For");
+            quote.setSignatureIp((forwarded != null && !forwarded.isBlank())
+                    ? forwarded.split(",")[0].trim()
+                    : httpRequest.getRemoteAddr());
+            quote.setSignatureUserAgent(httpRequest.getHeader("User-Agent"));
+            quote.setSignedAt(java.time.LocalDateTime.now());
         }
 
         quote.setStatus(QuoteStatus.valueOf(status));

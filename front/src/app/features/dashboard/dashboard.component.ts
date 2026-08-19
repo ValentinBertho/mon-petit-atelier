@@ -10,7 +10,6 @@ import { VehicleService } from '../../core/services/vehicle.service';
 import { AppointmentService } from '../../core/services/appointment.service';
 import { DashboardStats } from '../../core/models/dashboard.model';
 import { AuthResponse } from '../../core/models/user.model';
-import { ReminderItem, ReminderService } from '../../core/services/reminder.service';
 import { SpinnerComponent, EmptyStateComponent, BadgeComponent } from '../../shared/components';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -27,7 +26,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private authService = inject(AuthService);
   private garageService = inject(GarageService);
   moduleService = inject(ModuleService);
-  private reminderService = inject(ReminderService);
   private appointmentService = inject(AppointmentService);
   private vehicleService = inject(VehicleService);
   private router = inject(Router);
@@ -39,8 +37,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
   loading = true;
   error = '';
   currentUser: AuthResponse | null = null;
-  reminders: ReminderItem[] = [];
-  sendingReminders = false;
 
   // Accueil rapide
   quickOROpen = false;
@@ -82,7 +78,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
         this.stats = data;
         this.loading = false;
         this.loadDayOverview();
-        this.loadReminderPreview();
       },
       error: () => {
         this.error = 'Impossible de charger le tableau de bord';
@@ -100,24 +95,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     });
   }
 
-  loadReminderPreview(): void {
-    const garageId = this.authService.getGarageId();
-    if (!garageId) return;
-    this.reminderService.preview(garageId).pipe(takeUntil(this.destroy$)).subscribe({
-      next: (items) => this.reminders = items.slice(0, 6),
-      error: () => this.reminders = []
-    });
-  }
 
-  dispatchReminders(): void {
-    const garageId = this.authService.getGarageId();
-    if (!garageId) return;
-    this.sendingReminders = true;
-    this.reminderService.dispatch(garageId).pipe(takeUntil(this.destroy$)).subscribe({
-      next: () => { this.sendingReminders = false; this.loadReminderPreview(); },
-      error: () => this.sendingReminders = false
-    });
-  }
 
   // ── KPI getters ──────────────────────────────────────────────────────────
 

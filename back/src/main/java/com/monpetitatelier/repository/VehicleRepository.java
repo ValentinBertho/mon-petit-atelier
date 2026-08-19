@@ -32,13 +32,20 @@ public interface VehicleRepository extends JpaRepository<Vehicle, UUID> {
     @Query("SELECT v FROM Vehicle v WHERE v.garage.id = :garageId AND v.archived = true ORDER BY v.archivedAt DESC")
     List<Vehicle> findArchivedByGarageId(@Param("garageId") UUID garageId);
 
-    /** Vehicles with MOT date exactly on the target date (for CT reminder). */
-    @Query("SELECT v FROM Vehicle v WHERE v.archived = false AND v.nextMotDate = :targetDate AND v.client IS NOT NULL")
-    List<Vehicle> findByNextMotDate(@Param("targetDate") LocalDate targetDate);
+    /**
+     * Véhicules dont le CT tombe dans la fenêtre [from, to] (rappel CT).
+     *
+     * <p>Les variantes en égalité stricte de date qui existaient ici ne voyaient un véhicule que le
+     * jour exact « échéance − daysBefore » : une échéance saisie à 20 jours avec un réglage à 30
+     * n'était jamais rencontrée et ne déclenchait aucun rappel. L'idempotence est assurée par
+     * {@code ReminderDedupService}, clé sur la date d'échéance.
+     */
+    @Query("SELECT v FROM Vehicle v WHERE v.archived = false AND v.nextMotDate BETWEEN :from AND :to AND v.client IS NOT NULL")
+    List<Vehicle> findByNextMotDateBetween(@Param("from") LocalDate from, @Param("to") LocalDate to);
 
-    /** Vehicles with next service date exactly on the target date (for maintenance reminder). */
-    @Query("SELECT v FROM Vehicle v WHERE v.archived = false AND v.nextServiceDate = :targetDate AND v.client IS NOT NULL")
-    List<Vehicle> findByNextServiceDate(@Param("targetDate") LocalDate targetDate);
+    /** Véhicules dont la révision tombe dans la fenêtre [from, to] (rappel entretien). */
+    @Query("SELECT v FROM Vehicle v WHERE v.archived = false AND v.nextServiceDate BETWEEN :from AND :to AND v.client IS NOT NULL")
+    List<Vehicle> findByNextServiceDateBetween(@Param("from") LocalDate from, @Param("to") LocalDate to);
 
     /** Count vehicles for a garage with CT due within the next [from, to] range. */
     @Query("SELECT COUNT(v) FROM Vehicle v WHERE v.garage.id = :garageId AND v.archived = false AND v.nextMotDate BETWEEN :from AND :to")

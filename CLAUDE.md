@@ -186,16 +186,63 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (août 2026 — v0.52.0 / frontend 1.52.0)
+### État actuel (août 2026 — v0.53.0 / frontend 1.53.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- Migrations Liquibase appliquées (001 → 057, le 047 est volontairement absent)
+- Migrations Liquibase appliquées (001 → 058, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
-- **Préparation bêta ouverte** : vagues 0 et 1 du plan de mise en conformité livrées.
-  Vagues 2 et 3 restant à traiter (N+1 listes devis/factures, pagination véhicules, vue journée,
+- **Préparation bêta ouverte** : vagues 0 et 1 livrées, plus les correctifs bloquants issus de
+  l'audit produit (`docs/08-AUDIT-PRODUIT-UX-METIER.md`). Reste à traiter avant ouverture :
+  renseigner `sentryDsn` dans `environment.prod.ts`, régénérer la paire VAPID
+- Vagues 2 et 3 toujours à traiter (N+1 listes devis/factures, pagination véhicules, vue journée,
   référence pièce, révision de devis, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Correctifs bloquants avant bêta ouverte (v0.53.0 / frontend 1.53.0)** :
+  - BLOQUANT : **Collision de numéros dès le 2ᵉ garage.** `quotes.quote_number` et
+    `repair_orders.order_number` portaient une contrainte UNIQUE **globale** (migration 001) alors
+    que les séquences sont scopées `(garage_id, date_key)` et repartent à 1 chaque jour pour chaque
+    atelier. Deux garages créant leur premier devis le même jour obtenaient tous les deux
+    `DEV-YYYYMMDD-0001`, et le second partait en 409. Le cas était déjà connu et corrigé pour les
+    factures (migration 044) sans être étendu aux devis ni aux OR. Migration 058 : index uniques
+    partiels `(numéro, garage_id)`. Le `unique = true` des `@Column` concernées est retiré — il
+    décrivait une contrainte qui n'existe plus (`ddl-auto: none`, sans effet à l'exécution, mais
+    trompeur à la lecture)
+  - RGPD : **La désinscription e-mail n'était ni proposée ni honorée.**
+    `EmailService.buildUnsubscribeLink` existait mais n'était appelé nulle part : aucun e-mail ne
+    portait de lien de désinscription. Et `canEmailClient()` n'était utilisé que par
+    `NotificationTriggerService` — le `ReminderScheduler` appelait `EmailService` en direct pour les
+    relances d'impayés J+3/7/14/30, les rappels CT, les rappels de révision, la relance de devis J+2
+    et le rappel RDV H-2. Un client passé par `/public/unsubscribe` (qui répond « Vous avez bien été
+    désabonné ») continuait donc de recevoir ces cinq familles d'e-mails. Les cinq envois passent
+    désormais par `canEmailClient` et portent le lien de désinscription, injecté dans le pied du
+    gabarit via un placeholder `{{unsubscribe}}`. Les envois contractuels (facture émise, RDV
+    confirmé, véhicule prêt) n'en portent pas — le placeholder est retiré centralement dans
+    `sendEmailWithAttachment`, donc aucun jeton ne peut fuir dans un e-mail ni dans `email_queue`
+  - FIX : **Rappels CT et révision qui ne partaient jamais.** `sendMotReminders` et
+    `sendMaintenanceReminders` bouclaient sur 1 à 31 jours en **égalité stricte de date**
+    (`findByNextMotDate(today + daysLeft)` + `if (daysBefore != daysLeft) continue`). Un véhicule
+    dont l'échéance était saisie à moins de jours que le préavis configuré — le cas courant quand on
+    la renseigne à la clôture d'un OR — n'était jamais rencontré. Passage à une fenêtre
+    `BETWEEN today AND today + 90 j` filtrée par le préavis de chaque garage, avec clé d'idempotence
+    ancrée sur la **date d'échéance** (`MOT_2027-03-15`) et non sur les jours restants : un rappel
+    par véhicule et par échéance, un nouveau cycle dès que le garage repositionne la date.
+    **NB : au premier passage après déploiement, les véhicules à échéance proche jamais relancés
+    reçoivent leur rappel en une fois — c'est le rattrapage attendu**
+  - SUPPR : `ReminderService` / `ReminderController` et le bouton « Envoyer tout » du tableau de
+    bord. Ce vestige MVP dupliquait `ReminderScheduler` **sans** `ReminderDedupService` (double
+    envoi possible), appelait `emailService.sendEmail` en direct — donc contournait `emailOptOut` —
+    et envoyait du HTML brut `<p>message</p>`. Le service front et le SCSS orphelin sont retirés
+  - LÉGAL : `signedAt` / `signatureIp` / `signatureUserAgent` sont désormais enregistrés à
+    l'acceptation d'un devis **depuis le portail client** (`ClientPortalController`). Seul le
+    parcours magic-link (`QuoteController`) les capturait, alors que le portail est le chemin le
+    plus emprunté : les devis signés en ligne avaient une valeur probante moindre
+  - DOC : Le commentaire de `application-prod.yml` affirmait que les comptes ADMIN plateforme ne
+    sont jamais créés en production. C'est faux depuis la v0.51 : seeding activé, ils le sont aussi
+    en prod. Le commentaire dit maintenant ce que le code fait, et rappelle la portée du rôle ADMIN
+  - TESTS : `DueDateReminderSchedulerTest` (6 tests) — échéance plus proche que le préavis, échéance
+    au-delà, respect de `emailOptOut`, clé d'idempotence ancrée sur la date d'échéance
 
 - **PWA iOS : bande morte en bas d'écran + ouverture sur la connexion (frontend 1.52.0)** :
   - FIX : En mode installé, `apple-mobile-web-app-status-bar-style: black-translucent` fait

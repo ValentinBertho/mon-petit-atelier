@@ -1,0 +1,35 @@
+databaseChangeLog:
+  - changeSet:
+      id: 058-fix-quote-number-unique-per-garage
+      author: system
+      comment: >
+        Les numéros de devis sont uniques par garage, pas globalement. Les séquences
+        (quote_sequences) sont scopées (garage_id, date_key) et repartent à 1 chaque jour pour
+        chaque garage : deux ateliers créant leur premier devis le même jour obtiennent tous les
+        deux DEV-YYYYMMDD-0001 et le second se heurte à la contrainte unique globale posée en
+        migration 001. Même correctif que la migration 044 pour les factures, qui n'avait pas été
+        étendu aux devis ni aux OR.
+      changes:
+        - dropUniqueConstraint:
+            tableName: quotes
+            constraintName: quotes_quote_number_key
+        - sql:
+            sql: >
+              CREATE UNIQUE INDEX quotes_quote_number_garage_uniq
+              ON quotes (quote_number, garage_id);
+
+  - changeSet:
+      id: 058-fix-order-number-unique-per-garage
+      author: system
+      comment: >
+        Idem pour les ordres de réparation : repair_order_sequences est scopé
+        (garage_id, date_key) et produit OR-YYYYMMDD-0001 pour chaque garage chaque jour, contre
+        une contrainte unique globale.
+      changes:
+        - dropUniqueConstraint:
+            tableName: repair_orders
+            constraintName: repair_orders_order_number_key
+        - sql:
+            sql: >
+              CREATE UNIQUE INDEX repair_orders_order_number_garage_uniq
+              ON repair_orders (order_number, garage_id);

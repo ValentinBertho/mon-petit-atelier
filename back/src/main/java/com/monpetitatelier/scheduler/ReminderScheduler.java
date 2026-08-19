@@ -105,7 +105,7 @@ public class ReminderScheduler {
             try {
                 AutomationSettings settings = getSettings(a.getGarage().getId());
                 if (!settings.isAppointmentReminderH2()) continue;
-                if (a.getClient() == null || a.getClient().getEmail() == null) continue;
+                if (a.getClient() == null || !emailService.canEmailClient(a.getClient())) continue;
                 if (!reminderDedupService.tryReserve("RDV_H2", "APPOINTMENT", a.getId())) continue;
 
                 String cancelLink = magicLinkService.createMagicLink(
@@ -118,7 +118,8 @@ public class ReminderScheduler {
                 emailService.sendAppointmentReminderH2Email(
                         a.getClient().getEmail(),
                         a.getClient().getFirstName() != null ? a.getClient().getFirstName() : "Client",
-                        a.getGarage().getName(), date, service, cancelLink, phone);
+                        a.getGarage().getName(), date, service, cancelLink, phone,
+                        emailService.buildUnsubscribeLink(a.getClient(), appProperties().getUrl()));
             } catch (Exception e) {
                 log.error("Failed H-2 reminder for appointment={}", a.getId(), e);
             }
@@ -157,7 +158,7 @@ public class ReminderScheduler {
         List<Quote> quotes = quoteRepository.findSentOn(sentOn);
         for (Quote q : quotes) {
             try {
-                if (q.getClient() == null || q.getClient().getEmail() == null) continue;
+                if (q.getClient() == null || !emailService.canEmailClient(q.getClient())) continue;
                 AutomationSettings settings = getSettings(q.getGarage().getId());
                 if (!settings.isQuoteFollowupJ2()) continue;
                 if (!reminderDedupService.tryReserve("QUOTE_FOLLOWUP_J2", "QUOTE", q.getId())) continue;
@@ -172,7 +173,8 @@ public class ReminderScheduler {
                         q.getClient().getEmail(),
                         q.getClient().getFirstName() != null ? q.getClient().getFirstName() : "Client",
                         q.getGarage().getName(),
-                        q.getQuoteNumber(), totalTtc, validUntil, signLink, 2);
+                        q.getQuoteNumber(), totalTtc, validUntil, signLink, 2,
+                        emailService.buildUnsubscribeLink(q.getClient(), appProperties().getUrl()));
             } catch (Exception e) {
                 log.error("Failed quote followup J+2 for quote={}", q.getId(), e);
             }
@@ -189,7 +191,7 @@ public class ReminderScheduler {
             List<Invoice> invoices = invoiceRepository.findUnpaidSentOn(sentOn);
             for (Invoice inv : invoices) {
                 try {
-                    if (inv.getClient() == null || inv.getClient().getEmail() == null) continue;
+                    if (inv.getClient() == null || !emailService.canEmailClient(inv.getClient())) continue;
                     AutomationSettings settings = getSettings(inv.getGarage().getId());
                     boolean enabled = switch (d) {
                         case 3 -> settings.isInvoiceUnpaidReminderJ3();
@@ -211,7 +213,8 @@ public class ReminderScheduler {
                             inv.getClient().getEmail(),
                             inv.getClient().getFirstName() != null ? inv.getClient().getFirstName() : "Client",
                             inv.getGarage().getName(),
-                            inv.getInvoiceNumber(), totalTtc, dueDate, viewLink, d);
+                            inv.getInvoiceNumber(), totalTtc, dueDate, viewLink, d,
+                            emailService.buildUnsubscribeLink(inv.getClient(), appProperties().getUrl()));
                 } catch (Exception e) {
                     log.error("Failed invoice unpaid reminder J+{} for invoice={}", d, inv.getId(), e);
                 }
@@ -219,80 +222,91 @@ public class ReminderScheduler {
         }
     }
 
+    /**
+     * Fenêtre maximale de recherche des échéances CT / révision, en jours.
+     *
+     * <p>On balaie large puis on filtre avec le réglage de chaque garage : le nombre de jours de
+     * préavis est propre à l'atelier, il n'est pas connu au moment de la requête.
+     */
+    private static final int DUE_DATE_WINDOW_DAYS = 90;
+
     // ── Maintenance / entretien périodique reminder (10:30) ──────────────────
     @Scheduled(cron = "0 30 10 * * *")
     @SchedulerLock(name = "sendMaintenanceReminders", lockAtMostFor = "PT10M", lockAtLeastFor = "PT30S")
     public void sendMaintenanceReminders() {
-        for (int daysLeft = 1; daysLeft <= 31; daysLeft++) {
-            LocalDate targetDate = LocalDate.now().plusDays(daysLeft);
-            List<Vehicle> vehicles = vehicleRepository.findByNextServiceDate(targetDate);
-            for (Vehicle v : vehicles) {
-                try {
-                    if (v.getClient() == null || v.getClient().getEmail() == null) continue;
-                    if (v.getGarage() == null) continue;
+        LocalDate today = LocalDate.now();
+        List<Vehicle> vehicles = vehicleRepository.findByNextServiceDateBetween(today, today.plusDays(DUE_DATE_WINDOW_DAYS));
+        int sent = 0;
+        for (Vehicle v : vehicles) {
+            try {
+                if (v.getGarage() == null || v.getClient() == null) continue;
+                if (!emailService.canEmailClient(v.getClient())) continue;
 
-                    AutomationSettings settings = getSettings(v.getGarage().getId());
-                    if (!settings.isMaintenanceReminderEnabled()) continue;
-                    if (settings.getMaintenanceReminderDaysBefore() != daysLeft) continue;
-                    if (!reminderDedupService.tryReserve("MAINTENANCE_J" + daysLeft, "VEHICLE", v.getId())) continue;
+                AutomationSettings settings = getSettings(v.getGarage().getId());
+                if (!settings.isMaintenanceReminderEnabled()) continue;
 
-                    String vehicleInfo = (v.getBrand() != null ? v.getBrand() + " " : "")
-                            + (v.getModel() != null ? v.getModel() + " " : "")
-                            + (v.getRegistrationNumber() != null ? "(" + v.getRegistrationNumber() + ")" : "");
-                    String serviceDate = targetDate.format(DATE_FMT);
-                    String bookingUrl = appProperties().getUrl() + "/garage/" + v.getGarage().getSlug();
+                long daysLeft = java.time.temporal.ChronoUnit.DAYS.between(today, v.getNextServiceDate());
+                if (daysLeft > settings.getMaintenanceReminderDaysBefore()) continue;
 
-                    emailService.sendMaintenanceReminderEmail(
-                            v.getClient().getEmail(),
-                            v.getClient().getFirstName() != null ? v.getClient().getFirstName() : "Client",
-                            v.getGarage().getName(),
-                            vehicleInfo, serviceDate, bookingUrl, daysLeft);
-                } catch (Exception e) {
-                    log.error("Failed maintenance reminder for vehicle={}", v.getId(), e);
-                }
+                // Clé sur la date d'échéance, pas sur le nombre de jours restants : un rappel par
+                // véhicule et par échéance. Quand le garage repositionne la date après la révision,
+                // la clé change et un nouveau cycle de rappel redevient possible.
+                if (!reminderDedupService.tryReserve("MAINTENANCE_" + v.getNextServiceDate(), "VEHICLE", v.getId())) continue;
+
+                emailService.sendMaintenanceReminderEmail(
+                        v.getClient().getEmail(),
+                        v.getClient().getFirstName() != null ? v.getClient().getFirstName() : "Client",
+                        v.getGarage().getName(),
+                        describeVehicle(v),
+                        v.getNextServiceDate().format(DATE_FMT),
+                        appProperties().getUrl() + "/garage/" + v.getGarage().getSlug(),
+                        (int) daysLeft,
+                        emailService.buildUnsubscribeLink(v.getClient(), appProperties().getUrl()));
+                sent++;
+            } catch (Exception e) {
+                log.error("Failed maintenance reminder for vehicle={}", v.getId(), e);
             }
         }
+        log.info("Rappels entretien : {} envoyé(s) sur {} véhicule(s) à échéance sous {} j",
+                sent, vehicles.size(), DUE_DATE_WINDOW_DAYS);
     }
 
     // ── MOT / CT reminder (10:00) ─────────────────────────────────────────────
     @Scheduled(cron = "0 0 10 * * *")
     @SchedulerLock(name = "sendMotReminders", lockAtMostFor = "PT10M", lockAtLeastFor = "PT30S")
     public void sendMotReminders() {
-        // We send reminders configurable days before (default 30)
-        // We check all garages that have MOT reminders enabled and find their "days before" setting
-        // For simplicity: check vehicles with MOT date = today + X days for each garage's setting
-        // Implementation: find all vehicles with nextMotDate = tomorrow..+31 days and use garage setting
+        LocalDate today = LocalDate.now();
+        List<Vehicle> vehicles = vehicleRepository.findByNextMotDateBetween(today, today.plusDays(DUE_DATE_WINDOW_DAYS));
+        int sent = 0;
+        for (Vehicle v : vehicles) {
+            try {
+                if (v.getGarage() == null || v.getClient() == null) continue;
+                if (!emailService.canEmailClient(v.getClient())) continue;
 
-        // Quick approach: iterate over vehicles due in the next 30 days
-        for (int daysLeft = 1; daysLeft <= 31; daysLeft++) {
-            LocalDate targetDate = LocalDate.now().plusDays(daysLeft);
-            List<Vehicle> vehicles = vehicleRepository.findByNextMotDate(targetDate);
-            for (Vehicle v : vehicles) {
-                try {
-                    if (v.getClient() == null || v.getClient().getEmail() == null) continue;
-                    if (v.getGarage() == null) continue;
+                AutomationSettings settings = getSettings(v.getGarage().getId());
+                if (!settings.isMotReminderEnabled()) continue;
 
-                    AutomationSettings settings = getSettings(v.getGarage().getId());
-                    if (!settings.isMotReminderEnabled()) continue;
-                    if (settings.getMotReminderDaysBefore() != daysLeft) continue;
-                    if (!reminderDedupService.tryReserve("MOT_J" + daysLeft, "VEHICLE", v.getId())) continue;
+                long daysLeft = java.time.temporal.ChronoUnit.DAYS.between(today, v.getNextMotDate());
+                if (daysLeft > settings.getMotReminderDaysBefore()) continue;
 
-                    String vehicleInfo = (v.getBrand() != null ? v.getBrand() + " " : "")
-                            + (v.getModel() != null ? v.getModel() + " " : "")
-                            + (v.getRegistrationNumber() != null ? "(" + v.getRegistrationNumber() + ")" : "");
-                    String motDate = targetDate.format(DATE_FMT);
-                    String bookingUrl = appProperties().getUrl() + "/garage/" + v.getGarage().getSlug();
+                if (!reminderDedupService.tryReserve("MOT_" + v.getNextMotDate(), "VEHICLE", v.getId())) continue;
 
-                    emailService.sendMotReminderEmail(
-                            v.getClient().getEmail(),
-                            v.getClient().getFirstName() != null ? v.getClient().getFirstName() : "Client",
-                            v.getGarage().getName(),
-                            vehicleInfo, motDate, bookingUrl, daysLeft);
-                } catch (Exception e) {
-                    log.error("Failed MOT reminder for vehicle={}", v.getId(), e);
-                }
+                emailService.sendMotReminderEmail(
+                        v.getClient().getEmail(),
+                        v.getClient().getFirstName() != null ? v.getClient().getFirstName() : "Client",
+                        v.getGarage().getName(),
+                        describeVehicle(v),
+                        v.getNextMotDate().format(DATE_FMT),
+                        appProperties().getUrl() + "/garage/" + v.getGarage().getSlug(),
+                        (int) daysLeft,
+                        emailService.buildUnsubscribeLink(v.getClient(), appProperties().getUrl()));
+                sent++;
+            } catch (Exception e) {
+                log.error("Failed MOT reminder for vehicle={}", v.getId(), e);
             }
         }
+        log.info("Rappels CT : {} envoyé(s) sur {} véhicule(s) à échéance sous {} j",
+                sent, vehicles.size(), DUE_DATE_WINDOW_DAYS);
     }
 
     // ── Weekly garage health report (Monday 08:00) ───────────────────────────
@@ -468,6 +482,12 @@ public class ReminderScheduler {
 
     private AutomationSettings getSettings(java.util.UUID garageId) {
         return automationSettingsService.getOrCreateForGarage(garageId);
+    }
+
+    /** « Marque Modèle (AA-123-BB) » — l'immatriculation est omise si elle est illisible. */
+    private String describeVehicle(Vehicle v) {
+        String label = v.getDisplayLabel();
+        return label != null ? label : "votre véhicule";
     }
 
     private AppProperties appProperties() {
