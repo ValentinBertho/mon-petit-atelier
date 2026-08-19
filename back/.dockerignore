@@ -1,0 +1,7 @@
+# target/ contient un jar déjà compilé sur l'hôte : inutile dans le contexte
+# (le Dockerfile recompile) et alourdit l'envoi au démon Docker.
+target
+.git
+.gitignore
+Dockerfile
+.dockerignore

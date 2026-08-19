@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (août 2026 — v0.54.0 / frontend 1.54.0)
+### État actuel (août 2026 — v0.55.0 / frontend 1.55.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 058, le 047 est volontairement absent)
@@ -198,6 +198,37 @@ mon-petit-atelier/
   référence pièce, révision de devis, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Démarrage Docker vérifié de bout en bout (v0.55.0 / frontend 1.55.0)** :
+  - BLOQUANT : **Les ateliers de démonstration sortaient du seeding sans aucun module.** La
+    migration 046 n'active `BOOKING` / `COMMERCIAL` que pour les garages **déjà en base** au
+    moment où elle passe ; sur une base vierge — exactement le cas d'un `docker compose up` sur
+    un poste neuf — elle ne voit rien, et `DataSeeder` n'appelait jamais
+    `initializeModulesForGarage`. Résultat : `garage_modules` vide, `activeModules: []` dans
+    `AuthResponse`, `ModuleAccessInterceptor` en 403 sur agenda / devis / OR / factures, et
+    sidebar amputée. Reproduit puis corrigé : le seeder active les deux modules sur les trois
+    ateliers, comme le fait déjà `AdminController` à la création d'un garage
+  - DOCKER : `front/.dockerignore` — le `COPY . .` du Dockerfile passe **après** `npm ci` : un
+    `node_modules` présent sur la machine hôte écrasait celui de l'image (binaires natifs
+    esbuild/sharp compilés pour l'OS de l'hôte → build cassé depuis macOS/Windows) et gonflait
+    le contexte de build. `back/.dockerignore` exclut `target/`
+  - DOCKER : volume nommé `backend_uploads` sur `/app/uploads` — `STORAGE_TYPE=local` écrit les
+    logos d'atelier et les photos d'inspection dans le conteneur, ils disparaissaient à chaque
+    `docker compose down`
+  - DOCKER : `./docs` monté en lecture seule dans nginx. `angular.json` déclare `../docs` comme
+    asset, mais ce dossier est **hors du contexte de build** du front (`./front`) : les liens
+    « Guide », « Onboarding » et « Présentation » renvoyaient un 404 dans l'image Docker
+  - DOC : README refondu — prérequis, procédure de clone à application fonctionnelle, comptes de
+    démonstration, commandes `docker compose`, gestion de la base, tableau des problèmes courants,
+    lancement sans Docker. Corrections de dérive : API sur **8081** (et non 8080), Swagger
+    `/api/swagger-ui.html`, `mvn` et non `./mvnw` (le wrapper est gitignoré), `npm start` et non
+    `ng serve`, 58 migrations, noms réels des guides HTML. Précision importante : **`.env` n'est
+    pas lu par `docker compose`** (aucune interpolation `${...}` dans le fichier), copier
+    `.env.example` en `.env` n'a donc aucun effet sur le lancement local
+  - CONNU, NON CORRIGÉ : le flux SSE de notifications ne se connecte jamais.
+    `NotificationService.connectSse` envoie `?token=<JWT>`, alors que depuis SEC-02
+    `JwtAuthenticationFilter` lit `?sseToken=<jeton éphémère>` — 401 en boucle toutes les 30 s.
+    Hors périmètre de l'audit Docker
 
 - **« Voir en tant que » — usurpation admin pour le support (v0.54.0 / frontend 1.54.0)** :
   - ADMIN : `POST /admin/impersonate/{userId}` ouvre une session d'observation sur un utilisateur.

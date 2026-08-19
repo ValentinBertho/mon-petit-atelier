@@ -3,6 +3,7 @@ package com.monpetitatelier.config;
 import com.monpetitatelier.entity.*;
 import com.monpetitatelier.entity.enums.*;
 import com.monpetitatelier.repository.*;
+import com.monpetitatelier.service.GarageModuleService;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -75,6 +76,7 @@ public class DataSeeder implements CommandLineRunner {
     private final InvoiceRepository invoiceRepository;
     private final NotificationRepository notificationRepository;
     private final WorkshopCatalogItemRepository workshopCatalogItemRepository;
+    private final GarageModuleService garageModuleService;
     private final JdbcTemplate jdbcTemplate;
     private final EntityManager entityManager;
 
@@ -198,6 +200,14 @@ public class DataSeeder implements CommandLineRunner {
                 .defaultTvaRate(new BigDecimal("5.50"))
                 .allowedTvaRates("0.00,5.50,10.00")
                 .build());
+
+        // Sans cette activation, les garages de démonstration sortent du seeding avec zéro module :
+        // ModuleAccessInterceptor renvoie alors 403 sur l'agenda, les devis, les OR et les factures,
+        // et le front masque les entrées correspondantes. La migration 046 ne couvre que les garages
+        // déjà en base au moment où elle passe — sur une base vierge, elle ne voit rien.
+        garageModuleService.initializeModulesForGarage(garage1);
+        garageModuleService.initializeModulesForGarage(garage2);
+        garageModuleService.initializeModulesForGarage(cycleGarage);
 
         log.info("  Garages créés : {}, {} et {}", garage1.getName(), garage2.getName(), cycleGarage.getName());
 
