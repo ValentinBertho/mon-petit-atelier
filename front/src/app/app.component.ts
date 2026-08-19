@@ -18,6 +18,7 @@ import { CookieBannerComponent } from './shared/components/cookie-banner/cookie-
 import { PwaInstallBannerComponent } from './shared/components/pwa-install-banner/pwa-install-banner.component';
 import { ConfirmDialogComponent } from './shared/components/confirm-dialog/confirm-dialog.component';
 import { CommandPaletteComponent } from './shared/components/command-palette/command-palette.component';
+import { ImpersonationBannerComponent } from './shared/components/impersonation-banner/impersonation-banner.component';
 import { interval, Subscription } from 'rxjs';
 import { NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
@@ -26,7 +27,7 @@ import { environment } from '../environments/environment';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterOutlet, RouterLink, RouterLinkActive, ToastContainerComponent, CookieBannerComponent, PwaInstallBannerComponent, ConfirmDialogComponent, CommandPaletteComponent],
+  imports: [CommonModule, FormsModule, RouterOutlet, RouterLink, RouterLinkActive, ToastContainerComponent, CookieBannerComponent, PwaInstallBannerComponent, ConfirmDialogComponent, CommandPaletteComponent, ImpersonationBannerComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
@@ -85,6 +86,10 @@ export class AppComponent implements OnInit, OnDestroy {
     const first = user.firstName?.charAt(0) ?? '';
     const last = user.lastName?.charAt(0) ?? '';
     return (first + last).toUpperCase();
+  }
+
+  get isImpersonating(): boolean {
+    return this.authService.isImpersonating();
   }
 
   ngOnInit(): void {

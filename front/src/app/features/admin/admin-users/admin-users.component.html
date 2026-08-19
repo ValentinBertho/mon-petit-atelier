@@ -57,6 +57,12 @@
                 </td>
                 <td class="actions-cell">
                   <a [routerLink]="['/admin/users', u.id, 'edit']" class="btn btn-sm btn-secondary">Modifier</a>
+                  @if (u.role !== 'ADMIN' && u.enabled) {
+                    <button class="btn btn-sm btn-ghost" (click)="impersonate(u)" [disabled]="impersonatingId === u.id"
+                            title="Ouvrir l'application avec les yeux de cet utilisateur">
+                      {{ impersonatingId === u.id ? 'Ouverture…' : 'Voir en tant que' }}
+                    </button>
+                  }
                   <button class="btn btn-sm btn-ghost" (click)="toggleStatus(u)">
                     {{ u.enabled ? 'Desactiver' : 'Activer' }}
                   </button>

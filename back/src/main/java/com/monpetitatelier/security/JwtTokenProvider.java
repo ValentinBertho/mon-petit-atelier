@@ -33,6 +33,12 @@ public class JwtTokenProvider {
     @Value("${app.jwt.refresh-expiration-ms}")
     private long jwtRefreshExpirationMs;
 
+    @Value("${app.jwt.impersonation-expiration-ms:1800000}")
+    private long jwtImpersonationExpirationMs;
+
+    /** Claim porteur de l'acteur réel d'une session usurpée (« actor », cf. RFC 8693 §4.1). */
+    public static final String ACTOR_CLAIM = "act";
+
     private final Environment environment;
     private SecretKey signingKey;
 
@@ -94,6 +100,42 @@ public class JwtTokenProvider {
      */
     public String generateRefreshToken(UserDetails userDetails) {
         return buildToken(userDetails, jwtRefreshExpirationMs, "refresh");
+    }
+
+    /**
+     * Jeton d'usurpation : authentifie {@code target} tout en conservant la trace de l'admin réel
+     * dans le claim {@link #ACTOR_CLAIM}.
+     *
+     * <p>Volontairement court et <strong>non renouvelable</strong> : aucun refresh token n'est émis,
+     * et {@code /auth/refresh} n'accepte que les jetons de type refresh. Une session d'usurpation
+     * oubliée se ferme donc d'elle-même, elle ne peut pas être prolongée.
+     */
+    public String generateImpersonationToken(UserDetails target, String actorEmail) {
+        Date now = new Date();
+        return Jwts.builder()
+                .id(UUID.randomUUID().toString())
+                .subject(target.getUsername())
+                .claim("type", "access")
+                .claim(ACTOR_CLAIM, actorEmail)
+                .issuedAt(now)
+                .expiration(new Date(now.getTime() + jwtImpersonationExpirationMs))
+                .signWith(signingKey)
+                .compact();
+    }
+
+    /** E-mail de l'admin à l'origine d'une session usurpée, ou {@code null} pour une session normale. */
+    public String getActorFromToken(String token) {
+        try {
+            Object actor = Jwts.parser().verifyWith(signingKey).build()
+                    .parseSignedClaims(token).getPayload().get(ACTOR_CLAIM);
+            return actor != null ? actor.toString() : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public long getImpersonationExpirationMs() {
+        return jwtImpersonationExpirationMs;
     }
 
     /** Returns the token type claim ("access" or "refresh"), or null if absent/invalid. */

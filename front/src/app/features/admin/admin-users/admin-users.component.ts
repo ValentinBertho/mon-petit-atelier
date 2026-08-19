@@ -1,9 +1,11 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AdminService } from '../../../core/services/admin.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
+import { ToastService } from '../../../shared/components/toast/toast.service';
 
 @Component({
   selector: 'app-admin-users',
@@ -14,7 +16,10 @@ import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.se
 })
 export class AdminUsersComponent implements OnInit {
   private adminService = inject(AdminService);
+  private authService = inject(AuthService);
   private confirmService = inject(ConfirmDialogService);
+  private toastService = inject(ToastService);
+  private router = inject(Router);
 
   users: any[] = [];
   filteredUsers: any[] = [];
@@ -22,6 +27,7 @@ export class AdminUsersComponent implements OnInit {
   searchQuery = '';
   roleFilter = '';
   actionError = '';
+  impersonatingId: string | null = null;
 
   readonly roleLabels: Record<string, string> = {
     ADMIN: 'Administrateur',
@@ -71,6 +77,35 @@ export class AdminUsersComponent implements OnInit {
       },
       error: (err) => {
         this.actionError = err.error?.message || 'Impossible de modifier le statut de cet utilisateur.';
+      }
+    });
+  }
+
+  /**
+   * Ouvre une session d'observation. La confirmation n'est pas cosmétique : l'admin change
+   * réellement d'identité, et tout ce qu'il fera ensuite s'inscrira au nom de cet utilisateur.
+   */
+  async impersonate(user: any): Promise<void> {
+    const confirmed = await this.confirmService.confirm(
+      `Voir l'application en tant que ${user.firstName} ${user.lastName} ?\n\n` +
+      `Vous quitterez votre session administrateur pendant 30 minutes. ` +
+      `Les envois d'e-mails au client et les suppressions resteront bloqués, ` +
+      `et chaque modification sera journalisée à votre nom.`
+    );
+    if (!confirmed) return;
+
+    this.actionError = '';
+    this.impersonatingId = user.id;
+    this.authService.impersonate(user.id).subscribe({
+      next: (session) => {
+        this.impersonatingId = null;
+        this.toastService.success(`Vous observez ${session.firstName} ${session.lastName}`);
+        // Chaque rôle a son point d'entrée naturel : atterrir ailleurs donnerait une page vide.
+        this.router.navigate([session.role === 'CLIENT' ? '/mon-espace' : '/dashboard']);
+      },
+      error: (err) => {
+        this.impersonatingId = null;
+        this.actionError = err.error?.message || "Impossible d'ouvrir une session sur ce compte.";
       }
     });
   }

@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (août 2026 — v0.53.0 / frontend 1.53.0)
+### État actuel (août 2026 — v0.54.0 / frontend 1.54.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 058, le 047 est volontairement absent)
@@ -198,6 +198,36 @@ mon-petit-atelier/
   référence pièce, révision de devis, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **« Voir en tant que » — usurpation admin pour le support (v0.54.0 / frontend 1.54.0)** :
+  - ADMIN : `POST /admin/impersonate/{userId}` ouvre une session d'observation sur un utilisateur.
+    Bouton « Voir en tant que » dans la liste admin des utilisateurs (masqué sur les comptes ADMIN
+    et désactivés), avec confirmation explicite avant bascule
+  - SÉCURITÉ : trois invariants portent la fonctionnalité. **On n'usurpe jamais un ADMIN** (sinon un
+    compte compromis rebondit d'admin en admin et dilue la piste d'audit) ; le jeton est **court
+    (30 min) et non renouvelable** — aucun refresh token n'est émis, et `/auth/refresh` n'accepte
+    que les jetons de type refresh, donc une session oubliée s'éteint seule ; **le retour repasse
+    par le serveur** (`POST /auth/stop-impersonation`), qui ré-émet un jeton après avoir revérifié
+    que l'acteur existe, est actif et est toujours ADMIN — aucun jeton admin n'est conservé côté
+    navigateur pendant la session
+  - SÉCURITÉ : le claim `act` (acteur, cf. RFC 8693) porte l'admin réel dans le jeton.
+    `JwtAuthenticationFilter` authentifie bien l'utilisateur cible avec SES droits, mais marque le
+    `UserPrincipal` pour le garde-fou et l'audit
+  - GARDE-FOU : `ImpersonationGuardInterceptor` (enregistré sur `/**`, ordre 0) refuse en 403 les
+    actions **sortantes ou irréversibles** pendant une observation — envois e-mail/SMS au client
+    (`/**/send-email`, `/**/message`, `/**/test-email`…), effacement RGPD, suppression forcée,
+    changement de mot de passe, et tout `/admin/**`. Le reste passe, et **chaque requête non-GET
+    est journalisée** (`ADMIN:IMPERSONATE_WRITE`) au nom de l'admin réel
+  - AUDIT : `ADMIN:IMPERSONATE_START` / `_STOP` / `_BLOCKED` / `_WRITE` dans `audit_logs`
+  - FRONT : `<app-impersonation-banner>` — bandeau rouge permanent (nom de l'utilisateur observé,
+    compte à rebours, bouton « Revenir à mon compte »). Extrait en composant partagé plutôt
+    qu'inline dans `app.component` : le shell était déjà à 500 octets du budget SCSS de 20 ko
+  - FRONT : l'intercepteur d'erreurs relaie désormais le message serveur sur les 403, pour que le
+    blocage explique sa raison au lieu d'un « Accès refusé » générique
+  - CONFIG : `JWT_IMPERSONATION_EXPIRATION_MS` (défaut 1 800 000 = 30 min)
+  - TESTS : `ImpersonationServiceTest` (6) et `ImpersonationGuardInterceptorTest` (6) — refus
+    d'usurper un ADMIN ou un compte désactivé, absence de refresh token, acteur rétrogradé ou
+    désactivé au retour, blocage des envois sortants et de `/admin/**`, journalisation des écritures
 
 - **Correctifs bloquants avant bêta ouverte (v0.53.0 / frontend 1.53.0)** :
   - BLOQUANT : **Collision de numéros dès le 2ᵉ garage.** `quotes.quote_number` et

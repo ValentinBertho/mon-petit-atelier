@@ -34,4 +34,14 @@ public class AuthResponse {
     private String redirectUrl;
 
     private List<String> activeModules;
+
+    /**
+     * E-mail de l'administrateur qui observe ce compte via « voir en tant que ».
+     * {@code null} pour une session normale — le front s'en sert pour afficher le bandeau
+     * d'usurpation et le bouton de retour.
+     */
+    private String impersonatedBy;
+
+    /** Horodatage d'expiration du jeton d'usurpation (epoch ms), pour le compte à rebours du bandeau. */
+    private Long impersonationExpiresAt;
 }

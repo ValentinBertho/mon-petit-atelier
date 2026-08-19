@@ -29,6 +29,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private static final String AUTHORIZATION_HEADER = "Authorization";
     private static final String BEARER_PREFIX = "Bearer ";
 
+    /** Attribut de requête portant l'e-mail de l'admin quand la session est usurpée. */
+    public static final String IMPERSONATOR_ATTRIBUTE = "_impersonator_email";
+
     private static final List<String> PUBLIC_PATHS = List.of(
             "/auth/**",
             "/public/**",
@@ -70,6 +73,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 String email = jwtTokenProvider.getUsernameFromToken(jwt);
 
                 UserDetails userDetails = userDetailsService.loadUserByUsername(email);
+
+                // Session « voir en tant que » : le jeton porte l'admin réel dans le claim "act".
+                // On authentifie bien l'utilisateur cible (avec SES droits), mais on marque le
+                // principal pour que le garde-fou et le journal d'audit sachent qui agit vraiment.
+                String actor = jwtTokenProvider.getActorFromToken(jwt);
+                if (actor != null && userDetails instanceof UserPrincipal principal) {
+                    userDetails = principal.impersonatedBy(actor);
+                    request.setAttribute(IMPERSONATOR_ATTRIBUTE, actor);
+                }
+
                 UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(
                                 userDetails,
