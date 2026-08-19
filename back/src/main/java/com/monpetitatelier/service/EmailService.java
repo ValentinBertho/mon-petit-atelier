@@ -94,6 +94,9 @@ public class EmailService {
     public void sendEmailWithAttachment(UUID garageId, String to, String subject, String htmlContent,
                                         byte[] attachmentBytes, String attachmentFilename) {
         log.info("[EMAIL →{}] \"{}\"", to, subject);
+        // Filet de sécurité : un e-mail transactionnel ne porte pas de lien de désinscription, et
+        // le placeholder du gabarit ne doit jamais partir tel quel ni finir dans la file.
+        htmlContent = stripUnsubscribePlaceholder(htmlContent);
         EmailQueue queueEntry = createQueueEntry(garageId, to, subject, htmlContent);
 
         if (!mailProperties.isEnabled()) {
@@ -410,7 +413,7 @@ public class EmailService {
     /** Appointment reminder H-2 with magic cancel link. */
     public void sendAppointmentReminderH2Email(String to, String firstName, String garageName,
                                                String appointmentDate, String serviceName,
-                                               String cancelLink, String garagePhone) {
+                                               String cancelLink, String garagePhone, String unsubscribeLink) {
         String subject = "Rappel : votre rendez-vous dans 2h - " + garageName;
         String phoneBlock = garagePhone != null && !garagePhone.isBlank()
                 ? "<p style='text-align:center;font-size:13px;color:#6B7280;'>Besoin d'annuler ? Appelez-nous : <a href='tel:" + garagePhone + "' style='color:#E8531A;'>" + garagePhone + "</a></p>"
@@ -431,7 +434,8 @@ public class EmailService {
                         %s
                         """, firstName, garageName, appointmentDate, serviceName,
                         cancelLink != null ? cancelLink : appProperties.getUrl() + "/mon-espace/rendez-vous",
-                        phoneBlock));
+                        phoneBlock))
+                .replace("{{unsubscribe}}", renderUnsubscribeFooter(unsubscribeLink));
         sendEmail(to, subject, html);
     }
 
@@ -540,7 +544,7 @@ public class EmailService {
     /** Relance devis J+2 ou J+5. */
     public void sendQuoteFollowupEmail(String to, String firstName, String garageName,
                                         String quoteNumber, String totalTtc, String validUntil,
-                                        String signLink, int daysSinceSent) {
+                                        String signLink, int daysSinceSent, String unsubscribeLink) {
         String subject = daysSinceSent <= 3
                 ? "Avez-vous eu le temps de consulter votre devis ? - " + garageName
                 : "Rappel : votre devis attend votre réponse - " + garageName;
@@ -561,7 +565,8 @@ public class EmailService {
                         <div class="btn-wrapper">
                             <a href="%s" class="btn" target="_blank">Répondre au devis</a>
                         </div>
-                        """, firstName, intro, quoteNumber, totalTtc, validUntil, signLink));
+                        """, firstName, intro, quoteNumber, totalTtc, validUntil, signLink))
+                .replace("{{unsubscribe}}", renderUnsubscribeFooter(unsubscribeLink));
         sendEmail(to, subject, html);
     }
 
@@ -592,7 +597,7 @@ public class EmailService {
     /** Relance facture impayée J+3, J+7, J+14. */
     public void sendInvoiceUnpaidReminderEmail(String to, String firstName, String garageName,
                                                 String invoiceNumber, String totalTtc, String dueDate,
-                                                String viewLink, int daysSinceSent) {
+                                                String viewLink, int daysSinceSent, String unsubscribeLink) {
         String urgency = daysSinceSent >= 14 ? "urgent" : daysSinceSent >= 7 ? "important" : "";
         String subject = "⚠️ Facture impayée " + invoiceNumber + " - " + garageName;
         String intro = switch (daysSinceSent) {
@@ -615,13 +620,15 @@ public class EmailService {
                             <a href="%s" class="btn" target="_blank">Voir ma facture</a>
                         </div>
                         <p style="font-size:13px;color:#6B7280;text-align:center;">En cas de règlement déjà effectué, veuillez ignorer ce message.</p>
-                        """, firstName, intro, invoiceNumber, totalTtc, dueDate, viewLink));
+                        """, firstName, intro, invoiceNumber, totalTtc, dueDate, viewLink))
+                .replace("{{unsubscribe}}", renderUnsubscribeFooter(unsubscribeLink));
         sendEmail(to, subject, html);
     }
 
     /** Rappel contrôle technique. */
     public void sendMotReminderEmail(String to, String firstName, String garageName,
-                                      String vehicleInfo, String motDate, String bookingUrl, int daysLeft) {
+                                      String vehicleInfo, String motDate, String bookingUrl, int daysLeft,
+                                      String unsubscribeLink) {
         String subject = "Contrôle technique à venir - " + vehicleInfo;
         String urgencyText = daysLeft <= 7 ? "dans " + daysLeft + " jour(s)" : "le " + motDate;
         String html = getEmailTemplate()
@@ -638,13 +645,15 @@ public class EmailService {
                             <a href="%s" class="btn" target="_blank">Prendre rendez-vous</a>
                         </div>
                         <p style="font-size:13px;color:#6B7280;text-align:center;">%s se fera un plaisir de vous accueillir.</p>
-                        """, firstName, urgencyText, vehicleInfo, motDate, bookingUrl, garageName));
+                        """, firstName, urgencyText, vehicleInfo, motDate, bookingUrl, garageName))
+                .replace("{{unsubscribe}}", renderUnsubscribeFooter(unsubscribeLink));
         sendEmail(to, subject, html);
     }
 
     /** Rappel entretien / révision périodique. */
     public void sendMaintenanceReminderEmail(String to, String firstName, String garageName,
-                                             String vehicleInfo, String serviceDate, String bookingUrl, int daysLeft) {
+                                             String vehicleInfo, String serviceDate, String bookingUrl, int daysLeft,
+                                             String unsubscribeLink) {
         String subject = "Entretien périodique à prévoir - " + vehicleInfo;
         String urgencyText = daysLeft <= 7 ? "dans " + daysLeft + " jour(s)" : "le " + serviceDate;
         String html = getEmailTemplate()
@@ -661,7 +670,8 @@ public class EmailService {
                             <a href="%s" class="btn" target="_blank">Prendre rendez-vous</a>
                         </div>
                         <p style="font-size:13px;color:#6B7280;text-align:center;">%s se fera un plaisir de vous accueillir.</p>
-                        """, firstName, urgencyText, vehicleInfo, serviceDate, bookingUrl, garageName));
+                        """, firstName, urgencyText, vehicleInfo, serviceDate, bookingUrl, garageName))
+                .replace("{{unsubscribe}}", renderUnsubscribeFooter(unsubscribeLink));
         sendEmail(to, subject, html);
     }
 
@@ -1123,6 +1133,7 @@ public class EmailService {
                                 <p class="footer-brand">Mon Petit Atelier</p>
                                 <p>&copy; 2026 Mon Petit Atelier &mdash; Tous droits r&eacute;serv&eacute;s.</p>
                                 <p>Cet email a &eacute;t&eacute; envoy&eacute; automatiquement, merci de ne pas y r&eacute;pondre.</p>
+                                {{unsubscribe}}
                             </div>
                         </div>
                     </div>
@@ -1376,6 +1387,30 @@ public class EmailService {
             return "";
         }
         return appUrl + "/public/unsubscribe?token=" + client.getUnsubscribeToken();
+    }
+
+    /**
+     * Bloc de désinscription injecté dans le pied du gabarit, à la place de {@code {{unsubscribe}}}.
+     *
+     * <p>Réservé aux rappels récurrents (impayés, CT, révision, relance de devis, RDV H-2) : ce sont
+     * les seuls e-mails que {@code emailOptOut} coupe. Les envois contractuels (facture émise, RDV
+     * confirmé, véhicule prêt) n'en portent pas et gardent le pied inchangé.
+     */
+    private String renderUnsubscribeFooter(String unsubscribeLink) {
+        if (unsubscribeLink == null || unsubscribeLink.isBlank()) {
+            return "";
+        }
+        return String.format("""
+                <p style="margin-top:10px;">
+                    Vous recevez cet e-mail car votre garage vous suit comme client.
+                    <a href="%s" target="_blank">Ne plus recevoir les rappels automatiques</a>.
+                </p>
+                """, unsubscribeLink);
+    }
+
+    /** Retire le placeholder du gabarit quand aucun lien de désinscription n'est fourni. */
+    private String stripUnsubscribePlaceholder(String html) {
+        return html != null ? html.replace("{{unsubscribe}}", "") : null;
     }
 
     /** Envoie un email de test basé sur un type de template. */

@@ -17,7 +17,8 @@ import java.util.List;
 @Builder
 public class RepairOrder extends BaseEntity {
 
-    @Column(name = "order_number", unique = true, nullable = false)
+    /** Unique par garage, pas globalement — index repair_orders_order_number_garage_uniq (migration 058). */
+    @Column(name = "order_number", nullable = false)
     private String orderNumber;
 
     @Enumerated(EnumType.STRING)

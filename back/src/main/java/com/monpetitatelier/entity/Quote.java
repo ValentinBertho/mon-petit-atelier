@@ -19,7 +19,8 @@ import java.util.List;
 @Builder
 public class Quote extends BaseEntity {
 
-    @Column(name = "quote_number", unique = true, nullable = false)
+    /** Unique par garage, pas globalement — index quotes_quote_number_garage_uniq (migration 058). */
+    @Column(name = "quote_number", nullable = false)
     private String quoteNumber;
 
     @Enumerated(EnumType.STRING)

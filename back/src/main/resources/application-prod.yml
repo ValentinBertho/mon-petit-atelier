@@ -21,7 +21,12 @@ app:
   features:
     # Données de démonstration désactivées par défaut en production. Pour conserver un atelier
     # vitrine en prod : APP_FEATURES_SEED_ENABLED=true + SEED_PASSWORD.
-    # Les comptes ADMIN plateforme ne sont jamais créés en production, même seeding activé.
+    #
+    # ATTENTION : activer le seeding en production crée AUSSI les deux comptes ADMIN plateforme
+    # (admin@monpetitatelier.fr, admin@test.com) depuis la v0.51. Le rôle ADMIN donne accès aux
+    # données de tous les ateliers, y compris les vrais, à la suppression forcée de garage et à la
+    # RAZ ; leur seule protection est la robustesse de SEED_PASSWORD. À n'activer qu'en connaissance
+    # de cause, et avec un mot de passe long et aléatoire.
     seed-enabled: ${APP_FEATURES_SEED_ENABLED:false}
 
   # REQUIRED in production: set FRONTEND_URL to your Vercel deployment URL

@@ -28,7 +28,8 @@ public class Invoice extends BaseEntity {
     @Column(name = "version")
     private Long version;
 
-    @Column(name = "invoice_number", unique = true, nullable = true)
+    /** Unique par garage, pas globalement — index invoices_invoice_number_garage_uniq (migration 044). */
+    @Column(name = "invoice_number", nullable = true)
     private String invoiceNumber;
 
     @Enumerated(EnumType.STRING)
