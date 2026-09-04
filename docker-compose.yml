@@ -47,6 +47,11 @@ services:
       FIELD_ENCRYPTION_KEY: "0000000000000000000000000000000000000000000000000000000000000000"
       MAIL_ENABLED: "false"
       CORS_ORIGINS: http://localhost:4200
+    volumes:
+      # STORAGE_TYPE=local par défaut : les logos d'atelier et les photos
+      # d'inspection sont écrits dans /app/uploads. Sans ce volume, ils
+      # disparaissent à chaque `docker compose down` ou reconstruction d'image.
+      - backend_uploads:/app/uploads
     ports:
       - "8081:8080"
     healthcheck:
@@ -66,8 +71,14 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+    volumes:
+      # angular.json déclare ../docs comme asset, mais ce dossier est hors du
+      # contexte de build (./front) : les liens « Guide » et « Onboarding » de
+      # l'application renverraient un 404. On le monte directement dans nginx.
+      - ./docs:/usr/share/nginx/html/docs:ro
     ports:
       - "4200:80"
 
 volumes:
   postgres_data:
+  backend_uploads:

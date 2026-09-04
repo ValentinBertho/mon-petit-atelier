@@ -1,0 +1,13 @@
+# Le Dockerfile fait `COPY . .` APRÈS `npm ci` : sans cette exclusion, un
+# node_modules présent sur la machine hôte écrase celui installé dans l'image
+# (binaires natifs esbuild/sharp compilés pour l'OS de l'hôte → build cassé sur
+# macOS/Windows), et le contexte de build passe de ~5 Mo à plusieurs centaines.
+node_modules
+dist
+.angular
+.git
+.gitignore
+Dockerfile
+.dockerignore
+npm-debug.log*
+handoff

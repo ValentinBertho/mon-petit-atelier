@@ -1,6 +1,6 @@
 # Mon Petit Atelier
 
-> Plateforme SaaS de gestion complète pour ateliers indépendants (auto, moto, cycle) — v0.36.0
+> Plateforme SaaS de gestion complète pour ateliers indépendants (auto, moto, cycle) — backend v0.55.0 · frontend v1.55.0
 
 Rendez-vous en ligne, ordres de réparation, rapports d'inspection, devis, factures PDF, portail client self-service, export comptable FEC et tableau de bord en temps réel.
 
@@ -12,7 +12,8 @@ Rendez-vous en ligne, ordres de réparation, rapports d'inspection, devis, factu
 - [Fonctionnalités](#fonctionnalités)
 - [Stack technique](#stack-technique)
 - [Architecture](#architecture)
-- [Démarrage rapide](#démarrage-rapide)
+- [Démarrage rapide (Docker)](#démarrage-rapide-docker)
+- [Lancement sans Docker](#lancement-sans-docker)
 - [Variables d'environnement](#variables-denvironnement)
 - [Structure du projet](#structure-du-projet)
 - [Système de modules (briques SaaS)](#système-de-modules-briques-saas)
@@ -211,7 +212,7 @@ mon-petit-atelier/
 │       └── exception/      # GlobalExceptionHandler, exceptions métier
 │
 │   └── src/main/resources/
-│       ├── db/changelog/changes/   # Migrations Liquibase (001 → 049)
+│       ├── db/changelog/changes/   # Migrations Liquibase (001 → 058)
 │       └── templates/pdf/          # Templates HTML Thymeleaf pour génération PDF
 │
 ├── front/
@@ -248,101 +249,253 @@ mon-petit-atelier/
 
 ---
 
-## Démarrage rapide
+## Démarrage rapide (Docker)
+
+C'est la voie recommandée : **aucune** installation de Java, Node ou PostgreSQL n'est
+nécessaire, et **aucun fichier `.env` n'est à créer**. Tout ce dont la stack locale a besoin
+est déjà dans `docker-compose.yml`.
 
 ### Prérequis
 
-- Java 21+
-- Node.js 18+ / npm 9+
-- PostgreSQL 14+
-- (Optionnel) Docker & Docker Compose
+| Outil | Version | Vérification |
+|-------|---------|--------------|
+| Docker Engine | 20.10+ | `docker --version` |
+| Docker Compose v2 | 2.0+ | `docker compose version` |
 
-### Avec Docker Compose
+Docker Desktop (macOS / Windows) embarque les deux. Sur Linux, installer `docker-ce` et le
+plugin `docker-compose-plugin`.
+
+Prévoir de la marge sur le disque : le build télécharge ~160 Mo de dépendances Maven et
+~440 Mo de dépendances npm dans des couches intermédiaires, et produit un jar de ~110 Mo.
+Compter **2 à 3 Go** au total pour les trois images.
+
+Les ports **4200**, **8081** et **5432** doivent être libres sur la machine.
+
+### Lancement
 
 ```bash
 git clone <url-du-repo>
 cd mon-petit-atelier
-cp .env.example .env        # renseigner les variables (voir ci-dessous)
-docker-compose up -d
+docker compose up --build
 ```
 
-Frontend : `http://localhost:4200` — API : `http://localhost:8080/api`
+Le premier build est long — il télécharge les dépendances Maven puis npm avant de compiler le
+jar Spring Boot et le bundle Angular. Compter une dizaine de minutes selon la connexion et la
+machine. Les builds suivants sont bien plus courts grâce au cache Docker.
 
-### Sans Docker
+Ajouter `-d` pour rendre la main (`docker compose up --build -d`), puis suivre les logs avec
+`docker compose logs -f`.
 
-**Backend :**
+### Accès
+
+| Service | URL | Détail |
+|---------|-----|--------|
+| Application | <http://localhost:4200> | nginx sert le bundle Angular et proxifie `/api` vers le backend |
+| API (accès direct) | <http://localhost:8081/api> | utile pour `curl` / Postman |
+| Swagger UI | <http://localhost:8081/api/swagger-ui.html> | documentation interactive de l'API |
+| Santé du backend | <http://localhost:8081/api/actuator/health> | doit répondre `{"status":"UP"}` |
+| PostgreSQL | `localhost:5432` | base `mon_petit_atelier`, `postgres` / `postgres` |
+
+Le front appelle l'API en **URL relative** (`/api`, configuration Angular `docker`) : c'est
+nginx qui relaie vers le conteneur `backend`. Il n'y a donc ni CORS ni port à configurer côté
+navigateur — et **le port 8081 n'a pas besoin d'être ouvert** pour que l'application marche.
+
+### Comptes de démonstration
+
+Au premier démarrage sur une base vide, le backend applique les 58 migrations Liquibase puis
+injecte un jeu de données de démonstration (3 ateliers, 12 comptes, 17 clients, 20 véhicules,
+42 rendez-vous, devis, OR et factures). Les deux modules `BOOKING` et `COMMERCIAL` sont activés
+sur les trois ateliers.
+
+**Mot de passe commun : `Test1234!`**
+
+| Compte | Rôle |
+|--------|------|
+| `pierre.martin@monpetitatelier.fr` | `GARAGE_OWNER` — Garage Martin & Fils (atelier auto le plus fourni) |
+| `francois.dupont@monpetitatelier.fr` | `GARAGE_OWNER` — Auto Service Dupont |
+| `cycle@test.com` | `GARAGE_OWNER` — L'Atelier du Cycle |
+| `lucas.bernard@monpetitatelier.fr` | `MECHANIC` — Garage Martin & Fils |
+| `admin@monpetitatelier.fr` | `ADMIN` plateforme |
+
+À la première connexion, un compte `GARAGE_OWNER` est redirigé vers l'écran d'onboarding
+(SIRET et horaires d'ouverture) : c'est le comportement attendu, pas une erreur.
+
+### Commandes Docker utiles
+
+```bash
+docker compose up --build          # construire puis démarrer (premier lancement)
+docker compose up -d               # démarrer en arrière-plan (images déjà construites)
+docker compose ps                  # état et santé des 3 conteneurs
+docker compose logs -f backend     # suivre les logs du backend (idem frontend / postgres)
+docker compose stop                # arrêter sans rien supprimer
+docker compose start               # redémarrer après un stop
+docker compose restart backend     # redémarrer un seul service
+docker compose down                # arrêter et supprimer les conteneurs (les données restent)
+docker compose down -v             # ... et supprimer les volumes → base et uploads remis à zéro
+docker compose build --no-cache backend   # reconstruire une image en ignorant le cache
+docker compose exec backend sh     # ouvrir un shell dans le conteneur backend
+```
+
+Après une modification du code, il faut reconstruire l'image concernée : les images embarquent
+le code compilé, elles ne montent pas les sources.
+
+```bash
+docker compose up --build -d backend    # ou frontend
+```
+
+### Base de données
+
+Les migrations **Liquibase s'appliquent automatiquement au démarrage du backend** : il n'y a
+aucune commande de migration à lancer. Le schéma est décrit dans
+`back/src/main/resources/db/changelog/` et Hibernate est en `ddl-auto: none` — le schéma ne
+vient jamais des entités JPA.
+
+```bash
+# Ouvrir un psql dans le conteneur
+docker compose exec postgres psql -U postgres -d mon_petit_atelier
+
+# Sauvegarder / restaurer
+docker compose exec postgres pg_dump -U postgres mon_petit_atelier > sauvegarde.sql
+docker compose exec -T postgres psql -U postgres -d mon_petit_atelier < sauvegarde.sql
+
+# Repartir d'une base vierge (données de démo réinjectées au prochain démarrage)
+docker compose down -v && docker compose up -d
+```
+
+> `docker compose down -v` supprime aussi le volume `backend_uploads` (logos d'atelier et
+> photos d'inspection). Utiliser `docker compose down` seul pour ne toucher à rien.
+
+### Ce qui n'est pas actif dans la stack Docker locale
+
+Volontairement, pour que le lancement ne dépende d'aucun compte tiers :
+
+| Fonctionnalité | État | Pour l'activer |
+|----------------|------|----------------|
+| E-mails (Resend) | désactivés (`MAIL_ENABLED=false`) | `MAIL_ENABLED=true` + `RESEND_API_KEY` dans le bloc `environment` du service `backend` |
+| SMS (Twilio) | désactivés | `SMS_ENABLED=true` + les 3 variables `TWILIO_*` |
+| Notifications push (VAPID) | inactives (aucune clé) | générer une paire avec `back/scripts/generate-vapid-keys.sh`, puis `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` |
+| Sentry | inactif | `SENTRY_DSN` (backend) et `sentryDsn` dans `front/src/environments/environment.prod.ts` |
+| Stockage fichiers | disque local, volume `backend_uploads` | `STORAGE_TYPE=s3` + les variables `S3_*` |
+
+Aucune de ces intégrations n'est nécessaire pour parcourir l'application.
+
+### Problèmes courants
+
+| Symptôme | Cause | Solution |
+|----------|-------|----------|
+| `bind: address already in use` sur 4200 / 8081 / 5432 | un service occupe déjà le port (souvent un PostgreSQL local sur 5432) | arrêter le service, ou changer la partie gauche du mapping dans `docker-compose.yml` (ex. `"5433:5432"`) |
+| Le conteneur `frontend` ne démarre pas | il attend que `backend` soit *healthy* (`depends_on: condition: service_healthy`) | patienter ; le backend met 30 à 60 s à démarrer. Vérifier avec `docker compose ps` et `docker compose logs backend` |
+| `backend` en boucle de redémarrage, logs `Connection refused` | PostgreSQL pas encore prêt | normalement géré par le healthcheck ; sinon `docker compose restart backend` |
+| Build frontend très lent ou qui échoue sur des binaires natifs | un `front/node_modules` construit sur la machine hôte partait dans l'image | `front/.dockerignore` l'exclut désormais ; en cas de doute, `docker compose build --no-cache frontend` |
+| Écran de connexion OK mais 403 « module non activé » | ateliers créés sans modules (base seedée avant le correctif) | `docker compose down -v && docker compose up -d` pour réinjecter les données de démonstration |
+| Modification de code sans effet | les images embarquent le code compilé | `docker compose up --build -d <service>` |
+| Modification d'un template e-mail sans effet | les gabarits sont des *text blocks* Java compilés au démarrage | reconstruire le backend |
+| Plus d'espace disque après plusieurs builds | couches d'images intermédiaires | `docker system prune -f` |
+
+---
+
+## Lancement sans Docker
+
+Utile pour développer avec rechargement à chaud. Il faut alors installer soi-même :
+
+| Outil | Version |
+|-------|---------|
+| Java (JDK) | 21 |
+| Maven | 3.9+ |
+| Node.js | 18+ (testé en 22) |
+| PostgreSQL | 14+ (testé en 16) |
+
+> Le dépôt ne contient **pas** de wrapper Maven (`mvnw` est dans `.gitignore`) : utiliser la
+> commande `mvn` installée sur le poste.
+
+**1. Base de données**
+
+```bash
+createdb mon_petit_atelier      # ou : psql -c 'CREATE DATABASE mon_petit_atelier;'
+```
+
+Ou uniquement PostgreSQL via Docker, en gardant le reste en local :
+
+```bash
+docker compose up -d postgres
+```
+
+**2. Backend** (port 8080, contexte `/api`)
+
 ```bash
 cd back
-./mvnw spring-boot:run
+mvn spring-boot:run
 ```
 
-**Frontend :**
+Valeurs par défaut du profil `dev` : `jdbc:postgresql://localhost:5432/mon_petit_atelier`,
+utilisateur `postgres`. Pour d'autres identifiants :
+
+```bash
+DATABASE_URL=jdbc:postgresql://localhost:5432/mon_petit_atelier \
+DATABASE_USERNAME=postgres DATABASE_PASSWORD=postgres \
+mvn spring-boot:run
+```
+
+Autres commandes utiles : `mvn test` (50 tests unitaires), `mvn package -DskipTests`.
+
+**3. Frontend** (port 4200)
+
 ```bash
 cd front
-npm install
-ng serve
+npm ci
+npm start        # équivalent de `ng serve` sans CLI Angular globale
 ```
+
+En mode `ng serve`, le front utilise `front/src/environments/environment.ts`, qui pointe sur
+`http://localhost:8080/api` — c'est-à-dire le **backend lancé en local**, pas celui de Docker
+(publié sur 8081). Pour faire tourner le front en local contre le backend Docker, il faut soit
+publier le backend sur 8080 dans `docker-compose.yml`, soit modifier `apiUrl` dans
+`environment.ts`. `CORS_ORIGINS` autorise déjà `http://localhost:4200`.
 
 ---
 
 ## Variables d'environnement
 
+**La stack Docker locale n'en demande aucune** : `docker-compose.yml` fixe lui-même tout ce
+qu'il faut, avec des secrets de développement volontairement inoffensifs.
+
+`.env.example` documente la configuration d'un **déploiement** (production ou PaaS type Railway
+/ Render) — il n'est pas lu par `docker compose`, qui n'utilise aucune interpolation `${...}`.
+Copier `.env.example` en `.env` n'a donc **aucun effet** sur le lancement local, et n'est pas
+une étape de ce guide.
+
 ### Base de données
 
 | Variable | Description | Défaut |
 |----------|-------------|--------|
-| `SPRING_DATASOURCE_URL` | URL JDBC PostgreSQL | `jdbc:postgresql://localhost:5432/monpetitatelier` |
-| `SPRING_DATASOURCE_USERNAME` | Utilisateur BDD | `postgres` |
-| `SPRING_DATASOURCE_PASSWORD` | Mot de passe BDD | — |
+| `DATABASE_URL` | URL JDBC PostgreSQL (profil `dev`) | `jdbc:postgresql://localhost:5432/mon_petit_atelier` |
+| `DATABASE_USERNAME` / `DATABASE_PASSWORD` | Identifiants (profil `dev`) | `postgres` / `password` |
+| `JDBC_DATABASE_URL`, `PGUSER`, `PGPASSWORD` | Équivalents du profil `prod` — **obligatoires** | — |
 
 ### Sécurité
 
 | Variable | Description | Défaut |
 |----------|-------------|--------|
-| `JWT_SECRET` | Clé secrète JWT HS512 (min 64 caractères, validé au démarrage en prod) | `default-dev-secret…` |
-| `FIELD_ENCRYPTION_KEY` | Clé AES-256 (64 hex) pour chiffrement VIN/plaques/IBAN | — |
-| `CORS_ORIGINS` | Origines CORS autorisées | `http://localhost:4200` |
-| `FRONTEND_URL` | URL publique du frontend | `http://localhost:4200` |
+| `JWT_SECRET` | Clé de signature JWT HS512 (≥ 256 bits). En `prod`, le démarrage échoue si la valeur par défaut est conservée | `default-dev-secret…` |
+| `FIELD_ENCRYPTION_KEY` | Clé AES-256, **exactement 64 caractères hexadécimaux** (`openssl rand -hex 32`), pour chiffrer VIN / plaque / IBAN / BIC. En `prod`, absente ou mal formée = démarrage refusé | — |
+| `JWT_IMPERSONATION_EXPIRATION_MS` | Durée d'une session admin « voir en tant que » | `1800000` (30 min) |
+| `CORS_ORIGINS` | Origines autorisées, séparées par des virgules | `http://localhost:4200` |
+| `FRONTEND_URL` | URL publique du front (liens des e-mails). Requise en `prod` | `http://localhost:4200` |
 
-### E-mail (Resend)
-
-| Variable | Description | Défaut |
-|----------|-------------|--------|
-| `MAIL_ENABLED` | Activer l'envoi d'e-mails | `false` |
-| `RESEND_API_KEY` | Clé API Resend | — |
-| `MAIL_FROM` | Adresse expéditrice | `noreply@monpetitatelier.com` |
-
-### Push notifications (WebPush VAPID)
-
-| Variable | Description |
-|----------|-------------|
-| `VAPID_PUBLIC_KEY` | Clé publique VAPID |
-| `VAPID_PRIVATE_KEY` | Clé privée VAPID |
-
-### Stockage fichiers
+### E-mail (Resend), SMS (Twilio), Push, Stockage, Monitoring
 
 | Variable | Description | Défaut |
 |----------|-------------|--------|
-| `STORAGE_TYPE` | `local` ou `s3` | `local` |
-| `UPLOAD_DIR` | Dossier local (si `local`) | `uploads` |
-| `S3_ENDPOINT` | URL endpoint S3 (AWS, Cloudflare R2, MinIO) | — |
-| `S3_BUCKET` | Nom du bucket | — |
-| `S3_ACCESS_KEY` / `S3_SECRET_KEY` | Credentials S3 | — |
+| `MAIL_ENABLED` / `RESEND_API_KEY` / `MAIL_FROM` | Envoi d'e-mails transactionnels | `false` / — / `noreply@monpetitatelier.com` |
+| `SMS_ENABLED` / `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` / `TWILIO_FROM_NUMBER` | SMS de confirmation, rappel J-1 et véhicule prêt | `false` |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `PUSH_SUBJECT` | WebPush. Sans clés, les notifications push sont inactives (et le démarrage échoue en `prod`) | — |
+| `STORAGE_TYPE` / `UPLOAD_DIR` / `S3_*` | `local` (disque) ou `s3` (AWS, Cloudflare R2, MinIO…) | `local` / `uploads` |
+| `SENTRY_DSN` | Monitoring d'erreurs backend (front : `environment.prod.ts`) | — |
+| `APP_FEATURES_SEED_ENABLED` / `SEED_PASSWORD` | Jeu de démonstration. `true` hors prod ; en prod, exige `SEED_PASSWORD` et crée aussi deux comptes `ADMIN` plateforme | `true` (hors prod) |
+| `APP_FEATURES_DB_RESET_ENABLED` / `APP_ADMIN_DB_RESET_PASSWORD` | Endpoint de réinitialisation. **À laisser à `false` en production** | `false` |
 
-### SMS (Twilio, optionnel)
+La liste complète et commentée se trouve dans `.env.example`.
 
-| Variable | Description |
-|----------|-------------|
-| `SMS_ENABLED` | Activer les SMS (`false` par défaut) |
-| `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` / `TWILIO_FROM_NUMBER` | Credentials Twilio |
-
-### Monitoring (Sentry, optionnel)
-
-| Variable | Description |
-|----------|-------------|
-| `SENTRY_DSN` | DSN Sentry backend (frontend : `environment.sentryDsn`) |
-
----
 
 ## Système de modules (briques SaaS)
 
@@ -397,7 +550,7 @@ L'application est vendue par briques activables indépendamment par atelier :
 
 ### Migrations Liquibase
 
-49 migrations numérotées dans `back/src/main/resources/db/changelog/changes/` (001 → 049). Chaque changement de schéma fait l'objet d'un fichier YAML distinct, référencé dans `db.changelog-master.yaml`.
+58 migrations numérotées dans `back/src/main/resources/db/changelog/changes/` (001 → 058). Chaque changement de schéma fait l'objet d'un fichier YAML distinct, référencé dans `db.changelog-master.yaml`.
 
 ---
 
@@ -418,7 +571,7 @@ L'application est vendue par briques activables indépendamment par atelier :
 | `409` | Conflit (contrainte d'intégrité, modification concurrente) |
 | `429` | Rate limit dépassé |
 
-**Documentation Swagger :** `http://localhost:8080/api/swagger-ui.html`
+**Documentation Swagger :** `http://localhost:8081/api/swagger-ui.html` avec la stack Docker, `http://localhost:8080/api/swagger-ui.html` avec un backend lancé en local.
 
 ---
 
@@ -464,9 +617,9 @@ L'application est vendue par briques activables indépendamment par atelier :
 
 | Fichier | Contenu |
 |---------|---------|
-| `docs/GUIDE-ONBOARDING-ATELIER.html` | Guide de démarrage pour le gérant |
-| `docs/GUIDE-UTILISATION-ATELIER.html` | Manuel d'utilisation complet |
-| `docs/PRESENTATION-CLIENT.html` | Présentation commerciale |
+| `docs/onboarding.html` | Guide de démarrage pour le gérant (lié depuis le tableau de bord) |
+| `docs/guide.html` | Manuel d'utilisation complet (lié depuis le tableau de bord) |
+| `docs/presentation.html` | Présentation commerciale (liée depuis l'écran de connexion) |
 | `docs/02-FICHE-FONCTIONNALITES.md` | Liste exhaustive des fonctionnalités |
 | `docs/03-SPECIFICATIONS-TECHNIQUES.md` | Spécifications techniques détaillées |
 | `CLAUDE.md` | Référence persistante pour les sessions de développement IA |
