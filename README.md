@@ -14,6 +14,7 @@ Rendez-vous en ligne, ordres de réparation, rapports d'inspection, devis, factu
 - [Architecture](#architecture)
 - [Démarrage rapide (Docker)](#démarrage-rapide-docker)
 - [Lancement sans Docker](#lancement-sans-docker)
+- [Déboguer](#déboguer)
 - [Variables d'environnement](#variables-denvironnement)
 - [Structure du projet](#structure-du-projet)
 - [Système de modules (briques SaaS)](#système-de-modules-briques-saas)
@@ -454,6 +455,25 @@ publier le backend sur 8080 dans `docker-compose.yml`, soit modifier `apiUrl` da
 
 ---
 
+## Déboguer
+
+`docs/09-GUIDE-DEBUG.md` est le mémo complet : points d'arrêt via Docker, via IntelliJ et
+via VS Code, niveaux de log, lecture d'une erreur 500, pièges maison.
+
+En bref, pour attacher un débogueur au backend qui tourne dans Docker :
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.debug.yml up -d --build
+```
+
+Le port **5005** est alors ouvert (agent JDWP) et les logs applicatifs passent en `DEBUG`.
+Il ne reste qu'à créer une configuration *Remote JVM Debug* sur `localhost:5005`.
+
+Le front, lui, se débogue en local (`cd front && npm start`) : l'image Docker sert un
+bundle minifié sans *source maps*.
+
+---
+
 ## Variables d'environnement
 
 **La stack Docker locale n'en demande aucune** : `docker-compose.yml` fixe lui-même tout ce
@@ -622,6 +642,7 @@ L'application est vendue par briques activables indépendamment par atelier :
 | `docs/presentation.html` | Présentation commerciale (liée depuis l'écran de connexion) |
 | `docs/02-FICHE-FONCTIONNALITES.md` | Liste exhaustive des fonctionnalités |
 | `docs/03-SPECIFICATIONS-TECHNIQUES.md` | Spécifications techniques détaillées |
+| `docs/09-GUIDE-DEBUG.md` | Mémo de débogage : Docker, IntelliJ, VS Code |
 | `CLAUDE.md` | Référence persistante pour les sessions de développement IA |
 
 ---
