@@ -40,6 +40,8 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
                 .authorizeHttpRequests(auth -> auth
+                        // Doit précéder /auth/** : le jeton SSE n'est émis qu'au nom de l'appelant.
+                        .requestMatchers("/auth/sse-token").authenticated()
                         .requestMatchers(
                                 "/auth/**",
                                 "/public/**",

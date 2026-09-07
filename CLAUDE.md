@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (août 2026 — v0.55.0 / frontend 1.55.0)
+### État actuel (septembre 2026 — v0.56.0 / frontend 1.56.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 058, le 047 est volontairement absent)
@@ -198,6 +198,36 @@ mon-petit-atelier/
   référence pièce, révision de devis, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Flux SSE de notifications réparé (v0.56.0 / frontend 1.56.0)** :
+  - BLOQUANT : **Aucune notification temps réel ne parvenait jamais au navigateur.**
+    `NotificationService.connectSse` ouvrait `/notifications/stream?token=<JWT>`, alors que depuis
+    SEC-02 `JwtAuthenticationFilter` ne lit plus que `?sseToken=<jeton éphémère>` — 401, puis
+    reconnexion automatique du navigateur avec le même paramètre, en boucle toutes les 30 s. Le
+    front demande désormais un jeton à `POST /auth/sse-token` et ouvre l'`EventSource` avec
+    `?sseToken=`
+  - BLOQUANT (2ᵉ moitié du bug) : `POST /auth/sse-token` était lui-même inopérant. La route tombait
+    sous le motif public `/auth/**` de `JwtAuthenticationFilter.PUBLIC_PATHS` : le filtre était
+    sauté, le `SecurityContext` restait vide et `@AuthenticationPrincipal UserDetails` arrivait à
+    `null` — NPE, HTTP 500. Nouvelle liste `AUTHENTICATED_PATHS` évaluée avant `PUBLIC_PATHS`, et
+    `.requestMatchers("/auth/sse-token").authenticated()` placé avant `/auth/**` dans
+    `SecurityConfig`. Le contrôleur répond 401 sur principal nul plutôt que de lever
+  - FRONT : le jeton étant **à usage unique et valable 30 s**, la reconnexion automatique du
+    navigateur rejouerait un jeton déjà consommé. `onerror` ferme donc le flux et repart d'un jeton
+    neuf, avec **repli exponentiel borné** (1 s → 16 s, 5 tentatives) puis abandon : sans cette
+    borne, un jeton systématiquement refusé produit une boucle de requêtes sans fin. Le compteur
+    n'est remis à zéro que si le flux a tenu au moins 5 s — un serveur qui accepte puis raccroche
+    aussitôt ne peut pas relancer la boucle. Le rafraîchissement périodique du compteur de non-lus
+    assure le repli fonctionnel, sans toast : ce n'est pas une action utilisateur
+  - FRONT : `/auth/sse-token` ajouté aux `SILENT_PATTERNS` de l'intercepteur d'erreurs — son échec
+    est géré par le service, il n'a pas à déconnecter l'utilisateur ni à afficher un toast
+  - TESTS : **premier filet de tests front du projet.** `karma.conf.js` ajouté (lanceur
+    `ChromeHeadlessCI`, sans bac à sable pour les conteneurs) et `npm test` branché dans la CI —
+    le job frontend ne faisait que le build. `notification.service.spec.ts` (5 tests) : URL
+    `?sseToken=`, relais des notifications, jeton neuf à chaque reconnexion, abandon borné,
+    silence après `disconnectSse()`
+  - TESTS : `SseTokenEndpointAuthenticationTest` (5 tests) — la route de jeton est filtrée, les
+    autres routes `/auth/**` restent publiques
 
 - **Démarrage Docker vérifié de bout en bout (v0.55.0 / frontend 1.55.0)** :
   - BLOQUANT : **Les ateliers de démonstration sortaient du seeding sans aucun module.** La
@@ -647,4 +677,4 @@ _(à compléter au fil des sessions)_
 
 ---
 
-*Dernière mise à jour : mars 2026*
+*Dernière mise à jour : septembre 2026*
