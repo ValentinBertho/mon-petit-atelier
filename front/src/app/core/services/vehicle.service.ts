@@ -4,14 +4,32 @@ import { Observable, of } from 'rxjs';
 import { Vehicle, VehicleRequest } from '../models/vehicle.model';
 import { environment } from '../../../environments/environment';
 
+export interface VehiclePage {
+  content: Vehicle[];
+  totalPages: number;
+  totalElements: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class VehicleService {
   private readonly apiUrl = environment.apiUrl;
 
   constructor(private http: HttpClient) {}
 
-  getVehicles(garageId: string): Observable<Vehicle[]> {
-    return this.http.get<Vehicle[]>(`${this.apiUrl}/garages/${garageId}/vehicles`);
+  /** Liste paginée du parc. Le back renvoie une Page Spring (`content`, `totalPages`, `totalElements`). */
+  getVehicles(garageId: string, page: number, size: number): Observable<VehiclePage> {
+    const params = new HttpParams()
+      .set('page', page.toString())
+      .set('size', size.toString());
+    return this.http.get<VehiclePage>(`${this.apiUrl}/garages/${garageId}/vehicles`, { params });
+  }
+
+  /** Recherche libre : immatriculation, VIN, marque, modèle, nom du client. */
+  searchVehicles(garageId: string, query: string): Observable<Vehicle[]> {
+    const trimmed = query.trim();
+    if (!trimmed) return of([]);
+    const params = new HttpParams().set('q', trimmed);
+    return this.http.get<Vehicle[]>(`${this.apiUrl}/garages/${garageId}/vehicles/search`, { params });
   }
 
   getVehicle(garageId: string, id: string): Observable<Vehicle> {

@@ -2,7 +2,8 @@ import { Component, OnInit, OnDestroy, HostListener, inject } from '@angular/cor
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { Subject } from 'rxjs';
+import { Subject, of } from 'rxjs';
+import { debounceTime, distinctUntilChanged, switchMap, takeUntil } from 'rxjs/operators';
 import { VehicleService } from '../../../core/services/vehicle.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Vehicle } from '../../../core/models/vehicle.model';
@@ -36,6 +37,13 @@ export class VehicleListComponent implements OnInit, OnDestroy {
   loadingArchived = false;
   error           = '';
   searchQuery     = '';
+  page            = 0;
+  size            = 20;
+  totalPages      = 0;
+  totalElements   = 0;
+  isSearchMode    = false;
+
+  private searchSubject = new Subject<string>();
 
   selectedVehicle: Vehicle | null = null;
   isDesktop        = false;
@@ -61,6 +69,7 @@ export class VehicleListComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.checkViewport();
+    this.setupLiveSearch();
     this.loadVehicles();
   }
 
@@ -80,17 +89,6 @@ export class VehicleListComponent implements OnInit, OnDestroy {
     const thisYear = now.getFullYear();
     let list       = [...this.allVehicles];
 
-    if (this.searchQuery.trim()) {
-      const q = this.searchQuery.toLowerCase().trim();
-      list = list.filter(v =>
-        v.registrationNumber?.toLowerCase().includes(q) ||
-        v.brand?.toLowerCase().includes(q) ||
-        v.model?.toLowerCase().includes(q) ||
-        v.clientFullName?.toLowerCase().includes(q) ||
-        v.vin?.toLowerCase().includes(q)
-      );
-    }
-
     switch (this.activeFilter) {
       case 'mot_overdue':   list = list.filter(v => v.nextMotDate     && new Date(v.nextMotDate)     < now);         break;
       case 'service_soon':  list = list.filter(v => v.nextServiceDate && new Date(v.nextServiceDate) <= in60Days);   break;
@@ -103,18 +101,6 @@ export class VehicleListComponent implements OnInit, OnDestroy {
       default:         list.sort((a, b) => (a.registrationNumber || '').localeCompare(b.registrationNumber || ''));
     }
     return list;
-  }
-
-  getFilterCount(key: FilterKey): number {
-    const now      = new Date();
-    const in60Days = new Date(now.getTime() + 60 * 24 * 60 * 60 * 1000);
-    const thisYear = now.getFullYear();
-    switch (key) {
-      case 'mot_overdue':   return this.allVehicles.filter(v => v.nextMotDate     && new Date(v.nextMotDate)     < now).length;
-      case 'service_soon':  return this.allVehicles.filter(v => v.nextServiceDate && new Date(v.nextServiceDate) <= in60Days).length;
-      case 'new_this_year': return this.allVehicles.filter(v => v.year === thisYear).length;
-      default:              return this.allVehicles.length;
-    }
   }
 
   setFilter(key: FilterKey): void { this.activeFilter = key; this.selectedVehicle = null; }
@@ -144,14 +130,80 @@ export class VehicleListComponent implements OnInit, OnDestroy {
     if (!garageId) { this.error = 'Aucun garage associé.'; this.loading = false; return; }
     this.loading = true;
     this.error = '';
-    this.vehicleService.getVehicles(garageId).subscribe({
-      next: data  => { this.allVehicles = data || []; this.loading = false; },
-      error: ()   => { this.error = 'Impossible de charger la liste des véhicules.'; this.loading = false; }
+    this.vehicleService.getVehicles(garageId, this.page, this.size).pipe(takeUntil(this.destroy$)).subscribe({
+      next: data => {
+        this.allVehicles   = data.content || [];
+        this.totalPages    = data.totalPages || 0;
+        this.totalElements = data.totalElements || 0;
+        this.loading       = false;
+      },
+      error: () => { this.error = 'Impossible de charger la liste des véhicules.'; this.loading = false; }
     });
   }
 
-  onSearchInput(): void { this.selectedVehicle = null; }
-  clearSearch():   void { this.searchQuery = ''; this.selectedVehicle = null; }
+  /**
+   * La recherche part au serveur : elle porte sur tout le parc, pas sur la page affichée.
+   * Immatriculation et VIN étant chiffrés au repos, c'est le back qui filtre après déchiffrement.
+   */
+  private setupLiveSearch(): void {
+    this.searchSubject.pipe(
+      debounceTime(300),
+      distinctUntilChanged(),
+      switchMap(query => {
+        const garageId = this.authService.getGarageId();
+        if (!garageId) return of(null);
+
+        if (!query.trim()) {
+          this.isSearchMode = false;
+          this.page = 0;
+          this.loadVehicles();
+          return of(null);
+        }
+
+        this.loading = true;
+        this.isSearchMode = true;
+        return this.vehicleService.searchVehicles(garageId, query);
+      }),
+      takeUntil(this.destroy$)
+    ).subscribe({
+      next: data => {
+        if (Array.isArray(data)) {
+          this.allVehicles   = data;
+          this.totalPages    = 1;
+          this.totalElements = data.length;
+          this.loading       = false;
+        }
+      },
+      error: () => { this.error = 'Erreur lors de la recherche.'; this.loading = false; }
+    });
+  }
+
+  onSearchInput(): void { this.selectedVehicle = null; this.searchSubject.next(this.searchQuery); }
+
+  clearSearch(): void {
+    this.searchQuery  = '';
+    this.isSearchMode = false;
+    this.selectedVehicle = null;
+    this.page = 0;
+    this.loadVehicles();
+  }
+
+  goToPage(p: number): void {
+    if (p < 0 || p >= this.totalPages) return;
+    this.page = p;
+    this.selectedVehicle = null;
+    this.loadVehicles();
+  }
+
+  getPageNumbers(): number[] {
+    const pages: number[] = [];
+    const maxVisible = 5;
+    const start = Math.max(0, Math.min(this.page - Math.floor(maxVisible / 2), this.totalPages - maxVisible));
+    const end   = Math.min(this.totalPages, Math.max(start, 0) + maxVisible);
+
+    for (let i = Math.max(start, 0); i < end; i++) pages.push(i);
+    return pages;
+  }
 
   getVehicleIcon(vehicleType?: string): string {
     const icons: Record<string, string> = { AUTO: '🚗', MOTO: '🏍️', TRUCK: '🚚', VAN: '🚐' };

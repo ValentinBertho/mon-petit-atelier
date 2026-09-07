@@ -2,6 +2,7 @@ package com.monpetitatelier.entity;
 
 import com.monpetitatelier.entity.enums.QuoteStatus;
 import jakarta.persistence.*;
+import org.hibernate.annotations.BatchSize;
 import lombok.*;
 
 import java.math.BigDecimal;
@@ -77,6 +78,9 @@ public class Quote extends BaseEntity {
     @JoinColumn(name = "repair_order_id")
     private RepairOrder repairOrder;
 
+    // Préchargement par lot : sur une liste paginée, les lignes de tous les documents de la
+    // page sont chargées en une requête au lieu d'une par document.
+    @BatchSize(size = 50)
     @OneToMany(mappedBy = "quote", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<QuoteLine> lines = new ArrayList<>();

@@ -4,6 +4,7 @@ import com.monpetitatelier.entity.enums.InvoiceStatus;
 import com.monpetitatelier.entity.enums.InvoiceType;
 import com.monpetitatelier.entity.enums.PaymentMethod;
 import jakarta.persistence.*;
+import org.hibernate.annotations.BatchSize;
 import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 
@@ -95,6 +96,9 @@ public class Invoice extends BaseEntity {
     @JoinColumn(name = "quote_id")
     private Quote quote;
 
+    // Préchargement par lot : sur une liste paginée, les lignes de tous les documents de la
+    // page sont chargées en une requête au lieu d'une par document.
+    @BatchSize(size = 50)
     @OneToMany(mappedBy = "invoice", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<InvoiceLine> lines = new ArrayList<>();

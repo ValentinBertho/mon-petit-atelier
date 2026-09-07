@@ -13,6 +13,8 @@ import com.monpetitatelier.service.VehicleService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,18 +41,31 @@ public class VehicleController {
     private final GarageRepository garageRepository;
 
     @GetMapping
-    public ResponseEntity<List<VehicleResponse>> listVehicles(@PathVariable UUID garageId) {
-        List<Vehicle> vehicles = vehicleService.getVehiclesByGarage(garageId);
-        List<VehicleResponse> responses = vehicles.stream().map(this::mapToResponse).collect(Collectors.toList());
-        return ResponseEntity.ok(responses);
+    public ResponseEntity<Page<VehicleResponse>> listVehicles(@PathVariable UUID garageId,
+                                                              @RequestParam(defaultValue = "0") int page,
+                                                              @RequestParam(defaultValue = "20") int size) {
+        Page<Vehicle> vehicles = vehicleService.getVehiclesByGarage(garageId, PageRequest.of(page, size));
+        return ResponseEntity.ok(vehicles.map(this::mapToResponse));
     }
 
+    /**
+     * Recherche libre dans le parc. {@code plate} reste accepté pour la recherche par plaque du
+     * tableau de bord ; {@code q} élargit au VIN, à la marque, au modèle et au nom du client —
+     * ces critères étaient filtrés dans le navigateur tant que la liste arrivait entière.
+     */
     @GetMapping("/search")
     public ResponseEntity<List<VehicleResponse>> searchVehicles(
             @PathVariable UUID garageId,
-            @RequestParam(name = "plate", required = false, defaultValue = "") String plate) {
-        if (plate.isBlank()) return ResponseEntity.ok(List.of());
-        List<Vehicle> vehicles = vehicleService.searchByPlate(garageId, plate);
+            @RequestParam(name = "plate", required = false, defaultValue = "") String plate,
+            @RequestParam(name = "q", required = false, defaultValue = "") String q) {
+        List<Vehicle> vehicles;
+        if (!q.isBlank()) {
+            vehicles = vehicleService.search(garageId, q);
+        } else if (!plate.isBlank()) {
+            vehicles = vehicleService.searchByPlate(garageId, plate);
+        } else {
+            return ResponseEntity.ok(List.of());
+        }
         return ResponseEntity.ok(vehicles.stream().map(this::mapToResponse).collect(Collectors.toList()));
     }
 

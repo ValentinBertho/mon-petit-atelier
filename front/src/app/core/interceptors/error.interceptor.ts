@@ -14,6 +14,8 @@ const SILENT_PATTERNS = [
   '/public/magic-link',
   '/public/otp',
   '/public/booking/hold',
+  // Jeton SSE : l'échec est déjà géré par le service (repli sur le polling), pas de toast.
+  '/auth/sse-token',
 ];
 
 function isSilent(url: string): boolean {

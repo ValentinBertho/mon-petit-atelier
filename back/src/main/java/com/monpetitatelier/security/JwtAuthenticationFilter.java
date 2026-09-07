@@ -40,6 +40,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             "/swagger-ui.html"
     );
 
+    /**
+     * Routes sous un motif public qui ont malgré tout besoin d'un utilisateur authentifié.
+     *
+     * <p>{@code /auth/sse-token} délivre le jeton éphémère que l'EventSource du front présente
+     * ensuite en query param : il ne peut être émis qu'au nom de l'appelant. Laissé sous
+     * {@code /auth/**}, le filtre était sauté et le contrôleur recevait un principal nul.
+     */
+    private static final List<String> AUTHENTICATED_PATHS = List.of(
+            "/auth/sse-token"
+    );
+
     private final JwtTokenProvider jwtTokenProvider;
     private final UserDetailsService userDetailsService;
     private final com.monpetitatelier.service.TokenBlacklistService tokenBlacklistService;
@@ -105,6 +116,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(@NonNull HttpServletRequest request) {
         String path = request.getServletPath();
+        if (AUTHENTICATED_PATHS.stream().anyMatch(pattern -> pathMatcher.match(pattern, path))) {
+            return false;
+        }
         return PUBLIC_PATHS.stream().anyMatch(pattern -> pathMatcher.match(pattern, path));
     }
 
