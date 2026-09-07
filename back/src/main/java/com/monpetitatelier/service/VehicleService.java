@@ -58,6 +58,11 @@ public class VehicleService {
         return vehicleRepository.findByGarageId(garageId);
     }
 
+    public org.springframework.data.domain.Page<Vehicle> getVehiclesByGarage(
+            UUID garageId, org.springframework.data.domain.Pageable pageable) {
+        return vehicleRepository.findByGarageId(garageId, pageable);
+    }
+
     @Transactional
     public Vehicle updateVehicle(UUID id, UUID garageId, Vehicle updates) {
         Vehicle vehicle = getVehicleById(id, garageId);
@@ -165,6 +170,42 @@ public class VehicleService {
 
     public List<Vehicle> getArchivedVehicles(UUID garageId) {
         return vehicleRepository.findArchivedByGarageId(garageId);
+    }
+
+    /**
+     * Recherche libre dans le parc : immatriculation, VIN, marque, modèle, nom du client.
+     *
+     * <p>Comme {@link #searchByPlate}, le filtrage se fait en Java : immatriculation et VIN sont
+     * chiffrés au repos, un LIKE en base tournerait sur le chiffré. La liste elle-même est
+     * paginée ; cette recherche reste un balayage, mais elle n'est déclenchée que par une saisie
+     * explicite de l'utilisateur.
+     */
+    public List<Vehicle> search(UUID garageId, String query) {
+        String needle = query == null ? "" : query.trim().toLowerCase();
+        if (needle.isBlank()) return List.of();
+        String plateNeedle = needle.toUpperCase().replaceAll("[^A-Z0-9]", "");
+
+        return vehicleRepository.findByGarageId(garageId).stream()
+                .filter(v -> matches(v, needle, plateNeedle))
+                .collect(java.util.stream.Collectors.toList());
+    }
+
+    private boolean matches(Vehicle vehicle, String needle, String plateNeedle) {
+        if (!plateNeedle.isBlank() && normalizePlate(vehicle.getRegistrationNumber()).contains(plateNeedle)) {
+            return true;
+        }
+        if (contains(vehicle.getVin(), needle)
+                || contains(vehicle.getBrand(), needle)
+                || contains(vehicle.getModel(), needle)) {
+            return true;
+        }
+        Client owner = vehicle.getClient();
+        return owner != null
+                && contains(owner.getFirstName() + " " + owner.getLastName(), needle);
+    }
+
+    private boolean contains(String value, String needle) {
+        return value != null && value.toLowerCase().contains(needle);
     }
 
     public List<Vehicle> searchByPlate(UUID garageId, String plate) {
