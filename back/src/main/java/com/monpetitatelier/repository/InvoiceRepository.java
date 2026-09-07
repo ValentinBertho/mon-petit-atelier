@@ -4,6 +4,7 @@ import com.monpetitatelier.entity.Invoice;
 import com.monpetitatelier.entity.enums.InvoiceStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -19,10 +20,21 @@ import java.util.UUID;
 @Repository
 public interface InvoiceRepository extends JpaRepository<Invoice, UUID> {
 
+    /**
+     * Liste complète (recherche transverse, export FEC). Même motif que
+     * {@link QuoteRepository#findByGarageId(UUID)} : sans préchargement, chaque facture réveillait
+     * son client et ses lignes une par une.
+     */
+    @EntityGraph(attributePaths = {"client", "lines"})
     List<Invoice> findByGarageId(UUID garageId);
 
     Optional<Invoice> findByIdAndGarageId(UUID id, UUID garageId);
 
+    /**
+     * Liste paginée de l'écran Factures. Comme pour les devis, la collection {@code lines} reste
+     * hors du graphe (pagination en mémoire) et se précharge par lot via {@code @BatchSize}.
+     */
+    @EntityGraph(attributePaths = {"client", "repairOrder", "quote"})
     Page<Invoice> findByGarageId(UUID garageId, Pageable pageable);
 
     List<Invoice> findByClientId(UUID clientId);

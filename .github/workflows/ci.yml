@@ -106,6 +106,10 @@ jobs:
         working-directory: ./front
         run: npm ci
 
+      - name: Tests unitaires (Karma / ChromeHeadless)
+        working-directory: ./front
+        run: npm run test -- --watch=false --browsers=ChromeHeadlessCI
+
       - name: Build (production)
         working-directory: ./front
         run: npm run build

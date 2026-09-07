@@ -1,6 +1,9 @@
 package com.monpetitatelier.repository;
 
 import com.monpetitatelier.entity.Vehicle;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -17,8 +20,15 @@ public interface VehicleRepository extends JpaRepository<Vehicle, UUID> {
     @Query("SELECT v FROM Vehicle v WHERE v.client.id = :clientId AND v.archived = false")
     List<Vehicle> findByClientId(@Param("clientId") UUID clientId);
 
+    /** Parc complet (recherche libre, dé-doublonnage de plaque). Le client sert au rendu et au filtre. */
+    @EntityGraph(attributePaths = {"client"})
     @Query("SELECT v FROM Vehicle v WHERE v.garage.id = :garageId AND v.archived = false")
     List<Vehicle> findByGarageId(@Param("garageId") UUID garageId);
+
+    /** Liste paginée du parc. Le client est préchargé : chaque ligne affiche son propriétaire. */
+    @EntityGraph(attributePaths = {"client"})
+    @Query("SELECT v FROM Vehicle v WHERE v.garage.id = :garageId AND v.archived = false")
+    Page<Vehicle> findByGarageId(@Param("garageId") UUID garageId, Pageable pageable);
 
     Optional<Vehicle> findByIdAndGarageId(UUID id, UUID garageId);
 

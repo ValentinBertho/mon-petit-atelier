@@ -402,6 +402,9 @@ public class AuthController {
 
     @PostMapping("/sse-token")
     public ResponseEntity<Map<String, Object>> createSseToken(@AuthenticationPrincipal UserDetails userDetails) {
+        if (userDetails == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
         String token = sseTokenService.createToken(userDetails.getUsername());
         return ResponseEntity.ok(Map.of("sseToken", token, "expiresIn", 30));
     }

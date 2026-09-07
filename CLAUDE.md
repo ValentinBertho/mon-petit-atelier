@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (août 2026 — v0.55.0 / frontend 1.55.0)
+### État actuel (septembre 2026 — v0.58.0 / frontend 1.58.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 058, le 047 est volontairement absent)
@@ -198,6 +198,105 @@ mon-petit-atelier/
   référence pièce, révision de devis, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Performance des listes (v0.58.0 / frontend 1.58.0)** :
+  - PERF : **N+1 sur les listes de devis et de factures.** `findByGarageId` ne préchargeait rien :
+    chaque ligne rendue réveillait ensuite ses associations paresseuses une par une — client,
+    véhicule, lignes du document. Mesuré sur 10 documents : **31 requêtes pour les devis, 21 pour
+    les factures ; 1 après correctif** (liste complète), et 3 pour une page (requête principale,
+    comptage de pagination, lot de lignes). Le coût est invisible sur les trois documents d'une
+    démonstration et devient la lenteur principale des écrans Devis et Factures d'un atelier en
+    activité
+  - PERF : `@EntityGraph` sur les variantes `List` (recherche transverse, export FEC) avec la
+    collection `lines`. Sur les variantes `Page`, seules les associations `@ManyToOne` entrent dans
+    le graphe : y ajouter une collection forcerait Hibernate à tout charger puis à paginer **en
+    mémoire**. Les lignes passent donc par `@BatchSize(50)` sur `Quote.lines` et `Invoice.lines` —
+    une requête par page au lieu d'une par document
+  - PERF : `GET /garages/{garageId}/vehicles` est paginé (`page` / `size`, `Page<VehicleResponse>`),
+    comme les listes clients, devis, factures et OR. Le parc entier partait jusqu'ici dans une
+    seule réponse. Le client de chaque véhicule est préchargé (12 → 3 requêtes pour 10 véhicules)
+  - FRONT : liste des véhicules alignée sur la liste des clients — paginateur, compteur total
+    renvoyé par le serveur, **recherche envoyée au serveur** (nouveau paramètre `q` sur
+    `/vehicles/search`, élargi au VIN, à la marque, au modèle et au nom du client) pour qu'elle
+    continue de porter sur tout le parc et non sur la page affichée
+  - FRONT, LIMITE ASSUMÉE : les puces de filtre (CT dépassé / Entretien proche / Cette année) et le
+    tri s'appliquent désormais à la **page chargée**, comme sur la liste des clients. Leurs badges
+    de comptage sont retirés : un décompte limité à la page serait faux. Un filtrage et un tri
+    entièrement serveur butent sur le chiffrement au repos — le tri par défaut est
+    l'immatriculation, qui ne peut pas s'exprimer en SQL sans colonne dérivée, donc sans migration
+  - TESTS : `ListQueryFanOutTest` (5) compte les requêtes SQL via les statistiques Hibernate et
+    fixe un seuil **indépendant du nombre de documents** : c'est l'invariant qui compte, pas la
+    valeur. `vehicle.service.spec.ts` (3) couvre la page demandée et la recherche serveur
+
+- **Filet de tests sur l'argent et le cloisonnement (v0.57.0 / frontend 1.57.0)** :
+  - CONSTAT : 9 fichiers de test pour 285 classes. Les tests ajoutés visent les parcours où une
+    régression coûte de l'argent ou expose les données d'un autre atelier, pas un pourcentage.
+    50 → 299 tests backend
+  - SEC : **Trou de cloisonnement trouvé par le test, puis corrigé.**
+    `POST /garages/{garageId}/automation-settings/test-email` portait un `@PreAuthorize` de
+    **méthode** (`hasRole('GARAGE_OWNER')`) qui **remplace** celui de la classe : la route n'était
+    plus scopée par `garageAccessValidator`, et tout propriétaire d'atelier pouvait la déclencher
+    sur n'importe quel `garageId` — un relais d'envoi d'e-mails vers une adresse arbitraire.
+    Le garde-fou est rappelé dans l'expression, comme le fait déjà `GarageController`
+  - TESTS : `GarageScopedEndpointGuardTest` (143) — balaie tous les `@RestController` et exige,
+    pour chacune des 142 routes portant un identifiant de garage, un `@PreAuthorize` qui passe
+    **la variable de chemin de cette route** à `garageAccessValidator.hasAccess` (ou qui la
+    réserve aux admins). Un balayage plutôt qu'un test par contrôleur : il couvre les routes qui
+    n'existent pas encore, or c'est ainsi que les IDOR de la v0.41 étaient apparus
+  - TESTS : `GarageAccessValidatorTest` (6) — la décision d'accès elle-même : propriétaire et
+    mécanicien du garage A refusés sur le garage B, client sans portée, admin partout, compte
+    inconnu et entrées manquantes refusés
+  - TESTS : `GarageScopedLookupTest` (6) — deuxième ligne de défense : une ressource du garage A
+    reste invisible via `findByIdAndGarageId` depuis le garage B (devis, OR, facture, véhicule,
+    client par appartenance). Chaque cas vérifie d'abord que son propre atelier la voit, sinon le
+    test ne prouverait rien
+  - TESTS : `DocumentNumberingIsolationTest` (7) — régression de la migration 058, sur base réelle :
+    deux garages obtiennent le même `DEV-…-0001` le même jour sans collision, et un même garage ne
+    peut pas réutiliser un numéro. Vérifie aussi qu'aucune contrainte unique **globale** ne
+    subsiste sur `quote_number` / `order_number` / `invoice_number`
+  - TESTS : `DocumentStatusTransitionTest` (73) — **l'intégralité** du produit cartésien des statuts
+    de facture et d'OR. Le tableau attendu est écrit à la main depuis les règles métier, pas dérivé
+    des cartes de transitions des services, pour qu'une modification de celles-ci se voie
+  - TESTS : `EmailOptOutTest` (9) — les trois familles d'envois non contractuels que
+    `DueDateReminderSchedulerTest` ne couvrait pas (rappel RDV H-2, relance de devis J+2, relance
+    d'impayé J+3 à J+30) : un client désinscrit n'en reçoit aucun, un client inscrit les reçoit
+    avec son lien de désinscription. `canEmailClient` y tourne pour de vrai
+    (`thenCallRealMethod`), pour que le test porte sur `emailOptOut` et non sur un booléen simulé
+  - INFRA : tranche `@JpaSliceTest` — H2 en mode PostgreSQL, schéma dérivé du mapping Hibernate,
+    Liquibase coupé (les changesets contiennent du SQL propre à PostgreSQL). Les contraintes que
+    les migrations posent et qu'Hibernate ne génère pas sont recréées à l'identique par les tests
+    qui en dépendent. La validation réelle des migrations reste le « boot smoke test » de la CI,
+    sur PostgreSQL éphémère
+
+- **Flux SSE de notifications réparé (v0.56.0 / frontend 1.56.0)** :
+  - BLOQUANT : **Aucune notification temps réel ne parvenait jamais au navigateur.**
+    `NotificationService.connectSse` ouvrait `/notifications/stream?token=<JWT>`, alors que depuis
+    SEC-02 `JwtAuthenticationFilter` ne lit plus que `?sseToken=<jeton éphémère>` — 401, puis
+    reconnexion automatique du navigateur avec le même paramètre, en boucle toutes les 30 s. Le
+    front demande désormais un jeton à `POST /auth/sse-token` et ouvre l'`EventSource` avec
+    `?sseToken=`
+  - BLOQUANT (2ᵉ moitié du bug) : `POST /auth/sse-token` était lui-même inopérant. La route tombait
+    sous le motif public `/auth/**` de `JwtAuthenticationFilter.PUBLIC_PATHS` : le filtre était
+    sauté, le `SecurityContext` restait vide et `@AuthenticationPrincipal UserDetails` arrivait à
+    `null` — NPE, HTTP 500. Nouvelle liste `AUTHENTICATED_PATHS` évaluée avant `PUBLIC_PATHS`, et
+    `.requestMatchers("/auth/sse-token").authenticated()` placé avant `/auth/**` dans
+    `SecurityConfig`. Le contrôleur répond 401 sur principal nul plutôt que de lever
+  - FRONT : le jeton étant **à usage unique et valable 30 s**, la reconnexion automatique du
+    navigateur rejouerait un jeton déjà consommé. `onerror` ferme donc le flux et repart d'un jeton
+    neuf, avec **repli exponentiel borné** (1 s → 16 s, 5 tentatives) puis abandon : sans cette
+    borne, un jeton systématiquement refusé produit une boucle de requêtes sans fin. Le compteur
+    n'est remis à zéro que si le flux a tenu au moins 5 s — un serveur qui accepte puis raccroche
+    aussitôt ne peut pas relancer la boucle. Le rafraîchissement périodique du compteur de non-lus
+    assure le repli fonctionnel, sans toast : ce n'est pas une action utilisateur
+  - FRONT : `/auth/sse-token` ajouté aux `SILENT_PATTERNS` de l'intercepteur d'erreurs — son échec
+    est géré par le service, il n'a pas à déconnecter l'utilisateur ni à afficher un toast
+  - TESTS : **premier filet de tests front du projet.** `karma.conf.js` ajouté (lanceur
+    `ChromeHeadlessCI`, sans bac à sable pour les conteneurs) et `npm test` branché dans la CI —
+    le job frontend ne faisait que le build. `notification.service.spec.ts` (5 tests) : URL
+    `?sseToken=`, relais des notifications, jeton neuf à chaque reconnexion, abandon borné,
+    silence après `disconnectSse()`
+  - TESTS : `SseTokenEndpointAuthenticationTest` (5 tests) — la route de jeton est filtrée, les
+    autres routes `/auth/**` restent publiques
 
 - **Démarrage Docker vérifié de bout en bout (v0.55.0 / frontend 1.55.0)** :
   - BLOQUANT : **Les ateliers de démonstration sortaient du seeding sans aucun module.** La
@@ -647,4 +746,4 @@ _(à compléter au fil des sessions)_
 
 ---
 
-*Dernière mise à jour : mars 2026*
+*Dernière mise à jour : septembre 2026*

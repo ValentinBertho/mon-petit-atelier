@@ -5,7 +5,7 @@
     <div class="crm-topbar__left">
       <span class="crm-title">Véhicules</span>
       @if (!loading) {
-        <span class="crm-count label-eyebrow">{{ allVehicles.length }}</span>
+        <span class="crm-count label-eyebrow">{{ totalElements }}</span>
       }
     </div>
     <div class="crm-topbar__right">
@@ -74,7 +74,6 @@
             type="button"
           >
             {{ filterLabels[key] }}
-            <span class="filter-chip__badge">{{ getFilterCount(key) }}</span>
           </button>
         }
       </div>
@@ -224,6 +223,41 @@
             </div>
           }
         </div>
+
+        <!-- Pagination -->
+        @if (!isSearchMode && totalPages > 1) {
+          <div class="pagination">
+            <button class="btn btn-sm btn-ghost" (click)="goToPage(0)" [disabled]="page === 0" type="button">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/>
+              </svg>
+            </button>
+            <button class="btn btn-sm btn-ghost" (click)="goToPage(page - 1)" [disabled]="page === 0" type="button">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"/>
+              </svg>
+            </button>
+            @for (p of getPageNumbers(); track p) {
+              <button
+                class="btn btn-sm"
+                [class.btn-primary]="p === page"
+                [class.btn-ghost]="p !== page"
+                (click)="goToPage(p)"
+                type="button">{{ p + 1 }}</button>
+            }
+            <button class="btn btn-sm btn-ghost" (click)="goToPage(page + 1)" [disabled]="page >= totalPages - 1" type="button">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+            <button class="btn btn-sm btn-ghost" (click)="goToPage(totalPages - 1)" [disabled]="page >= totalPages - 1" type="button">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/>
+              </svg>
+            </button>
+            <span class="pagination-info">Page {{ page + 1 }} / {{ totalPages }}</span>
+          </div>
+        }
 
       </div>
 

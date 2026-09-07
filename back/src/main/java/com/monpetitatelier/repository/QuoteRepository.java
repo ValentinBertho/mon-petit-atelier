@@ -4,6 +4,7 @@ import com.monpetitatelier.entity.Quote;
 import com.monpetitatelier.entity.enums.QuoteStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -18,10 +19,24 @@ import java.time.LocalDateTime;
 @Repository
 public interface QuoteRepository extends JpaRepository<Quote, UUID> {
 
+    /**
+     * Liste complète (recherche transverse, export). Précharge tout ce que le rendu d'une ligne
+     * touche : sans cela, chaque devis réveillait son client, son véhicule et ses lignes une par
+     * une — 1 + 3N requêtes.
+     */
+    @EntityGraph(attributePaths = {"client", "vehicle", "lines"})
     List<Quote> findByGarageId(UUID garageId);
 
     Optional<Quote> findByIdAndGarageId(UUID id, UUID garageId);
 
+    /**
+     * Liste paginée de l'écran Devis. Seules les associations {@code @ManyToOne} entrent dans le
+     * graphe : y ajouter la collection {@code lines} forcerait Hibernate à paginer en mémoire
+     * après avoir tout chargé. Les lignes sont préchargées par lot ({@code @BatchSize} sur
+     * {@link com.monpetitatelier.entity.Quote}), ce qui donne une requête supplémentaire par page
+     * au lieu d'une par devis.
+     */
+    @EntityGraph(attributePaths = {"client", "vehicle", "repairOrder", "appointment"})
     Page<Quote> findByGarageId(UUID garageId, Pageable pageable);
 
     List<Quote> findByClientId(UUID clientId);

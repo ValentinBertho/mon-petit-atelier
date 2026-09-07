@@ -58,7 +58,10 @@ public class AutomationSettingsController {
     }
 
     @PostMapping("/test-email")
-    @PreAuthorize("hasRole('GARAGE_OWNER')")
+    // Un @PreAuthorize de méthode remplace celui de la classe : sans le rappel de hasAccess, cette
+    // route n'était plus scopée et tout propriétaire d'atelier pouvait la déclencher sur n'importe
+    // quel garageId — un relais d'envoi d'e-mails vers une adresse arbitraire.
+    @PreAuthorize("hasRole('GARAGE_OWNER') and @garageAccessValidator.hasAccess(authentication, #garageId)")
     public ResponseEntity<Void> sendTestEmail(
             @PathVariable UUID garageId,
             @RequestParam String templateType,
