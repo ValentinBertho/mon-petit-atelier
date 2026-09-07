@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (septembre 2026 — v0.56.0 / frontend 1.56.0)
+### État actuel (septembre 2026 — v0.57.0 / frontend 1.57.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 058, le 047 est volontairement absent)
@@ -198,6 +198,46 @@ mon-petit-atelier/
   référence pièce, révision de devis, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Filet de tests sur l'argent et le cloisonnement (v0.57.0 / frontend 1.57.0)** :
+  - CONSTAT : 9 fichiers de test pour 285 classes. Les tests ajoutés visent les parcours où une
+    régression coûte de l'argent ou expose les données d'un autre atelier, pas un pourcentage.
+    50 → 299 tests backend
+  - SEC : **Trou de cloisonnement trouvé par le test, puis corrigé.**
+    `POST /garages/{garageId}/automation-settings/test-email` portait un `@PreAuthorize` de
+    **méthode** (`hasRole('GARAGE_OWNER')`) qui **remplace** celui de la classe : la route n'était
+    plus scopée par `garageAccessValidator`, et tout propriétaire d'atelier pouvait la déclencher
+    sur n'importe quel `garageId` — un relais d'envoi d'e-mails vers une adresse arbitraire.
+    Le garde-fou est rappelé dans l'expression, comme le fait déjà `GarageController`
+  - TESTS : `GarageScopedEndpointGuardTest` (143) — balaie tous les `@RestController` et exige,
+    pour chacune des 142 routes portant un identifiant de garage, un `@PreAuthorize` qui passe
+    **la variable de chemin de cette route** à `garageAccessValidator.hasAccess` (ou qui la
+    réserve aux admins). Un balayage plutôt qu'un test par contrôleur : il couvre les routes qui
+    n'existent pas encore, or c'est ainsi que les IDOR de la v0.41 étaient apparus
+  - TESTS : `GarageAccessValidatorTest` (6) — la décision d'accès elle-même : propriétaire et
+    mécanicien du garage A refusés sur le garage B, client sans portée, admin partout, compte
+    inconnu et entrées manquantes refusés
+  - TESTS : `GarageScopedLookupTest` (6) — deuxième ligne de défense : une ressource du garage A
+    reste invisible via `findByIdAndGarageId` depuis le garage B (devis, OR, facture, véhicule,
+    client par appartenance). Chaque cas vérifie d'abord que son propre atelier la voit, sinon le
+    test ne prouverait rien
+  - TESTS : `DocumentNumberingIsolationTest` (7) — régression de la migration 058, sur base réelle :
+    deux garages obtiennent le même `DEV-…-0001` le même jour sans collision, et un même garage ne
+    peut pas réutiliser un numéro. Vérifie aussi qu'aucune contrainte unique **globale** ne
+    subsiste sur `quote_number` / `order_number` / `invoice_number`
+  - TESTS : `DocumentStatusTransitionTest` (73) — **l'intégralité** du produit cartésien des statuts
+    de facture et d'OR. Le tableau attendu est écrit à la main depuis les règles métier, pas dérivé
+    des cartes de transitions des services, pour qu'une modification de celles-ci se voie
+  - TESTS : `EmailOptOutTest` (9) — les trois familles d'envois non contractuels que
+    `DueDateReminderSchedulerTest` ne couvrait pas (rappel RDV H-2, relance de devis J+2, relance
+    d'impayé J+3 à J+30) : un client désinscrit n'en reçoit aucun, un client inscrit les reçoit
+    avec son lien de désinscription. `canEmailClient` y tourne pour de vrai
+    (`thenCallRealMethod`), pour que le test porte sur `emailOptOut` et non sur un booléen simulé
+  - INFRA : tranche `@JpaSliceTest` — H2 en mode PostgreSQL, schéma dérivé du mapping Hibernate,
+    Liquibase coupé (les changesets contiennent du SQL propre à PostgreSQL). Les contraintes que
+    les migrations posent et qu'Hibernate ne génère pas sont recréées à l'identique par les tests
+    qui en dépendent. La validation réelle des migrations reste le « boot smoke test » de la CI,
+    sur PostgreSQL éphémère
 
 - **Flux SSE de notifications réparé (v0.56.0 / frontend 1.56.0)** :
   - BLOQUANT : **Aucune notification temps réel ne parvenait jamais au navigateur.**
