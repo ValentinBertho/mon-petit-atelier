@@ -3,6 +3,7 @@ package com.monpetitatelier.repository;
 import com.monpetitatelier.entity.Client;
 import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.Invoice;
+import com.monpetitatelier.entity.InvoiceLine;
 import com.monpetitatelier.entity.Quote;
 import com.monpetitatelier.entity.QuoteLine;
 import com.monpetitatelier.entity.RepairOrder;
@@ -71,6 +72,18 @@ final class JpaTestFixtures {
     static QuoteLine quoteLine(Quote quote, String description) {
         return QuoteLine.builder()
                 .quote(quote)
+                .description(description)
+                .quantity(1)
+                .unitPriceHt(new BigDecimal("100.00"))
+                .tvaRate(new BigDecimal("20.00"))
+                .totalHt(new BigDecimal("100.00"))
+                .totalTtc(new BigDecimal("120.00"))
+                .build();
+    }
+
+    static InvoiceLine invoiceLine(Invoice invoice, String description) {
+        return InvoiceLine.builder()
+                .invoice(invoice)
                 .description(description)
                 .quantity(1)
                 .unitPriceHt(new BigDecimal("100.00"))

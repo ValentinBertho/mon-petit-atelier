@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (septembre 2026 — v0.57.0 / frontend 1.57.0)
+### État actuel (septembre 2026 — v0.58.0 / frontend 1.58.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 058, le 047 est volontairement absent)
@@ -198,6 +198,35 @@ mon-petit-atelier/
   référence pièce, révision de devis, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Performance des listes (v0.58.0 / frontend 1.58.0)** :
+  - PERF : **N+1 sur les listes de devis et de factures.** `findByGarageId` ne préchargeait rien :
+    chaque ligne rendue réveillait ensuite ses associations paresseuses une par une — client,
+    véhicule, lignes du document. Mesuré sur 10 documents : **31 requêtes pour les devis, 21 pour
+    les factures ; 1 après correctif** (liste complète), et 3 pour une page (requête principale,
+    comptage de pagination, lot de lignes). Le coût est invisible sur les trois documents d'une
+    démonstration et devient la lenteur principale des écrans Devis et Factures d'un atelier en
+    activité
+  - PERF : `@EntityGraph` sur les variantes `List` (recherche transverse, export FEC) avec la
+    collection `lines`. Sur les variantes `Page`, seules les associations `@ManyToOne` entrent dans
+    le graphe : y ajouter une collection forcerait Hibernate à tout charger puis à paginer **en
+    mémoire**. Les lignes passent donc par `@BatchSize(50)` sur `Quote.lines` et `Invoice.lines` —
+    une requête par page au lieu d'une par document
+  - PERF : `GET /garages/{garageId}/vehicles` est paginé (`page` / `size`, `Page<VehicleResponse>`),
+    comme les listes clients, devis, factures et OR. Le parc entier partait jusqu'ici dans une
+    seule réponse. Le client de chaque véhicule est préchargé (12 → 3 requêtes pour 10 véhicules)
+  - FRONT : liste des véhicules alignée sur la liste des clients — paginateur, compteur total
+    renvoyé par le serveur, **recherche envoyée au serveur** (nouveau paramètre `q` sur
+    `/vehicles/search`, élargi au VIN, à la marque, au modèle et au nom du client) pour qu'elle
+    continue de porter sur tout le parc et non sur la page affichée
+  - FRONT, LIMITE ASSUMÉE : les puces de filtre (CT dépassé / Entretien proche / Cette année) et le
+    tri s'appliquent désormais à la **page chargée**, comme sur la liste des clients. Leurs badges
+    de comptage sont retirés : un décompte limité à la page serait faux. Un filtrage et un tri
+    entièrement serveur butent sur le chiffrement au repos — le tri par défaut est
+    l'immatriculation, qui ne peut pas s'exprimer en SQL sans colonne dérivée, donc sans migration
+  - TESTS : `ListQueryFanOutTest` (5) compte les requêtes SQL via les statistiques Hibernate et
+    fixe un seuil **indépendant du nombre de documents** : c'est l'invariant qui compte, pas la
+    valeur. `vehicle.service.spec.ts` (3) couvre la page demandée et la recherche serveur
 
 - **Filet de tests sur l'argent et le cloisonnement (v0.57.0 / frontend 1.57.0)** :
   - CONSTAT : 9 fichiers de test pour 285 classes. Les tests ajoutés visent les parcours où une
