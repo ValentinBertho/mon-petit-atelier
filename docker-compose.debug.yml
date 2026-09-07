@@ -1,0 +1,23 @@
+# =============================================================================
+# Surcouche de débogage — à combiner avec docker-compose.yml :
+#
+#   docker compose -f docker-compose.yml -f docker-compose.debug.yml up -d
+#
+# Elle ouvre le port de débogage JVM (5005) sur le backend et passe les logs
+# applicatifs en DEBUG. Le front n'est pas concerné : l'image nginx sert un
+# bundle compilé et minifié, il se débogue en local avec `npm start`
+# (voir docs/09-GUIDE-DEBUG.md).
+# =============================================================================
+
+services:
+  backend:
+    environment:
+      # JAVA_TOOL_OPTIONS est lu automatiquement par la JVM : pas besoin de
+      # modifier l'ENTRYPOINT du Dockerfile.
+      #   suspend=n : l'application démarre sans attendre le débogueur.
+      #   suspend=y : elle attend l'attachement — à utiliser pour déboguer le démarrage.
+      # 0.0.0.0 plutôt que * : * demande une écoute IPv6, indisponible sur certains hôtes.
+      JAVA_TOOL_OPTIONS: "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=0.0.0.0:5005"
+      LOGGING_LEVEL_COM_MONPETITATELIER: DEBUG
+    ports:
+      - "5005:5005"

@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (septembre 2026 — v0.58.0 / frontend 1.58.0)
+### État actuel (septembre 2026 — v0.59.0 / frontend 1.59.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 058, le 047 est volontairement absent)
@@ -198,6 +198,30 @@ mon-petit-atelier/
   référence pièce, révision de devis, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Logs applicatifs réparés + mémo de débogage (v0.59.0 / frontend 1.59.0)** :
+  - BLOQUANT (observabilité) : **aucun log applicatif n'était jamais émis.**
+    `logback-spring.xml` imbriquait des `<springProfile>` **à l'intérieur** des `<logger>` et du
+    `<root>`, ce que Spring Boot interdit explicitement (« `<springProfile>` elements cannot be
+    nested within an `<appender>`, `<logger>` or `<root>` element »). Ces éléments étaient rejetés
+    à la configuration : ni le `Started MonPetitAtelierApplication`, ni les logs du `DataSeeder`,
+    ni les `[UNHANDLED_ERROR]` du `GlobalExceptionHandler` n'apparaissaient — le `correlationId`
+    renvoyé au client sur une 500 ne correspondait donc à **aucune ligne de journal**, et
+    `docker compose logs backend` ne montrait que la sortie brute de Liquibase. En production, les
+    appenders BetterStack étaient cassés pour la même raison. Corrigé par duplication : un bloc
+    `<springProfile>` complet par profil, au niveau racine. Vérifié sur base vierge — le démarrage,
+    le seeding, le `correlationId` et le SQL Hibernate à chaud remontent tous
+  - DOC : `docs/09-GUIDE-DEBUG.md` — mémo de débogage en deux voies. Docker (surcouche
+    `docker-compose.debug.yml`, JDWP sur 5005, attachement IntelliJ / VS Code, `suspend=y` pour
+    déboguer le démarrage) et IDE local (configurations IntelliJ et VS Code pour le back, `ng serve`
+    et débogueur Chrome pour le front). Plus les réflexes transverses : lecture d'une 500 par
+    `correlationId`, bascule des niveaux de log à chaud via `/actuator/loggers` (jeton ADMIN),
+    aide-mémoire des ports, et les pièges maison (colonnes chiffrées illisibles en SQL, verrou
+    ShedLock resté posé, checksum Liquibase, 403 de module)
+  - DOCKER : `docker-compose.debug.yml` — surcouche à combiner avec `docker-compose.yml`. L'agent
+    JDWP passe par `JAVA_TOOL_OPTIONS`, lu automatiquement par la JVM : l'`ENTRYPOINT` du
+    Dockerfile n'a pas à être touché. Adresse `0.0.0.0:5005` et non `*:5005`, qui exige une pile
+    IPv6 disponible
 
 - **Performance des listes (v0.58.0 / frontend 1.58.0)** :
   - PERF : **N+1 sur les listes de devis et de factures.** `findByGarageId` ne préchargeait rien :
