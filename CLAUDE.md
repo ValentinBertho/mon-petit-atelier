@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (septembre 2026 — v0.59.0 / frontend 1.59.0)
+### État actuel (septembre 2026 — v0.60.0 / frontend 1.60.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 058, le 047 est volontairement absent)
@@ -198,6 +198,42 @@ mon-petit-atelier/
   référence pièce, révision de devis, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Ménage documentaire + fin de la publication de la doc interne (v0.60.0 / frontend 1.60.0)** :
+  - EXPOSITION : `front/angular.json` copiait `docs/**/*` dans le build sous `/docs`. **L'intégralité
+    du dossier était donc servie publiquement en production** — dont l'audit produit, les
+    spécifications techniques, le plan de tests et la roadmap. L'asset est restreint aux seuls
+    fichiers réellement liés depuis l'app : `docs/*.html`, `docs/captures/*.png` et `docs/shared/`.
+    Les documents internes restent dans le dépôt sans être déployés
+  - SUPPR (racine) : `BUGFIXES.md`, `CORRECTIONS_SUMMARY.md`, `BACKEND_FEATURES.md`,
+    `FRONTEND_MODERNIZATION_PLAN.md` — journaux de correctifs et plan de refonte de mai 2026,
+    absorbés par la section « Dernières évolutions » de ce fichier et par l'historique git. La
+    palette du plan de modernisation (`#FF6B35`) contredisait de surcroît le design system
+    effectif (`#E8531A`, cf. `CLAUDE_DESIGN.md`)
+  - SUPPR (racine) : `EMAIL_CONFIGURATION.md` — documentait `MAIL_HOST` / `MAIL_PORT` /
+    `MAIL_USERNAME` / `MAIL_PASSWORD`, variables qui **n'existent plus nulle part** : l'envoi passe
+    par l'API HTTP Resend (`MAIL_PROVIDER`, `RESEND_API_KEY`). Doc activement trompeuse, remplacée
+    par le tableau « Variables d'environnement » du README
+  - SUPPR (racine) : `GDPR_COMPLIANCE.md` — daté du 13 février 2026, décrivait le modèle à deux
+    consentements de la migration 008 (remplacé par les 5 consentements granulaires de la 038) et
+    affirmait que la suppression de compte se confirme en tapant « SUPPRIMER », alors qu'elle exige
+    le mot de passe (BCrypt) depuis la v0.24. Couvert par le README § Conformité légale et RGPD
+  - SUPPR (racine) : `CDC AUTO.txt` — cahier des charges d'origine, sans valeur opérationnelle
+  - SUPPR (docs) : `04-ROADMAP.md` (annonçait la v1.0 pour le Q1 2026 et des objectifs de CA
+    jusqu'en 2028 — sans rapport avec l'avancement réel, que ce fichier suit),
+    `07-PLAN-TESTS-MANUELS-ET-AXES-PRO.md` (recouvert par `08-AUDIT-PRODUIT-UX-METIER.md`, dérivé
+    du code, et par le filet de tests automatisés des v0.57-0.58),
+    `07-SIMPLIFICATION-WORKFLOW.md` (proposition livrée en v0.30 : action principale mise en avant,
+    actions secondaires dans le menu « … »). Les deux `07-` portaient au passage le même numéro
+  - POIDS : `docs/` passe de 52 Mo à 17 Mo. `CAPTURES PRODUIT - Copie/` était **strictement
+    identique** à `CAPTURES PRODUIT/` (18 Mo, vérifié par `diff -rq`) ; `CAPTURES PRODUIT/OLD/`
+    (9,4 Mo, 70 fichiers) n'était référencé nulle part ; `BROCHURE-COMMERCIALE.pdf` (8,5 Mo) est
+    régénérable depuis son `.md`. Les deux jeux de captures restants ont chacun leur usage :
+    `docs/captures/` sert les trois guides HTML, `docs/CAPTURES PRODUIT/` sert la brochure
+  - DOC : § Documentation du README scindé en « Publié avec l'application » et « Interne au
+    dépôt », avec l'avertissement que le premier groupe est accessible publiquement
+  - CONNU, NON CORRIGÉ : `guide.html`, `onboarding.html` et `presentation.html` pointent vers un
+    `docs/index.html` (« Sommaire des carnets ») qui n'existe pas — trois liens en 404
 
 - **Logs applicatifs réparés + mémo de débogage (v0.59.0 / frontend 1.59.0)** :
   - BLOQUANT (observabilité) : **aucun log applicatif n'était jamais émis.**

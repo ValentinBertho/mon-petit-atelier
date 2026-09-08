@@ -178,6 +178,5 @@ En couvrant l'intégralité du parcours — du premier contact client à la clô
 Pour en savoir plus :
 - [Fiche fonctionnalités détaillée](./02-FICHE-FONCTIONNALITES.md)
 - [Spécifications techniques](./03-SPECIFICATIONS-TECHNIQUES.md)
-- [Roadmap produit](./04-ROADMAP.md)
 - [Présentation commerciale](./05-PRESENTATION-COMMERCIALE.md)
 - [Guide d'onboarding](./06-GUIDE-ONBOARDING.md)

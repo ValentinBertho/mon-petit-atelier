@@ -635,15 +635,33 @@ L'application est vendue par briques activables indépendamment par atelier :
 
 ## Documentation
 
+### Publié avec l'application
+
+Ces trois guides et leurs captures sont copiés dans le build front (`front/angular.json` → `assets`)
+et servis sous `/docs`. Ils sont donc **publiquement accessibles** : n'y mettre aucune information interne.
+
 | Fichier | Contenu |
 |---------|---------|
 | `docs/onboarding.html` | Guide de démarrage pour le gérant (lié depuis le tableau de bord) |
 | `docs/guide.html` | Manuel d'utilisation complet (lié depuis le tableau de bord) |
-| `docs/presentation.html` | Présentation commerciale (liée depuis l'écran de connexion) |
+| `docs/presentation.html` | Présentation produit (liée depuis l'écran de connexion) |
+| `docs/captures/` | Captures utilisées par les trois guides (`CAPTURES-A-REALISER.md` : checklist de re-shoot) |
+| `docs/shared/` | Feuille de style et script communs aux guides |
+
+### Interne au dépôt
+
+| Fichier | Contenu |
+|---------|---------|
+| `CLAUDE.md` | Référence persistante pour les sessions de développement IA — tient l'historique des versions |
+| `CLAUDE_DESIGN.md` | Design system frontend : tokens CSS, composants, règles UI |
+| `docs/01-PRESENTATION-PRODUIT.md` | Vue d'ensemble produit |
 | `docs/02-FICHE-FONCTIONNALITES.md` | Liste exhaustive des fonctionnalités |
 | `docs/03-SPECIFICATIONS-TECHNIQUES.md` | Spécifications techniques détaillées |
+| `docs/05-PRESENTATION-COMMERCIALE.md` | Argumentaire commercial |
+| `docs/06-GUIDE-ONBOARDING.md` | Parcours de prise en main du gérant |
+| `docs/08-AUDIT-PRODUIT-UX-METIER.md` | Audit produit / UX / métier dérivé du code (août 2026) |
 | `docs/09-GUIDE-DEBUG.md` | Mémo de débogage : Docker, IntelliJ, VS Code |
-| `CLAUDE.md` | Référence persistante pour les sessions de développement IA |
+| `docs/BROCHURE-COMMERCIALE.md` | Brochure illustrée (source des captures : `docs/CAPTURES PRODUIT/`) |
 
 ---
 
