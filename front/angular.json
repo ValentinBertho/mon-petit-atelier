@@ -51,9 +51,19 @@
               "src/favicon.ico",
               "src/assets",
               {
-                "glob": "**/*",
+                "glob": "*.html",
                 "input": "../docs",
                 "output": "/docs"
+              },
+              {
+                "glob": "*.png",
+                "input": "../docs/captures",
+                "output": "/docs/captures"
+              },
+              {
+                "glob": "**/*",
+                "input": "../docs/shared",
+                "output": "/docs/shared"
               },
               {
                 "glob": "manifest.webmanifest",
@@ -175,9 +185,19 @@
               "src/favicon.ico",
               "src/assets",
               {
-                "glob": "**/*",
+                "glob": "*.html",
                 "input": "../docs",
                 "output": "/docs"
+              },
+              {
+                "glob": "*.png",
+                "input": "../docs/captures",
+                "output": "/docs/captures"
+              },
+              {
+                "glob": "**/*",
+                "input": "../docs/shared",
+                "output": "/docs/shared"
               }
             ],
             "styles": [
