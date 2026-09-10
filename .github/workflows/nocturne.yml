@@ -1,0 +1,787 @@
+name: CI nocturne
+
+# CI de nuit : elle exécute ce qui est trop long, trop lourd ou trop bruyant pour tourner
+# sur chaque pull request. La CI de PR (ci.yml) reste le filet rapide — build, suite de
+# tests, boot smoke test, build front. Ce workflow-ci ajoute ce qu'elle ne peut pas se
+# permettre : rejouer la suite sous ordre aléatoire pour débusquer les dépendances entre
+# tests, éprouver les migrations sur une base déjà peuplée, mesurer les temps de réponse
+# sous charge, et passer les dépendances au crible des CVE connues.
+
+on:
+  schedule:
+    # Tous les jours à 03:00 UTC (04:00 en France l'hiver, 05:00 l'été).
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+    inputs:
+      profil_k6:
+        description: "Profil de charge k6 — « ci » (~5 min, calibré runner partagé) ou « full » (~20 min, à réserver à un environnement dédié via url_cible)"
+        type: choice
+        options: [ci, full]
+        default: ci
+      url_cible:
+        description: "URL d'API à charger (ex. https://api.example.com/api). Vide = instance éphémère démarrée par le workflow."
+        type: string
+        default: ''
+      severite_bloquante:
+        description: "Sévérité qui fait échouer l'audit de dépendances"
+        type: choice
+        options: [CRITICAL, HIGH]
+        default: CRITICAL
+      graines_aleatoires:
+        description: "Nombre de rejeux de la suite backend sous ordre aléatoire"
+        type: string
+        default: '3'
+
+permissions:
+  contents: read
+
+# Une seule exécution nocturne à la fois, sans annuler celle en cours : un run interrompu
+# à mi-parcours ne dit rien, et deux runs concurrents se disputeraient les runners.
+concurrency:
+  group: nocturne
+  cancel-in-progress: false
+
+env:
+  # Clé de chiffrement au repos valide (64 caractères hexadécimaux) : sans elle le back
+  # démarre en clair et EncryptedStringConverter part en dégradé — on veut éprouver le
+  # chemin chiffré, celui de la production. Valeur de test, jamais celle d'un vrai déploiement.
+  FIELD_ENCRYPTION_KEY: '0000000000000000000000000000000000000000000000000000000000000000'
+  # Jeu de démonstration du DataSeeder — cf. back/src/main/java/com/monpetitatelier/config/DataSeeder.java
+  SEED_OWNER_EMAIL: 'pierre.martin@monpetitatelier.fr'
+  SEED_OWNER_PASSWORD: 'Test1234!'
+  SEED_GARAGE_SLUG: 'garage-martin-fils'
+
+jobs:
+
+  # ═══════════════════════════════════════════════════════════════════════════
+  # 1. Suite backend rejouée sous ordre d'exécution aléatoire
+  #
+  # La suite (304 tests) passe en ~70 s et tourne déjà sur chaque PR, toujours dans
+  # le même ordre. Un test qui ne passe que parce qu'un autre l'a précédé — contexte
+  # Spring pollué, mock statique laissé en place, données résiduelles — reste alors
+  # invisible jusqu'au jour où l'ordre change. On rejoue donc la suite avec plusieurs
+  # graines : c'est bon marché la nuit, et impayable en PR.
+  # ═══════════════════════════════════════════════════════════════════════════
+  tests-backend-longs:
+    name: Backend — suite rejouée en ordre aléatoire
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Compilation + suite de référence
+        working-directory: ./back
+        run: mvn -B -ntp clean test
+
+      - name: Rejeu sous ordre aléatoire (plusieurs graines)
+        working-directory: ./back
+        env:
+          GRAINES: ${{ github.event.inputs.graines_aleatoires || '3' }}
+        run: |
+          set -uo pipefail
+          echecs=""
+
+          for i in $(seq 1 "$GRAINES"); do
+            # Graine dérivée du numéro de run : elle varie chaque nuit (c'est l'intérêt)
+            # tout en restant rejouable à l'identique en local, ce qu'une graine vraiment
+            # aléatoire ne permettrait pas.
+            graine=$(( (${{ github.run_id }} % 100000) + i ))
+            echo "::group::Passe $i/$GRAINES — graine $graine"
+
+            if mvn -B -ntp test \
+                 -Djunit.jupiter.testclass.order.default='org.junit.jupiter.api.ClassOrderer$Random' \
+                 -Djunit.jupiter.testmethod.order.default='org.junit.jupiter.api.MethodOrderer$Random' \
+                 -Djunit.jupiter.execution.order.random.seed="$graine"; then
+              echo "✅ passe $i — graine $graine"
+            else
+              echo "❌ passe $i — graine $graine"
+              echecs="$echecs $graine"
+            fi
+            echo "::endgroup::"
+          done
+
+          if [ -n "$echecs" ]; then
+            {
+              echo "### ❌ Dépendance à l'ordre d'exécution détectée"
+              echo ""
+              echo "La suite échoue sous ordre aléatoire alors qu'elle passe en ordre nominal."
+              echo "Graines fautives :$echecs"
+              echo ""
+              echo "Rejeu local à l'identique :"
+              echo '```bash'
+              for g in $echecs; do
+                echo "mvn -B test -Djunit.jupiter.testclass.order.default='org.junit.jupiter.api.ClassOrderer\$Random' \\"
+                echo "  -Djunit.jupiter.testmethod.order.default='org.junit.jupiter.api.MethodOrderer\$Random' \\"
+                echo "  -Djunit.jupiter.execution.order.random.seed=$g"
+              done
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+          echo "### ✅ Suite stable sur $GRAINES ordres d'exécution distincts" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Rapports Surefire (en cas d'échec)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-tests-longs
+          path: back/target/surefire-reports/
+          retention-days: 14
+
+  # ═══════════════════════════════════════════════════════════════════════════
+  # 2. Tests de robustesse et invariants de performance
+  #
+  # Le dépôt n'utilise pas de générateur de propriétés (pas de jqwik), mais il porte
+  # l'équivalent écrit à la main : des balayages exhaustifs qui énoncent un invariant
+  # plutôt qu'un cas.
+  #
+  #   · DocumentStatusTransitionTest    — l'intégralité du produit cartésien des statuts
+  #                                       facture et OR (73 cas)
+  #   · GarageScopedEndpointGuardTest   — balaie tous les @RestController et exige un
+  #                                       @PreAuthorize correct sur les 142 routes portant
+  #                                       un garageId (couvre les routes pas encore écrites)
+  #   · GarageAccessValidatorTest       — la décision d'accès, par rôle
+  #   · GarageScopedLookupTest          — 2e ligne de défense : invisibilité inter-ateliers
+  #   · DocumentNumberingIsolationTest  — régression de la migration 058 (numéros par garage)
+  #   · EncryptedStringConverterTest    — chiffrement au repos, y compris les clés malformées
+  #   · SseTokenEndpointAuthenticationTest — filtrage des routes /auth/**
+  #   · ListQueryFanOutTest             — invariant de performance : le nombre de requêtes SQL
+  #                                       d'une liste ne croît pas avec le nombre de lignes
+  #                                       (seuil dur à 3 requêtes ; 31 avant le correctif v0.58)
+  #
+  # Ces classes portent l'essentiel des garanties de cloisonnement et de comptabilité.
+  # On les rejoue plus souvent que le reste, en faisant varier l'ordre à chaque passe.
+  # ═══════════════════════════════════════════════════════════════════════════
+  robustesse:
+    name: Backend — robustesse, cloisonnement et invariants de perf
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Balayages exhaustifs — 10 passes en ordre aléatoire
+        working-directory: ./back
+        run: |
+          set -uo pipefail
+
+          CLASSES='DocumentStatusTransitionTest,GarageScopedEndpointGuardTest,GarageAccessValidatorTest,GarageScopedLookupTest,DocumentNumberingIsolationTest,EncryptedStringConverterTest,SseTokenEndpointAuthenticationTest,ListQueryFanOutTest'
+
+          # Surefire ne signale l'absence d'une classe que si AUCUNE des classes demandées
+          # n'existe : un simple renommage sortirait donc l'une d'elles de la couverture
+          # sans faire rougir quoi que ce soit. On vérifie leur présence nous-mêmes.
+          manquantes=''
+          for classe in $(echo "$CLASSES" | tr ',' ' '); do
+            if ! find src/test -name "$classe.java" | grep -q .; then
+              manquantes="$manquantes $classe"
+            fi
+          done
+
+          if [ -n "$manquantes" ]; then
+            {
+              echo "### ❌ Classes de robustesse introuvables"
+              echo ""
+              echo "Ces classes sont nommément couvertes par le nocturne mais n'existent plus :"
+              echo "\`$manquantes\`"
+              echo ""
+              echo "Renommées ou supprimées : mettre à jour la liste \`CLASSES\` du job"
+              echo "\`robustesse\` dans .github/workflows/nocturne.yml, sans quoi le"
+              echo "nocturne resterait vert en ne couvrant plus rien."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "❌ Classes introuvables :$manquantes"
+            exit 1
+          fi
+
+          mvn -B -ntp clean test-compile
+
+          echecs=""
+          for i in $(seq 1 10); do
+            graine=$(( (${{ github.run_id }} % 100000) + (i * 7) ))
+            echo "::group::Passe $i/10 — graine $graine"
+
+            if mvn -B -ntp surefire:test \
+                 -Dtest="$CLASSES" \
+                 -Djunit.jupiter.testclass.order.default='org.junit.jupiter.api.ClassOrderer$Random' \
+                 -Djunit.jupiter.testmethod.order.default='org.junit.jupiter.api.MethodOrderer$Random' \
+                 -Djunit.jupiter.execution.order.random.seed="$graine"; then
+              echo "✅ passe $i"
+            else
+              echo "❌ passe $i — graine $graine"
+              echecs="$echecs $graine"
+            fi
+            echo "::endgroup::"
+          done
+
+          if [ -n "$echecs" ]; then
+            {
+              echo "### ❌ Robustesse — échec sur 10 passes"
+              echo ""
+              echo "Graines fautives :$echecs"
+              echo ""
+              echo "Ces classes couvrent le cloisonnement entre ateliers, les transitions"
+              echo "de statut comptables et les invariants de requêtes. Un échec ici est"
+              echo "à traiter avant tout autre."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+          echo "### ✅ Robustesse — 10 passes vertes (cloisonnement, statuts, invariants SQL)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Rapports Surefire (en cas d'échec)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-robustesse
+          path: back/target/surefire-reports/
+          retention-days: 14
+
+  # ═══════════════════════════════════════════════════════════════════════════
+  # 3. Migrations Liquibase sur PostgreSQL, base vierge PUIS base peuplée
+  #
+  # La CI de PR démarre l'application une fois sur une base vierge. Elle ne dit donc
+  # rien du cas réel d'un déploiement : appliquer les migrations sur une base qui
+  # contient déjà des données et un databasechangelog rempli. Un changeset non
+  # idempotent, un checksum modifié après coup ou une contrainte posée sur des données
+  # existantes ne se voient qu'au second démarrage.
+  # ═══════════════════════════════════════════════════════════════════════════
+  migrations-postgres:
+    name: Migrations — double démarrage sur PostgreSQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: mpa_ci
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build du jar
+        working-directory: ./back
+        run: mvn -B -ntp -DskipTests clean package
+
+      - name: 1er démarrage — base vierge (migrations + seeding)
+        env:
+          SPRING_PROFILES_ACTIVE: dev
+          DATABASE_URL: jdbc:postgresql://localhost:5432/mpa_ci
+          DATABASE_USERNAME: postgres
+          DATABASE_PASSWORD: postgres
+          MAIL_ENABLED: 'false'
+          APP_FEATURES_SEED_ENABLED: 'true'
+        run: |
+          java -jar back/target/*.jar > boot1.log 2>&1 &
+          echo $! > app.pid
+          ./.github/scripts/attendre-api.sh boot1.log
+
+      - name: Relevé après 1er démarrage
+        env:
+          PGPASSWORD: postgres
+        run: |
+          CHANGESETS=$(psql -h localhost -U postgres -d mpa_ci -tAc 'select count(*) from databasechangelog;')
+          GARAGES=$(psql -h localhost -U postgres -d mpa_ci -tAc 'select count(*) from garages;')
+          echo "CHANGESETS_1=$CHANGESETS" >> "$GITHUB_ENV"
+          echo "Changesets appliqués : $CHANGESETS — garages seedés : $GARAGES"
+
+          # Une base vierge doit ressortir seedée : la migration 046 n'active les modules
+          # que pour les garages déjà présents, et c'est le DataSeeder qui doit prendre le
+          # relais sur une base neuve (régression corrigée en v0.55).
+          if [ "$GARAGES" -eq 0 ]; then
+            echo "❌ Aucun garage seedé — le premier démarrage n'a pas peuplé la base."
+            exit 1
+          fi
+
+      - name: Arrêt de l'application
+        run: |
+          kill "$(cat app.pid)" 2>/dev/null || true
+          for _ in $(seq 1 30); do
+            kill -0 "$(cat app.pid)" 2>/dev/null || break
+            sleep 1
+          done
+
+      - name: 2e démarrage — base déjà peuplée (idempotence + checksums)
+        env:
+          SPRING_PROFILES_ACTIVE: dev
+          DATABASE_URL: jdbc:postgresql://localhost:5432/mpa_ci
+          DATABASE_USERNAME: postgres
+          DATABASE_PASSWORD: postgres
+          MAIL_ENABLED: 'false'
+          APP_FEATURES_SEED_ENABLED: 'true'
+        run: |
+          java -jar back/target/*.jar > boot2.log 2>&1 &
+          echo $! > app.pid
+          ./.github/scripts/attendre-api.sh boot2.log
+
+      - name: Vérification — aucun changeset rejoué
+        env:
+          PGPASSWORD: postgres
+        run: |
+          CHANGESETS_2=$(psql -h localhost -U postgres -d mpa_ci -tAc 'select count(*) from databasechangelog;')
+          echo "Changesets après 2e démarrage : $CHANGESETS_2 (1er : $CHANGESETS_1)"
+
+          if [ "$CHANGESETS_2" != "$CHANGESETS_1" ]; then
+            {
+              echo "### ❌ Migrations non idempotentes"
+              echo ""
+              echo "Le second démarrage a appliqué de nouveaux changesets"
+              echo "($CHANGESETS_1 → $CHANGESETS_2) alors que la base était déjà à jour."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+          kill "$(cat app.pid)" 2>/dev/null || true
+          {
+            echo "### ✅ Migrations"
+            echo ""
+            echo "- $CHANGESETS_1 changesets appliqués sur base vierge"
+            echo "- 2e démarrage sur base peuplée : aucun rejeu, aucune dérive de checksum"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Journaux applicatifs (en cas d'échec)
+        if: failure()
+        run: |
+          echo "───────── boot1.log ─────────"; tail -n 150 boot1.log 2>/dev/null || true
+          echo "───────── boot2.log ─────────"; tail -n 150 boot2.log 2>/dev/null || true
+
+  # ═══════════════════════════════════════════════════════════════════════════
+  # 4. Benchmark de charge k6, avec seuils de régression
+  #
+  # load-tests/load-test.js porte déjà des seuils (thresholds) : latence p95/p99, taux
+  # d'erreur, latence de login, latence de génération PDF. k6 sort en code 99 dès qu'un
+  # seuil est dépassé — c'est ce qui en fait un garde-fou et non un simple rapport.
+  #
+  # Le profil « ci » est calibré pour un runner GitHub à 2 cœurs qui héberge à la fois
+  # PostgreSQL, l'application et k6. Le profil « full » (100 puis 200 VU) mesurerait la
+  # saturation du runner et non le code : il est réservé au déclenchement manuel contre
+  # un environnement dédié, via l'entrée « url_cible ».
+  # ═══════════════════════════════════════════════════════════════════════════
+  benchmark-k6:
+    name: Benchmark — charge et seuils de latence
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: mpa_bench
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Installation de k6
+        uses: grafana/setup-k6-action@v1
+
+      - name: Build du jar
+        if: ${{ github.event.inputs.url_cible == '' }}
+        working-directory: ./back
+        run: mvn -B -ntp -DskipTests clean package
+
+      - name: Démarrage de l'instance à charger
+        if: ${{ github.event.inputs.url_cible == '' }}
+        env:
+          SPRING_PROFILES_ACTIVE: dev
+          DATABASE_URL: jdbc:postgresql://localhost:5432/mpa_bench
+          DATABASE_USERNAME: postgres
+          DATABASE_PASSWORD: postgres
+          MAIL_ENABLED: 'false'
+          APP_FEATURES_SEED_ENABLED: 'true'
+        run: |
+          java -jar back/target/*.jar > bench-app.log 2>&1 &
+          echo $! > app.pid
+          ./.github/scripts/attendre-api.sh bench-app.log
+
+      - name: Chauffe de la JVM
+        if: ${{ github.event.inputs.url_cible == '' }}
+        run: |
+          # Sans cette chauffe, les premières requêtes mesurent la compilation JIT et le
+          # remplissage des caches Hibernate — soit une latence qui ne dit rien du code.
+          TOKEN=$(curl -s -X POST http://localhost:8080/api/auth/login \
+                    -H 'Content-Type: application/json' \
+                    -d "{\"email\":\"$SEED_OWNER_EMAIL\",\"password\":\"$SEED_OWNER_PASSWORD\"}" \
+                  | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])')
+          GARAGE=$(curl -s http://localhost:8080/api/auth/me -H "Authorization: Bearer $TOKEN" \
+                   | python3 -c 'import json,sys; print(json.load(sys.stdin)["garageId"])')
+
+          for _ in $(seq 1 20); do
+            curl -s -o /dev/null -H "Authorization: Bearer $TOKEN" \
+              "http://localhost:8080/api/garages/$GARAGE/dashboard" || true
+            curl -s -o /dev/null -H "Authorization: Bearer $TOKEN" \
+              "http://localhost:8080/api/garages/$GARAGE/quotes?page=0&size=10" || true
+            curl -s -o /dev/null "http://localhost:8080/api/public/garages/$SEED_GARAGE_SLUG" || true
+          done
+          echo "Chauffe terminée."
+
+      - name: Test de charge k6
+        env:
+          K6_PROFILE: ${{ github.event.inputs.profil_k6 || 'ci' }}
+          BASE_URL: ${{ github.event.inputs.url_cible || 'http://localhost:8080/api' }}
+          OWNER_EMAIL: ${{ secrets.LOADTEST_OWNER_EMAIL || '' }}
+          OWNER_PASSWORD: ${{ secrets.LOADTEST_OWNER_PASSWORD || '' }}
+        run: |
+          set -o pipefail
+          # Contre l'instance éphémère on utilise le compte de démonstration ; contre une
+          # cible externe, les identifiants viennent des secrets du dépôt et ne sont
+          # jamais journalisés (k6 ne les affiche pas, seul l'e-mail apparaît).
+          if [ -z "$OWNER_EMAIL" ]; then
+            OWNER_EMAIL="$SEED_OWNER_EMAIL"
+            OWNER_PASSWORD="$SEED_OWNER_PASSWORD"
+          fi
+
+          echo "Profil : $K6_PROFILE — cible : $BASE_URL"
+
+          k6 run load-tests/load-test.js \
+            --env "K6_PROFILE=$K6_PROFILE" \
+            --env "BASE_URL=$BASE_URL" \
+            --env "OWNER_EMAIL=$OWNER_EMAIL" \
+            --env "OWNER_PASSWORD=$OWNER_PASSWORD" \
+            --env "GARAGE_SLUG=$SEED_GARAGE_SLUG" \
+            2>&1 | tee k6-resultat.txt
+
+      - name: Synthèse du benchmark
+        if: always()
+        run: |
+          {
+            echo "### Benchmark k6 — profil \`${{ github.event.inputs.profil_k6 || 'ci' }}\`"
+            echo ""
+            if [ -f k6-resultat.txt ]; then
+              # k6 marque d'une croix les seuils dépassés : ce sont eux qui décident du verdict.
+              echo '```'
+              grep -E '✓|✗|http_req_duration|http_req_failed|http_errors|login_latency_ms|pdf_generation_latency_ms|checks' k6-resultat.txt | tail -n 40 || true
+              echo '```'
+            else
+              echo "_Aucun résultat : k6 n'a pas pu s'exécuter._"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Rapport complet
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-k6
+          path: |
+            k6-resultat.txt
+            bench-app.log
+          retention-days: 30
+          if-no-files-found: ignore
+
+      - name: Journal applicatif (en cas d'échec)
+        if: failure()
+        run: tail -n 200 bench-app.log 2>/dev/null || true
+
+  # ═══════════════════════════════════════════════════════════════════════════
+  # 5. Frontend — suite Karma rejouée
+  #
+  # notification.service.spec.ts éprouve le repli exponentiel du flux SSE (1 s → 16 s,
+  # 5 tentatives) : des tests à minuteries, donc les plus exposés au faux positif
+  # intermittent. Les rejouer plusieurs fois est le seul moyen de le voir.
+  # ═══════════════════════════════════════════════════════════════════════════
+  frontend-longs:
+    name: Frontend — suite rejouée + build de production
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: front/package-lock.json
+
+      - name: Installation des dépendances
+        working-directory: ./front
+        run: npm ci
+
+      - name: Suite Karma — 5 passes
+        working-directory: ./front
+        run: |
+          set -uo pipefail
+          echecs=0
+          for i in $(seq 1 5); do
+            echo "::group::Passe $i/5"
+            if npm run test -- --watch=false --browsers=ChromeHeadlessCI; then
+              echo "✅ passe $i"
+            else
+              echo "❌ passe $i"
+              echecs=$(( echecs + 1 ))
+            fi
+            echo "::endgroup::"
+          done
+
+          if [ "$echecs" -gt 0 ]; then
+            {
+              echo "### ❌ Frontend — $echecs passe(s) en échec sur 5"
+              echo ""
+              echo "Un échec intermittent pointe généralement les tests à minuteries"
+              echo "(repli exponentiel du flux SSE dans \`notification.service.spec.ts\`)."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "### ✅ Frontend — 5 passes vertes" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build de production (budgets de taille inclus)
+        working-directory: ./front
+        run: npm run build
+
+  # ═══════════════════════════════════════════════════════════════════════════
+  # 6. Vulnérabilités des dépendances
+  #
+  # Deux écosystèmes, deux outils : Trivy sur les JAR réellement embarqués (résolus par
+  # Maven, transitives comprises) et npm audit sur le verrou du front.
+  #
+  # Le seuil bloquant est CRITICAL, et non HIGH : au moment de l'écriture, les seules
+  # dépendances de production du front comptent déjà 11 vulnérabilités « high » dont la
+  # correction impose de passer d'Angular 17 à Angular 21 — une migration majeure, pas un
+  # correctif de nuit. Bloquer sur « high » rendrait le nocturne rouge en permanence, et
+  # un garde-fou qui crie tous les jours cesse d'être lu. Les « high » sont donc relevées
+  # et affichées dans le résumé, sans faire échouer. À resserrer sur HIGH (entrée
+  # « severite_bloquante ») une fois cette dette traitée.
+  # ═══════════════════════════════════════════════════════════════════════════
+  vulnerabilites:
+    name: Sécurité — CVE des dépendances
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      SEVERITE_BLOQUANTE: ${{ github.event.inputs.severite_bloquante || 'CRITICAL' }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: front/package-lock.json
+
+      # ── Backend ────────────────────────────────────────────────────────────
+      - name: Résolution des dépendances runtime
+        working-directory: ./back
+        run: |
+          # includeScope=runtime : on scanne ce qui part en production, pas l'outillage
+          # de test. 223 JAR au dernier relevé, transitives comprises.
+          mvn -B -ntp dependency:copy-dependencies \
+            -DincludeScope=runtime \
+            -DoutputDirectory=target/deps
+          echo "JAR à scanner : $(ls target/deps | wc -l)"
+
+      - name: Installation de Trivy
+        run: |
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh \
+            | sh -s -- -b /usr/local/bin
+          trivy --version
+
+      - name: Backend — inventaire HIGH/CRITICAL (informatif)
+        run: |
+          trivy fs --scanners vuln --no-progress \
+            --severity HIGH,CRITICAL \
+            --format table \
+            back/target/deps | tee trivy-back.txt
+
+      - name: Backend — verdict
+        run: |
+          echo "Sévérité bloquante : $SEVERITE_BLOQUANTE"
+          # --exit-code 1 : Trivy sort en erreur dès qu'une CVE de ce niveau est trouvée.
+          trivy fs --scanners vuln --no-progress \
+            --severity "$SEVERITE_BLOQUANTE" \
+            --exit-code 1 \
+            --format table \
+            back/target/deps
+
+      # ── Frontend ───────────────────────────────────────────────────────────
+      - name: Frontend — inventaire (informatif)
+        working-directory: ./front
+        run: |
+          # Dépendances de production seules d'abord : ce sont celles qui atteignent le
+          # navigateur d'un client. Puis l'ensemble, outillage de build compris.
+          npm audit --omit=dev --json > ../audit-prod.json 2>/dev/null || true
+          npm audit --json > ../audit-tout.json 2>/dev/null || true
+
+          python3 - <<'PY'
+          import json, pathlib
+          for etiquette, fichier in (("Production", "../audit-prod.json"), ("Tout (dev inclus)", "../audit-tout.json")):
+              p = pathlib.Path(fichier)
+              if not p.exists() or not p.stat().st_size:
+                  print(f"{etiquette}: relevé indisponible")
+                  continue
+              v = json.loads(p.read_text())["metadata"]["vulnerabilities"]
+              print(f"{etiquette}: critical={v['critical']} high={v['high']} "
+                    f"moderate={v['moderate']} low={v['low']}")
+          PY
+
+      - name: Frontend — verdict
+        working-directory: ./front
+        run: |
+          # npm audit sort en erreur dès qu'une vulnérabilité atteint --audit-level.
+          niveau=$(echo "$SEVERITE_BLOQUANTE" | tr '[:upper:]' '[:lower:]')
+          echo "Seuil npm audit : $niveau (dépendances de production)"
+          npm audit --omit=dev --audit-level="$niveau"
+
+      - name: Synthèse sécurité
+        if: always()
+        run: |
+          {
+            echo "### Sécurité des dépendances"
+            echo ""
+            echo "Sévérité bloquante : **$SEVERITE_BLOQUANTE**"
+            echo ""
+
+            if [ -s audit-prod.json ]; then
+              echo "#### Frontend"
+              echo ""
+              echo '| Périmètre | critical | high | moderate | low |'
+              echo '|---|---|---|---|---|'
+              python3 - <<'PY'
+          import json, pathlib
+          for etiquette, fichier in (("Production", "audit-prod.json"), ("Dev inclus", "audit-tout.json")):
+              p = pathlib.Path(fichier)
+              if not p.exists() or not p.stat().st_size:
+                  continue
+              v = json.loads(p.read_text())["metadata"]["vulnerabilities"]
+              print(f"| {etiquette} | {v['critical']} | {v['high']} | {v['moderate']} | {v['low']} |")
+          PY
+              echo ""
+            fi
+
+            if [ -s trivy-back.txt ]; then
+              echo "#### Backend — JAR de production"
+              echo ""
+              echo '```'
+              tail -n 60 trivy-back.txt
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Rapports d'audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-dependances
+          path: |
+            trivy-back.txt
+            audit-prod.json
+            audit-tout.json
+          retention-days: 30
+          if-no-files-found: ignore
+
+  # ═══════════════════════════════════════════════════════════════════════════
+  # 7. Verdict global
+  #
+  # Un nocturne se lit d'un coup d'œil le matin : ce job donne le rouge ou le vert
+  # unique, et nomme les étapes fautives.
+  # ═══════════════════════════════════════════════════════════════════════════
+  bilan:
+    name: Bilan nocturne
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: always()
+    needs:
+      - tests-backend-longs
+      - robustesse
+      - migrations-postgres
+      - benchmark-k6
+      - frontend-longs
+      - vulnerabilites
+
+    steps:
+      - name: Verdict
+        env:
+          R_TESTS: ${{ needs.tests-backend-longs.result }}
+          R_ROBUSTESSE: ${{ needs.robustesse.result }}
+          R_MIGRATIONS: ${{ needs.migrations-postgres.result }}
+          R_BENCH: ${{ needs.benchmark-k6.result }}
+          R_FRONT: ${{ needs.frontend-longs.result }}
+          R_SECU: ${{ needs.vulnerabilites.result }}
+        run: |
+          set -u
+          echec=0
+
+          afficher() {
+            case "$2" in
+              success)   icone='✅' ;;
+              skipped)   icone='⏭️' ;;
+              cancelled) icone='⚪' ;;
+              *)         icone='❌'; echec=1 ;;
+            esac
+            echo "| $icone | $1 | \`$2\` |"
+          }
+
+          {
+            echo "## Bilan de la CI nocturne"
+            echo ""
+            echo '| | Étape | Résultat |'
+            echo '|---|---|---|'
+            afficher "Suite backend (ordre aléatoire)"       "$R_TESTS"
+            afficher "Robustesse et invariants de perf"      "$R_ROBUSTESSE"
+            afficher "Migrations (double démarrage)"         "$R_MIGRATIONS"
+            afficher "Benchmark k6 (seuils de latence)"      "$R_BENCH"
+            afficher "Frontend (5 passes + build)"           "$R_FRONT"
+            afficher "CVE des dépendances"                   "$R_SECU"
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$echec" -eq 1 ]; then
+            echo "❌ Nocturne en échec — voir le détail des étapes ci-dessus."
+            exit 1
+          fi
+          echo "✅ Nocturne au vert."
