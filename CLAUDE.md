@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (septembre 2026 — v0.60.0 / frontend 1.60.0)
+### État actuel (septembre 2026 — v0.61.0 / frontend 1.61.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 058, le 047 est volontairement absent)
@@ -198,6 +198,56 @@ mon-petit-atelier/
   référence pièce, révision de devis, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **CI nocturne + test de charge réparé (v0.61.0 / frontend 1.61.0)** :
+  - CI : `.github/workflows/nocturne.yml` — exécution quotidienne à 03:00 UTC et déclenchement
+    manuel. Six jobs, chacun avec son `timeout-minutes`, plus un job « bilan » qui donne le
+    verdict unique du matin. Le workflow n'échoue que sur une vraie régression : ordre de tests,
+    migration non idempotente, seuil de latence dépassé ou CVE bloquante
+  - CI : **rejeu de la suite backend sous ordre d'exécution aléatoire** (`ClassOrderer$Random` /
+    `MethodOrderer$Random`, 3 graines dérivées du numéro de run, donc rejouables en local). Les
+    304 tests tournent toujours dans le même ordre en PR : un test qui ne passe que parce qu'un
+    autre l'a précédé y reste invisible. Le job `robustesse` rejoue 10 fois les 8 classes qui
+    portent le cloisonnement inter-ateliers, les transitions comptables et l'invariant de
+    requêtes SQL (251 tests). Un garde-fou vérifie que ces classes existent toujours — Surefire
+    ne signale l'absence d'une classe que si **aucune** de celles demandées n'existe, si bien
+    qu'un simple renommage sortirait l'une d'elles de la couverture sans faire rougir le nocturne
+  - CI : **migrations éprouvées sur base déjà peuplée.** La CI de PR démarre l'application une
+    fois sur une base vierge ; elle ne dit donc rien du cas réel d'un déploiement. Le nocturne
+    démarre deux fois sur le même PostgreSQL et vérifie qu'aucun changeset n'est rejoué
+    (92 changesets, stables au second démarrage) — c'est là que se voient une migration non
+    idempotente ou un checksum modifié après coup
+  - CI : audit de dépendances — Trivy sur les 223 JAR réellement embarqués (résolus par Maven,
+    transitives comprises, périmètre `runtime`) et `npm audit` sur le verrou du front.
+    **Seuil bloquant à CRITICAL, pas HIGH** : les dépendances de production du front comptent
+    déjà 11 vulnérabilités « high » dont la correction impose de passer d'Angular 17 à
+    Angular 21. Bloquer sur « high » rendrait le nocturne rouge en permanence. Les « high » sont
+    relevées et affichées dans le résumé ; le seuil se resserre par l'entrée
+    `severite_bloquante` une fois la dette traitée
+  - CI : suite Karma rejouée 5 fois — `notification.service.spec.ts` éprouve le repli exponentiel
+    du flux SSE (1 s → 16 s), des tests à minuteries donc exposés au faux positif intermittent
+  - BLOQUANT (outillage) : **`load-tests/load-test.js` ne pouvait pas passer.** Toutes ses URL
+    authentifiées (`/dashboard`, `/clients`, `/quotes`, `/invoices`, `/repair-orders`,
+    `/vehicles`, `/appointments`) omettaient le préfixe `/garages/{garageId}` que portent les
+    `@RequestMapping` des contrôleurs, et le flux public visait `/public/garage/{slug}`
+    (singulier) au lieu de `/public/garages/{slug}` — cette dernière renvoyant un **500**, pas
+    même un 404. Avec un seuil `http_req_failed: rate<0.01`, le test échouait à tous les coups
+    sans désigner la moindre régression. `login()` récupère désormais le `garageId` de
+    l'`AuthResponse` et préfixe les routes ; le flux public lit un `serviceId` sur la vitrine
+    pour appeler `/slots`, dont c'est un paramètre requis. Vérifié de bout en bout sur une
+    instance réelle : les 7 routes métier, les 2 PDF et les 2 routes publiques répondent 200
+  - LOAD : profil d'exécution sélectionnable (`--env K6_PROFILE=ci|full`). `full` conserve à
+    l'identique les cinq scénarios et les seuils de production (~20 min) ; `ci` (~5 min) tient
+    sur un runner GitHub à 2 cœurs qui héberge à la fois PostgreSQL, l'application et k6 —
+    y monter à 100 ou 200 VU mesurerait la saturation du runner, pas le code. Le **taux d'erreur
+    reste au même seuil** dans les deux profils : une 4xx/5xx est un défaut, pas un effet du
+    matériel. Seules les latences sont desserrées
+  - LOAD : identifiants par défaut alignés sur le `DataSeeder`
+    (`pierre.martin@monpetitatelier.fr` / `garage-martin-fils`) — les précédents
+    (`owner@test.com`, `mon-garage-test`) ne correspondaient à aucune donnée du dépôt
+  - CI : `.github/scripts/attendre-api.sh` — attente de l'API mutualisée par les trois jobs qui
+    démarrent l'application, avec sortie immédiate et journal affiché si le processus meurt avant
+    d'être disponible, plutôt que d'attendre l'expiration du délai
 
 - **Ménage documentaire + fin de la publication de la doc interne (v0.60.0 / frontend 1.60.0)** :
   - EXPOSITION : `front/angular.json` copiait `docs/**/*` dans le build sous `/docs`. **L'intégralité
