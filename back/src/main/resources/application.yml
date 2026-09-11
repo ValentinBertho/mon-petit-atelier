@@ -49,6 +49,13 @@ app:
     # Must be exactly 64 hex characters (256 bits). Generate with: openssl rand -hex 32
     # Leave empty in dev — fields stored as plaintext.
     field-key: ${FIELD_ENCRYPTION_KEY:}
+  rate-limit:
+    # Limitation de débit par IP (5 connexions/min, 30 requêtes publiques/min, cf.
+    # RateLimitingFilter). À ne désactiver que pour un test de charge : les VU de k6
+    # partagent l'adresse du runner et saturent les quotas avant de solliciter le code
+    # mesuré. Désactivée, l'application n'a plus de protection contre le bourrage
+    # d'identifiants — le démarrage le signale par un WARN.
+    enabled: ${RATE_LIMIT_ENABLED:true}
   features:
     db-reset-enabled: ${APP_FEATURES_DB_RESET_ENABLED:false}
     # Jeu de données de démonstration (3 garages fictifs + leurs clients/véhicules/documents).

@@ -9,8 +9,17 @@ name: CI nocturne
 
 on:
   schedule:
-    # Tous les jours à 03:00 UTC (04:00 en France l'hiver, 05:00 l'été).
-    - cron: '0 3 * * *'
+    # Tous les jours à 01:37 UTC (02:37 en France l'hiver, 03:37 l'été).
+    #
+    # Ni 03:00, ni aucune heure ronde : GitHub met les déclenchements planifiés dans une
+    # file d'attente partagée, et cette file déborde au début de chaque heure — les crons
+    # en « minute 0 » y sont les plus nombreux. Le premier run nocturne, programmé à
+    # 03:00 UTC, est ainsi parti à 07:55 UTC, soit près de 5 h de retard : le bilan
+    # arrivait en pleine matinée, et la CI de nuit n'avait plus de nuit que le nom.
+    # Une minute décalée réduit l'attente ; elle ne la supprime pas (aucune garantie
+    # d'horaire n'est offerte pour l'événement « schedule »), d'où l'heure choisie assez
+    # tôt pour absorber un retard d'une heure ou deux sans déborder sur la journée.
+    - cron: '37 1 * * *'
   workflow_dispatch:
     inputs:
       profil_k6:
@@ -435,6 +444,12 @@ jobs:
           DATABASE_PASSWORD: postgres
           MAIL_ENABLED: 'false'
           APP_FEATURES_SEED_ENABLED: 'true'
+          # Les quotas de RateLimitingFilter sont comptés par IP : les VU de k6 partagent
+          # celle du runner et tapent le plafond de 5 connexions/min bien avant de solliciter
+          # le code à mesurer. Sans cet interrupteur, le benchmark mesure le filtre — au
+          # dernier relevé, 2 063 réponses 429 sur 2 324 requêtes, et un seuil d'erreur
+          # dépassé qui ne désignait aucune régression. Instance éphémère, jetée en fin de job.
+          RATE_LIMIT_ENABLED: 'false'
         run: |
           java -jar back/target/*.jar > bench-app.log 2>&1 &
           echo $! > app.pid
@@ -445,19 +460,45 @@ jobs:
         run: |
           # Sans cette chauffe, les premières requêtes mesurent la compilation JIT et le
           # remplissage des caches Hibernate — soit une latence qui ne dit rien du code.
-          TOKEN=$(curl -s -X POST http://localhost:8080/api/auth/login \
+          API=http://localhost:8080/api
+
+          # Chaque appel est vérifié sur son code HTTP avant d'être lu : un corps d'erreur
+          # donné à un extracteur JSON ne produit qu'un « KeyError: token » qui ne dit ni
+          # quelle requête a échoué, ni pourquoi. C'est exactement ce qu'a affiché le
+          # premier run nocturne, là où la vraie cause était « Bad credentials ».
+          extraire() {
+            etape="$1"; champ="$2"
+            corps=$(cat)
+            code=$(printf '%s' "$corps" | tail -n 1)
+            corps=$(printf '%s' "$corps" | sed '$d')
+
+            if [ "$code" != "200" ]; then
+              echo "❌ $etape : HTTP $code" >&2
+              echo "$corps" >&2
+              return 1
+            fi
+
+            if ! printf '%s' "$corps" | jq -er --arg c "$champ" '.[$c] // empty'; then
+              echo "❌ $etape : champ « $champ » absent de la réponse" >&2
+              echo "$corps" >&2
+              return 1
+            fi
+          }
+
+          TOKEN=$(curl -s -w '\n%{http_code}' -X POST "$API/auth/login" \
                     -H 'Content-Type: application/json' \
                     -d "{\"email\":\"$SEED_OWNER_EMAIL\",\"password\":\"$SEED_OWNER_PASSWORD\"}" \
-                  | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])')
-          GARAGE=$(curl -s http://localhost:8080/api/auth/me -H "Authorization: Bearer $TOKEN" \
-                   | python3 -c 'import json,sys; print(json.load(sys.stdin)["garageId"])')
+                  | extraire "connexion au compte de démonstration" token)
+
+          GARAGE=$(curl -s -w '\n%{http_code}' "$API/auth/me" -H "Authorization: Bearer $TOKEN" \
+                   | extraire "lecture du garage rattaché au compte" garageId)
 
           for _ in $(seq 1 20); do
             curl -s -o /dev/null -H "Authorization: Bearer $TOKEN" \
-              "http://localhost:8080/api/garages/$GARAGE/dashboard" || true
+              "$API/garages/$GARAGE/dashboard" || true
             curl -s -o /dev/null -H "Authorization: Bearer $TOKEN" \
-              "http://localhost:8080/api/garages/$GARAGE/quotes?page=0&size=10" || true
-            curl -s -o /dev/null "http://localhost:8080/api/public/garages/$SEED_GARAGE_SLUG" || true
+              "$API/garages/$GARAGE/quotes?page=0&size=10" || true
+            curl -s -o /dev/null "$API/public/garages/$SEED_GARAGE_SLUG" || true
           done
           echo "Chauffe terminée."
 

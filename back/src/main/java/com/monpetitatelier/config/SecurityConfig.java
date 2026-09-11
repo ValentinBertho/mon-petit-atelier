@@ -40,8 +40,16 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
                 .authorizeHttpRequests(auth -> auth
-                        // Doit précéder /auth/** : le jeton SSE n'est émis qu'au nom de l'appelant.
-                        .requestMatchers("/auth/sse-token").authenticated()
+                        // Doivent précéder /auth/** : ces routes s'exécutent au nom de l'appelant.
+                        // Sous le permitAll ci-dessous, leur @AuthenticationPrincipal arrivait nul
+                        // et le contrôleur répondait 500 là où un 401 s'imposait.
+                        .requestMatchers(
+                                "/auth/sse-token",
+                                "/auth/me",
+                                "/auth/client-profile",
+                                "/auth/change-password",
+                                "/auth/profile"
+                        ).authenticated()
                         .requestMatchers(
                                 "/auth/**",
                                 "/public/**",

@@ -1,10 +1,12 @@
 package com.monpetitatelier.security;
 
+import jakarta.annotation.PostConstruct;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -34,13 +36,33 @@ public class RateLimitingFilter extends OncePerRequestFilter {
     // key = "IP::path-bucket"  → timestamps of requests in the current window
     private final Map<String, Deque<Long>> windowMap = new ConcurrentHashMap<>();
 
+    /**
+     * Interrupteur réservé au test de charge. Les quotas sont comptés par IP : sous k6, les
+     * centaines de VU partagent l'adresse du runner et se heurtent aux 5 connexions/min bien
+     * avant de solliciter le code mesuré. Le benchmark nocturne mesurait ainsi le filtre et
+     * non l'application — 2 063 réponses 429 sur 2 324 requêtes au dernier relevé.
+     *
+     * <p>Vaut {@code true} partout ailleurs, y compris en développement : c'est la protection
+     * contre le bourrage d'identifiants.
+     */
+    @Value("${app.rate-limit.enabled:true}")
+    private boolean enabled;
+
+    @PostConstruct
+    void avertirSiDesactive() {
+        if (!enabled) {
+            log.warn("[RATE-LIMIT] Limitation de débit DÉSACTIVÉE (app.rate-limit.enabled=false) — "
+                    + "réservé au test de charge. Aucune protection contre le bourrage d'identifiants.");
+        }
+    }
+
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
                                     FilterChain chain) throws ServletException, IOException {
 
         String path = request.getRequestURI().replaceFirst("/api", "");
-        int limit = resolveLimit(path);
+        int limit = enabled ? resolveLimit(path) : 0;
 
         if (limit > 0) {
             String ip = resolveIp(request);
