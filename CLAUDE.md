@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (septembre 2026 — v0.61.0 / frontend 1.61.0)
+### État actuel (septembre 2026 — v0.62.0 / frontend 1.62.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 058, le 047 est volontairement absent)
@@ -198,6 +198,48 @@ mon-petit-atelier/
   référence pièce, révision de devis, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **CI nocturne réparée — elle ne tournait ni la nuit, ni jusqu'au bout (v0.62.0 / frontend 1.62.0)** :
+  - CI, HORAIRE : le premier run planifié à `0 3 * * *` est parti à **07:55 UTC, près de 5 h en
+    retard**. GitHub met les déclenchements planifiés dans une file partagée qui déborde au début
+    de chaque heure, où se concentrent les crons en « minute 0 ». Passage à `37 1 * * *` : minute
+    décalée, et heure assez tôt pour absorber un retard d'une heure ou deux sans déborder sur la
+    matinée. Aucun horaire n'est garanti pour l'événement `schedule` — seule la probabilité change
+  - BLOQUANT (CI) : **le benchmark se connectait avant la fin du seeding.**
+    `attendre-api.sh` n'attendait que `/actuator/health`, or Spring Boot ouvre le connecteur
+    Tomcat pendant le refresh du contexte, donc **avant** d'exécuter les `CommandLineRunner` —
+    et `DataSeeder` en est un. La santé répondait 200 alors que `pierre.martin@…` n'était pas
+    encore inséré : `Bad credentials`, puis un `KeyError: 'token'` côté script. Le script attend
+    désormais aussi la trace de l'`ApplicationReadyEvent` (`StartupUrlsLogger`), publié une fois
+    tous les runners terminés — le seul signal qui dise « seeding compris ». Mesuré sur le run
+    fautif : 0,86 s de fenêtre entre les deux, la CI s'y est glissée
+  - BLOQUANT (API) : **`GET /auth/me` répondait 500, jamais 401.** Même défaut que le
+    `/auth/sse-token` de la v0.56 : la route tombe sous le motif public `/auth/**`, le filtre JWT
+    est sauté, le `SecurityContext` reste vide et `@AuthenticationPrincipal UserDetails` arrive à
+    `null` — NPE. Trois autres routes étaient dans le même cas : `/auth/client-profile`,
+    `/auth/change-password`, `/auth/profile`. Le front ne les appelle pas (il passe par
+    `/client-portal/profile`), d'où leur passage inaperçu jusqu'à ce que la chauffe du benchmark
+    appelle `/auth/me`. Les quatre rejoignent `AUTHENTICATED_PATHS` et les `requestMatchers`
+    authentifiés de `SecurityConfig`. À noter : `load-test.js` documentait déjà le comportement
+    attendu (« 401 attendu sans token ») que l'API n'honorait pas
+  - BLOQUANT (CI) : **le test de charge mesurait le limiteur de débit, pas l'application.**
+    `RateLimitingFilter` compte par IP (5 connexions/min, 30 requêtes publiques/min) ; sous k6,
+    les VU partagent l'adresse du runner. Relevé du premier essai complet : **2 063 réponses 429
+    sur 2 324 requêtes**, 88 % de taux d'erreur, seuil `http_req_failed: rate<0.01` dépassé sans
+    qu'aucune régression n'existe. Nouvel interrupteur `app.rate-limit.enabled`
+    (`RATE_LIMIT_ENABLED`, **`true` partout par défaut**, y compris en développement), posé à
+    `false` sur la seule instance éphémère du benchmark. Le démarrage le signale par un WARN :
+    désactivé, il n'y a plus de protection contre le bourrage d'identifiants
+  - CI : la chauffe de la JVM vérifie chaque appel sur son code HTTP et affiche le corps de la
+    réponse en cas d'échec. C'est ce qui a fait apparaître le 500 de `/auth/me` : le
+    `KeyError: 'token'` d'origine ne disait ni quelle requête avait échoué, ni pourquoi
+  - VÉRIFIÉ de bout en bout sur une instance réelle (PostgreSQL 16 + jar + k6) : profil `ci`
+    **100 % de checks (15 844), 0,00 % d'erreurs, tous les seuils au vert, k6 en code 0**, là où
+    le même profil sortait à 18 % de checks avant correctifs
+  - TESTS : `RateLimitingFilterTest` (4) — 6ᵉ connexion refusée en 429, quota levé une fois
+    l'interrupteur à `false`, routes sans quota inchangées. `SseTokenEndpointAuthenticationTest`
+    étendu (5 → 9) aux quatre routes `/auth/**` qui s'exécutent au nom de l'appelant.
+    304 → 312 tests backend
 
 - **CI nocturne + test de charge réparé (v0.61.0 / frontend 1.61.0)** :
   - CI : `.github/workflows/nocturne.yml` — exécution quotidienne à 03:00 UTC et déclenchement

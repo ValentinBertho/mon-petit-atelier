@@ -46,9 +46,19 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
      * <p>{@code /auth/sse-token} délivre le jeton éphémère que l'EventSource du front présente
      * ensuite en query param : il ne peut être émis qu'au nom de l'appelant. Laissé sous
      * {@code /auth/**}, le filtre était sauté et le contrôleur recevait un principal nul.
+     *
+     * <p>Les quatre suivantes souffraient du même défaut : elles déclarent un
+     * {@code @AuthenticationPrincipal UserDetails} que le filtre, sauté, ne renseignait jamais —
+     * NPE puis HTTP 500 à chaque appel, jamais 401. Le front ne les appelle pas (il passe par
+     * {@code /client-portal/profile}), d'où leur passage inaperçu jusqu'à ce que la chauffe du
+     * benchmark nocturne appelle {@code /auth/me}.
      */
     private static final List<String> AUTHENTICATED_PATHS = List.of(
-            "/auth/sse-token"
+            "/auth/sse-token",
+            "/auth/me",
+            "/auth/client-profile",
+            "/auth/change-password",
+            "/auth/profile"
     );
 
     private final JwtTokenProvider jwtTokenProvider;

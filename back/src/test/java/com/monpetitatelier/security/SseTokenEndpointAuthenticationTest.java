@@ -48,6 +48,19 @@ class SseTokenEndpointAuthenticationTest {
         assertThat(filter.shouldNotFilter(request("/auth/sse-token"))).isFalse();
     }
 
+    /**
+     * Même défaut que ci-dessus, resté invisible plus longtemps : ces routes déclarent un
+     * {@code @AuthenticationPrincipal UserDetails} et le déréférencent sans le vérifier. Filtre
+     * sauté, le principal est nul et l'appel part en NPE — HTTP 500 au lieu de 401, ou au lieu
+     * du profil demandé quand l'appelant présentait pourtant un jeton valide.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {"/auth/me", "/auth/client-profile", "/auth/change-password", "/auth/profile"})
+    @DisplayName("Les routes /auth/** qui s'exécutent au nom de l'appelant passent par le filtre")
+    void principalBearingAuthRoutesAreFiltered(String path) {
+        assertThat(filter.shouldNotFilter(request(path))).isFalse();
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"/auth/login", "/auth/register", "/auth/refresh", "/auth/forgot-password"})
     @DisplayName("Les autres routes d'authentification restent publiques")
