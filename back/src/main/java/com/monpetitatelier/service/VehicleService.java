@@ -8,6 +8,7 @@ import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.ClientRepository;
 import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.repository.VehicleRepository;
+import com.monpetitatelier.util.AuditAction;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +23,7 @@ public class VehicleService {
     private final VehicleRepository vehicleRepository;
     private final ClientRepository clientRepository;
     private final GarageRepository garageRepository;
+    private final AuditLogService auditLogService;
 
     public record VehicleCreationResult(Vehicle vehicle, boolean wasExisting) {}
 
@@ -42,7 +44,9 @@ public class VehicleService {
 
         vehicle.setGarage(garage);
         vehicle.setClient(client);
-        return new VehicleCreationResult(vehicleRepository.save(vehicle), false);
+        Vehicle saved = vehicleRepository.save(vehicle);
+        auditVehicle(AuditAction.VEHICLE_CREATED, saved, garageId, "Véhicule ajouté au parc");
+        return new VehicleCreationResult(saved, false);
     }
 
     public Vehicle getVehicleById(UUID id, UUID garageId) {
@@ -66,46 +70,84 @@ public class VehicleService {
     @Transactional
     public Vehicle updateVehicle(UUID id, UUID garageId, Vehicle updates) {
         Vehicle vehicle = getVehicleById(id, garageId);
+        // Comme pour le client : on note les champs touchés, pas leur valeur. Immatriculation et
+        // VIN sont chiffrés au repos, les recopier dans audit_logs les remettrait en clair.
+        List<String> changed = new java.util.ArrayList<>();
 
         if (updates.getRegistrationNumber() != null) {
             ensureUniqueRegistrationNumber(garageId, updates.getRegistrationNumber(), vehicle.getId());
+            track(changed, "immatriculation", vehicle.getRegistrationNumber(), updates.getRegistrationNumber());
             vehicle.setRegistrationNumber(updates.getRegistrationNumber());
         }
         if (updates.getVehicleType() != null) {
+            track(changed, "type", vehicle.getVehicleType(), updates.getVehicleType());
             vehicle.setVehicleType(updates.getVehicleType());
         }
         if (updates.getSerialNumber() != null) {
+            track(changed, "n° de série", vehicle.getSerialNumber(), updates.getSerialNumber());
             vehicle.setSerialNumber(updates.getSerialNumber());
         }
         if (updates.getBrand() != null) {
+            track(changed, "marque", vehicle.getBrand(), updates.getBrand());
             vehicle.setBrand(updates.getBrand());
         }
         if (updates.getModel() != null) {
+            track(changed, "modèle", vehicle.getModel(), updates.getModel());
             vehicle.setModel(updates.getModel());
         }
         if (updates.getYear() != null) {
+            track(changed, "année", vehicle.getYear(), updates.getYear());
             vehicle.setYear(updates.getYear());
         }
         if (updates.getVin() != null) {
+            track(changed, "VIN", vehicle.getVin(), updates.getVin());
             vehicle.setVin(updates.getVin());
         }
         if (updates.getFuelType() != null) {
+            track(changed, "carburant", vehicle.getFuelType(), updates.getFuelType());
             vehicle.setFuelType(updates.getFuelType());
         }
         if (updates.getMileage() != null) {
+            track(changed, "kilométrage", vehicle.getMileage(), updates.getMileage());
             vehicle.setMileage(updates.getMileage());
         }
         if (updates.getNextMotDate() != null) {
+            track(changed, "date de CT", vehicle.getNextMotDate(), updates.getNextMotDate());
             vehicle.setNextMotDate(updates.getNextMotDate());
         }
         if (updates.getNextServiceDate() != null) {
+            track(changed, "date de révision", vehicle.getNextServiceDate(), updates.getNextServiceDate());
             vehicle.setNextServiceDate(updates.getNextServiceDate());
         }
         if (updates.getNotes() != null) {
+            track(changed, "notes", vehicle.getNotes(), updates.getNotes());
             vehicle.setNotes(updates.getNotes());
         }
 
-        return vehicleRepository.save(vehicle);
+        Vehicle saved = vehicleRepository.save(vehicle);
+        if (!changed.isEmpty()) {
+            auditVehicle(AuditAction.VEHICLE_UPDATED, saved, garageId,
+                    "Fiche véhicule modifiée (" + String.join(", ", changed) + ")");
+        }
+        return saved;
+    }
+
+    /** Note le nom du champ si la valeur change réellement. */
+    private static void track(List<String> changed, String field, Object before, Object after) {
+        if (!java.util.Objects.equals(before, after)) {
+            changed.add(field);
+        }
+    }
+
+    /**
+     * Entrée d'audit d'un véhicule : marque et modèle suffisent à l'identifier dans le journal,
+     * la plaque et le VIN restent hors de {@code audit_logs}.
+     */
+    private void auditVehicle(String action, Vehicle vehicle, UUID garageId, String summary) {
+        auditLogService.logCurrentUser(action, AuditAction.ENTITY_VEHICLE, vehicle.getId().toString(),
+                String.format("%s — %s %s — garage=%s", summary,
+                        vehicle.getBrand() != null ? vehicle.getBrand() : "?",
+                        vehicle.getModel() != null ? vehicle.getModel() : "?", garageId));
     }
 
     /** Normalize a plate for comparison: uppercase, alphanumeric only. */
@@ -136,7 +178,9 @@ public class VehicleService {
                     .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
             vehicle.setGarage(garage);
         }
-        return vehicleRepository.save(vehicle);
+        Vehicle saved = vehicleRepository.save(vehicle);
+        auditVehicle(AuditAction.VEHICLE_CREATED, saved, garageId, "Véhicule ajouté au parc");
+        return saved;
     }
 
     private void ensureUniqueRegistrationNumber(UUID garageId, String registrationNumber, UUID currentVehicleId) {
@@ -156,7 +200,9 @@ public class VehicleService {
         Vehicle vehicle = getVehicleById(id, garageId);
         vehicle.setArchived(true);
         vehicle.setArchivedAt(java.time.LocalDateTime.now());
-        return vehicleRepository.save(vehicle);
+        Vehicle saved = vehicleRepository.save(vehicle);
+        auditVehicle(AuditAction.VEHICLE_ARCHIVED, saved, garageId, "Véhicule archivé");
+        return saved;
     }
 
     @Transactional
@@ -165,7 +211,9 @@ public class VehicleService {
                 .orElseThrow(() -> new ResourceNotFoundException("Vehicle", "id", id));
         vehicle.setArchived(false);
         vehicle.setArchivedAt(null);
-        return vehicleRepository.save(vehicle);
+        Vehicle saved = vehicleRepository.save(vehicle);
+        auditVehicle(AuditAction.VEHICLE_RESTORED, saved, garageId, "Véhicule désarchivé");
+        return saved;
     }
 
     public List<Vehicle> getArchivedVehicles(UUID garageId) {
@@ -224,6 +272,7 @@ public class VehicleService {
     public void hardDeleteVehicle(UUID id, UUID garageId) {
         Vehicle vehicle = vehicleRepository.findByIdAndGarageId(id, garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Vehicle", "id", id));
+        auditVehicle(AuditAction.VEHICLE_DELETED, vehicle, garageId, "Véhicule supprimé définitivement");
         vehicleRepository.delete(vehicle);
     }
 }

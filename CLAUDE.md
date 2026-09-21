@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (septembre 2026 — v0.62.0 / frontend 1.62.0)
+### État actuel (septembre 2026 — v0.63.0 / frontend 1.63.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 058, le 047 est volontairement absent)
@@ -198,6 +198,50 @@ mon-petit-atelier/
   référence pièce, révision de devis, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Journal d'audit élargi aux actions métier + capture d'IP réparée (v0.63.0 / frontend 1.63.0)** :
+  - BLOQUANT (observabilité) : **toutes les entrées d'audit partaient sans adresse IP.**
+    `AuditLogService.log` portait `@Async`, et `resolveIp()` lisait `RequestContextHolder` **sur le
+    fil de tâche**, où les attributs de requête ne sont pas propagés — `getRequestAttributes()`
+    renvoyait `null`, le `catch` le transformait en `null` silencieux. La colonne étant facultative,
+    rien ne l'a jamais signalé. Le service est scindé : `AuditLogService` reste synchrone et capture
+    l'IP et le principal côté appelant, `AuditLogWriter` (`@Async` + `REQUIRES_NEW`) ne fait plus que
+    l'écriture — un rollback métier n'efface toujours pas la trace
+  - AUDIT : le journal ne couvrait que la connexion, l'usurpation admin et la RAZ. Il couvre
+    désormais **l'argent et les données personnelles** : devis (création, duplication, envoi,
+    acceptation, refus, annulation, suppression), factures (brouillon avec son origine OR/devis,
+    émission, annulation, **chaque règlement** avec montant, mode et date d'encaissement,
+    transitions, avoir), OR (création, clôture, facturation, annulation, suppression), clients
+    (création, rattachement à un second atelier, modification, archivage), véhicules (création,
+    modification, archivage, suppression définitive), RGPD (export, consentements, anonymisation,
+    désinscription e-mail). Vocabulaire centralisé dans `util/AuditAction`
+  - AUDIT : **aucune donnée personnelle n'entre dans `audit_logs`** — la table n'est pas chiffrée au
+    repos et survit à l'anonymisation du client. Une modification de fiche journalise les *noms des
+    champs* touchés (« e-mail, téléphone »), jamais leur contenu ; un véhicule est identifié par
+    marque/modèle, jamais par sa plaque ni son VIN, tous deux chiffrés au repos
+  - RGPD : l'entrée `GDPR:CLIENT_ANONYMIZED` est écrite **après** le `deleteByUserId` qui vide le
+    journal du compte effacé, sinon elle disparaîtrait avec lui. Quand c'est le client qui demande
+    sa propre suppression, elle est posée **sans acteur nommé** — la nommer réinscrirait dans
+    `audit_logs` l'identité qu'on vient d'en retirer. Un effacement déclenché par l'atelier, par un
+    admin ou par la purge de rétention nomme son origine
+  - COUVERTURE : l'acceptation d'un devis **depuis le portail client** passe par
+    `ClientPortalController` et non par `QuoteService` ; l'entrée y est posée explicitement, sinon
+    le chemin le plus emprunté par les clients serait resté muet
+  - USURPATION : pendant une session « voir en tant que », l'acteur journalisé reste l'utilisateur
+    observé — c'est avec ses droits que l'action passe — et le détail nomme l'admin réel
+  - CONNU, NON CORRIGÉ : `purgeOldLogs` efface `audit_logs` au-delà de **90 jours**. Les entrées
+    comptables nouvellement journalisées disparaissent donc au bout de trois mois, bien avant les
+    durées de conservation applicables aux pièces qu'elles tracent. Seuil à revoir (variable de
+    configuration à prévoir) avant de s'appuyer sur ce journal pour un litige
+  - CONNU, NON CORRIGÉ : le journal reste **réservé à l'ADMIN plateforme** (`GET /admin/audit-logs`).
+    `audit_logs` ne porte pas de `garage_id` : un propriétaire ne peut pas consulter l'activité de
+    son propre atelier. Une colonne `garage_id` (migration) et un écran dans les Paramètres sont le
+    prolongement naturel
+  - TESTS : `AuditLogServiceTest` (8) — IP lue à l'appel et non à l'écriture (le cas de la
+    régression), repli sur l'adresse de socket, acteur résolu depuis le `SecurityContext`, admin
+    réel nommé en usurpation, entrée anonyme hors session, détail tronqué à la longueur de colonne,
+    échec d'écriture absorbé. `GdprAnonymizationAuditTest` (3) — auto-suppression, effacement par un
+    tiers, purge de rétention. 312 → 323 tests backend
 
 - **CI nocturne réparée — elle ne tournait ni la nuit, ni jusqu'au bout (v0.62.0 / frontend 1.62.0)** :
   - CI, HORAIRE : le premier run planifié à `0 3 * * *` est parti à **07:55 UTC, près de 5 h en

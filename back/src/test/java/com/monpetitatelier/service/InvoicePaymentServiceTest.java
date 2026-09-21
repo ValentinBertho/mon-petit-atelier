@@ -43,6 +43,8 @@ class InvoicePaymentServiceTest {
     @Mock private InvoicePaymentRepository invoicePaymentRepository;
     @Mock private GarageRepository garageRepository;
 
+    @Mock private AuditLogService auditLogService;
+
     @InjectMocks private InvoiceService invoiceService;
 
     private UUID garageId;

@@ -56,6 +56,7 @@ public class PublicController {
     private final NotificationTriggerService notificationTriggerService;
     private final MagicLinkService magicLinkService;
     private final GarageModuleService garageModuleService;
+    private final com.monpetitatelier.service.AuditLogService auditLogService;
 
     /**
      * Résout un atelier par son slug et vérifie qu'il est toujours actif.
@@ -305,6 +306,10 @@ public class PublicController {
         clientRepository.findByUnsubscribeToken(token).ifPresent(client -> {
             client.setEmailOptOut(true);
             clientRepository.save(client);
+            // Route publique, sans session : l'acteur est le porteur du lien, pas un compte.
+            auditLogService.logAnonymous(com.monpetitatelier.util.AuditAction.GDPR_EMAIL_UNSUBSCRIBE,
+                    com.monpetitatelier.util.AuditAction.ENTITY_CLIENT, client.getId().toString(),
+                    "Désinscription des e-mails automatiques via le lien de désabonnement");
         });
         return ResponseEntity.ok("Vous avez bien été désabonné des emails automatiques.");
     }

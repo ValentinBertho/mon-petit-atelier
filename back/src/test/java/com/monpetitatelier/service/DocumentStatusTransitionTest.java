@@ -101,6 +101,8 @@ class DocumentStatusTransitionTest {
     @Mock private RepairOrderRepository repairOrderRepository;
     @Mock private VehicleRepository vehicleRepository;
 
+    @Mock private AuditLogService auditLogService;
+
     @InjectMocks private InvoiceService invoiceService;
     @InjectMocks private RepairOrderService repairOrderService;
 

@@ -3,6 +3,7 @@ package com.monpetitatelier.service;
 import com.monpetitatelier.entity.*;
 import com.monpetitatelier.entity.ConsentHistory;
 import com.monpetitatelier.repository.*;
+import com.monpetitatelier.util.AuditAction;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -31,6 +32,7 @@ public class GdprService {
     private final com.monpetitatelier.repository.ConsentHistoryRepository consentHistoryRepository;
     private final com.monpetitatelier.repository.InspectionReportRepository inspectionReportRepository;
     private final StorageService storageService;
+    private final AuditLogService auditLogService;
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
@@ -136,6 +138,10 @@ public class GdprService {
         data.put("metadata", metadata);
 
         log.info("GDPR data export completed for client: {}", clientId);
+        auditLogService.logCurrentUser(AuditAction.GDPR_DATA_EXPORTED, AuditAction.ENTITY_CLIENT,
+                clientId.toString(),
+                String.format("Export des données personnelles (art. 20 RGPD) : %d véhicule(s), %d rendez-vous",
+                        ((List<?>) data.get("vehicles")).size(), ((List<?>) data.get("appointments")).size()));
         return data;
     }
 
@@ -163,6 +169,10 @@ public class GdprService {
 
         clientRepository.save(client);
         log.info("All consents withdrawn for client: {}", clientId);
+        auditLogService.logCurrentUser(AuditAction.GDPR_CONSENT_WITHDRAWN, AuditAction.ENTITY_CLIENT,
+                clientId.toString(),
+                "Retrait global des consentements (art. 7 RGPD) : marketing, e-mail, push, SMS, "
+                        + "analytiques remis à zéro et désinscription e-mail activée");
     }
 
     /**
@@ -178,6 +188,9 @@ public class GdprService {
 
         clientRepository.save(client);
         log.info("Marketing consent updated for client: {} - consent: {}", clientId, consent);
+        auditLogService.logCurrentUser(AuditAction.GDPR_CONSENT_UPDATED, AuditAction.ENTITY_CLIENT,
+                clientId.toString(),
+                "Consentement marketing " + (consent ? "accordé" : "retiré"));
     }
 
     /**
@@ -228,6 +241,16 @@ public class GdprService {
 
         clientRepository.save(client);
         log.info("Granular consents updated for client: {} ip={}", clientId, ip);
+        List<String> touched = new ArrayList<>();
+        if (emailTransactional != null) touched.add("e-mail transactionnel=" + emailTransactional);
+        if (marketing != null) touched.add("marketing=" + marketing);
+        if (push != null) touched.add("push=" + push);
+        if (sms != null) touched.add("SMS=" + sms);
+        if (analytics != null) touched.add("analytiques=" + analytics);
+        if (!touched.isEmpty()) {
+            auditLogService.logCurrentUser(AuditAction.GDPR_CONSENT_UPDATED, AuditAction.ENTITY_CLIENT,
+                    clientId.toString(), "Consentements mis à jour : " + String.join(", ", touched));
+        }
     }
 
     /**
@@ -306,6 +329,7 @@ public class GdprService {
 
         // 7. Delete push subscriptions, clear in-app notifications, and disable user account
         User user = client.getUser();
+        UUID erasedUserId = user != null ? user.getId() : null;
         if (user != null) {
             List<PushSubscription> pushSubs = pushSubscriptionRepository.findByUser(user);
             if (!pushSubs.isEmpty()) {
@@ -329,6 +353,33 @@ public class GdprService {
 
         clientRepository.save(client);
         log.warn("GDPR: client {} fully anonymized", clientId);
+        auditAnonymization(clientId, erasedUserId, vehicles.size());
+    }
+
+    /**
+     * Trace de l'effacement lui-même — la seule qui doive survivre à l'effacement.
+     *
+     * <p>L'entrée est écrite après {@code deleteByUserId} : le journal du compte supprimé est
+     * vidé juste avant, une entrée posée en amont disparaîtrait avec lui. Quand c'est le client
+     * qui demande son propre effacement, on ne réinscrit pas son identité dans
+     * {@code audit_logs} — seul l'identifiant technique du dossier y figure. Quand l'acteur est
+     * un tiers (atelier, admin) ou qu'il n'y en a pas (purge de rétention), le journal le nomme.
+     */
+    private void auditAnonymization(UUID clientId, UUID erasedUserId, int vehiclesDeleted) {
+        String detail = String.format(
+                "Client anonymisé (droit à l'oubli, art. 17 RGPD) — %d véhicule(s) supprimé(s), "
+                        + "documents comptables conservés", vehiclesDeleted);
+        UUID actorId = auditLogService.currentUserId();
+        if (actorId == null) {
+            auditLogService.logAnonymous(AuditAction.GDPR_CLIENT_ANONYMIZED, AuditAction.ENTITY_CLIENT,
+                    clientId.toString(), detail + " — déclenché hors session (purge de rétention)");
+        } else if (actorId.equals(erasedUserId)) {
+            auditLogService.logAnonymous(AuditAction.GDPR_CLIENT_ANONYMIZED, AuditAction.ENTITY_CLIENT,
+                    clientId.toString(), detail + " — demandé par le client lui-même");
+        } else {
+            auditLogService.logCurrentUser(AuditAction.GDPR_CLIENT_ANONYMIZED, AuditAction.ENTITY_CLIENT,
+                    clientId.toString(), detail);
+        }
     }
 
     /**

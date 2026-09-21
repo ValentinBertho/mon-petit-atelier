@@ -8,6 +8,7 @@ import com.monpetitatelier.exception.BadRequestException;
 import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.repository.QuoteRepository;
+import com.monpetitatelier.util.AuditAction;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +31,7 @@ public class QuoteService {
 
     private final QuoteRepository quoteRepository;
     private final GarageRepository garageRepository;
+    private final AuditLogService auditLogService;
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -48,14 +50,21 @@ public class QuoteService {
 
         Quote saved = quoteRepository.save(quote);
         log.info("[DEVIS] Créé {} garage={}", saved.getQuoteNumber(), garageId);
+        auditLogService.logCurrentUser(AuditAction.QUOTE_CREATED, AuditAction.ENTITY_QUOTE,
+                saved.getId().toString(),
+                String.format("Devis %s créé (%s € TTC) — garage=%s",
+                        saved.getQuoteNumber(), saved.getTotalTtc(), garageId));
         return saved;
     }
 
     @Transactional
     public void deleteQuote(UUID id, UUID garageId) {
         Quote quote = getQuoteById(id, garageId);
+        String number = quote.getQuoteNumber();
         quoteRepository.delete(quote);
         log.info("[DEVIS] Supprimé id={} garage={}", id, garageId);
+        auditLogService.logCurrentUser(AuditAction.QUOTE_DELETED, AuditAction.ENTITY_QUOTE,
+                id.toString(), String.format("Devis %s supprimé — garage=%s", number, garageId));
     }
 
     public Quote getQuoteById(UUID id, UUID garageId) {
@@ -129,6 +138,10 @@ public class QuoteService {
         calculateQuoteTotals(copy);
         Quote saved = quoteRepository.save(copy);
         log.info("[DEVIS] Dupliqué {} → {} garage={}", original.getQuoteNumber(), saved.getQuoteNumber(), garageId);
+        auditLogService.logCurrentUser(AuditAction.QUOTE_CREATED, AuditAction.ENTITY_QUOTE,
+                saved.getId().toString(),
+                String.format("Devis %s créé par duplication de %s (%s € TTC) — garage=%s",
+                        saved.getQuoteNumber(), original.getQuoteNumber(), saved.getTotalTtc(), garageId));
         return saved;
     }
 
@@ -141,6 +154,10 @@ public class QuoteService {
         quote.setSentAt(java.time.LocalDateTime.now());
         Quote saved = quoteRepository.save(quote);
         log.info("[DEVIS] Envoyé {} garage={}", saved.getQuoteNumber(), garageId);
+        auditLogService.logCurrentUser(AuditAction.QUOTE_SENT, AuditAction.ENTITY_QUOTE,
+                saved.getId().toString(),
+                String.format("Devis %s envoyé au client (%s € TTC) — garage=%s",
+                        saved.getQuoteNumber(), saved.getTotalTtc(), garageId));
         return saved;
     }
 
@@ -157,9 +174,14 @@ public class QuoteService {
             quote.setSignatureUserAgent(signatureUserAgent);
             quote.setSignedAt(java.time.LocalDateTime.now());
         }
+        QuoteStatus previous = quote.getStatus();
         quote.setStatus(status);
         Quote saved = quoteRepository.save(quote);
         log.info("[DEVIS] Statut mis à jour {} → {} garage={}", saved.getQuoteNumber(), status, garageId);
+        auditLogService.logCurrentUser(AuditAction.forQuoteStatus(status), AuditAction.ENTITY_QUOTE,
+                saved.getId().toString(),
+                String.format("Devis %s : %s → %s (%s € TTC) — garage=%s",
+                        saved.getQuoteNumber(), previous, status, saved.getTotalTtc(), garageId));
         return saved;
     }
 
