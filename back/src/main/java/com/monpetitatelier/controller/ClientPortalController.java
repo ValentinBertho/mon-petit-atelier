@@ -9,6 +9,7 @@ import com.monpetitatelier.entity.enums.*;
 import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.*;
 import com.monpetitatelier.security.UserPrincipal;
+import com.monpetitatelier.util.AuditAction;
 import com.monpetitatelier.service.*;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -58,6 +59,7 @@ public class ClientPortalController {
     private final VehicleService vehicleService;
     private final EmailService emailService;
     private final QuoteService quoteService;
+    private final com.monpetitatelier.service.AuditLogService auditLogService;
     private final NotificationTriggerService notificationTriggerService;
     private final AutomationSettingsService automationSettingsService;
 
@@ -683,8 +685,16 @@ public class ClientPortalController {
             quote.setSignedAt(java.time.LocalDateTime.now());
         }
 
+        QuoteStatus previous = quote.getStatus();
         quote.setStatus(QuoteStatus.valueOf(status));
         quoteRepository.save(quote);
+        // Ce chemin n'appelle pas QuoteService : l'entrée d'audit se pose ici, sinon une
+        // acceptation depuis le portail — la plus fréquente — n'apparaîtrait pas au journal.
+        auditLogService.logCurrentUser(AuditAction.forQuoteStatus(quote.getStatus()),
+                AuditAction.ENTITY_QUOTE, quote.getId().toString(),
+                String.format("Devis %s : %s → %s (%s € TTC) depuis le portail client — garage=%s",
+                        quote.getQuoteNumber(), previous, quote.getStatus(), quote.getTotalTtc(),
+                        quote.getGarage() != null ? quote.getGarage().getId() : null));
 
         // Notify garage if quote was accepted
         if ("ACCEPTED".equals(status)) {

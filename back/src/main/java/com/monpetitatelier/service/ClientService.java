@@ -11,6 +11,7 @@ import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.ClientRepository;
 import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.repository.UserRepository;
+import com.monpetitatelier.util.AuditAction;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -35,6 +36,7 @@ public class ClientService {
     private final AuthService authService;
     private final MagicLinkService magicLinkService;
     private final EmailService emailService;
+    private final AuditLogService auditLogService;
 
     public record ClientCreationResult(Client client, boolean wasExisting) {}
 
@@ -62,6 +64,11 @@ public class ClientService {
                 if (!existing.getGarages().contains(garage)) {
                     existing.getGarages().add(garage);
                     existing = clientRepository.save(existing);
+                    // Le dossier d'un client d'un autre atelier devient visible ici : c'est une
+                    // extension de la portée de ses données, pas une simple création.
+                    auditLogService.logCurrentUser(AuditAction.CLIENT_LINKED, AuditAction.ENTITY_CLIENT,
+                            existing.getId().toString(),
+                            String.format("Client existant rattaché au garage %s", garageId));
                 }
                 return new ClientCreationResult(existing, true);
             }
@@ -73,6 +80,11 @@ public class ClientService {
         if (email != null && !email.isBlank()) {
             createUserAccountForClient(saved);
         }
+        auditLogService.logCurrentUser(AuditAction.CLIENT_CREATED, AuditAction.ENTITY_CLIENT,
+                saved.getId().toString(),
+                String.format("Client créé%s — garage=%s",
+                        saved.getEmail() != null && !saved.getEmail().isBlank() ? " avec compte portail" : " sans e-mail",
+                        garageId));
         return new ClientCreationResult(saved, false);
     }
 
@@ -125,11 +137,16 @@ public class ClientService {
     @Transactional
     public Client updateClient(UUID id, UUID garageId, Client updates) {
         Client client = getClientById(id, garageId);
+        // On journalise les champs touchés, jamais leur contenu : audit_logs n'est pas chiffré au
+        // repos et survit à l'anonymisation RGPD du client.
+        List<String> changed = new java.util.ArrayList<>();
 
         if (updates.getFirstName() != null) {
+            track(changed, "prénom", client.getFirstName(), updates.getFirstName());
             client.setFirstName(updates.getFirstName());
         }
         if (updates.getLastName() != null) {
+            track(changed, "nom", client.getLastName(), updates.getLastName());
             client.setLastName(updates.getLastName());
         }
         if (updates.getEmail() != null) {
@@ -140,26 +157,49 @@ public class ClientService {
                     throw new ConflictException("Un client avec cet email existe déjà dans ce garage.");
                 }
             }
+            track(changed, "e-mail", client.getEmail(), email);
             client.setEmail(email);
         }
         if (updates.getPhone() != null) {
+            track(changed, "téléphone", client.getPhone(), updates.getPhone());
             client.setPhone(updates.getPhone());
         }
         if (updates.getAddressLine1() != null) {
+            track(changed, "adresse", client.getAddressLine1(), updates.getAddressLine1());
             client.setAddressLine1(updates.getAddressLine1());
         }
         if (updates.getZipCode() != null) {
+            track(changed, "code postal", client.getZipCode(), updates.getZipCode());
             client.setZipCode(updates.getZipCode());
         }
         if (updates.getCity() != null) {
+            track(changed, "ville", client.getCity(), updates.getCity());
             client.setCity(updates.getCity());
         }
         if (updates.getNotes() != null) {
+            track(changed, "notes", client.getNotes(), updates.getNotes());
             client.setNotes(updates.getNotes());
+        }
+        if (client.isEmailOptOut() != updates.isEmailOptOut()) {
+            changed.add(updates.isEmailOptOut() ? "désinscription e-mail activée" : "désinscription e-mail levée");
         }
         client.setEmailOptOut(updates.isEmailOptOut());
 
-        return clientRepository.save(client);
+        Client saved = clientRepository.save(client);
+        if (!changed.isEmpty()) {
+            auditLogService.logCurrentUser(AuditAction.CLIENT_UPDATED, AuditAction.ENTITY_CLIENT,
+                    saved.getId().toString(),
+                    String.format("Fiche client modifiée (%s) — garage=%s",
+                            String.join(", ", changed), garageId));
+        }
+        return saved;
+    }
+
+    /** Note le nom du champ si la valeur change réellement. */
+    private static void track(List<String> changed, String field, String before, String after) {
+        if (!java.util.Objects.equals(before, after)) {
+            changed.add(field);
+        }
     }
 
     public java.util.Optional<Client> findByEmailAndGarageId(String email, UUID garageId) {
@@ -195,7 +235,10 @@ public class ClientService {
         Garage garage = garageRepository.findById(garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
         client.getArchivedByGarages().add(garage);
-        return clientRepository.save(client);
+        Client saved = clientRepository.save(client);
+        auditLogService.logCurrentUser(AuditAction.CLIENT_ARCHIVED, AuditAction.ENTITY_CLIENT,
+                saved.getId().toString(), String.format("Client archivé — garage=%s", garageId));
+        return saved;
     }
 
     @Transactional
@@ -206,7 +249,10 @@ public class ClientService {
         Garage garage = garageRepository.findById(garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
         client.getArchivedByGarages().remove(garage);
-        return clientRepository.save(client);
+        Client saved = clientRepository.save(client);
+        auditLogService.logCurrentUser(AuditAction.CLIENT_RESTORED, AuditAction.ENTITY_CLIENT,
+                saved.getId().toString(), String.format("Client désarchivé — garage=%s", garageId));
+        return saved;
     }
 
     public List<Client> getArchivedClients(UUID garageId) {

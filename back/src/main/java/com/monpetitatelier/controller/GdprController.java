@@ -4,7 +4,9 @@ import com.monpetitatelier.entity.*;
 import com.monpetitatelier.exception.BadRequestException;
 import com.monpetitatelier.repository.*;
 import com.monpetitatelier.security.UserPrincipal;
+import com.monpetitatelier.service.AuditLogService;
 import com.monpetitatelier.service.GdprService;
+import com.monpetitatelier.util.AuditAction;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -33,6 +35,7 @@ public class GdprController {
     private final InvoiceRepository invoiceRepository;
     private final GdprService gdprService;
     private final PasswordEncoder passwordEncoder;
+    private final AuditLogService auditLogService;
 
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
@@ -158,6 +161,9 @@ public class GdprController {
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.set("Content-Disposition", "attachment; filename=personal-data-export.json");
 
+        auditLogService.logCurrentUser(AuditAction.GDPR_DATA_EXPORTED, "User", user.getId().toString(),
+                "Export des données personnelles du compte (art. 15 RGPD)");
+
         return ResponseEntity.ok()
                 .headers(headers)
                 .body(data);
@@ -180,6 +186,9 @@ public class GdprController {
             if (consentGiven != null) {
                 client.setConsentGiven(consentGiven);
                 clientRepository.save(client);
+                auditLogService.logCurrentUser(AuditAction.GDPR_CONSENT_UPDATED,
+                        AuditAction.ENTITY_CLIENT, client.getId().toString(),
+                        "Consentement général " + (consentGiven ? "accordé" : "retiré"));
             }
             return ResponseEntity.ok(Map.of(
                     "message", "Consent updated successfully",
@@ -214,7 +223,12 @@ public class GdprController {
         if (clientOpt.isPresent()) {
             gdprService.deleteClientAccount(clientOpt.get().getId());
         } else {
-            // Compte sans profil client (ex: mécanicien) — anonymisation minimale
+            // Compte sans profil client (ex: mécanicien) — anonymisation minimale.
+            // L'entrée est posée avant l'écrasement, tant que l'e-mail identifie encore l'acteur.
+            auditLogService.logCurrentUser(AuditAction.GDPR_CLIENT_ANONYMIZED, "User",
+                    user.getId().toString(),
+                    "Compte " + user.getRole() + " supprimé à la demande de son titulaire "
+                            + "(art. 17 RGPD) — sans profil client, anonymisation du compte seul");
             user.setEmail("deleted-" + user.getId() + "@deleted.local");
             user.setFirstName("Supprimé");
             user.setLastName("Compte");
