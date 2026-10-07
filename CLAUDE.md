@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (septembre 2026 — v0.63.0 / frontend 1.63.0)
+### État actuel (octobre 2026 — v0.64.0 / frontend 1.64.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 058, le 047 est volontairement absent)
@@ -198,6 +198,23 @@ mon-petit-atelier/
   référence pièce, révision de devis, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Pop-up d'aide à l'installation PWA sur mobile (v0.64.0 / frontend 1.64.0)** :
+  - UX : `<app-pwa-install-banner>` devient une pop-up modale (fond assombri, feuille en bas
+    d'écran) qui explique pas à pas comment ajouter l'app à l'écran d'accueil pour l'utiliser en
+    plein écran. Affichée **uniquement sur mobile** hors mode installé, 2,5 s après l'arrivée sur
+    la page, et masquée 7 jours après « Plus tard », un clic sur le fond ou Échap (clé
+    `pwa_install_dismissed`, inchangée)
+  - iOS (iPhone, et iPad qui se présente comme un Mac) : aucune API d'installation — deux étapes
+    illustrées, bouton **Partager** (barre du navigateur ou menu « ··· ») puis « Sur l'écran
+    d'accueil ». L'ancien bandeau affichait un chevron à la place de l'icône Partager
+  - Android : bouton « Installer l'application » qui ouvre l'invite native quand le navigateur a
+    émis `beforeinstallprompt` ; sinon (Firefox, Samsung Internet…) deux étapes via le menu du
+    navigateur. Fermeture automatique sur `appinstalled`
+  - CHANGE : plus rien n'est affiché sur desktop — `beforeinstallprompt` y est laissé au
+    navigateur, qui propose l'installation dans sa barre d'adresse
+  - TESTS : `pwa-install-banner.component.spec.ts` (5) — détection iPhone, iPad « Mac » tactile,
+    Android, Mac et PC de bureau ignorés
 
 - **Journal d'audit élargi aux actions métier + capture d'IP réparée (v0.63.0 / frontend 1.63.0)** :
   - BLOQUANT (observabilité) : **toutes les entrées d'audit partaient sans adresse IP.**
@@ -942,4 +959,4 @@ _(à compléter au fil des sessions)_
 
 ---
 
-*Dernière mise à jour : septembre 2026*
+*Dernière mise à jour : octobre 2026*

@@ -1,33 +1,64 @@
-@if (showBanner) {
-<div class="pwa-banner" role="banner" aria-live="polite">
-  <div class="pwa-banner__icon">
-    <img src="assets/icons/icon-96x96.png" alt="Mon Petit Atelier" width="48" height="48">
+@if (showBanner && platform) {
+<div class="pwa-backdrop" (click)="dismiss()"></div>
+
+<div class="pwa-sheet" role="dialog" aria-modal="true" aria-labelledby="pwa-sheet-title" aria-describedby="pwa-sheet-desc">
+  <header class="pwa-sheet__header">
+    <h2 id="pwa-sheet-title" class="pwa-sheet__title">Ajouter à l'écran d'accueil</h2>
+    <button class="pwa-sheet__later" type="button" (click)="dismiss()">Plus tard</button>
+  </header>
+
+  <div class="pwa-sheet__intro">
+    <img src="assets/icons/icon-96x96.png" alt="" width="48" height="48">
+    <p id="pwa-sheet-desc">
+      Mon Petit Atelier s'utilise comme une application. Ajoutez-la à votre écran d'accueil
+      pour l'ouvrir en un geste, en plein écran.
+    </p>
   </div>
 
-  <div class="pwa-banner__content">
-    <p class="pwa-banner__title">Installer Mon Petit Atelier</p>
-    @if (isIos) {
-      <p class="pwa-banner__desc">
-        Appuyez sur
-        <svg class="pwa-banner__ios-share" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/>
-        </svg>
-        puis « Sur l'écran d'accueil »
-      </p>
-    } @else {
-      <p class="pwa-banner__desc">Accès rapide, mode hors-ligne</p>
-    }
-  </div>
-
-  <div class="pwa-banner__actions">
-    @if (!isIos) {
-      <button class="pwa-banner__btn pwa-banner__btn--install" (click)="install()" type="button">
-        Installer
-      </button>
-    }
-    <button class="pwa-banner__btn pwa-banner__btn--dismiss" (click)="dismiss()" type="button" aria-label="Fermer la bannière d'installation">
-      ✕
-    </button>
-  </div>
+  @if (platform === 'android' && canPromptInstall) {
+    <button class="pwa-sheet__install" type="button" (click)="install()">Installer l'application</button>
+  } @else {
+    <ol class="pwa-sheet__steps">
+      @if (platform === 'ios') {
+        <li class="pwa-step">
+          <span class="pwa-step__icon pwa-step__icon--share" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 15V3"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></svg>
+          </span>
+          <span class="pwa-step__text">
+            Appuyez sur le bouton <strong>Partager</strong>
+            <small>dans la barre du navigateur, ou dans le menu <strong>···</strong></small>
+          </span>
+        </li>
+        <li class="pwa-step">
+          <span class="pwa-step__icon pwa-step__icon--add" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 7v10"/><path d="M7 12h10"/></svg>
+          </span>
+          <span class="pwa-step__text">
+            Choisissez <strong>« Sur l'écran d'accueil »</strong>
+            <small>puis appuyez sur « Ajouter »</small>
+          </span>
+        </li>
+      } @else {
+        <li class="pwa-step">
+          <span class="pwa-step__icon pwa-step__icon--menu" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>
+          </span>
+          <span class="pwa-step__text">
+            Ouvrez le <strong>menu</strong> du navigateur
+            <small>en haut ou en bas de l'écran</small>
+          </span>
+        </li>
+        <li class="pwa-step">
+          <span class="pwa-step__icon pwa-step__icon--add" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 7v10"/><path d="M7 12h10"/></svg>
+          </span>
+          <span class="pwa-step__text">
+            Choisissez <strong>« Installer l'application »</strong>
+            <small>ou « Ajouter à l'écran d'accueil »</small>
+          </span>
+        </li>
+      }
+    </ol>
+  }
 </div>
 }

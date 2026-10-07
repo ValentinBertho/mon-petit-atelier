@@ -1,112 +1,176 @@
-.pwa-banner {
+// Au-dessus du bandeau cookies (9999) : la pop-up est modale
+.pwa-backdrop {
   position: fixed;
-  bottom: 1rem;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 9999;
+  inset: 0;
+  z-index: 10000;
+  background: var(--bg-overlay);
+  animation: fade-in 0.2s ease-out;
+}
 
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-
-  background: #1C1917;
-  color: #fff;
-  border-radius: 1rem;
-  padding: 0.75rem 1rem;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
-
-  width: calc(100vw - 2rem);
+.pwa-sheet {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 10001;
   max-width: 480px;
+  margin: 0 auto;
 
-  animation: slide-up 0.3s ease-out;
+  background: var(--paper-2);
+  color: var(--ink);
+  border-radius: 18px;
+  box-shadow: 0 12px 40px rgba(20, 17, 14, 0.3);
+  overflow: hidden;
 
-  @media (max-width: 480px) {
-    bottom: 4.5rem; // Au-dessus de la bottom nav mobile
-  }
+  animation: slide-up 0.28s ease-out;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes slide-up {
   from {
     opacity: 0;
-    transform: translateX(-50%) translateY(1rem);
+    transform: translateY(24px);
   }
   to {
     opacity: 1;
-    transform: translateX(-50%) translateY(0);
+    transform: translateY(0);
   }
 }
 
-.pwa-banner__icon {
+.pwa-sheet__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.pwa-sheet__title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.pwa-sheet__later {
   flex-shrink: 0;
+  border: none;
+  background: none;
+  padding: 6px 0;
+  color: var(--primary);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pwa-sheet__intro {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 18px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
 
   img {
+    flex-shrink: 0;
     border-radius: 12px;
-    display: block;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    color: var(--ink-2);
   }
 }
 
-.pwa-banner__content {
-  flex: 1;
-  min-width: 0;
-}
-
-.pwa-banner__title {
-  font-weight: 700;
-  font-size: 0.9rem;
-  margin: 0 0 0.2rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.pwa-banner__desc {
-  font-size: 0.8rem;
-  margin: 0;
-  opacity: 0.85;
-  display: flex;
-  align-items: center;
-  gap: 0.2rem;
-  flex-wrap: wrap;
-}
-
-.pwa-banner__ios-share {
-  width: 16px;
-  height: 16px;
-  fill: currentColor;
-  flex-shrink: 0;
-}
-
-.pwa-banner__actions {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex-shrink: 0;
-}
-
-.pwa-banner__btn {
+.pwa-sheet__install {
+  display: block;
+  width: calc(100% - 36px);
+  margin: 18px;
+  padding: 13px 16px;
   border: none;
-  cursor: pointer;
-  border-radius: 0.5rem;
+  border-radius: 12px;
+  background: var(--primary);
+  color: var(--text-on-primary);
+  font-size: 1rem;
   font-weight: 600;
-  transition: opacity 0.15s;
+  cursor: pointer;
 
   &:hover {
-    opacity: 0.85;
+    background: var(--primary-hover);
+  }
+}
+
+.pwa-sheet__steps {
+  list-style: none;
+  margin: 0;
+  padding: 8px 18px 14px;
+}
+
+.pwa-step {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 0;
+}
+
+.pwa-step__icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+
+  svg {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
-  &--install {
-    background: #FF6B35;
+  // Reprend le bleu de l'icône Partager de Safari pour qu'elle soit reconnue d'un coup d'œil
+  &--share {
+    color: #0A84FF;
+  }
+
+  &--add {
+    background: var(--ink-2);
     color: #fff;
-    padding: 0.45rem 0.9rem;
-    font-size: 0.85rem;
-    white-space: nowrap;
+
+    svg {
+      stroke-width: 2.4;
+    }
   }
 
-  &--dismiss {
-    background: transparent;
-    color: rgba(255, 255, 255, 0.7);
-    padding: 0.4rem;
-    font-size: 1rem;
-    line-height: 1;
+  &--menu {
+    background: var(--paper-sunk);
+    color: var(--ink);
+
+    svg {
+      fill: currentColor;
+      stroke: none;
+    }
+  }
+}
+
+.pwa-step__text {
+  font-size: 0.95rem;
+  line-height: 1.35;
+
+  small {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.8rem;
+    color: var(--ink-3);
   }
 }
