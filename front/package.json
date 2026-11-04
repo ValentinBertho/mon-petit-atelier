@@ -1,6 +1,6 @@
 {
   "name": "mon-petit-atelier",
-  "version": "1.64.0",
+  "version": "1.65.0",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",

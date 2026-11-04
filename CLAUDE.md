@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (octobre 2026 — v0.64.0 / frontend 1.64.0)
+### État actuel (novembre 2026 — v0.65.0 / frontend 1.65.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 058, le 047 est volontairement absent)
@@ -198,6 +198,20 @@ mon-petit-atelier/
   référence pièce, révision de devis, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Installation de Trivy fiabilisée dans la CI nocturne (v0.65.0 / frontend 1.65.0)** :
+  - CI : le run #55 a échoué à « Installation de Trivy » (curl, code 6 : hôte non résolu) sans
+    aucune CVE en cause, entraînant le « Bilan nocturne » au rouge. L'étape faisait
+    `curl install.sh | sh` depuis la branche `main` de Trivy : dernière version au fil de l'eau,
+    aucun réessai, script non vérifié
+  - CI : version figée (`TRIVY_VERSION`) et archive vérifiée par **empreinte SHA-256**
+    (`TRIVY_SHA256`), téléchargée avec `curl --retry 5 --retry-all-errors` (qui rejoue aussi les
+    échecs DNS), binaire mis en cache par `actions/cache`. Monter de version = changer les deux
+    variables, l'empreinte se lit dans `trivy_<version>_checksums.txt` de la release
+  - CI : bases de vulnérabilités (générale + index Java) téléchargées dans une étape dédiée, trois
+    essais chacune, depuis `mirror.gcr.io` puis GHCR en repli ; les scans passent ensuite en
+    `--skip-db-update --skip-java-db-update`. Bases volontairement **non mises en cache** :
+    ~3 Go, elles évinceraient les caches Maven et npm du quota de 10 Go
 
 - **Pop-up d'aide à l'installation PWA sur mobile (v0.64.0 / frontend 1.64.0)** :
   - UX : `<app-pwa-install-banner>` devient une pop-up modale (fond assombri, feuille en bas
