@@ -61,6 +61,12 @@ public class ReminderScheduler {
     private final com.monpetitatelier.repository.ClientRepository clientRepository;
     private final com.monpetitatelier.service.GdprService gdprService;
 
+    @org.springframework.beans.factory.annotation.Value("${app.audit.retention-years:6}")
+    private int auditRetentionYears = 6;
+
+    @org.springframework.beans.factory.annotation.Value("${app.audit.login-retention-days:365}")
+    private int auditLoginRetentionDays = 365;
+
     private static final DateTimeFormatter DATETIME_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy 'à' HH:mm");
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
@@ -439,14 +445,17 @@ public class ReminderScheduler {
     @SchedulerLock(name = "purgeOldLogs", lockAtMostFor = "PT10M", lockAtLeastFor = "PT30S")
     @Transactional
     public void purgeOldLogs() {
-        LocalDateTime auditCutoff = LocalDateTime.now().minusDays(90);
-        int auditDeleted = auditLogRepository.deleteByCreatedAtBefore(auditCutoff);
+        LocalDateTime now = LocalDateTime.now();
+        int loginDeleted = auditLogRepository.deleteByActionPrefixAndCreatedAtBefore(
+                "AUTH:", now.minusDays(auditLoginRetentionDays));
+        int auditDeleted = auditLogRepository.deleteByCreatedAtBefore(now.minusYears(auditRetentionYears));
 
-        LocalDateTime emailCutoff = LocalDateTime.now().minusDays(30);
+        LocalDateTime emailCutoff = now.minusDays(30);
         int emailDeleted = emailQueueRepository.deleteByStatusInAndCreatedAtBefore(emailCutoff);
 
-        log.info("[PURGE] audit_log: {} lignes supprimées (>90j) — email_queue: {} lignes supprimées (>30j, SENT/FAILED)",
-                auditDeleted, emailDeleted);
+        log.info("[PURGE] audit_log: {} connexions (>{} j) et {} autres entrées (>{} ans) supprimées — "
+                        + "email_queue: {} lignes supprimées (>30j, SENT/FAILED)",
+                loginDeleted, auditLoginRetentionDays, auditDeleted, auditRetentionYears, emailDeleted);
     }
 
     // ── RGPD data retention purge (01:30 chaque nuit) ───────────────────────

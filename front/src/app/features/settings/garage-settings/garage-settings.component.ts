@@ -17,6 +17,7 @@ import { AutomationSettingsComponent } from '../automation-settings/automation-s
 import { InspectionTemplateSettingsComponent } from '../inspection-template-settings/inspection-template-settings.component';
 import { OrTemplateSettingsComponent } from '../or-template-settings/or-template-settings.component';
 import { NotificationsLogComponent } from '../notifications-log/notifications-log.component';
+import { ActivityLogComponent } from '../activity-log/activity-log.component';
 import { MessageTemplatesSettingsComponent } from '../message-templates-settings/message-templates-settings.component';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -27,7 +28,7 @@ import { takeUntil } from 'rxjs/operators';
   imports: [CommonModule, ReactiveFormsModule, RouterLink, QRCodeModule,
     MechanicSettingsComponent, AvailabilitySettingsComponent, ClosureDaysComponent,
     AutomationSettingsComponent, InspectionTemplateSettingsComponent, OrTemplateSettingsComponent,
-    NotificationsLogComponent, MessageTemplatesSettingsComponent],
+    NotificationsLogComponent, MessageTemplatesSettingsComponent, ActivityLogComponent],
   templateUrl: './garage-settings.component.html',
   styleUrl: './garage-settings.component.scss'
 })
@@ -66,7 +67,7 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
   editingCatalogId: string | null = null;
   showCatalogForm = false;
 
-  activeTab: 'info' | 'services' | 'catalog' | 'mechanics' | 'msg-templates' | 'availabilities' | 'closures' | 'automations' | 'inspection-template' | 'or-templates' | 'notifications-log' | 'rgpd' = 'info';
+  activeTab: 'info' | 'services' | 'catalog' | 'mechanics' | 'msg-templates' | 'availabilities' | 'closures' | 'automations' | 'inspection-template' | 'or-templates' | 'notifications-log' | 'rgpd' | 'activity' = 'info';
   downloadingRgpd = false;
   lineTypes = ['PART', 'LABOR', 'OTHER'];
 
@@ -278,7 +279,7 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
     });
   }
 
-  setTab(tab: 'info' | 'services' | 'catalog' | 'mechanics' | 'msg-templates' | 'availabilities' | 'closures' | 'automations' | 'inspection-template' | 'or-templates' | 'notifications-log' | 'rgpd'): void {
+  setTab(tab: 'info' | 'services' | 'catalog' | 'mechanics' | 'msg-templates' | 'availabilities' | 'closures' | 'automations' | 'inspection-template' | 'or-templates' | 'notifications-log' | 'rgpd' | 'activity'): void {
     this.activeTab = tab;
   }
 

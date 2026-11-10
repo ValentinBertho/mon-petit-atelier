@@ -56,7 +56,7 @@ public class RepairOrderService {
 
         RepairOrder saved = saveWithGeneratedNumber(garageId, order);
         log.info("[OR] Créé {} garage={}", saved.getOrderNumber(), garageId);
-        auditLogService.logCurrentUser(AuditAction.REPAIR_ORDER_CREATED, AuditAction.ENTITY_REPAIR_ORDER,
+        auditLogService.logCurrentUser(garageId, AuditAction.REPAIR_ORDER_CREATED, AuditAction.ENTITY_REPAIR_ORDER,
                 saved.getId().toString(),
                 String.format("OR %s créé (%s € TTC) — garage=%s",
                         saved.getOrderNumber(), saved.getTotalAmount(), garageId));
@@ -74,7 +74,7 @@ public class RepairOrderService {
         String number = order.getOrderNumber();
         repairOrderRepository.delete(order);
         log.info("[OR] Supprimé id={} garage={}", id, garageId);
-        auditLogService.logCurrentUser(AuditAction.REPAIR_ORDER_DELETED, AuditAction.ENTITY_REPAIR_ORDER,
+        auditLogService.logCurrentUser(garageId, AuditAction.REPAIR_ORDER_DELETED, AuditAction.ENTITY_REPAIR_ORDER,
                 id.toString(), String.format("OR %s supprimé — garage=%s", number, garageId));
     }
 
@@ -169,7 +169,7 @@ public class RepairOrderService {
         order.setStatus(status);
         RepairOrder saved = repairOrderRepository.save(order);
         log.info("[OR] Statut {} → {} garage={}", saved.getOrderNumber(), status, garageId);
-        auditLogService.logCurrentUser(AuditAction.forRepairOrderStatus(status), AuditAction.ENTITY_REPAIR_ORDER,
+        auditLogService.logCurrentUser(garageId, AuditAction.forRepairOrderStatus(status), AuditAction.ENTITY_REPAIR_ORDER,
                 saved.getId().toString(),
                 String.format("OR %s : %s → %s (%s € TTC) — garage=%s",
                         saved.getOrderNumber(), current, status, saved.getTotalAmount(), garageId));

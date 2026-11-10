@@ -56,6 +56,13 @@ app:
     # mesuré. Désactivée, l'application n'a plus de protection contre le bourrage
     # d'identifiants — le démarrage le signale par un WARN.
     enabled: ${RATE_LIMIT_ENABLED:true}
+  audit:
+    # Durée de conservation du journal d'audit. Les actions métier (devis, factures, règlements,
+    # OR, clients, RGPD) tracent des pièces comptables : 6 ans, comme le délai de reprise fiscale
+    # (art. L102 B du LPF). Les traces de connexion (AUTH:*) contiennent surtout des adresses IP :
+    # 1 an, la durée recommandée par la CNIL pour les journaux de connexion.
+    retention-years: ${AUDIT_RETENTION_YEARS:6}
+    login-retention-days: ${AUDIT_LOGIN_RETENTION_DAYS:365}
   features:
     db-reset-enabled: ${APP_FEATURES_DB_RESET_ENABLED:false}
     # Jeu de données de démonstration (3 garages fictifs + leurs clients/véhicules/documents).

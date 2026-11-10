@@ -138,7 +138,7 @@ public class GdprService {
         data.put("metadata", metadata);
 
         log.info("GDPR data export completed for client: {}", clientId);
-        auditLogService.logCurrentUser(AuditAction.GDPR_DATA_EXPORTED, AuditAction.ENTITY_CLIENT,
+        auditLogService.logCurrentUser(garageOf(clientId), AuditAction.GDPR_DATA_EXPORTED, AuditAction.ENTITY_CLIENT,
                 clientId.toString(),
                 String.format("Export des données personnelles (art. 20 RGPD) : %d véhicule(s), %d rendez-vous",
                         ((List<?>) data.get("vehicles")).size(), ((List<?>) data.get("appointments")).size()));
@@ -169,7 +169,7 @@ public class GdprService {
 
         clientRepository.save(client);
         log.info("All consents withdrawn for client: {}", clientId);
-        auditLogService.logCurrentUser(AuditAction.GDPR_CONSENT_WITHDRAWN, AuditAction.ENTITY_CLIENT,
+        auditLogService.logCurrentUser(garageOf(clientId), AuditAction.GDPR_CONSENT_WITHDRAWN, AuditAction.ENTITY_CLIENT,
                 clientId.toString(),
                 "Retrait global des consentements (art. 7 RGPD) : marketing, e-mail, push, SMS, "
                         + "analytiques remis à zéro et désinscription e-mail activée");
@@ -188,7 +188,7 @@ public class GdprService {
 
         clientRepository.save(client);
         log.info("Marketing consent updated for client: {} - consent: {}", clientId, consent);
-        auditLogService.logCurrentUser(AuditAction.GDPR_CONSENT_UPDATED, AuditAction.ENTITY_CLIENT,
+        auditLogService.logCurrentUser(garageOf(clientId), AuditAction.GDPR_CONSENT_UPDATED, AuditAction.ENTITY_CLIENT,
                 clientId.toString(),
                 "Consentement marketing " + (consent ? "accordé" : "retiré"));
     }
@@ -248,7 +248,7 @@ public class GdprService {
         if (sms != null) touched.add("SMS=" + sms);
         if (analytics != null) touched.add("analytiques=" + analytics);
         if (!touched.isEmpty()) {
-            auditLogService.logCurrentUser(AuditAction.GDPR_CONSENT_UPDATED, AuditAction.ENTITY_CLIENT,
+            auditLogService.logCurrentUser(garageOf(clientId), AuditAction.GDPR_CONSENT_UPDATED, AuditAction.ENTITY_CLIENT,
                     clientId.toString(), "Consentements mis à jour : " + String.join(", ", touched));
         }
     }
@@ -371,19 +371,30 @@ public class GdprService {
      * {@code audit_logs} — seul l'identifiant technique du dossier y figure. Quand l'acteur est
      * un tiers (atelier, admin) ou qu'il n'y en a pas (purge de rétention), le journal le nomme.
      */
+    /**
+     * Atelier de la fiche client (une fiche n'appartient qu'à un atelier depuis la migration 060),
+     * pour que l'entrée d'audit soit visible de son gérant.
+     */
+    private UUID garageOf(UUID clientId) {
+        return clientRepository.findById(clientId)
+                .flatMap(c -> c.getGarages().stream().findFirst())
+                .map(g -> g.getId())
+                .orElse(null);
+    }
+
     private void auditAnonymization(UUID clientId, UUID erasedUserId, int vehiclesDeleted) {
         String detail = String.format(
                 "Client anonymisé (droit à l'oubli, art. 17 RGPD) — %d véhicule(s) supprimé(s), "
                         + "documents comptables conservés", vehiclesDeleted);
         UUID actorId = auditLogService.currentUserId();
         if (actorId == null) {
-            auditLogService.logAnonymous(AuditAction.GDPR_CLIENT_ANONYMIZED, AuditAction.ENTITY_CLIENT,
+            auditLogService.log(garageOf(clientId), null, null, AuditAction.GDPR_CLIENT_ANONYMIZED, AuditAction.ENTITY_CLIENT,
                     clientId.toString(), detail + " — déclenché hors session (purge de rétention)");
         } else if (actorId.equals(erasedUserId)) {
-            auditLogService.logAnonymous(AuditAction.GDPR_CLIENT_ANONYMIZED, AuditAction.ENTITY_CLIENT,
+            auditLogService.log(garageOf(clientId), null, null, AuditAction.GDPR_CLIENT_ANONYMIZED, AuditAction.ENTITY_CLIENT,
                     clientId.toString(), detail + " — demandé par le client lui-même");
         } else {
-            auditLogService.logCurrentUser(AuditAction.GDPR_CLIENT_ANONYMIZED, AuditAction.ENTITY_CLIENT,
+            auditLogService.logCurrentUser(garageOf(clientId), AuditAction.GDPR_CLIENT_ANONYMIZED, AuditAction.ENTITY_CLIENT,
                     clientId.toString(), detail);
         }
     }
