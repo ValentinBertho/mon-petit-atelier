@@ -56,6 +56,12 @@ app:
     # mesuré. Désactivée, l'application n'a plus de protection contre le bourrage
     # d'identifiants — le démarrage le signale par un WARN.
     enabled: ${RATE_LIMIT_ENABLED:true}
+  security:
+    admin-mfa:
+      # Double authentification (application TOTP) exigée des comptes ADMIN plateforme.
+      # Gérants, mécaniciens et clients ne sont pas concernés.
+      enabled: ${ADMIN_MFA_ENABLED:true}
+      issuer: ${ADMIN_MFA_ISSUER:Mon Petit Atelier}
   features:
     db-reset-enabled: ${APP_FEATURES_DB_RESET_ENABLED:false}
     # Jeu de données de démonstration (3 garages fictifs + leurs clients/véhicules/documents).
