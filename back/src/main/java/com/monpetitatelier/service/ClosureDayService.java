@@ -28,8 +28,8 @@ public class ClosureDayService {
         return closureDayRepository.save(closureDay);
     }
 
-    public ClosureDay getClosureDayById(UUID id) {
-        return closureDayRepository.findById(id)
+    public ClosureDay getClosureDayById(UUID id, UUID garageId) {
+        return closureDayRepository.findByIdAndGarageId(id, garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("ClosureDay", "id", id));
     }
 
@@ -42,8 +42,8 @@ public class ClosureDayService {
     }
 
     @Transactional
-    public ClosureDay updateClosureDay(UUID id, ClosureDay updates) {
-        ClosureDay closureDay = closureDayRepository.findById(id)
+    public ClosureDay updateClosureDay(UUID id, UUID garageId, ClosureDay updates) {
+        ClosureDay closureDay = closureDayRepository.findByIdAndGarageId(id, garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("ClosureDay", "id", id));
 
         if (updates.getClosureDate() != null) {
@@ -57,8 +57,8 @@ public class ClosureDayService {
     }
 
     @Transactional
-    public void deleteClosureDay(UUID id) {
-        ClosureDay closureDay = closureDayRepository.findById(id)
+    public void deleteClosureDay(UUID id, UUID garageId) {
+        ClosureDay closureDay = closureDayRepository.findByIdAndGarageId(id, garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("ClosureDay", "id", id));
         closureDayRepository.delete(closureDay);
     }

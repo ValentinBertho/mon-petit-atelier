@@ -1,5 +1,6 @@
 package com.monpetitatelier.controller;
 
+import com.monpetitatelier.security.GarageAccessValidator;
 import com.monpetitatelier.entity.User;
 import com.monpetitatelier.entity.VerificationToken;
 import com.monpetitatelier.entity.enums.TokenType;
@@ -39,6 +40,7 @@ public class MechanicController {
         return ResponseEntity.ok(mechanics.stream().map(this::mapMechanic).collect(Collectors.toList()));
     }
 
+    @PreAuthorize(GarageAccessValidator.OWNER_OF_GARAGE)
     @PostMapping
     @Transactional
     public ResponseEntity<Map<String, Object>> addMechanic(@PathVariable UUID garageId,
@@ -74,23 +76,32 @@ public class MechanicController {
         return ResponseEntity.status(HttpStatus.CREATED).body(mapMechanic(saved));
     }
 
+    @PreAuthorize(GarageAccessValidator.OWNER_OF_GARAGE)
     @PatchMapping("/{id}/toggle-status")
     @Transactional
     public ResponseEntity<Map<String, Object>> toggleMechanicStatus(@PathVariable UUID garageId,
                                                                      @PathVariable UUID id) {
-        User mechanic = userRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("User", "id", id));
+        User mechanic = findMechanicOfGarage(id, garageId);
         mechanic.setEnabled(!mechanic.isEnabled());
         return ResponseEntity.ok(mapMechanic(userRepository.save(mechanic)));
     }
 
+    @PreAuthorize(GarageAccessValidator.OWNER_OF_GARAGE)
     @DeleteMapping("/{id}")
     @Transactional
     public ResponseEntity<Void> deleteMechanic(@PathVariable UUID garageId, @PathVariable UUID id) {
-        User mechanic = userRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("User", "id", id));
+        User mechanic = findMechanicOfGarage(id, garageId);
         userRepository.delete(mechanic);
         return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * Seul un mécanicien de cet atelier est atteignable ici. Le chargement par simple id laissait
+     * désactiver ou supprimer n'importe quel compte de la plateforme — patron, autre atelier, admin.
+     */
+    private User findMechanicOfGarage(UUID id, UUID garageId) {
+        return userRepository.findByIdAndGarageIdAndRole(id, garageId, UserRole.MECHANIC)
+                .orElseThrow(() -> new ResourceNotFoundException("User", "id", id));
     }
 
     private Map<String, Object> mapMechanic(User u) {

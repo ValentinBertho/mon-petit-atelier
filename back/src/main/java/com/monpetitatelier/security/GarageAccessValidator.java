@@ -12,6 +12,17 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class GarageAccessValidator {
 
+    /**
+     * Expression réservée au propriétaire de l'atelier (et à l'admin plateforme) pour une route
+     * dont la variable de chemin s'appelle {@code garageId}. {@code hasAccess} ne regarde que
+     * l'atelier, pas le rôle : sans cette expression, un mécanicien a les droits du patron.
+     *
+     * <p>Une {@code @PreAuthorize} de méthode remplace celle de la classe : l'expression rappelle
+     * donc {@code hasAccess}, sinon la route ne serait plus cloisonnée par atelier.
+     */
+    public static final String OWNER_OF_GARAGE =
+            "hasAnyRole('GARAGE_OWNER','ADMIN') and @garageAccessValidator.hasAccess(authentication, #garageId)";
+
     private final UserRepository userRepository;
 
     public boolean hasAccess(Authentication authentication, UUID garageId) {

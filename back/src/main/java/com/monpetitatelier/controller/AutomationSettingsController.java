@@ -1,5 +1,6 @@
 package com.monpetitatelier.controller;
 
+import com.monpetitatelier.security.GarageAccessValidator;
 import com.monpetitatelier.dto.request.AutomationSettingsRequest;
 import com.monpetitatelier.dto.response.AutomationSettingsResponse;
 import com.monpetitatelier.entity.AutomationSettings;
@@ -29,6 +30,7 @@ public class AutomationSettingsController {
         return ResponseEntity.ok(toResponse(settings));
     }
 
+    @PreAuthorize(GarageAccessValidator.OWNER_OF_GARAGE)
     @PutMapping
     @Transactional
     public ResponseEntity<AutomationSettingsResponse> update(@PathVariable UUID garageId,

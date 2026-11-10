@@ -4,6 +4,8 @@ import com.monpetitatelier.entity.enums.UserRole;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "users")
 @Getter
@@ -38,4 +40,24 @@ public class User extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "garage_id")
     private Garage garage;
+
+    /**
+     * Dernier changement de mot de passe. Tout jeton émis avant cet instant est refusé par
+     * {@code JwtAuthenticationFilter} : changer son mot de passe ferme les sessions ouvertes
+     * ailleurs, y compris celle d'un éventuel voleur de jeton.
+     */
+    @Column(name = "credentials_changed_at")
+    private LocalDateTime credentialsChangedAt;
+
+    /**
+     * Toute modification du mot de passe d'un compte existant date le changement. Le builder et
+     * le chargement Hibernate (accès par champ) ne passent pas par ici : la création d'un compte
+     * ne révoque rien.
+     */
+    public void setPassword(String password) {
+        if (this.password != null && !this.password.equals(password)) {
+            this.credentialsChangedAt = LocalDateTime.now();
+        }
+        this.password = password;
+    }
 }

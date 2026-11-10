@@ -229,6 +229,12 @@ public class PublicController {
         // Verify OTP and mark reservation as confirmed
         SlotReservation reservation = slotReservationService.confirmReservation(
                 request.getSessionToken(), request.getOtpCode());
+        // Le créneau a été réservé sur la page d'un atelier : il ne peut pas être confirmé sur
+        // celle d'un autre (rendez-vous créé chez B avec la prestation et les horaires de A).
+        if (!garage.getId().equals(reservation.getGarageId())) {
+            throw new com.monpetitatelier.exception.BadRequestException(
+                    "Cette réservation ne correspond pas à cet atelier.");
+        }
 
         // Find or create client
         Client client = findOrCreateClient(reservation, garage);
@@ -263,7 +269,7 @@ public class PublicController {
         }
 
         // Get service
-        GarageService garageService = garageManagementService.getServiceById(reservation.getServiceId());
+        GarageService garageService = garageManagementService.getServiceById(reservation.getServiceId(), garage.getId());
 
         // Create the appointment in its own SERIALIZABLE transaction, with retry on serialization
         // conflicts (concurrent bookings on the same slot). The builder runs fresh on each attempt.

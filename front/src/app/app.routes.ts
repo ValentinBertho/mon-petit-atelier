@@ -95,7 +95,7 @@ export const routes: Routes = [
   },
   {
     path: 'invoices',
-    canActivate: [authGuard],
+    canActivate: [authGuard, garageOwnerGuard],
     children: [
       { path: '', loadComponent: () => import('./features/invoices/invoice-list/invoice-list.component').then(m => m.InvoiceListComponent) },
       { path: 'new', loadComponent: () => import('./features/invoices/invoice-form/invoice-form.component').then(m => m.InvoiceFormComponent) },
@@ -137,7 +137,7 @@ export const routes: Routes = [
   },
   {
     path: 'settings',
-    canActivate: [authGuard],
+    canActivate: [authGuard, garageOwnerGuard],
     children: [
       { path: 'garage', loadComponent: () => import('./features/settings/garage-settings/garage-settings.component').then(m => m.GarageSettingsComponent) },
       { path: 'availabilities', loadComponent: () => import('./features/settings/availability-settings/availability-settings.component').then(m => m.AvailabilitySettingsComponent) },

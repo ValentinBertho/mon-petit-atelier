@@ -1,5 +1,6 @@
 package com.monpetitatelier.controller;
 
+import com.monpetitatelier.security.GarageAccessValidator;
 import com.monpetitatelier.dto.response.AppointmentResponse;
 import com.monpetitatelier.dto.response.DashboardResponse;
 import com.monpetitatelier.dto.response.DayOverviewResponse;
@@ -61,6 +62,7 @@ public class DashboardController {
         return ResponseEntity.ok(response);
     }
 
+    @PreAuthorize(GarageAccessValidator.OWNER_OF_GARAGE)
     @GetMapping("/cash-closing")
     public ResponseEntity<com.monpetitatelier.dto.response.CashClosingResponse> getCashClosing(
             @PathVariable UUID garageId,

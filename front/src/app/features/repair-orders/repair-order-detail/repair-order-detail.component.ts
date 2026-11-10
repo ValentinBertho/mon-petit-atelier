@@ -40,6 +40,8 @@ export class RepairOrderDetailComponent implements OnInit {
   private repairOrderService = inject(RepairOrderService);
   private invoiceService = inject(InvoiceService);
   private authService = inject(AuthService);
+  /** Facturation réservée au propriétaire : l'API refuse le mécanicien. */
+  readonly isOwner = this.authService.isGarageOwner();
   private inspectionService = inject(InspectionReportService);
   private receptionService = inject(VehicleReceptionService);
   private toastService = inject(ToastService);
@@ -250,7 +252,7 @@ export class RepairOrderDetailComponent implements OnInit {
     const s = this.repairOrder?.status;
     if (s === 'DRAFT' || s === 'WAITING_PARTS') return 'Lancer les travaux';
     if (s === 'IN_PROGRESS') return 'Terminer les travaux';
-    if (s === 'COMPLETED' && !this.repairOrder?.linkedInvoiceId) return 'Générer la facture';
+    if (s === 'COMPLETED' && !this.repairOrder?.linkedInvoiceId && this.isOwner) return 'Générer la facture';
     return '';
   }
 
@@ -258,7 +260,7 @@ export class RepairOrderDetailComponent implements OnInit {
     const s = this.repairOrder?.status;
     if (s === 'DRAFT' || s === 'WAITING_PARTS') { this.updateStatus('IN_PROGRESS'); return; }
     if (s === 'IN_PROGRESS') { this.updateStatus('COMPLETED'); return; }
-    if (s === 'COMPLETED' && !this.repairOrder?.linkedInvoiceId) { this.createInvoice(); return; }
+    if (s === 'COMPLETED' && !this.repairOrder?.linkedInvoiceId && this.isOwner) { this.createInvoice(); return; }
   }
 
   // ── Signature ─────────────────────────────────────────────────────────────

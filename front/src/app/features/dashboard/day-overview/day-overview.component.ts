@@ -45,6 +45,8 @@ export class DayOverviewComponent implements OnInit {
       next: (data) => { this.overview = data; this.loading = false; },
       error: () => this.loading = false
     });
+    // Récap caisse réservé au propriétaire (l'API refuse le mécanicien).
+    if (!this.authService.isGarageOwner()) return;
     this.dashboardService.getCashClosing(garageId, this.selectedDate).subscribe({
       next: (data) => this.cashClosing = data,
       error: () => this.cashClosing = null

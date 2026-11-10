@@ -1,5 +1,6 @@
 package com.monpetitatelier.controller;
 
+import com.monpetitatelier.security.GarageAccessValidator;
 import com.monpetitatelier.dto.request.AvailabilityRequest;
 import com.monpetitatelier.dto.response.AvailabilityResponse;
 import com.monpetitatelier.entity.Availability;
@@ -32,6 +33,7 @@ public class AvailabilityController {
         return ResponseEntity.ok(responses);
     }
 
+    @PreAuthorize(GarageAccessValidator.OWNER_OF_GARAGE)
     @PostMapping
     public ResponseEntity<AvailabilityResponse> createAvailability(@PathVariable UUID garageId,
                                                                    @Valid @RequestBody AvailabilityRequest request) {
@@ -48,6 +50,7 @@ public class AvailabilityController {
         return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(saved));
     }
 
+    @PreAuthorize(GarageAccessValidator.OWNER_OF_GARAGE)
     @PutMapping("/{id}")
     public ResponseEntity<AvailabilityResponse> updateAvailability(@PathVariable UUID garageId,
                                                                    @PathVariable UUID id,
@@ -60,14 +63,15 @@ public class AvailabilityController {
                 .maxConcurrentAppointments(Math.max(1, request.getMaxConcurrentAppointments()))
                 .build();
 
-        Availability updated = availabilityService.updateAvailability(id, availability);
+        Availability updated = availabilityService.updateAvailability(id, garageId, availability);
         return ResponseEntity.ok(mapToResponse(updated));
     }
 
+    @PreAuthorize(GarageAccessValidator.OWNER_OF_GARAGE)
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteAvailability(@PathVariable UUID garageId,
                                                    @PathVariable UUID id) {
-        availabilityService.deleteAvailability(id);
+        availabilityService.deleteAvailability(id, garageId);
         return ResponseEntity.noContent().build();
     }
 

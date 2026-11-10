@@ -1,5 +1,6 @@
 package com.monpetitatelier.controller;
 
+import com.monpetitatelier.security.GarageAccessValidator;
 import com.monpetitatelier.entity.enums.GarageModule;
 import com.monpetitatelier.security.RequiresModule;
 import com.monpetitatelier.dto.request.RepairOrderTemplateRequest;
@@ -40,6 +41,7 @@ public class RepairOrderTemplateController {
         return ResponseEntity.ok(toResponse(templateService.getById(id, garageId)));
     }
 
+    @PreAuthorize(GarageAccessValidator.OWNER_OF_GARAGE)
     @PostMapping
     public ResponseEntity<RepairOrderTemplateResponse> create(@PathVariable UUID garageId,
                                                                @Valid @RequestBody RepairOrderTemplateRequest request) {
@@ -48,6 +50,7 @@ public class RepairOrderTemplateController {
         return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(created));
     }
 
+    @PreAuthorize(GarageAccessValidator.OWNER_OF_GARAGE)
     @PutMapping("/{id}")
     public ResponseEntity<RepairOrderTemplateResponse> update(@PathVariable UUID garageId,
                                                                @PathVariable UUID id,
@@ -57,6 +60,7 @@ public class RepairOrderTemplateController {
         return ResponseEntity.ok(toResponse(updated));
     }
 
+    @PreAuthorize(GarageAccessValidator.OWNER_OF_GARAGE)
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable UUID garageId, @PathVariable UUID id) {
         templateService.delete(id, garageId);

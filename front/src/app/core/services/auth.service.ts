@@ -49,6 +49,14 @@ export class AuthService {
     return this.currentUserSubject.value;
   }
 
+  /**
+   * Propriétaire d'atelier. Factures, encaissements et paramètres lui sont réservés côté API :
+   * les écrans masquent ces entrées pour un mécanicien plutôt que d'afficher un refus.
+   */
+  isGarageOwner(): boolean {
+    return this.getCurrentUser()?.role === 'GARAGE_OWNER';
+  }
+
   /** true quand la session courante est une observation « voir en tant que » ouverte par un admin. */
   isImpersonating(): boolean {
     return !!this.getCurrentUser()?.impersonatedBy;

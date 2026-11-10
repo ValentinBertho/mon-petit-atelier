@@ -1,5 +1,6 @@
 package com.monpetitatelier.controller;
 
+import com.monpetitatelier.security.GarageAccessValidator;
 import com.monpetitatelier.dto.request.ClientRequest;
 import com.monpetitatelier.dto.response.ClientResponse;
 import com.monpetitatelier.dto.response.RepairOrderResponse;
@@ -156,6 +157,7 @@ public class ClientController {
         return ResponseEntity.ok(responses);
     }
 
+    @PreAuthorize(GarageAccessValidator.OWNER_OF_GARAGE)
     @GetMapping("/{clientId}/invoices")
     public ResponseEntity<List<InvoiceResponse>> getClientInvoices(@PathVariable UUID garageId,
                                                                     @PathVariable UUID clientId) {

@@ -202,7 +202,8 @@
           </div>
         }
 
-        <!-- Factures impayées -->
+        <!-- Factures impayées (propriétaire uniquement) -->
+        @if (currentUser?.role === 'GARAGE_OWNER') {
         <div class="card dash-stat-tile">
           <div class="dash-stat-tile__head">
             <span class="label-eyebrow">Factures impayées</span>
@@ -213,6 +214,7 @@
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
           </a>
         </div>
+        }
 
       </div>
     </div>
