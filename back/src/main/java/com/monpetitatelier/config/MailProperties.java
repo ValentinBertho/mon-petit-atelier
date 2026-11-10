@@ -16,4 +16,6 @@ public class MailProperties {
     private String fromName;
     private String resendApiKey;
     private String resendBaseUrl = "https://api.resend.com";
+    /** Writes the body of unsent emails to the logs (magic links included). Off in prod. */
+    private boolean logContent = true;
 }

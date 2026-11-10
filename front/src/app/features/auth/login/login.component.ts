@@ -39,7 +39,13 @@ export class LoginComponent implements OnInit {
       next: () => this.redirectByRole(),
       error: (err) => {
         this.loading = false;
-        this.error = err.status === 401 ? 'Email ou mot de passe incorrect' : 'Erreur de connexion. Veuillez reessayer.';
+        if (err.status === 401) {
+          this.error = 'Email ou mot de passe incorrect';
+        } else if (err.status === 429) {
+          this.error = err.error?.message || 'Trop de tentatives de connexion. Réessayez dans quelques minutes.';
+        } else {
+          this.error = 'Erreur de connexion. Veuillez réessayer.';
+        }
       }
     });
   }

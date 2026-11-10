@@ -4,6 +4,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
+import com.monpetitatelier.util.ImageFormat;
 import org.springframework.web.multipart.MultipartFile;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
@@ -74,20 +75,14 @@ public class S3StorageService implements StorageService {
     }
 
     @Override
-    public String store(MultipartFile file) throws IOException {
-        String originalFilename = file.getOriginalFilename();
-        String extension = (originalFilename != null && originalFilename.contains("."))
-                ? originalFilename.substring(originalFilename.lastIndexOf('.'))
-                : ".jpg";
-
-        String key = UUID.randomUUID() + extension;
-        String contentType = file.getContentType() != null ? file.getContentType() : "application/octet-stream";
+    public String store(MultipartFile file, ImageFormat format) throws IOException {
+        String key = UUID.randomUUID() + format.extension();
 
         s3Client.putObject(
                 PutObjectRequest.builder()
                         .bucket(bucket)
                         .key(key)
-                        .contentType(contentType)
+                        .contentType(format.mimeType())
                         .contentLength(file.getSize())
                         .build(),
                 RequestBody.fromInputStream(file.getInputStream(), file.getSize())

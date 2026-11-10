@@ -1,5 +1,6 @@
 package com.monpetitatelier.service;
 
+import com.monpetitatelier.util.ImageFormat;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -15,11 +16,12 @@ public interface StorageService {
     /**
      * Store a file and return its publicly accessible URL.
      *
-     * @param file the uploaded multipart file
+     * @param file   the uploaded multipart file
+     * @param format the format read from the file's content, which sets its extension and type
      * @return absolute URL that can be used to retrieve the file
      * @throws IOException on any I/O failure
      */
-    String store(MultipartFile file) throws IOException;
+    String store(MultipartFile file, ImageFormat format) throws IOException;
 
     /**
      * Delete a file by its public URL. No-op if url is null or file does not exist.

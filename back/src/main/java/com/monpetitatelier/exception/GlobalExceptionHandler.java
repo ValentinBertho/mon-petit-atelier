@@ -7,10 +7,19 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.ErrorResponse;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -108,11 +117,54 @@ public class GlobalExceptionHandler {
      * pour tous les cas : distinguer un compte désactivé révélerait qu'il existe. Ces exceptions
      * tombaient auparavant dans le gestionnaire générique et répondaient 500.
      */
+    @ExceptionHandler(TooManyLoginAttemptsException.class)
+    public ResponseEntity<Map<String, Object>> handleTooManyLoginAttempts(
+            TooManyLoginAttemptsException ex, WebRequest request) {
+        log.warn("[AUTH_LOCKED] path={}", extractPath(request));
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header("Retry-After", String.valueOf(ex.getRetryAfterSeconds()))
+                .body(buildErrorBody(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage(), request));
+    }
+
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<Map<String, Object>> handleAuthenticationException(
             AuthenticationException ex, WebRequest request) {
         log.warn("[AUTH_FAILED] {} | path={}", ex.getClass().getSimpleName(), extractPath(request));
         return error(HttpStatus.UNAUTHORIZED, "Email ou mot de passe incorrect", request);
+    }
+
+    /**
+     * Erreurs de requête levées par Spring avant le contrôleur : route ou fichier inconnu, méthode
+     * HTTP non prise en charge, paramètre manquant, fichier trop gros. Elles tombaient dans le
+     * gestionnaire générique et répondaient 500, ce qui faisait passer une simple faute de frappe
+     * dans une URL pour une panne du serveur.
+     */
+    @ExceptionHandler({
+            NoResourceFoundException.class,
+            HttpRequestMethodNotSupportedException.class,
+            HttpMediaTypeNotSupportedException.class,
+            MissingServletRequestParameterException.class,
+            MissingServletRequestPartException.class,
+            MaxUploadSizeExceededException.class
+    })
+    public ResponseEntity<Map<String, Object>> handleRequestError(Exception ex, WebRequest request) {
+        HttpStatus status = HttpStatus.valueOf(((ErrorResponse) ex).getStatusCode().value());
+        log.warn("[REQUEST_ERROR] {} {} | path={}", status.value(), ex.getClass().getSimpleName(),
+                extractPath(request));
+        String message = switch (status) {
+            case NOT_FOUND -> "Ressource introuvable";
+            case METHOD_NOT_ALLOWED -> "Méthode non autorisée";
+            case PAYLOAD_TOO_LARGE -> "Fichier trop volumineux";
+            case UNSUPPORTED_MEDIA_TYPE -> "Format de requête non pris en charge";
+            default -> "Requête invalide";
+        };
+        return error(status, message, request);
+    }
+
+    @ExceptionHandler({MethodArgumentTypeMismatchException.class, HttpMessageNotReadableException.class})
+    public ResponseEntity<Map<String, Object>> handleUnreadableRequest(Exception ex, WebRequest request) {
+        log.warn("[BAD_REQUEST] {} | path={}", ex.getClass().getSimpleName(), extractPath(request));
+        return error(HttpStatus.BAD_REQUEST, "Requête invalide", request);
     }
 
     @ExceptionHandler(Exception.class)

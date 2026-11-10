@@ -16,17 +16,11 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
 import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
-import java.net.URI;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.LinkedHashMap;
@@ -41,12 +35,8 @@ public class PdfGeneratorService {
     private final TemplateEngine templateEngine;
     private final AppProperties appProperties;
     private final InspectionReportRepository inspectionReportRepository;
+    private final UploadedImageReader uploadedImageReader;
 
-    @Value("${app.upload.dir:uploads}")
-    private String uploadDir;
-
-    @Value("${app.upload.base-url:/api/uploads}")
-    private String uploadBaseUrl;
 
     public byte[] generateRepairOrderPdf(RepairOrder repairOrder) {
         try {
@@ -346,62 +336,9 @@ public class PdfGeneratorService {
         };
     }
 
-    /**
-     * Converts a garage logoUrl to a base64 data URL so openhtmltopdf can embed it.
-     * Strategy:
-     *   1. Extract the filename and try to read from the local upload directory (fastest).
-     *   2. If the file is not found locally AND the logoUrl is an absolute HTTP(S) URL,
-     *      fetch the image over HTTP (handles production environments where the upload dir
-     *      is a Docker volume mapped to a different path, or a CDN URL).
-     * Returns null if the logo cannot be loaded — the PDF is still generated without it.
-     */
+    /** The garage logo as a data URL, or null: the PDF is still generated without it. */
     private String resolveLogoDataUrl(String logoUrl) {
-        if (logoUrl == null || logoUrl.isBlank()) return null;
-        try {
-            // Determine the filename (last path segment)
-            String filename;
-            String prefix = uploadBaseUrl.endsWith("/") ? uploadBaseUrl : uploadBaseUrl + "/";
-            if (logoUrl.startsWith(prefix)) {
-                filename = logoUrl.substring(prefix.length());
-            } else if (logoUrl.contains("/")) {
-                filename = logoUrl.substring(logoUrl.lastIndexOf('/') + 1);
-            } else {
-                filename = logoUrl;
-            }
-
-            String extension = filename.contains(".")
-                    ? filename.substring(filename.lastIndexOf('.') + 1).toLowerCase() : "png";
-            String mimeType = switch (extension) {
-                case "jpg", "jpeg" -> "image/jpeg";
-                case "webp" -> "image/webp";
-                default -> "image/png";
-            };
-
-            // 1. Try local filesystem first (use absolute path for reliability in Docker)
-            Path filePath = Paths.get(uploadDir).toAbsolutePath().resolve(filename);
-            log.debug("Looking for logo at: {}", filePath);
-            if (Files.exists(filePath)) {
-                byte[] bytes = Files.readAllBytes(filePath);
-                log.debug("Logo loaded from local filesystem: {}", filePath);
-                return "data:" + mimeType + ";base64," + Base64.getEncoder().encodeToString(bytes);
-            }
-
-            // 2. Fallback: fetch via HTTP only when logoUrl is an absolute URL
-            if (logoUrl.startsWith("http://") || logoUrl.startsWith("https://")) {
-                try (InputStream in = URI.create(logoUrl).toURL().openStream()) {
-                    byte[] bytes = in.readAllBytes();
-                    log.debug("Logo loaded via HTTP: {}", logoUrl);
-                    return "data:" + mimeType + ";base64," + Base64.getEncoder().encodeToString(bytes);
-                }
-            }
-
-            log.warn("Logo file not found: checked local path={} (logoUrl={})", filePath, logoUrl);
-            return null;
-
-        } catch (Exception e) {
-            log.warn("Impossible de charger le logo pour le PDF (url={}) : {}", logoUrl, e.getMessage());
-            return null;
-        }
+        return uploadedImageReader.toDataUrl(logoUrl).orElse(null);
     }
 
     /**

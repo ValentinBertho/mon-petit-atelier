@@ -516,6 +516,29 @@ une étape de ce guide.
 
 La liste complète et commentée se trouve dans `.env.example`.
 
+### Exploitation : sauvegardes et surveillance
+
+**Sauvegardes** (`.github/workflows/backup-db.yml`) : chaque nuit, la base est sauvegardée (format
+`pg_dump` custom, contrôle des tables), chiffrée (gpg AES-256) et envoyée sur Backblaze B2, avec
+les fichiers envoyés (photos, logos) quand le stockage est S3. Le 1ᵉʳ de chaque mois, la dernière
+sauvegarde est restaurée dans un PostgreSQL vierge et interrogée. Tout échec ouvre une issue
+« Sauvegarde en échec ». Secrets GitHub : `DATABASE_URL`, `B2_KEY_ID`, `B2_APPLICATION_KEY`,
+`B2_BUCKET`, `B2_ENDPOINT`, `BACKUP_PASSPHRASE` et, en stockage S3, `S3_ENDPOINT`, `S3_BUCKET`,
+`S3_ACCESS_KEY`, `S3_SECRET_KEY`. **Conserver `BACKUP_PASSPHRASE` aussi hors de GitHub** (gestionnaire
+de mots de passe) : sans elle, aucune archive ne se relit.
+
+Restaurer à la main :
+
+```bash
+gpg --decrypt base-AAAA-MM-JJ.dump.gpg > base.dump
+pg_restore --no-owner --no-privileges -d "$DATABASE_URL" base.dump
+```
+
+**Surveillance de disponibilité** : à configurer chez un service externe (BetterStack Uptime, qui
+reçoit déjà les journaux) — une sonde par minute sur `https://<api>/api/actuator/health` (doit
+répondre 200 et `"status":"UP"`) et une sur la page d'accueil du front. GitHub Actions ne convient
+pas : ses déclenchements planifiés ont des heures de retard.
+
 
 ## Système de modules (briques SaaS)
 

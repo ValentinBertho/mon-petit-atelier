@@ -1,5 +1,6 @@
 package com.monpetitatelier.service;
 
+import com.monpetitatelier.util.LogMask;
 import com.monpetitatelier.entity.Appointment;
 import com.monpetitatelier.entity.AutomationSettings;
 import com.monpetitatelier.entity.RepairOrder;
@@ -124,13 +125,13 @@ public class SmsService {
      */
     public void sendSms(String toNumber, String message) {
         if (!smsEnabled) {
-            log.info("[SMS] SMS désactivés (SMS_ENABLED=false) — non envoyé à {}", toNumber);
+            log.info("[SMS] SMS désactivés (SMS_ENABLED=false) — non envoyé à {}", LogMask.phone(toNumber));
             return;
         }
         if (accountSid == null || accountSid.isBlank()
                 || authToken == null || authToken.isBlank()
                 || fromNumber == null || fromNumber.isBlank()) {
-            log.warn("[SMS] Credentials Twilio manquants (TWILIO_ACCOUNT_SID / TWILIO_AUTH_TOKEN / TWILIO_FROM_NUMBER) — non envoyé à {}", toNumber);
+            log.warn("[SMS] Credentials Twilio manquants (TWILIO_ACCOUNT_SID / TWILIO_AUTH_TOKEN / TWILIO_FROM_NUMBER) — non envoyé à {}", LogMask.phone(toNumber));
             return;
         }
         if (toNumber == null || toNumber.isBlank()) {
@@ -138,7 +139,7 @@ public class SmsService {
             return;
         }
 
-        log.info("[SMS →{}] Envoi en cours…", toNumber);
+        log.info("[SMS →{}] Envoi en cours…", LogMask.phone(toNumber));
         try {
             Twilio.init(accountSid, authToken);
             Message msg = Message.creator(
@@ -146,9 +147,9 @@ public class SmsService {
                     new PhoneNumber(fromNumber),
                     message
             ).create();
-            log.info("[SMS] ✓ Envoyé → {} (sid={})", toNumber, msg.getSid());
+            log.info("[SMS] ✓ Envoyé → {} (sid={})", LogMask.phone(toNumber), msg.getSid());
         } catch (Exception e) {
-            log.warn("[SMS] ✗ Échec envoi → {}: {}", toNumber, e.getMessage());
+            log.warn("[SMS] ✗ Échec envoi → {}: {}", LogMask.phone(toNumber), e.getMessage());
         }
     }
 }

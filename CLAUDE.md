@@ -186,10 +186,10 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.67.0 / frontend 1.67.0)
+### État actuel (novembre 2026 — v0.68.0 / frontend 1.68.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- Migrations Liquibase appliquées (001 → 060, le 047 est volontairement absent)
+- Migrations Liquibase appliquées (001 → 061, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 - **Préparation bêta ouverte** : vagues 0 et 1 livrées, plus les correctifs bloquants issus de
   l'audit produit (`docs/08-AUDIT-PRODUIT-UX-METIER.md`). Reste à traiter avant ouverture :
@@ -198,6 +198,54 @@ mon-petit-atelier/
   référence pièce, révision de devis, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Lot 3 de l'audit pré-production : fiabiliser l'exploitation (v0.68.0 / frontend 1.68.0)** :
+  - SEC : **le logo d'atelier permettait de lire n'importe quel fichier du serveur et d'appeler
+    n'importe quelle adresse.** `garage.logoUrl` est un texte libre saisi par le propriétaire, que
+    `PdfGeneratorService` relisait pour les PDF : `/api/uploads/../../…` sortait du dossier
+    d'envoi, et une URL `http(s)://` était téléchargée sans contrôle (adresses internes comprises).
+    `UploadedImageReader` n'accepte plus qu'un nom de fichier simple (UUID + extension) sous la
+    base locale ou l'URL publique S3, lu dans le dossier d'envoi ou sur S3 (sans redirection,
+    5 Mo max), et vérifie que c'est une image par sa signature
+  - SEC : **un fichier envoyé pouvait devenir une page web.** Le contenu était bien contrôlé
+    (signature d'image), mais l'extension stockée venait du nom envoyé : un PNG valide nommé
+    `page.html` était servi en `text/html` sur le domaine de l'API, où la CSP autorise les scripts
+    inline. L'extension et le type viennent désormais du format détecté (`util/ImageFormat`), et
+    `/uploads/**` ne sert plus que `.jpg/.jpeg/.png/.gif/.webp` (fichiers anciens compris)
+  - SEC : en-têtes de sécurité sur le front (`vercel.json` à la racine et dans `front/`, et
+    `nginx.conf`) : HSTS, nosniff, `X-Frame-Options: DENY`, Referrer-Policy, Permissions-Policy et
+    une CSP **structurelle** (`object-src 'none'; base-uri 'self'; frame-ancestors 'none';
+    form-action 'self'`). Les balises `<meta http-equiv>` de `index.html` (ignorées par les
+    navigateurs pour ces en-têtes) sont retirées. Une CSP restreignant `script-src` reste à
+    faire : elle doit être éprouvée sur un déploiement de prévisualisation (Vercel Analytics,
+    Sentry, CSS critique inline d'Angular)
+  - SEC : **verrouillage temporaire du compte** après 5 mots de passe faux consécutifs, pendant
+    15 minutes (`LoginAttemptService`, migration 061 : `users.failed_login_attempts`,
+    `users.locked_until`). Le limiteur de débit compte par IP : changer d'adresse donnait des essais
+    illimités sur un compte. Pendant le verrou, le mot de passe n'est même pas vérifié ; réponse
+    429 avec `Retry-After`, message affiché sur la page de connexion. Les sessions ouvertes ne sont
+    pas touchées. Réglable par `app.security.login.max-attempts` / `lock-minutes`
+  - API : une route ou un fichier inconnu répond **404** (et non 500) ; méthode non autorisée 405,
+    paramètre manquant ou illisible 400, fichier trop gros 413
+  - RGPD : e-mails et téléphones **masqués dans les journaux** (`util/LogMask` :
+    `m***@email.fr`, `***78`) — les journaux partent chez BetterStack et survivent à
+    l'effacement RGPD. Le jeton de session de réservation n'est plus journalisé. Le corps des
+    e-mails non envoyés (liens magiques) n'est écrit que hors prod (`app.mail.log-content`)
+  - OPS : **sauvegardes refaites** (`.github/workflows/backup-db.yml`). L'ancienne version faisait
+    `pg_dump | gzip` sans `pipefail` : un pg_dump en échec produisait une archive vide envoyée comme
+    réussie, puis le nettoyage effaçait les sauvegardes de plus de 30 jours. Désormais : client
+    PostgreSQL 17 (PGDG), format custom, contrôle des tables dans l'archive, chiffrement gpg
+    AES-256 (`BACKUP_PASSPHRASE`), relecture de la taille sur B2, nettoyage seulement après
+    succès, fichiers envoyés sauvegardés si stockage S3 (avertissement sinon), **test de
+    restauration mensuel** dans un PostgreSQL vierge, et issue « Sauvegarde en échec » ouverte à
+    chaque échec. Cron décalé à 02:17 UTC
+  - TESTS : `UploadedImageReaderTest` (5), `StaticResourceConfigTest` (2),
+    `FileUploadControllerTest` (2), `LoginLockoutTest` (4), `AuthServiceLockoutTest` (2),
+    `LogMaskTest` (2)
+  - À FAIRE (côté exploitation) : créer le secret `BACKUP_PASSPHRASE` (et `S3_*` si stockage S3) ;
+    configurer une sonde de disponibilité à la minute chez BetterStack sur `/api/actuator/health`
+  - RESTE DU LOT 3, PR suivante : jeton de session hors de `localStorage` (cookie httpOnly seul)
+    et double authentification pour les admins et propriétaires d'atelier
 
 - **Lot 2 de l'audit pré-production : une fiche client par atelier (v0.67.0 / frontend 1.67.0)** :
   - BLOQUANT : **la fiche client était partagée entre ateliers.** Un client connu de deux ateliers

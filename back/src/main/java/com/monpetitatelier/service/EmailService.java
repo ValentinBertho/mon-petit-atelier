@@ -1,5 +1,6 @@
 package com.monpetitatelier.service;
 
+import com.monpetitatelier.util.LogMask;
 import com.monpetitatelier.config.AppProperties;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.monpetitatelier.config.MailProperties;
@@ -93,7 +94,7 @@ public class EmailService {
     @Async
     public void sendEmailWithAttachment(UUID garageId, String to, String subject, String htmlContent,
                                         byte[] attachmentBytes, String attachmentFilename) {
-        log.info("[EMAIL →{}] \"{}\"", to, subject);
+        log.info("[EMAIL →{}] \"{}\"", LogMask.email(to), subject);
         // Filet de sécurité : un e-mail transactionnel ne porte pas de lien de désinscription, et
         // le placeholder du gabarit ne doit jamais partir tel quel ni finir dans la file.
         htmlContent = stripUnsubscribePlaceholder(htmlContent);
@@ -133,14 +134,14 @@ public class EmailService {
             }
             mailSender.send(message);
             markQueueEntryAsSent(queueEntry);
-            log.info("✅ Email sent successfully to: {} via SMTP", to);
+            log.info("✅ Email sent successfully to: {} via SMTP", LogMask.email(to));
         } catch (MessagingException e) {
             markQueueEntryAsFailed(queueEntry, e);
-            log.error("❌ Failed to send SMTP email to: {}", to, e);
+            log.error("❌ Failed to send SMTP email to: {}", LogMask.email(to), e);
             throw new RuntimeException("Failed to send email", e);
         } catch (Exception e) {
             markQueueEntryAsFailed(queueEntry, e);
-            log.error("❌ Unexpected error sending SMTP email to: {}", to, e);
+            log.error("❌ Unexpected error sending SMTP email to: {}", LogMask.email(to), e);
             throw new RuntimeException("Unexpected error sending email", e);
         }
     }
@@ -180,6 +181,12 @@ public class EmailService {
     }
 
     private void logEmail(String to, String subject, String htmlContent) {
+        // The body carries magic links and reset links: written to the logs only where the
+        // developer reads them to follow those links (app.mail.log-content, false in prod).
+        if (!mailProperties.isLogContent()) {
+            log.warn("[EMAIL] Non envoyé → {} \"{}\"", LogMask.email(to), subject);
+            return;
+        }
         log.info("\n" +
                 "════════════════════════════════════════════════════════════════════════\n" +
                 "📧 EMAIL (DEV MODE - Not actually sent)\n" +
@@ -214,7 +221,7 @@ public class EmailService {
                 payload.put("attachments", List.of(attachment));
             }
 
-            log.info("[EMAIL] Appel Resend API → from={} to={}", buildFromAddress(), to);
+            log.info("[EMAIL] Appel Resend API → from={} to={}", buildFromAddress(), LogMask.email(to));
             String body = objectMapper.writeValueAsString(payload);
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(mailProperties.getResendBaseUrl() + "/emails"))
@@ -227,7 +234,7 @@ public class EmailService {
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             int status = response.statusCode();
             if (status >= 200 && status < 300) {
-                log.info("[EMAIL] ✓ Envoyé via Resend → {} (HTTP {})", to, status);
+                log.info("[EMAIL] ✓ Envoyé via Resend → {} (HTTP {})", LogMask.email(to), status);
                 return;
             }
 
@@ -236,7 +243,7 @@ public class EmailService {
         } catch (EmailSendException e) {
             throw e;
         } catch (Exception e) {
-            log.error("[EMAIL] ✗ Erreur inattendue lors de l'envoi Resend → {}: {}", to, e.getMessage(), e);
+            log.error("[EMAIL] ✗ Erreur inattendue lors de l'envoi Resend → {}: {}", LogMask.email(to), e.getMessage(), e);
             throw new EmailSendException(0, "Unexpected error sending Resend email: " + e.getMessage());
         }
     }
@@ -1370,7 +1377,7 @@ public class EmailService {
             helper.setSubject(subject);
             helper.setText(htmlBody, true);
             mailSender.send(message);
-            log.info("✅ Email sent successfully to: {} via SMTP (queue)", to);
+            log.info("✅ Email sent successfully to: {} via SMTP (queue)", LogMask.email(to));
         } catch (Exception e) {
             throw new RuntimeException("Failed to send email", e);
         }
