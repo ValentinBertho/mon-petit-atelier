@@ -199,7 +199,7 @@
         <div class="avatar">{{ userInitials }}</div>
         <div class="user-details">
           <div class="user-name">{{ currentUser?.firstName }} {{ currentUser?.lastName }}</div>
-          <div class="user-role">{{ currentUser?.role }}</div>
+          <div class="user-role">{{ currentUser?.role | statusLabel }}</div>
         </div>
         <button class="sidebar-logout-icon" (click)="logout()" title="Se d&#233;connecter">
           <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
@@ -273,7 +273,7 @@
                 class="notif-panel-item"
                 [class.unread]="!n.read"
                 *ngFor="let n of recentNotifications; trackBy: trackById"
-                (click)="markAsRead(n)">
+                (click)="markAsRead(n)" tabindex="0" role="button" (keydown.enter)="markAsRead(n)" (keydown.space)="$event.preventDefault(); markAsRead(n)">
                 <span class="notif-item-icon">{{ getTypeIcon(n.type) }}</span>
                 <div class="notif-item-body">
                   <div class="notif-item-title">{{ n.title }}</div>
@@ -343,14 +343,18 @@
       </span>
       <span class="bn-label">Planning</span>
     </a>
+    }
 
-    <!-- FAB — New appointment -->
-    <a class="bn-item bn-fab-item" routerLink="/appointments/new" (click)="closeMobileSidebar()" aria-label="Nouveau rendez-vous">
+    @if (mobileCreateAction; as create) {
+    <!-- FAB — création contextuelle (seul bouton « Créer » sur mobile) -->
+    <a class="bn-item bn-fab-item" [routerLink]="create.link" (click)="closeMobileSidebar()" [attr.aria-label]="create.label" [title]="create.label">
       <span class="bn-fab-circle">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
       </span>
     </a>
+    }
 
+    @if (moduleService.hasBooking) {
     <a class="bn-item" routerLink="/jour" routerLinkActive="bn-active"
        (click)="closeMobileSidebar()">
       <span class="bn-icon-wrap">

@@ -33,7 +33,7 @@ export class PortalRepairsComponent implements OnInit {
 
   readonly statusLabels: Record<string, string> = {
     DRAFT: 'Brouillon', PENDING: 'En attente', IN_PROGRESS: 'En cours',
-    WAITING_PARTS: 'Attente pieces', COMPLETED: 'Termine', INVOICED: 'Facture', CANCELLED: 'Annule'
+    WAITING_PARTS: 'Pièces attendues', COMPLETED: 'Terminé', INVOICED: 'Facturé', CANCELLED: 'Annulé'
   };
 
   ngOnInit(): void {

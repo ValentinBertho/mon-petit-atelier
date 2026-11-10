@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: 062-demo-garages-onboarding-completed
+      author: claude
+      comment: >-
+        Les trois ateliers de démonstration sortaient du seeding avec onboarding_completed=false :
+        l'assistant de démarrage s'ouvrait à chaque connexion. Ils sont complets (SIRET, horaires,
+        prestations), l'assistant n'a rien à leur demander. Le seeder les crée désormais terminés ;
+        ce changeset corrige les bases déjà peuplées. Scopé par slug : aucun atelier réel touché.
+      changes:
+        - update:
+            tableName: garages
+            columns:
+              - column:
+                  name: onboarding_completed
+                  valueBoolean: true
+            where: "slug IN ('garage-martin-fils', 'auto-service-dupont', 'atelier-du-cycle')"

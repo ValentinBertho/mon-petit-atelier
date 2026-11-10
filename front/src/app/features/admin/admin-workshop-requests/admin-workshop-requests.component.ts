@@ -1,3 +1,4 @@
+import { StatusLabelPipe } from '../../../shared/pipes/status-label.pipe';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -8,7 +9,7 @@ import { CardComponent, SpinnerComponent } from '../../../shared/components';
 @Component({
   selector: 'app-admin-workshop-requests',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, CardComponent, SpinnerComponent],
+  imports: [CommonModule, FormsModule, RouterLink, CardComponent, SpinnerComponent, StatusLabelPipe],
   templateUrl: './admin-workshop-requests.component.html',
   styleUrl: './admin-workshop-requests.component.scss'
 })

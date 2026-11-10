@@ -186,10 +186,10 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.68.0 / frontend 1.68.0)
+### État actuel (novembre 2026 — v0.69.0 / frontend 1.69.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- Migrations Liquibase appliquées (001 → 061, le 047 est volontairement absent)
+- Migrations Liquibase appliquées (001 → 062, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 - **Préparation bêta ouverte** : vagues 0 et 1 livrées, plus les correctifs bloquants issus de
   l'audit produit (`docs/08-AUDIT-PRODUIT-UX-METIER.md`). Reste à traiter avant ouverture :
@@ -198,6 +198,40 @@ mon-petit-atelier/
   référence pièce, révision de devis, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Lot 4 de l'audit pré-production : finitions visuelles et accessibilité (v0.69.0 / frontend 1.69.0)** :
+  - AGENDA : deux RDV au même créneau se chevauchaient (vue Jour et vue Semaine). Ils sont posés
+    côte à côte en colonnes (`appointment-lanes.ts`, `computeLanes`) : chaque groupe de RDV qui se
+    recouvrent partage la largeur, un RDV isolé garde toute la colonne. Les blocs sont focalisables
+    au clavier (Tab, Entrée / Espace ouvre le détail)
+  - LIBELLÉS : `StatusLabelPipe` couvre désormais `ISSUED`, `INVOICED`, `APPROVED`, `REJECTED` et
+    les rôles (`GARAGE_OWNER` → « Gérant »). Le rôle sous le nom dans la sidebar et le statut des
+    demandes d'atelier côté admin s'affichaient en anglais brut. La fiche client réutilise le pipe
+    (sa table locale ignorait `ISSUED`, `WAITING_PARTS`, `INVOICED`…). Liste des OR : `DRAFT` sans
+    libellé. Accents rétablis dans le portail client (« Attente pieces », « Termine », « Payee »…),
+    l'admin, l'inscription, les mécaniciens et plusieurs messages d'erreur
+  - CONTRASTE : `--ink-3` passe de `#847569` (3,9:1 sur le fond de page, sous le seuil AA) à
+    `#6A5C50` (≥ 5:1 partout), `--ink-4` de `#B8A99B` (2:1, illisible) à `#776A5E` (≥ 4,5:1 sur
+    canvas et paper). Le blanc sur l'orange de marque `#E8531A` reste à 3,7:1 : suffisant pour les
+    gros boutons en gras, pas pour du texte courant — non modifié, c'est la couleur de la charte
+  - CLAVIER : les cartes et lignes de liste cliquables (RDV, devis, factures, OR, clients,
+    véhicules, notifications, portail) portent `tabindex="0"` et répondent à Entrée / Espace, avec
+    un contour de focus visible (règle globale dans `styles.scss`)
+  - MOBILE : un seul bouton « Créer » par écran. Le « + » central de la barre du bas devient
+    contextuel (`AppComponent.mobileCreateAction`) : nouveau devis sur Devis, nouvelle facture,
+    nouvel OR, nouveau client, nouveau véhicule, sinon nouveau RDV. Les boutons flottants propres
+    aux listes (`.list-fab`) sont supprimés et le bouton « Nouveau … » de l'en-tête est masqué sous
+    768 px. Sans le module Agenda, le « + » n'apparaît que sur les listes où il a un sens
+  - CHARTE : bandeau cookies (violet `#667eea`) et tuiles du tableau de bord admin (dégradés
+    violet / rose / cyan) passés aux jetons de la charte. Pages d'inscription : halos indigo
+    remplacés par l'orange. Un seul logo : `assets/images/logo.png` (classe globale `.app-logo`)
+    remplace les marques dessinées en SVG (clé, cube, pastille vide) de l'oubli et la
+    réinitialisation du mot de passe, l'inscription, la première connexion, le portail client et
+    l'assistant de démarrage
+  - DÉMO : les ateliers de démonstration n'ouvrent plus l'assistant de démarrage à chaque
+    connexion. Le seeder les crée `onboardingCompleted = true` ; migration 062 pour les bases déjà
+    peuplées, scopée aux trois slugs de démonstration
+  - TESTS : `appointment-lanes.spec.ts` (4) et `status-label.pipe.spec.ts` (3). 13 → 20 tests front
 
 - **Lot 3 de l'audit pré-production : fiabiliser l'exploitation (v0.68.0 / frontend 1.68.0)** :
   - SEC : **le logo d'atelier permettait de lire n'importe quel fichier du serveur et d'appeler

@@ -43,7 +43,7 @@
                 <td>{{ req.city || '-' }}</td>
                 <td>{{ formatDate(req.createdAt) }}</td>
                 <td>
-                  <span [class]="'badge badge-' + (req.status === 'PENDING' ? 'warning' : (req.status === 'APPROVED' ? 'success' : 'danger'))">{{ req.status }}</span>
+                  <span [class]="'badge badge-' + (req.status === 'PENDING' ? 'warning' : (req.status === 'APPROVED' ? 'success' : 'danger'))">{{ req.status | statusLabel }}</span>
                 </td>
                 <td>
                   <div class="actions-cell">

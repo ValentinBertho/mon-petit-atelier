@@ -100,7 +100,7 @@
               <tr>
                 <th>Nom</th>
                 <th>Email</th>
-                <th>Telephone</th>
+                <th>Téléphone</th>
                 <th>Statut</th>
                 <th>Actions</th>
               </tr>
@@ -118,7 +118,7 @@
                   </td>
                   <td class="actions-cell">
                     <button class="btn btn-sm btn-ghost" (click)="toggleStatus(m)">
-                      {{ m.enabled ? 'Desactiver' : 'Activer' }}
+                      {{ m.enabled ? 'Désactiver' : 'Activer' }}
                     </button>
                     <button class="btn btn-sm btn-danger" (click)="deleteMechanic(m)">Supprimer</button>
                   </td>
@@ -131,7 +131,7 @@
 
     } @else {
       <div class="empty-state">
-        <p>Aucun mecanicien. Ajoutez des mecaniciens pour pouvoir leur assigner des rendez-vous.</p>
+        <p>Aucun mécanicien. Ajoutez des mécaniciens pour pouvoir leur assigner des rendez-vous.</p>
       </div>
     }
   </div>

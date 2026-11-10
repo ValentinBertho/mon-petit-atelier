@@ -25,7 +25,7 @@
         }
       </div>
       <a routerLink="/appointments" class="btn btn-sm btn-ghost hide-mobile">Vue planning</a>
-      <a routerLink="/appointments/new" class="btn btn-sm btn-primary">
+      <a routerLink="/appointments/new" class="btn btn-sm btn-primary hide-mobile">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
         </svg>
@@ -94,7 +94,7 @@
                   <tr
                     class="crm-row"
                     [class.crm-row--selected]="selectedAppointment?.id === apt.id"
-                    (click)="selectAppointment(apt)"
+                    (click)="selectAppointment(apt)" tabindex="0" (keydown.enter)="selectAppointment(apt)" (keydown.space)="$event.preventDefault(); selectAppointment(apt)"
                   >
                     <td class="col-time">
                       <span class="apt-time">{{ apt.startTime | date:'HH:mm' }}</span>
@@ -125,7 +125,7 @@
           <!-- Mobile cards -->
           <div class="mobile-cards">
             @for (apt of filteredAppointments; track apt.id) {
-              <div class="doc-card" (click)="selectAppointment(apt)">
+              <div class="doc-card" (click)="selectAppointment(apt)" tabindex="0" role="button" (keydown.enter)="selectAppointment(apt)" (keydown.space)="$event.preventDefault(); selectAppointment(apt)">
                 <div class="doc-card-top">
                   <span class="apt-time">{{ apt.startTime | date:'HH:mm' }} – {{ apt.endTime | date:'HH:mm' }}</span>
                   <app-badge [status]="apt.status">{{ getStatusLabel(apt.status) }}</app-badge>
@@ -319,10 +319,4 @@
 
   }<!-- /!loading -->
 
-<!-- FAB mobile -->
-<a routerLink="/appointments/new" class="list-fab" aria-label="Nouveau rendez-vous">
-  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
-    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-  </svg>
-</a>
 </div><!-- /crm-root -->

@@ -59,7 +59,7 @@ export class ClosureDaysComponent implements OnInit {
 
   addClosureDay(): void {
     if (!this.newDate) {
-      this.error = 'Veuillez selectionner une date.';
+      this.error = 'Veuillez sélectionner une date.';
       return;
     }
 

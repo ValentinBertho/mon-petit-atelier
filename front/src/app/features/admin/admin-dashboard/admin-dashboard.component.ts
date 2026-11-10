@@ -1,3 +1,4 @@
+import { StatusLabelPipe } from '../../../shared/pipes/status-label.pipe';
 import { Component, OnInit, inject, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -20,7 +21,7 @@ interface DashboardStats {
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink, CardComponent, SpinnerComponent, FormsModule],
+  imports: [CommonModule, RouterLink, CardComponent, SpinnerComponent, FormsModule, StatusLabelPipe],
   templateUrl: './admin-dashboard.component.html',
   styleUrl: './admin-dashboard.component.scss'
 })
@@ -136,7 +137,7 @@ export class AdminDashboardComponent implements OnInit {
   getRoleLabel(role: string): string {
     const labels: Record<string, string> = {
       'ADMIN': 'Administrateur',
-      'GARAGE_OWNER': 'Propriétaire',
+      'GARAGE_OWNER': 'Gérant',
       'MECHANIC': 'Mécanicien',
       'CLIENT': 'Client'
     };

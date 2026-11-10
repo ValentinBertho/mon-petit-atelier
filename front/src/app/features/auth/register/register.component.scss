@@ -28,7 +28,7 @@
   &::before {
     width: 500px;
     height: 500px;
-    background: #4f46e5;
+    background: var(--primary);
     top: -120px;
     right: -120px;
   }
@@ -36,7 +36,7 @@
   &::after {
     width: 400px;
     height: 400px;
-    background: #7c3aed;
+    background: var(--primary-hover);
     bottom: -100px;
     left: -100px;
   }
@@ -156,11 +156,11 @@
   }
 
   a {
-    color: var(--primary, #4f46e5);
+    color: var(--primary-hover);
     font-weight: 600;
 
     &:hover {
-      color: var(--primary-hover, #4338ca);
+      color: var(--secondary-hover);
     }
   }
 }

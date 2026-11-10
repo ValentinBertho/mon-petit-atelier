@@ -11,6 +11,7 @@ import { ToastService } from '../../../shared/components/toast/toast.service';
 import { MechanicService } from '../../../core/services/mechanic.service';
 import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 import { avatarTone } from '../../../shared/utils/avatar-tone';
+import { computeLanes, Lane } from './appointment-lanes';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -204,6 +205,30 @@ export class AppointmentCalendarComponent implements OnInit, OnDestroy {
 
   formatMonthYear(): string {
     return this.currentWeekStart.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+  }
+
+  private laneCache = new Map<string, Map<string, Lane>>();
+  private laneCacheSource: Appointment[] | null = null;
+
+  /** Horizontal position of an appointment among those it overlaps on the same day. */
+  laneStyle(appt: Appointment, day: Date): { left: string; width: string; right: string } {
+    if (this.laneCacheSource !== this.appointments) {
+      this.laneCache.clear();
+      this.laneCacheSource = this.appointments;
+    }
+    const key = this.formatDate(day);
+    let lanes = this.laneCache.get(key);
+    if (!lanes) {
+      lanes = computeLanes(this.getAppointmentsForDay(day));
+      this.laneCache.set(key, lanes);
+    }
+    const { lane, lanes: count } = lanes.get(appt.id) ?? { lane: 0, lanes: 1 };
+    const gap = 3;
+    return {
+      left: `calc(${(lane * 100) / count}% + ${gap}px)`,
+      width: `calc(${100 / count}% - ${gap * 2}px)`,
+      right: 'auto'
+    };
   }
 
   getAppointmentsForDay(day: Date): Appointment[] {

@@ -129,7 +129,12 @@
             [class.timeline-appt--compact]="isCompactAppt(appt)"
             [style.top.px]="toY(appt.startTime) + 2"
             [style.height.px]="getAppointmentHeight(appt)"
+            [ngStyle]="laneStyle(appt, selectedDay)"
+            tabindex="0"
+            role="button"
             (click)="selectAppointment(appt)"
+            (keydown.enter)="selectAppointment(appt)"
+            (keydown.space)="$event.preventDefault(); selectAppointment(appt)"
             [attr.aria-label]="appt.serviceName + ' · ' + appt.clientFullName"
           >
             <div class="tl-appt-row">
@@ -267,7 +272,7 @@
             class="wk-day-head"
             [class.is-today]="isToday(day)"
             [class.is-off]="isOffDay(day)"
-            (click)="selectDay(day)"
+            (click)="selectDay(day)" tabindex="0" role="button" (keydown.enter)="selectDay(day)" (keydown.space)="$event.preventDefault(); selectDay(day)"
           >
             <span class="wk-day-abbr">{{ formatDayName(day) }}</span>
             <span class="wk-day-num">{{ formatDayNumber(day) }}</span>
@@ -330,6 +335,11 @@
                 [class.wk-appt--dragging]="draggingAppointment?.id === appt.id"
                 [style.top.px]="toY(appt.startTime) + 1"
                 [style.height.px]="getAppointmentHeight(appt)"
+                [ngStyle]="laneStyle(appt, day)"
+                tabindex="0"
+                role="button"
+                (keydown.enter)="selectAppointment(appt)"
+                (keydown.space)="$event.preventDefault(); selectAppointment(appt)"
                 [attr.draggable]="isDraggable(appt) ? 'true' : 'false'"
                 (dragstart)="onDragStart($event, appt)"
                 (dragend)="onDragEnd()"

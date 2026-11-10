@@ -1,3 +1,4 @@
+import { StatusLabelPipe } from './shared/pipes/status-label.pipe';
 import { Component, HostListener, inject, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -27,7 +28,7 @@ import { environment } from '../environments/environment';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterOutlet, RouterLink, RouterLinkActive, ToastContainerComponent, CookieBannerComponent, PwaInstallBannerComponent, ConfirmDialogComponent, CommandPaletteComponent, ImpersonationBannerComponent],
+  imports: [CommonModule, FormsModule, RouterOutlet, RouterLink, RouterLinkActive, ToastContainerComponent, CookieBannerComponent, PwaInstallBannerComponent, ConfirmDialogComponent, CommandPaletteComponent, ImpersonationBannerComponent, StatusLabelPipe],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
@@ -142,6 +143,23 @@ export class AppComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.stopPolling();
     this.notificationService.disconnectSse();
+  }
+
+  /**
+   * Sur mobile, le bouton « + » de la barre du bas est le seul bouton de création :
+   * il crée l'objet de la liste affichée (devis sur Devis, OR sur OR…), un RDV ailleurs.
+   */
+  get mobileCreateAction(): { link: string; label: string } | null {
+    const url = this.router.url.split('?')[0];
+    const lists: Record<string, { link: string; label: string }> = {
+      '/quotes': { link: '/quotes/new', label: 'Nouveau devis' },
+      '/invoices': { link: '/invoices/new', label: 'Nouvelle facture' },
+      '/repair-orders': { link: '/repair-orders/new', label: 'Nouvel ordre de réparation' },
+      '/clients': { link: '/clients/new', label: 'Nouveau client' },
+      '/vehicles': { link: '/vehicles/new', label: 'Nouveau véhicule' },
+    };
+    if (lists[url]) return lists[url];
+    return this.moduleService.hasBooking ? { link: '/appointments/new', label: 'Nouveau rendez-vous' } : null;
   }
 
   toggleMobileSidebar(): void {

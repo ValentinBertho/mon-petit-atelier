@@ -11,10 +11,10 @@
   </div>
   <div class="form-group">
     <select class="form-control" [(ngModel)]="roleFilter" (change)="applyFilters()">
-      <option value="">Tous les roles</option>
+      <option value="">Tous les rôles</option>
       <option value="ADMIN">Administrateur</option>
-      <option value="GARAGE_OWNER">Gerant</option>
-      <option value="MECHANIC">Mecanicien</option>
+      <option value="GARAGE_OWNER">Gérant</option>
+      <option value="MECHANIC">Mécanicien</option>
       <option value="CLIENT">Client</option>
     </select>
   </div>
@@ -37,7 +37,7 @@
             <tr>
               <th>Nom</th>
               <th>Email</th>
-              <th>Role</th>
+              <th>Rôle</th>
               <th>Garage</th>
               <th>Statut</th>
               <th>Actions</th>
@@ -64,7 +64,7 @@
                     </button>
                   }
                   <button class="btn btn-sm btn-ghost" (click)="toggleStatus(u)">
-                    {{ u.enabled ? 'Desactiver' : 'Activer' }}
+                    {{ u.enabled ? 'Désactiver' : 'Activer' }}
                   </button>
                   <button class="btn btn-sm btn-danger" (click)="deleteUser(u)">Supprimer</button>
                 </td>
@@ -75,7 +75,7 @@
       </div>
     } @else {
       <div class="empty-state">
-        <p>Aucun utilisateur trouve.</p>
+        <p>Aucun utilisateur trouvé.</p>
       </div>
     }
   </div>
