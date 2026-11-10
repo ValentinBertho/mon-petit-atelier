@@ -1,0 +1,130 @@
+databaseChangeLog:
+  # Une fiche client par atelier.
+  #
+  # Jusqu'ici, un client connu de deux ateliers n'avait qu'une seule ligne dans `clients`, rattachée
+  # aux deux par `client_garages`. Les notes internes, l'adresse ou l'e-mail saisis par l'un
+  # s'affichaient chez l'autre, et chacun pouvait les modifier pour les deux.
+  #
+  # Pour chaque client partagé, la ligne d'origine reste à l'atelier qui a travaillé le premier avec
+  # lui (premier véhicule, RDV, devis, OR ou facture), et chaque autre atelier reçoit sa propre copie.
+  # Les documents, véhicules, notes internes, liens magiques et archivages de cet atelier sont
+  # rebasculés sur sa copie. Les notes de la fiche (`clients.notes`) ne sont pas copiées : on ne
+  # sait pas quel atelier les a écrites, elles restent sur la ligne d'origine. Le compte portail
+  # (`user_id`) est conservé sur chaque copie : le client retrouve tous ses ateliers en un seul
+  # compte.
+  - changeSet:
+      id: 060-split-shared-client-records
+      author: claude
+      changes:
+        - sql:
+            splitStatements: true
+            sql: |
+              CREATE TABLE client_split_map (
+                  old_id UUID NOT NULL,
+                  garage_id UUID NOT NULL,
+                  new_id UUID NOT NULL
+              );
+
+              INSERT INTO client_split_map (old_id, garage_id, new_id)
+              SELECT ranked.client_id, ranked.garage_id, gen_random_uuid()
+              FROM (
+                  SELECT cg.client_id, cg.garage_id,
+                         ROW_NUMBER() OVER (
+                             PARTITION BY cg.client_id
+                             ORDER BY activity.first_seen NULLS LAST, cg.garage_id
+                         ) AS rank_in_client
+                  FROM client_garages cg
+                  JOIN (SELECT client_id FROM client_garages GROUP BY client_id HAVING COUNT(*) > 1) shared
+                    ON shared.client_id = cg.client_id
+                  LEFT JOIN (
+                      SELECT client_id, garage_id, MIN(created_at) AS first_seen
+                      FROM (
+                          SELECT client_id, garage_id, created_at FROM vehicles
+                          UNION ALL SELECT client_id, garage_id, created_at FROM appointments
+                          UNION ALL SELECT client_id, garage_id, created_at FROM quotes
+                          UNION ALL SELECT client_id, garage_id, created_at FROM repair_orders
+                          UNION ALL SELECT client_id, garage_id, created_at FROM invoices
+                      ) traces
+                      GROUP BY client_id, garage_id
+                  ) activity
+                    ON activity.client_id = cg.client_id AND activity.garage_id = cg.garage_id
+              ) ranked
+              WHERE ranked.rank_in_client > 1;
+
+              INSERT INTO clients (
+                  id, first_name, last_name, email, phone, address_line1, zip_code, city, notes,
+                  consent_given, user_id, created_at, updated_at, consent_date, consent_withdrawn_date,
+                  marketing_consent, marketing_consent_date, preferred_communication_channel,
+                  data_retention_until, anonymized, archived, archived_at, email_opt_out,
+                  unsubscribe_token, email_transactional_consent, email_transactional_consent_date,
+                  push_consent, push_consent_date, sms_consent, sms_consent_date, analytics_consent,
+                  analytics_consent_date, consent_ip, consent_user_agent
+              )
+              SELECT m.new_id, c.first_name, c.last_name, c.email, c.phone, c.address_line1, c.zip_code,
+                     c.city, NULL, c.consent_given, c.user_id, c.created_at, NOW(), c.consent_date,
+                     c.consent_withdrawn_date, c.marketing_consent, c.marketing_consent_date,
+                     c.preferred_communication_channel, c.data_retention_until, c.anonymized,
+                     c.archived, c.archived_at, c.email_opt_out, NULL, c.email_transactional_consent,
+                     c.email_transactional_consent_date, c.push_consent, c.push_consent_date,
+                     c.sms_consent, c.sms_consent_date, c.analytics_consent, c.analytics_consent_date,
+                     c.consent_ip, c.consent_user_agent
+              FROM client_split_map m
+              JOIN clients c ON c.id = m.old_id;
+
+              UPDATE vehicles t SET client_id = m.new_id FROM client_split_map m
+               WHERE t.client_id = m.old_id AND t.garage_id = m.garage_id;
+              UPDATE appointments t SET client_id = m.new_id FROM client_split_map m
+               WHERE t.client_id = m.old_id AND t.garage_id = m.garage_id;
+              UPDATE quotes t SET client_id = m.new_id FROM client_split_map m
+               WHERE t.client_id = m.old_id AND t.garage_id = m.garage_id;
+              UPDATE repair_orders t SET client_id = m.new_id FROM client_split_map m
+               WHERE t.client_id = m.old_id AND t.garage_id = m.garage_id;
+              UPDATE invoices t SET client_id = m.new_id FROM client_split_map m
+               WHERE t.client_id = m.old_id AND t.garage_id = m.garage_id;
+              UPDATE vehicle_receptions t SET client_id = m.new_id FROM client_split_map m
+               WHERE t.client_id = m.old_id AND t.garage_id = m.garage_id;
+              UPDATE magic_links t SET client_id = m.new_id,
+                     target_id = CASE WHEN t.target_id = m.old_id THEN m.new_id ELSE t.target_id END
+                FROM client_split_map m
+               WHERE t.client_id = m.old_id AND t.garage_id = m.garage_id;
+              UPDATE internal_notes t SET entity_id = m.new_id FROM client_split_map m
+               WHERE t.entity_type = 'CLIENT' AND t.entity_id = m.old_id AND t.garage_id = m.garage_id;
+              UPDATE client_garages t SET client_id = m.new_id FROM client_split_map m
+               WHERE t.client_id = m.old_id AND t.garage_id = m.garage_id;
+              UPDATE client_archived_garages t SET client_id = m.new_id FROM client_split_map m
+               WHERE t.client_id = m.old_id AND t.garage_id = m.garage_id;
+
+              -- Les consentements ont été donnés par la personne : leur preuve vaut pour chaque copie.
+              INSERT INTO consent_history (id, client_id, consent_type, granted, ip_address, user_agent,
+                                           created_at, updated_at)
+              SELECT gen_random_uuid(), m.new_id, h.consent_type, h.granted, h.ip_address, h.user_agent,
+                     h.created_at, h.updated_at
+              FROM consent_history h
+              JOIN client_split_map m ON m.old_id = h.client_id;
+
+              DROP TABLE client_split_map;
+      rollback:
+        - sql:
+            sql: SELECT 1
+
+  - changeSet:
+      id: 060-one-garage-per-client-record
+      author: claude
+      changes:
+        - addUniqueConstraint:
+            tableName: client_garages
+            columnNames: client_id
+            constraintName: uq_client_garages_client
+        - createIndex:
+            tableName: clients
+            indexName: idx_clients_user_id
+            columns:
+              - column:
+                  name: user_id
+      rollback:
+        - dropIndex:
+            tableName: clients
+            indexName: idx_clients_user_id
+        - dropUniqueConstraint:
+            tableName: client_garages
+            constraintName: uq_client_garages_client

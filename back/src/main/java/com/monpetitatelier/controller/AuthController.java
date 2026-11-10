@@ -420,7 +420,7 @@ public class AuthController {
 
     private UUID resolveClientId(User user) {
         if (user.getRole() == UserRole.CLIENT) {
-            return clientRepository.findByUserId(user.getId())
+            return clientRepository.findByUserIdOrderByCreatedAtAsc(user.getId()).stream().findFirst()
                     .map(client -> client.getId())
                     .orElse(null);
         }

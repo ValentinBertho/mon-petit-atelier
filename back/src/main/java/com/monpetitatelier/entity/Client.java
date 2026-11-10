@@ -10,6 +10,14 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * Fiche client d'un atelier.
+ *
+ * <p>Une fiche appartient à <b>un seul</b> atelier (contrainte {@code uq_client_garages_client},
+ * migration 060) : notes, coordonnées et archivage ne se partagent pas d'un atelier à l'autre. La
+ * même personne cliente de deux ateliers a deux fiches, reliées au même compte portail
+ * ({@link #user}) pour qu'elle retrouve tous ses ateliers en un seul endroit.
+ */
 @Entity
 @Table(name = "clients")
 @Getter
@@ -125,7 +133,7 @@ public class Client extends BaseEntity {
     @Column(name = "consent_user_agent", length = 512)
     private String consentUserAgent;
 
-    // New many-to-many relationship with Garage
+    // Table de jointure héritée de l'ancien modèle partagé ; ne contient plus qu'un atelier.
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "client_garages",
@@ -145,7 +153,8 @@ public class Client extends BaseEntity {
     @Builder.Default
     private Set<Garage> archivedByGarages = new HashSet<>();
 
-    @OneToOne(fetch = FetchType.LAZY)
+    /** Compte portail, partagé par les fiches de la même personne dans plusieurs ateliers. */
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;
 

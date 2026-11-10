@@ -11,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -23,6 +24,8 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID> 
     List<Appointment> findByMechanicIdAndStartTimeBetween(UUID mechanicId, LocalDateTime start, LocalDateTime end);
 
     List<Appointment> findByClientId(UUID clientId);
+
+    List<Appointment> findByClientIdIn(Collection<UUID> clientIds);
 
     List<Appointment> findByGarageIdAndVehicleIdOrderByStartTimeDesc(UUID garageId, UUID vehicleId);
 
@@ -53,6 +56,9 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID> 
 
     @Query("SELECT a FROM Appointment a LEFT JOIN FETCH a.service LEFT JOIN FETCH a.vehicle LEFT JOIN FETCH a.garage WHERE a.client.id = :clientId ORDER BY a.startTime DESC")
     List<Appointment> findByClientIdWithDetails(@Param("clientId") UUID clientId, Pageable pageable);
+
+    @Query("SELECT a FROM Appointment a LEFT JOIN FETCH a.service LEFT JOIN FETCH a.vehicle LEFT JOIN FETCH a.garage WHERE a.client.id IN :clientIds ORDER BY a.startTime DESC")
+    List<Appointment> findByClientIdInWithDetails(@Param("clientIds") Collection<UUID> clientIds, Pageable pageable);
 
     long countByGarageId(UUID garageId);
 

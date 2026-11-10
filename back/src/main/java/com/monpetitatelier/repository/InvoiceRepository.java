@@ -13,6 +13,7 @@ import org.springframework.stereotype.Repository;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -38,6 +39,8 @@ public interface InvoiceRepository extends JpaRepository<Invoice, UUID> {
     Page<Invoice> findByGarageId(UUID garageId, Pageable pageable);
 
     List<Invoice> findByClientId(UUID clientId);
+
+    List<Invoice> findByClientIdIn(Collection<UUID> clientIds);
 
     List<Invoice> findByGarageIdAndRepairOrderVehicleIdOrderByIssueDateDesc(UUID garageId, UUID vehicleId);
 

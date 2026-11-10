@@ -59,27 +59,31 @@ public class GdprController {
         userInfo.put("accountCreatedAt", user.getCreatedAt().format(FORMATTER));
         data.put("user", userInfo);
 
-        // Client profile(s)
-        Optional<Client> clientOpt = clientRepository.findByUserId(user.getId());
-        if (clientOpt.isPresent()) {
-            Client client = clientOpt.get();
-            Map<String, Object> clientInfo = new LinkedHashMap<>();
-            clientInfo.put("firstName", client.getFirstName());
-            clientInfo.put("lastName", client.getLastName());
-            clientInfo.put("email", client.getEmail());
-            clientInfo.put("phone", client.getPhone());
-            clientInfo.put("addressLine1", client.getAddressLine1());
-            clientInfo.put("zipCode", client.getZipCode());
-            clientInfo.put("city", client.getCity());
-            clientInfo.put("notes", client.getNotes());
-            clientInfo.put("consentGiven", client.isConsentGiven());
-            clientInfo.put("garages", client.getGarages().stream()
-                    .map(Garage::getName)
-                    .collect(Collectors.toList()));
-            data.put("client", clientInfo);
+        // Fiches client : une par atelier fréquenté
+        List<Client> clients = clientRepository.findByUserIdOrderByCreatedAtAsc(user.getId());
+        if (!clients.isEmpty()) {
+            List<UUID> clientIds = clients.stream().map(Client::getId).toList();
+            List<Map<String, Object>> clientsData = new ArrayList<>();
+            for (Client client : clients) {
+                Map<String, Object> clientInfo = new LinkedHashMap<>();
+                clientInfo.put("firstName", client.getFirstName());
+                clientInfo.put("lastName", client.getLastName());
+                clientInfo.put("email", client.getEmail());
+                clientInfo.put("phone", client.getPhone());
+                clientInfo.put("addressLine1", client.getAddressLine1());
+                clientInfo.put("zipCode", client.getZipCode());
+                clientInfo.put("city", client.getCity());
+                clientInfo.put("notes", client.getNotes());
+                clientInfo.put("consentGiven", client.isConsentGiven());
+                clientInfo.put("garages", client.getGarages().stream()
+                        .map(Garage::getName)
+                        .collect(Collectors.toList()));
+                clientsData.add(clientInfo);
+            }
+            data.put("clients", clientsData);
 
             // Vehicles
-            List<Vehicle> vehicles = vehicleRepository.findByClientId(client.getId());
+            List<Vehicle> vehicles = vehicleRepository.findByClientIdIn(clientIds);
             List<Map<String, Object>> vehiclesData = vehicles.stream()
                     .map(v -> {
                         Map<String, Object> vehicleInfo = new LinkedHashMap<>();
@@ -95,7 +99,7 @@ public class GdprController {
             data.put("vehicles", vehiclesData);
 
             // Appointments
-            List<Appointment> appointments = appointmentRepository.findByClientId(client.getId());
+            List<Appointment> appointments = appointmentRepository.findByClientIdIn(clientIds);
             List<Map<String, Object>> appointmentsData = appointments.stream()
                     .map(a -> {
                         Map<String, Object> apptInfo = new LinkedHashMap<>();
@@ -110,7 +114,7 @@ public class GdprController {
             data.put("appointments", appointmentsData);
 
             // Repair Orders
-            List<RepairOrder> repairOrders = repairOrderRepository.findByClientId(client.getId());
+            List<RepairOrder> repairOrders = repairOrderRepository.findByClientIdIn(clientIds);
             List<Map<String, Object>> ordersData = repairOrders.stream()
                     .map(ro -> {
                         Map<String, Object> orderInfo = new LinkedHashMap<>();
@@ -125,7 +129,7 @@ public class GdprController {
             data.put("repairOrders", ordersData);
 
             // Quotes
-            List<Quote> quotes = quoteRepository.findByClientId(client.getId());
+            List<Quote> quotes = quoteRepository.findByClientIdIn(clientIds);
             List<Map<String, Object>> quotesData = quotes.stream()
                     .map(q -> {
                         Map<String, Object> quoteInfo = new LinkedHashMap<>();
@@ -140,7 +144,7 @@ public class GdprController {
             data.put("quotes", quotesData);
 
             // Invoices
-            List<Invoice> invoices = invoiceRepository.findByClientId(client.getId());
+            List<Invoice> invoices = invoiceRepository.findByClientIdIn(clientIds);
             List<Map<String, Object>> invoicesData = invoices.stream()
                     .map(i -> {
                         Map<String, Object> invoiceInfo = new LinkedHashMap<>();
@@ -179,20 +183,22 @@ public class GdprController {
         User user = userRepository.findByEmail(userPrincipal.getUsername())
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        Optional<Client> clientOpt = clientRepository.findByUserId(user.getId());
-        if (clientOpt.isPresent()) {
-            Client client = clientOpt.get();
+        // Le consentement est celui de la personne : il vaut pour chacune de ses fiches.
+        List<Client> clients = clientRepository.findByUserIdOrderByCreatedAtAsc(user.getId());
+        if (!clients.isEmpty()) {
             Boolean consentGiven = request.get("consentGiven");
             if (consentGiven != null) {
-                client.setConsentGiven(consentGiven);
-                clientRepository.save(client);
-                auditLogService.logCurrentUser(AuditAction.GDPR_CONSENT_UPDATED,
-                        AuditAction.ENTITY_CLIENT, client.getId().toString(),
-                        "Consentement général " + (consentGiven ? "accordé" : "retiré"));
+                for (Client client : clients) {
+                    client.setConsentGiven(consentGiven);
+                    clientRepository.save(client);
+                    auditLogService.logCurrentUser(AuditAction.GDPR_CONSENT_UPDATED,
+                            AuditAction.ENTITY_CLIENT, client.getId().toString(),
+                            "Consentement général " + (consentGiven ? "accordé" : "retiré"));
+                }
             }
             return ResponseEntity.ok(Map.of(
                     "message", "Consent updated successfully",
-                    "consentGiven", client.isConsentGiven()
+                    "consentGiven", clients.get(0).isConsentGiven()
             ));
         }
 
@@ -219,9 +225,9 @@ public class GdprController {
             throw new BadRequestException("Mot de passe incorrect.");
         }
 
-        Optional<Client> clientOpt = clientRepository.findByUserId(user.getId());
-        if (clientOpt.isPresent()) {
-            gdprService.deleteClientAccount(clientOpt.get().getId());
+        List<Client> clients = clientRepository.findByUserIdOrderByCreatedAtAsc(user.getId());
+        if (!clients.isEmpty()) {
+            clients.forEach(client -> gdprService.deleteClientAccount(client.getId()));
         } else {
             // Compte sans profil client (ex: mécanicien) — anonymisation minimale.
             // L'entrée est posée avant l'écrasement, tant que l'e-mail identifie encore l'acteur.

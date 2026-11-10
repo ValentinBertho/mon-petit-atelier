@@ -1,6 +1,5 @@
 package com.monpetitatelier.controller;
 
-import com.monpetitatelier.dto.request.CheckClientRequest;
 import com.monpetitatelier.dto.request.ConfirmBookingRequest;
 import com.monpetitatelier.dto.request.HoldSlotRequest;
 import com.monpetitatelier.dto.request.ResendOtpRequest;
@@ -111,16 +110,6 @@ public class PublicController {
                 "message", "Demande envoyée, notre équipe reviendra vers vous rapidement."
         ));
     }
-    @PostMapping("/check")
-    public ResponseEntity<CheckClientResponse> checkClientExists(@Valid @RequestBody CheckClientRequest request) {
-        CheckClientResponse response = clientService.checkClientExists(
-                request.getEmail(),
-                request.getPhone(),
-                request.getRegistrationNumber()
-        );
-        return ResponseEntity.ok(response);
-    }
-
     @GetMapping("/garages/{slug}")
     public ResponseEntity<GaragePublicResponse> getGaragePublicPage(@PathVariable String slug) {
         Garage garage = resolveActiveGarage(slug);
@@ -357,14 +346,8 @@ public class PublicController {
     // ---- Private helpers ----
 
     private Client findOrCreateClient(SlotReservation reservation, Garage garage) {
-        if (reservation.getEmail() != null && !reservation.getEmail().isBlank()) {
-            java.util.Optional<Client> existing = clientService.findByEmail(reservation.getEmail());
-            if (existing.isPresent()) {
-                log.info("[RDV] Client existant trouvé id={} email={} garage={}", existing.get().getId(), reservation.getEmail(), garage.getId());
-                return clientService.associateGarageToClient(existing.get().getId(), garage.getId());
-            }
-        }
-        log.info("[RDV] Nouveau client → email={} garage={}", reservation.getEmail(), garage.getId());
+        // createClient renvoie la fiche de cet atelier si l'e-mail y est déjà connu, sinon en crée
+        // une — reliée au compte portail existant si la personne est cliente d'un autre atelier.
         Client newClient = Client.builder()
                 .firstName(reservation.getFirstName())
                 .lastName(reservation.getLastName())
