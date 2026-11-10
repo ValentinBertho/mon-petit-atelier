@@ -18,9 +18,19 @@ const STATUS_LABELS: Record<string, string> = {
   PAID: 'Payé',
   OVERDUE: 'En retard',
   PARTIALLY_PAID: 'Acompte versé',
+  ISSUED: 'Émise',
   // Repair order
   OPEN: 'Ouvert',
   WAITING_PARTS: 'Pièces attendues',
+  INVOICED: 'Facturé',
+  // Workshop creation request
+  APPROVED: 'Approuvée',
+  REJECTED: 'Refusée',
+  // User roles
+  ADMIN: 'Administrateur',
+  GARAGE_OWNER: 'Gérant',
+  MECHANIC: 'Mécanicien',
+  CLIENT: 'Client',
 };
 
 @Pipe({ name: 'statusLabel', standalone: true, pure: true })

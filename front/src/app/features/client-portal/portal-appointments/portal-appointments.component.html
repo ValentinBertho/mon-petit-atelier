@@ -37,7 +37,7 @@
     <!-- Mobile card list (< 768px) -->
     <div class="cp-apt-list-mobile">
       @for (a of filteredAppointments; track a.id) {
-        <div class="cp-apt-card" (click)="viewAppointment(a.id)">
+        <div class="cp-apt-card" (click)="viewAppointment(a.id)" tabindex="0" role="button" (keydown.enter)="viewAppointment(a.id)" (keydown.space)="$event.preventDefault(); viewAppointment(a.id)">
           <div class="cp-apt-card-top">
             <div class="cp-apt-date-block">
               <div class="cp-apt-date-badge">
@@ -71,7 +71,7 @@
           </thead>
           <tbody>
             @for (a of filteredAppointments; track a.id) {
-              <tr class="clickable-row" (click)="viewAppointment(a.id)">
+              <tr class="clickable-row" (click)="viewAppointment(a.id)" tabindex="0" (keydown.enter)="viewAppointment(a.id)" (keydown.space)="$event.preventDefault(); viewAppointment(a.id)">
                 <td>
                   <div class="cp-date-cell">
                     <span class="cp-date-main">{{ a.startTime | date:'dd/MM/yyyy' }}</span>

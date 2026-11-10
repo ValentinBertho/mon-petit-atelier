@@ -150,7 +150,7 @@ export class VehicleFormComponent implements OnInit {
         }
       },
       error: () => {
-        this.error = 'Impossible de charger les donnees du vehicule.';
+        this.error = 'Impossible de charger les données du véhicule.';
         this.loading = false;
       }
     });
@@ -257,7 +257,7 @@ export class VehicleFormComponent implements OnInit {
     if (!control || !control.errors) return '';
 
     if (control.errors['required']) {
-      if (field === 'registrationNumber') return 'L\'immatriculation est requise pour un vehicule automobile.';
+      if (field === 'registrationNumber') return 'L\'immatriculation est requise pour un véhicule automobile.';
       if (field === 'clientId') return 'Le client est requis.';
       return 'Ce champ est requis.';
     }

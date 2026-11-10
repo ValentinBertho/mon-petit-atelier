@@ -34,8 +34,8 @@ import { RouterLink } from '@angular/router';
       bottom: 0;
       left: 0;
       right: 0;
-      background: white;
-      border-top: 1px solid #e2e8f0;
+      background: var(--paper-2);
+      border-top: 1px solid var(--line);
       box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
       z-index: 9999;
       animation: slideUp 0.3s ease-out;
@@ -70,17 +70,17 @@ import { RouterLink } from '@angular/router';
 
       p {
         margin: 0;
-        color: #475569;
+        color: var(--ink-2);
         line-height: 1.6;
       }
 
       strong {
-        color: #1e293b;
+        color: var(--ink);
         font-weight: 600;
       }
 
       a {
-        color: #667eea;
+        color: var(--primary-hover);
         text-decoration: underline;
         margin-left: 4px;
       }
@@ -100,21 +100,21 @@ import { RouterLink } from '@angular/router';
       transition: all 0.2s;
 
       &.btn-primary {
-        background: #667eea;
+        background: var(--primary);
         color: white;
 
         &:hover {
-          background: #5568d3;
+          background: var(--primary-hover);
         }
       }
 
       &.btn-secondary {
-        background: #f1f5f9;
-        color: #475569;
-        border: 1px solid #e2e8f0;
+        background: var(--paper-sunk);
+        color: var(--ink-2);
+        border: 1px solid var(--line);
 
         &:hover {
-          background: #e2e8f0;
+          background: var(--line);
         }
       }
     }

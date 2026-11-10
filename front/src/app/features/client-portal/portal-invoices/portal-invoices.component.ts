@@ -33,7 +33,7 @@ export class PortalInvoicesComponent implements OnInit {
   ];
 
   readonly statusLabels: Record<string, string> = {
-    DRAFT: 'Brouillon', ISSUED: 'Emise', PARTIALLY_PAID: 'Acompte versé', PAID: 'Payee', OVERDUE: 'En retard', CANCELLED: 'Annulee'
+    DRAFT: 'Brouillon', ISSUED: 'Émise', PARTIALLY_PAID: 'Acompte versé', PAID: 'Payée', OVERDUE: 'En retard', CANCELLED: 'Annulée'
   };
 
   ngOnInit(): void {

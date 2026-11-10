@@ -42,7 +42,7 @@
       class="notification-card"
       [class.unread]="!notification.read"
       *ngFor="let notification of notifications; trackBy: trackById"
-      (click)="markAsRead(notification)">
+      (click)="markAsRead(notification)" tabindex="0" role="button" (keydown.enter)="markAsRead(notification)" (keydown.space)="$event.preventDefault(); markAsRead(notification)">
 
       <div class="notif-icon-col">
         <span class="notif-icon" [class]="getTypeBadgeClass(notification.type)">

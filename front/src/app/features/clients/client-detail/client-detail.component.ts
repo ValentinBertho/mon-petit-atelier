@@ -1,3 +1,4 @@
+import { StatusLabelPipe } from '../../../shared/pipes/status-label.pipe';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -29,6 +30,7 @@ import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.se
 })
 export class ClientDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
+  private statusLabelPipe = new StatusLabelPipe();
   private router = inject(Router);
   private clientService = inject(ClientService);
   private vehicleService = inject(VehicleService);
@@ -171,19 +173,7 @@ export class ClientDetailComponent implements OnInit {
   }
 
   getStatusLabel(status: string): string {
-    const statusLabels: { [key: string]: string } = {
-      'DRAFT': 'Brouillon',
-      'PENDING': 'En attente',
-      'SENT': 'Envoyé',
-      'ACCEPTED': 'Accepté',
-      'REJECTED': 'Refusé',
-      'IN_PROGRESS': 'En cours',
-      'COMPLETED': 'Terminé',
-      'PAID': 'Payé',
-      'CANCELLED': 'Annulé',
-      'OVERDUE': 'En retard'
-    };
-    return statusLabels[status] || status;
+    return this.statusLabelPipe.transform(status);
   }
 
   async archiveClient(): Promise<void> {

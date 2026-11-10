@@ -46,12 +46,12 @@ export class RegisterComponent {
       password: this.password
     }).subscribe({
       next: () => {
-        this.success = 'Compte cree avec succes ! Vous pouvez maintenant vous connecter.';
+        this.success = 'Compte créé avec succès ! Vous pouvez maintenant vous connecter.';
         this.loading = false;
       },
       error: (err) => {
         this.loading = false;
-        this.error = err.error?.message || 'Erreur lors de la creation du compte';
+        this.error = err.error?.message || 'Erreur lors de la création du compte';
       }
     });
   }

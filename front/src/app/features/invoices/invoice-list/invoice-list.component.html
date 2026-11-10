@@ -19,7 +19,7 @@
         <button class="btn btn-sm btn-ghost" (click)="exportJournal()">Export CSV</button>
         <button class="btn btn-sm btn-ghost" (click)="exportFec()">Export FEC</button>
       </div>
-      <a routerLink="/invoices/new" class="btn btn-sm btn-primary">
+      <a routerLink="/invoices/new" class="btn btn-sm btn-primary hide-mobile">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
         </svg>
@@ -89,7 +89,7 @@
                   <tr
                     class="crm-row"
                     [class.crm-row--selected]="selectedInvoice?.id === inv.id"
-                    (click)="selectInvoice(inv)"
+                    (click)="selectInvoice(inv)" tabindex="0" (keydown.enter)="selectInvoice(inv)" (keydown.space)="$event.preventDefault(); selectInvoice(inv)"
                   >
                     <td class="col-number">
                       <span class="doc-number" [class.credit-note]="inv.type === 'CREDIT_NOTE'">
@@ -124,7 +124,7 @@
           <!-- Mobile cards -->
           <div class="mobile-cards">
             @for (inv of filteredInvoices; track inv.id) {
-              <div class="doc-card" (click)="selectInvoice(inv)">
+              <div class="doc-card" (click)="selectInvoice(inv)" tabindex="0" role="button" (keydown.enter)="selectInvoice(inv)" (keydown.space)="$event.preventDefault(); selectInvoice(inv)">
                 <div class="doc-card-top">
                   <span class="doc-number" [class.credit-note]="inv.type === 'CREDIT_NOTE'">
                     {{ inv.invoiceNumber || '— Brouillon' }}
@@ -375,10 +375,4 @@
 
   }<!-- /!loading -->
 
-<!-- FAB mobile -->
-<a routerLink="/invoices/new" class="list-fab" aria-label="Nouvelle facture">
-  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
-    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-  </svg>
-</a>
 </div><!-- /crm-root -->

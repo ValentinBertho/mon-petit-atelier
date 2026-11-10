@@ -33,8 +33,8 @@ export class PortalAppointmentsComponent implements OnInit {
   ];
 
   readonly statusLabels: Record<string, string> = {
-    PENDING: 'En attente', CONFIRMED: 'Confirme', IN_PROGRESS: 'En cours',
-    COMPLETED: 'Termine', CANCELLED: 'Annule', NO_SHOW: 'Absent'
+    PENDING: 'En attente', CONFIRMED: 'Confirmé', IN_PROGRESS: 'En cours',
+    COMPLETED: 'Terminé', CANCELLED: 'Annulé', NO_SHOW: 'Absent'
   };
 
   ngOnInit(): void {

@@ -31,8 +31,8 @@ export class AdminUsersComponent implements OnInit {
 
   readonly roleLabels: Record<string, string> = {
     ADMIN: 'Administrateur',
-    GARAGE_OWNER: 'Gerant',
-    MECHANIC: 'Mecanicien',
+    GARAGE_OWNER: 'Gérant',
+    MECHANIC: 'Mécanicien',
     CLIENT: 'Client'
   };
 

@@ -75,7 +75,7 @@ export class ClientFormComponent implements OnInit {
         this.loading = false;
       },
       error: () => {
-        this.error = 'Impossible de charger les donnees du client.';
+        this.error = 'Impossible de charger les données du client.';
         this.loading = false;
       }
     });

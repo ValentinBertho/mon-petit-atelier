@@ -18,7 +18,7 @@
         <h3 class="form-section-title">Informations</h3>
         <div class="form-row">
           <div class="form-group">
-            <label>Prenom *</label>
+            <label>Prénom *</label>
             <input type="text" class="form-control" formControlName="firstName" />
           </div>
           <div class="form-group">
@@ -32,7 +32,7 @@
             <input type="email" class="form-control" formControlName="email" />
           </div>
           <div class="form-group">
-            <label>Telephone</label>
+            <label>Téléphone</label>
             <input type="tel" class="form-control" formControlName="phone" />
           </div>
         </div>
@@ -42,11 +42,11 @@
             <input type="password" class="form-control" formControlName="password" />
           </div>
           <div class="form-group">
-            <label>Role *</label>
+            <label>Rôle *</label>
             <select class="form-control" formControlName="role">
               <option value="ADMIN">Administrateur</option>
-              <option value="GARAGE_OWNER">Gerant</option>
-              <option value="MECHANIC">Mecanicien</option>
+              <option value="GARAGE_OWNER">Gérant</option>
+              <option value="MECHANIC">Mécanicien</option>
               <option value="CLIENT">Client</option>
             </select>
           </div>
@@ -64,7 +64,7 @@
 
       <div class="form-actions">
         <button type="submit" class="btn btn-primary" [disabled]="saving">
-          {{ saving ? 'Enregistrement...' : (isEdit ? 'Enregistrer' : 'Creer') }}
+          {{ saving ? 'Enregistrement...' : (isEdit ? 'Enregistrer' : 'Créer') }}
         </button>
         <a routerLink="/admin/users" class="btn btn-secondary">Annuler</a>
       </div>

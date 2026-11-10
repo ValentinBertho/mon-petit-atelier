@@ -99,7 +99,7 @@ export class MechanicSettingsComponent implements OnInit {
   }
 
   async deleteMechanic(mechanic: any): Promise<void> {
-    if (!await this.confirmService.confirm(`Supprimer le mecanicien ${mechanic.firstName} ${mechanic.lastName} ?`)) return;
+    if (!await this.confirmService.confirm(`Supprimer le mécanicien ${mechanic.firstName} ${mechanic.lastName} ?`)) return;
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
     this.mechanicService.deleteMechanic(garageId, mechanic.id).subscribe({

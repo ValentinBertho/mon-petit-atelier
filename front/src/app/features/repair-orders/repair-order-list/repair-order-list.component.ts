@@ -43,19 +43,20 @@ export class RepairOrderListComponent implements OnInit, OnDestroy {
     { label: 'Tous', value: 'ALL' },
     { label: 'En attente', value: 'PENDING' },
     { label: 'En cours', value: 'IN_PROGRESS' },
-    { label: 'Attente pieces', value: 'WAITING_PARTS' },
-    { label: 'Termine', value: 'COMPLETED' },
-    { label: 'Facture', value: 'INVOICED' },
-    { label: 'Annule', value: 'CANCELLED' }
+    { label: 'Pièces attendues', value: 'WAITING_PARTS' },
+    { label: 'Terminé', value: 'COMPLETED' },
+    { label: 'Facturé', value: 'INVOICED' },
+    { label: 'Annulé', value: 'CANCELLED' }
   ];
 
   readonly statusLabels: Record<string, string> = {
+    DRAFT: 'Brouillon',
     PENDING: 'En attente',
     IN_PROGRESS: 'En cours',
-    WAITING_PARTS: 'Attente pieces',
-    COMPLETED: 'Termine',
-    INVOICED: 'Facture',
-    CANCELLED: 'Annule'
+    WAITING_PARTS: 'Pièces attendues',
+    COMPLETED: 'Terminé',
+    INVOICED: 'Facturé',
+    CANCELLED: 'Annulé'
   };
 
   ngOnInit(): void {

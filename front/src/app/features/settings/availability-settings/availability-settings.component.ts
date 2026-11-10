@@ -59,7 +59,7 @@ export class AvailabilitySettingsComponent implements OnInit {
   private loadAvailabilities(): void {
     const garageId = this.authService.getGarageId();
     if (!garageId) {
-      this.error = 'Garage introuvable. Reconnectez-vous puis reessayez.';
+      this.error = 'Garage introuvable. Reconnectez-vous puis réessayez.';
       this.loading = false;
       return;
     }
@@ -127,7 +127,7 @@ export class AvailabilitySettingsComponent implements OnInit {
   saveAvailabilities(): void {
     const garageId = this.authService.getGarageId();
     if (!garageId) {
-      this.error = 'Garage introuvable. Reconnectez-vous puis reessayez.';
+      this.error = 'Garage introuvable. Reconnectez-vous puis réessayez.';
       return;
     }
 
@@ -186,7 +186,7 @@ export class AvailabilitySettingsComponent implements OnInit {
         // Reset deletedIds after successful save
         this.days.forEach(d => d.deletedIds = []);
         this.toastService.success('Disponibilités enregistrées.');
-        this.success = 'Disponibilites mises a jour avec succes.';
+        this.success = 'Disponibilités mises à jour avec succès.';
         setTimeout(() => this.success = '', 4000);
       },
       error: (err) => {
