@@ -1,0 +1,39 @@
+databaseChangeLog:
+  - changeSet:
+      id: 063-audit-log-garage-id
+      author: claude
+      comment: >-
+        Rattache chaque entrée du journal d'audit à l'atelier concerné, pour que son gérant puisse
+        consulter l'activité de son atelier. Jusqu'ici seul l'admin plateforme lisait le journal.
+      changes:
+        - addColumn:
+            tableName: audit_logs
+            columns:
+              - column:
+                  name: garage_id
+                  type: UUID
+        - createIndex:
+            tableName: audit_logs
+            indexName: idx_audit_garage_created
+            columns:
+              - column:
+                  name: garage_id
+              - column:
+                  name: created_at
+
+  - changeSet:
+      id: 063-audit-log-garage-id-backfill
+      author: claude
+      dbms: postgresql
+      comment: >-
+        Les entrées métier écrites depuis la v0.63 portent « garage=<uuid> » dans leur détail : on
+        en reprend l'atelier. Seuls les ateliers encore existants sont retenus.
+      changes:
+        - sql:
+            sql: >-
+              UPDATE audit_logs a
+                 SET garage_id = CAST(substring(a.detail FROM 'garage=([0-9a-f-]{36})') AS UUID)
+               WHERE a.garage_id IS NULL
+                 AND a.detail ~ 'garage=[0-9a-f-]{36}'
+                 AND EXISTS (SELECT 1 FROM garages g
+                              WHERE g.id = CAST(substring(a.detail FROM 'garage=([0-9a-f-]{36})') AS UUID))

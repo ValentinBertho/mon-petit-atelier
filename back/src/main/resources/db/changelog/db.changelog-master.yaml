@@ -157,4 +157,7 @@ databaseChangeLog:
       file: db/changelog/changes/062-demo-garages-onboarding-completed.yaml
 
   - include:
+      file: db/changelog/changes/063-audit-log-garage-and-retention.yaml
+
+  - include:
       file: db/changelog/changes/064-admin-totp.yaml

@@ -29,6 +29,16 @@ public interface AuditLogRepository extends JpaRepository<AuditLog, UUID> {
     int deleteByCreatedAtBefore(@Param("before") LocalDateTime before);
 
     @Modifying
+    @Query("DELETE FROM AuditLog a WHERE a.action LIKE CONCAT(:prefix, '%') AND a.createdAt < :before")
+    int deleteByActionPrefixAndCreatedAtBefore(@Param("prefix") String prefix,
+                                               @Param("before") LocalDateTime before);
+
+    Page<AuditLog> findByGarageIdOrderByCreatedAtDesc(UUID garageId, Pageable pageable);
+
+    Page<AuditLog> findByGarageIdAndActionStartingWithOrderByCreatedAtDesc(
+            UUID garageId, String actionPrefix, Pageable pageable);
+
+    @Modifying
     @Query("DELETE FROM AuditLog a WHERE a.userId = :userId")
     int deleteByUserId(@Param("userId") UUID userId);
 }

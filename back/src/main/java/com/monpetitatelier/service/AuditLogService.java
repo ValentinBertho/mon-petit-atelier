@@ -40,15 +40,23 @@ public class AuditLogService {
      * À utiliser depuis un service ou un contrôleur appelé dans le contexte d'une requête.
      */
     public void logCurrentUser(String action, String entityType, String entityId, String detail) {
+        logCurrentUser(null, action, entityType, entityId, detail);
+    }
+
+    /**
+     * Journalise une action d'atelier au nom de l'utilisateur authentifié courant. L'entrée est
+     * rattachée à {@code garageId}, ce qui la rend visible du gérant de cet atelier.
+     */
+    public void logCurrentUser(UUID garageId, String action, String entityType, String entityId, String detail) {
         UserPrincipal principal = resolvePrincipal();
         if (principal == null) {
-            logAnonymous(action, entityType, entityId, detail);
+            log(garageId, null, null, action, entityType, entityId, detail);
             return;
         }
         String enrichedDetail = principal.isImpersonated()
                 ? append(detail, "via l'admin " + principal.getImpersonatedBy())
                 : detail;
-        log(principal.getId(), principal.getEmail(), action, entityType, entityId, enrichedDetail);
+        log(garageId, principal.getId(), principal.getEmail(), action, entityType, entityId, enrichedDetail);
     }
 
     /**
@@ -56,7 +64,16 @@ public class AuditLogService {
      */
     public void log(UUID userId, String userEmail, String action,
                     String entityType, String entityId, String detail) {
+        log(null, userId, userEmail, action, entityType, entityId, detail);
+    }
+
+    /**
+     * Journalise une action d'atelier au nom d'un utilisateur explicitement désigné.
+     */
+    public void log(UUID garageId, UUID userId, String userEmail, String action,
+                    String entityType, String entityId, String detail) {
         auditLogWriter.persist(AuditLog.builder()
+                .garageId(garageId)
                 .userId(userId)
                 .userEmail(userEmail)
                 .action(action)

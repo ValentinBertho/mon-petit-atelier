@@ -16,7 +16,8 @@ import java.util.UUID;
         @Index(name = "idx_audit_user_id",    columnList = "user_id"),
         @Index(name = "idx_audit_action",     columnList = "action"),
         @Index(name = "idx_audit_created_at", columnList = "created_at"),
-        @Index(name = "idx_audit_entity",     columnList = "entity_type, entity_id")
+        @Index(name = "idx_audit_entity",     columnList = "entity_type, entity_id"),
+        @Index(name = "idx_audit_garage_created", columnList = "garage_id, created_at")
 })
 @Getter
 @NoArgsConstructor
@@ -31,6 +32,13 @@ public class AuditLog {
     /** UUID of the authenticated user (null for anonymous actions). */
     @Column(name = "user_id")
     private UUID userId;
+
+    /**
+     * Atelier concerné par l'action, pour que son gérant puisse la retrouver.
+     * {@code null} pour les actions de plateforme (connexion, admin, RAZ).
+     */
+    @Column(name = "garage_id")
+    private UUID garageId;
 
     @Column(name = "user_email", length = 255)
     private String userEmail;
