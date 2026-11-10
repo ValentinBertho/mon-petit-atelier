@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.70.0 / frontend 1.70.0)
+### État actuel (novembre 2026 — v0.74.0 / frontend 1.74.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 063, le 047 est volontairement absent)
@@ -198,6 +198,24 @@ mon-petit-atelier/
   référence pièce, révision de devis, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Tests de bout en bout des parcours critiques (v0.74.0 / frontend 1.74.0)** :
+  - E2E : dossier `e2e/` (Playwright 1.63, Chromium), joué sur l'application complète : API,
+    PostgreSQL peuplé par le `DataSeeder`, front `ng serve`. Quatre fichiers, cinq tests :
+    facturation (client → facture → émission → PDF), réservation publique (prestation, créneau,
+    véhicule, coordonnées, **code reçu par e-mail**, RDV visible du garage, puis espace client
+    ouvert par le lien de bienvenue), devis (création, envoi, **acceptation par le client depuis
+    l'e-mail**, dans un second navigateur), droits du mécanicien (menus, gardes du routeur, 403
+    de l'API sur les factures et la fiche atelier)
+  - E-MAILS : `e2e/mail-catcher.mjs` se fait passer pour l'API Resend (`RESEND_BASE_URL`) ;
+    les tests y relisent le code de réservation et les liens magiques. Rien ne part, aucune
+    modification du code applicatif
+  - CI : job « Bout en bout (Playwright) » dans `ci.yml`, à chaque PR (~10 min). Traces et
+    captures publiées dans l'artefact `rapport-e2e` en cas d'échec. Les parcours créent leurs
+    données (suffixe unique) et tournent en série (`workers: 1`) sur la même base
+  - DÉPENDANCE : `@playwright/test` 1.63.0, **devDependency du seul dossier `e2e/`** (ni le
+    front ni l'API n'en dépendent). Mode d'emploi : `e2e/README.md`
+  - À AJOUTER : l'admin (double authentification) une fois la PR 2FA fusionnée
 
 - **Journal d'audit conservé 6 ans et consultable par le gérant (v0.70.0 / frontend 1.70.0)** :
   - RÉTENTION : `purgeOldLogs` effaçait `audit_logs` au-delà de **90 jours**, bien avant la durée
