@@ -19,6 +19,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.*;
 
 /**
@@ -82,9 +83,9 @@ class GdprAnonymizationAuditTest {
         // Le journal du compte est bien vidé…
         verify(auditLogRepository).deleteByUserId(clientUserId);
         // …et la trace de l'effacement est posée sans acteur nommé.
-        verify(auditLogService, never()).logCurrentUser(any(), any(), any(), any());
+        verify(auditLogService, never()).logCurrentUser(any(), any(), any(), any(), any());
         ArgumentCaptor<String> detail = ArgumentCaptor.forClass(String.class);
-        verify(auditLogService).logAnonymous(eq("GDPR:CLIENT_ANONYMIZED"), eq("Client"),
+        verify(auditLogService).log(any(), isNull(), isNull(), eq("GDPR:CLIENT_ANONYMIZED"), eq("Client"),
                 eq(clientId.toString()), detail.capture());
         assertThat(detail.getValue()).contains("demandé par le client lui-même");
     }
@@ -96,9 +97,9 @@ class GdprAnonymizationAuditTest {
 
         gdprService.anonymizeClient(clientId);
 
-        verify(auditLogService).logCurrentUser(eq("GDPR:CLIENT_ANONYMIZED"), eq("Client"),
+        verify(auditLogService).logCurrentUser(any(), eq("GDPR:CLIENT_ANONYMIZED"), eq("Client"),
                 eq(clientId.toString()), any());
-        verify(auditLogService, never()).logAnonymous(any(), any(), any(), any());
+        verify(auditLogService, never()).log(any(), isNull(), isNull(), any(), any(), any(), any());
     }
 
     @Test
@@ -109,7 +110,7 @@ class GdprAnonymizationAuditTest {
         gdprService.anonymizeClient(clientId);
 
         ArgumentCaptor<String> detail = ArgumentCaptor.forClass(String.class);
-        verify(auditLogService).logAnonymous(eq("GDPR:CLIENT_ANONYMIZED"), eq("Client"),
+        verify(auditLogService).log(any(), isNull(), isNull(), eq("GDPR:CLIENT_ANONYMIZED"), eq("Client"),
                 eq(clientId.toString()), detail.capture());
         assertThat(detail.getValue()).contains("purge de rétention");
     }

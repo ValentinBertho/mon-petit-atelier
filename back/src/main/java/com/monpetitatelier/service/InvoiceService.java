@@ -57,7 +57,7 @@ public class InvoiceService {
 
         Invoice saved = invoiceRepository.save(invoice);
         log.info("[FACTURE] Brouillon créé id={} garage={}", saved.getId(), garageId);
-        auditLogService.logCurrentUser(AuditAction.INVOICE_CREATED, AuditAction.ENTITY_INVOICE,
+        auditLogService.logCurrentUser(garageId, AuditAction.INVOICE_CREATED, AuditAction.ENTITY_INVOICE,
                 saved.getId().toString(),
                 String.format("Brouillon de facture créé (%s € TTC)%s — garage=%s",
                         saved.getTotalTtc(), describeOrigin(saved), garageId));
@@ -94,7 +94,7 @@ public class InvoiceService {
         invoice.setStatus(InvoiceStatus.ISSUED);
         Invoice saved = invoiceRepository.save(invoice);
         log.info("[FACTURE] Émise {} garage={}", saved.getInvoiceNumber(), garageId);
-        auditLogService.logCurrentUser(AuditAction.INVOICE_ISSUED, AuditAction.ENTITY_INVOICE,
+        auditLogService.logCurrentUser(garageId, AuditAction.INVOICE_ISSUED, AuditAction.ENTITY_INVOICE,
                 saved.getId().toString(),
                 String.format("%s %s émise le %s (%s € TTC), échéance %s — garage=%s",
                         saved.getType() == InvoiceType.CREDIT_NOTE ? "Avoir" : "Facture",
@@ -116,7 +116,7 @@ public class InvoiceService {
         }
         Invoice saved = invoiceRepository.save(invoice);
         log.info("[FACTURE] Brouillon annulé id={} garage={}", saved.getId(), garageId);
-        auditLogService.logCurrentUser(AuditAction.INVOICE_CANCELLED, AuditAction.ENTITY_INVOICE,
+        auditLogService.logCurrentUser(garageId, AuditAction.INVOICE_CANCELLED, AuditAction.ENTITY_INVOICE,
                 saved.getId().toString(),
                 String.format("Brouillon de facture annulé (%s € TTC) — garage=%s",
                         saved.getTotalTtc(), garageId));
@@ -159,7 +159,7 @@ public class InvoiceService {
         invoice.setStatus(status);
         Invoice saved = invoiceRepository.save(invoice);
         log.info("[FACTURE] Statut {} → {} garage={}", saved.getInvoiceNumber(), status, garageId);
-        auditLogService.logCurrentUser(AuditAction.INVOICE_STATUS, AuditAction.ENTITY_INVOICE,
+        auditLogService.logCurrentUser(garageId, AuditAction.INVOICE_STATUS, AuditAction.ENTITY_INVOICE,
                 saved.getId().toString(),
                 String.format("Facture %s : %s → %s — garage=%s",
                         saved.getInvoiceNumber(), current, status, garageId));
@@ -233,7 +233,7 @@ public class InvoiceService {
         log.info("[FACTURE] Règlement {} € le {} ({}) → {} cumul={} € status={} garage={}",
                 depositAmount, effectiveDate, method, saved.getInvoiceNumber(), newTotal,
                 saved.getStatus(), garageId);
-        auditLogService.logCurrentUser(AuditAction.INVOICE_PAYMENT, AuditAction.ENTITY_INVOICE,
+        auditLogService.logCurrentUser(garageId, AuditAction.INVOICE_PAYMENT, AuditAction.ENTITY_INVOICE,
                 saved.getId().toString(),
                 String.format("Règlement de %s € (%s) encaissé le %s sur la facture %s — cumul %s € sur %s €, statut %s — garage=%s",
                         depositAmount, method, effectiveDate, saved.getInvoiceNumber(),
@@ -269,7 +269,7 @@ public class InvoiceService {
         InvoiceStatus previous = invoice.getStatus();
         invoice.setStatus(InvoiceStatus.PAID);
         Invoice saved = invoiceRepository.save(invoice);
-        auditLogService.logCurrentUser(AuditAction.INVOICE_STATUS, AuditAction.ENTITY_INVOICE,
+        auditLogService.logCurrentUser(garageId, AuditAction.INVOICE_STATUS, AuditAction.ENTITY_INVOICE,
                 saved.getId().toString(),
                 String.format("Facture %s marquée payée sans nouveau règlement (déjà soldée) : %s → PAID — garage=%s",
                         saved.getInvoiceNumber(), previous, garageId));
@@ -385,7 +385,7 @@ public class InvoiceService {
             throw new BadRequestException("Un avoir existe déjà pour cette facture.");
         }
         log.info("[AVOIR] Brouillon créé id={} pour facture {} mode={} garage={}", saved.getId(), original.getInvoiceNumber(), mode, garageId);
-        auditLogService.logCurrentUser(AuditAction.CREDIT_NOTE_CREATED, AuditAction.ENTITY_INVOICE,
+        auditLogService.logCurrentUser(garageId, AuditAction.CREDIT_NOTE_CREATED, AuditAction.ENTITY_INVOICE,
                 saved.getId().toString(),
                 String.format("Avoir (brouillon, mode %s, %s € TTC) créé pour la facture %s — garage=%s",
                         mode, saved.getTotalTtc(), original.getInvoiceNumber(), garageId));

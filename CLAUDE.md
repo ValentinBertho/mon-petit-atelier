@@ -186,10 +186,10 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.69.0 / frontend 1.69.0)
+### État actuel (novembre 2026 — v0.70.0 / frontend 1.70.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- Migrations Liquibase appliquées (001 → 062, le 047 est volontairement absent)
+- Migrations Liquibase appliquées (001 → 063, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 - **Préparation bêta ouverte** : vagues 0 et 1 livrées, plus les correctifs bloquants issus de
   l'audit produit (`docs/08-AUDIT-PRODUIT-UX-METIER.md`). Reste à traiter avant ouverture :
@@ -198,6 +198,31 @@ mon-petit-atelier/
   référence pièce, révision de devis, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Journal d'audit conservé 6 ans et consultable par le gérant (v0.70.0 / frontend 1.70.0)** :
+  - RÉTENTION : `purgeOldLogs` effaçait `audit_logs` au-delà de **90 jours**, bien avant la durée
+    de conservation des pièces qu'il trace. Désormais les actions métier (devis, factures,
+    règlements, OR, clients, véhicules, RGPD) sont gardées **6 ans** (`app.audit.retention-years`,
+    `AUDIT_RETENTION_YEARS`, délai de reprise fiscale) et les traces de connexion `AUTH:*`, qui
+    portent surtout des adresses IP, **1 an** (`app.audit.login-retention-days`,
+    `AUDIT_LOGIN_RETENTION_DAYS`, recommandation CNIL)
+  - MODÈLE : colonne `audit_logs.garage_id` + index `(garage_id, created_at)` (migration 063).
+    `AuditLogService.logCurrentUser(garageId, …)` / `log(garageId, …)` rattachent l'entrée à
+    l'atelier ; tous les appels métier (devis, factures, OR, clients, véhicules, portail client,
+    RGPD) passent l'atelier. La migration reprend l'atelier des entrées existantes depuis le
+    suffixe `garage=<uuid>` de leur détail (ateliers encore existants seulement)
+  - GÉRANT : `GET /garages/{garageId}/activity` (`OWNER_OF_GARAGE`, paginé, filtre `category`
+    parmi QUOTE, INVOICE, CREDIT_NOTE, REPAIR_ORDER, CLIENT, VEHICLE, GDPR) et onglet
+    Paramètres > Conformité > « Journal d'activité » (`activity-log.component`). L'adresse IP
+    n'est pas exposée au gérant, et le suffixe technique `— garage=…` est retiré du détail.
+    Mécanicien et autre atelier : 403
+  - TESTS : `AuditLogRetentionTest` (3, H2) — règlement de 5 ans conservé, de 7 ans purgé,
+    connexion de plus d'un an purgée, journal cloisonné par atelier. `OwnerOnlyEndpointGuardTest`
+    étendu à la nouvelle route. `GdprAnonymizationAuditTest` aligné sur les nouvelles signatures.
+    Vérifié sur PostgreSQL 16 : migration et reprise sur la base existante, 200 pour le gérant,
+    403 pour le mécanicien et pour le gérant d'un autre atelier
+  - LIMITE : l'effacement RGPD d'un compte vide toujours ses propres entrées (`deleteByUserId`),
+    y compris l'acceptation d'un devis depuis le portail. Inchangé, c'est le choix fait en v0.63
 
 - **Lot 4 de l'audit pré-production : finitions visuelles et accessibilité (v0.69.0 / frontend 1.69.0)** :
   - AGENDA : deux RDV au même créneau se chevauchaient (vue Jour et vue Semaine). Ils sont posés

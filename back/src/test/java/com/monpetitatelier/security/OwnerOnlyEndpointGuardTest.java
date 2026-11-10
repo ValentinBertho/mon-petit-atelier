@@ -6,6 +6,7 @@ import com.monpetitatelier.controller.ClientController;
 import com.monpetitatelier.controller.ClosureDayController;
 import com.monpetitatelier.controller.DashboardController;
 import com.monpetitatelier.controller.GarageController;
+import com.monpetitatelier.controller.GarageActivityController;
 import com.monpetitatelier.controller.InvoiceController;
 import com.monpetitatelier.controller.MechanicController;
 import com.monpetitatelier.controller.RepairOrderTemplateController;
@@ -59,7 +60,8 @@ class OwnerOnlyEndpointGuardTest {
                 Arguments.of(GarageController.class, "updateService"),
                 Arguments.of(GarageController.class, "deleteService"),
                 Arguments.of(GarageController.class, "completeOnboarding"),
-                Arguments.of(GarageController.class, "saveInspectionTemplate"));
+                Arguments.of(GarageController.class, "saveInspectionTemplate"),
+                Arguments.of(GarageActivityController.class, "getActivity"));
     }
 
     @ParameterizedTest(name = "{0}.{1}")

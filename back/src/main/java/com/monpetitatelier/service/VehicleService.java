@@ -144,7 +144,7 @@ public class VehicleService {
      * la plaque et le VIN restent hors de {@code audit_logs}.
      */
     private void auditVehicle(String action, Vehicle vehicle, UUID garageId, String summary) {
-        auditLogService.logCurrentUser(action, AuditAction.ENTITY_VEHICLE, vehicle.getId().toString(),
+        auditLogService.logCurrentUser(garageId, action, AuditAction.ENTITY_VEHICLE, vehicle.getId().toString(),
                 String.format("%s — %s %s — garage=%s", summary,
                         vehicle.getBrand() != null ? vehicle.getBrand() : "?",
                         vehicle.getModel() != null ? vehicle.getModel() : "?", garageId));

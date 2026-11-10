@@ -50,7 +50,7 @@ public class QuoteService {
 
         Quote saved = quoteRepository.save(quote);
         log.info("[DEVIS] Créé {} garage={}", saved.getQuoteNumber(), garageId);
-        auditLogService.logCurrentUser(AuditAction.QUOTE_CREATED, AuditAction.ENTITY_QUOTE,
+        auditLogService.logCurrentUser(garageId, AuditAction.QUOTE_CREATED, AuditAction.ENTITY_QUOTE,
                 saved.getId().toString(),
                 String.format("Devis %s créé (%s € TTC) — garage=%s",
                         saved.getQuoteNumber(), saved.getTotalTtc(), garageId));
@@ -63,7 +63,7 @@ public class QuoteService {
         String number = quote.getQuoteNumber();
         quoteRepository.delete(quote);
         log.info("[DEVIS] Supprimé id={} garage={}", id, garageId);
-        auditLogService.logCurrentUser(AuditAction.QUOTE_DELETED, AuditAction.ENTITY_QUOTE,
+        auditLogService.logCurrentUser(garageId, AuditAction.QUOTE_DELETED, AuditAction.ENTITY_QUOTE,
                 id.toString(), String.format("Devis %s supprimé — garage=%s", number, garageId));
     }
 
@@ -138,7 +138,7 @@ public class QuoteService {
         calculateQuoteTotals(copy);
         Quote saved = quoteRepository.save(copy);
         log.info("[DEVIS] Dupliqué {} → {} garage={}", original.getQuoteNumber(), saved.getQuoteNumber(), garageId);
-        auditLogService.logCurrentUser(AuditAction.QUOTE_CREATED, AuditAction.ENTITY_QUOTE,
+        auditLogService.logCurrentUser(garageId, AuditAction.QUOTE_CREATED, AuditAction.ENTITY_QUOTE,
                 saved.getId().toString(),
                 String.format("Devis %s créé par duplication de %s (%s € TTC) — garage=%s",
                         saved.getQuoteNumber(), original.getQuoteNumber(), saved.getTotalTtc(), garageId));
@@ -154,7 +154,7 @@ public class QuoteService {
         quote.setSentAt(java.time.LocalDateTime.now());
         Quote saved = quoteRepository.save(quote);
         log.info("[DEVIS] Envoyé {} garage={}", saved.getQuoteNumber(), garageId);
-        auditLogService.logCurrentUser(AuditAction.QUOTE_SENT, AuditAction.ENTITY_QUOTE,
+        auditLogService.logCurrentUser(garageId, AuditAction.QUOTE_SENT, AuditAction.ENTITY_QUOTE,
                 saved.getId().toString(),
                 String.format("Devis %s envoyé au client (%s € TTC) — garage=%s",
                         saved.getQuoteNumber(), saved.getTotalTtc(), garageId));
@@ -178,7 +178,7 @@ public class QuoteService {
         quote.setStatus(status);
         Quote saved = quoteRepository.save(quote);
         log.info("[DEVIS] Statut mis à jour {} → {} garage={}", saved.getQuoteNumber(), status, garageId);
-        auditLogService.logCurrentUser(AuditAction.forQuoteStatus(status), AuditAction.ENTITY_QUOTE,
+        auditLogService.logCurrentUser(garageId, AuditAction.forQuoteStatus(status), AuditAction.ENTITY_QUOTE,
                 saved.getId().toString(),
                 String.format("Devis %s : %s → %s (%s € TTC) — garage=%s",
                         saved.getQuoteNumber(), previous, status, saved.getTotalTtc(), garageId));

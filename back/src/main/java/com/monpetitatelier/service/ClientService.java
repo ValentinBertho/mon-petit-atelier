@@ -68,7 +68,7 @@ public class ClientService {
         if (email != null && !email.isBlank()) {
             joinedExistingAccount = createUserAccountForClient(saved);
         }
-        auditLogService.logCurrentUser(AuditAction.CLIENT_CREATED, AuditAction.ENTITY_CLIENT,
+        auditLogService.logCurrentUser(garageId, AuditAction.CLIENT_CREATED, AuditAction.ENTITY_CLIENT,
                 saved.getId().toString(),
                 String.format("Client créé%s — garage=%s",
                         email == null || email.isBlank() ? " sans e-mail"
@@ -179,7 +179,7 @@ public class ClientService {
 
         Client saved = clientRepository.save(client);
         if (!changed.isEmpty()) {
-            auditLogService.logCurrentUser(AuditAction.CLIENT_UPDATED, AuditAction.ENTITY_CLIENT,
+            auditLogService.logCurrentUser(garageId, AuditAction.CLIENT_UPDATED, AuditAction.ENTITY_CLIENT,
                     saved.getId().toString(),
                     String.format("Fiche client modifiée (%s) — garage=%s",
                             String.join(", ", changed), garageId));
@@ -207,7 +207,7 @@ public class ClientService {
                 .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
         client.getArchivedByGarages().add(garage);
         Client saved = clientRepository.save(client);
-        auditLogService.logCurrentUser(AuditAction.CLIENT_ARCHIVED, AuditAction.ENTITY_CLIENT,
+        auditLogService.logCurrentUser(garageId, AuditAction.CLIENT_ARCHIVED, AuditAction.ENTITY_CLIENT,
                 saved.getId().toString(), String.format("Client archivé — garage=%s", garageId));
         return saved;
     }
@@ -221,7 +221,7 @@ public class ClientService {
                 .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
         client.getArchivedByGarages().remove(garage);
         Client saved = clientRepository.save(client);
-        auditLogService.logCurrentUser(AuditAction.CLIENT_RESTORED, AuditAction.ENTITY_CLIENT,
+        auditLogService.logCurrentUser(garageId, AuditAction.CLIENT_RESTORED, AuditAction.ENTITY_CLIENT,
                 saved.getId().toString(), String.format("Client désarchivé — garage=%s", garageId));
         return saved;
     }

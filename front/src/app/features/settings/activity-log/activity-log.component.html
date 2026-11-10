@@ -1,0 +1,47 @@
+<div class="activity-header">
+  <div>
+    <h2 class="activity-title">Journal d'activité</h2>
+    <p class="subtitle">
+      Qui a fait quoi dans votre atelier : devis, factures, règlements, OR, clients et véhicules.
+      Conservé 6 ans.
+    </p>
+  </div>
+  <select class="form-control activity-filter" [(ngModel)]="category" (ngModelChange)="load(0)" aria-label="Filtrer l'activité">
+    @for (c of categories; track c.value) {
+      <option [value]="c.value">{{ c.label }}</option>
+    }
+  </select>
+</div>
+
+@if (loading) {
+  <app-spinner [center]="true" message="Chargement..."></app-spinner>
+} @else if (entries.length === 0) {
+  <div class="card empty-state">
+    <p>Aucune activité enregistrée pour l'instant.</p>
+  </div>
+} @else {
+  <div class="card">
+    <ul class="activity-list">
+      @for (e of entries; track e.id) {
+        <li class="activity-item">
+          <div class="activity-head">
+            <span class="activity-action activity-action--{{ actionTone(e.action) }}">{{ actionLabel(e.action) }}</span>
+            <time class="activity-date">{{ e.createdAt | date:'dd/MM/yyyy HH:mm' }}</time>
+          </div>
+          @if (e.detail) {
+            <p class="activity-detail">{{ e.detail }}</p>
+          }
+          <p class="activity-actor">{{ e.actor || 'Système' }}</p>
+        </li>
+      }
+    </ul>
+
+    @if (totalPages > 1) {
+      <div class="activity-pager">
+        <button class="btn btn-sm btn-secondary" type="button" [disabled]="page === 0" (click)="load(page - 1)">Précédent</button>
+        <span>Page {{ page + 1 }} / {{ totalPages }} · {{ totalElements }} entrées</span>
+        <button class="btn btn-sm btn-secondary" type="button" [disabled]="page + 1 >= totalPages" (click)="load(page + 1)">Suivant</button>
+      </div>
+    }
+  </div>
+}
