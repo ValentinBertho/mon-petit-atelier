@@ -50,7 +50,16 @@ public interface ClientRepository extends JpaRepository<Client, UUID>, JpaSpecif
            "ORDER BY c.lastName, c.firstName")
     List<Client> searchByMultipleFields(@Param("garageId") UUID garageId, @Param("query") String query);
 
-    Optional<Client> findByUserId(UUID userId);
+    /** Fiches de la personne, une par atelier, la plus ancienne en premier. */
+    List<Client> findByUserIdOrderByCreatedAtAsc(UUID userId);
+
+    /** Fiche de cet atelier pour ce compte portail, archivée ou non. */
+    @Query("SELECT c FROM Client c JOIN c.garages g WHERE c.user.id = :userId AND g.id = :garageId")
+    Optional<Client> findByUserIdAndGarageId(@Param("userId") UUID userId, @Param("garageId") UUID garageId);
+
+    /** Fiche de cet atelier pour cet e-mail, archivée ou non. */
+    @Query("SELECT c FROM Client c JOIN c.garages g WHERE g.id = :garageId AND LOWER(c.email) = LOWER(:email)")
+    List<Client> findAllByGarageIdAndEmailIgnoreCase(@Param("garageId") UUID garageId, @Param("email") String email);
 
     @Modifying
     @Query("UPDATE Client c SET c.user = null WHERE c.user.id = :userId")
@@ -66,14 +75,7 @@ public interface ClientRepository extends JpaRepository<Client, UUID>, JpaSpecif
     Optional<Client> findByGarageIdAndEmailIgnoreCase(@Param("garageId") UUID garageId,
                                                        @Param("email") String email);
 
-    Optional<Client> findByEmail(String email);
-
     Optional<Client> findByUnsubscribeToken(String token);
-
-    Optional<Client> findByPhone(String phone);
-
-    @Query("SELECT DISTINCT c FROM Client c JOIN c.vehicles v WHERE v.registrationNumber = :registrationNumber")
-    Optional<Client> findByVehicleRegistrationNumber(@Param("registrationNumber") String registrationNumber);
 
     /** Clients archived by a specific garage. */
     @Query("SELECT c FROM Client c JOIN c.garages g WHERE g.id = :garageId " +

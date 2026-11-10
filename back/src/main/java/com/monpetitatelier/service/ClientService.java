@@ -1,6 +1,5 @@
 package com.monpetitatelier.service;
 
-import com.monpetitatelier.dto.response.CheckClientResponse;
 import com.monpetitatelier.entity.Client;
 import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.User;
@@ -50,50 +49,40 @@ public class ClientService {
 
         String email = client.getEmail();
 
-        // Case 1: email already in this garage → return existing client as-is
+        // Déjà connu de cet atelier (fiche active ou archivée) : on renvoie sa fiche.
         if (email != null && !email.isBlank()) {
-            Optional<Client> inGarage = clientRepository.findByGarageIdAndEmailIgnoreCase(garageId, email.trim());
+            Optional<Client> inGarage = clientRepository
+                    .findAllByGarageIdAndEmailIgnoreCase(garageId, email.trim()).stream().findFirst();
             if (inGarage.isPresent()) {
                 return new ClientCreationResult(inGarage.get(), true);
             }
-
-            // Case 2: email exists globally (other garage) → associate to this garage
-            Optional<Client> global = clientRepository.findByEmail(email.trim());
-            if (global.isPresent()) {
-                Client existing = global.get();
-                if (!existing.getGarages().contains(garage)) {
-                    existing.getGarages().add(garage);
-                    existing = clientRepository.save(existing);
-                    // Le dossier d'un client d'un autre atelier devient visible ici : c'est une
-                    // extension de la portée de ses données, pas une simple création.
-                    auditLogService.logCurrentUser(AuditAction.CLIENT_LINKED, AuditAction.ENTITY_CLIENT,
-                            existing.getId().toString(),
-                            String.format("Client existant rattaché au garage %s", garageId));
-                }
-                return new ClientCreationResult(existing, true);
-            }
         }
 
-        // Case 3: brand new client → create + user account + welcome email
+        // Nouvelle fiche pour cet atelier, même si la personne est cliente d'un autre atelier : les
+        // fiches ne se partagent pas (notes, coordonnées, archivage). Seul le compte portail est
+        // commun, pour que la personne retrouve tous ses ateliers au même endroit.
         client.getGarages().add(garage);
         Client saved = clientRepository.save(client);
+        boolean joinedExistingAccount = false;
         if (email != null && !email.isBlank()) {
-            createUserAccountForClient(saved);
+            joinedExistingAccount = createUserAccountForClient(saved);
         }
         auditLogService.logCurrentUser(AuditAction.CLIENT_CREATED, AuditAction.ENTITY_CLIENT,
                 saved.getId().toString(),
                 String.format("Client créé%s — garage=%s",
-                        saved.getEmail() != null && !saved.getEmail().isBlank() ? " avec compte portail" : " sans e-mail",
+                        email == null || email.isBlank() ? " sans e-mail"
+                                : joinedExistingAccount ? ", compte portail existant" : " avec compte portail",
                         garageId));
         return new ClientCreationResult(saved, false);
     }
 
-    private void createUserAccountForClient(Client client) {
+    /** Relie la fiche au compte portail de cet e-mail, ou le crée. Renvoie vrai si le compte existait. */
+    private boolean createUserAccountForClient(Client client) {
         Optional<User> existingUser = userRepository.findByEmail(client.getEmail());
         if (existingUser.isPresent()) {
             client.setUser(existingUser.get());
             clientRepository.save(client);
-            return;
+            return true;
         }
         User newUser = User.builder()
                 .email(client.getEmail())
@@ -119,6 +108,7 @@ public class ClientService {
         } catch (Exception ex) {
             log.error("[CLIENT] Failed to send welcome email for {}", client.getEmail(), ex);
         }
+        return false;
     }
 
     public Client getClientById(UUID id, UUID garageId) {
@@ -152,8 +142,9 @@ public class ClientService {
         if (updates.getEmail() != null) {
             String email = updates.getEmail();
             if (!email.isBlank()) {
-                Optional<Client> existing = clientRepository.findByGarageIdAndEmailIgnoreCase(garageId, email.trim());
-                if (existing.isPresent() && !existing.get().getId().equals(client.getId())) {
+                boolean takenInGarage = clientRepository.findAllByGarageIdAndEmailIgnoreCase(garageId, email.trim())
+                        .stream().anyMatch(other -> !other.getId().equals(client.getId()));
+                if (takenInGarage) {
                     throw new ConflictException("Un client avec cet email existe déjà dans ce garage.");
                 }
             }
@@ -208,27 +199,6 @@ public class ClientService {
                 .findFirst();
     }
 
-    public java.util.Optional<Client> findByEmail(String email) {
-        return clientRepository.findAll().stream()
-                .filter(c -> email != null && email.equalsIgnoreCase(c.getEmail()))
-                .findFirst();
-    }
-
-    @Transactional
-    public Client associateGarageToClient(UUID clientId, UUID garageId) {
-        Client client = clientRepository.findById(clientId)
-                .orElseThrow(() -> new ResourceNotFoundException("Client", "id", clientId));
-        Garage garage = garageRepository.findById(garageId)
-                .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
-
-        // Add garage if not already associated
-        if (!client.getGarages().contains(garage)) {
-            client.getGarages().add(garage);
-            client = clientRepository.save(client);
-        }
-        return client;
-    }
-
     @Transactional
     public Client archiveClient(UUID id, UUID garageId) {
         Client client = getClientById(id, garageId);
@@ -259,63 +229,4 @@ public class ClientService {
         return clientRepository.findArchivedByGarageId(garageId);
     }
 
-    public CheckClientResponse checkClientExists(String email, String phone, String registrationNumber) {
-        Client client = null;
-
-        // Try to find client by email first
-        if (email != null && !email.isBlank()) {
-            Optional<Client> byEmail = clientRepository.findByEmail(email);
-            if (byEmail.isPresent()) {
-                client = byEmail.get();
-            }
-        }
-
-        // If not found by email, try by phone
-        if (client == null && phone != null && !phone.isBlank()) {
-            Optional<Client> byPhone = clientRepository.findByPhone(phone);
-            if (byPhone.isPresent()) {
-                client = byPhone.get();
-            }
-        }
-
-        // If still not found, try by vehicle registration number
-        if (client == null && registrationNumber != null && !registrationNumber.isBlank()) {
-            Optional<Client> byPlate = clientRepository.findByVehicleRegistrationNumber(registrationNumber);
-            if (byPlate.isPresent()) {
-                client = byPlate.get();
-            }
-        }
-
-        // Client not found
-        if (client == null) {
-            return CheckClientResponse.builder()
-                    .exists(false)
-                    .hasUserAccount(false)
-                    .hasPassword(false)
-                    .message("Nouveau client - un compte sera créé lors de la réservation")
-                    .build();
-        }
-
-        // Client found, check if has user account
-        boolean hasUserAccount = client.getUser() != null;
-        boolean hasPassword = hasUserAccount && client.getUser().getPassword() != null
-                && !client.getUser().getPassword().isEmpty();
-
-        String message;
-        if (!hasUserAccount) {
-            message = "Client trouvé - un email de première connexion sera envoyé";
-        } else if (hasPassword) {
-            message = "Compte existant - veuillez vous connecter pour prendre rendez-vous";
-        } else {
-            message = "Compte créé mais mot de passe non défini - un email de configuration sera envoyé";
-        }
-
-        return CheckClientResponse.builder()
-                .exists(true)
-                .clientId(client.getId())
-                .hasUserAccount(hasUserAccount)
-                .hasPassword(hasPassword)
-                .message(message)
-                .build();
-    }
 }

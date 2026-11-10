@@ -10,6 +10,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -19,6 +20,9 @@ public interface VehicleRepository extends JpaRepository<Vehicle, UUID> {
 
     @Query("SELECT v FROM Vehicle v WHERE v.client.id = :clientId AND v.archived = false")
     List<Vehicle> findByClientId(@Param("clientId") UUID clientId);
+
+    @Query("SELECT v FROM Vehicle v WHERE v.client.id IN :clientIds AND v.archived = false")
+    List<Vehicle> findByClientIdIn(@Param("clientIds") Collection<UUID> clientIds);
 
     /** Parc complet (recherche libre, dé-doublonnage de plaque). Le client sert au rendu et au filtre. */
     @EntityGraph(attributePaths = {"client"})

@@ -53,7 +53,8 @@ public class DatabaseResetService {
             "meca@test.com",
             "marie.dupont@email.fr",
             "sophie.moreau@email.fr",
-            "isabelle.garcia@email.fr");
+            "isabelle.garcia@email.fr",
+            "fleet@monfort-logistique.fr");
 
     @Transactional
     public void resetAndReseed() {

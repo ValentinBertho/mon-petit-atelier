@@ -66,7 +66,8 @@ public class ClientPortalController {
     // GET /client-portal/profile - Get client profile
     @GetMapping("/profile")
     public ResponseEntity<Map<String, Object>> getProfile(@AuthenticationPrincipal UserPrincipal principal) {
-        Client client = getClientByUser(principal);
+        PortalClient me = getPortalClient(principal);
+        Client client = me.main();
         Map<String, Object> profile = new LinkedHashMap<>();
         profile.put("id", client.getId());
         profile.put("firstName", client.getFirstName());
@@ -78,7 +79,7 @@ public class ClientPortalController {
         profile.put("city", client.getCity());
 
         // Include garages info (multi-garage support)
-        List<Map<String, Object>> garages = client.getGarages().stream().map(g -> {
+        List<Map<String, Object>> garages = me.garages().stream().map(g -> {
             Map<String, Object> garage = new LinkedHashMap<>();
             garage.put("id", g.getId());
             garage.put("name", g.getName());
@@ -99,12 +100,15 @@ public class ClientPortalController {
     @Transactional
     public ResponseEntity<Map<String, Object>> updateProfile(@AuthenticationPrincipal UserPrincipal principal,
                                                               @RequestBody Map<String, String> updates) {
-        Client client = getClientByUser(principal);
-        if (updates.containsKey("phone")) client.setPhone(updates.get("phone"));
-        if (updates.containsKey("addressLine1")) client.setAddressLine1(updates.get("addressLine1"));
-        if (updates.containsKey("zipCode")) client.setZipCode(updates.get("zipCode"));
-        if (updates.containsKey("city")) client.setCity(updates.get("city"));
-        clientRepository.save(client);
+        PortalClient me = getPortalClient(principal);
+        // La personne met à jour ses propres coordonnées : chacun de ses ateliers les reçoit.
+        for (Client client : me.records()) {
+            if (updates.containsKey("phone")) client.setPhone(updates.get("phone"));
+            if (updates.containsKey("addressLine1")) client.setAddressLine1(updates.get("addressLine1"));
+            if (updates.containsKey("zipCode")) client.setZipCode(updates.get("zipCode"));
+            if (updates.containsKey("city")) client.setCity(updates.get("city"));
+            clientRepository.save(client);
+        }
         // Return same format as getProfile
         return getProfile(principal);
     }
@@ -114,8 +118,8 @@ public class ClientPortalController {
     @Transactional
     public ResponseEntity<Map<String, String>> changePassword(@AuthenticationPrincipal UserPrincipal principal,
                                                                @RequestBody Map<String, String> request) {
-        Client client = getClientByUser(principal);
-        User user = client.getUser();
+        PortalClient me = getPortalClient(principal);
+        User user = me.main().getUser();
 
         String currentPassword = request.get("currentPassword");
         String newPassword = request.get("newPassword");
@@ -145,8 +149,8 @@ public class ClientPortalController {
     // GET /client-portal/vehicles
     @GetMapping("/vehicles")
     public ResponseEntity<List<Map<String, Object>>> getVehicles(@AuthenticationPrincipal UserPrincipal principal) {
-        Client client = getClientByUser(principal);
-        List<Vehicle> vehicles = vehicleRepository.findByClientId(client.getId());
+        PortalClient me = getPortalClient(principal);
+        List<Vehicle> vehicles = vehicleRepository.findByClientIdIn(me.ids());
         List<Map<String, Object>> result = vehicles.stream()
                 .filter(v -> !v.isArchived())
                 .map(this::buildVehicleMap)
@@ -159,7 +163,13 @@ public class ClientPortalController {
     @Transactional
     public ResponseEntity<Map<String, Object>> createVehicle(@AuthenticationPrincipal UserPrincipal principal,
                                                               @RequestBody Map<String, Object> request) {
-        Client client = getClientByUser(principal);
+        PortalClient me = getPortalClient(principal);
+        // Le véhicule rejoint la fiche d'un atelier de la personne : celui demandé, sinon le premier.
+        Object requestedGarage = request.get("garageId");
+        Client client = requestedGarage != null
+                ? me.inGarage(UUID.fromString(requestedGarage.toString()))
+                        .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", requestedGarage))
+                : me.main();
         Garage garage = client.getGarages().stream().findFirst()
                 .orElseThrow(() -> new ResourceNotFoundException("Garage", "client", client.getId()));
 
@@ -178,11 +188,11 @@ public class ClientPortalController {
     public ResponseEntity<Map<String, Object>> updateVehicle(@AuthenticationPrincipal UserPrincipal principal,
                                                               @PathVariable UUID id,
                                                               @RequestBody Map<String, Object> request) {
-        Client client = getClientByUser(principal);
+        PortalClient me = getPortalClient(principal);
         Vehicle vehicle = vehicleRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Vehicle", "id", id));
 
-        if (!vehicle.getClient().getId().equals(client.getId())) {
+        if (!me.owns(vehicle.getClient())) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("error", "Vous n'êtes pas autorisé à modifier ce véhicule"));
         }
@@ -233,11 +243,11 @@ public class ClientPortalController {
     @Transactional
     public ResponseEntity<Map<String, String>> archiveVehicle(@AuthenticationPrincipal UserPrincipal principal,
                                                                @PathVariable UUID id) {
-        Client client = getClientByUser(principal);
+        PortalClient me = getPortalClient(principal);
         Vehicle vehicle = vehicleRepository.findById(id)
                 .orElseThrow(() -> new com.monpetitatelier.exception.ResourceNotFoundException("Vehicle", "id", id));
 
-        if (!vehicle.getClient().getId().equals(client.getId())) {
+        if (!me.owns(vehicle.getClient())) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("error", "Vous n'êtes pas autorisé à modifier ce véhicule"));
         }
@@ -253,11 +263,11 @@ public class ClientPortalController {
     @Transactional
     public ResponseEntity<Map<String, String>> deleteVehicle(@AuthenticationPrincipal UserPrincipal principal,
                                                               @PathVariable UUID id) {
-        Client client = getClientByUser(principal);
+        PortalClient me = getPortalClient(principal);
         Vehicle vehicle = vehicleRepository.findById(id)
                 .orElseThrow(() -> new com.monpetitatelier.exception.ResourceNotFoundException("Vehicle", "id", id));
 
-        if (!vehicle.getClient().getId().equals(client.getId())) {
+        if (!me.owns(vehicle.getClient())) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("error", "Vous n'êtes pas autorisé à supprimer ce véhicule"));
         }
@@ -269,9 +279,9 @@ public class ClientPortalController {
     // GET /client-portal/appointments
     @GetMapping("/appointments")
     public ResponseEntity<List<Map<String, Object>>> getAppointments(@AuthenticationPrincipal UserPrincipal principal) {
-        Client client = getClientByUser(principal);
-        List<Appointment> appointments = appointmentRepository.findByClientIdWithDetails(
-                client.getId(), org.springframework.data.domain.PageRequest.of(0, 100));
+        PortalClient me = getPortalClient(principal);
+        List<Appointment> appointments = appointmentRepository.findByClientIdInWithDetails(
+                me.ids(), org.springframework.data.domain.PageRequest.of(0, 100));
         List<Map<String, Object>> result = appointments.stream()
                 .map(a -> {
                     Map<String, Object> map = new LinkedHashMap<>();
@@ -297,8 +307,8 @@ public class ClientPortalController {
     // GET /client-portal/repair-orders
     @GetMapping("/repair-orders")
     public ResponseEntity<List<Map<String, Object>>> getRepairOrders(@AuthenticationPrincipal UserPrincipal principal) {
-        Client client = getClientByUser(principal);
-        List<RepairOrder> orders = repairOrderRepository.findByClientId(client.getId());
+        PortalClient me = getPortalClient(principal);
+        List<RepairOrder> orders = repairOrderRepository.findByClientIdIn(me.ids());
         List<Map<String, Object>> result = orders.stream()
                 .sorted(Comparator.comparing(RepairOrder::getCreatedAt).reversed())
                 .map(ro -> {
@@ -320,8 +330,8 @@ public class ClientPortalController {
     // GET /client-portal/quotes
     @GetMapping("/quotes")
     public ResponseEntity<List<Map<String, Object>>> getQuotes(@AuthenticationPrincipal UserPrincipal principal) {
-        Client client = getClientByUser(principal);
-        List<Quote> quotes = quoteRepository.findByClientId(client.getId());
+        PortalClient me = getPortalClient(principal);
+        List<Quote> quotes = quoteRepository.findByClientIdIn(me.ids());
         List<Map<String, Object>> result = quotes.stream()
                 .sorted(Comparator.comparing(Quote::getCreatedAt).reversed())
                 .map(q -> {
@@ -345,8 +355,8 @@ public class ClientPortalController {
     // GET /client-portal/invoices
     @GetMapping("/invoices")
     public ResponseEntity<List<Map<String, Object>>> getInvoices(@AuthenticationPrincipal UserPrincipal principal) {
-        Client client = getClientByUser(principal);
-        List<Invoice> invoices = invoiceRepository.findByClientId(client.getId());
+        PortalClient me = getPortalClient(principal);
+        List<Invoice> invoices = invoiceRepository.findByClientIdIn(me.ids());
         List<Map<String, Object>> result = invoices.stream()
                 .filter(inv -> inv.getStatus() != InvoiceStatus.DRAFT && inv.getStatus() != InvoiceStatus.CANCELLED)
                 .sorted(Comparator.comparing(Invoice::getCreatedAt).reversed())
@@ -372,14 +382,14 @@ public class ClientPortalController {
     // GET /client-portal/dashboard - Summary data
     @GetMapping("/dashboard")
     public ResponseEntity<Map<String, Object>> getDashboard(@AuthenticationPrincipal UserPrincipal principal) {
-        Client client = getClientByUser(principal);
+        PortalClient me = getPortalClient(principal);
 
-        List<Vehicle> vehicles = vehicleRepository.findByClientId(client.getId());
-        List<Appointment> appointments = appointmentRepository.findByClientIdWithDetails(
-                client.getId(), org.springframework.data.domain.PageRequest.of(0, 200));
-        List<RepairOrder> orders = repairOrderRepository.findByClientId(client.getId());
-        List<Invoice> invoices = invoiceRepository.findByClientId(client.getId());
-        List<VehicleReception> receptions = vehicleReceptionRepository.findByClientId(client.getId());
+        List<Vehicle> vehicles = vehicleRepository.findByClientIdIn(me.ids());
+        List<Appointment> appointments = appointmentRepository.findByClientIdInWithDetails(
+                me.ids(), org.springframework.data.domain.PageRequest.of(0, 200));
+        List<RepairOrder> orders = repairOrderRepository.findByClientIdIn(me.ids());
+        List<Invoice> invoices = invoiceRepository.findByClientIdIn(me.ids());
+        List<VehicleReception> receptions = vehicleReceptionRepository.findByClientIdIn(me.ids());
 
         // Upcoming appointments
         List<Map<String, Object>> upcomingAppointments = appointments.stream()
@@ -434,7 +444,7 @@ public class ClientPortalController {
         dashboard.put("unpaidInvoices", unpaidInvoices);
 
         // Garages info (multi-garage support)
-        List<Map<String, Object>> garages = client.getGarages().stream().map(g -> {
+        List<Map<String, Object>> garages = me.garages().stream().map(g -> {
             Map<String, Object> garage = new LinkedHashMap<>();
             garage.put("id", g.getId());
             garage.put("name", g.getName());
@@ -452,12 +462,12 @@ public class ClientPortalController {
     @GetMapping("/quotes/{id}")
     public ResponseEntity<Map<String, Object>> getQuote(@AuthenticationPrincipal UserPrincipal principal,
                                                         @PathVariable UUID id) {
-        Client client = getClientByUser(principal);
+        PortalClient me = getPortalClient(principal);
         Quote quote = quoteRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Quote", "id", id));
 
         // Verify this quote belongs to the client
-        if (!quote.getClient().getId().equals(client.getId())) {
+        if (!me.owns(quote.getClient())) {
             throw new ResourceNotFoundException("Quote", "id", id);
         }
 
@@ -501,12 +511,12 @@ public class ClientPortalController {
     @GetMapping("/invoices/{id}")
     public ResponseEntity<Map<String, Object>> getInvoice(@AuthenticationPrincipal UserPrincipal principal,
                                                           @PathVariable UUID id) {
-        Client client = getClientByUser(principal);
+        PortalClient me = getPortalClient(principal);
         Invoice invoice = invoiceRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Invoice", "id", id));
 
         // Verify this invoice belongs to the client
-        if (!invoice.getClient().getId().equals(client.getId())) {
+        if (!me.owns(invoice.getClient())) {
             throw new ResourceNotFoundException("Invoice", "id", id);
         }
 
@@ -547,12 +557,12 @@ public class ClientPortalController {
     @GetMapping("/repair-orders/{id}")
     public ResponseEntity<Map<String, Object>> getRepairOrder(@AuthenticationPrincipal UserPrincipal principal,
                                                               @PathVariable UUID id) {
-        Client client = getClientByUser(principal);
+        PortalClient me = getPortalClient(principal);
         RepairOrder order = repairOrderRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("RepairOrder", "id", id));
 
         // Verify this order belongs to the client
-        if (!order.getClient().getId().equals(client.getId())) {
+        if (!me.owns(order.getClient())) {
             throw new ResourceNotFoundException("RepairOrder", "id", id);
         }
 
@@ -595,10 +605,10 @@ public class ClientPortalController {
     @GetMapping("/repair-orders/{id}/inspection-report")
     public ResponseEntity<Map<String, Object>> getInspectionReport(@AuthenticationPrincipal UserPrincipal principal,
                                                                     @PathVariable UUID id) {
-        Client client = getClientByUser(principal);
+        PortalClient me = getPortalClient(principal);
         RepairOrder order = repairOrderRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("RepairOrder", "id", id));
-        if (!order.getClient().getId().equals(client.getId()))
+        if (!me.owns(order.getClient()))
             throw new ResourceNotFoundException("RepairOrder", "id", id);
 
         return inspectionReportRepository.findByRepairOrderId(id)
@@ -629,10 +639,10 @@ public class ClientPortalController {
     @GetMapping("/repair-orders/{id}/inspection-report/pdf")
     public ResponseEntity<byte[]> getInspectionReportPdf(@AuthenticationPrincipal UserPrincipal principal,
                                                           @PathVariable UUID id) {
-        Client client = getClientByUser(principal);
+        PortalClient me = getPortalClient(principal);
         RepairOrder order = repairOrderRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("RepairOrder", "id", id));
-        if (!order.getClient().getId().equals(client.getId()))
+        if (!me.owns(order.getClient()))
             throw new ResourceNotFoundException("RepairOrder", "id", id);
 
         return inspectionReportRepository.findByRepairOrderId(id)
@@ -655,12 +665,12 @@ public class ClientPortalController {
                                                                   @RequestParam String status,
                                                                   @RequestBody(required = false) StatusUpdateRequest request,
                                                                   HttpServletRequest httpRequest) {
-        Client client = getClientByUser(principal);
+        PortalClient me = getPortalClient(principal);
         Quote quote = quoteRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Quote", "id", id));
 
         // Verify this quote belongs to the client
-        if (!quote.getClient().getId().equals(client.getId())) {
+        if (!me.owns(quote.getClient())) {
             throw new ResourceNotFoundException("Quote", "id", id);
         }
 
@@ -747,12 +757,12 @@ public class ClientPortalController {
     @GetMapping("/appointments/{appointmentId}")
     public ResponseEntity<Map<String, Object>> getAppointment(@AuthenticationPrincipal UserPrincipal principal,
                                                                @PathVariable UUID appointmentId) {
-        Client client = getClientByUser(principal);
+        PortalClient me = getPortalClient(principal);
         Appointment appointment = appointmentRepository.findById(appointmentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", appointmentId));
 
         // Verify this appointment belongs to the client
-        if (!appointment.getClient().getId().equals(client.getId())) {
+        if (!me.owns(appointment.getClient())) {
             throw new ResourceNotFoundException("Appointment", "id", appointmentId);
         }
 
@@ -789,12 +799,12 @@ public class ClientPortalController {
     public ResponseEntity<List<AppointmentMessageResponse>> getAppointmentMessages(
             @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable UUID appointmentId) {
-        Client client = getClientByUser(principal);
+        PortalClient me = getPortalClient(principal);
         Appointment appointment = appointmentRepository.findById(appointmentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", appointmentId));
 
         // Verify this appointment belongs to the client
-        if (!appointment.getClient().getId().equals(client.getId())) {
+        if (!me.owns(appointment.getClient())) {
             throw new ResourceNotFoundException("Appointment", "id", appointmentId);
         }
 
@@ -808,12 +818,12 @@ public class ClientPortalController {
             @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable UUID appointmentId,
             @Valid @RequestBody AppointmentMessageRequest request) {
-        Client client = getClientByUser(principal);
+        PortalClient me = getPortalClient(principal);
         Appointment appointment = appointmentRepository.findById(appointmentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", appointmentId));
 
         // Verify this appointment belongs to the client
-        if (!appointment.getClient().getId().equals(client.getId())) {
+        if (!me.owns(appointment.getClient())) {
             throw new ResourceNotFoundException("Appointment", "id", appointmentId);
         }
 
@@ -834,12 +844,12 @@ public class ClientPortalController {
     public ResponseEntity<Void> markAppointmentMessagesAsRead(
             @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable UUID appointmentId) {
-        Client client = getClientByUser(principal);
+        PortalClient me = getPortalClient(principal);
         Appointment appointment = appointmentRepository.findById(appointmentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", appointmentId));
 
         // Verify this appointment belongs to the client
-        if (!appointment.getClient().getId().equals(client.getId())) {
+        if (!me.owns(appointment.getClient())) {
             throw new ResourceNotFoundException("Appointment", "id", appointmentId);
         }
 
@@ -850,12 +860,12 @@ public class ClientPortalController {
     @GetMapping("/quotes/{id}/pdf")
     public ResponseEntity<byte[]> downloadQuotePdf(@AuthenticationPrincipal UserPrincipal principal,
                                                     @PathVariable UUID id) {
-        Client client = getClientByUser(principal);
+        PortalClient me = getPortalClient(principal);
         Quote quote = quoteRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Quote", "id", id));
 
         // Verify this quote belongs to the client
-        if (!quote.getClient().getId().equals(client.getId())) {
+        if (!me.owns(quote.getClient())) {
             throw new ResourceNotFoundException("Quote", "id", id);
         }
 
@@ -874,12 +884,12 @@ public class ClientPortalController {
     @GetMapping("/invoices/{id}/pdf")
     public ResponseEntity<byte[]> downloadInvoicePdf(@AuthenticationPrincipal UserPrincipal principal,
                                                       @PathVariable UUID id) {
-        Client client = getClientByUser(principal);
+        PortalClient me = getPortalClient(principal);
         Invoice invoice = invoiceRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Invoice", "id", id));
 
         // Verify this invoice belongs to the client
-        if (!invoice.getClient().getId().equals(client.getId())) {
+        if (!me.owns(invoice.getClient())) {
             throw new ResourceNotFoundException("Invoice", "id", id);
         }
 
@@ -898,12 +908,12 @@ public class ClientPortalController {
     @GetMapping("/repair-orders/{id}/pdf")
     public ResponseEntity<byte[]> downloadRepairOrderPdf(@AuthenticationPrincipal UserPrincipal principal,
                                                           @PathVariable UUID id) {
-        Client client = getClientByUser(principal);
+        PortalClient me = getPortalClient(principal);
         RepairOrder order = repairOrderRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("RepairOrder", "id", id));
 
         // Verify this order belongs to the client
-        if (!order.getClient().getId().equals(client.getId())) {
+        if (!me.owns(order.getClient())) {
             throw new ResourceNotFoundException("RepairOrder", "id", id);
         }
 
@@ -924,19 +934,19 @@ public class ClientPortalController {
     @GetMapping("/vehicle-receptions")
     public ResponseEntity<List<com.monpetitatelier.dto.response.VehicleReceptionResponse>> getMyReceptions(
             @AuthenticationPrincipal UserPrincipal principal) {
-        Client client = getClientByUser(principal);
-        return ResponseEntity.ok(vehicleReceptionService.getByClient(client.getId()));
+        PortalClient me = getPortalClient(principal);
+        return ResponseEntity.ok(vehicleReceptionService.getByClients(me.ids()));
     }
 
     @GetMapping("/vehicle-receptions/{id}")
     public ResponseEntity<com.monpetitatelier.dto.response.VehicleReceptionResponse> getMyReception(
             @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable UUID id) {
-        Client client = getClientByUser(principal);
+        PortalClient me = getPortalClient(principal);
         VehicleReception reception = vehicleReceptionRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("VehicleReception", "id", id));
 
-        if (!reception.getClient().getId().equals(client.getId())) {
+        if (!me.owns(reception.getClient())) {
             throw new ResourceNotFoundException("VehicleReception", "id", id);
         }
         return ResponseEntity.ok(vehicleReceptionService.toResponseDto(reception));
@@ -946,11 +956,11 @@ public class ClientPortalController {
     public ResponseEntity<byte[]> downloadMyReceptionPdf(
             @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable UUID id) {
-        Client client = getClientByUser(principal);
+        PortalClient me = getPortalClient(principal);
         VehicleReception reception = vehicleReceptionRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("VehicleReception", "id", id));
 
-        if (!reception.getClient().getId().equals(client.getId())) {
+        if (!me.owns(reception.getClient())) {
             throw new ResourceNotFoundException("VehicleReception", "id", id);
         }
 
@@ -975,11 +985,11 @@ public class ClientPortalController {
             @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable UUID appointmentId,
             @RequestBody(required = false) com.monpetitatelier.dto.request.CancelAppointmentRequest request) {
-        Client client = getClientByUser(principal);
+        PortalClient me = getPortalClient(principal);
         Appointment appointment = appointmentRepository.findById(appointmentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", appointmentId));
 
-        if (!appointment.getClient().getId().equals(client.getId())) {
+        if (!me.owns(appointment.getClient())) {
             throw new ResourceNotFoundException("Appointment", "id", appointmentId);
         }
 
@@ -1022,6 +1032,7 @@ public class ClientPortalController {
                 ? appointment.getStartTime().format(DateTimeFormatter.ofPattern("dd/MM/yyyy 'à' HH:mm"))
                 : "-";
         String serviceName = appointment.getService() != null ? appointment.getService().getName() : "Prestation";
+        Client client = appointment.getClient();
         String clientName = client.getFirstName() + " " + client.getLastName();
 
         // Notify garage staff via email + in-app notification
@@ -1078,8 +1089,15 @@ public class ClientPortalController {
     // GET /client-portal/gdpr/export - Export all personal data (GDPR Article 20)
     @GetMapping("/gdpr/export")
     public ResponseEntity<Map<String, Object>> exportPersonalData(@AuthenticationPrincipal UserPrincipal principal) {
-        Client client = getClientByUser(principal);
-        Map<String, Object> data = gdprService.exportClientData(client.getId());
+        PortalClient me = getPortalClient(principal);
+        // Une entrée par atelier fréquenté : chaque fiche est tenue par un atelier différent.
+        List<Map<String, Object>> perGarage = me.records().stream()
+                .map(client -> gdprService.exportClientData(client.getId()))
+                .collect(Collectors.toList());
+        Map<String, Object> data = new LinkedHashMap<>(perGarage.get(0));
+        if (perGarage.size() > 1) {
+            data.put("garageRecords", perGarage);
+        }
         return ResponseEntity.ok(data);
     }
 
@@ -1087,8 +1105,8 @@ public class ClientPortalController {
     @PostMapping("/gdpr/withdraw-consent")
     @Transactional
     public ResponseEntity<Map<String, String>> withdrawConsent(@AuthenticationPrincipal UserPrincipal principal) {
-        Client client = getClientByUser(principal);
-        gdprService.withdrawConsent(client.getId());
+        PortalClient me = getPortalClient(principal);
+        me.records().forEach(client -> gdprService.withdrawConsent(client.getId()));
         return ResponseEntity.ok(Map.of("message", "Consentement retiré avec succès"));
     }
 
@@ -1097,27 +1115,20 @@ public class ClientPortalController {
     @Transactional
     public ResponseEntity<Map<String, String>> deleteAccount(@AuthenticationPrincipal UserPrincipal principal,
                                                              @RequestParam(required = false) String confirmEmail) {
-        Client client = getClientByUser(principal);
+        PortalClient me = getPortalClient(principal);
         // Étape de confirmation explicite (action destructive et irréversible) : le client doit
         // re-saisir l'adresse email de son compte. Les comptes portail sont sans mot de passe ;
         // combiné aux liens magiques désormais à usage unique, cela empêche une suppression
         // accidentelle ou déclenchée à partir d'une session non maîtrisée.
-        if (confirmEmail == null || client.getEmail() == null
-                || !confirmEmail.trim().equalsIgnoreCase(client.getEmail().trim())) {
+        String accountEmail = me.main().getUser() != null ? me.main().getUser().getEmail() : me.main().getEmail();
+        if (confirmEmail == null || accountEmail == null
+                || !confirmEmail.trim().equalsIgnoreCase(accountEmail.trim())) {
             return ResponseEntity.badRequest().body(Map.of(
                     "error", "Confirmation requise : saisissez l'adresse email de votre compte pour confirmer la suppression."));
         }
-        try {
-            gdprService.deleteClientAccount(client.getId());
-            return ResponseEntity.ok(Map.of("message", "Compte supprimé définitivement"));
-        } catch (IllegalStateException e) {
-            // If cannot delete (has appointments), anonymize instead
-            gdprService.anonymizeClient(client.getId());
-            return ResponseEntity.ok(Map.of(
-                    "message", "Compte anonymisé conformément au RGPD",
-                    "reason", "Des données doivent être conservées pour des raisons légales"
-            ));
-        }
+        // Le droit à l'oubli vaut auprès de chaque atelier : toutes les fiches de la personne.
+        me.records().forEach(client -> gdprService.deleteClientAccount(client.getId()));
+        return ResponseEntity.ok(Map.of("message", "Compte supprimé définitivement"));
     }
 
     // PUT /client-portal/preferences - Update communication preferences & granular consents
@@ -1127,40 +1138,41 @@ public class ClientPortalController {
             @AuthenticationPrincipal UserPrincipal principal,
             @Valid @RequestBody com.monpetitatelier.dto.request.ClientPreferencesRequest request,
             HttpServletRequest httpRequest) {
-        Client client = getClientByUser(principal);
-
-        if (request.getPreferredCommunicationChannel() != null) {
-            client.setPreferredCommunicationChannel(
-                    com.monpetitatelier.entity.enums.CommunicationChannel.valueOf(
-                            request.getPreferredCommunicationChannel()
-                    )
-            );
-        }
+        PortalClient me = getPortalClient(principal);
 
         // Capture IP + User-Agent as proof of consent
         String ip = httpRequest.getHeader("X-Forwarded-For");
         if (ip == null || ip.isBlank()) ip = httpRequest.getRemoteAddr();
         String ua = httpRequest.getHeader("User-Agent");
 
-        gdprService.updateGranularConsents(
-                client.getId(),
-                request.getEmailTransactionalConsent(),
-                request.getMarketingConsent(),
-                request.getPushConsent(),
-                request.getSmsConsent(),
-                request.getAnalyticsConsent(),
-                ip, ua
-        );
-
-        clientRepository.save(client);
-        return ResponseEntity.ok(buildPreferencesMap(client));
+        // Les préférences sont celles de la personne : elles valent auprès de chacun de ses ateliers.
+        for (Client client : me.records()) {
+            if (request.getPreferredCommunicationChannel() != null) {
+                client.setPreferredCommunicationChannel(
+                        com.monpetitatelier.entity.enums.CommunicationChannel.valueOf(
+                                request.getPreferredCommunicationChannel()
+                        )
+                );
+            }
+            gdprService.updateGranularConsents(
+                    client.getId(),
+                    request.getEmailTransactionalConsent(),
+                    request.getMarketingConsent(),
+                    request.getPushConsent(),
+                    request.getSmsConsent(),
+                    request.getAnalyticsConsent(),
+                    ip, ua
+            );
+            clientRepository.save(client);
+        }
+        return ResponseEntity.ok(buildPreferencesMap(me.main()));
     }
 
     // GET /client-portal/preferences - Get current preferences
     @GetMapping("/preferences")
     public ResponseEntity<Map<String, Object>> getPreferences(@AuthenticationPrincipal UserPrincipal principal) {
-        Client client = getClientByUser(principal);
-        return ResponseEntity.ok(buildPreferencesMap(client));
+        PortalClient me = getPortalClient(principal);
+        return ResponseEntity.ok(buildPreferencesMap(me.main()));
     }
 
     private Map<String, Object> buildPreferencesMap(Client client) {
@@ -1195,16 +1207,12 @@ public class ClientPortalController {
             @PathVariable String slug,
             @Valid @RequestBody ClientBookingRequest request) {
 
-        Client client = getClientByUser(principal);
+        PortalClient me = getPortalClient(principal);
 
         Garage garage = garageRepository.findBySlug(slug)
                 .orElseThrow(() -> new ResourceNotFoundException("Garage", "slug", slug));
 
-        // Ensure the client is associated with this garage
-        if (client.getGarages().stream().noneMatch(g -> g.getId().equals(garage.getId()))) {
-            client.getGarages().add(garage);
-            clientRepository.save(client);
-        }
+        Client client = clientForGarage(me, garage);
 
         // Resolve service and compute end time
         GarageService garageService = garageManagementService.getServiceById(request.getServiceId(), garage.getId());
@@ -1217,7 +1225,7 @@ public class ClientPortalController {
         }
 
         // Resolve vehicle
-        Vehicle vehicle = resolveVehicle(request, client, garage);
+        Vehicle vehicle = resolveVehicle(request, me, client, garage);
 
         // Create appointment
         Appointment appointment = Appointment.builder()
@@ -1259,14 +1267,34 @@ public class ClientPortalController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    private Vehicle resolveVehicle(ClientBookingRequest request, Client client, Garage garage) {
+    private Vehicle resolveVehicle(ClientBookingRequest request, PortalClient me, Client client, Garage garage) {
         if (request.getVehicleId() != null) {
-            return vehicleRepository.findById(request.getVehicleId())
-                    .filter(v -> v.getClient().getId().equals(client.getId()))
+            Vehicle owned = vehicleRepository.findById(request.getVehicleId())
+                    .filter(v -> me.owns(v.getClient()))
                     .orElseThrow(() -> new ResourceNotFoundException("Vehicle", "id", request.getVehicleId()));
+            if (owned.getGarage().getId().equals(garage.getId())) {
+                return owned;
+            }
+            // Véhicule connu d'un autre atelier de la personne : chaque atelier tient sa propre
+            // fiche véhicule, on le déclare donc à celui-ci, sur la fiche client de cet atelier.
+            Optional<Vehicle> alreadyHere = owned.getRegistrationNumber() == null ? Optional.empty()
+                    : vehicleService.findByGarageAndPlate(garage.getId(), owned.getRegistrationNumber())
+                            .filter(v -> v.getClient().getId().equals(client.getId()));
+            return alreadyHere.orElseGet(() -> vehicleService.createVehicle(garage.getId(), Vehicle.builder()
+                    .vehicleType(owned.getVehicleType())
+                    .registrationNumber(owned.getRegistrationNumber())
+                    .serialNumber(owned.getSerialNumber())
+                    .brand(owned.getBrand())
+                    .model(owned.getModel())
+                    .year(owned.getYear())
+                    .fuelType(owned.getFuelType())
+                    .client(client)
+                    .garage(garage)
+                    .build()));
         }
         if (request.getRegistrationNumber() != null && !request.getRegistrationNumber().isBlank()) {
             return vehicleService.findByGarageAndPlate(garage.getId(), request.getRegistrationNumber())
+                    .filter(v -> v.getClient().getId().equals(client.getId()))
                     .orElseGet(() -> {
                         Vehicle newVehicle = Vehicle.builder()
                                 .registrationNumber(request.getRegistrationNumber())
@@ -1287,17 +1315,27 @@ public class ClientPortalController {
     @Transactional
     public ResponseEntity<Map<String, Object>> requestQuote(@AuthenticationPrincipal UserPrincipal principal,
                                                             @RequestBody Map<String, String> request) {
-        Client client = getClientByUser(principal);
+        PortalClient me = getPortalClient(principal);
 
+        // Demande adressée à un atelier de la personne, rattachée à sa fiche dans cet atelier.
         String garageIdRaw = request.get("garageId");
-        UUID garageId = garageIdRaw != null ? UUID.fromString(garageIdRaw) : client.getGarages().stream().findFirst().map(Garage::getId).orElse(null);
-        if (garageId == null) {
+        Client client = garageIdRaw != null
+                ? me.inGarage(UUID.fromString(garageIdRaw)).orElse(null)
+                : me.main();
+        if (client == null) {
             return ResponseEntity.badRequest().body(Map.of("error", "Garage introuvable"));
         }
+        UUID garageId = client.getGarages().iterator().next().getId();
+        // Le véhicule doit être celui de la personne dans cet atelier.
+        Vehicle vehicle = request.get("vehicleId") != null
+                ? vehicleRepository.findById(UUID.fromString(request.get("vehicleId")))
+                        .filter(v -> v.getClient().getId().equals(client.getId()))
+                        .orElseThrow(() -> new ResourceNotFoundException("Vehicle", "id", request.get("vehicleId")))
+                : null;
 
         Quote quote = Quote.builder()
                 .client(client)
-                .vehicle(request.get("vehicleId") != null ? vehicleRepository.findById(UUID.fromString(request.get("vehicleId"))).orElse(null) : null)
+                .vehicle(vehicle)
                 .validUntil(LocalDate.now().plusDays(30))
                 .notes("Demande client: " + request.getOrDefault("message", ""))
                 .totalHt(BigDecimal.ZERO)
@@ -1315,8 +1353,85 @@ public class ClientPortalController {
         ));
     }
 
-    private Client getClientByUser(UserPrincipal principal) {
-        return clientRepository.findByUserId(principal.getId())
-                .orElseThrow(() -> new ResourceNotFoundException("Client", "userId", principal.getId()));
+    /**
+     * Les fiches de la personne connectée, une par atelier fréquenté.
+     *
+     * <p>Chaque atelier tient sa propre fiche (migration 060) ; le portail les réunit pour que la
+     * personne voie tous ses ateliers en un seul endroit. Toute ressource lue ou modifiée ici doit
+     * appartenir à l'une de ces fiches.
+     */
+    private record PortalClient(List<Client> records) {
+        Client main() {
+            return records.get(0);
+        }
+
+        Set<UUID> ids() {
+            return records.stream().map(Client::getId).collect(Collectors.toSet());
+        }
+
+        boolean owns(Client client) {
+            return client != null && ids().contains(client.getId());
+        }
+
+        Optional<Client> inGarage(UUID garageId) {
+            return records.stream()
+                    .filter(c -> c.getGarages().stream().anyMatch(g -> g.getId().equals(garageId)))
+                    .findFirst();
+        }
+
+        List<Garage> garages() {
+            return records.stream().flatMap(c -> c.getGarages().stream()).distinct().collect(Collectors.toList());
+        }
+    }
+
+    private PortalClient getPortalClient(UserPrincipal principal) {
+        List<Client> records = clientRepository.findByUserIdOrderByCreatedAtAsc(principal.getId());
+        if (records.isEmpty()) {
+            throw new ResourceNotFoundException("Client", "userId", principal.getId());
+        }
+        return new PortalClient(records);
+    }
+
+    /**
+     * Fiche de la personne dans cet atelier, créée à sa première réservation chez lui. C'est la
+     * personne qui réserve : ses coordonnées et ses consentements sont repris de sa fiche
+     * principale, jamais les notes ni l'archivage d'un autre atelier.
+     */
+    private Client clientForGarage(PortalClient me, Garage garage) {
+        Optional<Client> existing = me.inGarage(garage.getId());
+        if (existing.isPresent()) {
+            return existing.get();
+        }
+        Client source = me.main();
+        Client created = Client.builder()
+                .firstName(source.getFirstName())
+                .lastName(source.getLastName())
+                .email(source.getEmail())
+                .phone(source.getPhone())
+                .addressLine1(source.getAddressLine1())
+                .zipCode(source.getZipCode())
+                .city(source.getCity())
+                .consentGiven(source.isConsentGiven())
+                .consentDate(source.getConsentDate())
+                .preferredCommunicationChannel(source.getPreferredCommunicationChannel())
+                .emailTransactionalConsent(source.isEmailTransactionalConsent())
+                .emailTransactionalConsentDate(source.getEmailTransactionalConsentDate())
+                .marketingConsent(source.isMarketingConsent())
+                .marketingConsentDate(source.getMarketingConsentDate())
+                .pushConsent(source.isPushConsent())
+                .pushConsentDate(source.getPushConsentDate())
+                .smsConsent(source.isSmsConsent())
+                .smsConsentDate(source.getSmsConsentDate())
+                .analyticsConsent(source.isAnalyticsConsent())
+                .analyticsConsentDate(source.getAnalyticsConsentDate())
+                .user(source.getUser())
+                .build();
+        created.getGarages().add(garage);
+        Client saved = clientRepository.save(created);
+        auditLogService.logCurrentUser(AuditAction.CLIENT_CREATED, AuditAction.ENTITY_CLIENT,
+                saved.getId().toString(),
+                String.format("Fiche créée par une réservation depuis le portail client — garage=%s",
+                        garage.getId()));
+        return saved;
     }
 }

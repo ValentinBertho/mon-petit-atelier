@@ -113,8 +113,8 @@ public class VehicleReceptionService {
     }
 
     @Transactional(readOnly = true)
-    public List<VehicleReceptionResponse> getByClient(UUID clientId) {
-        return receptionRepository.findByClientId(clientId)
+    public List<VehicleReceptionResponse> getByClients(java.util.Collection<UUID> clientIds) {
+        return receptionRepository.findByClientIdIn(clientIds)
                 .stream()
                 .map(this::toResponse)
                 .collect(Collectors.toList());

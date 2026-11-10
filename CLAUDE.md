@@ -186,10 +186,10 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.66.0 / frontend 1.66.0)
+### État actuel (novembre 2026 — v0.67.0 / frontend 1.67.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- Migrations Liquibase appliquées (001 → 059, le 047 est volontairement absent)
+- Migrations Liquibase appliquées (001 → 060, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 - **Préparation bêta ouverte** : vagues 0 et 1 livrées, plus les correctifs bloquants issus de
   l'audit produit (`docs/08-AUDIT-PRODUIT-UX-METIER.md`). Reste à traiter avant ouverture :
@@ -198,6 +198,47 @@ mon-petit-atelier/
   référence pièce, révision de devis, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Lot 2 de l'audit pré-production : une fiche client par atelier (v0.67.0 / frontend 1.67.0)** :
+  - BLOQUANT : **la fiche client était partagée entre ateliers.** Un client connu de deux ateliers
+    n'avait qu'une ligne `clients`, rattachée aux deux par `client_garages` : le garage B lisait les
+    notes internes, l'adresse et le téléphone saisis par A, et changer l'e-mail chez B le changeait
+    chez A. Il suffisait que B saisisse l'e-mail du client pour que la fiche de A lui soit rattachée
+  - MODÈLE : une fiche appartient à **un seul atelier** — contrainte `uq_client_garages_client`
+    (migration 060). La table `client_garages` est conservée pour ne pas réécrire les requêtes, mais
+    ne contient plus qu'une ligne par fiche. La même personne chez deux ateliers a deux fiches,
+    reliées au **même compte portail** : `Client.user` passe de `@OneToOne` à `@ManyToOne`
+  - MIGRATION 060 : chaque fiche partagée est scindée. La ligne d'origine reste à l'atelier qui a
+    travaillé le premier avec le client (premier véhicule, RDV, devis, OR ou facture) ; les autres
+    reçoivent une copie, et leurs véhicules, RDV, devis, OR, factures, PV de réception, notes
+    internes, liens magiques et archivage y sont rebasculés. `clients.notes` reste sur la ligne
+    d'origine (on ne sait pas quel atelier l'a écrite), l'historique de consentement est dupliqué,
+    `unsubscribe_token` n'est pas copié. Vérifiée sur une copie de la base de démonstration
+  - BACK : `ClientService.createClient` ne rattache plus une fiche d'un autre atelier — elle crée la
+    fiche de cet atelier avec ce que l'atelier a saisi, reliée au compte portail existant. Un e-mail
+    déjà connu **dans le même atelier** (fiche archivée comprise) renvoie la fiche existante.
+    `associateGarageToClient` et `findByEmail` (recherche globale) sont supprimés
+  - BACK : la réservation publique passe par `createClient` et ne rattache plus la fiche d'un autre
+    atelier. `POST /public/check` est **supprimé** : route publique, inutilisée par le front, qui
+    renvoyait l'identifiant de la fiche de n'importe quel e-mail, téléphone ou plaque
+  - PORTAIL : `ClientPortalController` réunit les fiches de la personne (`PortalClient`) : listes,
+    tableau de bord et contrôles d'appartenance portent sur toutes ses fiches. Les coordonnées,
+    préférences et consentements modifiés par la personne s'appliquent à chacune. Réserver chez un
+    nouvel atelier crée sa fiche dans cet atelier (coordonnées et consentements repris, jamais les
+    notes) et y déclare le véhicule choisi. Demande de devis : le véhicule doit appartenir à la fiche
+    de l'atelier visé — il était accepté jusqu'ici sans contrôle
+  - RGPD : effacer la fiche d'un atelier (purge de rétention, admin) ne désactive plus le compte
+    portail si la personne garde une fiche active ailleurs. L'auto-suppression depuis le portail ou
+    `/gdpr/account` efface toutes ses fiches ; l'export les contient toutes
+  - SEED : Claire Monfort a désormais deux fiches (Martin, Dupont) et un compte portail
+    `fleet@monfort-logistique.fr`, ajouté à la liste de la RAZ
+  - TESTS : `ClientRecordSeparationTest` (4, base H2) — même e-mail chez un second atelier = fiche
+    distincte sur le même compte, modifications cloisonnées, fiche de l'autre atelier introuvable,
+    e-mail déjà connu dans l'atelier = fiche existante. `GdprAnonymizationAuditTest` étendu (3 → 4).
+    Vérifié de bout en bout sur PostgreSQL 16 : migration sur la base du lot 1, puis API réelle
+  - CONNU, NON CORRIGÉ : `unsubscribe_token` n'est jamais généré (aucun appel à
+    `setUnsubscribeToken` hors anonymisation) : le lien de désinscription des e-mails de relance est
+    donc vide. Antérieur à ce lot
 
 - **Lot 1 de l'audit pré-production : failles d'autorisation fermées (v0.66.0 / frontend 1.66.0)** :
   - BLOQUANT : **les comptes désactivés se connectaient toujours.** `UserPrincipal.isEnabled()`

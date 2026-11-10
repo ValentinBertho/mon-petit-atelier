@@ -348,6 +348,17 @@ public class DataSeeder implements CommandLineRunner {
                 .enabled(true)
                 .build());
 
+        // Cliente de deux ateliers : une fiche par atelier, un seul compte portail.
+        User clientUser4 = userRepository.save(User.builder()
+                .email("fleet@monfort-logistique.fr")
+                .password(encodedPassword)
+                .firstName("Claire")
+                .lastName("Monfort")
+                .phone("01 84 23 45 67")
+                .role(UserRole.CLIENT)
+                .enabled(true)
+                .build());
+
         if (isProd()) {
             log.info("  Utilisateurs créés : 2 ADMIN + staff + clients de démonstration "
                     + "(mot de passe : SEED_PASSWORD)");
@@ -494,11 +505,20 @@ public class DataSeeder implements CommandLineRunner {
                 .firstName("Claire").lastName("Monfort")
                 .email("fleet@monfort-logistique.fr").phone("01 84 23 45 67")
                 .addressLine1("120 Boulevard Ney").zipCode("75018").city("Paris")
-                .notes("Compte flotte multi-garages (4 véhicules utilitaires)")
-                .consentGiven(true).build();
+                .notes("Compte flotte (4 véhicules utilitaires)")
+                .consentGiven(true).user(clientUser4).build();
         cEntreprise.getGarages().add(garage1);
-        cEntreprise.getGarages().add(garage2);
         cEntreprise = clientRepository.save(cEntreprise);
+
+        // La même cliente chez Dupont : sa propre fiche, ses propres notes, même compte portail.
+        Client cEntreprise2 = Client.builder()
+                .firstName("Claire").lastName("Monfort")
+                .email("fleet@monfort-logistique.fr").phone("01 84 23 45 67")
+                .addressLine1("120 Boulevard Ney").zipCode("75018").city("Paris")
+                .notes("Utilitaires Peugeot Partner, passer par l'accueil")
+                .consentGiven(true).user(clientUser4).build();
+        cEntreprise2.getGarages().add(garage2);
+        cEntreprise2 = clientRepository.save(cEntreprise2);
 
         // ── Client Cycle Shop ────────────────────────────────────
         Client cycleClient = Client.builder()
@@ -604,7 +624,7 @@ public class DataSeeder implements CommandLineRunner {
                 .year(2021).fuelType("Diesel").mileage(98500)
                 .nextServiceDate(LocalDate.now().plusMonths(1))
                 .notes("Véhicule flotte - intervention rapide demandée")
-                .client(cEntreprise).garage(garage2).build());
+                .client(cEntreprise2).garage(garage2).build());
 
         vehicleRepository.save(Vehicle.builder()
                 .brand("B'Twin")
@@ -731,7 +751,7 @@ public class DataSeeder implements CommandLineRunner {
                 upcoming(upcomingSlots, 6), LocalTime.of(10, 30), AppointmentStatus.PENDING,
                 null, "Pédale d'embrayage dure et vibration en 2e");
 
-        saveAppointment(garage2, cEntreprise, vPartner, sSusp2, mechanic2,
+        saveAppointment(garage2, cEntreprise2, vPartner, sSusp2, mechanic2,
                 today.minusDays(2), LocalTime.of(16, 0), AppointmentStatus.CANCELLED,
                 "Pièces non disponibles, reprogrammation nécessaire", "Je préfère reporter après réception des pièces");
 
@@ -765,7 +785,7 @@ public class DataSeeder implements CommandLineRunner {
         saveAppointment(garage2, cCamille, vYaris, sEchap2, mechanic2,
                 upcoming(upcomingSlots, 9), LocalTime.of(9, 0), AppointmentStatus.PENDING,
                 null, "Bruit sourd sous le véhicule en décélération");
-        saveAppointment(garage2, cEntreprise, vPartner, sFreins2, mechanic2,
+        saveAppointment(garage2, cEntreprise2, vPartner, sFreins2, mechanic2,
                 upcoming(upcomingSlots, 10), LocalTime.of(14, 0), AppointmentStatus.CONFIRMED,
                 null, "Freinage long distance, pièces commandées");
         saveAppointment(garage2, cNicolas, vA3, sSusp2, mechanic2,
@@ -858,7 +878,7 @@ public class DataSeeder implements CommandLineRunner {
                 .orderNumber("OR-" + today.minusDays(2).format(DateTimeFormatter.ofPattern("yyyyMMdd")) + "-0007").status(RepairOrderStatus.CANCELLED)
                 .description("Carrosserie utilitaire - intervention annulée")
                 .notes("Client indisponible sur la période")
-                .garage(garage2).client(cEntreprise).vehicle(vPartner).mechanic(mechanic2)
+                .garage(garage2).client(cEntreprise2).vehicle(vPartner).mechanic(mechanic2)
                 .build();
         repairOrderRepository.save(ro7);
 
