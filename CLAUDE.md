@@ -186,10 +186,10 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.69.0 / frontend 1.69.0)
+### État actuel (novembre 2026 — v0.72.0 / frontend 1.72.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- Migrations Liquibase appliquées (001 → 062, le 047 est volontairement absent)
+- Migrations Liquibase appliquées (001 → 065, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 - **Préparation bêta ouverte** : vagues 0 et 1 livrées, plus les correctifs bloquants issus de
   l'audit produit (`docs/08-AUDIT-PRODUIT-UX-METIER.md`). Reste à traiter avant ouverture :
@@ -198,6 +198,42 @@ mon-petit-atelier/
   référence pièce, révision de devis, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Carnet de santé du véhicule (v0.72.0 / frontend 1.72.0)** :
+  - SUIVI : un point d'inspection relevé ORANGE (« À surveiller ») ou ROUGE (« Attention requise »)
+    reste ouvert tant qu'une inspection suivante ne l'a pas revu VERT et que l'atelier ne l'a pas
+    marqué traité. Les points sont rapprochés d'une inspection à l'autre par catégorie et libellé
+    (casse et espaces ignorés) ; « depuis le » est la date de la première inspection d'affilée où
+    le point était hors du vert. Un point traité qu'une inspection signale de nouveau rouvre avec
+    une nouvelle date. Calcul à la lecture (`VehicleHealthService.openFindings`), rien de dénormalisé
+  - KILOMÉTRAGE : historique reconstitué depuis l'entrée et la sortie des OR et les PV de
+    réception, trié par date, doublons retirés, relevé **inférieur à un relevé précédent signalé**
+    (erreur de saisie ou compteur changé). Kilométrage annuel estimé si les relevés couvrent au
+    moins trois mois. L'OR n'ayant pas de date de clôture, la sortie est datée par sa dernière
+    modification
+  - API : `GET /garages/{g}/vehicles/{v}/health` et
+    `PATCH /garages/{g}/vehicles/{v}/health/findings/{itemId}/resolve` (note facultative).
+    Ouvert au mécanicien comme le reste de la fiche véhicule. Le point est chargé par atelier et
+    par véhicule (`InspectionReportItemRepository.findForVehicle`) : 404 depuis un autre atelier.
+    Journal d'audit `VEHICLE:HEALTH_FINDING_RESOLVED`
+  - RELANCE : `VehicleHealthReminderScheduler` (10:45) écrit au client **60 jours après une
+    inspection** si des points relevés restent ouverts, une seule fois par inspection (clé
+    `HEALTH_<rapport>`), et seulement si le client n'est pas revenu (aucun OR plus récent sur le
+    véhicule, aucun RDV à venir) ni désinscrit (`canEmailClient`, lien de désinscription). Seules
+    les inspections de 60 à 120 jours sont regardées : activer la fonction ne relance pas tout
+    l'historique. Interrupteur « Relance des points d'inspection à suivre » dans Paramètres >
+    Automatisations > Entretien périodique, **activé par défaut**
+  - MIGRATION 065 : `inspection_report_items.resolved_at` / `resolution_note`,
+    `automation_settings.health_reminder_enabled`
+  - FRONT : section « Carnet de santé » sur la fiche véhicule (`vehicle-health.component`), au-dessus
+    des PV de réception : points à suivre (rouges d'abord) avec lien vers l'OR et bouton « Traité »,
+    puis les cinq derniers relevés de kilométrage (« Afficher les N relevés »)
+  - NON FAIT : pas d'affichage dans le portail client, pas de rapprochement automatique entre un
+    point et une ligne d'OR qui l'aurait traité (le garage clique « Traité »)
+  - TESTS : `VehicleHealthServiceTest` (6), `VehicleHealthIsolationTest` (3, H2),
+    `VehicleHealthReminderSchedulerTest` (4), `vehicle-health.component.spec.ts` (2). Vérifié sur
+    PostgreSQL 16 : 200 pour l'atelier et le mécanicien, 403/404 depuis un autre atelier, point
+    traité retiré du carnet
 
 - **Lot 4 de l'audit pré-production : finitions visuelles et accessibilité (v0.69.0 / frontend 1.69.0)** :
   - AGENDA : deux RDV au même créneau se chevauchaient (vue Jour et vue Semaine). Ils sont posés

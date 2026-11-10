@@ -14,6 +14,7 @@ import { CarSideComponent } from '../../../shared/illustrations/car-side.compone
 import { KmGaugeComponent } from '../../../shared/illustrations/km-gauge.component';
 import { avatarTone } from '../../../shared/utils/avatar-tone';
 import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
+import { VehicleHealthComponent } from '../vehicle-health/vehicle-health.component';
 
 interface TimelineEvent {
   type: 'repair' | 'appointment' | 'invoice';
@@ -32,7 +33,7 @@ interface TimelineEvent {
   imports: [
     CommonModule, RouterLink,
     InternalNotesComponent, BreadcrumbComponent,
-    SpinnerComponent, CarSideComponent, KmGaugeComponent,
+    SpinnerComponent, CarSideComponent, KmGaugeComponent, VehicleHealthComponent,
   ],
   templateUrl: './vehicle-detail.component.html',
   styleUrls: ['./vehicle-detail.component.scss']
@@ -65,7 +66,7 @@ export class VehicleDetailComponent implements OnInit {
   loadingHistory = false;
   error = '';
 
-  private garageId = '';
+  garageId = '';
   private vehicleId = '';
 
   ngOnInit(): void {

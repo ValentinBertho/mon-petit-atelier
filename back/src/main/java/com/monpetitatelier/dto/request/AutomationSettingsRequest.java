@@ -24,6 +24,7 @@ public class AutomationSettingsRequest {
     private int motReminderDaysBefore = 30;
     // Entretien périodique
     private boolean maintenanceReminderEnabled = true;
+    private boolean healthReminderEnabled = true;
     private int maintenanceReminderDaysBefore = 30;
     // SMS
     private boolean smsEnabled = false;

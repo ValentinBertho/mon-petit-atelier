@@ -56,6 +56,7 @@ public final class AuditAction {
     public static final String VEHICLE_ARCHIVED = "VEHICLE:ARCHIVED";
     public static final String VEHICLE_RESTORED = "VEHICLE:RESTORED";
     public static final String VEHICLE_DELETED  = "VEHICLE:DELETED";
+    public static final String VEHICLE_HEALTH_FINDING_RESOLVED = "VEHICLE:HEALTH_FINDING_RESOLVED";
 
     // ── RGPD ─────────────────────────────────────────────────────────────────
     public static final String GDPR_DATA_EXPORTED     = "GDPR:DATA_EXPORTED";
