@@ -700,7 +700,8 @@ public class ClientPortalController {
         quoteRepository.save(quote);
         // Ce chemin n'appelle pas QuoteService : l'entrée d'audit se pose ici, sinon une
         // acceptation depuis le portail — la plus fréquente — n'apparaîtrait pas au journal.
-        auditLogService.logCurrentUser(AuditAction.forQuoteStatus(quote.getStatus()),
+        auditLogService.logCurrentUser(quote.getGarage() != null ? quote.getGarage().getId() : null,
+                AuditAction.forQuoteStatus(quote.getStatus()),
                 AuditAction.ENTITY_QUOTE, quote.getId().toString(),
                 String.format("Devis %s : %s → %s (%s € TTC) depuis le portail client — garage=%s",
                         quote.getQuoteNumber(), previous, quote.getStatus(), quote.getTotalTtc(),
@@ -1428,7 +1429,7 @@ public class ClientPortalController {
                 .build();
         created.getGarages().add(garage);
         Client saved = clientRepository.save(created);
-        auditLogService.logCurrentUser(AuditAction.CLIENT_CREATED, AuditAction.ENTITY_CLIENT,
+        auditLogService.logCurrentUser(garage.getId(), AuditAction.CLIENT_CREATED, AuditAction.ENTITY_CLIENT,
                 saved.getId().toString(),
                 String.format("Fiche créée par une réservation depuis le portail client — garage=%s",
                         garage.getId()));

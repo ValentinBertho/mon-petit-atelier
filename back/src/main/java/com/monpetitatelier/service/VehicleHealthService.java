@@ -69,7 +69,7 @@ public class VehicleHealthService {
         item.setResolvedAt(LocalDateTime.now());
         item.setResolutionNote(note == null || note.isBlank() ? null : note.strip());
         inspectionReportItemRepository.save(item);
-        auditLogService.logCurrentUser(AuditAction.VEHICLE_HEALTH_FINDING_RESOLVED, AuditAction.ENTITY_VEHICLE,
+        auditLogService.logCurrentUser(garageId, AuditAction.VEHICLE_HEALTH_FINDING_RESOLVED, AuditAction.ENTITY_VEHICLE,
                 vehicleId.toString(), "Point « " + item.getLabel() + " » marqué traité — garage=" + garageId);
     }
 
