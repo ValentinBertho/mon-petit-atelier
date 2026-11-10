@@ -327,10 +327,16 @@ public class GdprService {
             log.info("GDPR: deleted {} magic link(s) for client {}", magicLinks.size(), clientId);
         }
 
-        // 7. Delete push subscriptions, clear in-app notifications, and disable user account
+        // 7. Delete push subscriptions, clear in-app notifications, and disable user account —
+        // unless the same person keeps an active record in another garage: each garage holds its
+        // own record (migration 060), and erasing one must not lock the person out of the others.
         User user = client.getUser();
         UUID erasedUserId = user != null ? user.getId() : null;
-        if (user != null) {
+        boolean accountStillUsed = user != null && clientRepository.findByUserIdOrderByCreatedAtAsc(user.getId())
+                .stream().anyMatch(other -> !other.getId().equals(clientId) && !other.isAnonymized());
+        if (accountStillUsed) {
+            client.setUser(null);
+        } else if (user != null) {
             List<PushSubscription> pushSubs = pushSubscriptionRepository.findByUser(user);
             if (!pushSubs.isEmpty()) {
                 pushSubscriptionRepository.deleteAll(pushSubs);

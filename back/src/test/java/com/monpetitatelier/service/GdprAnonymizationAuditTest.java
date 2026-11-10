@@ -113,4 +113,25 @@ class GdprAnonymizationAuditTest {
                 eq(clientId.toString()), detail.capture());
         assertThat(detail.getValue()).contains("purge de rétention");
     }
+
+    @Test
+    @DisplayName("Fiche effacée dans un atelier : le compte portail reste actif pour les autres")
+    void erasingOneGarageRecordKeepsThePortalAccountOfTheOthers() {
+        Client erased = clientRepository.findById(clientId).orElseThrow();
+        User account = erased.getUser();
+        Client otherGarageRecord = new Client();
+        otherGarageRecord.setId(UUID.randomUUID());
+        otherGarageRecord.setUser(account);
+        account.setEnabled(true);
+        when(clientRepository.findByUserIdOrderByCreatedAtAsc(clientUserId))
+                .thenReturn(List.of(erased, otherGarageRecord));
+        when(auditLogService.currentUserId()).thenReturn(null);
+
+        gdprService.anonymizeClient(clientId);
+
+        assertThat(account.isEnabled()).isTrue();
+        assertThat(erased.getUser()).isNull();
+        verify(auditLogRepository, never()).deleteByUserId(any());
+        verify(pushSubscriptionRepository, never()).deleteAll(any());
+    }
 }

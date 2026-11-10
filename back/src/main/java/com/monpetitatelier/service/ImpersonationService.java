@@ -141,7 +141,7 @@ public class ImpersonationService {
 
     private UUID resolveClientId(User user) {
         if (user.getRole() == UserRole.CLIENT) {
-            return clientRepository.findByUserId(user.getId()).map(c -> c.getId()).orElse(null);
+            return clientRepository.findByUserIdOrderByCreatedAtAsc(user.getId()).stream().findFirst().map(c -> c.getId()).orElse(null);
         }
         return null;
     }

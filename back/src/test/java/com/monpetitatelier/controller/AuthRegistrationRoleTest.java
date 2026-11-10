@@ -80,7 +80,7 @@ class AuthRegistrationRoleTest {
                 .thenReturn(created);
         lenient().when(authService.login(anyString(), anyString()))
                 .thenReturn(Map.of("token", "jwt", "refreshToken", "refresh"));
-        lenient().when(clientRepository.findByUserId(any())).thenReturn(Optional.empty());
+        lenient().when(clientRepository.findByUserIdOrderByCreatedAtAsc(any())).thenReturn(java.util.List.of());
     }
 
     @Test

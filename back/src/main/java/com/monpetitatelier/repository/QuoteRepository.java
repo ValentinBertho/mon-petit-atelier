@@ -11,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -40,6 +41,8 @@ public interface QuoteRepository extends JpaRepository<Quote, UUID> {
     Page<Quote> findByGarageId(UUID garageId, Pageable pageable);
 
     List<Quote> findByClientId(UUID clientId);
+
+    List<Quote> findByClientIdIn(Collection<UUID> clientIds);
 
     List<Quote> findByClientIdAndGarageIdOrderByCreatedAtDesc(UUID clientId, UUID garageId);
 
