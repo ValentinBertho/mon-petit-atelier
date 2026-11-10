@@ -32,8 +32,8 @@ public class AvailabilityService {
     }
 
     @Transactional
-    public Availability updateAvailability(UUID id, Availability updates) {
-        Availability availability = availabilityRepository.findById(id)
+    public Availability updateAvailability(UUID id, UUID garageId, Availability updates) {
+        Availability availability = availabilityRepository.findByIdAndGarageId(id, garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Availability", "id", id));
 
         if (updates.getDayOfWeek() != null) {
@@ -56,8 +56,8 @@ public class AvailabilityService {
     }
 
     @Transactional
-    public void deleteAvailability(UUID id) {
-        Availability availability = availabilityRepository.findById(id)
+    public void deleteAvailability(UUID id, UUID garageId) {
+        Availability availability = availabilityRepository.findByIdAndGarageId(id, garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Availability", "id", id));
         availabilityRepository.delete(availability);
     }

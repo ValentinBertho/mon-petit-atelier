@@ -31,6 +31,7 @@ export class QuoteDetailComponent implements OnInit {
   private quoteService = inject(QuoteService);
   private repairOrderService = inject(RepairOrderService);
   private authService = inject(AuthService);
+  readonly isOwner = this.authService.isGarageOwner();
   private toastService = inject(ToastService);
   private messageTemplateService = inject(MessageTemplateService);
   private confirmService = inject(ConfirmDialogService);

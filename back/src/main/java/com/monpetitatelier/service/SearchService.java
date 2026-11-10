@@ -24,7 +24,7 @@ public class SearchService {
     private final QuoteRepository quoteRepository;
 
     @Transactional(readOnly = true)
-    public SearchResponse search(UUID garageId, String query) {
+    public SearchResponse search(UUID garageId, String query, boolean includeInvoices) {
         if (query == null || query.isBlank()) {
             return SearchResponse.builder()
                     .clients(List.of())
@@ -42,7 +42,10 @@ public class SearchService {
         List<SearchResponse.ClientResult> clients = searchClients(garageId, lowerQuery);
         List<SearchResponse.VehicleResult> vehicles = searchVehicles(garageId, normalizedPlate);
         List<SearchResponse.RepairOrderResult> repairOrders = searchRepairOrders(garageId, lowerQuery);
-        List<SearchResponse.InvoiceResult> invoices = searchInvoices(garageId, lowerQuery);
+        // Les factures ne remontent que pour le propriétaire : un mécanicien n'y a pas accès.
+        List<SearchResponse.InvoiceResult> invoices = includeInvoices
+                ? searchInvoices(garageId, lowerQuery)
+                : List.of();
         List<SearchResponse.QuoteResult> quotes = searchQuotes(garageId, lowerQuery);
 
         return SearchResponse.builder()

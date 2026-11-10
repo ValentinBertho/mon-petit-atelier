@@ -86,7 +86,7 @@ public class GarageController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("@garageAccessValidator.hasAccess(authentication, #id)")
+    @PreAuthorize("hasAnyRole('GARAGE_OWNER','ADMIN') and @garageAccessValidator.hasAccess(authentication, #id)")
     public ResponseEntity<GarageResponse> updateGarage(@PathVariable UUID id,
                                                        @Valid @RequestBody GarageRequest request) {
         Garage garage = Garage.builder()
@@ -132,7 +132,7 @@ public class GarageController {
     }
 
     @PostMapping("/{garageId}/services")
-    @PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
+    @PreAuthorize("hasAnyRole('GARAGE_OWNER','ADMIN') and @garageAccessValidator.hasAccess(authentication, #garageId)")
     public ResponseEntity<GarageServiceResponse> addService(@PathVariable UUID garageId,
                                                             @Valid @RequestBody GarageServiceRequest request) {
         GarageService service = GarageService.builder()
@@ -148,7 +148,7 @@ public class GarageController {
     }
 
     @PutMapping("/{garageId}/services/{serviceId}")
-    @PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
+    @PreAuthorize("hasAnyRole('GARAGE_OWNER','ADMIN') and @garageAccessValidator.hasAccess(authentication, #garageId)")
     public ResponseEntity<GarageServiceResponse> updateService(@PathVariable UUID garageId,
                                                                @PathVariable UUID serviceId,
                                                                @Valid @RequestBody GarageServiceRequest request) {
@@ -164,7 +164,7 @@ public class GarageController {
     }
 
     @DeleteMapping("/{garageId}/services/{serviceId}")
-    @PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
+    @PreAuthorize("hasAnyRole('GARAGE_OWNER','ADMIN') and @garageAccessValidator.hasAccess(authentication, #garageId)")
     public ResponseEntity<Void> deleteService(@PathVariable UUID garageId,
                                               @PathVariable UUID serviceId) {
         garageManagementService.deleteService(garageId, serviceId);
@@ -208,7 +208,7 @@ public class GarageController {
     }
 
     @PostMapping("/{id}/complete-onboarding")
-    @PreAuthorize("@garageAccessValidator.hasAccess(authentication, #id)")
+    @PreAuthorize("hasAnyRole('GARAGE_OWNER','ADMIN') and @garageAccessValidator.hasAccess(authentication, #id)")
     public ResponseEntity<GarageResponse> completeOnboarding(@PathVariable UUID id) {
         Garage updated = garageManagementService.markOnboardingComplete(id);
         return ResponseEntity.ok(mapToGarageResponse(updated));
@@ -223,7 +223,7 @@ public class GarageController {
     }
 
     @PutMapping("/{garageId}/inspection-template")
-    @PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
+    @PreAuthorize("hasAnyRole('GARAGE_OWNER','ADMIN') and @garageAccessValidator.hasAccess(authentication, #garageId)")
     public ResponseEntity<InspectionTemplateResponse> saveInspectionTemplate(
             @PathVariable UUID garageId,
             @RequestBody @Valid InspectionTemplateRequest request) {
@@ -256,8 +256,11 @@ public class GarageController {
     @GetMapping("/{garageId}/search")
     @PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
     public ResponseEntity<SearchResponse> search(@PathVariable UUID garageId,
-                                                  @RequestParam(name = "q", defaultValue = "") String query) {
-        return ResponseEntity.ok(searchService.search(garageId, query));
+                                                  @RequestParam(name = "q", defaultValue = "") String query,
+                                                  org.springframework.security.core.Authentication authentication) {
+        boolean includeInvoices = authentication.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_GARAGE_OWNER".equals(a.getAuthority()) || "ROLE_ADMIN".equals(a.getAuthority()));
+        return ResponseEntity.ok(searchService.search(garageId, query, includeInvoices));
     }
 
     @GetMapping("/{garageId}/exports/fec")

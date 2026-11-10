@@ -59,6 +59,7 @@ export class ClientDetailComponent implements OnInit {
   activeTab: 'vehicles' | 'repair-orders' | 'quotes' | 'invoices' = 'vehicles';
 
   private garageId = '';
+  readonly isOwner = this.authService.isGarageOwner();
   private clientId = '';
 
   ngOnInit(): void {
@@ -130,6 +131,11 @@ export class ClientDetailComponent implements OnInit {
       }
     });
 
+    // Factures réservées au propriétaire : l'onglet est masqué pour un mécanicien.
+    if (!this.isOwner) {
+      this.loadingHistory = false;
+      return;
+    }
     this.invoiceService.getByClient(this.garageId, this.clientId).subscribe({
       next: (invoices) => {
         this.invoices = invoices.sort((a, b) =>

@@ -1,5 +1,6 @@
 package com.monpetitatelier.controller;
 
+import com.monpetitatelier.security.GarageAccessValidator;
 import com.monpetitatelier.dto.request.DepositRequest;
 import com.monpetitatelier.dto.request.InvoiceRequest;
 import com.monpetitatelier.dto.request.InvoiceStatusUpdateRequest;
@@ -54,7 +55,9 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @Slf4j
 @Transactional(readOnly = true)
-@PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
+// Factures, avoirs et règlements : réservés au propriétaire. Le mécanicien n'y a pas accès,
+// ni en lecture (montants, encaissements) ni en écriture.
+@PreAuthorize(GarageAccessValidator.OWNER_OF_GARAGE)
 @RequiresModule(GarageModule.COMMERCIAL)
 public class InvoiceController {
 

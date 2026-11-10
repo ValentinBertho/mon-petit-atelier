@@ -150,7 +150,7 @@ public class AppointmentController {
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
     public ResponseEntity<AppointmentResponse> createAppointment(@PathVariable UUID garageId,
                                                                  @Valid @RequestBody AppointmentRequest request) {
-        GarageService service = garageManagementService.getServiceById(request.getServiceId());
+        GarageService service = garageManagementService.getServiceById(request.getServiceId(), garageId);
         var garage = garageManagementService.getGarageById(garageId);
 
         var vehicle = request.getVehicleId() != null
@@ -197,7 +197,7 @@ public class AppointmentController {
             appointment.setClient(clientService.getClientById(request.getClientId(), garageId));
         }
         if (request.getServiceId() != null) {
-            GarageService service = garageManagementService.getServiceById(request.getServiceId());
+            GarageService service = garageManagementService.getServiceById(request.getServiceId(), garageId);
             appointment.setService(service);
             if (appointment.getStartTime() != null) {
                 appointment.setEndTime(appointment.getStartTime().plusMinutes(service.getDurationMinutes()));

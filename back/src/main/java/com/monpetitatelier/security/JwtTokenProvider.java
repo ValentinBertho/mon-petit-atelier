@@ -206,6 +206,17 @@ public class JwtTokenProvider {
         }
     }
 
+    /** Instant d'émission du jeton ({@code iat}), ou {@code null} s'il est absent ou invalide. */
+    public Instant getIssuedAtFromToken(String token) {
+        try {
+            Date iat = Jwts.parser().verifyWith(signingKey).build()
+                    .parseSignedClaims(token).getPayload().getIssuedAt();
+            return iat != null ? iat.toInstant() : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     public LocalDateTime extractExpirationFromToken(String token) {
         try {
             Date exp = Jwts.parser().verifyWith(signingKey).build()

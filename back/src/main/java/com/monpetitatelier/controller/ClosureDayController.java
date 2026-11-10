@@ -1,5 +1,6 @@
 package com.monpetitatelier.controller;
 
+import com.monpetitatelier.security.GarageAccessValidator;
 import com.monpetitatelier.dto.request.ClosureDayRequest;
 import com.monpetitatelier.dto.response.ClosureDayResponse;
 import com.monpetitatelier.entity.ClosureDay;
@@ -34,6 +35,7 @@ public class ClosureDayController {
         return ResponseEntity.ok(responses);
     }
 
+    @PreAuthorize(GarageAccessValidator.OWNER_OF_GARAGE)
     @PostMapping
     @Transactional
     public ResponseEntity<ClosureDayResponse> createClosureDay(@PathVariable UUID garageId,
@@ -47,11 +49,12 @@ public class ClosureDayController {
         return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(saved));
     }
 
+    @PreAuthorize(GarageAccessValidator.OWNER_OF_GARAGE)
     @DeleteMapping("/{id}")
     @Transactional
     public ResponseEntity<Void> deleteClosureDay(@PathVariable UUID garageId,
                                                   @PathVariable UUID id) {
-        closureDayService.deleteClosureDay(id);
+        closureDayService.deleteClosureDay(id, garageId);
         return ResponseEntity.noContent().build();
     }
 

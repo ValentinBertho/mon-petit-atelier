@@ -80,6 +80,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 String email = (String) request.getAttribute("_sse_email");
                 if (email != null) {
                     UserDetails userDetails = userDetailsService.loadUserByUsername(email);
+                    if (!userDetails.isEnabled()) {
+                        filterChain.doFilter(request, response);
+                        return;
+                    }
                     UsernamePasswordAuthenticationToken authentication =
                             new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
                     authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
@@ -94,6 +98,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 String email = jwtTokenProvider.getUsernameFromToken(jwt);
 
                 UserDetails userDetails = userDetailsService.loadUserByUsername(email);
+
+                // Compte désactivé (ex-salarié, compte suspendu) ou jeton antérieur au dernier
+                // changement de mot de passe : la requête reste anonyme, la route répond 401.
+                if (!isStillValidFor(userDetails, jwt)) {
+                    filterChain.doFilter(request, response);
+                    return;
+                }
 
                 // Session « voir en tant que » : le jeton porte l'admin réel dans le claim "act".
                 // On authentifie bien l'utilisateur cible (avec SES droits), mais on marque le
@@ -121,6 +132,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    private boolean isStillValidFor(UserDetails userDetails, String jwt) {
+        if (!userDetails.isEnabled()) return false;
+        if (userDetails instanceof UserPrincipal principal) {
+            return principal.acceptsTokenIssuedAt(jwtTokenProvider.getIssuedAtFromToken(jwt));
+        }
+        return true;
     }
 
     @Override

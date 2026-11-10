@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -100,6 +101,18 @@ public class GlobalExceptionHandler {
             AccessDeniedException ex, WebRequest request) {
         log.warn("[ACCESS_DENIED] {} | path={}", ex.getMessage(), extractPath(request));
         return error(HttpStatus.FORBIDDEN, ex.getMessage(), request);
+    }
+
+    /**
+     * Échec d'authentification (mot de passe faux, compte inconnu ou désactivé). Le même message
+     * pour tous les cas : distinguer un compte désactivé révélerait qu'il existe. Ces exceptions
+     * tombaient auparavant dans le gestionnaire générique et répondaient 500.
+     */
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<Map<String, Object>> handleAuthenticationException(
+            AuthenticationException ex, WebRequest request) {
+        log.warn("[AUTH_FAILED] {} | path={}", ex.getClass().getSimpleName(), extractPath(request));
+        return error(HttpStatus.UNAUTHORIZED, "Email ou mot de passe incorrect", request);
     }
 
     @ExceptionHandler(Exception.class)

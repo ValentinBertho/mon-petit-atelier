@@ -18,5 +18,7 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     List<User> findByGarageIdAndRole(UUID garageId, UserRole role);
 
+    Optional<User> findByIdAndGarageIdAndRole(UUID id, UUID garageId, UserRole role);
+
     List<User> findByGarageId(UUID garageId);
 }

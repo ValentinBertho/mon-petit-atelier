@@ -162,7 +162,9 @@ public class InspectionReportService {
             if (!item.getCatalogItemIds().isEmpty()) {
                 // One quote line per linked catalog item
                 for (UUID catId : item.getCatalogItemIds()) {
-                    WorkshopCatalogItem catalogItem = catalogItemRepository.findById(catId).orElse(null);
+                    // Seuls les articles du catalogue de cet atelier : un id d'un autre atelier n'apporte ni
+                    // prix ni libellé au devis.
+                    WorkshopCatalogItem catalogItem = catalogItemRepository.findByIdAndGarageId(catId, garageId).orElse(null);
                     BigDecimal unitPrice = BigDecimal.ZERO;
                     BigDecimal tva = defaultTva;
                     String lineType = "OTHER";
@@ -257,9 +259,10 @@ public class InspectionReportService {
     }
 
     private InspectionReportItemResponse toItemResponse(InspectionReportItem item) {
+        UUID garageId = item.getReport().getRepairOrder().getGarage().getId();
         List<CatalogItemRef> catalogItems = item.getCatalogItemIds().stream()
                 .map(id -> {
-                    WorkshopCatalogItem cat = catalogItemRepository.findById(id).orElse(null);
+                    WorkshopCatalogItem cat = catalogItemRepository.findByIdAndGarageId(id, garageId).orElse(null);
                     return CatalogItemRef.builder()
                             .id(id)
                             .name(cat != null ? cat.getName() : "Article supprimé")

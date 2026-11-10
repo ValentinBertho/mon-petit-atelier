@@ -36,7 +36,7 @@
           @if (quote.repairOrderId) {
             <a [routerLink]="['/repair-orders', quote.repairOrderId]" class="doc-pill">OR {{ quote.repairOrderNumber }}</a>
           }
-          @if (quote.linkedInvoiceId) {
+          @if (quote.linkedInvoiceId && isOwner) {
             <a [routerLink]="['/invoices', quote.linkedInvoiceId]" class="doc-pill">Facture {{ quote.linkedInvoiceNumber }}</a>
           }
         </div>

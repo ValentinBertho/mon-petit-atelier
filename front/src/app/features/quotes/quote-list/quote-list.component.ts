@@ -23,6 +23,8 @@ interface StatusTab {
 export class QuoteListComponent implements OnInit, OnDestroy {
   private quoteService = inject(QuoteService);
   private authService = inject(AuthService);
+  /** Conversion en facture réservée au propriétaire. */
+  readonly isOwner = this.authService.isGarageOwner();
   private toastService = inject(ToastService);
   private router = inject(Router);
 

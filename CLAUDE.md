@@ -186,10 +186,10 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.65.0 / frontend 1.65.0)
+### État actuel (novembre 2026 — v0.66.0 / frontend 1.66.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- Migrations Liquibase appliquées (001 → 058, le 047 est volontairement absent)
+- Migrations Liquibase appliquées (001 → 059, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 - **Préparation bêta ouverte** : vagues 0 et 1 livrées, plus les correctifs bloquants issus de
   l'audit produit (`docs/08-AUDIT-PRODUIT-UX-METIER.md`). Reste à traiter avant ouverture :
@@ -198,6 +198,49 @@ mon-petit-atelier/
   référence pièce, révision de devis, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Lot 1 de l'audit pré-production : failles d'autorisation fermées (v0.66.0 / frontend 1.66.0)** :
+  - BLOQUANT : **les comptes désactivés se connectaient toujours.** `UserPrincipal.isEnabled()`
+    renvoyait `true` en dur : désactiver un mécanicien parti ou un compte depuis l'admin n'avait
+    aucun effet (connexion 200). Le principal reflète désormais `users.enabled`, le filtre JWT
+    ignore le jeton d'un compte désactivé et `/auth/refresh` refuse de le prolonger
+  - SEC : **un changement de mot de passe ferme les sessions ouvertes.** Colonne
+    `users.credentials_changed_at` (migration 059), datée par `User.setPassword` sur un compte
+    existant (la création ne révoque rien). Tout jeton dont le `iat` précède cette date est refusé,
+    à la seconde près (le `iat` d'un JWT est tronqué à la seconde)
+  - SEC : les échecs d'authentification (`AuthenticationException`) répondent **401** avec un
+    message unique, au lieu de tomber dans le gestionnaire générique en 500. Le message ne distingue
+    pas un compte désactivé, pour ne pas révéler qu'il existe
+  - BLOQUANT : **n'importe quel utilisateur d'atelier pouvait désactiver ou supprimer n'importe quel
+    compte de la plateforme** — son patron, le propriétaire d'un autre atelier, un ADMIN — via
+    `MechanicController`, qui chargeait par `findById`. Chargement par
+    `findByIdAndGarageIdAndRole(id, garageId, MECHANIC)`, et création / désactivation / suppression
+    réservées au propriétaire
+  - BLOQUANT : **un atelier pouvait supprimer les horaires d'un concurrent.** Les identifiants
+    d'horaires sont publiés par `GET /public/garages/{slug}` ; `AvailabilityService` et
+    `ClosureDayService` chargeaient par `findById`. Tout passe par `findByIdAndGarageId`. Même
+    correctif pour la prestation d'une réservation (`getServiceById(serviceId, garageId)`, et un
+    créneau réservé chez A ne peut plus être confirmé sur la page de B) et pour les articles de
+    catalogue lus par `InspectionReportService`
+  - SEC : **le mécanicien avait les droits du patron.** `GarageAccessValidator.hasAccess` ne
+    regarde que l'atelier. Nouvelle expression `GarageAccessValidator.OWNER_OF_GARAGE`
+    (`hasAnyRole('GARAGE_OWNER','ADMIN')` + `hasAccess`) sur : tout `InvoiceController` (lecture
+    comprise), factures d'un client, récap caisse, horaires et fermetures, automatisations,
+    templates d'OR, gestion des mécaniciens, fiche atelier, prestations, modèle d'inspection, fin
+    d'onboarding. La recherche globale n'inclut plus les factures pour un mécanicien
+  - FRONT : pour le mécanicien, l'entrée « Factures », la tuile « Factures impayées », l'onglet
+    Factures de la fiche client, le récap caisse, « Générer la facture » sur l'OR et « Convertir »
+    sur le devis sont masqués ; `/invoices` et `/settings` passent derrière `garageOwnerGuard`.
+    `AuthService.isGarageOwner()` centralise le test
+  - TESTS : `CrossGarageWriteIsolationTest` (5, base H2) — horaires, fermetures, prestation et
+    mécanicien d'un autre atelier hors d'atteinte, l'atelier propriétaire y accède bien.
+    `OwnerOnlyEndpointGuardTest` (21) — chaque route réservée au propriétaire porte le contrôle de
+    rôle, et toute route de `InvoiceController`. `AccountRevocationTest` (7). 323 → 356 tests
+    backend. Vérifié de bout en bout sur PostgreSQL 16 avec les comptes du seed : les attaques de
+    l'audit répondent 403/404/401, le travail normal du mécanicien (OR, RDV) reste en 200
+  - CONNU, NON CORRIGÉ : `GET /dashboard` renvoie encore `overdueAmount` au mécanicien (tuile
+    masquée côté front) et l'historique du véhicule liste les factures. La fiche client partagée
+    entre ateliers est traitée au lot 2
 
 - **Installation de Trivy fiabilisée dans la CI nocturne (v0.65.0 / frontend 1.65.0)** :
   - CI : le run #55 a échoué à « Installation de Trivy » (curl, code 6 : hôte non résolu) sans
@@ -973,4 +1016,4 @@ _(à compléter au fil des sessions)_
 
 ---
 
-*Dernière mise à jour : octobre 2026*
+*Dernière mise à jour : novembre 2026*

@@ -9,6 +9,7 @@ import com.monpetitatelier.entity.VerificationToken;
 import com.monpetitatelier.entity.enums.UserRole;
 import com.monpetitatelier.repository.ClientRepository;
 import com.monpetitatelier.security.JwtTokenProvider;
+import com.monpetitatelier.security.UserPrincipal;
 import com.monpetitatelier.entity.enums.GarageModule;
 import com.monpetitatelier.service.AuditLogService;
 import com.monpetitatelier.service.AuthService;
@@ -390,6 +391,14 @@ public class AuthController {
 
         String email = jwtTokenProvider.getUsernameFromToken(refreshToken);
         UserDetails userDetails = userDetailsService.loadUserByUsername(email);
+        // Un compte désactivé, ou un refresh token émis avant le dernier changement de mot de
+        // passe, ne doit pas pouvoir prolonger sa session de sept jours.
+        if (!userDetails.isEnabled()
+                || (userDetails instanceof UserPrincipal principal
+                    && !principal.acceptsTokenIssuedAt(jwtTokenProvider.getIssuedAtFromToken(refreshToken)))) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("error", "Session expirée"));
+        }
 
         String newToken = jwtTokenProvider.generateToken(userDetails);
         String newRefreshToken = jwtTokenProvider.generateRefreshToken(userDetails);

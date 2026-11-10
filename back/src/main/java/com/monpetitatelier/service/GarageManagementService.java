@@ -165,8 +165,9 @@ public class GarageManagementService {
         garageServiceRepository.delete(service);
     }
 
-    public GarageService getServiceById(UUID serviceId) {
-        return garageServiceRepository.findById(serviceId)
+    /** Prestation de cet atelier uniquement : un identifiant d'un autre atelier répond 404. */
+    public GarageService getServiceById(UUID serviceId, UUID garageId) {
+        return garageServiceRepository.findByIdAndGarageId(serviceId, garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("GarageService", "id", serviceId));
     }
 
