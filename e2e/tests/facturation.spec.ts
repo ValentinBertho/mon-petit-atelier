@@ -1,9 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { OWNER, apiAs, login, unique } from './helpers';
+import { OWNER, apiAs, ensureMediator, login, unique } from './helpers';
 
 test.describe('Gérant : du client à la facture émise', () => {
   test('crée un client, lui facture une prestation, émet la facture et télécharge le PDF', async ({ page }) => {
     const lastName = `Bout${unique()}`;
+    const owner = await apiAs(OWNER);
+    await ensureMediator(owner.api, owner.garageId);
+    await owner.api.dispose();
     await login(page, OWNER);
 
     // Client
@@ -39,10 +42,6 @@ test.describe('Gérant : du client à la facture émise', () => {
 
     // Émission : numéro attribué, statut émis
     await page.getByRole('button', { name: /Émettre la facture/ }).first().click();
-    const confirm = page.getByRole('button', { name: /Confirmer|Émettre|Oui/ }).filter({ visible: true });
-    if (await confirm.count()) {
-      await confirm.last().click();
-    }
     await expect(page.getByText(/FA-\d{6}-\d{4}/).first()).toBeVisible();
 
     // PDF : on le récupère par l'API, comme le fait le bouton, et on vérifie que c'est bien un PDF

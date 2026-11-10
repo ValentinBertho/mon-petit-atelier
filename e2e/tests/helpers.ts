@@ -58,3 +58,16 @@ export async function waitForEmail(to: string, subject: RegExp, timeoutMs = 20_0
   }
   throw new Error(`Aucun e-mail « ${subject} » reçu par ${to}`);
 }
+
+/**
+ * Un atelier ne peut émettre de facture sans médiateur de la consommation (art. L616-1).
+ * Le seed n'en renseigne pas : on le saisit comme le ferait le gérant dans Paramètres > Médiateur.
+ */
+export async function ensureMediator(api: APIRequestContext, garageId: string): Promise<void> {
+  const garage = await (await api.get(`garages/${garageId}`)).json();
+  if (garage.mediatorName) return;
+  const response = await api.put(`garages/${garageId}`, {
+    data: { ...garage, mediatorName: 'CM2C', mediatorUrl: 'https://www.cm2c.net' },
+  });
+  expect(response.ok(), 'saisie du médiateur').toBeTruthy();
+}
