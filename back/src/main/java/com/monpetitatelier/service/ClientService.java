@@ -1,5 +1,6 @@
 package com.monpetitatelier.service;
 
+import com.monpetitatelier.util.LogMask;
 import com.monpetitatelier.entity.Client;
 import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.User;
@@ -42,7 +43,7 @@ public class ClientService {
     @Transactional
     public ClientCreationResult createClient(UUID garageId, Client client) {
 
-        log.info("Client creation for {}", client.getEmail());
+        log.info("Client creation for {}", LogMask.email(client.getEmail()));
 
         Garage garage = garageRepository.findById(garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
@@ -97,7 +98,7 @@ public class ClientService {
         client.setUser(savedUser);
         clientRepository.save(client);
 
-        log.info("[CLIENT] Client created {}", client.getEmail());
+        log.info("[CLIENT] Client created {}", LogMask.email(client.getEmail()));
 
         try {
             Garage garage = client.getGarages().stream().findFirst().orElse(null);
@@ -106,7 +107,7 @@ public class ClientService {
                     MagicLinkType.WELCOME, client.getId(), client, garage, 48);
             emailService.sendClientWelcomeEmail(client.getEmail(), client.getFirstName(), garageName, magicLinkUrl);
         } catch (Exception ex) {
-            log.error("[CLIENT] Failed to send welcome email for {}", client.getEmail(), ex);
+            log.error("[CLIENT] Failed to send welcome email for {}", LogMask.email(client.getEmail()), ex);
         }
         return false;
     }

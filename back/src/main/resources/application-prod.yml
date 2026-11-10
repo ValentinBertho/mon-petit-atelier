@@ -35,6 +35,9 @@ app:
   frontend:
     url: ${FRONTEND_URL}
   mail:
+    # Le corps des e-mails non envoyés (clé Resend absente) contient des liens magiques :
+    # jamais dans les journaux de production.
+    log-content: false
     enabled: ${MAIL_ENABLED:true}
     provider: ${MAIL_PROVIDER:resend}
     resend-api-key: ${RESEND_API_KEY:}

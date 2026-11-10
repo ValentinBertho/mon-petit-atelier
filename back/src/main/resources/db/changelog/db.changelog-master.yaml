@@ -149,3 +149,6 @@ databaseChangeLog:
 
   - include:
       file: db/changelog/changes/060-split-shared-client-records.yaml
+
+  - include:
+      file: db/changelog/changes/061-user-login-lockout.yaml

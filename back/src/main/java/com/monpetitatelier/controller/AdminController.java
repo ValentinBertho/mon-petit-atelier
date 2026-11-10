@@ -1,5 +1,6 @@
 package com.monpetitatelier.controller;
 
+import com.monpetitatelier.util.LogMask;
 import com.monpetitatelier.dto.request.CreateGarageRequest;
 import com.monpetitatelier.entity.AuditLog;
 import com.monpetitatelier.entity.EmailQueue;
@@ -524,7 +525,7 @@ public class AdminController {
                 firstConnectionEmailSent = true;
             } catch (Exception e) {
                 firstConnectionEmailSent = false;
-                log.warn("[ADMIN] Email de première connexion non envoyé pour {}: {}", ownerUser.getEmail(), e.getMessage());
+                log.warn("[ADMIN] Email de première connexion non envoyé pour {}: {}", LogMask.email(ownerUser.getEmail()), e.getMessage());
             }
         }
 

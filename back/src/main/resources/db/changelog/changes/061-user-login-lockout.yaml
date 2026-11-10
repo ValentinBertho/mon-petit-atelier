@@ -1,0 +1,28 @@
+databaseChangeLog:
+  - changeSet:
+      id: 061-add-user-login-lockout
+      author: claude
+      comment: >-
+        Verrouillage temporaire après plusieurs mots de passe faux consécutifs. Le limiteur de
+        débit compte par adresse IP : un attaquant qui change d'adresse pouvait essayer des mots
+        de passe sur un même compte sans limite.
+      changes:
+        - addColumn:
+            tableName: users
+            columns:
+              - column:
+                  name: failed_login_attempts
+                  type: INT
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: locked_until
+                  type: TIMESTAMP
+      rollback:
+        - dropColumn:
+            tableName: users
+            columnName: locked_until
+        - dropColumn:
+            tableName: users
+            columnName: failed_login_attempts

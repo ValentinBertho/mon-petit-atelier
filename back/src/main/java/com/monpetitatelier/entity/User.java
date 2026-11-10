@@ -49,6 +49,14 @@ public class User extends BaseEntity {
     @Column(name = "credentials_changed_at")
     private LocalDateTime credentialsChangedAt;
 
+    /** Mots de passe faux consécutifs depuis la dernière connexion réussie ou le dernier verrouillage. */
+    @Column(name = "failed_login_attempts", nullable = false)
+    private int failedLoginAttempts;
+
+    /** Connexion par mot de passe refusée jusqu'à cet instant ({@code null} : compte non verrouillé). */
+    @Column(name = "locked_until")
+    private LocalDateTime lockedUntil;
+
     /**
      * Toute modification du mot de passe d'un compte existant date le changement. Le builder et
      * le chargement Hibernate (accès par champ) ne passent pas par ici : la création d'un compte

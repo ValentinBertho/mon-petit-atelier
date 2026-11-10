@@ -1,5 +1,6 @@
 package com.monpetitatelier.controller;
 
+import com.monpetitatelier.util.LogMask;
 import com.monpetitatelier.dto.request.ConfirmBookingRequest;
 import com.monpetitatelier.dto.request.HoldSlotRequest;
 import com.monpetitatelier.dto.request.ResendOtpRequest;
@@ -213,7 +214,7 @@ public class PublicController {
     public ResponseEntity<AppointmentResponse> confirmBooking(@PathVariable String slug,
                                                                @Valid @RequestBody ConfirmBookingRequest request) {
         Garage garage = resolveBookableGarage(slug);
-        log.info("[RDV] Confirmation réservation → garage={} session={}", garage.getId(), request.getSessionToken());
+        log.info("[RDV] Confirmation réservation → garage={}", garage.getId());
 
         // Verify OTP and mark reservation as confirmed
         SlotReservation reservation = slotReservationService.confirmReservation(
@@ -394,7 +395,7 @@ public class PublicController {
                         garage.getName(), formattedDate,
                         appointment.getService() != null ? appointment.getService().getName() : "Service");
             } catch (Exception ex) {
-                log.warn("Failed to send confirmation email for {}", client.getEmail(), ex);
+                log.warn("Failed to send confirmation email for {}", LogMask.email(client.getEmail()), ex);
             }
             sendSmsConfirmationIfEnabled(client, appointment, garage);
             return;
@@ -418,7 +419,7 @@ public class PublicController {
         try {
             authService.sendFirstConnectionEmail(savedUser);
         } catch (Exception ex) {
-            log.warn("Failed to send first-connection email for user {}", savedUser.getEmail(), ex);
+            log.warn("Failed to send first-connection email for user {}", LogMask.email(savedUser.getEmail()), ex);
         }
 
         try {
@@ -428,7 +429,7 @@ public class PublicController {
                     garage.getName(), formattedDate,
                     appointment.getService() != null ? appointment.getService().getName() : "Service");
         } catch (Exception ex) {
-            log.warn("Failed to send appointment confirmation email for {}", client.getEmail(), ex);
+            log.warn("Failed to send appointment confirmation email for {}", LogMask.email(client.getEmail()), ex);
         }
 
         sendSmsConfirmationIfEnabled(client, appointment, garage);
@@ -471,7 +472,7 @@ public class PublicController {
                    ? " — " + request.getSubject() : "");
 
         emailService.sendEmail(garage.getEmail(), subject, html);
-        log.info("[CONTACT] Message reçu pour garage={} de={}", garage.getId(), request.getEmail());
+        log.info("[CONTACT] Message reçu pour garage={} de={}", garage.getId(), LogMask.email(request.getEmail()));
         return ResponseEntity.ok().build();
     }
 

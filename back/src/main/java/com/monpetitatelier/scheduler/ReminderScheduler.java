@@ -1,5 +1,6 @@
 package com.monpetitatelier.scheduler;
 
+import com.monpetitatelier.util.LogMask;
 import com.monpetitatelier.entity.*;
 import com.monpetitatelier.entity.enums.EmailQueueStatus;
 import com.monpetitatelier.entity.enums.InvoiceStatus;
@@ -340,7 +341,7 @@ public class ReminderScheduler {
                         garage.getName(),
                         ca, pendingQuotes, upcomingCt, inactiveVehicles);
 
-                log.info("Weekly health report sent to {} for garage={}", owner.getEmail(), garage.getId());
+                log.info("Weekly health report sent to {} for garage={}", LogMask.email(owner.getEmail()), garage.getId());
             } catch (Exception e) {
                 log.error("Failed weekly health report for garage={}", garage.getId(), e);
             }
@@ -386,7 +387,7 @@ public class ReminderScheduler {
      */
     private void deadLetter(EmailQueue entry, String error) {
         log.warn("[EMAIL][DLQ] Email abandonné après {} tentative(s) → FAILED. dest={} sujet=\"{}\" garage={} erreur={}",
-                entry.getAttempts(), entry.getRecipient(), entry.getSubject(),
+                entry.getAttempts(), LogMask.email(entry.getRecipient()), entry.getSubject(),
                 entry.getGarageId(), error);
     }
 

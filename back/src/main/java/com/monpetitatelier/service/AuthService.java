@@ -1,5 +1,6 @@
 package com.monpetitatelier.service;
 
+import com.monpetitatelier.util.LogMask;
 import com.monpetitatelier.dto.response.AuthResponse;
 import com.monpetitatelier.entity.Client;
 import com.monpetitatelier.entity.User;
@@ -14,6 +15,7 @@ import com.monpetitatelier.security.UserPrincipal;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -41,6 +43,7 @@ public class AuthService {
     private final JwtTokenProvider jwtTokenProvider;
     private final VerificationTokenService verificationTokenService;
     private final EmailService emailService;
+    private final LoginAttemptService loginAttemptService;
 
     @Transactional
     public User register(String email, String password, String firstName, String lastName, String phone, UserRole role) {
@@ -59,14 +62,22 @@ public class AuthService {
                 .build();
 
         User saved = userRepository.save(user);
-        log.info("[AUTH] Inscription → {} rôle={}", email, role);
+        log.info("[AUTH] Inscription → {} rôle={}", LogMask.email(email), role);
         return saved;
     }
 
     public Map<String, String> login(String email, String password) {
-        Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(email, password)
-        );
+        loginAttemptService.assertNotLocked(email);
+        Authentication authentication;
+        try {
+            authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(email, password)
+            );
+        } catch (BadCredentialsException e) {
+            loginAttemptService.recordFailure(email);
+            throw e;
+        }
+        loginAttemptService.recordSuccess(email);
 
         UserPrincipal userPrincipal = (UserPrincipal) authentication.getPrincipal();
 
@@ -77,7 +88,7 @@ public class AuthService {
         tokens.put("token", token);
         tokens.put("refreshToken", refreshToken);
 
-        log.info("[AUTH] Connexion → {}", email);
+        log.info("[AUTH] Connexion → {}", LogMask.email(email));
         return tokens;
     }
 
@@ -134,7 +145,7 @@ public class AuthService {
     @Transactional
     public void sendFirstConnectionEmail(User user) {
 
-        log.info("Send first-connection email for user {}", user.getEmail());
+        log.info("Send first-connection email for user {}", LogMask.email(user.getEmail()));
 
         if (user == null) {
             throw new IllegalArgumentException("User is required");
@@ -172,7 +183,7 @@ public class AuthService {
         User user = token.getUser();
         user.setPassword(passwordEncoder.encode(newPassword));
         userRepository.save(user);
-        log.info("[AUTH] Mot de passe réinitialisé → {}", user.getEmail());
+        log.info("[AUTH] Mot de passe réinitialisé → {}", LogMask.email(user.getEmail()));
 
         // Mark token as used
         verificationTokenService.markTokenAsUsed(token);

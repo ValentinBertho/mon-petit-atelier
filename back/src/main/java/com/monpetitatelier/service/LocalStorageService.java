@@ -4,6 +4,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
+import com.monpetitatelier.util.ImageFormat;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -28,13 +29,8 @@ public class LocalStorageService implements StorageService {
     private String uploadBaseUrl;
 
     @Override
-    public String store(MultipartFile file) throws IOException {
-        String originalFilename = file.getOriginalFilename();
-        String extension = (originalFilename != null && originalFilename.contains("."))
-                ? originalFilename.substring(originalFilename.lastIndexOf('.'))
-                : ".jpg";
-
-        String filename = UUID.randomUUID() + extension;
+    public String store(MultipartFile file, ImageFormat format) throws IOException {
+        String filename = UUID.randomUUID() + format.extension();
         Path uploadPath = Paths.get(uploadDir).toAbsolutePath();
         Files.createDirectories(uploadPath);
         Files.copy(file.getInputStream(), uploadPath.resolve(filename));

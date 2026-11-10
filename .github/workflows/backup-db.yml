@@ -1,64 +1,273 @@
-name: Database Backup
+name: Sauvegardes
+
+# Sauvegarde quotidienne de la base et des fichiers envoyés (photos d'inspection, logos), et
+# test de restauration mensuel.
+#
+# Ce que l'ancienne version ne faisait pas :
+#   - `pg_dump | gzip` sans `pipefail` : un pg_dump en échec (mot de passe changé, version du
+#     serveur plus récente que le client) produisait une archive gzip valide et vide, envoyée
+#     comme une sauvegarde réussie, puis le nettoyage effaçait les vraies sauvegardes de plus de
+#     30 jours. Le run restait vert ;
+#   - archives en clair dans le bucket : VIN, plaques et IBAN sont chiffrés en base, mais noms,
+#     e-mails, téléphones, adresses et notes internes ne le sont pas ;
+#   - photos et logos jamais sauvegardés ;
+#   - aucune restauration jamais tentée : rien ne prouvait qu'une archive était exploitable.
+#
+# Secrets requis :
+#   DATABASE_URL                                   base de production (URL libpq postgresql://…)
+#   B2_KEY_ID, B2_APPLICATION_KEY, B2_BUCKET, B2_ENDPOINT   destination des sauvegardes
+#   BACKUP_PASSPHRASE                              phrase de chiffrement (gpg, AES-256). À conserver
+#                                                  AUSSI hors de GitHub : sans elle, aucune archive
+#                                                  ne se relit
+# Secrets requis si STORAGE_TYPE=s3 en production (fichiers envoyés) :
+#   S3_ENDPOINT, S3_BUCKET, S3_ACCESS_KEY, S3_SECRET_KEY
+#
+# Tout échec ouvre (ou complète) une issue « Sauvegarde en échec », qui notifie le dépôt.
 
 on:
   schedule:
-    - cron: '0 3 * * *' # Chaque jour à 3h UTC (4h en France heure d'hiver, 5h en été)
-  workflow_dispatch: # Permet de lancer manuellement depuis GitHub Actions
+    # Minute décalée : les crons en « minute 0 » partent avec des heures de retard (cf. nocturne.yml).
+    - cron: '17 2 * * *'   # sauvegarde, chaque jour à 02:17 UTC
+    - cron: '43 4 1 * *'   # test de restauration, le 1er de chaque mois
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Que lancer"
+        type: choice
+        options: [sauvegarde, restauration]
+        default: sauvegarde
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sauvegardes
+  cancel-in-progress: false
+
+defaults:
+  run:
+    # `shell: bash` explicite : GitHub lance alors bash avec `-eo pipefail`. Sans lui, une
+    # commande en échec au milieu d'un tube passe inaperçue.
+    shell: bash
+
+env:
+  PG_MAJOR: '17'   # pg_dump 17 sauvegarde tout serveur jusqu'à la 17 ; au-delà il échoue, et le run avec
+  AWS_ACCESS_KEY_ID: ${{ secrets.B2_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+  B2_BUCKET: ${{ secrets.B2_BUCKET }}
+  B2_ENDPOINT: https://${{ secrets.B2_ENDPOINT }}
+  RETENTION_DAYS: '30'
 
 jobs:
-  backup:
+  sauvegarde:
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '17 2 * * *')
+      || (github.event_name == 'workflow_dispatch' && inputs.action == 'sauvegarde')
     runs-on: ubuntu-latest
-
+    timeout-minutes: 45
     steps:
-      - name: Install PostgreSQL client
+      - uses: actions/checkout@v4
+
+      - name: Contrôle des secrets
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y postgresql-client
+          missing=()
+          for name in DATABASE_URL BACKUP_PASSPHRASE AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY B2_BUCKET; do
+            [[ -n "${!name}" ]] || missing+=("$name")
+          done
+          if (( ${#missing[@]} )); then
+            echo "::error::Secrets manquants : ${missing[*]}"
+            exit 1
+          fi
 
-      - name: Install AWS CLI
-        run: pip install awscli --quiet
+      - name: Installation du client PostgreSQL ${{ env.PG_MAJOR }}
+        run: .github/scripts/installer-client-postgres.sh "$PG_MAJOR"
 
-      - name: Dump database
+      - name: Sauvegarde de la base
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
-          FILENAME="backup-$(date +%Y-%m-%d).sql.gz"
-          pg_dump "$DATABASE_URL" | gzip > "$FILENAME"
-          echo "FILENAME=$FILENAME" >> $GITHUB_ENV
-          echo "Backup créé : $FILENAME ($(du -sh $FILENAME | cut -f1))"
+          STAMP=$(date -u +%Y-%m-%d)
+          DUMP="base-$STAMP.dump"
+          # Format custom : compressé, et relu par pg_restore pour le contrôle ci-dessous.
+          pg_dump --format=custom --no-owner --no-privileges --dbname="$DATABASE_URL" --file="$DUMP"
 
-      - name: Upload to Backblaze B2
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.B2_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.B2_APPLICATION_KEY }}
-        run: |
-          aws s3 cp "$FILENAME" \
-            "s3://${{ secrets.B2_BUCKET }}/daily/$FILENAME" \
-            --endpoint-url "https://${{ secrets.B2_ENDPOINT }}"
-          echo "Upload terminé : s3://${{ secrets.B2_BUCKET }}/daily/$FILENAME"
-
-      - name: Delete backups older than 30 days
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.B2_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.B2_APPLICATION_KEY }}
-        run: |
-          CUTOFF=$(date -d '30 days ago' +%Y-%m-%d)
-          echo "Suppression des backups antérieurs au $CUTOFF..."
-
-          aws s3 ls "s3://${{ secrets.B2_BUCKET }}/daily/" \
-            --endpoint-url "https://${{ secrets.B2_ENDPOINT }}" | \
-          awk '{print $4}' | while read FILE; do
-            FILEDATE=$(echo "$FILE" | grep -oP '\d{4}-\d{2}-\d{2}' || true)
-            if [[ -n "$FILEDATE" && "$FILEDATE" < "$CUTOFF" ]]; then
-              echo "Suppression de $FILE"
-              aws s3 rm "s3://${{ secrets.B2_BUCKET }}/daily/$FILE" \
-                --endpoint-url "https://${{ secrets.B2_ENDPOINT }}"
+          # Une archive qui ne contient pas les tables métier n'est pas une sauvegarde.
+          pg_restore --list "$DUMP" > contenu.txt
+          for table in users garages clients invoices databasechangelog; do
+            if ! grep -qE "TABLE DATA public $table( |$)" contenu.txt; then
+              echo "::error::La table $table est absente de l'archive"
+              exit 1
             fi
           done
-          echo "Nettoyage terminé."
+          echo "STAMP=$STAMP" >> "$GITHUB_ENV"
+          echo "DUMP=$DUMP" >> "$GITHUB_ENV"
+          echo "Archive : $(du -h "$DUMP" | cut -f1), $(grep -c 'TABLE DATA' contenu.txt) tables"
 
-      - name: Summary
+      - name: Sauvegarde des fichiers envoyés (photos, logos)
+        env:
+          S3_ENDPOINT: ${{ secrets.S3_ENDPOINT }}
+          S3_BUCKET: ${{ secrets.S3_BUCKET }}
+          S3_ACCESS_KEY: ${{ secrets.S3_ACCESS_KEY }}
+          S3_SECRET_KEY: ${{ secrets.S3_SECRET_KEY }}
         run: |
-          echo "✅ Backup du $(date +%Y-%m-%d) terminé avec succès"
-          echo "📦 Fichier : $FILENAME"
-          echo "☁️  Destination : s3://${{ secrets.B2_BUCKET }}/daily/"
+          mkdir -p fichiers
+          if [[ -z "$S3_BUCKET" ]]; then
+            # Stockage local (volume Docker) : inaccessible depuis GitHub. La sauvegarde de la base
+            # continue, mais le manque doit se voir à chaque run.
+            echo "::warning::Fichiers envoyés NON sauvegardés : secrets S3_* absents (STORAGE_TYPE=local ?)"
+            echo "FILES_ARCHIVE=" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          AWS_ACCESS_KEY_ID="$S3_ACCESS_KEY" AWS_SECRET_ACCESS_KEY="$S3_SECRET_KEY" \
+            aws s3 sync "s3://$S3_BUCKET" fichiers --endpoint-url "$S3_ENDPOINT" --only-show-errors
+          FILES="fichiers-$STAMP.tar.gz"
+          tar -czf "$FILES" -C fichiers .
+          echo "FILES_ARCHIVE=$FILES" >> "$GITHUB_ENV"
+          echo "Fichiers : $(find fichiers -type f | wc -l) ($(du -sh fichiers | cut -f1))"
+
+      - name: Chiffrement
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          for file in "$DUMP" $FILES_ARCHIVE; do
+            gpg --batch --yes --pinentry-mode loopback --symmetric --cipher-algo AES256 \
+                --passphrase-fd 3 --output "$file.gpg" "$file" 3<<<"$BACKUP_PASSPHRASE"
+            rm -f "$file"
+          done
+          ls -lh ./*.gpg
+
+      - name: Envoi vers Backblaze B2
+        run: |
+          for file in ./*.gpg; do
+            aws s3 cp "$file" "s3://$B2_BUCKET/daily/$(basename "$file")" \
+              --endpoint-url "$B2_ENDPOINT" --only-show-errors
+          done
+          # Relecture : l'archive de la base doit être là, à la bonne taille.
+          expected=$(stat -c %s "$DUMP.gpg")
+          actual=$(aws s3api head-object --bucket "$B2_BUCKET" --key "daily/$DUMP.gpg" \
+                     --endpoint-url "$B2_ENDPOINT" --query ContentLength --output text)
+          if [[ "$expected" != "$actual" ]]; then
+            echo "::error::Taille envoyée ($actual) ≠ taille locale ($expected)"
+            exit 1
+          fi
+
+      - name: Suppression des sauvegardes de plus de ${{ env.RETENTION_DAYS }} jours
+        # N'arrive qu'après une sauvegarde vérifiée et envoyée : un run en échec n'efface rien.
+        run: |
+          CUTOFF=$(date -u -d "$RETENTION_DAYS days ago" +%Y-%m-%d)
+          aws s3 ls "s3://$B2_BUCKET/daily/" --endpoint-url "$B2_ENDPOINT" | awk '{print $4}' |
+          while read -r FILE; do
+            FILEDATE=$(grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' <<<"$FILE" || true)
+            if [[ -n "$FILEDATE" && "$FILEDATE" < "$CUTOFF" ]]; then
+              echo "Suppression de $FILE"
+              aws s3 rm "s3://$B2_BUCKET/daily/$FILE" --endpoint-url "$B2_ENDPOINT" --only-show-errors
+            fi
+          done
+
+      - name: Bilan
+        run: |
+          {
+            echo "### Sauvegarde du $STAMP"
+            echo "- Base : \`daily/$DUMP.gpg\` ($(du -h "$DUMP.gpg" | cut -f1))"
+            if [[ -n "$FILES_ARCHIVE" ]]; then
+              echo "- Fichiers envoyés : \`daily/$FILES_ARCHIVE.gpg\`"
+            else
+              echo "- ⚠️ Fichiers envoyés non sauvegardés (secrets S3_* absents)"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  restauration:
+    # Une sauvegarde n'existe que si elle se restaure. Chaque mois, la plus récente est
+    # téléchargée, déchiffrée et chargée dans un PostgreSQL vierge, puis interrogée.
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '43 4 1 * *')
+      || (github.event_name == 'workflow_dispatch' && inputs.action == 'restauration')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installation du client PostgreSQL ${{ env.PG_MAJOR }}
+        run: .github/scripts/installer-client-postgres.sh "$PG_MAJOR"
+
+      - name: Base vierge
+        run: |
+          docker run -d --name restauration -e POSTGRES_PASSWORD=restauration -p 5432:5432 \
+            "postgres:${PG_MAJOR}-alpine"
+          for _ in $(seq 1 30); do
+            pg_isready -h localhost -U postgres -q && exit 0
+            sleep 2
+          done
+          echo "::error::PostgreSQL n'a pas démarré"
+          exit 1
+
+      - name: Téléchargement de la dernière sauvegarde
+        run: |
+          LATEST=$(aws s3 ls "s3://$B2_BUCKET/daily/" --endpoint-url "$B2_ENDPOINT" |
+                   awk '{print $4}' | grep -E '^base-[0-9-]+\.dump\.gpg$' | sort | tail -1)
+          if [[ -z "$LATEST" ]]; then
+            echo "::error::Aucune sauvegarde de la base dans le bucket"
+            exit 1
+          fi
+          AGE_DAYS=$(( ( $(date -u +%s) - $(date -u -d "$(grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' <<<"$LATEST")" +%s) ) / 86400 ))
+          if (( AGE_DAYS > 2 )); then
+            echo "::error::La sauvegarde la plus récente ($LATEST) date de $AGE_DAYS jours"
+            exit 1
+          fi
+          aws s3 cp "s3://$B2_BUCKET/daily/$LATEST" . --endpoint-url "$B2_ENDPOINT" --only-show-errors
+          echo "LATEST=$LATEST" >> "$GITHUB_ENV"
+
+      - name: Déchiffrement et restauration
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          PGPASSWORD: restauration
+        run: |
+          gpg --batch --yes --pinentry-mode loopback --decrypt --passphrase-fd 3 \
+              --output base.dump "$LATEST" 3<<<"$BACKUP_PASSPHRASE"
+          pg_restore --exit-on-error --no-owner --no-privileges \
+              -h localhost -U postgres -d postgres base.dump
+
+      - name: Vérification des données restaurées
+        env:
+          PGPASSWORD: restauration
+        run: |
+          q() { psql -h localhost -U postgres -d postgres -tAc "$1"; }
+          garages=$(q "SELECT count(*) FROM garages")
+          users=$(q "SELECT count(*) FROM users")
+          invoices=$(q "SELECT count(*) FROM invoices")
+          migration=$(q "SELECT id FROM databasechangelog ORDER BY orderexecuted DESC LIMIT 1")
+          echo "garages=$garages users=$users invoices=$invoices dernière migration=$migration"
+          if (( garages == 0 || users == 0 )); then
+            echo "::error::Base restaurée vide (garages=$garages, users=$users)"
+            exit 1
+          fi
+          {
+            echo "### Restauration de $LATEST réussie"
+            echo "- $garages ateliers, $users comptes, $invoices factures"
+            echo "- Dernière migration : \`$migration\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  alerte:
+    needs: [sauvegarde, restauration]
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Issue « Sauvegarde en échec »
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          TITLE="Sauvegarde en échec"
+          BODY="Le run $RUN_URL a échoué le $(date -u '+%Y-%m-%d à %H:%M UTC'). Tant que ce n'est pas corrigé, il n'y a pas de sauvegarde récente exploitable."
+          EXISTING=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number --jq '.[0].number')
+          if [[ -n "$EXISTING" ]]; then
+            gh issue comment "$EXISTING" --body "$BODY"
+          else
+            gh issue create --title "$TITLE" --body "$BODY"
+          fi

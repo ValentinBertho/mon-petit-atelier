@@ -1,5 +1,6 @@
 package com.monpetitatelier.service;
 
+import com.monpetitatelier.util.LogMask;
 import com.monpetitatelier.dto.request.HoldSlotRequest;
 import com.monpetitatelier.dto.response.HoldSlotResponse;
 import com.monpetitatelier.entity.SlotReservation;
@@ -81,12 +82,11 @@ public class SlotReservationService {
                     startTime
             );
         } catch (Exception e) {
-            log.error("Failed to send OTP email to {}", request.getEmail(), e);
+            log.error("Failed to send OTP email to {}", LogMask.email(request.getEmail()), e);
             // Don't fail the hold — user can request resend
         }
 
-        log.info("Slot held for {} {} ({}) — token: {}", request.getFirstName(), request.getLastName(),
-                request.getEmail(), sessionToken);
+        log.info("Slot held for {}", LogMask.email(request.getEmail()));
 
         return HoldSlotResponse.builder()
                 .sessionToken(sessionToken)
