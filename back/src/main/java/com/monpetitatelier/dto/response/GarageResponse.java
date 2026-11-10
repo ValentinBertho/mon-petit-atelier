@@ -52,6 +52,8 @@ public class GarageResponse {
 
     private Boolean vatExempt;
 
+    private Boolean vatOnDebits;
+
     private String mediatorName;
 
     private String mediatorUrl;

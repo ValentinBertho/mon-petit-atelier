@@ -186,10 +186,11 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.70.0 / frontend 1.70.0)
+### État actuel (novembre 2026 — v0.73.0 / frontend 1.73.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- Migrations Liquibase appliquées (001 → 063, le 047 est volontairement absent)
+- Migrations Liquibase appliquées (001 → 066, le 047 est volontairement absent ; 064 et 065
+  arrivent avec les PR de double authentification admin et de carnet de santé)
 - Toutes les fonctionnalités core implémentées
 - **Préparation bêta ouverte** : vagues 0 et 1 livrées, plus les correctifs bloquants issus de
   l'audit produit (`docs/08-AUDIT-PRODUIT-UX-METIER.md`). Reste à traiter avant ouverture :
@@ -198,6 +199,41 @@ mon-petit-atelier/
   référence pièce, révision de devis, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Facture électronique : Factur-X et mentions de la réforme (v0.73.0 / frontend 1.73.0)** :
+  - FACTUR-X : une facture ou un avoir **émis** (numéro attribué) est désormais un **PDF/A-3B**
+    qui embarque `factur-x.xml`, au format UN/CEFACT CII, profil **EN 16931**
+    (`FacturXService` pour le XML, `FacturXPdfAssembler` pour la pièce jointe, `/AF`
+    « Data » et les métadonnées XMP avec le schéma d'extension Factur-X). Un brouillon reste un
+    PDF simple. Le XML reprend les montants enregistrés ligne à ligne, jamais recalculés : le PDF
+    et le XML ne peuvent pas diverger. Avoir : type 381, montants positifs, référence à la facture
+    d'origine. Franchise en base : catégorie E, `VATEX-FR-FRANCHISE`. IBAN/BIC en moyen de
+    paiement 58 quand ils sont renseignés
+  - LIMITE VOULUE : un atelier qui **facture la TVA sans n° de TVA intracommunautaire** garde un
+    PDF simple (journalisé en INFO) : son XML serait rejeté (BR-S-02). L'aide du champ dans
+    Paramètres le dit. Un atelier en franchise sans n° de TVA est identifié par son SIREN (schéma
+    FC, BR-E-02)
+  - POLICES : PDF/A interdit les polices non incorporées. Liberation Sans 2.1.5 (SIL OFL 1.1,
+    `resources/fonts/liberation/` avec sa licence, 1,6 Mo) remplace Helvetica/Arial dans le
+    seul rendu PDF/A, à métriques identiques. Profil de couleur sRGB du JDK. **Aucune dépendance
+    Maven ajoutée** : PDFBox vient déjà d'openhtmltopdf
+  - MENTIONS (obligatoires pour les PME au 1er septembre 2027) : **SIREN et n° de TVA du client**
+    professionnel (et sa raison sociale), **catégorie de l'opération** (biens, services, les
+    deux ; `MIXED` par défaut, choix « Nature de l'opération » sur le formulaire de facture,
+    reprise sur l'avoir), **option pour la TVA sur les débits** (case dans Paramètres > Mentions
+    légales, imprimée sur la facture et portée dans le XML, `DueDateTypeCode` 5). L'adresse de
+    livraison, quatrième mention, ne s'applique pas : le véhicule est rendu à l'atelier
+  - MODÈLE : migration 066 — `clients.company_name`, `clients.siren`, `clients.vat_number`,
+    `invoices.operation_category` (défaut `MIXED`), `garages.vat_on_debits` (défaut `false`)
+  - FRONT : bloc repliable « Client professionnel (société) » sur la fiche client (SIREN à
+    9 chiffres, n° de TVA, espaces retirés à l'envoi)
+  - TESTS : `FacturXServiceTest` (6) et `FacturXInvoicePdfTest` (4, gabarit réel rendu). Fichiers
+    validés avec Mustang CLI 2.16.2 (PDF/A-3 + règles EN 16931) : facture, avoir, franchise, TVA
+    sur les débits, et de bout en bout sur PostgreSQL 16 (facture et avoir émis par l'API)
+  - HORS PÉRIMÈTRE : la **transmission** via une plateforme agréée (obligatoire en émission pour
+    les PME au 1er septembre 2027, payante) et l'e-reporting. La réception est le fait de la
+    plateforme agréée de chaque garage. Le fichier Factur-X produit ici est ce qu'une plateforme
+    attend
 
 - **Journal d'audit conservé 6 ans et consultable par le gérant (v0.70.0 / frontend 1.70.0)** :
   - RÉTENTION : `purgeOldLogs` effaçait `audit_logs` au-delà de **90 jours**, bien avant la durée

@@ -149,6 +149,37 @@
           </div>
         </div>
 
+        <details class="cf-pro" [open]="!!form.get('companyName')?.value || !!form.get('siren')?.value">
+          <summary>Client professionnel (société)</summary>
+          <p class="field-hint">
+            À remplir pour une entreprise : la raison sociale et le SIREN figurent sur ses factures,
+            mentions obligatoires de la facture électronique.
+          </p>
+          <div class="form-group">
+            <label for="companyName">Raison sociale</label>
+            <input id="companyName" type="text" class="form-control" formControlName="companyName"
+                   placeholder="Transports Dupont SARL" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="siren">SIREN</label>
+              <input id="siren" type="text" inputmode="numeric" class="form-control" formControlName="siren"
+                     placeholder="123456789" [class.is-invalid]="hasError('siren')" />
+              @if (hasError('siren')) {
+                <div class="error-message">{{ getError('siren') }}</div>
+              }
+            </div>
+            <div class="form-group">
+              <label for="vatNumber">N° de TVA intracommunautaire</label>
+              <input id="vatNumber" type="text" class="form-control" formControlName="vatNumber"
+                     placeholder="FR12123456789" [class.is-invalid]="hasError('vatNumber')" />
+              @if (hasError('vatNumber')) {
+                <div class="error-message">{{ getError('vatNumber') }}</div>
+              }
+            </div>
+          </div>
+        </details>
+
         <div class="form-group">
           <label for="notes">Notes internes</label>
           <textarea

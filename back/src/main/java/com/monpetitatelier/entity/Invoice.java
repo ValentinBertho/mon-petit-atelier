@@ -76,6 +76,13 @@ public class Invoice extends BaseEntity {
     @Builder.Default
     private InvoiceType type = InvoiceType.INVOICE;
 
+    /** Mention obligatoire de la facturation électronique : biens, services ou les deux. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "operation_category", nullable = false, length = 10)
+    @Builder.Default
+    private com.monpetitatelier.entity.enums.OperationCategory operationCategory =
+            com.monpetitatelier.entity.enums.OperationCategory.MIXED;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "credit_note_for_invoice_id")
     private Invoice creditNoteForInvoice;

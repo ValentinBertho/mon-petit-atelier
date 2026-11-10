@@ -168,6 +168,21 @@ public class ClientService {
             track(changed, "ville", client.getCity(), updates.getCity());
             client.setCity(updates.getCity());
         }
+        if (updates.getCompanyName() != null) {
+            String value = updates.getCompanyName().isBlank() ? null : updates.getCompanyName();
+            track(changed, "raison sociale", client.getCompanyName(), value);
+            client.setCompanyName(value);
+        }
+        if (updates.getSiren() != null) {
+            String value = updates.getSiren().isBlank() ? null : updates.getSiren();
+            track(changed, "SIREN", client.getSiren(), value);
+            client.setSiren(value);
+        }
+        if (updates.getVatNumber() != null) {
+            String value = updates.getVatNumber().isBlank() ? null : updates.getVatNumber();
+            track(changed, "n° de TVA", client.getVatNumber(), value);
+            client.setVatNumber(value);
+        }
         if (updates.getNotes() != null) {
             track(changed, "notes", client.getNotes(), updates.getNotes());
             client.setNotes(updates.getNotes());

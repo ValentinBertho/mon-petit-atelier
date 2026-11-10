@@ -81,6 +81,11 @@ public class Garage extends BaseEntity {
     @Builder.Default
     private Boolean vatExempt = false;
 
+    /** Option pour le paiement de la TVA d'après les débits (mention obligatoire si exercée). */
+    @Column(name = "vat_on_debits", nullable = false)
+    @Builder.Default
+    private Boolean vatOnDebits = false;
+
     /** Médiateur de la consommation (obligation art. L616-1 / R616-1 du Code de la consommation). */
     @Column(name = "mediator_name")
     private String mediatorName;

@@ -30,6 +30,12 @@ public class ClientResponse {
 
     private String city;
 
+    private String companyName;
+
+    private String siren;
+
+    private String vatNumber;
+
     private String notes;
 
     private int vehicleCount;

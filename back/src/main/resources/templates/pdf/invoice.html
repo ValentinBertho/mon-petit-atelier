@@ -137,8 +137,11 @@
                 <td class="party-cell">
                     <div class="party-box">
                         <div class="party-label">Facturé à</div>
-                        <div class="party-name" th:text="${client.firstName + ' ' + client.lastName}">Client Name</div>
+                        <div class="party-name" th:if="${not #strings.isEmpty(client.companyName)}" th:text="${client.companyName}">Raison sociale</div>
+                        <div th:class="${#strings.isEmpty(client.companyName)} ? 'party-name' : 'party-detail'" th:text="${client.firstName + ' ' + client.lastName}">Client Name</div>
                         <div class="party-detail">
+                            <div th:if="${not #strings.isEmpty(client.siren)}">SIREN : <span th:text="${client.siren}"></span></div>
+                            <div th:if="${not #strings.isEmpty(client.vatNumber)}">N° TVA : <span th:text="${client.vatNumber}"></span></div>
                             <div th:if="${client.addressLine1}" th:text="${client.addressLine1}"></div>
                             <div th:if="${client.zipCode != null and client.city != null}">
                                 <span th:text="${client.zipCode}"></span> <span th:text="${client.city}"></span>
@@ -252,6 +255,8 @@
             <div>Indemnité forfaitaire pour frais de recouvrement : 40 € (Décret n° 2012-1115 du 2 octobre 2012).</div>
             <div>Pas d'escompte en cas de règlement anticipé (art. L441-10 du Code de commerce).</div>
             <div>Tout règlement partiel sera affecté à l'extinction de la dette la plus ancienne.</div>
+            <div th:if="${operationCategoryLabel}">Catégorie de l'opération : <span th:text="${operationCategoryLabel}"></span>.</div>
+            <div th:if="${garage.vatOnDebits and not garage.vatExempt}">Option pour le paiement de la taxe d'après les débits.</div>
             <div th:if="${garage.vatExempt}"><strong>TVA non applicable, article 293 B du CGI.</strong></div>
             <div th:unless="${garage.vatExempt}" th:if="${not #strings.isEmpty(garage.tvaIntracommunautaire)}">TVA applicable sur les prestations — N° TVA intracommunautaire : <span th:text="${garage.tvaIntracommunautaire}"></span></div>
             <div th:unless="${garage.vatExempt}" th:if="${#strings.isEmpty(garage.tvaIntracommunautaire)}">TVA applicable sur les prestations selon la législation en vigueur.</div>

@@ -85,6 +85,7 @@ Les clients disposent de leur propre portail sécurisé (accès par lien magique
 - Enregistrement d'un acompte avec calcul du solde restant
 - Avoirs (avoir total, partiel ou libre) avec liaison à la facture d'origine
 - PDF professionnel avec QR code de paiement et mentions légales conformes
+- **Factur-X** : chaque facture et avoir émis est un PDF/A-3 qui embarque le XML EN 16931 (`factur-x.xml`), lisible par les logiciels comptables. Mentions de la réforme 2027 : SIREN et n° de TVA du client professionnel, catégorie de l'opération, option TVA sur les débits
 - **Export FEC comptable** (Fichier des Écritures Comptables) conforme DGFiP : journal des ventes + journal de banque, format pipe-delimited, montants en notation française
 - Export CSV du journal des ventes
 - Suivi des impayés : indicateur visuel J+X sur les factures en retard

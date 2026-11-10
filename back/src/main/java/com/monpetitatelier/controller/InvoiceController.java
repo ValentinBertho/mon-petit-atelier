@@ -141,6 +141,9 @@ public class InvoiceController {
                 .notes(request.getNotes())
                 .status(InvoiceStatus.DRAFT)
                 .build();
+        if (request.getOperationCategory() != null) {
+            invoice.setOperationCategory(request.getOperationCategory());
+        }
 
         if (request.getClientId() != null) {
             invoice.setClient(clientService.getClientById(request.getClientId(), garageId));
@@ -423,6 +426,7 @@ public class InvoiceController {
                 .totalTva(invoice.getTotalTva())
                 .totalTtc(invoice.getTotalTtc())
                 .notes(invoice.getNotes())
+                .operationCategory(invoice.getOperationCategory() != null ? invoice.getOperationCategory().name() : null)
                 .clientFullName(invoice.getClient() != null
                         ? invoice.getClient().getFirstName() + " " + invoice.getClient().getLastName()
                         : null)

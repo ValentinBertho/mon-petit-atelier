@@ -304,6 +304,7 @@ public class InvoiceService {
                 .client(original.getClient())
                 .garage(original.getGarage())
                 .notes(customNotes)
+                .operationCategory(original.getOperationCategory())
                 .build();
 
         List<InvoiceLine> creditLines;
