@@ -438,7 +438,8 @@ DATABASE_USERNAME=postgres DATABASE_PASSWORD=postgres \
 mvn spring-boot:run
 ```
 
-Autres commandes utiles : `mvn test` (50 tests unitaires), `mvn package -DskipTests`.
+Autres commandes utiles : `mvn test` (tests unitaires et d'intégration), `mvn package -DskipTests`.
+Les parcours de bout en bout (Playwright) sont dans `e2e/`, voir [e2e/README.md](e2e/README.md).
 
 **3. Frontend** (port 4200)
 
