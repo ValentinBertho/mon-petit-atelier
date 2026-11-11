@@ -186,10 +186,10 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.70.0 / frontend 1.70.0)
+### État actuel (novembre 2026 — v0.71.0 / frontend 1.71.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- Migrations Liquibase appliquées (001 → 063, le 047 est volontairement absent)
+- Migrations Liquibase appliquées (001 → 064, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 - **Préparation bêta ouverte** : vagues 0 et 1 livrées, plus les correctifs bloquants issus de
   l'audit produit (`docs/08-AUDIT-PRODUIT-UX-METIER.md`). Reste à traiter avant ouverture :
@@ -198,6 +198,40 @@ mon-petit-atelier/
   référence pièce, révision de devis, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Double authentification des administrateurs plateforme (v0.71.0 / frontend 1.71.0)** :
+  - PÉRIMÈTRE : **comptes ADMIN seulement**, choix produit. Gérants, mécaniciens et clients se
+    connectent toujours avec le seul mot de passe. Le rôle ADMIN voit tous les ateliers, peut
+    supprimer un garage et remettre la base à zéro : son mot de passe ne suffit plus
+  - CONNEXION : pour un admin, `POST /auth/login` ne renvoie ni jeton ni cookie, seulement
+    `mfaRequired`, `mfaSetupRequired` et un `mfaToken` (JWT de type `mfa`, 5 min). À la première
+    connexion, `POST /auth/mfa/setup` génère le secret et le QR code (zxing, déjà présent) ;
+    `POST /auth/mfa/verify` vérifie le code à 6 chiffres et ouvre la session comme le login.
+    Le `mfaToken` est refusé par le filtre JWT et par `/auth/refresh`, et blacklisté après usage
+  - TOTP : RFC 6238 écrit à la main (`util/Totp`, HMAC-SHA1, 30 s, ±1 pas de tolérance), **aucune
+    dépendance ajoutée**. Secret chiffré au repos (`EncryptedStringConverter`), dernier pas accepté
+    mémorisé : un code ne sert qu'une fois. Migration 064 : `users.totp_secret`,
+    `users.totp_enabled`, `users.totp_last_step`
+  - VERROU : les codes faux comptent dans le même compteur que les mots de passe faux (5 → 15 min).
+    Un mot de passe correct ne remet plus ce compteur à zéro tant que le code n'est pas validé,
+    sinon un attaquant connaissant le mot de passe pourrait enchaîner les essais de code.
+    `/auth/mfa/verify` rejoint le quota « sensible » du limiteur (5/min par IP)
+  - LIEN MAGIQUE : une fiche client reliée au compte d'un admin (même e-mail) n'ouvre plus de
+    session ADMIN par lien magique (403) — c'était un contournement du mot de passe
+  - AUDIT : `AUTH:MFA_CHALLENGE`, `AUTH:MFA_ENROLLED`, `AUTH:MFA_FAILED`, et la connexion réussie
+    précise « double authentification »
+  - FRONT : la page de connexion enchaîne une seconde étape (QR code et clé à saisir à la première
+    fois, puis champ code `autocomplete="one-time-code"`), bouton « Revenir à l'identifiant »
+  - CONFIG : `ADMIN_MFA_ENABLED` (`true` par défaut, partout), `ADMIN_MFA_ISSUER`
+  - PERTE DU TÉLÉPHONE : pas de codes de secours. Réinitialisation par SQL, l'admin réassocie une
+    application à sa connexion suivante :
+    `UPDATE users SET totp_secret = NULL, totp_enabled = false, totp_last_step = NULL WHERE email = '…';`
+  - LIMITE CONNUE : avant sa première association, quiconque connaît le mot de passe d'un admin
+    peut associer sa propre application. Associer les deux comptes admin dès le déploiement
+  - TESTS : `TotpTest` (5, vecteurs de la RFC 6238), `AdminMfaServiceTest` (7), `AdminLoginMfaTest`
+    (3 — admin sans session après le mot de passe, gérant inchangé, jeton `mfa` ni accès ni
+    refresh), `login.component.spec.ts` (3). Vérifié sur PostgreSQL 16 : gérant connecté en une
+    étape, admin 0 cookie puis 200 après le code, code faux 401, rejeu 401, réassociation 409
 
 - **Journal d'audit conservé 6 ans et consultable par le gérant (v0.70.0 / frontend 1.70.0)** :
   - RÉTENTION : `purgeOldLogs` effaçait `audit_logs` au-delà de **90 jours**, bien avant la durée
