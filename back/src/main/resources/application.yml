@@ -63,6 +63,12 @@ app:
     # 1 an, la durée recommandée par la CNIL pour les journaux de connexion.
     retention-years: ${AUDIT_RETENTION_YEARS:6}
     login-retention-days: ${AUDIT_LOGIN_RETENTION_DAYS:365}
+  security:
+    admin-mfa:
+      # Double authentification (application TOTP) exigée des comptes ADMIN plateforme.
+      # Gérants, mécaniciens et clients ne sont pas concernés.
+      enabled: ${ADMIN_MFA_ENABLED:true}
+      issuer: ${ADMIN_MFA_ISSUER:Mon Petit Atelier}
   features:
     db-reset-enabled: ${APP_FEATURES_DB_RESET_ENABLED:false}
     # Jeu de données de démonstration (3 garages fictifs + leurs clients/véhicules/documents).

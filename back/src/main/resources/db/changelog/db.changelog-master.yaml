@@ -160,4 +160,10 @@ databaseChangeLog:
       file: db/changelog/changes/063-audit-log-garage-and-retention.yaml
 
   - include:
+      file: db/changelog/changes/064-admin-totp.yaml
+
+  - include:
+      file: db/changelog/changes/065-vehicle-health-record.yaml
+
+  - include:
       file: db/changelog/changes/066-electronic-invoicing-mentions.yaml

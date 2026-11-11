@@ -231,6 +231,17 @@
               style="max-width:100px;">
           </div>
         }
+
+        <div class="toggle-row">
+          <div class="toggle-label">
+            <strong>Relance des points d'inspection à suivre</strong>
+            <p>60 jours après une inspection, rappelle au client les points relevés « à surveiller » ou « attention requise » qui n'ont pas été traités. Pas d'envoi s'il est revenu à l'atelier ou s'il a un rendez-vous prévu.</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" [(ngModel)]="settings.healthReminderEnabled">
+            <span class="slider"></span>
+          </label>
+        </div>
       </div>
     </div>
 

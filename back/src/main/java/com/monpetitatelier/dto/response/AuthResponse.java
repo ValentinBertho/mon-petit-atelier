@@ -44,4 +44,17 @@ public class AuthResponse {
 
     /** Horodatage d'expiration du jeton d'usurpation (epoch ms), pour le compte à rebours du bandeau. */
     private Long impersonationExpiresAt;
+
+    /**
+     * Mot de passe correct, mais un second facteur est exigé (comptes ADMIN) : la réponse ne
+     * porte alors ni jeton de session ni cookie, seulement {@link #mfaToken}, à présenter avec le
+     * code sur {@code /auth/mfa/verify}.
+     */
+    private Boolean mfaRequired;
+
+    /** Aucune application d'authentification n'est encore associée : passer par {@code /auth/mfa/setup}. */
+    private Boolean mfaSetupRequired;
+
+    /** Jeton intermédiaire valable cinq minutes, inutilisable comme jeton de session. */
+    private String mfaToken;
 }

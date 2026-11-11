@@ -24,6 +24,8 @@ export interface AutomationSettings {
   motReminderDaysBefore: number;
   // Entretien périodique
   maintenanceReminderEnabled: boolean;
+  /** Relance du client sur les points d'inspection restés à suivre (carnet de santé). */
+  healthReminderEnabled: boolean;
   maintenanceReminderDaysBefore: number;
   // SMS (Twilio)
   smsEnabled: boolean;

@@ -39,6 +39,7 @@ public class VehicleController {
     private final AppointmentRepository appointmentRepository;
     private final InvoiceRepository invoiceRepository;
     private final GarageRepository garageRepository;
+    private final com.monpetitatelier.service.VehicleHealthService vehicleHealthService;
 
     @GetMapping
     public ResponseEntity<Page<VehicleResponse>> listVehicles(@PathVariable UUID garageId,
@@ -116,6 +117,23 @@ public class VehicleController {
         }).toList());
 
         return ResponseEntity.ok(response);
+    }
+
+    /** Carnet de santé : points d'inspection à suivre et historique du kilométrage. */
+    @GetMapping("/{vehicleId}/health")
+    public ResponseEntity<com.monpetitatelier.dto.response.VehicleHealthResponse> getVehicleHealth(
+            @PathVariable UUID garageId, @PathVariable UUID vehicleId) {
+        return ResponseEntity.ok(vehicleHealthService.getHealth(garageId, vehicleId));
+    }
+
+    /** Marque traité un point d'inspection (réparé ailleurs, contrôlé sans suite…). */
+    @PatchMapping("/{vehicleId}/health/findings/{itemId}/resolve")
+    @Transactional
+    public ResponseEntity<Void> resolveHealthFinding(@PathVariable UUID garageId, @PathVariable UUID vehicleId,
+                                                     @PathVariable UUID itemId,
+                                                     @RequestBody(required = false) Map<String, String> body) {
+        vehicleHealthService.resolveFinding(garageId, vehicleId, itemId, body == null ? null : body.get("note"));
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping
