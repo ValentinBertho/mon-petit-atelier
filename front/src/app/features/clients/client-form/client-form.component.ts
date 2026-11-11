@@ -44,6 +44,9 @@ export class ClientFormComponent implements OnInit {
       addressLine1: [''],
       zipCode: ['', [Validators.pattern(/^[0-9A-Za-z \-]{3,10}$/)]],
       city: [''],
+      companyName: ['', [Validators.maxLength(200)]],
+      siren: ['', [Validators.pattern(/^\s*\d{3}\s?\d{3}\s?\d{3}\s*$/)]],
+      vatNumber: ['', [Validators.pattern(/^\s*[A-Za-z]{2}[0-9A-Za-z ]{2,15}\s*$/)]],
       notes: [''],
       consentGiven: [true],
       emailOptOut: [false]
@@ -104,7 +107,12 @@ export class ClientFormComponent implements OnInit {
 
     this.saving = true;
     this.error = '';
-    const data = this.form.value;
+    const data = {
+      ...this.form.value,
+      siren: (this.form.value.siren || '').replace(/\s/g, ''),
+      vatNumber: (this.form.value.vatNumber || '').replace(/\s/g, '').toUpperCase(),
+      companyName: (this.form.value.companyName || '').trim()
+    };
 
     const obs = this.isEdit
       ? this.clientService.updateClient(garageId, this.clientId, data)
@@ -162,6 +170,8 @@ export class ClientFormComponent implements OnInit {
     if (control.errors['pattern']) {
       if (field === 'phone') return 'Téléphone : chiffres, espaces, points, +, ( ) et - autorisés.';
       if (field === 'zipCode') return 'Code postal invalide (3 à 10 caractères).';
+      if (field === 'siren') return 'Le SIREN compte 9 chiffres.';
+      if (field === 'vatNumber') return 'Format attendu : FR suivi de 11 caractères (ex : FR12123456789).';
     }
     return 'Valeur invalide.';
   }

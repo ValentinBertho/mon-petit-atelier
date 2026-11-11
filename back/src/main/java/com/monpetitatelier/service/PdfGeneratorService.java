@@ -11,6 +11,7 @@ import com.monpetitatelier.entity.*;
 import com.monpetitatelier.entity.enums.InspectionItemStatus;
 import com.monpetitatelier.entity.enums.ReceptionItemStatus;
 import com.monpetitatelier.repository.InspectionReportRepository;
+import com.openhtmltopdf.outputdevice.helper.BaseRendererBuilder;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -36,6 +37,8 @@ public class PdfGeneratorService {
     private final AppProperties appProperties;
     private final InspectionReportRepository inspectionReportRepository;
     private final UploadedImageReader uploadedImageReader;
+    private final FacturXService facturXService;
+    private final FacturXPdfAssembler facturXPdfAssembler;
 
 
     public byte[] generateRepairOrderPdf(RepairOrder repairOrder) {
@@ -132,6 +135,8 @@ public class PdfGeneratorService {
             context.setVariable("garage", invoice.getGarage());
             context.setVariable("client", invoice.getClient());
             context.setVariable("notes", invoice.getNotes());
+            context.setVariable("operationCategoryLabel",
+                    invoice.getOperationCategory() != null ? invoice.getOperationCategory().getLabel() : null);
             context.setVariable("logoDataUrl", resolveLogoDataUrl(
                     invoice.getGarage() != null ? invoice.getGarage().getLogoUrl() : null));
 
@@ -163,7 +168,14 @@ public class PdfGeneratorService {
             context.setVariable("qrCodeDataUrl", generateQrCodeDataUrl(portalUrl, 160));
             context.setVariable("portalUrl", portalUrl);
 
-            return convertHtmlToPdf(templateEngine.process("pdf/invoice", context));
+            String html = templateEngine.process("pdf/invoice", context);
+            // Facture émise : PDF/A-3 avec le XML Factur-X joint. Brouillon : PDF simple.
+            java.util.Optional<byte[]> xml = facturXService.buildXml(invoice);
+            if (xml.isEmpty()) {
+                return convertHtmlToPdf(html);
+            }
+            String title = (isCreditNote ? "Avoir " : "Facture ") + invoice.getInvoiceNumber();
+            return facturXPdfAssembler.attach(convertHtmlToPdfA3(html, title), xml.get(), title);
         } catch (Exception e) {
             throw new RuntimeException("Error generating invoice PDF", e);
         }
@@ -488,6 +500,39 @@ public class PdfGeneratorService {
         builder.run();
 
         return baos.toByteArray();
+    }
+
+    private static final String[] PDF_FONT_FAMILIES = {"Helvetica Neue", "Helvetica", "Arial", "sans-serif"};
+
+    /**
+     * PDF/A-3B rendering. PDF/A forbids fonts that are not embedded, so the families the templates
+     * ask for (Helvetica, Arial…) are served by Liberation Sans, metric-compatible and bundled.
+     */
+    private byte[] convertHtmlToPdfA3(String html, String title) throws Exception {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+
+        PdfRendererBuilder builder = new PdfRendererBuilder();
+        builder.useFastMode();
+        builder.usePdfAConformance(PdfRendererBuilder.PdfAConformance.PDFA_3_B);
+        builder.useColorProfile(java.awt.color.ICC_Profile.getInstance(java.awt.color.ColorSpace.CS_sRGB).getData());
+        builder.withProducer("Mon Petit Atelier");
+        java.util.Set<BaseRendererBuilder.FSFontUseCase> useCases = java.util.EnumSet.of(
+                BaseRendererBuilder.FSFontUseCase.DOCUMENT, BaseRendererBuilder.FSFontUseCase.FALLBACK_PRE);
+        for (String family : PDF_FONT_FAMILIES) {
+            builder.useFont(font("LiberationSans-Regular.ttf"), family, 400, BaseRendererBuilder.FontStyle.NORMAL, true, useCases);
+            builder.useFont(font("LiberationSans-Bold.ttf"), family, 700, BaseRendererBuilder.FontStyle.NORMAL, true, useCases);
+            builder.useFont(font("LiberationSans-Italic.ttf"), family, 400, BaseRendererBuilder.FontStyle.ITALIC, true, useCases);
+            builder.useFont(font("LiberationSans-BoldItalic.ttf"), family, 700, BaseRendererBuilder.FontStyle.ITALIC, true, useCases);
+        }
+        builder.withHtmlContent(html, null);
+        builder.toStream(baos);
+        builder.run();
+
+        return baos.toByteArray();
+    }
+
+    private static com.openhtmltopdf.extend.FSSupplier<java.io.InputStream> font(String file) {
+        return () -> PdfGeneratorService.class.getResourceAsStream("/fonts/liberation/" + file);
     }
 
     /**

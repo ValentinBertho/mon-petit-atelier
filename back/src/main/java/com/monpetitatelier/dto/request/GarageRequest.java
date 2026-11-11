@@ -49,6 +49,9 @@ public class GarageRequest {
 
     private Boolean vatExempt;
 
+    /** Option pour le paiement de la TVA d'après les débits. */
+    private Boolean vatOnDebits;
+
     private String mediatorName;
 
     private String mediatorUrl;

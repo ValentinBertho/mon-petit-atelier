@@ -78,6 +78,9 @@ public class ClientController {
                 .addressLine1(request.getAddressLine1())
                 .zipCode(request.getZipCode())
                 .city(request.getCity())
+                .companyName(blankToNull(request.getCompanyName()))
+                .siren(blankToNull(request.getSiren()))
+                .vatNumber(blankToNull(request.getVatNumber()))
                 .notes(request.getNotes())
                 .consentGiven(request.isConsentGiven())
                 .emailOptOut(request.isEmailOptOut())
@@ -103,6 +106,9 @@ public class ClientController {
                 .addressLine1(request.getAddressLine1())
                 .zipCode(request.getZipCode())
                 .city(request.getCity())
+                .companyName(normalize(request.getCompanyName()))
+                .siren(normalize(request.getSiren()))
+                .vatNumber(normalize(request.getVatNumber()))
                 .notes(request.getNotes())
                 .consentGiven(request.isConsentGiven())
                 .emailOptOut(request.isEmailOptOut())
@@ -178,6 +184,9 @@ public class ClientController {
                 .addressLine1(client.getAddressLine1())
                 .zipCode(client.getZipCode())
                 .city(client.getCity())
+                .companyName(client.getCompanyName())
+                .siren(client.getSiren())
+                .vatNumber(client.getVatNumber())
                 .notes(client.getNotes())
                 .vehicleCount(client.getVehicles() != null ? client.getVehicles().size() : 0)
                 .createdAt(client.getCreatedAt())
@@ -248,5 +257,14 @@ public class ClientController {
                 .repairOrderNumber(inv.getRepairOrder() != null ? inv.getRepairOrder().getOrderNumber() : null)
                 .quoteNumber(inv.getQuote() != null ? inv.getQuote().getQuoteNumber() : null)
                 .build();
+    }
+
+    /** Espaces retirés ; une chaîne vide reste vide, pour effacer la valeur à la modification. */
+    private static String normalize(String value) {
+        return value == null ? null : value.strip();
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.strip();
     }
 }

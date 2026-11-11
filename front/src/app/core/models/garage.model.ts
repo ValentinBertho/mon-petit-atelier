@@ -20,6 +20,7 @@ export interface Garage {
   allowedTvaRates: number[];
   tvaIntracommunautaire?: string;
   vatExempt?: boolean;
+  vatOnDebits?: boolean;
   mediatorName?: string;
   mediatorUrl?: string;
   rcs?: string;

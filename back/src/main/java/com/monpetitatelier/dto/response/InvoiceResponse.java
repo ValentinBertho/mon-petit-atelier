@@ -35,6 +35,8 @@ public class InvoiceResponse {
 
     private String notes;
 
+    private String operationCategory;
+
     private String clientFullName;
 
     private UUID clientId;

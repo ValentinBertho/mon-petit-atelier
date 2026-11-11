@@ -164,3 +164,6 @@ databaseChangeLog:
 
   - include:
       file: db/changelog/changes/065-vehicle-health-record.yaml
+
+  - include:
+      file: db/changelog/changes/066-electronic-invoicing-mentions.yaml
