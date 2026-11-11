@@ -95,6 +95,9 @@ public class GarageManagementService {
         if (updates.getVatExempt() != null) {
             garage.setVatExempt(updates.getVatExempt());
         }
+        if (updates.getVatOnDebits() != null) {
+            garage.setVatOnDebits(updates.getVatOnDebits());
+        }
         if (updates.getMediatorName() != null) {
             garage.setMediatorName(updates.getMediatorName());
         }

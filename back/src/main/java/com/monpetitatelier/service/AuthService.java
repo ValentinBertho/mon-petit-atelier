@@ -67,28 +67,38 @@ public class AuthService {
     }
 
     public Map<String, String> login(String email, String password) {
+        UserPrincipal userPrincipal = authenticate(email, password);
+        loginAttemptService.recordSuccess(email);
+        return issueTokens(userPrincipal);
+    }
+
+    /**
+     * Vérifie le mot de passe sans ouvrir de session ni remettre à zéro le compteur d'échecs :
+     * quand un second facteur est exigé, c'est le code validé qui le fait.
+     */
+    public UserPrincipal authenticate(String email, String password) {
         loginAttemptService.assertNotLocked(email);
-        Authentication authentication;
         try {
-            authentication = authenticationManager.authenticate(
+            Authentication authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(email, password)
             );
+            return (UserPrincipal) authentication.getPrincipal();
         } catch (BadCredentialsException e) {
             loginAttemptService.recordFailure(email);
             throw e;
         }
+    }
+
+    public void recordSuccessfulLogin(String email) {
         loginAttemptService.recordSuccess(email);
+    }
 
-        UserPrincipal userPrincipal = (UserPrincipal) authentication.getPrincipal();
-
-        String token = jwtTokenProvider.generateToken(userPrincipal);
-        String refreshToken = jwtTokenProvider.generateRefreshToken(userPrincipal);
-
+    public Map<String, String> issueTokens(UserPrincipal userPrincipal) {
         Map<String, String> tokens = new HashMap<>();
-        tokens.put("token", token);
-        tokens.put("refreshToken", refreshToken);
+        tokens.put("token", jwtTokenProvider.generateToken(userPrincipal));
+        tokens.put("refreshToken", jwtTokenProvider.generateRefreshToken(userPrincipal));
 
-        log.info("[AUTH] Connexion → {}", LogMask.email(email));
+        log.info("[AUTH] Connexion → {}", LogMask.email(userPrincipal.getUsername()));
         return tokens;
     }
 

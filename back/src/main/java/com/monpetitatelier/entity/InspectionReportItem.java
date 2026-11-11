@@ -43,6 +43,16 @@ public class InspectionReportItem extends BaseEntity {
     @Builder.Default
     private boolean includeInQuote = false;
 
+    /**
+     * Point marqué traité à la main par l'atelier. Sans cette date, un point ORANGE ou ROUGE reste
+     * ouvert dans le carnet de santé jusqu'à ce qu'une inspection suivante le revoie.
+     */
+    @Column(name = "resolved_at")
+    private java.time.LocalDateTime resolvedAt;
+
+    @Column(name = "resolution_note", length = 200)
+    private String resolutionNote;
+
     @Column(name = "sort_order")
     @Builder.Default
     private int sortOrder = 0;

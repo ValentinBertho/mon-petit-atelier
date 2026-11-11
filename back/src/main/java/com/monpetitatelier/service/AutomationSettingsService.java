@@ -65,6 +65,7 @@ public class AutomationSettingsService {
         settings.setMotReminderEnabled(patch.isMotReminderEnabled());
         settings.setMotReminderDaysBefore(patch.getMotReminderDaysBefore());
         settings.setMaintenanceReminderEnabled(patch.isMaintenanceReminderEnabled());
+        settings.setHealthReminderEnabled(patch.isHealthReminderEnabled());
         settings.setMaintenanceReminderDaysBefore(patch.getMaintenanceReminderDaysBefore());
         return settingsRepository.save(settings);
     }

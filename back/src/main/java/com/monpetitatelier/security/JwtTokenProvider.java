@@ -36,6 +36,14 @@ public class JwtTokenProvider {
     @Value("${app.jwt.impersonation-expiration-ms:1800000}")
     private long jwtImpersonationExpirationMs;
 
+    /**
+     * Type du jeton remis après un mot de passe correct, quand un second facteur est exigé. Il ne
+     * vaut que pour {@code /auth/mfa/*} : ni le filtre JWT ni {@code /auth/refresh} ne l'acceptent.
+     */
+    public static final String MFA_TYPE = "mfa";
+
+    private static final long MFA_EXPIRATION_MS = 5 * 60 * 1000;
+
     /** Claim porteur de l'acteur réel d'une session usurpée (« actor », cf. RFC 8693 §4.1). */
     public static final String ACTOR_CLAIM = "act";
 
@@ -123,6 +131,16 @@ public class JwtTokenProvider {
                 .compact();
     }
 
+    /** Jeton intermédiaire de la double authentification, valable cinq minutes. */
+    public String generateMfaToken(UserDetails userDetails) {
+        return buildToken(userDetails, MFA_EXPIRATION_MS, MFA_TYPE);
+    }
+
+    /** True if the token is a valid, unexpired second-factor challenge token. */
+    public boolean isMfaToken(String token) {
+        return validateToken(token) && MFA_TYPE.equals(getTypeFromToken(token));
+    }
+
     /** E-mail de l'admin à l'origine d'une session usurpée, ou {@code null} pour une session normale. */
     public String getActorFromToken(String token) {
         try {
@@ -149,9 +167,14 @@ public class JwtTokenProvider {
         }
     }
 
-    /** True if the token is a valid access token (signature ok, not expired, type=access). */
+    /**
+     * True if the token is a valid access token (signature ok, not expired, type=access). Legacy
+     * tokens without a type are tolerated; refresh and second-factor tokens never are.
+     */
     public boolean isAccessToken(String token) {
-        return validateToken(token) && !"refresh".equals(getTypeFromToken(token));
+        if (!validateToken(token)) return false;
+        String type = getTypeFromToken(token);
+        return !"refresh".equals(type) && !MFA_TYPE.equals(type);
     }
 
     /** True if the token is a valid refresh token (signature ok, not expired, type=refresh). */

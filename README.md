@@ -85,6 +85,7 @@ Les clients disposent de leur propre portail sécurisé (accès par lien magique
 - Enregistrement d'un acompte avec calcul du solde restant
 - Avoirs (avoir total, partiel ou libre) avec liaison à la facture d'origine
 - PDF professionnel avec QR code de paiement et mentions légales conformes
+- **Factur-X** : chaque facture et avoir émis est un PDF/A-3 qui embarque le XML EN 16931 (`factur-x.xml`), lisible par les logiciels comptables. Mentions de la réforme 2027 : SIREN et n° de TVA du client professionnel, catégorie de l'opération, option TVA sur les débits
 - **Export FEC comptable** (Fichier des Écritures Comptables) conforme DGFiP : journal des ventes + journal de banque, format pipe-delimited, montants en notation française
 - Export CSV du journal des ventes
 - Suivi des impayés : indicateur visuel J+X sur les factures en retard
@@ -500,6 +501,8 @@ une étape de ce guide.
 | `JWT_SECRET` | Clé de signature JWT HS512 (≥ 256 bits). En `prod`, le démarrage échoue si la valeur par défaut est conservée | `default-dev-secret…` |
 | `FIELD_ENCRYPTION_KEY` | Clé AES-256, **exactement 64 caractères hexadécimaux** (`openssl rand -hex 32`), pour chiffrer VIN / plaque / IBAN / BIC. En `prod`, absente ou mal formée = démarrage refusé | — |
 | `JWT_IMPERSONATION_EXPIRATION_MS` | Durée d'une session admin « voir en tant que » | `1800000` (30 min) |
+| `ADMIN_MFA_ENABLED` | Double authentification (application TOTP) exigée des comptes ADMIN. Ne pas désactiver en production | `true` |
+| `ADMIN_MFA_ISSUER` | Nom affiché dans l'application d'authentification | `Mon Petit Atelier` |
 | `CORS_ORIGINS` | Origines autorisées, séparées par des virgules | `http://localhost:4200` |
 | `FRONTEND_URL` | URL publique du front (liens des e-mails). Requise en `prod` | `http://localhost:4200` |
 

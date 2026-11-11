@@ -48,6 +48,18 @@ public class Client extends BaseEntity {
     @Column
     private String city;
 
+    /** Client professionnel : raison sociale, reprise comme acheteur sur la facture. */
+    @Column(name = "company_name", length = 200)
+    private String companyName;
+
+    /** SIREN du client professionnel, mention obligatoire de la facturation électronique. */
+    @Column(name = "siren", length = 9)
+    private String siren;
+
+    /** Numéro de TVA intracommunautaire du client professionnel. */
+    @Column(name = "vat_number", length = 20)
+    private String vatNumber;
+
     @Column(length = 1000)
     private String notes;
 

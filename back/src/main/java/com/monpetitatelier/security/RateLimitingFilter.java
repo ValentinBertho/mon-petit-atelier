@@ -115,7 +115,7 @@ public class RateLimitingFilter extends OncePerRequestFilter {
     }
 
     private int resolveLimit(String path) {
-        if (path.equals("/auth/login") || path.equals("/auth/forgot-password")) return 5;
+        if (path.equals("/auth/login") || path.equals("/auth/mfa/verify") || path.equals("/auth/forgot-password")) return 5;
         if (path.startsWith("/auth/")) return 20;
         if (path.contains("/hold") || path.contains("/confirm") || path.contains("/resend-otp")) return 10;
         if (path.startsWith("/public/")) return 30;
@@ -124,7 +124,7 @@ public class RateLimitingFilter extends OncePerRequestFilter {
     }
 
     private String resolveBucket(String path) {
-        if (path.equals("/auth/login") || path.equals("/auth/forgot-password")) return "auth-sensitive";
+        if (path.equals("/auth/login") || path.equals("/auth/mfa/verify") || path.equals("/auth/forgot-password")) return "auth-sensitive";
         if (path.startsWith("/auth/")) return "auth";
         if (path.contains("/hold") || path.contains("/confirm") || path.contains("/resend-otp")) return "public-booking";
         if (path.equals("/upload") || path.startsWith("/upload/")) return "upload";

@@ -1,0 +1,34 @@
+databaseChangeLog:
+  - changeSet:
+      id: 064-add-admin-totp
+      author: claude
+      comment: >-
+        Double authentification (TOTP) des administrateurs plateforme. Le secret est chiffré au
+        repos par EncryptedStringConverter ; totp_last_step retient le dernier pas de 30 s accepté
+        pour qu'un code déjà saisi ne serve pas une seconde fois.
+      changes:
+        - addColumn:
+            tableName: users
+            columns:
+              - column:
+                  name: totp_secret
+                  type: VARCHAR(255)
+              - column:
+                  name: totp_enabled
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: totp_last_step
+                  type: BIGINT
+      rollback:
+        - dropColumn:
+            tableName: users
+            columnName: totp_last_step
+        - dropColumn:
+            tableName: users
+            columnName: totp_enabled
+        - dropColumn:
+            tableName: users
+            columnName: totp_secret

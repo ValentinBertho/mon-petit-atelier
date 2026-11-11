@@ -76,6 +76,7 @@ export class InvoiceFormComponent implements OnInit, OnDestroy {
     this.form = this.fb.group({
       clientId: [''],
       dueDate: [defaultDueDate.toISOString().split('T')[0]],
+      operationCategory: ['MIXED'],
       notes: [''],
       lines: this.fb.array([])
     });
@@ -127,7 +128,7 @@ export class InvoiceFormComponent implements OnInit, OnDestroy {
   clearDraft(): void {
     localStorage.removeItem(this.DRAFT_KEY);
     this.hasDraft = false;
-    this.form.reset({ dueDate: this.form.get('dueDate')?.value });
+    this.form.reset({ dueDate: this.form.get('dueDate')?.value, operationCategory: 'MIXED' });
     while (this.lines.length) this.lines.removeAt(0);
   }
 
@@ -232,6 +233,7 @@ export class InvoiceFormComponent implements OnInit, OnDestroy {
     const payload = {
       clientId: this.form.value.clientId,
       dueDate: this.form.value.dueDate || undefined,
+      operationCategory: this.form.value.operationCategory || undefined,
       notes: this.form.value.notes || undefined,
       lines: this.form.value.lines
     };

@@ -48,6 +48,7 @@ export interface InvoiceRequest {
   repairOrderId?: string;
   quoteId?: string;
   dueDate?: string;
+  operationCategory?: 'GOODS' | 'SERVICES' | 'MIXED';
   notes?: string;
   lines?: InvoiceLineRequest[];
 }

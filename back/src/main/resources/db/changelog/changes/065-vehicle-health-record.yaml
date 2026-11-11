@@ -1,0 +1,38 @@
+databaseChangeLog:
+  - changeSet:
+      id: 065-vehicle-health-record
+      author: claude
+      comment: >-
+        Carnet de santé du véhicule. Un point d'inspection ORANGE ou ROUGE reste « à suivre »
+        jusqu'à ce qu'une inspection suivante le revoie VERT ou que l'atelier le marque traité
+        (resolved_at). Relance automatique du client sur les points restés ouverts, activable
+        par atelier.
+      changes:
+        - addColumn:
+            tableName: inspection_report_items
+            columns:
+              - column:
+                  name: resolved_at
+                  type: TIMESTAMP
+              - column:
+                  name: resolution_note
+                  type: VARCHAR(200)
+        - addColumn:
+            tableName: automation_settings
+            columns:
+              - column:
+                  name: health_reminder_enabled
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+      rollback:
+        - dropColumn:
+            tableName: automation_settings
+            columnName: health_reminder_enabled
+        - dropColumn:
+            tableName: inspection_report_items
+            columnName: resolution_note
+        - dropColumn:
+            tableName: inspection_report_items
+            columnName: resolved_at

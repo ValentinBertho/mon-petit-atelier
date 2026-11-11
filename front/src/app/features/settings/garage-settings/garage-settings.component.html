@@ -212,7 +212,7 @@
               <input class="form-control" style="text-transform:uppercase" autocapitalize="characters"
                      formControlName="tvaIntracommunautaire" placeholder="FR12345678901"
                      [class.is-invalid]="fieldInvalid('tvaIntracommunautaire')" />
-              <small class="field-hint">Code pays + numéro (France : FR + 11 chiffres). Optionnel.</small>
+              <small class="field-hint">Code pays + numéro (France : FR + 11 chiffres). Sans lui, vos factures avec TVA restent de simples PDF, sans le fichier Factur-X.</small>
               @if (fieldInvalid('tvaIntracommunautaire')) { <div class="error-message">{{ fieldError('tvaIntracommunautaire') }}</div> }
             </div>
           </div>
@@ -247,6 +247,22 @@
               </span>
             </label>
           </div>
+
+          @if (!form.get('vatExempt')?.value) {
+            <div class="form-group">
+              <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;">
+                <input type="checkbox" formControlName="vatOnDebits" style="margin-top:3px;" />
+                <span>
+                  Option pour le paiement de la TVA d'après les débits
+                  <small class="text-secondary" style="display:block;font-weight:400;">
+                    À cocher seulement si vous avez opté auprès des impôts pour la TVA sur les débits.
+                    La mention est alors imprimée sur vos factures (obligatoire avec la facture électronique).
+                    Sans option, la TVA des prestations est due à l'encaissement : laissez décoché.
+                  </small>
+                </span>
+              </label>
+            </div>
+          }
 
           <!-- Médiateur de la consommation -->
           <div class="form-section-title" style="margin-top:24px;margin-bottom:4px;font-weight:600;font-size:13px;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;">Médiateur de la consommation</div>

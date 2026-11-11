@@ -7,6 +7,9 @@ export interface Client {
   addressLine1: string;
   zipCode: string;
   city: string;
+  companyName?: string;
+  siren?: string;
+  vatNumber?: string;
   notes: string;
   vehicleCount: number;
   createdAt: string;
@@ -23,6 +26,9 @@ export interface ClientRequest {
   addressLine1?: string;
   zipCode?: string;
   city?: string;
+  companyName?: string;
+  siren?: string;
+  vatNumber?: string;
   notes?: string;
   consentGiven: boolean;
 }

@@ -189,7 +189,7 @@ mon-petit-atelier/
 ### État actuel (novembre 2026 — v0.74.0 / frontend 1.74.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- Migrations Liquibase appliquées (001 → 063, le 047 est volontairement absent)
+- Migrations Liquibase appliquées (001 → 066, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 - **Préparation bêta ouverte** : vagues 0 et 1 livrées, plus les correctifs bloquants issus de
   l'audit produit (`docs/08-AUDIT-PRODUIT-UX-METIER.md`). Reste à traiter avant ouverture :
@@ -215,7 +215,113 @@ mon-petit-atelier/
     données (suffixe unique) et tournent en série (`workers: 1`) sur la même base
   - DÉPENDANCE : `@playwright/test` 1.63.0, **devDependency du seul dossier `e2e/`** (ni le
     front ni l'API n'en dépendent). Mode d'emploi : `e2e/README.md`
-  - À AJOUTER : l'admin (double authentification) une fois la PR 2FA fusionnée
+  - À AJOUTER : le parcours admin, avec sa double authentification
+
+- **Facture électronique : Factur-X et mentions de la réforme (v0.73.0 / frontend 1.73.0)** :
+  - FACTUR-X : une facture ou un avoir **émis** (numéro attribué) est désormais un **PDF/A-3B**
+    qui embarque `factur-x.xml`, au format UN/CEFACT CII, profil **EN 16931**
+    (`FacturXService` pour le XML, `FacturXPdfAssembler` pour la pièce jointe, `/AF`
+    « Data » et les métadonnées XMP avec le schéma d'extension Factur-X). Un brouillon reste un
+    PDF simple. Le XML reprend les montants enregistrés ligne à ligne, jamais recalculés : le PDF
+    et le XML ne peuvent pas diverger. Avoir : type 381, montants positifs, référence à la facture
+    d'origine. Franchise en base : catégorie E, `VATEX-FR-FRANCHISE`. IBAN/BIC en moyen de
+    paiement 58 quand ils sont renseignés
+  - LIMITE VOULUE : un atelier qui **facture la TVA sans n° de TVA intracommunautaire** garde un
+    PDF simple (journalisé en INFO) : son XML serait rejeté (BR-S-02). L'aide du champ dans
+    Paramètres le dit. Un atelier en franchise sans n° de TVA est identifié par son SIREN (schéma
+    FC, BR-E-02)
+  - POLICES : PDF/A interdit les polices non incorporées. Liberation Sans 2.1.5 (SIL OFL 1.1,
+    `resources/fonts/liberation/` avec sa licence, 1,6 Mo) remplace Helvetica/Arial dans le
+    seul rendu PDF/A, à métriques identiques. Profil de couleur sRGB du JDK. **Aucune dépendance
+    Maven ajoutée** : PDFBox vient déjà d'openhtmltopdf
+  - MENTIONS (obligatoires pour les PME au 1er septembre 2027) : **SIREN et n° de TVA du client**
+    professionnel (et sa raison sociale), **catégorie de l'opération** (biens, services, les
+    deux ; `MIXED` par défaut, choix « Nature de l'opération » sur le formulaire de facture,
+    reprise sur l'avoir), **option pour la TVA sur les débits** (case dans Paramètres > Mentions
+    légales, imprimée sur la facture et portée dans le XML, `DueDateTypeCode` 5). L'adresse de
+    livraison, quatrième mention, ne s'applique pas : le véhicule est rendu à l'atelier
+  - MODÈLE : migration 066 — `clients.company_name`, `clients.siren`, `clients.vat_number`,
+    `invoices.operation_category` (défaut `MIXED`), `garages.vat_on_debits` (défaut `false`)
+  - FRONT : bloc repliable « Client professionnel (société) » sur la fiche client (SIREN à
+    9 chiffres, n° de TVA, espaces retirés à l'envoi)
+  - TESTS : `FacturXServiceTest` (6) et `FacturXInvoicePdfTest` (4, gabarit réel rendu). Fichiers
+    validés avec Mustang CLI 2.16.2 (PDF/A-3 + règles EN 16931) : facture, avoir, franchise, TVA
+    sur les débits, et de bout en bout sur PostgreSQL 16 (facture et avoir émis par l'API)
+  - HORS PÉRIMÈTRE : la **transmission** via une plateforme agréée (obligatoire en émission pour
+    les PME au 1er septembre 2027, payante) et l'e-reporting. La réception est le fait de la
+    plateforme agréée de chaque garage. Le fichier Factur-X produit ici est ce qu'une plateforme
+    attend
+
+- **Carnet de santé du véhicule (v0.72.0 / frontend 1.72.0)** :
+  - SUIVI : un point d'inspection relevé ORANGE (« À surveiller ») ou ROUGE (« Attention requise »)
+    reste ouvert tant qu'une inspection suivante ne l'a pas revu VERT et que l'atelier ne l'a pas
+    marqué traité. Les points sont rapprochés d'une inspection à l'autre par catégorie et libellé
+    (casse et espaces ignorés) ; « depuis le » est la date de la première inspection d'affilée où
+    le point était hors du vert. Un point traité qu'une inspection signale de nouveau rouvre avec
+    une nouvelle date. Calcul à la lecture (`VehicleHealthService.openFindings`), rien de dénormalisé
+  - KILOMÉTRAGE : historique reconstitué depuis l'entrée et la sortie des OR et les PV de
+    réception, trié par date, doublons retirés, relevé **inférieur à un relevé précédent signalé**
+    (erreur de saisie ou compteur changé). Kilométrage annuel estimé si les relevés couvrent au
+    moins trois mois. L'OR n'ayant pas de date de clôture, la sortie est datée par sa dernière
+    modification
+  - API : `GET /garages/{g}/vehicles/{v}/health` et
+    `PATCH /garages/{g}/vehicles/{v}/health/findings/{itemId}/resolve` (note facultative).
+    Ouvert au mécanicien comme le reste de la fiche véhicule. Le point est chargé par atelier et
+    par véhicule (`InspectionReportItemRepository.findForVehicle`) : 404 depuis un autre atelier.
+    Journal d'audit `VEHICLE:HEALTH_FINDING_RESOLVED`
+  - RELANCE : `VehicleHealthReminderScheduler` (10:45) écrit au client **60 jours après une
+    inspection** si des points relevés restent ouverts, une seule fois par inspection (clé
+    `HEALTH_<rapport>`), et seulement si le client n'est pas revenu (aucun OR plus récent sur le
+    véhicule, aucun RDV à venir) ni désinscrit (`canEmailClient`, lien de désinscription). Seules
+    les inspections de 60 à 120 jours sont regardées : activer la fonction ne relance pas tout
+    l'historique. Interrupteur « Relance des points d'inspection à suivre » dans Paramètres >
+    Automatisations > Entretien périodique, **désactivé par défaut** : le gérant
+    l'active lui-même
+  - MIGRATION 065 : `inspection_report_items.resolved_at` / `resolution_note`,
+    `automation_settings.health_reminder_enabled`
+  - FRONT : section « Carnet de santé » sur la fiche véhicule (`vehicle-health.component`), au-dessus
+    des PV de réception : points à suivre (rouges d'abord) avec lien vers l'OR et bouton « Traité »,
+    puis les cinq derniers relevés de kilométrage (« Afficher les N relevés »)
+  - NON FAIT : pas d'affichage dans le portail client, pas de rapprochement automatique entre un
+    point et une ligne d'OR qui l'aurait traité (le garage clique « Traité »)
+  - TESTS : `VehicleHealthServiceTest` (6), `VehicleHealthIsolationTest` (3, H2),
+    `VehicleHealthReminderSchedulerTest` (4), `vehicle-health.component.spec.ts` (2). Vérifié sur
+    PostgreSQL 16 : 200 pour l'atelier et le mécanicien, 403/404 depuis un autre atelier, point
+    traité retiré du carnet
+
+- **Double authentification des administrateurs plateforme (v0.71.0 / frontend 1.71.0)** :
+  - PÉRIMÈTRE : **comptes ADMIN seulement**, choix produit. Gérants, mécaniciens et clients se
+    connectent toujours avec le seul mot de passe. Le rôle ADMIN voit tous les ateliers, peut
+    supprimer un garage et remettre la base à zéro : son mot de passe ne suffit plus
+  - CONNEXION : pour un admin, `POST /auth/login` ne renvoie ni jeton ni cookie, seulement
+    `mfaRequired`, `mfaSetupRequired` et un `mfaToken` (JWT de type `mfa`, 5 min). À la première
+    connexion, `POST /auth/mfa/setup` génère le secret et le QR code (zxing, déjà présent) ;
+    `POST /auth/mfa/verify` vérifie le code à 6 chiffres et ouvre la session comme le login.
+    Le `mfaToken` est refusé par le filtre JWT et par `/auth/refresh`, et blacklisté après usage
+  - TOTP : RFC 6238 écrit à la main (`util/Totp`, HMAC-SHA1, 30 s, ±1 pas de tolérance), **aucune
+    dépendance ajoutée**. Secret chiffré au repos (`EncryptedStringConverter`), dernier pas accepté
+    mémorisé : un code ne sert qu'une fois. Migration 064 : `users.totp_secret`,
+    `users.totp_enabled`, `users.totp_last_step`
+  - VERROU : les codes faux comptent dans le même compteur que les mots de passe faux (5 → 15 min).
+    Un mot de passe correct ne remet plus ce compteur à zéro tant que le code n'est pas validé,
+    sinon un attaquant connaissant le mot de passe pourrait enchaîner les essais de code.
+    `/auth/mfa/verify` rejoint le quota « sensible » du limiteur (5/min par IP)
+  - LIEN MAGIQUE : une fiche client reliée au compte d'un admin (même e-mail) n'ouvre plus de
+    session ADMIN par lien magique (403) — c'était un contournement du mot de passe
+  - AUDIT : `AUTH:MFA_CHALLENGE`, `AUTH:MFA_ENROLLED`, `AUTH:MFA_FAILED`, et la connexion réussie
+    précise « double authentification »
+  - FRONT : la page de connexion enchaîne une seconde étape (QR code et clé à saisir à la première
+    fois, puis champ code `autocomplete="one-time-code"`), bouton « Revenir à l'identifiant »
+  - CONFIG : `ADMIN_MFA_ENABLED` (`true` par défaut, partout), `ADMIN_MFA_ISSUER`
+  - PERTE DU TÉLÉPHONE : pas de codes de secours. Réinitialisation par SQL, l'admin réassocie une
+    application à sa connexion suivante :
+    `UPDATE users SET totp_secret = NULL, totp_enabled = false, totp_last_step = NULL WHERE email = '…';`
+  - LIMITE CONNUE : avant sa première association, quiconque connaît le mot de passe d'un admin
+    peut associer sa propre application. Associer les deux comptes admin dès le déploiement
+  - TESTS : `TotpTest` (5, vecteurs de la RFC 6238), `AdminMfaServiceTest` (7), `AdminLoginMfaTest`
+    (3 — admin sans session après le mot de passe, gérant inchangé, jeton `mfa` ni accès ni
+    refresh), `login.component.spec.ts` (3). Vérifié sur PostgreSQL 16 : gérant connecté en une
+    étape, admin 0 cookie puis 200 après le code, code faux 401, rejeu 401, réassociation 409
 
 - **Journal d'audit conservé 6 ans et consultable par le gérant (v0.70.0 / frontend 1.70.0)** :
   - RÉTENTION : `purgeOldLogs` effaçait `audit_logs` au-delà de **90 jours**, bien avant la durée

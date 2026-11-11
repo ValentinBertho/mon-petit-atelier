@@ -55,6 +55,7 @@ const ACTION_LABELS: Record<string, string> = {
   'VEHICLE:ARCHIVED': 'Véhicule archivé',
   'VEHICLE:RESTORED': 'Véhicule désarchivé',
   'VEHICLE:DELETED': 'Véhicule supprimé',
+  'VEHICLE:HEALTH_FINDING_RESOLVED': 'Point du carnet de santé traité',
   'GDPR:DATA_EXPORTED': 'Export RGPD',
   'GDPR:CONSENT_UPDATED': 'Consentements modifiés',
   'GDPR:CONSENT_WITHDRAWN': 'Consentements retirés',

@@ -29,6 +29,7 @@
     </div>
 
     <!-- ─ Form ─ -->
+    @if (step === 'password') {
     <form class="login-form" (ngSubmit)="login()">
 
       @if (error) {
@@ -87,6 +88,66 @@
         }
       </button>
     </form>
+    } @else {
+    <form class="login-form" (ngSubmit)="verifyMfa()">
+
+      @if (error) {
+        <div class="login-error" role="alert">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
+          </svg>
+          <span>{{ error }}</span>
+        </div>
+      }
+
+      @if (mfaSetup) {
+        <div class="mfa-setup">
+          <p class="mfa-title">Activez la double authentification</p>
+          <p class="mfa-text">
+            Les comptes administrateur sont protégés par un code à usage unique. Scannez ce QR code
+            avec une application d'authentification (Google Authenticator, Microsoft Authenticator,
+            1Password…), puis saisissez le code qu'elle affiche.
+          </p>
+          @if (mfaSetup.qrCodeDataUrl) {
+            <img class="mfa-qr" [src]="mfaSetup.qrCodeDataUrl" alt="QR code à scanner avec l'application d'authentification" width="200" height="200" />
+          }
+          <p class="mfa-text">Pas d'appareil photo ? Saisissez cette clé dans l'application :</p>
+          <code class="mfa-secret">{{ mfaSetup.secret }}</code>
+        </div>
+      } @else {
+        <div class="mfa-setup">
+          <p class="mfa-title">Vérification en deux étapes</p>
+          <p class="mfa-text">Saisissez le code à 6 chiffres affiché par votre application d'authentification.</p>
+        </div>
+      }
+
+      <div class="login-input-wrap">
+        <div class="login-input-top">
+          <label for="login-mfa-code" class="login-input-label">Code de vérification</label>
+        </div>
+        <input
+          id="login-mfa-code"
+          type="text"
+          class="login-field mfa-code"
+          [(ngModel)]="mfaCode"
+          name="mfaCode"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength="7"
+          placeholder="123456"
+          required
+        />
+      </div>
+
+      <button type="submit" class="btn btn-primary login-submit" [disabled]="loading">
+        @if (loading) {
+          <span class="spinner spinner-sm" aria-hidden="true"></span>
+        }
+        {{ loading ? 'Vérification…' : 'Valider le code' }}
+      </button>
+      <button type="button" class="mfa-back" (click)="backToPassword()">Revenir à l'identifiant</button>
+    </form>
+    }
 
     <!-- ─ Footer ─ -->
     <div class="login-footer">

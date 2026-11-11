@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { Vehicle, VehicleRequest } from '../models/vehicle.model';
+import { Vehicle, VehicleHealth, VehicleRequest } from '../models/vehicle.model';
 import { environment } from '../../../environments/environment';
 
 export interface VehiclePage {
@@ -34,6 +34,16 @@ export class VehicleService {
 
   getVehicle(garageId: string, id: string): Observable<Vehicle> {
     return this.http.get<Vehicle>(`${this.apiUrl}/garages/${garageId}/vehicles/${id}`);
+  }
+
+  getVehicleHealth(garageId: string, id: string): Observable<VehicleHealth> {
+    return this.http.get<VehicleHealth>(`${this.apiUrl}/garages/${garageId}/vehicles/${id}/health`);
+  }
+
+  resolveHealthFinding(garageId: string, vehicleId: string, itemId: string, note?: string): Observable<void> {
+    return this.http.patch<void>(
+      `${this.apiUrl}/garages/${garageId}/vehicles/${vehicleId}/health/findings/${itemId}/resolve`,
+      { note: note || null });
   }
 
   getVehicleHistory(garageId: string, id: string): Observable<any> {

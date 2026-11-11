@@ -1,0 +1,75 @@
+<section class="health" aria-labelledby="health-title">
+  <div class="health-header">
+    <h2 id="health-title" class="health-title">Carnet de santé</h2>
+    @if (health && health.openFindings.length > 0) {
+      <span class="health-count">{{ health.openFindings.length }} point{{ health.openFindings.length > 1 ? 's' : '' }} à suivre</span>
+    }
+  </div>
+
+  @if (!loading && health) {
+    @if (health.openFindings.length > 0) {
+      <ul class="findings">
+        @for (f of health.openFindings; track f.itemId) {
+          <li class="finding" [class.finding--red]="f.status === 'RED'">
+            <span class="finding-dot" aria-hidden="true"></span>
+            <div class="finding-body">
+              <div class="finding-label">{{ f.label }}</div>
+              <div class="finding-meta">
+                <span class="finding-status">{{ f.status === 'RED' ? 'Attention requise' : 'À surveiller' }}</span>
+                · {{ categoryLabel(f.category) }}
+                · depuis le {{ f.since | date:'dd/MM/yyyy' }}
+              </div>
+              @if (f.notes) {
+                <div class="finding-notes">{{ f.notes }}</div>
+              }
+              <a class="finding-link" [routerLink]="['/repair-orders', f.repairOrderId]">
+                Relevé sur {{ f.repairOrderNumber }}
+                @if (f.lastSeen !== f.since) { le {{ f.lastSeen | date:'dd/MM/yyyy' }} }
+              </a>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm finding-action"
+                    [disabled]="resolving === f.itemId" (click)="resolve(f)">
+              Traité
+            </button>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="health-empty">Aucun point d'inspection à suivre.</p>
+    }
+
+    <div class="mileage">
+      <div class="mileage-header">
+        <h3 class="mileage-title">Kilométrage relevé</h3>
+        @if (health.estimatedAnnualMileage) {
+          <span class="mileage-annual">≈ {{ health.estimatedAnnualMileage | number:'1.0-0' }} km / an</span>
+        }
+      </div>
+      @if (health.mileageHistory.length > 0) {
+        <table class="mileage-table">
+          <tbody>
+            @for (r of mileageRows; track $index) {
+              <tr [class.mileage-row--warn]="r.lowerThanPrevious">
+                <td>{{ r.date | date:'dd/MM/yyyy' }}</td>
+                <td class="mileage-km">{{ r.mileage | number:'1.0-0' }} km</td>
+                <td class="mileage-source">
+                  {{ sourceLabel(r.source) }}@if (r.reference) { · {{ r.reference }} }
+                  @if (r.lowerThanPrevious) {
+                    <span class="mileage-warn" title="Inférieur à un relevé précédent : erreur de saisie ou compteur changé">en baisse</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        @if (health.mileageHistory.length > 5) {
+          <button type="button" class="mileage-more" (click)="showAllMileage = !showAllMileage">
+            {{ showAllMileage ? 'Afficher moins' : 'Afficher les ' + health.mileageHistory.length + ' relevés' }}
+          </button>
+        }
+      } @else {
+        <p class="health-empty">Aucun kilométrage relevé sur les OR ou les PV de réception.</p>
+      }
+    </div>
+  }
+</section>

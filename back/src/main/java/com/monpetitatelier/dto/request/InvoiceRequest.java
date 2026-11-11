@@ -27,6 +27,9 @@ public class InvoiceRequest {
 
     private String notes;
 
+    /** Biens, services ou les deux ; MIXED (pièces et main-d'œuvre) si absent. */
+    private com.monpetitatelier.entity.enums.OperationCategory operationCategory;
+
     private PaymentMethod paymentMethod;
 
     private LocalDate paymentDate;

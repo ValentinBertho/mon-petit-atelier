@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, tap } from 'rxjs';
-import { AuthResponse, LoginRequest, RegisterRequest } from '../models/user.model';
+import { AuthResponse, LoginRequest, MfaSetupResponse, RegisterRequest } from '../models/user.model';
 import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
@@ -19,6 +19,17 @@ export class AuthService {
 
   login(request: LoginRequest): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.apiUrl}/auth/login`, request).pipe(
+      // Un admin n'a pas encore de session à ce stade : rien à mémoriser avant le code.
+      tap(response => { if (!response.mfaRequired) this.storeAuth(response); })
+    );
+  }
+
+  setupMfa(mfaToken: string): Observable<MfaSetupResponse> {
+    return this.http.post<MfaSetupResponse>(`${this.apiUrl}/auth/mfa/setup`, { mfaToken });
+  }
+
+  verifyMfa(mfaToken: string, code: string): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.apiUrl}/auth/mfa/verify`, { mfaToken, code }).pipe(
       tap(response => this.storeAuth(response))
     );
   }

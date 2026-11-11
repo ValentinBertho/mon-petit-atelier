@@ -8,6 +8,7 @@ import { AuthService } from '../services/auth.service';
 // Endpoints whose errors are handled at component level — no global toast
 const SILENT_PATTERNS = [
   '/auth/login',
+  '/auth/mfa/',
   '/auth/register',
   '/auth/forgot-password',
   '/auth/reset-password',

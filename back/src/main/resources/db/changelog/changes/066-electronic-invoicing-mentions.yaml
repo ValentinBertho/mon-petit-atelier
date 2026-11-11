@@ -1,0 +1,56 @@
+databaseChangeLog:
+  - changeSet:
+      id: 066-electronic-invoicing-mentions
+      author: claude
+      comment: >-
+        Réforme de la facturation électronique : SIREN et raison sociale du client professionnel,
+        catégorie de l'opération sur chaque facture (biens, services ou les deux), option de
+        l'atelier pour le paiement de la TVA d'après les débits. Mentions obligatoires pour les
+        PME à partir du 1er septembre 2027, reprises dans le XML Factur-X.
+      changes:
+        - addColumn:
+            tableName: clients
+            columns:
+              - column:
+                  name: company_name
+                  type: VARCHAR(200)
+              - column:
+                  name: siren
+                  type: VARCHAR(9)
+              - column:
+                  name: vat_number
+                  type: VARCHAR(20)
+        - addColumn:
+            tableName: invoices
+            columns:
+              - column:
+                  name: operation_category
+                  type: VARCHAR(10)
+                  defaultValue: MIXED
+                  constraints:
+                    nullable: false
+        - addColumn:
+            tableName: garages
+            columns:
+              - column:
+                  name: vat_on_debits
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+      rollback:
+        - dropColumn:
+            tableName: garages
+            columnName: vat_on_debits
+        - dropColumn:
+            tableName: invoices
+            columnName: operation_category
+        - dropColumn:
+            tableName: clients
+            columnName: vat_number
+        - dropColumn:
+            tableName: clients
+            columnName: siren
+        - dropColumn:
+            tableName: clients
+            columnName: company_name
