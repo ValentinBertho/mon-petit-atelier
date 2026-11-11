@@ -178,7 +178,7 @@ Les clients disposent de leur propre portail sécurisé (accès par lien magique
 |--------|-------------|---------|
 | Backend | Spring Boot | 3.2.2 |
 | Langage backend | Java | 21 |
-| Frontend | Angular (standalone components) | 17.3 |
+| Frontend | Angular (standalone components) | 21.2 |
 | Langage frontend | TypeScript | 5.4 |
 | Base de données | PostgreSQL | 14+ |
 | Migrations DB | Liquibase (YAML) | — |
@@ -669,11 +669,11 @@ et servis sous `/docs`. Ils sont donc **publiquement accessibles** : n'y mettre 
 
 | Fichier | Contenu |
 |---------|---------|
-| `docs/onboarding.html` | Guide de démarrage pour le gérant (lié depuis le tableau de bord) |
-| `docs/guide.html` | Manuel d'utilisation complet (lié depuis le tableau de bord) |
-| `docs/presentation.html` | Présentation produit (liée depuis l'écran de connexion) |
-| `docs/captures/` | Captures utilisées par les trois guides (`CAPTURES-A-REALISER.md` : checklist de re-shoot) |
-| `docs/shared/` | Feuille de style et script communs aux guides |
+| `front/public-docs/onboarding.html` | Guide de démarrage pour le gérant (lié depuis le tableau de bord) |
+| `front/public-docs/guide.html` | Manuel d'utilisation complet (lié depuis le tableau de bord) |
+| `front/public-docs/presentation.html` | Présentation produit (liée depuis l'écran de connexion) |
+| `front/public-docs/captures/` | Captures utilisées par les trois guides (`CAPTURES-A-REALISER.md` : checklist de re-shoot) |
+| `front/public-docs/shared/` | Feuille de style et script communs aux guides |
 
 ### Interne au dépôt
 

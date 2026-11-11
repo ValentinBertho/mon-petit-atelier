@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Génère automatiquement les captures de documentation (docs/captures/) via Playwright.",
+  "description": "Génère automatiquement les captures de documentation (front/public-docs/captures/) via Playwright.",
   "scripts": {
     "capture": "node capture.mjs",
     "postinstall": "playwright install chromium"

@@ -5,7 +5,7 @@
 //   2. cd captures-tool && npm install
 //   3. npm run capture
 //
-// Les PNG sont écrits dans ../docs/captures/ aux noms attendus par les docs.
+// Les PNG sont écrits dans ../front/public-docs/captures/ aux noms attendus par les docs.
 // Chaque capture est isolée (try/catch) : une erreur n'interrompt pas le reste.
 //
 // Variables d'env optionnelles :
@@ -20,7 +20,7 @@ import { dirname, resolve } from 'path';
 import { mkdirSync } from 'fs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const OUT = resolve(__dirname, '../docs/captures');
+const OUT = resolve(__dirname, '../front/public-docs/captures');
 mkdirSync(OUT, { recursive: true });
 
 const BASE = process.env.BASE_URL || 'http://localhost:4200';
