@@ -327,7 +327,8 @@ public class PublicController {
      */
     @GetMapping("/magic-link/auth")
     @Transactional
-    public ResponseEntity<AuthResponse> authenticateWithMagicLink(@RequestParam String token) {
+    public ResponseEntity<AuthResponse> authenticateWithMagicLink(@RequestParam String token,
+                                                                  jakarta.servlet.http.HttpServletResponse httpResponse) {
         com.monpetitatelier.entity.MagicLink magicLink = magicLinkService.validateAndConsume(token);
         if (magicLink == null) {
             return ResponseEntity.status(HttpStatus.GONE).build(); // 410 — expired or already used
@@ -354,6 +355,9 @@ public class PublicController {
 
         String redirectUrl = magicLinkService.buildRedirectPath(magicLink.getLinkType(), magicLink.getTargetId());
         AuthResponse response = authService.generateAuthResponseForUser(user, client.getId(), redirectUrl);
+
+        // Le front ne garde pas le jeton : la session du client tient dans le cookie httpOnly.
+        com.monpetitatelier.util.AuthCookies.writeSession(httpResponse, response.getToken(), response.getRefreshToken());
 
         log.info("[MAGIC-LINK] Auth OK → client={} type={} redirect={}", client.getId(), magicLink.getLinkType(), redirectUrl);
         return ResponseEntity.ok(response);

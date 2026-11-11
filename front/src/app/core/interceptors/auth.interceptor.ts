@@ -1,27 +1,7 @@
-import { inject } from '@angular/core';
 import { HttpInterceptorFn } from '@angular/common/http';
-import { AuthService } from '../services/auth.service';
 
-export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  const authService = inject(AuthService);
-
-  // Always send cookies (httpOnly jwt cookie) for authenticated endpoints
-  let clonedReq = req.clone({ withCredentials: true });
-
-  if (req.url.includes('/public/')) {
-    return next(clonedReq);
-  }
-
-  // Also attach Authorization header for backward compatibility
-  // (used by API clients, mobile apps, and SSE connections)
-  const token = authService.getToken();
-  if (token) {
-    clonedReq = clonedReq.clone({
-      setHeaders: {
-        Authorization: `Bearer ${token}`
-      }
-    });
-  }
-
-  return next(clonedReq);
-};
+/**
+ * La session tient dans un cookie httpOnly posé par l'API : il suffit de demander au navigateur
+ * de l'envoyer. Aucun jeton n'est lu ni ajouté par le script.
+ */
+export const authInterceptor: HttpInterceptorFn = (req, next) => next(req.clone({ withCredentials: true }));
