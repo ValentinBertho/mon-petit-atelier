@@ -36,4 +36,17 @@ export interface AuthResponse {
   impersonatedBy?: string;
   /** Expiration du jeton d'observation (epoch ms), pour le compte à rebours du bandeau. */
   impersonationExpiresAt?: number;
+  /** Compte ADMIN : mot de passe correct, code de l'application d'authentification attendu. */
+  mfaRequired?: boolean;
+  /** Aucune application encore associée : afficher le QR code avant de demander le code. */
+  mfaSetupRequired?: boolean;
+  /** Jeton intermédiaire (5 min) à renvoyer avec le code. */
+  mfaToken?: string;
+}
+
+export interface MfaSetupResponse {
+  otpauthUri: string;
+  qrCodeDataUrl: string | null;
+  /** Secret en clair pour une saisie manuelle dans l'application. */
+  secret: string;
 }

@@ -2,6 +2,7 @@ package com.monpetitatelier.controller;
 
 import com.monpetitatelier.dto.request.*;
 import com.monpetitatelier.dto.response.AuthResponse;
+import com.monpetitatelier.dto.response.MfaSetupResponse;
 import com.monpetitatelier.dto.response.TokenValidationResponse;
 import com.monpetitatelier.entity.Client;
 import com.monpetitatelier.entity.User;
@@ -11,6 +12,7 @@ import com.monpetitatelier.repository.ClientRepository;
 import com.monpetitatelier.security.JwtTokenProvider;
 import com.monpetitatelier.security.UserPrincipal;
 import com.monpetitatelier.entity.enums.GarageModule;
+import com.monpetitatelier.service.AdminMfaService;
 import com.monpetitatelier.service.AuditLogService;
 import com.monpetitatelier.service.AuthService;
 import com.monpetitatelier.service.GarageModuleService;
@@ -49,6 +51,7 @@ public class AuthController {
     private final UserDetailsService userDetailsService;
     private final GarageModuleService garageModuleService;
     private final com.monpetitatelier.service.ImpersonationService impersonationService;
+    private final AdminMfaService adminMfaService;
 
     /**
      * Public self-registration. The role is NEVER taken from the request body: this endpoint is
@@ -86,38 +89,88 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request,
                                                HttpServletResponse httpResponse) {
+        UserPrincipal principal;
         try {
-            Map<String, String> tokens = authService.login(request.getEmail(), request.getPassword());
-            User user = authService.getCurrentUser(request.getEmail());
-
-            auditLogService.log(user.getId(), user.getEmail(),
-                    "AUTH:LOGIN_SUCCESS", "User", user.getId().toString(),
-                    "Role: " + user.getRole().name());
-
-            // Set httpOnly cookie alongside the response body token (backward-compatible)
-            String token = tokens.get("token");
-            writeAuthCookie(httpResponse, "jwt", token, "/api", 3600);                       // 1h
-            writeAuthCookie(httpResponse, "refresh_token", tokens.get("refreshToken"),
-                    "/api/auth/refresh", 7L * 24 * 60 * 60);                                  // 7 jours
-
-            AuthResponse response = AuthResponse.builder()
-                    .token(token)
-                    .refreshToken(tokens.get("refreshToken"))
-                    .email(user.getEmail())
-                    .firstName(user.getFirstName())
-                    .lastName(user.getLastName())
-                    .role(user.getRole().name())
-                    .garageId(user.getGarage() != null ? user.getGarage().getId() : null)
-                    .clientId(resolveClientId(user))
-                    .activeModules(resolveActiveModules(user))
-                    .build();
-
-            return ResponseEntity.ok(response);
+            principal = authService.authenticate(request.getEmail(), request.getPassword());
         } catch (Exception ex) {
             auditLogService.logAnonymous("AUTH:LOGIN_FAILED", "User", null,
                     "email=" + request.getEmail() + " reason=" + ex.getMessage());
             throw ex;
         }
+        User user = authService.getCurrentUser(request.getEmail());
+
+        // Administrateurs : le mot de passe seul n'ouvre pas de session.
+        if (adminMfaService.isRequiredFor(user)) {
+            auditLogService.log(user.getId(), user.getEmail(),
+                    "AUTH:MFA_CHALLENGE", "User", user.getId().toString(),
+                    user.isTotpEnabled() ? "Code demandé" : "Association de l'application demandée");
+            return ResponseEntity.ok(AuthResponse.builder()
+                    .email(user.getEmail())
+                    .mfaRequired(true)
+                    .mfaSetupRequired(!user.isTotpEnabled())
+                    .mfaToken(adminMfaService.issueChallenge(user))
+                    .build());
+        }
+
+        Map<String, String> tokens = authService.issueTokens(principal);
+        authService.recordSuccessfulLogin(request.getEmail());
+        auditLogService.log(user.getId(), user.getEmail(),
+                "AUTH:LOGIN_SUCCESS", "User", user.getId().toString(),
+                "Role: " + user.getRole().name());
+        return ResponseEntity.ok(openSession(user, tokens, httpResponse));
+    }
+
+    /** Première connexion d'un admin : génère le secret et le QR code à scanner. */
+    @PostMapping("/mfa/setup")
+    public ResponseEntity<MfaSetupResponse> setupMfa(@Valid @RequestBody MfaSetupRequest request) {
+        return ResponseEntity.ok(adminMfaService.startEnrollment(request.getMfaToken()));
+    }
+
+    /** Second facteur : un code valide ouvre la session, comme {@code /auth/login} pour les autres comptes. */
+    @PostMapping("/mfa/verify")
+    public ResponseEntity<AuthResponse> verifyMfa(@Valid @RequestBody MfaVerifyRequest request,
+                                                  HttpServletResponse httpResponse) {
+        AdminMfaService.Verification verification;
+        try {
+            verification = adminMfaService.verify(request.getMfaToken(), request.getCode());
+        } catch (org.springframework.security.core.AuthenticationException ex) {
+            String email = jwtTokenProvider.isMfaToken(request.getMfaToken())
+                    ? jwtTokenProvider.getUsernameFromToken(request.getMfaToken()) : null;
+            auditLogService.logAnonymous("AUTH:MFA_FAILED", "User", null,
+                    "email=" + email + " reason=" + ex.getMessage());
+            throw ex;
+        }
+        User user = verification.user();
+        if (verification.enrolled()) {
+            auditLogService.log(user.getId(), user.getEmail(), "AUTH:MFA_ENROLLED", "User",
+                    user.getId().toString(), "Application d'authentification associée");
+        }
+
+        Map<String, String> tokens = authService.issueTokens(UserPrincipal.create(user));
+        auditLogService.log(user.getId(), user.getEmail(),
+                "AUTH:LOGIN_SUCCESS", "User", user.getId().toString(),
+                "Role: " + user.getRole().name() + " — double authentification");
+        return ResponseEntity.ok(openSession(user, tokens, httpResponse));
+    }
+
+    private AuthResponse openSession(User user, Map<String, String> tokens, HttpServletResponse httpResponse) {
+        // Set httpOnly cookie alongside the response body token (backward-compatible)
+        String token = tokens.get("token");
+        writeAuthCookie(httpResponse, "jwt", token, "/api", 3600);                       // 1h
+        writeAuthCookie(httpResponse, "refresh_token", tokens.get("refreshToken"),
+                "/api/auth/refresh", 7L * 24 * 60 * 60);                                  // 7 jours
+
+        return AuthResponse.builder()
+                .token(token)
+                .refreshToken(tokens.get("refreshToken"))
+                .email(user.getEmail())
+                .firstName(user.getFirstName())
+                .lastName(user.getLastName())
+                .role(user.getRole().name())
+                .garageId(user.getGarage() != null ? user.getGarage().getId() : null)
+                .clientId(resolveClientId(user))
+                .activeModules(resolveActiveModules(user))
+                .build();
     }
 
     @GetMapping("/me")
@@ -377,8 +430,9 @@ public class AuthController {
         }
         // Only a genuine refresh token is accepted here (an access token must not be exchangeable).
         // Legacy tokens issued before the "type" claim (no type) are still tolerated for migration.
+        String refreshType = refreshToken == null ? null : jwtTokenProvider.getTypeFromToken(refreshToken);
         if (refreshToken == null || !jwtTokenProvider.validateToken(refreshToken)
-                || "access".equals(jwtTokenProvider.getTypeFromToken(refreshToken))) {
+                || "access".equals(refreshType) || JwtTokenProvider.MFA_TYPE.equals(refreshType)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("error", "Invalid or missing refresh token"));
         }

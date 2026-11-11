@@ -499,6 +499,8 @@ une étape de ce guide.
 | `JWT_SECRET` | Clé de signature JWT HS512 (≥ 256 bits). En `prod`, le démarrage échoue si la valeur par défaut est conservée | `default-dev-secret…` |
 | `FIELD_ENCRYPTION_KEY` | Clé AES-256, **exactement 64 caractères hexadécimaux** (`openssl rand -hex 32`), pour chiffrer VIN / plaque / IBAN / BIC. En `prod`, absente ou mal formée = démarrage refusé | — |
 | `JWT_IMPERSONATION_EXPIRATION_MS` | Durée d'une session admin « voir en tant que » | `1800000` (30 min) |
+| `ADMIN_MFA_ENABLED` | Double authentification (application TOTP) exigée des comptes ADMIN. Ne pas désactiver en production | `true` |
+| `ADMIN_MFA_ISSUER` | Nom affiché dans l'application d'authentification | `Mon Petit Atelier` |
 | `CORS_ORIGINS` | Origines autorisées, séparées par des virgules | `http://localhost:4200` |
 | `FRONTEND_URL` | URL publique du front (liens des e-mails). Requise en `prod` | `http://localhost:4200` |
 

@@ -330,6 +330,12 @@ public class PublicController {
         }
 
         User user = authService.findOrCreateUserForClient(client);
+        // Une fiche client peut être reliée au compte d'un administrateur (même e-mail) : un lien
+        // magique n'ouvre jamais de session ADMIN, qui exige mot de passe et second facteur.
+        if (user.getRole() == com.monpetitatelier.entity.enums.UserRole.ADMIN) {
+            log.warn("[MAGIC-LINK] Refusé : la fiche {} est reliée à un compte administrateur", client.getId());
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
 
         // Persist the newly-created user back on the client if needed
         if (client.getUser() == null) {
