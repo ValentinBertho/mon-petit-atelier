@@ -315,6 +315,7 @@ public class QuoteController {
     }
 
     @PostMapping("/{id}/revise")
+    @Transactional
     public ResponseEntity<QuoteResponse> reviseQuote(@PathVariable UUID garageId, @PathVariable UUID id) {
         Quote revision = quoteService.reviseQuote(id, garageId);
         return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(revision));
