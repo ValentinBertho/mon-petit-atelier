@@ -296,18 +296,27 @@ public class PublicController {
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping("/unsubscribe")
+    /**
+     * Désinscription des e-mails automatiques. En POST : un GET serait déclenché par les antivirus et
+     * les aperçus de messagerie qui visitent les liens, et désinscrirait le client à son insu. Le lien
+     * de l'e-mail ouvre la page {@code /desinscription} du front, qui appelle cette route sur confirmation.
+     */
+    @PostMapping("/unsubscribe")
     @Transactional
-    public ResponseEntity<String> unsubscribe(@RequestParam String token) {
-        clientRepository.findByUnsubscribeToken(token).ifPresent(client -> {
+    public ResponseEntity<Void> unsubscribe(@RequestParam String token) {
+        Client client = clientRepository.findByUnsubscribeToken(token).orElse(null);
+        if (client == null) {
+            return ResponseEntity.notFound().build();
+        }
+        if (!client.isEmailOptOut()) {
             client.setEmailOptOut(true);
             clientRepository.save(client);
             // Route publique, sans session : l'acteur est le porteur du lien, pas un compte.
             auditLogService.logAnonymous(com.monpetitatelier.util.AuditAction.GDPR_EMAIL_UNSUBSCRIBE,
                     com.monpetitatelier.util.AuditAction.ENTITY_CLIENT, client.getId().toString(),
                     "Désinscription des e-mails automatiques via le lien de désabonnement");
-        });
-        return ResponseEntity.ok("Vous avez bien été désabonné des emails automatiques.");
+        }
+        return ResponseEntity.noContent().build();
     }
 
     /**

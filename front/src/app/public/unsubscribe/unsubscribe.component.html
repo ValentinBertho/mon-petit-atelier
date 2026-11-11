@@ -1,0 +1,28 @@
+<main class="unsub">
+  <div class="unsub-card">
+    <img class="app-logo" src="assets/images/logo.png" alt="Mon Petit Atelier" />
+
+    @switch (status) {
+      @case ('done') {
+        <h1>Vous êtes désinscrit</h1>
+        <p>Vous ne recevrez plus les rappels et relances automatiques de cet atelier.</p>
+        <p class="unsub-note">Les messages liés à vos rendez-vous, devis et factures en cours continuent de vous être envoyés.</p>
+      }
+      @case ('invalid') {
+        <h1>Lien invalide</h1>
+        <p>Ce lien de désinscription n'est pas reconnu. Ouvrez-le depuis l'e-mail le plus récent, ou contactez votre atelier.</p>
+      }
+      @default {
+        <h1>Se désinscrire des e-mails automatiques</h1>
+        <p>Vous ne recevrez plus les rappels et relances de cet atelier (contrôle technique, entretien, devis en attente, facture impayée, rappel de rendez-vous).</p>
+        <p class="unsub-note">Les messages liés à vos rendez-vous, devis et factures en cours continuent de vous être envoyés.</p>
+        @if (status === 'error') {
+          <p class="unsub-error" role="alert">La désinscription n'a pas pu être enregistrée. Réessayez dans un instant.</p>
+        }
+        <button class="btn btn-primary" type="button" (click)="confirm()" [disabled]="status === 'sending'">
+          {{ status === 'sending' ? 'Enregistrement…' : 'Confirmer la désinscription' }}
+        </button>
+      }
+    }
+  </div>
+</main>

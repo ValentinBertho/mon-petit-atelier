@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - changeSet:
+      id: 067-backfill-unsubscribe-tokens
+      author: claude
+      comment: >-
+        Aucune fiche client n'avait de jeton de désinscription (il n'était jamais généré) : le lien
+        de désinscription des e-mails de relance était donc vide. Les fiches existantes reçoivent un
+        jeton aléatoire de 64 caractères hexadécimaux (deux UUID v4, générateur cryptographique de
+        PostgreSQL) ; les nouvelles le reçoivent à leur création (Client.ensureUnsubscribeToken).
+        Les fiches anonymisées n'en reçoivent pas : elles ne reçoivent plus d'e-mail.
+      changes:
+        - sql:
+            dbms: postgresql
+            sql: >-
+              UPDATE clients
+              SET unsubscribe_token = replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '')
+              WHERE unsubscribe_token IS NULL AND anonymized = false
+      rollback:
+        - sql:
+            sql: SELECT 1

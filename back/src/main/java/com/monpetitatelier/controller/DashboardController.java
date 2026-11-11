@@ -34,7 +34,10 @@ public class DashboardController {
     private final RepairOrderRepository repairOrderRepository;
 
     @GetMapping
-    public ResponseEntity<DashboardResponse> getDashboard(@PathVariable UUID garageId) {
+    public ResponseEntity<DashboardResponse> getDashboard(@PathVariable UUID garageId,
+                                                          org.springframework.security.core.Authentication authentication) {
+        // Le mécanicien voit l'activité (RDV, OR, devis en attente), pas les montants.
+        boolean finance = GarageAccessValidator.canSeeFinance(authentication);
         DashboardService.DashboardStats stats = dashboardService.getDashboardStats(garageId);
 
         List<AppointmentResponse> upcomingResponses = stats.upcomingAppointments().stream()
@@ -49,14 +52,14 @@ public class DashboardController {
                 .pendingRepairOrders(stats.pendingRepairOrders())
                 .pendingQuotes(stats.pendingQuotes())
                 .upcomingAppointments(upcomingResponses)
-                .currentMonthRevenue(stats.currentMonthRevenue())
-                .previousMonthRevenue(stats.previousMonthRevenue())
-                .totalInvoiced(stats.totalInvoiced())
-                .totalCollected(stats.totalCollected())
-                .overdueAmount(stats.overdueAmount())
-                .repairOrderRevenue(stats.repairOrderRevenue())
-                .quoteRevenue(stats.quoteRevenue())
-                .miscRevenue(stats.miscRevenue())
+                .currentMonthRevenue(finance ? stats.currentMonthRevenue() : null)
+                .previousMonthRevenue(finance ? stats.previousMonthRevenue() : null)
+                .totalInvoiced(finance ? stats.totalInvoiced() : null)
+                .totalCollected(finance ? stats.totalCollected() : null)
+                .overdueAmount(finance ? stats.overdueAmount() : null)
+                .repairOrderRevenue(finance ? stats.repairOrderRevenue() : null)
+                .quoteRevenue(finance ? stats.quoteRevenue() : null)
+                .miscRevenue(finance ? stats.miscRevenue() : null)
                 .build();
 
         return ResponseEntity.ok(response);

@@ -77,10 +77,15 @@ public class VehicleController {
     }
 
     @GetMapping("/{vehicleId}/history")
-    public ResponseEntity<Map<String, Object>> getVehicleHistory(@PathVariable UUID garageId, @PathVariable UUID vehicleId) {
+    public ResponseEntity<Map<String, Object>> getVehicleHistory(@PathVariable UUID garageId, @PathVariable UUID vehicleId,
+                                                                 org.springframework.security.core.Authentication authentication) {
+        // Factures et montants sont réservés au gérant : le mécanicien voit les RDV et les OR.
+        boolean finance = com.monpetitatelier.security.GarageAccessValidator.canSeeFinance(authentication);
         List<Appointment> appointments = appointmentRepository.findByGarageIdAndVehicleIdOrderByStartTimeDesc(garageId, vehicleId);
         List<RepairOrder> repairOrders = repairOrderRepository.findByVehicleIdAndGarageIdOrderByCreatedAtDesc(vehicleId, garageId);
-        List<Invoice> invoices = invoiceRepository.findByGarageIdAndRepairOrderVehicleIdOrderByIssueDateDesc(garageId, vehicleId);
+        List<Invoice> invoices = finance
+                ? invoiceRepository.findByGarageIdAndRepairOrderVehicleIdOrderByIssueDateDesc(garageId, vehicleId)
+                : List.of();
 
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("appointments", appointments.stream().map(a -> {
@@ -101,7 +106,7 @@ public class VehicleController {
             map.put("status", ro.getStatus().name());
             map.put("description", ro.getDescription() == null ? "" : ro.getDescription());
             map.put("notes", ro.getNotes() == null ? "" : ro.getNotes());
-            map.put("totalAmount", ro.getTotalAmount() == null ? 0 : ro.getTotalAmount());
+            if (finance) map.put("totalAmount", ro.getTotalAmount() == null ? 0 : ro.getTotalAmount());
             if (ro.getMileageAtEntry() != null) map.put("mileageAtEntry", ro.getMileageAtEntry());
             return map;
         }).toList());

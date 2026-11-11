@@ -25,6 +25,12 @@ public class GarageAccessValidator {
 
     private final UserRepository userRepository;
 
+    /** Gérant ou admin : les seuls à voir les montants (chiffre d'affaires, impayés, factures). */
+    public static boolean canSeeFinance(Authentication authentication) {
+        return authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_GARAGE_OWNER".equals(a.getAuthority()) || "ROLE_ADMIN".equals(a.getAuthority()));
+    }
+
     public boolean hasAccess(Authentication authentication, UUID garageId) {
         if (authentication == null || !authentication.isAuthenticated() || garageId == null) return false;
         String email = authentication.getName();

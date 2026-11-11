@@ -1,0 +1,26 @@
+.unsub {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: var(--canvas);
+}
+
+.unsub-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 40px 28px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  text-align: center;
+
+  .app-logo { height: 44px; margin-bottom: 20px; }
+  h1 { font-size: 1.25rem; margin: 0 0 12px; color: var(--ink); }
+  p { margin: 0 0 12px; color: var(--ink-2); line-height: 1.5; }
+  .btn { margin-top: 12px; }
+}
+
+.unsub-note { font-size: 0.875rem; color: var(--ink-3); }
+.unsub-error { color: var(--danger, #B42318); }
