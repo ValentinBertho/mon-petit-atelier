@@ -1,0 +1,30 @@
+databaseChangeLog:
+  - changeSet:
+      id: 069-quote-revision
+      author: claude
+      comment: >-
+        Révision de devis. Un devis envoyé ne se modifie pas : le réviser crée un nouveau
+        brouillon qui le remplace (revision_of_id) et annule l'ancien.
+      changes:
+        - addColumn:
+            tableName: quotes
+            columns:
+              - column:
+                  name: revision_of_id
+                  type: UUID
+                  constraints:
+                    foreignKeyName: fk_quotes_revision_of
+                    references: quotes(id)
+        - createIndex:
+            tableName: quotes
+            indexName: idx_quotes_revision_of
+            columns:
+              - column:
+                  name: revision_of_id
+      rollback:
+        - dropIndex:
+            tableName: quotes
+            indexName: idx_quotes_revision_of
+        - dropColumn:
+            tableName: quotes
+            columnName: revision_of_id

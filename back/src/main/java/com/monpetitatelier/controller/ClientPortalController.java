@@ -703,6 +703,12 @@ public class ClientPortalController {
             return ResponseEntity.badRequest().build();
         }
 
+        // Le client ne répond qu'à un devis en attente de sa réponse : pas à un brouillon, ni à un
+        // devis annulé, expiré ou remplacé par une révision.
+        if (quote.getStatus() != QuoteStatus.SENT) {
+            throw new com.monpetitatelier.exception.ConflictException("Ce devis n'attend plus de réponse");
+        }
+
         // Signature et preuve d'acceptation. Ce chemin — le portail — est le plus emprunté par les
         // clients ; il n'enregistrait ni l'horodatage ni l'IP, contrairement au parcours magic-link
         // (QuoteController), ce qui affaiblissait la valeur probante des devis signés en ligne.

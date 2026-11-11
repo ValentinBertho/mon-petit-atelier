@@ -65,6 +65,10 @@ export class QuoteService {
     });
   }
 
+  reviseQuote(garageId: string, id: string): Observable<Quote> {
+    return this.http.post<Quote>(`${this.apiUrl}/garages/${garageId}/quotes/${id}/revise`, null);
+  }
+
   duplicateQuote(garageId: string, id: string): Observable<Quote> {
     return this.http.post<Quote>(`${this.apiUrl}/garages/${garageId}/quotes/${id}/duplicate`, null);
   }

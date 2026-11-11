@@ -203,6 +203,35 @@ export class QuoteDetailComponent implements OnInit {
     this.repairOrderService.createFromQuote(garageId, this.quote.id).subscribe({ next: (repairOrder) => this.router.navigate(['/repair-orders', repairOrder.id]), error: () => this.creatingRepairOrder = false });
   }
 
+  revisingQuote = false;
+
+  get canRevise(): boolean {
+    return !!this.quote && ['SENT', 'REFUSED', 'EXPIRED'].includes(this.quote.status);
+  }
+
+  async reviseQuote(): Promise<void> {
+    const garageId = this.authService.getGarageId();
+    if (!this.quote || !garageId) return;
+    const confirmed = await this.confirmService.confirm({
+      title: 'Réviser ce devis ?',
+      message: `Un nouveau devis est créé en brouillon avec les mêmes lignes. Le devis ${this.quote.quoteNumber} est annulé : le client ne pourra plus l'accepter.`,
+      confirmLabel: 'Réviser',
+    });
+    if (!confirmed) return;
+    this.revisingQuote = true;
+    this.quoteService.reviseQuote(garageId, this.quote.id).subscribe({
+      next: (revision) => {
+        this.revisingQuote = false;
+        this.toastService.success('Révision créée. Modifiez-la puis envoyez-la au client.');
+        this.router.navigate(['/quotes', revision.id, 'edit']);
+      },
+      error: (err) => {
+        this.revisingQuote = false;
+        this.toastService.error(err?.error?.message || 'Impossible de réviser ce devis.');
+      }
+    });
+  }
+
   duplicateQuote(): void {
     if (!this.quote) return;
     const garageId = this.authService.getGarageId();

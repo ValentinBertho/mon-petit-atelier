@@ -110,6 +110,23 @@ public class QuoteService {
         Garage garage = garageRepository.findById(garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
 
+        Quote copy = copyAsDraft(original, garage);
+        calculateQuoteTotals(copy);
+        Quote saved = quoteRepository.save(copy);
+        log.info("[DEVIS] Dupliqué {} → {} garage={}", original.getQuoteNumber(), saved.getQuoteNumber(), garageId);
+        auditLogService.logCurrentUser(garageId, AuditAction.QUOTE_CREATED, AuditAction.ENTITY_QUOTE,
+                saved.getId().toString(),
+                String.format("Devis %s créé par duplication de %s (%s € TTC) — garage=%s",
+                        saved.getQuoteNumber(), original.getQuoteNumber(), saved.getTotalTtc(), garageId));
+        return saved;
+    }
+
+    @Transactional(readOnly = true)
+    public java.util.Optional<Quote> findRevision(UUID quoteId) {
+        return quoteRepository.findFirstByRevisionOfId(quoteId);
+    }
+
+    private Quote copyAsDraft(Quote original, Garage garage) {
         Quote copy = Quote.builder()
                 .garage(garage)
                 .client(original.getClient())
@@ -117,7 +134,7 @@ public class QuoteService {
                 .status(QuoteStatus.DRAFT)
                 .validUntil(LocalDate.now().plusDays(30))
                 .notes(original.getNotes())
-                .quoteNumber(generateQuoteNumber(garageId))
+                .quoteNumber(generateQuoteNumber(garage.getId()))
                 .build();
 
         if (original.getLines() != null) {
@@ -135,12 +152,44 @@ public class QuoteService {
                 copy.getLines().add(newLine);
             }
         }
-        calculateQuoteTotals(copy);
-        Quote saved = quoteRepository.save(copy);
-        log.info("[DEVIS] Dupliqué {} → {} garage={}", original.getQuoteNumber(), saved.getQuoteNumber(), garageId);
+        return copy;
+    }
+
+    /**
+     * Révise un devis déjà envoyé : il ne se modifie plus, on en crée donc un nouveau, en
+     * brouillon, qui le remplace. L'ancien est annulé pour que le client ne puisse plus l'accepter.
+     */
+    @Transactional
+    public Quote reviseQuote(UUID id, UUID garageId) {
+        Quote original = getQuoteById(id, garageId);
+        if (original.getStatus() != QuoteStatus.SENT && original.getStatus() != QuoteStatus.REFUSED
+                && original.getStatus() != QuoteStatus.EXPIRED) {
+            throw new BadRequestException("Seul un devis envoyé, refusé ou expiré peut être révisé");
+        }
+        if (quoteRepository.findFirstByRevisionOfId(id).isPresent()) {
+            throw new BadRequestException("Ce devis a déjà été révisé");
+        }
+        Garage garage = garageRepository.findById(garageId)
+                .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
+
+        Quote revision = copyAsDraft(original, garage);
+        revision.setRevisionOf(original);
+        revision.setAppointment(original.getAppointment());
+        calculateQuoteTotals(revision);
+        Quote saved = quoteRepository.save(revision);
+
+        QuoteStatus previous = original.getStatus();
+        original.setStatus(QuoteStatus.CANCELLED);
+        quoteRepository.save(original);
+
+        log.info("[DEVIS] Révisé {} → {} garage={}", original.getQuoteNumber(), saved.getQuoteNumber(), garageId);
+        auditLogService.logCurrentUser(garageId, AuditAction.forQuoteStatus(QuoteStatus.CANCELLED), AuditAction.ENTITY_QUOTE,
+                original.getId().toString(),
+                String.format("Devis %s : %s → CANCELLED, remplacé par la révision %s — garage=%s",
+                        original.getQuoteNumber(), previous, saved.getQuoteNumber(), garageId));
         auditLogService.logCurrentUser(garageId, AuditAction.QUOTE_CREATED, AuditAction.ENTITY_QUOTE,
                 saved.getId().toString(),
-                String.format("Devis %s créé par duplication de %s (%s € TTC) — garage=%s",
+                String.format("Devis %s créé en révision de %s (%s € TTC) — garage=%s",
                         saved.getQuoteNumber(), original.getQuoteNumber(), saved.getTotalTtc(), garageId));
         return saved;
     }

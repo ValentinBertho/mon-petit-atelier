@@ -12,6 +12,10 @@ export interface Quote {
   signatureIp?: string;
   repairOrderNumber: string;
   repairOrderId: string;
+  revisionOfId?: string;
+  revisionOfNumber?: string;
+  revisedById?: string;
+  revisedByNumber?: string;
   linkedInvoiceNumber: string;
   linkedInvoiceId: string;
   appointmentId?: string;
