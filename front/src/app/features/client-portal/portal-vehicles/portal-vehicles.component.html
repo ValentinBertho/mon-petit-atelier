@@ -83,6 +83,31 @@
             </div>
           }
 
+          <!-- Carnet de santé : points relevés par l'atelier et pas encore traités -->
+          @if (v.healthFindings?.length > 0) {
+            <div class="cp-health">
+              <div class="cp-health-title">À surveiller sur ce véhicule</div>
+              <ul class="cp-health-list">
+                @for (f of v.healthFindings; track $index) {
+                  <li class="cp-health-item" [class.cp-health-item--red]="f.status === 'RED'">
+                    <span class="cp-health-dot" aria-hidden="true"></span>
+                    <div>
+                      <div class="cp-health-label">{{ f.label }}</div>
+                      <div class="cp-health-meta">
+                        {{ f.status === 'RED' ? 'Attention requise' : 'À surveiller' }}
+                        · depuis le {{ f.since | date:'dd/MM/yyyy' }}
+                      </div>
+                      @if (f.notes) {
+                        <div class="cp-health-notes">{{ f.notes }}</div>
+                      }
+                      <a class="cp-health-link" [routerLink]="['/mon-espace/reparations', f.repairOrderId]">Voir le rapport d'inspection</a>
+                    </div>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+
           <!-- Actions -->
           <div class="cp-vehicle-actions">
             <button class="btn btn-ghost btn-sm" style="flex:1;justify-content:center;" (click)="openEditModal(v)">

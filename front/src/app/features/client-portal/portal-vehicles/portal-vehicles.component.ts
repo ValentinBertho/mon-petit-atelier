@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { ClientPortalService } from '../../../core/services/client-portal.service';
 import { VehicleLabelService, VehicleType } from '../../../core/services/vehicle-label.service';
 import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
@@ -8,7 +9,7 @@ import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.se
 @Component({
   selector: 'app-portal-vehicles',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './portal-vehicles.component.html',
   styleUrl: './portal-vehicles.component.scss'
 })

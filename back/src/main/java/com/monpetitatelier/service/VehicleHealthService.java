@@ -29,6 +29,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.Set;
 
 /**
  * Carnet de santé du véhicule.
@@ -73,13 +75,37 @@ public class VehicleHealthService {
                 vehicleId.toString(), "Point « " + item.getLabel() + " » marqué traité — garage=" + garageId);
     }
 
+    /**
+     * Ce que le client voit dans son espace : seulement les points d'un rapport qui lui a été
+     * envoyé, et seulement s'ils sont toujours ouverts pour l'atelier (une inspection plus récente,
+     * même non envoyée, ou un clic « Traité » les retire).
+     */
+    @Transactional(readOnly = true)
+    public List<Finding> getFindingsSharedWithClient(UUID garageId, UUID vehicleId) {
+        List<InspectionReport> reports = inspectionReportRepository.findForVehicleHealth(vehicleId, garageId);
+        return sharedWithClient(reports);
+    }
+
+    static List<Finding> sharedWithClient(List<InspectionReport> reportsOldestFirst) {
+        Set<String> stillOpen = openFindings(reportsOldestFirst).stream()
+                .map(f -> key(f.category(), f.label())).collect(Collectors.toSet());
+        List<InspectionReport> sent = reportsOldestFirst.stream().filter(r -> r.getSentAt() != null).toList();
+        return openFindings(sent).stream()
+                .filter(f -> stillOpen.contains(key(f.category(), f.label())))
+                .toList();
+    }
+
+    private static String key(Object category, String label) {
+        return category + "|" + label.strip().toLowerCase(Locale.ROOT);
+    }
+
     /** Points encore à suivre d'après des inspections triées de la plus ancienne à la plus récente. */
     public static List<Finding> openFindings(List<InspectionReport> reportsOldestFirst) {
         Map<String, Finding> open = new LinkedHashMap<>();
         for (InspectionReport report : reportsOldestFirst) {
             LocalDate date = report.getCreatedAt().toLocalDate();
             for (InspectionReportItem item : report.getItems()) {
-                String key = item.getCategory() + "|" + item.getLabel().strip().toLowerCase(Locale.ROOT);
+                String key = key(item.getCategory(), item.getLabel());
                 Finding previous = open.remove(key);
                 if (item.getStatus() == InspectionItemStatus.GREEN || item.getResolvedAt() != null) {
                     continue;

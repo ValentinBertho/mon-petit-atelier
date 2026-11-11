@@ -62,6 +62,7 @@ public class ClientPortalController {
     private final com.monpetitatelier.service.AuditLogService auditLogService;
     private final NotificationTriggerService notificationTriggerService;
     private final AutomationSettingsService automationSettingsService;
+    private final com.monpetitatelier.service.VehicleHealthService vehicleHealthService;
 
     // GET /client-portal/profile - Get client profile
     @GetMapping("/profile")
@@ -153,7 +154,11 @@ public class ClientPortalController {
         List<Vehicle> vehicles = vehicleRepository.findByClientIdIn(me.ids());
         List<Map<String, Object>> result = vehicles.stream()
                 .filter(v -> !v.isArchived())
-                .map(this::buildVehicleMap)
+                .map(v -> {
+                    Map<String, Object> map = buildVehicleMap(v);
+                    map.put("healthFindings", buildHealthFindings(v));
+                    return map;
+                })
                 .collect(Collectors.toList());
         return ResponseEntity.ok(result);
     }
@@ -219,6 +224,21 @@ public class ClientPortalController {
             vehicle.setNextMotDate(LocalDate.parse((String) request.get("nextMotDate")));
         if (request.containsKey("nextServiceDate") && request.get("nextServiceDate") != null && !((String) request.get("nextServiceDate")).isBlank())
             vehicle.setNextServiceDate(LocalDate.parse((String) request.get("nextServiceDate")));
+    }
+
+    /** Points d'inspection à suivre, tels que l'atelier les a déjà communiqués au client. */
+    private List<Map<String, Object>> buildHealthFindings(Vehicle v) {
+        return vehicleHealthService.getFindingsSharedWithClient(v.getGarage().getId(), v.getId()).stream()
+                .map(f -> {
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("category", f.category());
+                    m.put("label", f.label());
+                    m.put("status", f.status());
+                    m.put("notes", f.notes());
+                    m.put("since", f.since());
+                    m.put("repairOrderId", f.repairOrderId());
+                    return m;
+                }).collect(Collectors.toList());
     }
 
     private Map<String, Object> buildVehicleMap(Vehicle v) {
