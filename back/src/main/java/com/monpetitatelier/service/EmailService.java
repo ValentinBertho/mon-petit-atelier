@@ -682,6 +682,35 @@ public class EmailService {
         sendEmail(to, subject, html);
     }
 
+    /**
+     * Carnet de santé : rappelle au client les points relevés à l'inspection et restés à suivre.
+     * Chaque ligne est déjà rédigée (« Plaquettes avant — à surveiller, relevé le 12/03/2026 »).
+     */
+    public void sendVehicleHealthReminderEmail(UUID garageId, String to, String firstName, String garageName,
+                                               String vehicleInfo, java.util.List<String> findings,
+                                               String bookingUrl, String unsubscribeLink) {
+        String rows = findings.stream()
+                .map(f -> "<li style=\"margin:4px 0;\">" + esc(f) + "</li>")
+                .collect(java.util.stream.Collectors.joining());
+        String subject = "Points à surveiller sur votre véhicule - " + vehicleInfo;
+        String html = getEmailTemplate()
+                .replace("{{title}}", "Le suivi de votre véhicule")
+                .replace("{{preheader}}", "Des points relevés lors de votre dernier passage restent à traiter")
+                .replace("{{content}}", String.format("""
+                        <p>Bonjour <strong>%s</strong>,</p>
+                        <p>Lors de son dernier passage chez <strong>%s</strong>, votre véhicule <strong>%s</strong> présentait des points à surveiller. Ils n'ont pas encore été traités :</p>
+                        <div class="warning-card">
+                            <ul style="margin:0;padding-left:18px;">%s</ul>
+                        </div>
+                        <p>Un contrôle rapide permet souvent d'éviter une réparation plus coûteuse.</p>
+                        <div class="btn-wrapper">
+                            <a href="%s" class="btn" target="_blank">Prendre rendez-vous</a>
+                        </div>
+                        """, esc(firstName), esc(garageName), esc(vehicleInfo), rows, bookingUrl))
+                .replace("{{unsubscribe}}", renderUnsubscribeFooter(unsubscribeLink));
+        sendEmail(garageId, to, subject, html);
+    }
+
     /** Relance devis avant expiration. */
     public void sendQuoteExpirationReminderEmail(UUID garageId, String to, String firstName, String garageName,
                                                   String quoteNumber, String totalTtc, String expiryDate,

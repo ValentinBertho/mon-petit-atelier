@@ -1,0 +1,172 @@
+.health {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.health-header,
+.mileage-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.health-title {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 0;
+}
+
+.health-count {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--orange-deep);
+}
+
+.health-empty {
+  margin: 0;
+  padding: 14px;
+  font-size: 14px;
+  color: var(--ink-3);
+  background: var(--paper-2);
+  border: 1px dashed var(--line);
+  border-radius: var(--r-lg);
+}
+
+.findings {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.finding {
+  --finding-color: #B45309;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--finding-color);
+  border-radius: var(--r-lg);
+
+  &--red { --finding-color: var(--danger, #B2382A); }
+}
+
+.finding-dot {
+  width: 10px;
+  height: 10px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--finding-color);
+  flex-shrink: 0;
+}
+
+.finding-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.finding-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.finding-meta,
+.finding-notes {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.finding-status {
+  font-weight: 600;
+  color: var(--finding-color);
+}
+
+.finding-notes { font-style: italic; }
+
+.finding-link {
+  font-size: 12.5px;
+  color: var(--ink-2);
+  text-decoration: underline;
+  width: fit-content;
+}
+
+.finding-action { flex-shrink: 0; }
+
+.mileage {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.mileage-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+}
+
+.mileage-annual {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.mileage-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+
+  td {
+    padding: 8px 12px;
+    border-top: 1px solid var(--line);
+    color: var(--ink-2);
+  }
+
+  tr:first-child td { border-top: none; }
+}
+
+.mileage-km {
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.mileage-source { color: var(--ink-3); }
+
+.mileage-warn {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #FDECEA;
+  color: #B2382A;
+}
+
+.mileage-more {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 13px;
+  color: var(--ink-3);
+  text-decoration: underline;
+  cursor: pointer;
+}

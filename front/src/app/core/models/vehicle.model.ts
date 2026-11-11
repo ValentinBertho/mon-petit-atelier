@@ -35,3 +35,33 @@ export interface VehicleRequest {
   notes?: string;
   clientId: string;
 }
+
+/** Carnet de santé : points d'inspection à suivre et kilométrage relevé. */
+export interface VehicleHealthFinding {
+  itemId: string;
+  category: string;
+  label: string;
+  status: 'ORANGE' | 'RED';
+  notes: string | null;
+  photoUrl: string | null;
+  /** Première inspection d'affilée où le point était hors du vert. */
+  since: string;
+  lastSeen: string;
+  repairOrderId: string;
+  repairOrderNumber: string;
+}
+
+export interface MileageReading {
+  date: string;
+  mileage: number;
+  source: 'ENTRY' | 'EXIT' | 'RECEPTION';
+  repairOrderId: string | null;
+  reference: string | null;
+  lowerThanPrevious: boolean;
+}
+
+export interface VehicleHealth {
+  openFindings: VehicleHealthFinding[];
+  mileageHistory: MileageReading[];
+  estimatedAnnualMileage: number | null;
+}
