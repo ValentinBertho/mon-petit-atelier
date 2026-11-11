@@ -33,6 +33,11 @@ export class RepairOrderService {
         return this.http.delete<void>(`${this.apiUrl}/garages/${garageId}/repair-orders/${id}`);
   }
 
+  updateAwaitedPart(garageId: string, id: string,
+                    part: { awaitedPart: string | null; partSupplier: string | null; partExpectedDate: string | null }): Observable<RepairOrder> {
+    return this.http.patch<RepairOrder>(`${this.apiUrl}/garages/${garageId}/repair-orders/${id}/awaited-part`, part);
+  }
+
   updateStatus(garageId: string, id: string, status: string, clientSignatureDataUrl?: string): Observable<RepairOrder> {
     const params = new HttpParams().set('status', status);
     const body = clientSignatureDataUrl ? { clientSignatureDataUrl } : null;

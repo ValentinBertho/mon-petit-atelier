@@ -235,6 +235,50 @@
           }
         </div>
 
+        <!-- ═══ Pièce attendue ═══ -->
+        @if (repairOrder.status === 'WAITING_PARTS') {
+          <div class="ord-part-card" [class.ord-part-card--late]="partIsLate">
+            <div class="ord-part-head">
+              <span class="ord-part-title">Pièce attendue</span>
+              @if (!editingAwaitedPart) {
+                <button class="btn btn-ghost btn-sm" type="button" (click)="editAwaitedPart()">
+                  {{ repairOrder.awaitedPart || repairOrder.partExpectedDate ? 'Modifier' : 'Renseigner' }}
+                </button>
+              }
+            </div>
+            @if (!editingAwaitedPart) {
+              @if (repairOrder.awaitedPart || repairOrder.partSupplier || repairOrder.partExpectedDate) {
+                @if (repairOrder.awaitedPart) { <div class="ord-part-ref">{{ repairOrder.awaitedPart }}</div> }
+                <div class="ord-part-meta">
+                  @if (repairOrder.partSupplier) { <span>{{ repairOrder.partSupplier }}</span> }
+                  @if (repairOrder.partExpectedDate) {
+                    <span>prévue le {{ repairOrder.partExpectedDate | date:'dd/MM/yyyy' }}</span>
+                  }
+                </div>
+                @if (partIsLate) { <div class="ord-part-late">Date dépassée : relancer le fournisseur</div> }
+              } @else {
+                <p class="ord-part-empty">Quelle pièce, chez quel fournisseur, pour quand ?</p>
+              }
+            } @else {
+              <div class="ord-part-form">
+                <label>Référence ou désignation
+                  <input class="form-control" type="text" maxlength="200" [(ngModel)]="awaitedPartForm.awaitedPart" placeholder="Ex. : disques avant, réf. DF4381">
+                </label>
+                <label>Fournisseur
+                  <input class="form-control" type="text" maxlength="120" [(ngModel)]="awaitedPartForm.partSupplier">
+                </label>
+                <label>Date prévue
+                  <input class="form-control" type="date" [(ngModel)]="awaitedPartForm.partExpectedDate">
+                </label>
+                <div class="ord-part-actions">
+                  <button class="btn btn-ghost btn-sm" type="button" (click)="editingAwaitedPart = false">Annuler</button>
+                  <button class="btn btn-primary btn-sm" type="button" (click)="saveAwaitedPart()" [disabled]="savingAwaitedPart">Enregistrer</button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+
         <!-- ═══ Actions contextuelles ═══ -->
         <div class="ord-action-card">
 

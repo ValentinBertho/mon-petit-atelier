@@ -42,6 +42,12 @@ public class RepairOrderResponse {
 
     private Integer mileageAtExit;
 
+    private String awaitedPart;
+
+    private String partSupplier;
+
+    private java.time.LocalDate partExpectedDate;
+
     private java.time.LocalDate nextMotDate;
 
     private java.time.LocalDate nextServiceDate;

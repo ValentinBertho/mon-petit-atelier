@@ -179,6 +179,14 @@ public class RepairOrderController {
         return ResponseEntity.ok(mapToResponse(order));
     }
 
+    /** Quelle pièce est attendue, chez qui, pour quand. Ouvert au mécanicien, comme le statut. */
+    @PatchMapping("/{id}/awaited-part")
+    public ResponseEntity<RepairOrderResponse> updateAwaitedPart(@PathVariable UUID garageId,
+                                                                 @PathVariable UUID id,
+                                                                 @Valid @RequestBody com.monpetitatelier.dto.request.AwaitedPartRequest request) {
+        return ResponseEntity.ok(mapToResponse(repairOrderService.updateAwaitedPart(id, garageId, request)));
+    }
+
     @PostMapping("/{id}/duplicate")
     @Transactional
     public ResponseEntity<RepairOrderResponse> duplicateRepairOrder(@PathVariable UUID garageId,
@@ -336,6 +344,9 @@ public class RepairOrderController {
                 .clientSignatureUrl(order.getClientSignatureUrl())
                 .mileageAtEntry(order.getMileageAtEntry())
                 .mileageAtExit(order.getMileageAtExit())
+                .awaitedPart(order.getAwaitedPart())
+                .partSupplier(order.getPartSupplier())
+                .partExpectedDate(order.getPartExpectedDate())
                 .nextMotDate(order.getNextMotDate())
                 .nextServiceDate(order.getNextServiceDate())
                 .clientId(order.getClient() != null ? order.getClient().getId() : null)

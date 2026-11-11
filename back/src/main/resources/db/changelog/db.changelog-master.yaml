@@ -170,3 +170,6 @@ databaseChangeLog:
 
   - include:
       file: db/changelog/changes/067-backfill-unsubscribe-tokens.yaml
+
+  - include:
+      file: db/changelog/changes/068-repair-order-awaited-part.yaml

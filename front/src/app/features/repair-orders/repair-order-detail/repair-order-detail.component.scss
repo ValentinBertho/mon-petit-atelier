@@ -742,3 +742,22 @@ details[open] .insp-collapsible-chevron {
     color: var(--ink-2);
   }
 }
+
+.ord-part-card {
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  border: 1px solid var(--line, #e6ddd1);
+  border-left: 4px solid #D98A00;
+  border-radius: 12px;
+  background: var(--paper, #fff);
+}
+.ord-part-card--late { border-left-color: #C0392B; }
+.ord-part-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ord-part-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-3); }
+.ord-part-ref { font-weight: 600; margin-top: 4px; }
+.ord-part-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--ink-3); }
+.ord-part-late { margin-top: 6px; font-size: 13px; font-weight: 600; color: #C0392B; }
+.ord-part-empty { margin: 4px 0 0; font-size: 13px; color: var(--ink-3); }
+.ord-part-form { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.ord-part-form label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--ink-3); }
+.ord-part-actions { display: flex; justify-content: flex-end; gap: 8px; }

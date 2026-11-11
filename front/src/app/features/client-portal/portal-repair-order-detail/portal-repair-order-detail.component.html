@@ -74,7 +74,7 @@
         </div>
       </div>
       @if (order.status === 'WAITING_PARTS') {
-        <div class="cp-waiting-parts-banner">⏳ En attente de pièces — nos équipes reprennent dès que les pièces arrivent.</div>
+        <div class="cp-waiting-parts-banner">⏳ En attente de pièces@if (order.partExpectedDate) {, prévues le {{ order.partExpectedDate | date:'dd/MM/yyyy' }}}. Nos équipes reprennent dès leur arrivée.</div>
       }
     </div>
 

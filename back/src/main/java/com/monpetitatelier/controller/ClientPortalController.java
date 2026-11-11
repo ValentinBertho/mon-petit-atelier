@@ -590,6 +590,10 @@ public class ClientPortalController {
         map.put("id", order.getId());
         map.put("orderNumber", order.getOrderNumber());
         map.put("status", order.getStatus().name());
+        // Le client voit quand la pièce est prévue, pas la référence ni le fournisseur.
+        if (order.getStatus() == com.monpetitatelier.entity.enums.RepairOrderStatus.WAITING_PARTS) {
+            map.put("partExpectedDate", order.getPartExpectedDate());
+        }
         map.put("description", order.getDescription());
         map.put("notes", order.getNotes());
         map.put("totalAmount", order.getTotalAmount());

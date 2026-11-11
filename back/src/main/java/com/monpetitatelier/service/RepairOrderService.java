@@ -177,6 +177,19 @@ public class RepairOrderService {
     }
 
     @Transactional
+    public RepairOrder updateAwaitedPart(UUID id, UUID garageId, com.monpetitatelier.dto.request.AwaitedPartRequest request) {
+        RepairOrder order = getRepairOrderById(id, garageId);
+        order.setAwaitedPart(blankToNull(request.getAwaitedPart()));
+        order.setPartSupplier(blankToNull(request.getPartSupplier()));
+        order.setPartExpectedDate(request.getPartExpectedDate());
+        return repairOrderRepository.save(order);
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.strip();
+    }
+
+    @Transactional
     public RepairOrder recalculateAndSave(RepairOrder order) {
         calculateTotals(order);
         return repairOrderRepository.save(order);
