@@ -23,7 +23,7 @@ databaseChangeLog:
               - column:
                   name: health_reminder_enabled
                   type: BOOLEAN
-                  defaultValueBoolean: true
+                  defaultValueBoolean: false
                   constraints:
                     nullable: false
       rollback:

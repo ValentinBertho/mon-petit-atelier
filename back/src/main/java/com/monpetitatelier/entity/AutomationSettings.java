@@ -94,7 +94,7 @@ public class AutomationSettings extends BaseEntity {
     /** Relance du client sur les points d'inspection restés à suivre, 60 jours après l'inspection. */
     @Column(name = "health_reminder_enabled", nullable = false)
     @Builder.Default
-    private boolean healthReminderEnabled = true;
+    private boolean healthReminderEnabled = false;
 
     @Column(name = "maintenance_reminder_days_before", nullable = false)
     @Builder.Default

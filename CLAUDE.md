@@ -222,7 +222,8 @@ mon-petit-atelier/
     véhicule, aucun RDV à venir) ni désinscrit (`canEmailClient`, lien de désinscription). Seules
     les inspections de 60 à 120 jours sont regardées : activer la fonction ne relance pas tout
     l'historique. Interrupteur « Relance des points d'inspection à suivre » dans Paramètres >
-    Automatisations > Entretien périodique, **activé par défaut**
+    Automatisations > Entretien périodique, **désactivé par défaut** : le gérant
+    l'active lui-même
   - MIGRATION 065 : `inspection_report_items.resolved_at` / `resolution_note`,
     `automation_settings.health_reminder_enabled`
   - FRONT : section « Carnet de santé » sur la fiche véhicule (`vehicle-health.component`), au-dessus

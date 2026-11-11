@@ -77,7 +77,7 @@ class VehicleHealthReminderSchedulerTest {
         item.setId(UUID.randomUUID());
         report.getItems().add(item);
 
-        settings = AutomationSettings.builder().build();
+        settings = AutomationSettings.builder().healthReminderEnabled(true).build();
         lenient().when(inspectionReportRepository.findCreatedBetween(any(), any())).thenReturn(List.of(report));
         lenient().when(inspectionReportRepository.findForVehicleHealth(vehicle.getId(), garage.getId()))
                 .thenReturn(List.of(report));
