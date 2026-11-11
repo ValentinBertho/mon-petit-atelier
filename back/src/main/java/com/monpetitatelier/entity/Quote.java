@@ -78,6 +78,11 @@ public class Quote extends BaseEntity {
     @JoinColumn(name = "repair_order_id")
     private RepairOrder repairOrder;
 
+    /** Devis que celui-ci remplace : il a été créé en révisant un devis déjà envoyé. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "revision_of_id")
+    private Quote revisionOf;
+
     // Préchargement par lot : sur une liste paginée, les lignes de tous les documents de la
     // page sont chargées en une requête au lieu d'une par document.
     @BatchSize(size = 50)

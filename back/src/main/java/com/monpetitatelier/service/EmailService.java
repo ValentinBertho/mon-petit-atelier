@@ -1422,7 +1422,7 @@ public class EmailService {
         if (client.getUnsubscribeToken() == null || client.getUnsubscribeToken().isBlank()) {
             return "";
         }
-        return appUrl + "/public/unsubscribe?token=" + client.getUnsubscribeToken();
+        return appUrl + "/desinscription?token=" + client.getUnsubscribeToken();
     }
 
     /**

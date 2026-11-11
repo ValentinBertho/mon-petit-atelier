@@ -52,6 +52,16 @@ public class RepairOrder extends BaseEntity {
     @Column(name = "mileage_at_exit")
     private Integer mileageAtExit;
 
+    /** Pièce attendue (référence ou désignation) quand l'OR est en attente de pièces. */
+    @Column(name = "awaited_part", length = 200)
+    private String awaitedPart;
+
+    @Column(name = "part_supplier", length = 120)
+    private String partSupplier;
+
+    @Column(name = "part_expected_date")
+    private java.time.LocalDate partExpectedDate;
+
     /** Next CT date set at entry — propagated to the vehicle. */
     @Column(name = "next_mot_date")
     private java.time.LocalDate nextMotDate;

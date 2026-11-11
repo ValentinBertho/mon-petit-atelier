@@ -71,11 +71,6 @@ services:
     depends_on:
       backend:
         condition: service_healthy
-    volumes:
-      # angular.json déclare ../docs comme asset, mais ce dossier est hors du
-      # contexte de build (./front) : les liens « Guide » et « Onboarding » de
-      # l'application renverraient un 404. On le monte directement dans nginx.
-      - ./docs:/usr/share/nginx/html/docs:ro
     ports:
       - "4200:80"
 

@@ -52,6 +52,16 @@ public class QuoteResponse {
 
     private UUID appointmentId;
 
+    /** Devis que celui-ci remplace. */
+    private UUID revisionOfId;
+
+    private String revisionOfNumber;
+
+    /** Révision qui a remplacé ce devis. */
+    private UUID revisedById;
+
+    private String revisedByNumber;
+
     private UUID linkedInvoiceId;
 
     private List<QuoteLineResponse> lines;

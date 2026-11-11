@@ -1,0 +1,30 @@
+databaseChangeLog:
+  - changeSet:
+      id: 068-repair-order-awaited-part
+      author: claude
+      comment: >-
+        Attente de pièces : quelle pièce (référence), chez quel fournisseur, prévue quand.
+        Trois champs facultatifs sur l'OR, renseignés quand il passe « Pièces attendues ».
+      changes:
+        - addColumn:
+            tableName: repair_orders
+            columns:
+              - column:
+                  name: awaited_part
+                  type: VARCHAR(200)
+              - column:
+                  name: part_supplier
+                  type: VARCHAR(120)
+              - column:
+                  name: part_expected_date
+                  type: DATE
+      rollback:
+        - dropColumn:
+            tableName: repair_orders
+            columnName: part_expected_date
+        - dropColumn:
+            tableName: repair_orders
+            columnName: part_supplier
+        - dropColumn:
+            tableName: repair_orders
+            columnName: awaited_part

@@ -62,6 +62,7 @@ public class ClientPortalController {
     private final com.monpetitatelier.service.AuditLogService auditLogService;
     private final NotificationTriggerService notificationTriggerService;
     private final AutomationSettingsService automationSettingsService;
+    private final com.monpetitatelier.service.VehicleHealthService vehicleHealthService;
 
     // GET /client-portal/profile - Get client profile
     @GetMapping("/profile")
@@ -153,7 +154,11 @@ public class ClientPortalController {
         List<Vehicle> vehicles = vehicleRepository.findByClientIdIn(me.ids());
         List<Map<String, Object>> result = vehicles.stream()
                 .filter(v -> !v.isArchived())
-                .map(this::buildVehicleMap)
+                .map(v -> {
+                    Map<String, Object> map = buildVehicleMap(v);
+                    map.put("healthFindings", buildHealthFindings(v));
+                    return map;
+                })
                 .collect(Collectors.toList());
         return ResponseEntity.ok(result);
     }
@@ -219,6 +224,21 @@ public class ClientPortalController {
             vehicle.setNextMotDate(LocalDate.parse((String) request.get("nextMotDate")));
         if (request.containsKey("nextServiceDate") && request.get("nextServiceDate") != null && !((String) request.get("nextServiceDate")).isBlank())
             vehicle.setNextServiceDate(LocalDate.parse((String) request.get("nextServiceDate")));
+    }
+
+    /** Points d'inspection à suivre, tels que l'atelier les a déjà communiqués au client. */
+    private List<Map<String, Object>> buildHealthFindings(Vehicle v) {
+        return vehicleHealthService.getFindingsSharedWithClient(v.getGarage().getId(), v.getId()).stream()
+                .map(f -> {
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("category", f.category());
+                    m.put("label", f.label());
+                    m.put("status", f.status());
+                    m.put("notes", f.notes());
+                    m.put("since", f.since());
+                    m.put("repairOrderId", f.repairOrderId());
+                    return m;
+                }).collect(Collectors.toList());
     }
 
     private Map<String, Object> buildVehicleMap(Vehicle v) {
@@ -570,6 +590,10 @@ public class ClientPortalController {
         map.put("id", order.getId());
         map.put("orderNumber", order.getOrderNumber());
         map.put("status", order.getStatus().name());
+        // Le client voit quand la pièce est prévue, pas la référence ni le fournisseur.
+        if (order.getStatus() == com.monpetitatelier.entity.enums.RepairOrderStatus.WAITING_PARTS) {
+            map.put("partExpectedDate", order.getPartExpectedDate());
+        }
         map.put("description", order.getDescription());
         map.put("notes", order.getNotes());
         map.put("totalAmount", order.getTotalAmount());
@@ -677,6 +701,12 @@ public class ClientPortalController {
         // Only allow ACCEPTED or REFUSED status changes for clients
         if (!"ACCEPTED".equals(status) && !"REFUSED".equals(status)) {
             return ResponseEntity.badRequest().build();
+        }
+
+        // Le client ne répond qu'à un devis en attente de sa réponse : pas à un brouillon, ni à un
+        // devis annulé, expiré ou remplacé par une révision.
+        if (quote.getStatus() != QuoteStatus.SENT) {
+            throw new com.monpetitatelier.exception.ConflictException("Ce devis n'attend plus de réponse");
         }
 
         // Signature et preuve d'acceptation. Ce chemin — le portail — est le plus emprunté par les

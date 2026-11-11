@@ -1,6 +1,6 @@
 # Outil de captures (Playwright)
 
-Génère automatiquement la majorité des captures de `docs/captures/` à partir de
+Génère automatiquement la majorité des captures de `front/public-docs/captures/` à partir de
 l'application lancée en local, avec les données de démo.
 
 ## Prérequis
@@ -21,7 +21,7 @@ l'application lancée en local, avec les données de démo.
 ```bash
 npm run capture
 ```
-Les PNG sont écrits dans `../docs/captures/` aux noms attendus par les 3 docs
+Les PNG sont écrits dans `../front/public-docs/captures/` aux noms attendus par les 3 docs
 HTML (`guide.html`, `presentation.html`, `onboarding.html`).
 
 ## Comptes utilisés (données de démo)
@@ -47,7 +47,7 @@ communications), **portail client** (accueil + documents), et le **mobile**
 
 ## À faire à la main (interactions complexes / PDF)
 Le script ne déclenche pas ces captures (modales, exports PDF, zoom) — voir la
-checklist `docs/captures/CAPTURES-A-REALISER.md` :
+checklist `front/public-docs/captures/CAPTURES-A-REALISER.md` :
 - `03-accueil-rapide.png` (modale Accueil rapide)
 - `08-invoice-actions.png` (modales Payer/Acompte/Solder/Avoir)
 - `06-reception-moto.png` (pas de véhicule moto dans le jeu de démo)

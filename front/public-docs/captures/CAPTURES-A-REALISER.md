@@ -1,6 +1,6 @@
 # Captures à réaliser — checklist par document
 
-Convention : déposer les PNG dans `docs/captures/` avec **exactement** le nom indiqué.
+Convention : déposer les PNG dans `front/public-docs/captures/` avec **exactement** le nom indiqué.
 Desktop = ~1440 px, thème clair, données fictives anonymisées (pas de vrais clients/IBAN).
 Mobile = ~390 px. PDF = 1ʳᵉ page exportée en PNG.
 

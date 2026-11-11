@@ -7,7 +7,8 @@ import { environment } from '../../../environments/environment';
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly apiUrl = environment.apiUrl;
-  private readonly TOKEN_KEY = 'auth_token';
+  /** Ancienne clé : le jeton y était stocké avant de ne vivre que dans le cookie httpOnly. */
+  private readonly LEGACY_TOKEN_KEY = 'auth_token';
   private readonly USER_KEY = 'auth_user';
 
   private currentUserSubject = new BehaviorSubject<AuthResponse | null>(null);
@@ -39,21 +40,22 @@ export class AuthService {
   }
 
   logout(): void {
-    const token = this.getToken();
-    if (token) {
+    if (this.isLoggedIn()) {
+      // Le serveur révoque le jeton et efface les cookies : le front ne peut pas les effacer lui-même.
       this.http.post(`${this.apiUrl}/auth/logout`, {}).subscribe({ error: () => {} });
     }
-    localStorage.removeItem(this.TOKEN_KEY);
+    localStorage.removeItem(this.LEGACY_TOKEN_KEY);
     localStorage.removeItem(this.USER_KEY);
     this.currentUserSubject.next(null);
   }
 
-  getToken(): string | null {
-    return localStorage.getItem(this.TOKEN_KEY);
-  }
-
+  /**
+   * Le jeton de session vit dans un cookie httpOnly que le script ne peut pas lire : on sait
+   * seulement qu'un profil a été mémorisé à la connexion. Si le cookie a expiré, le premier appel
+   * répond 401 et l'intercepteur d'erreurs referme la session.
+   */
   isLoggedIn(): boolean {
-    return !!this.getToken();
+    return !!this.currentUserSubject.value;
   }
 
   getCurrentUser(): AuthResponse | null {
@@ -103,9 +105,16 @@ export class AuthService {
   }
 
   private storeAuth(response: AuthResponse): void {
-    localStorage.setItem(this.TOKEN_KEY, response.token);
-    localStorage.setItem(this.USER_KEY, JSON.stringify(response));
-    this.currentUserSubject.next(response);
+    const profile = this.withoutTokens(response);
+    localStorage.removeItem(this.LEGACY_TOKEN_KEY);
+    localStorage.setItem(this.USER_KEY, JSON.stringify(profile));
+    this.currentUserSubject.next(profile);
+  }
+
+  /** Le profil mémorisé ne contient aucun jeton : un script injecté dans la page ne peut pas voler la session. */
+  private withoutTokens(response: AuthResponse): AuthResponse {
+    const { token, refreshToken, mfaToken, ...profile } = response as AuthResponse & Record<string, unknown>;
+    return profile as AuthResponse;
   }
 
   forgotPassword(email: string): Observable<any> {
@@ -132,15 +141,14 @@ export class AuthService {
     );
   }
 
-  storeAuthPublic(response: AuthResponse): void {
-    this.storeAuth(response);
-  }
-
   private loadUserFromStorage(): void {
     const userJson = localStorage.getItem(this.USER_KEY);
     if (userJson) {
       try {
-        const user = JSON.parse(userJson) as AuthResponse;
+        const user = this.withoutTokens(JSON.parse(userJson) as AuthResponse);
+        // Sessions ouvertes avant le passage au cookie seul : on retire les jetons déjà stockés.
+        localStorage.removeItem(this.LEGACY_TOKEN_KEY);
+        localStorage.setItem(this.USER_KEY, JSON.stringify(user));
         this.currentUserSubject.next(user);
       } catch {
         this.logout();

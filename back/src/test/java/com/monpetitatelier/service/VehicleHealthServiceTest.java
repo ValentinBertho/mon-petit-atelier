@@ -109,4 +109,23 @@ class VehicleHealthServiceTest {
     private static MileageReading reading(String date, int km) {
         return new MileageReading(LocalDate.parse(date), km, "ENTRY", null, null, false);
     }
+
+    @Test
+    void theClientOnlySeesPointsFromReportsSentToThem() {
+        InspectionReport sent = report("2026-03-12", "Plaquettes avant", ORANGE);
+        sent.setSentAt(LocalDateTime.parse("2026-03-12T17:00"));
+        InspectionReport notSent = report("2026-06-20", "Pneus arrière", RED);
+
+        assertThat(VehicleHealthService.sharedWithClient(List.of(sent, notSent)))
+                .singleElement().satisfies(f -> assertThat(f.label()).isEqualTo("Plaquettes avant"));
+    }
+
+    @Test
+    void aPointClosedByALaterInspectionDisappearsForTheClientEvenIfThatReportWasNotSent() {
+        InspectionReport sent = report("2026-03-12", "Plaquettes avant", ORANGE);
+        sent.setSentAt(LocalDateTime.parse("2026-03-12T17:00"));
+        InspectionReport notSent = report("2026-06-20", "Plaquettes avant", GREEN);
+
+        assertThat(VehicleHealthService.sharedWithClient(List.of(sent, notSent))).isEmpty();
+    }
 }

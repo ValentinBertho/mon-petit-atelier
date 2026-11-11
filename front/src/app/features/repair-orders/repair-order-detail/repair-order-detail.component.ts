@@ -305,6 +305,44 @@ export class RepairOrderDetailComponent implements OnInit {
     });
   }
 
+  // ── Pièce attendue ──
+  awaitedPartForm = { awaitedPart: '', partSupplier: '', partExpectedDate: '' };
+  editingAwaitedPart = false;
+  savingAwaitedPart = false;
+
+  get partIsLate(): boolean {
+    const expected = this.repairOrder?.partExpectedDate;
+    return !!expected && expected < new Date().toISOString().slice(0, 10);
+  }
+
+  editAwaitedPart(): void {
+    this.awaitedPartForm = {
+      awaitedPart: this.repairOrder?.awaitedPart || '',
+      partSupplier: this.repairOrder?.partSupplier || '',
+      partExpectedDate: this.repairOrder?.partExpectedDate || '',
+    };
+    this.editingAwaitedPart = true;
+  }
+
+  saveAwaitedPart(): void {
+    const garageId = this.authService.getGarageId();
+    if (!this.repairOrder || !garageId) return;
+    this.savingAwaitedPart = true;
+    this.repairOrderService.updateAwaitedPart(garageId, this.repairOrder.id, {
+      awaitedPart: this.awaitedPartForm.awaitedPart.trim() || null,
+      partSupplier: this.awaitedPartForm.partSupplier.trim() || null,
+      partExpectedDate: this.awaitedPartForm.partExpectedDate || null,
+    }).subscribe({
+      next: (updated) => {
+        this.repairOrder = updated;
+        this.savingAwaitedPart = false;
+        this.editingAwaitedPart = false;
+        this.toastService.success('Pièce attendue enregistrée.');
+      },
+      error: () => { this.savingAwaitedPart = false; this.toastService.error("Impossible d'enregistrer la pièce attendue."); }
+    });
+  }
+
   createInvoice(): void {
     if (!this.repairOrder) return;
     const garageId = this.authService.getGarageId();

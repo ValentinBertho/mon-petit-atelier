@@ -73,6 +73,7 @@ export class AppComponent implements OnInit, OnDestroy {
   get isPublicRoute(): boolean {
     return this.router.url.startsWith('/garage/') ||
            this.router.url.startsWith('/mon-espace') ||
+           this.router.url.startsWith('/desinscription') ||
            this.router.url === '/login' ||
            this.router.url === '/register';
   }

@@ -32,7 +32,13 @@
           @if (quote.appointmentId) {
             <a [routerLink]="['/appointments', quote.appointmentId]" class="doc-pill">RDV</a>
           }
+          @if (quote.revisionOfId) {
+            <a [routerLink]="['/quotes', quote.revisionOfId]" class="doc-pill">Remplace {{ quote.revisionOfNumber }}</a>
+          }
           <span class="doc-pill doc-pill-active">Devis {{ quote.quoteNumber }}</span>
+          @if (quote.revisedById) {
+            <a [routerLink]="['/quotes', quote.revisedById]" class="doc-pill">Remplacé par {{ quote.revisedByNumber }}</a>
+          }
           @if (quote.repairOrderId) {
             <a [routerLink]="['/repair-orders', quote.repairOrderId]" class="doc-pill">OR {{ quote.repairOrderNumber }}</a>
           }
@@ -161,6 +167,14 @@
                         <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
                       </svg>
                       Refuser
+                    </button>
+                  }
+                  @if (canRevise) {
+                    <button class="ord-more-item" (click)="reviseQuote(); showMoreActions = false" [disabled]="revisingQuote" type="button">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                        <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                      </svg>
+                      Réviser
                     </button>
                   }
                   <button class="ord-more-item" (click)="duplicateQuote(); showMoreActions = false" [disabled]="duplicatingQuote" type="button">

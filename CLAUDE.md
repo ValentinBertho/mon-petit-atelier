@@ -32,8 +32,8 @@
 |---|---|---|
 | Backend | Spring Boot | 3.2.2 |
 | Langage backend | Java | 21 |
-| Frontend | Angular (standalone components) | 17.3 |
-| Langage frontend | TypeScript | 5.4 |
+| Frontend | Angular (standalone components) | 21.2 |
+| Langage frontend | TypeScript | 5.9 |
 | Base de données | PostgreSQL | 14+ |
 | Migrations DB | Liquibase (YAML) | — |
 | Authentification | JWT HS512 + Magic Links | — |
@@ -186,18 +186,74 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.74.0 / frontend 1.74.0)
+### État actuel (novembre 2026 — v0.75.0 / frontend 1.75.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- Migrations Liquibase appliquées (001 → 066, le 047 est volontairement absent)
+- Migrations Liquibase appliquées (001 → 069, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 - **Préparation bêta ouverte** : vagues 0 et 1 livrées, plus les correctifs bloquants issus de
   l'audit produit (`docs/08-AUDIT-PRODUIT-UX-METIER.md`). Reste à traiter avant ouverture :
   renseigner `sentryDsn` dans `environment.prod.ts`, régénérer la paire VAPID
-- Vagues 2 et 3 toujours à traiter (N+1 listes devis/factures, pagination véhicules, vue journée,
-  référence pièce, révision de devis, multi-établissement)
+- Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Correctifs avant bêta, trois ajouts métier et Angular 21 (v0.75.0 / frontend 1.75.0)** :
+  - RGPD : **le lien de désinscription des e-mails de relance était vide.** `unsubscribe_token`
+    n'était jamais généré. Il l'est désormais à la création de chaque fiche (`Client.@PrePersist`),
+    et la migration 067 en donne un aux fiches existantes. Le lien ouvre la page publique
+    `/desinscription` du front, qui confirme par `POST /public/unsubscribe` (204, ou 404 si le
+    jeton est inconnu). L'ancien `GET` est supprimé : les antivirus et aperçus de messagerie qui
+    visitent les liens auraient désinscrit le client à son insu
+  - SEC : **le jeton de session n'est plus dans `localStorage`.** Le front ne mémorise que le
+    profil (`auth_user`, sans `token` ni `refreshToken`), n'ajoute plus d'en-tête `Authorization`
+    et s'appuie sur le seul cookie httpOnly. `isLoggedIn()` = un profil est mémorisé ; cookie
+    expiré → 401 → session refermée par l'intercepteur, comme avant. Le lien magique pose
+    désormais les cookies (`util/AuthCookies`), la déconnexion efface aussi `refresh_token`.
+    L'API renvoie toujours le jeton dans le corps (tests e2e, test de charge, clients d'API).
+    **Condition : le front et l'API doivent être sur le même site** (`www.monpetitatelier.app` et
+    `api.monpetitatelier.app` : oui). Une prévisualisation `*.vercel.app` branchée sur l'API de
+    production ne peut plus se connecter (cookie `SameSite=Strict`)
+  - SEC : le mécanicien ne reçoit plus les montants. `GET /dashboard` lui renvoie `null` pour le
+    chiffre d'affaires, le facturé, l'encaissé et les impayés ; l'historique d'un véhicule ne
+    contient plus ni factures ni montant des OR (`GarageAccessValidator.canSeeFinance`)
+  - SEC : le portail client ne pouvait accepter ou refuser qu'un devis `SENT` en théorie ; en
+    pratique le statut n'était pas vérifié (brouillon, annulé, expiré acceptables). 409 désormais
+  - CARNET DE SANTÉ, ESPACE CLIENT : les points à suivre apparaissent sur la carte du véhicule
+    (« Mes véhicules »), avec un lien vers le rapport. Seuls les points d'un rapport **envoyé au
+    client** sont montrés, et seulement s'ils sont encore ouverts pour l'atelier
+    (`VehicleHealthService.getFindingsSharedWithClient`)
+  - PIÈCE ATTENDUE : trois champs facultatifs sur l'OR (migration 068 : `awaited_part`,
+    `part_supplier`, `part_expected_date`), saisis sur la fiche d'un OR « Pièces attendues »
+    (`PATCH /repair-orders/{id}/awaited-part`, ouvert au mécanicien). Date dépassée signalée en
+    rouge. Le client voit la date prévue dans son suivi, pas la référence ni le fournisseur.
+    NON FAIT : pas de rappel automatique à la date prévue, pas d'e-mail au client
+  - RÉVISION DE DEVIS : « Réviser » sur un devis envoyé, refusé ou expiré
+    (`POST /quotes/{id}/revise`) crée un brouillon aux mêmes lignes, avec son propre numéro, relié
+    à l'ancien (migration 069, `quotes.revision_of_id`). L'ancien passe `CANCELLED` : le client ne
+    peut plus l'accepter. Un devis ne se révise qu'une fois (on révise ensuite la révision). Liens
+    « Remplace … » / « Remplacé par … » sur les deux fiches
+  - ANGULAR 17 → 21 : `npm audit` sur les dépendances de production passe de 11 « high » à
+    **0 vulnérabilité**. Les migrations automatiques de mise en forme (flux de contrôle,
+    `CommonModule`) n'ont **pas** été appliquées : elles réécrivaient 80 fichiers sans rien changer
+    au comportement. Changements nécessaires seulement : `provideZoneChangeDetection()` dans
+    `main.ts` (Angular 21 est sans zone par défaut, l'application reste avec zone.js),
+    `moduleResolution: bundler`, `QRCodeModule` → `QRCodeComponent`. Node 22 en CI
+  - DÉPENDANCES (front) : `@angular/*` et CLI 17.3 → 21.2, `@angular/cdk` 21.2, TypeScript
+    5.4 → 5.9, zone.js 0.14 → 0.15, `angularx-qrcode` 17 → 21, `@sentry/angular` 8 → 10 (la v8 ne
+    couvre pas Angular 21). Aucune dépendance nouvelle, aucune côté Maven
+  - DOCS PUBLIÉES DÉPLACÉES : Angular 21 refuse un asset hors du dossier du projet (`../docs`).
+    `guide.html`, `onboarding.html`, `presentation.html`, `captures/` et `shared/` passent de
+    `docs/` à `front/public-docs/`, toujours servis sous `/docs/…`. Le montage `./docs` dans
+    nginx (docker-compose) n'a plus lieu d'être et est retiré
+  - BUDGET : seuil d'erreur des styles de composant porté de 20 à 22 ko (`app.component.scss` et
+    l'agenda dépassaient de 22 et 303 octets avec le nouveau compilateur)
+  - TESTS : `UnsubscribeTokenTest` (1, H2), `FinanceVisibilityTest` (1), `QuoteRevisionTest` (5),
+    `VehicleHealthServiceTest` (+2). 423 → 434 tests backend, 25 tests front, les 5 parcours e2e
+    au vert sur Angular 21 avec la session par cookie seul. Vérifié sur PostgreSQL 16 :
+    migrations 067 à 069, désinscription 204/404, révision, pièce attendue, montants masqués
+  - À SAVOIR : les sessions durent toujours 1 h (durée du cookie), le front n'appelle pas
+    `/auth/refresh`. Inchangé par ce lot
 
 - **Tests de bout en bout des parcours critiques (v0.74.0 / frontend 1.74.0)** :
   - E2E : dossier `e2e/` (Playwright 1.63, Chromium), joué sur l'application complète : API,

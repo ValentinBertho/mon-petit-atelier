@@ -314,6 +314,13 @@ public class QuoteController {
         return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(duplicate));
     }
 
+    @PostMapping("/{id}/revise")
+    @Transactional
+    public ResponseEntity<QuoteResponse> reviseQuote(@PathVariable UUID garageId, @PathVariable UUID id) {
+        Quote revision = quoteService.reviseQuote(id, garageId);
+        return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(revision));
+    }
+
     @PostMapping("/from-appointment/{appointmentId}")
     @Transactional
     public ResponseEntity<QuoteResponse> createFromAppointment(@PathVariable UUID garageId,
@@ -345,7 +352,14 @@ public class QuoteController {
         // Look up linked invoice
         Optional<Invoice> linkedInvoice = invoiceRepository.findByQuoteId(quote.getId());
 
+        Optional<Quote> revisedBy = quote.getStatus() == QuoteStatus.CANCELLED
+                ? quoteService.findRevision(quote.getId()) : Optional.empty();
+
         return QuoteResponse.builder()
+                .revisionOfId(quote.getRevisionOf() != null ? quote.getRevisionOf().getId() : null)
+                .revisionOfNumber(quote.getRevisionOf() != null ? quote.getRevisionOf().getQuoteNumber() : null)
+                .revisedById(revisedBy.map(Quote::getId).orElse(null))
+                .revisedByNumber(revisedBy.map(Quote::getQuoteNumber).orElse(null))
                 .id(quote.getId())
                 .quoteNumber(quote.getQuoteNumber())
                 .status(quote.getStatus().name())

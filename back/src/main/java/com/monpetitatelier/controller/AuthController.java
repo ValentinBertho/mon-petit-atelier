@@ -314,8 +314,7 @@ public class AuthController {
                 }
             }
         }
-        // Clear the httpOnly cookie
-        writeAuthCookie(httpResponse, "jwt", "", "/api", 0);
+        com.monpetitatelier.util.AuthCookies.clearSession(httpResponse);
 
         return ResponseEntity.noContent().build();
     }

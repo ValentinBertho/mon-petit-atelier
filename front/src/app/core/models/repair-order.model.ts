@@ -12,6 +12,9 @@ export interface RepairOrder {
   clientSignatureUrl?: string;
   mileageAtEntry?: number;
   mileageAtExit?: number;
+  awaitedPart?: string;
+  partSupplier?: string;
+  partExpectedDate?: string;
   nextMotDate?: string;
   nextServiceDate?: string;
   clientFullName: string;

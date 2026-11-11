@@ -142,7 +142,7 @@ class EmailOptOutTest {
             verify(emailService).sendAppointmentReminderH2Email(
                     eq("marie@example.fr"), eq("Marie"), eq("Garage Martin"),
                     anyString(), anyString(), anyString(), any(),
-                    contains("/public/unsubscribe?token=jeton-desinscription"));
+                    contains("/desinscription?token=jeton-desinscription"));
         }
     }
 
@@ -184,7 +184,7 @@ class EmailOptOutTest {
             verify(emailService).sendQuoteFollowupEmail(
                     eq("marie@example.fr"), eq("Marie"), eq("Garage Martin"),
                     eq("DEV-20260905-0001"), anyString(), anyString(), anyString(), eq(2),
-                    contains("/public/unsubscribe?token=jeton-desinscription"));
+                    contains("/desinscription?token=jeton-desinscription"));
         }
     }
 
@@ -230,7 +230,7 @@ class EmailOptOutTest {
             verify(emailService).sendInvoiceUnpaidReminderEmail(
                     eq("marie@example.fr"), eq("Marie"), eq("Garage Martin"),
                     eq("FA-202609-0001"), anyString(), anyString(), anyString(), eq(3),
-                    contains("/public/unsubscribe?token=jeton-desinscription"));
+                    contains("/desinscription?token=jeton-desinscription"));
         }
     }
 

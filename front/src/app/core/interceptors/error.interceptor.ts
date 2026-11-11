@@ -13,6 +13,7 @@ const SILENT_PATTERNS = [
   '/auth/forgot-password',
   '/auth/reset-password',
   '/public/magic-link',
+  '/public/unsubscribe',
   '/public/otp',
   '/public/booking/hold',
   // Jeton SSE : l'échec est déjà géré par le service (repli sur le polling), pas de toast.

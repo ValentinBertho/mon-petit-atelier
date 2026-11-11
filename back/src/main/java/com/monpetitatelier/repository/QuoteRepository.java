@@ -63,4 +63,7 @@ public interface QuoteRepository extends JpaRepository<Quote, UUID> {
     /** Quotes in SENT status sent at a specific day (for J+2, J+5 followups). */
     @Query("SELECT q FROM Quote q WHERE q.status = 'SENT' AND q.sentAt IS NOT NULL AND CAST(q.sentAt AS date) = :sentDate")
     List<Quote> findSentOn(@Param("sentDate") LocalDate sentDate);
+
+    /** La révision qui a remplacé ce devis, s'il a été révisé. */
+    java.util.Optional<Quote> findFirstByRevisionOfId(java.util.UUID revisionOfId);
 }

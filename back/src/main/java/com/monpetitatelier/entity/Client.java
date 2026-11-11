@@ -109,6 +109,16 @@ public class Client extends BaseEntity {
     @Column(name = "unsubscribe_token", length = 64)
     private String unsubscribeToken;
 
+    /** Toute fiche reçoit un jeton à sa création : sans lui, les e-mails de relance partent sans lien de désinscription. */
+    @PrePersist
+    void ensureUnsubscribeToken() {
+        if (unsubscribeToken == null && !anonymized) {
+            byte[] bytes = new byte[32];
+            new java.security.SecureRandom().nextBytes(bytes);
+            unsubscribeToken = java.util.HexFormat.of().formatHex(bytes);
+        }
+    }
+
     // Granular consents (EDPB Guidelines 05/2020)
     @Column(name = "email_transactional_consent")
     @Builder.Default

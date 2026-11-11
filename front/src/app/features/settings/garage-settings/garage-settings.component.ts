@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { QRCodeModule } from 'angularx-qrcode';
+import { QRCodeComponent } from 'angularx-qrcode';
 import { GarageService } from '../../../core/services/garage.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ModuleService } from '../../../core/services/module.service';
@@ -25,7 +25,7 @@ import { takeUntil } from 'rxjs/operators';
 @Component({
   selector: 'app-garage-settings',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, QRCodeModule,
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, QRCodeComponent,
     MechanicSettingsComponent, AvailabilitySettingsComponent, ClosureDaysComponent,
     AutomationSettingsComponent, InspectionTemplateSettingsComponent, OrTemplateSettingsComponent,
     NotificationsLogComponent, MessageTemplatesSettingsComponent, ActivityLogComponent],
