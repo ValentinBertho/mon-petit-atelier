@@ -27,7 +27,7 @@ public class GarageActivityController {
 
     /** Familles filtrables, préfixes de {@code AuditAction}. */
     private static final Set<String> CATEGORIES =
-            Set.of("QUOTE", "INVOICE", "CREDIT_NOTE", "REPAIR_ORDER", "CLIENT", "VEHICLE", "GDPR");
+            Set.of("QUOTE", "INVOICE", "CREDIT_NOTE", "REPAIR_ORDER", "CLIENT", "VEHICLE", "GDPR", "GARAGE");
 
     private final AuditLogRepository auditLogRepository;
 

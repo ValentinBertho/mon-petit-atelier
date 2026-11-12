@@ -77,4 +77,14 @@ public class GarageResponse {
     private String legalForm;
 
     private List<String> activeModules;
+
+    private boolean directoryListed;
+
+    private LocalDateTime directoryListedAt;
+
+    /** Adresse localisée sur la carte. */
+    private boolean located;
+
+    /** Dernière tentative de localisation : avec {@code located = false}, l'adresse est introuvable. */
+    private LocalDateTime geocodedAt;
 }

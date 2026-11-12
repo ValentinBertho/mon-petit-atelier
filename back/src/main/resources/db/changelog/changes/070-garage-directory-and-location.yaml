@@ -1,0 +1,46 @@
+databaseChangeLog:
+  - changeSet:
+      id: 070-garage-directory-and-location
+      author: claude
+      comment: >-
+        Préparation de l'annuaire des ateliers. Position de l'atelier calculée depuis son adresse
+        (latitude, longitude, date de la dernière tentative) et accord du gérant pour y apparaître,
+        décoché par défaut et daté.
+      changes:
+        - addColumn:
+            tableName: garages
+            columns:
+              - column:
+                  name: latitude
+                  type: DOUBLE PRECISION
+              - column:
+                  name: longitude
+                  type: DOUBLE PRECISION
+              - column:
+                  name: geocoded_at
+                  type: TIMESTAMP
+              - column:
+                  name: directory_listed
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: directory_listed_at
+                  type: TIMESTAMP
+      rollback:
+        - dropColumn:
+            tableName: garages
+            columnName: directory_listed_at
+        - dropColumn:
+            tableName: garages
+            columnName: directory_listed
+        - dropColumn:
+            tableName: garages
+            columnName: geocoded_at
+        - dropColumn:
+            tableName: garages
+            columnName: longitude
+        - dropColumn:
+            tableName: garages
+            columnName: latitude

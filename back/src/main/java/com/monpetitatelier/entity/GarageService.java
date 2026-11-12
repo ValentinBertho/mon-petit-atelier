@@ -1,5 +1,6 @@
 package com.monpetitatelier.entity;
 
+import com.monpetitatelier.entity.enums.ServiceCategory;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -28,6 +29,11 @@ public class GarageService extends BaseEntity {
 
     @Column(nullable = false)
     private boolean active = true;
+
+    /** Catégorie commune à tous les ateliers, facultative : le nom de la prestation reste libre. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "category", length = 40)
+    private ServiceCategory category;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "garage_id", nullable = false)

@@ -1,5 +1,6 @@
 package com.monpetitatelier.dto.response;
 
+import com.monpetitatelier.entity.enums.ServiceCategory;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -25,4 +26,6 @@ public class GarageServiceResponse {
     private BigDecimal estimatedPrice;
 
     private boolean active;
+
+    private ServiceCategory category;
 }

@@ -121,6 +121,28 @@ public class Garage extends BaseEntity {
     @Builder.Default
     private boolean onboardingCompleted = false;
 
+    /**
+     * Position de l'atelier, calculée depuis son adresse par {@code GeocodingService}. Vide tant
+     * que l'adresse n'a pas été localisée, ou si elle est introuvable.
+     */
+    @Column(name = "latitude")
+    private Double latitude;
+
+    @Column(name = "longitude")
+    private Double longitude;
+
+    /** Dernière tentative de localisation de l'adresse, réussie ou non. */
+    @Column(name = "geocoded_at")
+    private java.time.LocalDateTime geocodedAt;
+
+    /** L'atelier accepte d'apparaître dans l'annuaire des ateliers (choix du gérant, décoché par défaut). */
+    @Column(name = "directory_listed", nullable = false)
+    @Builder.Default
+    private boolean directoryListed = false;
+
+    @Column(name = "directory_listed_at")
+    private java.time.LocalDateTime directoryListedAt;
+
     @OneToMany(mappedBy = "garage", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<User> users = new ArrayList<>();

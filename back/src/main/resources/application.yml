@@ -88,6 +88,11 @@ app:
     from-name: ${MAIL_FROM_NAME:Mon Petit Atelier}
     resend-api-key: ${RESEND_API_KEY:}
     resend-base-url: ${RESEND_BASE_URL:https://api.resend.com}
+  geocoding:
+    # Localisation des adresses d'atelier (préparation de l'annuaire). Service de l'État, gratuit
+    # et sans clé : seule l'adresse est envoyée. Désactivé, les ateliers restent sans position.
+    enabled: ${GEOCODING_ENABLED:true}
+    base-url: ${GEOCODING_BASE_URL:https://data.geopf.fr/geocodage}
   frontend:
     url: ${FRONTEND_URL:http://localhost:4200}
   upload:
