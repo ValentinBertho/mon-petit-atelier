@@ -18,7 +18,9 @@
 import { chromium, devices } from 'playwright';
 import { fileURLToPath } from 'url';
 import { dirname, resolve } from 'path';
-import { mkdirSync } from 'fs';
+import { mkdirSync, mkdtempSync, writeFileSync, renameSync, rmSync } from 'fs';
+import { tmpdir } from 'os';
+import { execFileSync } from 'child_process';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUT = resolve(__dirname, '../front/public-docs/captures');
@@ -86,6 +88,42 @@ async function openSettingsTab(ctx, label) {
   await page.locator('.settings-nav-item', { hasText: label }).first().click();
   await settle(page);
   return page;
+}
+
+// PDF généré par l'API → PNG de la 1re page (outil pdftoppm, paquet poppler-utils)
+async function pdfShot(ctx, url, file) {
+  const res = await ctx.request.get(url);
+  if (!res.ok()) throw new Error(`GET PDF → ${res.status()}`);
+  const dir = mkdtempSync(resolve(tmpdir(), 'mpa-pdf-'));
+  try {
+    writeFileSync(resolve(dir, 'doc.pdf'), await res.body());
+    execFileSync('pdftoppm', ['-png', '-f', '1', '-l', '1', '-singlefile', '-scale-to-x', '1000', '-scale-to-y', '-1',
+      resolve(dir, 'doc.pdf'), resolve(dir, 'page')]);
+    renameSync(resolve(dir, 'page.png'), resolve(OUT, file));
+  } catch (e) {
+    if (e.code === 'ENOENT') throw new Error('pdftoppm introuvable (installer poppler-utils)');
+    throw e;
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+  console.log(`  ✅ ${file}`);
+  pass++;
+}
+
+// Accueil de l'assistant de démarrage, rejoué sur un atelier déjà configuré : l'API est trompée
+// pour dire « pas encore fait ». Les étapes suivantes ne sont pas capturées : dans la série complète,
+// le bouton « Commencer » restait sans effet, et seul l'accueil sert aux guides.
+async function onboardingShot(ctx, garageId) {
+  const page = await ctx.newPage();
+  await page.route(`${API}/garages/${garageId}`, async (r) => {
+    if (r.request().method() !== 'GET') return r.abort();
+    const res = await r.fetch();
+    return r.fulfill({ response: res, json: { ...(await res.json()), onboardingCompleted: false } });
+  });
+  await page.goto(`${BASE}/onboarding`, { waitUntil: 'domcontentloaded' });
+  await settle(page);
+  await shot(page, '00-onboarding-wizard-1.png');
+  await page.close();
 }
 
 async function safe(label, fn) {
@@ -182,6 +220,16 @@ console.log('• Pages publiques');
   await safe('02-login', () => captureRoute(ctx, route('02-login.png', '/login')));
   await safe('00-inscription', () => captureRoute(ctx, route('00-inscription.png', '/inscription')));
   await safe('01-hero', () => captureRoute(ctx, route('01-hero.png', '/')));
+  // Première connexion : le lien reçu par e-mail porte un jeton, simulé ici
+  await safe('02-first-connection', async () => {
+    const page = await ctx.newPage();
+    await page.route(`${API}/auth/validate-token/**`, (r) =>
+      r.fulfill({ json: { valid: true, userFirstName: 'Julien', userEmail: 'julien@garage-des-tilleuls.fr' } }));
+    await page.goto(`${BASE}/auth/first-connection?token=exemple`, { waitUntil: 'domcontentloaded' });
+    await settle(page);
+    await shot(page, '02-first-connection.png');
+    await page.close();
+  });
   await ctx.close();
 }
 
@@ -229,6 +277,8 @@ await login(owner, EMAILS.owner);
   }
 
   const garageId = await garageIdOf(owner);
+
+  await safe('00-onboarding-wizard-1', () => onboardingShot(owner, garageId));
 
   // Fiches détail : un élément au statut le plus parlant
   const details = [
@@ -333,6 +383,64 @@ await login(owner, EMAILS.owner);
     if (!slug) throw new Error('slug indisponible');
     await captureRoute(owner, route('10-garage-page.png', `/garage/${slug}`));
   });
+
+  // ── Captures autrefois faites à la main ──
+  // Modale « Accueil rapide » : plaque d'un véhicule connu → client et véhicule retrouvés
+  await safe('03-accueil-rapide', async () => {
+    const plate = (await apiItems(owner, garageId, 'vehicles')).find((v) => v.registrationNumber)?.registrationNumber;
+    if (!plate) throw new Error('aucune plaque');
+    const page = await owner.newPage();
+    await page.goto(`${BASE}/dashboard`, { waitUntil: 'domcontentloaded' });
+    await settle(page);
+    await page.locator('button', { hasText: 'Accueil rapide' }).first().click();
+    await page.fill('#quick-plate', plate);
+    await page.locator('.quick-or-panel button.btn-primary').first().click();
+    await settle(page);
+    await shotElement(page.locator('.quick-or-panel').first(), '03-accueil-rapide.png');
+    await page.close();
+  });
+
+  // Modale « Enregistrer le paiement » d'une facture émise non soldée
+  await safe('08-invoice-actions', async () => {
+    const id = await pickId(owner, garageId, 'invoices', ['PARTIALLY_PAID', 'ISSUED', 'SENT']);
+    const page = await owner.newPage();
+    await page.goto(`${BASE}/invoices/${id}`, { waitUntil: 'domcontentloaded' });
+    await settle(page);
+    await page.locator('.ord-primary-btn').first().click();
+    await page.waitForTimeout(400);
+    await shotElement(page.locator('.modal-content').first(), '08-invoice-actions.png');
+    await page.close();
+  });
+
+  // Affiche de réservation avec son QR code (Paramètres > Informations)
+  await safe('10-garage-qr', async () => {
+    const page = await owner.newPage();
+    await page.goto(`${BASE}/settings/garage`, { waitUntil: 'domcontentloaded' });
+    await settle(page);
+    await shotElement(page.locator('.qr-section').first(), '10-garage-qr.png');
+    await page.close();
+  });
+
+  // PDF (1re page) : facture émise, devis envoyé, OR en cours
+  await safe('08-invoice-pdf', async () => {
+    const id = await pickId(owner, garageId, 'invoices', ['PARTIALLY_PAID', 'PAID', 'ISSUED']);
+    await pdfShot(owner, `${API}/garages/${garageId}/invoices/${id}/pdf`, '08-invoice-pdf.png');
+  });
+  await safe('08-quote-pdf', async () => {
+    const id = await pickId(owner, garageId, 'quotes', ['SENT', 'ACCEPTED']);
+    await pdfShot(owner, `${API}/garages/${garageId}/quotes/${id}/pdf`, '08-quote-pdf.png');
+  });
+  await safe('07-or-pdf', async () => {
+    const id = await pickId(owner, garageId, 'repair-orders', ['IN_PROGRESS', 'COMPLETED']);
+    await pdfShot(owner, `${API}/garages/${garageId}/repair-orders/${id}/pdf`, '07-or-pdf.png');
+  });
+
+  // Paramètres > Journal des e-mails
+  await safe('11-settings-emails-log', async () => {
+    const page = await openSettingsTab(owner, 'Journal des e-mails');
+    await shot(page, '11-settings-emails-log.png');
+    await page.close();
+  });
 }
 
 // --- Atelier CYCLE (PV réception cycle) ---
@@ -407,6 +515,4 @@ await owner.close();
 await browser.close();
 
 console.log(`\n✨ Terminé — ${pass} capture(s), ${skip} ignorée(s).`);
-console.log('   Captures à faire à la main (interactions/PDF) : voir front/public-docs/captures/CAPTURES-A-REALISER.md');
-console.log('   → 03-accueil-rapide, 08-invoice-actions, 06-reception-moto, 10-garage-qr,');
-console.log('     07-or-pdf / 08-quote-pdf / 08-invoice-pdf, 02-first-connection, onboarding wizard.\n');
+console.log('   Reste à faire à la main : 06-reception-moto (pas de moto dans le jeu de démo).\n');
