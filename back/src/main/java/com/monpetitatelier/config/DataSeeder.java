@@ -51,6 +51,11 @@ import java.util.Map;
  *   - sophie.moreau@email.fr            (CLIENT      - Garage Martin & Fils)
  *   - isabelle.garcia@email.fr          (CLIENT      - Auto Service Dupont)
  *
+ * Atelier de présentation « Garage des Tilleuls » ({@link ShowcaseGarageSeeder}) :
+ *   - demo@monpetitatelier.fr           (GARAGE_OWNER)
+ *   - demo.meca@monpetitatelier.fr      (MECHANIC)
+ *   - camille.durand@example.com        (CLIENT, espace client)
+ *
  * Données seed (mars 2026) :
  *   - 3 garages · 10 users · 14 clients · 16 véhicules
  *   - 30+ rendez-vous (historique 3 mois + planning 3 semaines)
@@ -77,6 +82,7 @@ public class DataSeeder implements CommandLineRunner {
     private final NotificationRepository notificationRepository;
     private final WorkshopCatalogItemRepository workshopCatalogItemRepository;
     private final GarageModuleService garageModuleService;
+    private final ShowcaseGarageSeeder showcaseGarageSeeder;
     private final JdbcTemplate jdbcTemplate;
     private final EntityManager entityManager;
 
@@ -154,6 +160,9 @@ public class DataSeeder implements CommandLineRunner {
                 .name("Garage Martin & Fils")
                 .siret("44012345600011")
                 .slug("garage-martin-fils")
+                // Sans médiateur, l'émission d'une facture est refusée (art. L616-1) : la démo
+                // butait sur une erreur au premier « Finaliser ».
+                .mediatorName("CM2C").mediatorUrl("https://www.cm2c.net")
                 .onboardingCompleted(true)
                 .addressLine1("15 Rue de la République")
                 .zipCode("69001")
@@ -171,6 +180,9 @@ public class DataSeeder implements CommandLineRunner {
                 .name("Auto Service Dupont")
                 .siret("55098765400022")
                 .slug("auto-service-dupont")
+                // Sans médiateur, l'émission d'une facture est refusée (art. L616-1) : la démo
+                // butait sur une erreur au premier « Finaliser ».
+                .mediatorName("CM2C").mediatorUrl("https://www.cm2c.net")
                 .onboardingCompleted(true)
                 .addressLine1("42 Avenue des Champs")
                 .addressLine2("Bâtiment B")
@@ -189,6 +201,9 @@ public class DataSeeder implements CommandLineRunner {
         Garage cycleGarage = garageRepository.save(Garage.builder()
                 .name("L'Atelier du Cycle")
                 .slug("atelier-du-cycle")
+                // Sans médiateur, l'émission d'une facture est refusée (art. L616-1) : la démo
+                // butait sur une erreur au premier « Finaliser ».
+                .mediatorName("CM2C").mediatorUrl("https://www.cm2c.net")
                 .onboardingCompleted(true)
                 .siret("98765432100012")
                 .addressLine1("5 rue du Velo")
@@ -1538,6 +1553,10 @@ public class DataSeeder implements CommandLineRunner {
                 .read(false).garage(garage2).user(owner2).build());
 
         log.info("  Notifications créées : 18");
+
+        showcaseGarageSeeder.seed(encodedPassword);
+        syncDocumentSequences();
+
         log.info("=== Données de démonstration insérées avec succès ===");
         if (isProd()) {
             // Emails seulement : le mot de passe de production ne doit jamais être journalisé.
@@ -1546,7 +1565,58 @@ public class DataSeeder implements CommandLineRunner {
             log.info("  Connexion : admin@monpetitatelier.fr / {}", DEV_PASSWORD);
             log.info("  Connexion : pierre.martin@monpetitatelier.fr / {}", DEV_PASSWORD);
             log.info("  Connexion : francois.dupont@monpetitatelier.fr / {}", DEV_PASSWORD);
+            log.info("  Démonstration : demo@monpetitatelier.fr / {}", DEV_PASSWORD);
         }
+    }
+
+    /**
+     * Aligne les compteurs de numérotation sur les numéros posés par le seed.
+     *
+     * <p>Le seed écrit ses numéros en dur, sans passer par {@code invoice_sequences},
+     * {@code quote_sequences} ni {@code repair_order_sequences}. Le premier document créé à la main
+     * le même mois (factures) ou le même jour (devis, OR) repartait donc de 0001 et tombait sur un
+     * numéro déjà pris : 409 en pleine démonstration. Chaque compteur reprend le plus grand numéro
+     * existant pour sa période.
+     */
+    private void syncDocumentSequences() {
+        java.util.regex.Pattern invoicePattern = java.util.regex.Pattern.compile("^(FA|AV)-(\\d{6})-(\\d+)$");
+        Map<String, Integer> invoiceMax = new HashMap<>();
+        jdbcTemplate.query("SELECT garage_id, invoice_number FROM invoices WHERE invoice_number IS NOT NULL", rs -> {
+            java.util.regex.Matcher m = invoicePattern.matcher(rs.getString("invoice_number"));
+            if (m.matches()) {
+                invoiceMax.merge(rs.getString("garage_id") + "|" + m.group(2) + "|" + m.group(1),
+                        Integer.parseInt(m.group(3)), Math::max);
+            }
+        });
+        invoiceMax.forEach((key, max) -> {
+            String[] k = key.split("\\|");
+            jdbcTemplate.update("INSERT INTO invoice_sequences (garage_id, year_month, prefix, next_val) "
+                            + "VALUES (?, ?, ?, ?) ON CONFLICT (garage_id, year_month, prefix) "
+                            + "DO UPDATE SET next_val = GREATEST(invoice_sequences.next_val, EXCLUDED.next_val)",
+                    java.util.UUID.fromString(k[0]), k[1], k[2], max);
+        });
+
+        syncDailySequence("quotes", "quote_number", "DEV", "quote_sequences");
+        syncDailySequence("repair_orders", "order_number", "OR", "repair_order_sequences");
+    }
+
+    private void syncDailySequence(String table, String column, String prefix, String sequenceTable) {
+        java.util.regex.Pattern pattern = java.util.regex.Pattern.compile("^" + prefix + "-(\\d{8})-(\\d+)$");
+        Map<String, Integer> max = new HashMap<>();
+        jdbcTemplate.query("SELECT garage_id, " + column + " AS number FROM " + table
+                + " WHERE " + column + " IS NOT NULL", rs -> {
+            java.util.regex.Matcher m = pattern.matcher(rs.getString("number"));
+            if (m.matches()) {
+                max.merge(rs.getString("garage_id") + "|" + m.group(1), Integer.parseInt(m.group(2)), Math::max);
+            }
+        });
+        max.forEach((key, value) -> {
+            String[] k = key.split("\\|");
+            jdbcTemplate.update("INSERT INTO " + sequenceTable + " (garage_id, date_key, next_val) VALUES (?, ?, ?) "
+                            + "ON CONFLICT (garage_id, date_key) "
+                            + "DO UPDATE SET next_val = GREATEST(" + sequenceTable + ".next_val, EXCLUDED.next_val)",
+                    java.util.UUID.fromString(k[0]), k[1], value);
+        });
     }
 
     // ── Helpers ──────────────────────────────────────────────────

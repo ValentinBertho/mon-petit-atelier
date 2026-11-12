@@ -186,10 +186,10 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.77.0 / frontend 1.77.0)
+### État actuel (novembre 2026 — v0.78.0 / frontend 1.78.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- Migrations Liquibase appliquées (001 → 071, le 047 est volontairement absent)
+- Migrations Liquibase appliquées (001 → 072, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 - **Préparation bêta ouverte** : vagues 0 et 1 livrées, plus les correctifs bloquants issus de
   l'audit produit (`docs/08-AUDIT-PRODUIT-UX-METIER.md`). Reste à traiter avant ouverture :
@@ -197,6 +197,34 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Atelier de démonstration « Garage des Tilleuls » (v0.78.0 / frontend 1.78.0)** :
+  - DÉMO : 4e atelier du seed (`ShowcaseGarageSeeder`, appelé en fin de `DataSeeder.seedData`),
+    fait pour présenter l'outil à un garagiste, et pour les captures et la vidéo. Une journée
+    cohérente, dates relatives au chargement : véhicule sur le pont avec PV d'entrée, inspection
+    vert/orange/rouge et devis envoyé à accepter depuis l'espace client ; carnet de santé
+    (inspection envoyée il y a 70 jours, points rouverts) ; et une cause visible pour chaque ligne
+    de « À traiter » (à facturer, pièce en retard, RDV en ligne à confirmer, devis révisé qui
+    expire, facture échue avec acompte). Montants calculés depuis les lignes (`MoneyMath`),
+    règlements dans `invoice_payments`, client professionnel (SIREN, TVA), mentions légales
+    complètes (Factur-X sans réglage préalable). Comptes `demo@monpetitatelier.fr` (gérant),
+    `demo.meca@monpetitatelier.fr`, `camille.durand@example.com` (cliente). Adresses clients en
+    `example.com`, téléphones dans les plages fictives ARCEP. Scénario et contenu :
+    `docs/10-ATELIER-DE-DEMONSTRATION.md`. Ajouté aux slugs et comptes de la RAZ
+  - CORRIGÉ (seed) : les numéros posés en dur ne passaient pas par `invoice_sequences`,
+    `quote_sequences`, `repair_order_sequences` : le premier document créé à la main le même mois
+    (factures) ou le même jour (devis, OR) repartait de 0001 et tombait en 409.
+    `DataSeeder.syncDocumentSequences` aligne les compteurs sur les numéros existants
+  - CORRIGÉ (seed) : les trois ateliers historiques n'avaient pas de médiateur, donc toute
+    émission de facture était refusée en démo (art. L616-1). CM2C renseigné
+  - CORRIGÉ (prod) : **aucun IBAN ni BIC ne pouvait être enregistré dès que le chiffrement au
+    repos est actif.** Chiffrés (« ENC: » + base64), un IBAN occupe 80 caractères et un BIC 52,
+    pour des colonnes de 50 et 20 (migration 031, antérieure au chiffrement). Migration 072 : les
+    deux colonnes passent à 255
+  - VÉRIFIÉ sur PostgreSQL 16 : base vierge et RAZ admin, signaux « À traiter » attendus,
+    carnet de santé, devis accepté depuis l'espace client, facture émise et PDF Factur-X,
+    numérotation sans collision (atelier de démo et Garage Martin), mécanicien 403 sur les
+    factures. 460 tests backend au vert. Aucune dépendance ajoutée
 
 - **Préparation de l'annuaire des ateliers (v0.77.0 / frontend 1.77.0)** :
   - CONTEXTE : une place de marché façon Doctolib (trouver un atelier par prestation ou par

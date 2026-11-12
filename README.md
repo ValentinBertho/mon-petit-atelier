@@ -305,9 +305,9 @@ navigateur — et **le port 8081 n'a pas besoin d'être ouvert** pour que l'appl
 ### Comptes de démonstration
 
 Au premier démarrage sur une base vide, le backend applique les 58 migrations Liquibase puis
-injecte un jeu de données de démonstration (3 ateliers, 12 comptes, 17 clients, 20 véhicules,
+injecte un jeu de données de démonstration (4 ateliers, 12 comptes, 17 clients, 20 véhicules,
 42 rendez-vous, devis, OR et factures). Les deux modules `BOOKING` et `COMMERCIAL` sont activés
-sur les trois ateliers.
+sur tous les ateliers.
 
 **Mot de passe commun : `Test1234!`**
 
@@ -318,6 +318,12 @@ sur les trois ateliers.
 | `cycle@test.com` | `GARAGE_OWNER` — L'Atelier du Cycle |
 | `lucas.bernard@monpetitatelier.fr` | `MECHANIC` — Garage Martin & Fils |
 | `admin@monpetitatelier.fr` | `ADMIN` plateforme |
+| `demo@monpetitatelier.fr` | `GARAGE_OWNER` — Garage des Tilleuls, l'atelier de présentation |
+| `camille.durand@example.com` | `CLIENT` — espace client de la démo (devis à accepter) |
+
+Le **Garage des Tilleuls** est fait pour présenter l'outil à un atelier : une journée cohérente,
+dates relatives au jour du chargement. Contenu et scénario de présentation :
+[`docs/10-ATELIER-DE-DEMONSTRATION.md`](docs/10-ATELIER-DE-DEMONSTRATION.md).
 
 À la première connexion, un compte `GARAGE_OWNER` est redirigé vers l'écran d'onboarding
 (SIRET et horaires d'ouverture) : c'est le comportement attendu, pas une erreur.

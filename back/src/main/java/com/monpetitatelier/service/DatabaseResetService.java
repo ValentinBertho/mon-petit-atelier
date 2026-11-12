@@ -38,7 +38,8 @@ public class DatabaseResetService {
 
     /** Slugs des garages de démonstration créés par le DataSeeder. */
     private static final List<String> TEST_GARAGE_SLUGS = List.of(
-            "garage-martin-fils", "auto-service-dupont", "atelier-du-cycle");
+            "garage-martin-fils", "auto-service-dupont", "atelier-du-cycle",
+            com.monpetitatelier.config.ShowcaseGarageSeeder.SLUG);
 
     /** Emails des comptes (staff + clients) créés par le DataSeeder. */
     private static final List<String> TEST_USER_EMAILS = List.of(
@@ -54,7 +55,10 @@ public class DatabaseResetService {
             "marie.dupont@email.fr",
             "sophie.moreau@email.fr",
             "isabelle.garcia@email.fr",
-            "fleet@monfort-logistique.fr");
+            "fleet@monfort-logistique.fr",
+            "demo@monpetitatelier.fr",
+            "demo.meca@monpetitatelier.fr",
+            "camille.durand@example.com");
 
     @Transactional
     public void resetAndReseed() {
