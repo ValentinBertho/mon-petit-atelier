@@ -182,3 +182,6 @@ databaseChangeLog:
 
   - include:
       file: db/changelog/changes/071-garage-service-category.yaml
+
+  - include:
+      file: db/changelog/changes/072-widen-encrypted-bank-details.yaml
