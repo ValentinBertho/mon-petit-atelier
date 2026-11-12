@@ -76,6 +76,16 @@
                 "output": "/"
               },
               {
+                "glob": "sitemap.xml",
+                "input": "src",
+                "output": "/"
+              },
+              {
+                "glob": "*.mp4",
+                "input": "src/media",
+                "output": "/media"
+              },
+              {
                 "glob": "ngsw-worker.js",
                 "input": "./node_modules/@angular/service-worker",
                 "output": "/"

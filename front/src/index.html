@@ -2,15 +2,15 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <title>Mon Petit Atelier — Gestion de garage automobile</title>
+  <title>Mon Petit Atelier — Logiciel de gestion pour garages et ateliers indépendants</title>
   <base href="/">
 
   <!-- Viewport -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
   <!-- SEO -->
-  <meta name="description" content="Mon Petit Atelier est la plateforme SaaS pour garages automobiles : prise de rendez-vous en ligne, gestion des clients, véhicules, ordres de réparation, devis et facturation.">
-  <meta name="keywords" content="garage automobile, prise de rendez-vous, gestion garage, ordre de réparation, devis auto, facturation garage">
+  <meta name="description" content="Logiciel de gestion pour garages, ateliers moto et vélo indépendants : rendez-vous en ligne 24 h/24, ordres de réparation, inspection sur téléphone, devis signés à distance, factures Factur-X. Gratuit pendant la bêta.">
+  <meta name="keywords" content="logiciel garage, gestion garage automobile, prise de rendez-vous garage, ordre de réparation, devis garage, facture garage, Factur-X, atelier moto, atelier vélo">
   <meta name="author" content="Mon Petit Atelier">
   <meta name="robots" content="index, follow">
 
@@ -33,19 +33,42 @@
   <link rel="apple-touch-icon" sizes="152x152" href="assets/icons/icon-152x152.png">
   <link rel="apple-touch-icon" sizes="192x192" href="assets/icons/icon-192x192.png">
 
-  <!-- Open Graph (partage réseaux sociaux) -->
+  <!-- Open Graph (partage réseaux sociaux). Les réseaux ne lisent que des URL absolues. -->
+  <link rel="canonical" href="https://www.monpetitatelier.app/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Mon Petit Atelier">
-  <meta property="og:title" content="Mon Petit Atelier — Gestion de garage automobile">
-  <meta property="og:description" content="La plateforme SaaS pour garages automobiles : rendez-vous en ligne, réparations, devis et facturation.">
-  <meta property="og:image" content="assets/icons/icon-512x512.png">
+  <meta property="og:url" content="https://www.monpetitatelier.app/">
+  <meta property="og:title" content="Mon Petit Atelier — le logiciel des ateliers indépendants">
+  <meta property="og:description" content="Rendez-vous en ligne, inspection sur téléphone, devis signés à distance, factures Factur-X. Gratuit pendant la bêta. Découvrez-le en vidéo.">
+  <meta property="og:image" content="https://www.monpetitatelier.app/assets/images/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mon Petit Atelier — la gestion des ateliers indépendants, enfin simple">
+  <meta property="og:video" content="https://www.monpetitatelier.app/media/presentation.mp4">
+  <meta property="og:video:type" content="video/mp4">
+  <meta property="og:video:width" content="1920">
+  <meta property="og:video:height" content="1080">
   <meta property="og:locale" content="fr_FR">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Mon Petit Atelier — Gestion de garage automobile">
-  <meta name="twitter:description" content="La plateforme SaaS pour garages automobiles : rendez-vous en ligne, réparations, devis et facturation.">
-  <meta name="twitter:image" content="assets/icons/icon-512x512.png">
+  <meta name="twitter:title" content="Mon Petit Atelier — le logiciel des ateliers indépendants">
+  <meta name="twitter:description" content="Rendez-vous en ligne, inspection sur téléphone, devis signés à distance, factures Factur-X. Gratuit pendant la bêta.">
+  <meta name="twitter:image" content="https://www.monpetitatelier.app/assets/images/og-image.jpg">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Mon Petit Atelier",
+    "url": "https://www.monpetitatelier.app/",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "inLanguage": "fr",
+    "description": "Logiciel de gestion pour garages, ateliers moto et vélo indépendants : rendez-vous en ligne, ordres de réparation, inspection, devis, factures Factur-X et espace client.",
+    "image": "https://www.monpetitatelier.app/assets/images/og-image.jpg"
+  }
+  </script>
 
   <!-- Favicon -->
   <link rel="icon" type="image/x-icon" href="favicon.ico">

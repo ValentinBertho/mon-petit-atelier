@@ -7,13 +7,14 @@
         <img src="assets/images/logo.png" alt="Mon Petit Atelier" />
       </a>
       <nav class="topbar__nav" aria-label="Navigation principale">
+        <a href="#video" (click)="goToVideo($event)">Vidéo</a>
         <a href="#fonctionnalites">Fonctionnalités</a>
         <a href="#faq">FAQ</a>
         <a href="#support">Support</a>
       </nav>
       <div class="topbar__actions">
         <a routerLink="/login" class="btn btn-ghost btn-sm">Connexion</a>
-        <a routerLink="/inscription" class="btn btn-primary btn-sm">Essai gratuit</a>
+        <a routerLink="/inscription" class="btn btn-primary btn-sm">Créer mon atelier</a>
       </div>
     </div>
   </header>
@@ -23,70 +24,55 @@
     <div class="hero__bg-decoration" aria-hidden="true"></div>
     <div class="container hero__inner">
       <div class="hero__text">
-        <h1>Le logiciel de gestion conçu pour les garages indépendants</h1>
+        <span class="hero__pill">
+          <span class="hero__pill-dot" aria-hidden="true"></span>
+          Bêta ouverte · gratuite
+        </span>
+        <h1>Le logiciel des ateliers indépendants, enfin simple</h1>
         <p class="hero__sub">
-          Rendez-vous en ligne, ordres de réparation, devis, facturation PDF et portail client.
+          Garage, atelier moto ou vélo : vos clients réservent en ligne, signent leurs devis
+          sur leur téléphone, et vous facturez en un clic, au format Factur-X.
         </p>
         <div class="hero__cta">
           <a routerLink="/inscription" class="btn btn-primary btn-lg">
-            Démarrer gratuitement
+            Créer mon atelier
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
           </a>
-          <a href="#fonctionnalites" class="btn btn-ghost btn-lg">Voir les fonctionnalités</a>
+          <button type="button" class="btn btn-ghost btn-lg" (click)="playVideo()">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><polygon points="7 4 20 12 7 20 7 4"/></svg>
+            Voir la vidéo · 1 min 20
+          </button>
         </div>
+        <p class="hero__reassurance">Gratuit pendant la bêta · Sans engagement · Rien à installer</p>
       </div>
-      <div class="hero__visual" aria-hidden="true">
-        <div class="dashboard-mock">
-          <div class="mock__header">
-            <div class="mock__dots">
-              <span class="mock__dot" style="background:#ef4444"></span>
-              <span class="mock__dot" style="background:#f59e0b"></span>
-              <span class="mock__dot" style="background:#22c55e"></span>
-            </div>
-            <span class="mock__title">Tableau de bord — Aujourd'hui</span>
-          </div>
-          <div class="mock__stats">
-            <div class="mock__stat">
-              <span class="mock__num">8</span>
-              <span class="mock__lbl">RDV du jour</span>
-            </div>
-            <div class="mock__stat">
-              <span class="mock__num">3</span>
-              <span class="mock__lbl">OR en cours</span>
-            </div>
-            <div class="mock__stat mock__stat--hl">
-              <span class="mock__num">1 240 €</span>
-              <span class="mock__lbl">CA du mois</span>
-            </div>
-          </div>
-          <div class="mock__events">
-            <div class="mock__event">
-              <span class="mock__time">08:30</span>
-              <span class="mock__label">Vidange · Renault Clio</span>
-              <span class="mock__badge mock__badge--green">Confirmé</span>
-            </div>
-            <div class="mock__event">
-              <span class="mock__time">10:00</span>
-              <span class="mock__label">Freins · Peugeot 208</span>
-              <span class="mock__badge mock__badge--orange">En cours</span>
-            </div>
-            <div class="mock__event">
-              <span class="mock__time">14:00</span>
-              <span class="mock__label">Révision · Citroën C3</span>
-              <span class="mock__badge mock__badge--gray">En attente</span>
-            </div>
-          </div>
-          <div class="mock__footer">
-            <span class="mock__footer-item">
-              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-              3 devis envoyés
-            </span>
-            <span class="mock__footer-item">
-              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-              2 factures émises
-            </span>
-          </div>
+
+      <div class="hero__visual" id="video">
+        <div class="video-frame" [class.video-frame--playing]="videoStarted">
+          <video #presentationVideo
+            src="media/presentation.mp4"
+            poster="assets/video/presentation-poster.jpg"
+            preload="none"
+            playsinline
+            muted
+            [attr.controls]="videoStarted ? '' : null"
+            (ended)="onVideoEnded()"
+            aria-label="Vidéo de présentation de Mon Petit Atelier, 1 minute 20, sans son">
+          </video>
+          @if (!videoStarted) {
+            <button type="button" class="video-frame__play" (click)="playVideo()"
+              aria-label="Lancer la vidéo de présentation">
+              <span class="video-frame__play-pill">
+                <span class="video-frame__play-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><polygon points="7 4 20 12 7 20 7 4"/></svg>
+                </span>
+                Découvrir l'outil en 1 min 20
+              </span>
+            </button>
+          }
         </div>
+        <p class="video-caption">
+          Une journée au « Garage des Tilleuls », notre atelier de démonstration. Vidéo sans son.
+        </p>
       </div>
     </div>
   </section>
@@ -105,8 +91,13 @@
       </div>
       <div class="trust-sep" aria-hidden="true"></div>
       <div class="trust-item">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4"/></svg>
-        Mises à jour régulières
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Factures Factur-X
+      </div>
+      <div class="trust-sep" aria-hidden="true"></div>
+      <div class="trust-item">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        Sur ordinateur et téléphone
       </div>
     </div>
   </div>
@@ -116,17 +107,33 @@
     <div class="container">
       <div class="section-header">
         <span class="label-eyebrow">Fonctionnalités</span>
-        <h2>Tout ce dont votre atelier a besoin</h2>
-        <p>Une suite complète, pensée pour le terrain, sans formation requise.</p>
+        <h2>Du rendez-vous à la facture, au même endroit</h2>
+        <p>Pensé avec des garagistes, pour le comptoir comme pour le pont. Sans formation.</p>
       </div>
       <div class="features__grid">
-        @for (f of features; track f.title) {
+        @for (f of features; track f.title; let i = $index) {
           <div class="feature-card">
-            <div class="feature-card__icon" [innerHTML]="f.icon" aria-hidden="true"></div>
+            <div class="feature-card__icon" [innerHTML]="featureIcons[i]" aria-hidden="true"></div>
             <h3>{{ f.title }}</h3>
             <p>{{ f.desc }}</p>
           </div>
         }
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FACTURE ÉLECTRONIQUE ── -->
+  <section class="einvoice">
+    <div class="container einvoice__inner">
+      <div class="einvoice__badge" aria-hidden="true">2027</div>
+      <div class="einvoice__text">
+        <h2>Facture électronique : votre atelier est déjà prêt</h2>
+        <p>
+          À partir du 1<sup>er</sup> septembre 2027, les petites entreprises devront émettre leurs
+          factures au format électronique. Les factures de Mon Petit Atelier sont déjà au format
+          Factur-X, celui qu'attendent les plateformes agréées, avec les nouvelles mentions
+          obligatoires (SIREN du client, nature de l'opération).
+        </p>
       </div>
     </div>
   </section>
@@ -136,8 +143,8 @@
     <div class="container">
       <div class="section-header">
         <span class="label-eyebrow">Démarrage</span>
-        <h2>Opérationnel en moins d'une heure</h2>
-        <p>On s'occupe de tout, vous gérez votre atelier.</p>
+        <h2>Opérationnel en une matinée</h2>
+        <p>Pas d'installation, pas de matériel à acheter.</p>
       </div>
       <div class="workflow__grid">
         @for (w of workflow; track w.step) {
@@ -242,9 +249,10 @@
     <div class="container final-cta__inner">
       <div class="final-cta__text">
         <h2>Prêt à simplifier votre quotidien ?</h2>
+        <p>Rejoignez la bêta : c'est gratuit, et on vous accompagne pour démarrer.</p>
       </div>
       <a routerLink="/inscription" class="btn btn-xl final-cta__btn">
-        Démarrer l'essai
+        Créer mon atelier
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
       </a>
     </div>
@@ -259,7 +267,9 @@
       </div>
       <nav class="footer__links" aria-label="Liens du pied de page">
         <a routerLink="/cgu">CGU</a>
+        <a routerLink="/legal/mentions-legales">Mentions légales</a>
         <a routerLink="/legal/privacy-policy">Confidentialité</a>
+        <a href="/docs/guide.html">Guide d'utilisation</a>
         <a routerLink="/inscription">S'inscrire</a>
         <a routerLink="/login">Connexion</a>
       </nav>

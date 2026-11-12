@@ -1,7 +1,10 @@
-import { Component } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
+
+const ICON_OPEN = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">';
 
 @Component({
   selector: 'app-landing',
@@ -10,70 +13,132 @@ import { FormsModule } from '@angular/forms';
   templateUrl: './landing.component.html',
   styleUrl: './landing.component.scss'
 })
-export class LandingComponent {
-  currentYear = new Date().getFullYear();
+export class LandingComponent implements AfterViewInit {
+  private route = inject(ActivatedRoute);
+  private sanitizer = inject(DomSanitizer);
 
+  @ViewChild('presentationVideo') private videoRef?: ElementRef<HTMLVideoElement>;
+
+  currentYear = new Date().getFullYear();
+  videoStarted = false;
+
+  // Icônes SVG écrites ici, jamais issues d'une saisie : sans bypass, le sanitizer d'Angular retire le <svg>.
   features = [
     {
-      icon: `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
-      title: 'Rendez-vous en ligne',
-      desc: 'Vos clients réservent 24h/24 via votre page publique ou un QR code.'
+      icon: ICON_OPEN + '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+      title: 'Rendez-vous en ligne 24 h/24',
+      desc: 'Vos clients choisissent la prestation et le créneau depuis votre page ou un QR code, et confirment avec un code reçu par e-mail. Pas un coup de fil.'
     },
     {
-      icon: `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>`,
-      title: 'Ordres de réparation',
-      desc: 'Suivez chaque véhicule de l\'entrée à la sortie. Rapport d\'inspection photo intégré.'
+      icon: ICON_OPEN + '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+      title: 'À traiter aujourd\'hui',
+      desc: 'Chaque matin, le tableau de bord vous dit par quoi commencer : pièce en retard, devis sans réponse, travaux à facturer, facture impayée.'
     },
     {
-      icon: `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
-      title: 'Devis & Facturation PDF',
-      desc: 'Générez des devis professionnels, convertissez-les en factures d\'un clic. Export comptable inclus.'
+      icon: ICON_OPEN + '<rect x="5" y="2" width="14" height="20" rx="2"/><polyline points="9 10 11 12 15 8"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>',
+      title: 'Inspection sur téléphone',
+      desc: 'Sous le capot, point par point : vert, orange, rouge, avec photos. Le client reçoit un rapport clair et le devis qui va avec.'
     },
     {
-      icon: `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
-      title: 'Portail client',
-      desc: 'Vos clients accèdent à leur historique, devis et factures via un lien sécurisé. Sans mot de passe.'
+      icon: ICON_OPEN + '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+      title: 'Devis signés à distance',
+      desc: 'Le client accepte et signe son devis du bout du doigt, depuis chez lui. Vous êtes prévenu aussitôt, sans courir après une réponse.'
     },
     {
-      icon: `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
-      title: 'Tableau de bord',
-      desc: 'Vue journée, chiffre d\'affaires en temps réel, alertes entretien. Pilotez votre atelier en un coup d\'œil.'
+      icon: ICON_OPEN + '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
+      title: 'Factures et règlements',
+      desc: 'La facture part de l\'ordre de réparation en un clic, au format Factur-X. Acomptes, paiements en plusieurs fois, récap de caisse et export comptable.'
     },
     {
-      icon: `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2.18h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`,
-      title: 'Rappels automatiques',
-      desc: 'Emails de confirmation, rappels de RDV, relances entretien périodique. Envoyés automatiquement.'
+      icon: ICON_OPEN + '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+      title: 'Espace client et rappels',
+      desc: 'Vos clients retrouvent rendez-vous, devis et factures sans mot de passe. Rappels de rendez-vous, de contrôle technique et d\'entretien envoyés tout seuls.'
     }
   ];
+
+  featureIcons: SafeHtml[] = this.features.map(f => this.sanitizer.bypassSecurityTrustHtml(f.icon));
 
   workflow = [
     {
       step: '1',
-      title: 'Créez votre atelier',
-      description: 'Remplissez le formulaire d\'inscription simplement.'
+      title: 'Demandez votre accès',
+      description: 'Quelques informations sur votre atelier. Vous recevez vos accès par e-mail sous 24 à 48 h ouvrées.'
     },
     {
       step: '2',
-      title: 'Invitez vos clients',
-      description: 'Partagez votre lien de réservation ou QR code. Vos clients existants peuvent y accéder dès le premier jour.'
+      title: 'Paramétrez en 15 minutes',
+      description: 'Un assistant vous guide : prestations, horaires, SIRET et mentions légales. Le reste se règle en chemin.'
     },
     {
       step: '3',
-      title: 'Gérez au quotidien',
-      description: 'Planning, OR, devis, factures - tout depuis une seule interface, sur ordinateur comme sur mobile.'
+      title: 'Partagez votre lien',
+      description: 'Affichez le QR code au comptoir, ajoutez le lien à votre fiche Google : les réservations arrivent dans votre agenda.'
     }
   ];
 
   faqs = [
     {
-      q: 'Dois-je installer un logiciel ?',
-      a: 'Non, Mon Petit Atelier est 100 % en ligne. Accessible depuis n\'importe quel navigateur, ordinateur, tablette ou smartphone.'
+      q: 'Combien ça coûte ?',
+      a: 'Rien pendant la bêta. Les tarifs définitifs vous seront annoncés au moins 30 jours avant toute facturation, et vous pourrez partir sans frais avant leur entrée en vigueur.'
     },
     {
-      q: 'Mes données sont-elles sécurisées ?',
-      a: 'Oui. Vos données sont hébergées en Europe, chiffrées en transit et au repos. Nous sommes conformes RGPD.'
+      q: 'Dois-je installer un logiciel ?',
+      a: 'Non. Mon Petit Atelier fonctionne dans le navigateur, sur ordinateur, tablette et téléphone. Sur téléphone, vous pouvez l\'ajouter à l\'écran d\'accueil comme une application.'
+    },
+    {
+      q: 'Est-ce adapté à un atelier moto ou vélo ?',
+      a: 'Oui. Vous choisissez votre type d\'atelier (automobile, moto, vélo ou multi-activité), et le PV de réception s\'adapte au véhicule déposé.'
+    },
+    {
+      q: 'Et mes mécaniciens ?',
+      a: 'Chaque mécanicien a son propre compte. Il voit l\'agenda, les ordres de réparation et les inspections, mais ni les factures ni le chiffre d\'affaires.'
+    },
+    {
+      q: 'Suis-je prêt pour la facture électronique ?',
+      a: 'Vos factures émises sont au format Factur-X, avec les mentions demandées par la réforme. Leur transmission par une plateforme agréée, obligatoire pour les petites entreprises en septembre 2027, se fera avec la plateforme de votre choix.'
+    },
+    {
+      q: 'Mes données sont-elles en sécurité ?',
+      a: 'Oui. Elles sont hébergées en Europe (Pays-Bas), chiffrées en transit, et les plus sensibles (plaques, numéros de série, IBAN) le sont aussi au repos. Conforme RGPD.'
     }
   ];
+
+  ngAfterViewInit(): void {
+    // Lien partagé « monpetitatelier.app/#video » : le router ne fait pas défiler seul.
+    if (this.route.snapshot.fragment === 'video') {
+      setTimeout(() => this.scrollToVideo(), 0);
+    }
+  }
+
+  playVideo(): void {
+    const video = this.videoRef?.nativeElement;
+    if (!video) return;
+    this.videoStarted = true;
+    this.scrollToVideo();
+    video.play().catch(() => {
+      // Lecture refusée par le navigateur : les contrôles restent affichés pour la lancer à la main.
+    });
+  }
+
+  goToVideo(event: Event): void {
+    event.preventDefault();
+    this.scrollToVideo();
+  }
+
+  onVideoEnded(): void {
+    this.videoStarted = false;
+    this.videoRef?.nativeElement.load();
+  }
+
+  private scrollToVideo(): void {
+    const target = document.getElementById('video');
+    if (!target) return;
+    const rect = target.getBoundingClientRect();
+    const alreadyVisible = rect.top >= 80 && rect.bottom <= window.innerHeight;
+    if (!alreadyVisible) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
 
   openFaq: number | null = null;
 

@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.80.0 / frontend 1.80.0)
+### État actuel (novembre 2026 — v0.81.0 / frontend 1.81.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 072, le 047 est volontairement absent)
@@ -198,6 +198,32 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Landing page refaite autour de la vidéo de présentation (v0.81.0 / frontend 1.81.0)** :
+  - LANDING : la vidéo (82 s, sans son) remplace le faux tableau de bord du haut de page. Lecture
+    au clic seulement (`preload="none"`), affiche tirée du premier plan, bouton « Voir la vidéo »
+    dans le hero et lien « Vidéo » dans le menu. Lien direct à partager :
+    `monpetitatelier.app/#video` (défilement géré par le composant). Textes alignés sur l'outil
+    actuel : « bêta ouverte, gratuite » au lieu d'« essai gratuit », six fonctionnalités (dont
+    « À traiter aujourd'hui », inspection sur téléphone, devis signés, Factur-X), bandeau
+    « Facture électronique 2027 », trois étapes de démarrage, FAQ de 2 à 6 questions (prix,
+    moto/vélo, mécaniciens, facture électronique)
+  - VIDÉO : fichier dans `front/src/media/presentation.mp4`, servi sous `/media/`, **hors de
+    `/assets/`** pour que le service worker ne la mette pas en cache (il ne gère pas les requêtes
+    partielles, ce qui casse la lecture sur Safari). Pour publier une nouvelle version : remplacer
+    ce fichier, et `front/src/assets/video/presentation-poster.jpg` si le premier plan change
+  - FIX : les icônes des cartes de fonctionnalités n'apparaissaient pas (le sanitizer d'Angular
+    retirait les `<svg>` passés par `[innerHTML]`). `bypassSecurityTrustHtml` sur ces constantes
+  - PARTAGE : balises Open Graph en URL absolues (les réseaux ignoraient le chemin relatif),
+    image 1200×630 `assets/images/og-image.jpg`, `og:video`, `canonical`, données structurées
+    `SoftwareApplication`. Titre et description de la page revus pour le référencement
+  - SEO : `robots.txt` pointait vers un sitemap sur un domaine faux (`monpetitelatelier.fr`) ;
+    `sitemap.xml` ajouté (accueil, inscription, docs publiées, pages légales)
+  - CORRIGÉ : la page d'inscription disait « Données hébergées en France » (serveurs à Amsterdam),
+    la politique de confidentialité nommait un « prestataire en France/UE » au lieu de Railway.
+    « Atelier moto » ajouté au type d'activité des Paramètres (l'enum, les catégories et la
+    réception le géraient déjà)
+  - Aucune migration, aucune dépendance ajoutée
 
 - **Vidéo de présentation tournée et montée par script (v0.80.0 / frontend 1.80.0)** :
   - OUTIL : dossier `video-tool/` (mode d'emploi dans son README). `record.mjs` joue 7 plans dans
