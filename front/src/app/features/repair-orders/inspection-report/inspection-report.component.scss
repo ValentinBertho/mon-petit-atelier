@@ -411,7 +411,7 @@
 .flashcard-overlay {
   position: fixed;
   inset: 0;
-  z-index: 200;
+  z-index: 400; // au-dessus de la barre de navigation mobile (300)
   background: #111827;
   display: flex;
   flex-direction: column;
