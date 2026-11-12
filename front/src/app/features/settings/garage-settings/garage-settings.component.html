@@ -111,6 +111,13 @@
         </svg>
         Journal d'activité
       </button>
+
+      <button class="settings-nav-item" [class.active]="activeTab === 'notifications-log'" (click)="setTab('notifications-log')" type="button">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
+        </svg>
+        Journal des e-mails
+      </button>
     </div>
 
   </nav>
@@ -569,6 +576,11 @@
       <!-- ── Journal d'activité ── -->
       <div *ngIf="activeTab === 'activity'" class="embedded-settings">
         <app-activity-log></app-activity-log>
+      </div>
+
+      <!-- ── Journal des e-mails ── -->
+      <div *ngIf="activeTab === 'notifications-log'" class="embedded-settings">
+        <app-notifications-log></app-notifications-log>
       </div>
 
       <!-- ── Fermetures ── -->

@@ -44,7 +44,7 @@ Le compte admin a une double authentification : pour capturer l'administration, 
 avec `ADMIN_MFA_ENABLED=false` (sinon ces captures sont ignorées). Les captures `14-admin-*`
 ne sont utilisées par aucun guide : **ne pas les committer**, le dossier `captures/` est public.
 
-## Ce que le script capture automatiquement (~40)
+## Ce que le script capture automatiquement (~55)
 Login, inscription, landing, dashboard + carte **« À traiter aujourd'hui »**, vue journée + **récap caisse**, agenda
 (liste/planning/form/détail), clients (liste/form/détail), véhicules
 (liste/form/détail) + **carnet de santé** + **PV de réception auto & cycle**, bloc
@@ -55,15 +55,18 @@ mécaniciens/automatisations/journal d'activité), page garage publique,
 communications), **espace client** (accueil, documents, véhicules), et le **mobile**
 (dashboard/agenda/réception).
 
-## À faire à la main (interactions complexes / PDF)
-Le script ne déclenche pas ces captures (modales, exports PDF, zoom) — voir la
-checklist `front/public-docs/captures/CAPTURES-A-REALISER.md` :
-- `03-accueil-rapide.png` (modale Accueil rapide)
-- `08-invoice-actions.png` (modales Payer/Acompte/Solder/Avoir)
-- `06-reception-moto.png` (pas de véhicule moto dans le jeu de démo)
-- `10-garage-qr.png` (zoom sur le QR)
-- `07-or-pdf.png`, `08-quote-pdf.png`, `08-invoice-pdf.png` (exports PDF)
-- `02-first-connection.png`, `00-onboarding-wizard-*.png` (parcours 1ʳᵉ connexion)
+## Captures plus délicates, désormais automatiques
+- `03-accueil-rapide.png` : modale Accueil rapide, avec la plaque d'un véhicule du jeu de démo
+- `08-invoice-actions.png` : modale de règlement d'une facture émise non soldée
+- `10-garage-qr.png` : affiche de réservation avec son QR code (Paramètres > Informations)
+- `07-or-pdf.png`, `08-quote-pdf.png`, `08-invoice-pdf.png` : 1re page du PDF renvoyé par l'API,
+  convertie par `pdftoppm` (paquet `poppler-utils`, à installer s'il manque)
+- `02-first-connection.png` : le jeton du lien d'activation est simulé
+- `00-onboarding-wizard-1.png` : accueil de l'assistant, rejoué sur l'atelier de démonstration
+  sans rien enregistrer (les étapes 2 à 4 ne sont pas capturées, aucun guide ne les montre)
+- `11-settings-emails-log.png` : vide en local, puisqu'aucun e-mail n'y part
+
+Reste à la main : `06-reception-moto.png` (pas de moto dans le jeu de démo).
 
 ## Remarques
 - Chaque capture est isolée : si un écran change de structure, seule cette

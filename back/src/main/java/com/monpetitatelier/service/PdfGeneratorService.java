@@ -9,6 +9,9 @@ import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel;
 import com.monpetitatelier.config.AppProperties;
 import com.monpetitatelier.entity.*;
 import com.monpetitatelier.entity.enums.InspectionItemStatus;
+import com.monpetitatelier.entity.enums.InvoiceStatus;
+import com.monpetitatelier.entity.enums.QuoteStatus;
+import com.monpetitatelier.entity.enums.RepairOrderStatus;
 import com.monpetitatelier.entity.enums.ReceptionItemStatus;
 import com.monpetitatelier.repository.InspectionReportRepository;
 import com.openhtmltopdf.outputdevice.helper.BaseRendererBuilder;
@@ -46,7 +49,7 @@ public class PdfGeneratorService {
             // Prepare template context
             Context context = new Context();
             context.setVariable("orderNumber", repairOrder.getOrderNumber());
-            context.setVariable("status", repairOrder.getStatus());
+            context.setVariable("status", repairOrderStatusLabel(repairOrder.getStatus()));
             context.setVariable("createdAt", repairOrder.getCreatedAt());
             context.setVariable("garage", repairOrder.getGarage());
             context.setVariable("client", repairOrder.getClient());
@@ -88,7 +91,7 @@ public class PdfGeneratorService {
             // Prepare template context
             Context context = new Context();
             context.setVariable("quoteNumber", quote.getQuoteNumber());
-            context.setVariable("status", quote.getStatus());
+            context.setVariable("status", quoteStatusLabel(quote.getStatus()));
             context.setVariable("createdAt", quote.getCreatedAt());
             context.setVariable("validUntil", quote.getValidUntil());
             context.setVariable("garage", quote.getGarage());
@@ -128,7 +131,7 @@ public class PdfGeneratorService {
             context.setVariable("originalInvoiceNumber",
                     isCreditNote && invoice.getCreditNoteForInvoice() != null
                             ? invoice.getCreditNoteForInvoice().getInvoiceNumber() : null);
-            context.setVariable("status", invoice.getStatus());
+            context.setVariable("status", invoiceStatusLabel(invoice.getStatus(), isCreditNote));
             context.setVariable("createdAt", invoice.getCreatedAt());
             context.setVariable("issueDate", invoice.getIssueDate());
             context.setVariable("dueDate", invoice.getDueDate());
@@ -554,5 +557,43 @@ public class PdfGeneratorService {
             log.warn("Could not generate QR code for invoice PDF: {}", e.getMessage());
             return null;
         }
+    }
+
+    // Libellé du statut imprimé sur le PDF : le document part chez le client, pas de nom d'enum.
+    static String invoiceStatusLabel(InvoiceStatus status, boolean creditNote) {
+        if (status == null) return "";
+        return switch (status) {
+            case DRAFT -> "Brouillon";
+            case ISSUED -> creditNote ? "Émis" : "Émise";
+            case PAID -> creditNote ? "Réglé" : "Payée";
+            case PARTIALLY_PAID -> "Acompte versé";
+            case OVERDUE -> "En retard";
+            case CANCELLED -> creditNote ? "Annulé" : "Annulée";
+        };
+    }
+
+    static String quoteStatusLabel(QuoteStatus status) {
+        if (status == null) return "";
+        return switch (status) {
+            case DRAFT -> "Brouillon";
+            case SENT -> "Envoyé";
+            case ACCEPTED -> "Accepté";
+            case REFUSED -> "Refusé";
+            case EXPIRED -> "Expiré";
+            case CANCELLED -> "Annulé";
+        };
+    }
+
+    static String repairOrderStatusLabel(RepairOrderStatus status) {
+        if (status == null) return "";
+        return switch (status) {
+            case DRAFT -> "Brouillon";
+            case PENDING -> "En attente";
+            case IN_PROGRESS -> "En cours";
+            case WAITING_PARTS -> "Pièces attendues";
+            case COMPLETED -> "Terminé";
+            case INVOICED -> "Facturé";
+            case CANCELLED -> "Annulé";
+        };
     }
 }

@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.81.0 / frontend 1.81.0)
+### État actuel (novembre 2026 — v0.82.0 / frontend 1.82.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 072, le 047 est volontairement absent)
@@ -198,6 +198,26 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Supports de présentation complétés (v0.82.0 / frontend 1.82.0)** :
+  - MÉMO : `front/public-docs/demarrage.html` (servi sous `/docs/demarrage.html`), deux pages A4 à
+    laisser à un atelier après une démo : ce qu'il a vu, ouvrir son atelier, la première semaine,
+    les questions fréquentes (prix de la bêta, hébergement, mécaniciens, moto/vélo, 2027), liens
+    vidéo / guide / support. Bouton « Imprimer / PDF ». Ajouté au `sitemap.xml`
+  - JOURNAL DES E-MAILS : enfin relié à un menu, Paramètres > Conformité > « Journal des e-mails »
+    (onglet de `garage-settings`, qui importait déjà le composant). La route
+    `/settings/notifications-log` reste
+  - PDF : le badge de statut des factures, devis et OR imprimait le nom de l'enum
+    (« PARTIALLY_PAID », « PAID »). Libellés français dans `PdfGeneratorService`
+    (`invoiceStatusLabel`, avoir au masculin), test `PdfStatusLabelTest`
+  - CAPTURES : `captures-tool/capture.mjs` fait désormais les captures qui restaient à la main
+    (modales Accueil rapide et règlement, QR code, PDF via `pdftoppm`, première connexion, accueil
+    de l'assistant de démarrage), toutes sur le Garage des Tilleuls. Reste à la main :
+    `06-reception-moto.png`
+  - FAQ des guides alignée sur la landing : « Combien ça coûte ? » (bêta gratuite, préavis de
+    30 jours) et « Où sont hébergées mes données ? » (Amsterdam, Railway) dans `guide.html` et
+    `docs/06-GUIDE-ONBOARDING.md`
+  - Aucune migration, aucune dépendance ajoutée
 
 - **Landing page refaite autour de la vidéo de présentation (v0.81.0 / frontend 1.81.0)** :
   - LANDING : la vidéo (82 s, sans son) remplace le faux tableau de bord du haut de page. Lecture
@@ -266,8 +286,7 @@ mon-petit-atelier/
   - DOCS INTERNES : README, `docs/01` à `06` et la brochure réécrits ou corrigés ; plusieurs
     affirmations fausses retirées (`/api/v1`, Angular Material, cache, iframe d'intégration
     bloquée par `X-Frame-Options`, offre commerciale expirée)
-  - À SAVOIR : la page « Journal des e-mails » (`/settings/notifications-log`) existe mais aucun
-    lien de l'application n'y mène. Le délai d'annulation client (24 h) n'est pas réglable dans
+  - À SAVOIR : le délai d'annulation client (24 h) n'est pas réglable dans
     l'interface. Aucun code applicatif modifié
 
 - **Atelier de démonstration « Garage des Tilleuls » (v0.78.0 / frontend 1.78.0)** :

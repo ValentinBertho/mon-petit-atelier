@@ -75,6 +75,16 @@ Prochaines étapes recommandées :
 
 # 2. Questions fréquentes des ateliers
 
+## 💶 Avant de commencer
+
+### Q : Combien ça coûte ?
+
+**R :** Rien pendant la bêta. Les tarifs définitifs seront annoncés au moins 30 jours avant toute facturation, et vous pourrez partir sans frais avant leur entrée en vigueur.
+
+### Q : Où sont hébergées mes données ?
+
+**R :** En Europe, sur des serveurs situés à Amsterdam (Pays-Bas), chez l'hébergeur Railway. Le détail est dans la politique de confidentialité.
+
 ## 🔐 Compte & sécurité
 
 ### Q : Comment changer mon mot de passe ?
@@ -96,6 +106,7 @@ Prochaines étapes recommandées :
 - Connexion chiffrée (HTTPS)
 - Plaques, VIN, IBAN et BIC chiffrés en base
 - Sauvegarde chiffrée chaque nuit, restauration testée chaque mois
+- Hébergement en Europe, à Amsterdam (Pays-Bas)
 - Conformité RGPD
 
 ### Q : Qui peut voir les données de mon atelier ?
@@ -242,9 +253,10 @@ Renseignez le **SIRET** et le **médiateur de la consommation** dans **Paramètr
 
 ### 💳 Le client dit ne pas avoir reçu l'e-mail
 
-1. Vérifiez son adresse e-mail sur sa fiche, et qu'il n'est pas désinscrit des e-mails
-2. Demandez-lui de regarder ses courriers indésirables
-3. Téléchargez le PDF et envoyez-le vous-même si besoin
+1. Ouvrez **Paramètres → Journal des e-mails** : il liste les 50 derniers envois avec leur statut
+2. Vérifiez son adresse e-mail sur sa fiche, et qu'il n'est pas désinscrit des e-mails
+3. Demandez-lui de regarder ses courriers indésirables
+4. Téléchargez le PDF et envoyez-le vous-même si besoin
 
 ---
 
