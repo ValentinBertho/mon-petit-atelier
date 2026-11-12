@@ -30,6 +30,7 @@ import java.util.stream.Collectors;
 public class DashboardController {
 
     private final DashboardService dashboardService;
+    private final com.monpetitatelier.service.AttentionService attentionService;
     private final AppointmentRepository appointmentRepository;
     private final RepairOrderRepository repairOrderRepository;
 
@@ -72,6 +73,13 @@ public class DashboardController {
             @RequestParam(required = false) String date) {
         LocalDate day = date != null ? LocalDate.parse(date) : LocalDate.now();
         return ResponseEntity.ok(dashboardService.getCashClosing(garageId, day));
+    }
+
+    /** Ce qui mérite l'attention de l'atelier aujourd'hui. Le mécanicien n'y voit ni facturation ni montants. */
+    @GetMapping("/attention")
+    public ResponseEntity<List<com.monpetitatelier.dto.response.AttentionItemResponse>> getAttention(
+            @PathVariable UUID garageId, org.springframework.security.core.Authentication authentication) {
+        return ResponseEntity.ok(attentionService.getItems(garageId, GarageAccessValidator.canSeeFinance(authentication)));
     }
 
     @GetMapping("/day-overview")

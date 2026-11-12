@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, Observable, tap } from 'rxjs';
+import { BehaviorSubject, Observable, finalize, map, shareReplay, tap } from 'rxjs';
 import { AuthResponse, LoginRequest, MfaSetupResponse, RegisterRequest } from '../models/user.model';
 import { environment } from '../../../environments/environment';
 
@@ -56,6 +56,24 @@ export class AuthService {
    */
   isLoggedIn(): boolean {
     return !!this.currentUserSubject.value;
+  }
+
+  private refreshInFlight: Observable<void> | null = null;
+
+  /**
+   * Renouvelle la session : le cookie d'accès dure une heure, celui de renouvellement sept jours.
+   * Plusieurs appels refusés au même moment partagent un seul renouvellement, sinon le second
+   * présenterait un jeton déjà consommé (il ne sert qu'une fois).
+   */
+  refreshSession(): Observable<void> {
+    if (!this.refreshInFlight) {
+      this.refreshInFlight = this.http.post(`${this.apiUrl}/auth/refresh`, {}).pipe(
+        map(() => undefined),
+        finalize(() => { this.refreshInFlight = null; }),
+        shareReplay(1)
+      );
+    }
+    return this.refreshInFlight;
   }
 
   getCurrentUser(): AuthResponse | null {

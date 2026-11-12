@@ -56,6 +56,33 @@
       </a>
     </div>
 
+    <!-- ── À traiter aujourd'hui ─────────────────────────────────────────── -->
+    @if (attentionItems.length > 0) {
+    <section class="dash-attention" aria-label="À traiter aujourd'hui">
+      <div class="dash-attention__head">
+        <h2 class="dash-attention__title">À traiter aujourd'hui</h2>
+        <span class="dash-attention__count">
+          {{ attentionItems.length }}@if (urgentAttentionCount > 0) { <span> · dont {{ urgentAttentionCount }} urgent{{ urgentAttentionCount > 1 ? 's' : '' }}</span> }
+        </span>
+      </div>
+      @for (item of visibleAttentionItems; track item.type + item.targetId) {
+      <a class="dash-attention__item" [class.dash-attention__item--high]="item.severity === 'HIGH'" [routerLink]="attentionLink(item)">
+        <span class="dash-attention__dot" aria-hidden="true"></span>
+        <span class="dash-attention__text">
+          <span class="dash-attention__item-title">{{ item.title }}</span>
+          <span class="dash-attention__detail">{{ item.detail }}</span>
+        </span>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+      </a>
+      }
+      @if (attentionItems.length > attentionPreview) {
+      <button type="button" class="dash-attention__more" (click)="attentionExpanded = !attentionExpanded">
+        {{ attentionExpanded ? 'Réduire' : 'Tout afficher (' + attentionItems.length + ')' }}
+      </button>
+      }
+    </section>
+    }
+
     <!-- ── KPI strip ────────────────────────────────────────────────────── -->
     <div class="dash-kpi-row">
       @if (moduleService.hasBooking) {

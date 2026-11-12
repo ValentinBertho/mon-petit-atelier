@@ -2,7 +2,7 @@ import { Component, inject, OnInit, OnDestroy, HostListener } from '@angular/cor
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, Router } from '@angular/router';
-import { DashboardService, DayOverview, DayOverviewAppointment, DayOverviewRepairOrder } from '../../core/services/dashboard.service';
+import { AttentionItem, DashboardService, DayOverview, DayOverviewAppointment, DayOverviewRepairOrder } from '../../core/services/dashboard.service';
 import { AuthService } from '../../core/services/auth.service';
 import { GarageService } from '../../core/services/garage.service';
 import { ModuleService } from '../../core/services/module.service';
@@ -34,6 +34,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   stats: DashboardStats | null = null;
   dayOverview: DayOverview | null = null;
+  attentionItems: AttentionItem[] = [];
+  attentionExpanded = false;
+  readonly attentionPreview = 5;
   loading = true;
   error = '';
   currentUser: AuthResponse | null = null;
@@ -78,6 +81,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         this.stats = data;
         this.loading = false;
         this.loadDayOverview();
+        this.loadAttention();
       },
       error: () => {
         this.error = 'Impossible de charger le tableau de bord';
@@ -96,6 +100,28 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
 
+
+  loadAttention(): void {
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.dashboardService.getAttention(garageId).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (items) => this.attentionItems = items,
+      error: () => {}
+    });
+  }
+
+  get visibleAttentionItems(): AttentionItem[] {
+    return this.attentionExpanded ? this.attentionItems : this.attentionItems.slice(0, this.attentionPreview);
+  }
+
+  get urgentAttentionCount(): number {
+    return this.attentionItems.filter(item => item.severity === 'HIGH').length;
+  }
+
+  attentionLink(item: AttentionItem): string[] {
+    const base = { REPAIR_ORDER: '/repair-orders', QUOTE: '/quotes', INVOICE: '/invoices', APPOINTMENT: '/appointments' }[item.targetType];
+    return [base, item.targetId];
+  }
 
   // ── KPI getters ──────────────────────────────────────────────────────────
 

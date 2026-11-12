@@ -45,6 +45,16 @@ export interface CashClosing {
   byMethod: CashClosingLine[];
 }
 
+export interface AttentionItem {
+  type: string;
+  severity: 'HIGH' | 'MEDIUM';
+  title: string;
+  detail: string;
+  targetType: 'REPAIR_ORDER' | 'QUOTE' | 'INVOICE' | 'APPOINTMENT';
+  targetId: string;
+  since: string | null;
+}
+
 @Injectable({ providedIn: 'root' })
 export class DashboardService {
   private readonly apiUrl = environment.apiUrl;
@@ -58,6 +68,10 @@ export class DashboardService {
   getDayOverview(garageId: string, date?: string): Observable<DayOverview> {
     const params = date ? `?date=${date}` : '';
     return this.http.get<DayOverview>(`${this.apiUrl}/garages/${garageId}/dashboard/day-overview${params}`);
+  }
+
+  getAttention(garageId: string): Observable<AttentionItem[]> {
+    return this.http.get<AttentionItem[]>(`${this.apiUrl}/garages/${garageId}/dashboard/attention`);
   }
 
   getCashClosing(garageId: string, date?: string): Observable<CashClosing> {
