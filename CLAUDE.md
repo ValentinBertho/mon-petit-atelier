@@ -186,10 +186,10 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.76.1 / frontend 1.76.1)
+### État actuel (novembre 2026 — v0.79.1 / frontend 1.79.1)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- Migrations Liquibase appliquées (001 → 069, le 047 est volontairement absent)
+- Migrations Liquibase appliquées (001 → 072, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 - **Préparation bêta ouverte** : vagues 0 et 1 livrées, plus les correctifs bloquants issus de
   l'audit produit (`docs/08-AUDIT-PRODUIT-UX-METIER.md`). Reste à traiter avant ouverture :
@@ -199,7 +199,7 @@ mon-petit-atelier/
 
 ### Dernières évolutions significatives
 
-- **Sentry front, hébergeur dans les pages légales, sauvegardes plus parlantes (v0.76.1 / frontend 1.76.1)** :
+- **Sentry front, hébergeur dans les pages légales, sauvegardes plus parlantes (v0.79.1 / frontend 1.79.1)** :
   - SENTRY : DSN du projet front renseigné dans `environment.prod.ts` (organisation hébergée en
     UE, `ingest.de.sentry.io`). Le DSN n'est pas un secret. Le back avait déjà `SENTRY_DSN`
   - LÉGAL : Railway Corp. (548 Market St PMB 68956, San Francisco) nommé comme hébergeur du
@@ -210,6 +210,90 @@ mon-petit-atelier/
     URL » sans dire pourquoi (valeurs masquées). Elle dit maintenant si `S3_ENDPOINT` n'a pas de
     `https://`, est une adresse interne, ou est injoignable. Cause probable à corriger dans les
     secrets GitHub, pas dans le code
+
+- **Documentation à jour et nouvelles captures (v0.79.0 / frontend 1.79.0)** :
+  - DOCS PUBLIÉES (`front/public-docs/`) : `guide.html`, `onboarding.html` et `presentation.html`
+    alignés sur l'outil actuel (« À traiter aujourd'hui », carnet de santé, client professionnel,
+    Factur-X, révision de devis, pièce attendue, non-présenté, code de réservation, annuaire,
+    droits du mécanicien, verrouillage et double authentification). Nouveau chapitre 12
+    « Équipe & sécurité » du guide. Les trois liens morts vers `docs/index.html` pointent vers
+    `presentation.html`
+  - CAPTURES : une quarantaine regénérées sur l'atelier de démonstration « Garage des Tilleuls »
+    par `captures-tool/capture.mjs` (session par cookie, identifiants lus par l'API, locale fr-FR,
+    bandeaux cookies et PWA masqués). Les captures admin (`14-admin-*`) ne sont **jamais**
+    commitées : `front/public-docs/` est servi publiquement
+  - DOCS INTERNES : README, `docs/01` à `06` et la brochure réécrits ou corrigés ; plusieurs
+    affirmations fausses retirées (`/api/v1`, Angular Material, cache, iframe d'intégration
+    bloquée par `X-Frame-Options`, offre commerciale expirée)
+  - À SAVOIR : la page « Journal des e-mails » (`/settings/notifications-log`) existe mais aucun
+    lien de l'application n'y mène. Le délai d'annulation client (24 h) n'est pas réglable dans
+    l'interface. Aucun code applicatif modifié
+
+- **Atelier de démonstration « Garage des Tilleuls » (v0.78.0 / frontend 1.78.0)** :
+  - DÉMO : 4e atelier du seed (`ShowcaseGarageSeeder`, appelé en fin de `DataSeeder.seedData`),
+    fait pour présenter l'outil à un garagiste, et pour les captures et la vidéo. Une journée
+    cohérente, dates relatives au chargement : véhicule sur le pont avec PV d'entrée, inspection
+    vert/orange/rouge et devis envoyé à accepter depuis l'espace client ; carnet de santé
+    (inspection envoyée il y a 70 jours, points rouverts) ; et une cause visible pour chaque ligne
+    de « À traiter » (à facturer, pièce en retard, RDV en ligne à confirmer, devis révisé qui
+    expire, facture échue avec acompte). Montants calculés depuis les lignes (`MoneyMath`),
+    règlements dans `invoice_payments`, client professionnel (SIREN, TVA), mentions légales
+    complètes (Factur-X sans réglage préalable). Comptes `demo@monpetitatelier.fr` (gérant),
+    `demo.meca@monpetitatelier.fr`, `camille.durand@example.com` (cliente). Adresses clients en
+    `example.com`, téléphones dans les plages fictives ARCEP. Scénario et contenu :
+    `docs/10-ATELIER-DE-DEMONSTRATION.md`. Ajouté aux slugs et comptes de la RAZ
+  - CORRIGÉ (seed) : les numéros posés en dur ne passaient pas par `invoice_sequences`,
+    `quote_sequences`, `repair_order_sequences` : le premier document créé à la main le même mois
+    (factures) ou le même jour (devis, OR) repartait de 0001 et tombait en 409.
+    `DataSeeder.syncDocumentSequences` aligne les compteurs sur les numéros existants
+  - CORRIGÉ (seed) : les trois ateliers historiques n'avaient pas de médiateur, donc toute
+    émission de facture était refusée en démo (art. L616-1). CM2C renseigné
+  - CORRIGÉ (prod) : **aucun IBAN ni BIC ne pouvait être enregistré dès que le chiffrement au
+    repos est actif.** Chiffrés (« ENC: » + base64), un IBAN occupe 80 caractères et un BIC 52,
+    pour des colonnes de 50 et 20 (migration 031, antérieure au chiffrement). Migration 072 : les
+    deux colonnes passent à 255
+  - VÉRIFIÉ sur PostgreSQL 16 : base vierge et RAZ admin, signaux « À traiter » attendus,
+    carnet de santé, devis accepté depuis l'espace client, facture émise et PDF Factur-X,
+    numérotation sans collision (atelier de démo et Garage Martin), mécanicien 403 sur les
+    factures. 460 tests backend au vert. Aucune dépendance ajoutée
+
+- **Préparation de l'annuaire des ateliers (v0.77.0 / frontend 1.77.0)** :
+  - CONTEXTE : une place de marché façon Doctolib (trouver un atelier par prestation ou par
+    proximité) est repoussée tant qu'il n'y a pas assez d'ateliers par zone : un annuaire vide fait
+    fuir. Ce lot prépare les données, **sans aucune page publique nouvelle**
+  - ACCORD : case « Apparaître dans l'annuaire Mon Petit Atelier » dans Paramètres > Informations,
+    **décochée par défaut** (`garages.directory_listed`, datée par `directory_listed_at`), passée
+    par `PUT /garages/{id}` (`directoryListed`, absent = inchangé). Journal d'activité
+    `GARAGE:DIRECTORY_LISTED` / `_UNLISTED` (nouvelle catégorie `GARAGE` du filtre)
+  - CORRIGÉ : la recherche d'ateliers du portail client (`GET /client-portal/garages/search`)
+    listait **tous les ateliers actifs**, e-mail et téléphone compris, sans leur accord, et les
+    chargeait tous en mémoire (`findAll`). Requête en base (`GarageRepository.searchDirectory`) :
+    seuls les ateliers actifs, avec le module Agenda, **qui ont coché la case**. Conséquence : la
+    liste est vide après déploiement tant qu'aucun atelier n'a coché
+  - POSITION : `garages.latitude` / `longitude` / `geocoded_at`, calculées depuis l'adresse par
+    `GeocodingService` (Base Adresse Nationale via la Géoplateforme IGN, `data.geopf.fr/geocodage`,
+    gratuit, sans clé ; seule l'adresse est envoyée). Résultat écarté sous un score de 0,5.
+    Déclenché après chaque changement d'adresse (`GarageAddressChangedEvent`, après commit, en
+    tâche de fond : un échec ne bloque jamais l'enregistrement ; l'ancienne position est effacée).
+    Rattrapage horaire (`GarageGeocodingScheduler`, HH:23, 20 ateliers, ShedLock) des ateliers sans
+    position ; adresse introuvable retentée une fois par jour. Paramètres affiche « Adresse
+    localisée sur la carte » ou « introuvable ». Config : `GEOCODING_ENABLED` (true),
+    `GEOCODING_BASE_URL`. **Le serveur de production doit pouvoir appeler `data.geopf.fr`**
+  - CATÉGORIE : `garage_services.category`, enum `ServiceCategory` (15 valeurs, une par
+    prestation, facultative ; valeur inconnue → 400). Libellés et filtrage par type d'atelier dans
+    `core/models/service-categories.ts` (un atelier vélo ne voit pas « Climatisation »). Renvoyée
+    aussi par la vitrine publique, qui ne l'affiche pas encore. Le nom reste libre
+  - MIGRATIONS : 070 (position + accord), 071 (catégorie). Aucune dépendance ajoutée
+  - TESTS : `GeocodingServiceTest` (4, faux service HTTP local), `GarageLocationServiceTest` (4),
+    `GarageDirectoryListingTest` (6), `GarageDirectoryTest` (3, H2), `service-categories.spec.ts`
+    (3). 443 → 460 tests backend, 28 → 31 front. Vérifié sur PostgreSQL 16 : migrations sur une
+    base peuplée par la v0.76, recherche vide puis atelier listé après accord, catégorie posée,
+    retirée, refusée en 400, mécanicien 403 sur la fiche atelier, géocodage réel contre un faux
+    service (position enregistrée) et service injoignable (simple WARN)
+  - ÉTAPE SUIVANTE (non faite) : page publique par ville ou rayon + catégorie, renvoyant vers les
+    pages de réservation existantes, quand une zone compte une dizaine d'ateliers listés
+  - À SAVOIR : le sélecteur « Type d'activité » des Paramètres ne propose pas `MOTO` (l'enum le
+    connaît). Inchangé ici
 
 - **Sessions qui durent, « À traiter aujourd'hui », parcours admin en e2e (v0.76.0 / frontend 1.76.0)** :
   - SESSIONS : le front renouvelle la session tout seul. Sur un 401, `errorInterceptor` appelle

@@ -517,7 +517,7 @@
 
   <!-- ═════════════ SIDEBAR ═════════════ -->
   <aside class="sidebar">
-    <a href="index.html" class="brand sidebar-brand">
+    <a href="presentation.html" class="brand sidebar-brand">
       <div class="brand-mark">m</div>
       <div>
         <div class="brand-name">Mon Petit <span class="ital">Atelier</span></div>
@@ -602,9 +602,9 @@
           <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v6M12 17v6M4.2 4.2l4.2 4.2M15.6 15.6l4.2 4.2M1 12h6M17 12h6M4.2 19.8l4.2-4.2M15.6 8.4l4.2-4.2"/></svg>
           <span>Paramètres</span>
         </a></li>
-        <li><a href="#admin">
+        <li><a href="#equipe">
           <svg class="nav-icon" viewBox="0 0 24 24"><path d="M12 1l9 4v6c0 5-3.8 9.4-9 11-5.2-1.6-9-6-9-11V5l9-4z"/></svg>
-          <span>Administration</span>
+          <span>Équipe &amp; sécurité</span>
         </a></li>
         <li><a href="#faq">
           <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-1 .5-1 1-1 1.7M12 17h.01"/></svg>
@@ -626,7 +626,7 @@
     </nav>
 
     <div class="sidebar-foot">
-      Édition 0.13.0 · Avril 2026<br>
+      Édition n° 14 · Novembre 2026<br>
       <a href="mailto:valentin.bertho@gmail.com">valentin.bertho@gmail.com</a>
     </div>
   </aside>
@@ -638,9 +638,9 @@
       <div class="doc-header-meta">
         <div class="meta-left">
           <span>Carnet <b>III / III</b></span>
-          <span>Édition <b>n° 13</b></span>
+          <span>Édition <b>n° 14</b></span>
         </div>
-        <span>11 chapitres · Référence complète</span>
+        <span>12 chapitres · Référence complète</span>
       </div>
 
       <p class="doc-eyebrow">Guide d'utilisation</p>
@@ -664,14 +664,14 @@
             <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M8 4v4M16 4v4"/></svg>
             Chapitres
           </div>
-          <div class="dh-value">11 sections <em>indexées</em></div>
+          <div class="dh-value">12 sections <em>indexées</em></div>
         </div>
         <div class="dh-cell">
           <div class="dh-label">
             <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
             Mise à jour
           </div>
-          <div class="dh-value">Avril <em>2026</em></div>
+          <div class="dh-value">Novembre <em>2026</em></div>
         </div>
       </div>
     </header>
@@ -692,6 +692,7 @@
         <a class="mi-item" href="#portail"><span class="mi-num">09</span><span class="mi-name">Portail client</span></a>
         <a class="mi-item" href="#notifications"><span class="mi-num">10</span><span class="mi-name">Notifications</span></a>
         <a class="mi-item" href="#parametres"><span class="mi-num">11</span><span class="mi-name">Paramètres</span></a>
+        <a class="mi-item" href="#equipe"><span class="mi-num">12</span><span class="mi-name">Équipe &amp; sécurité</span></a>
         <a class="mi-item" href="#faq"><span class="mi-num">FAQ</span><span class="mi-name">Dépannage</span></a>
       </div>
 
@@ -712,7 +713,7 @@
           <div class="window">
             <div class="window-bar">
               <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-              <span class="addr">app.monpetitatelier.fr/login</span>
+              <span class="addr">www.monpetitatelier.app/login</span>
             </div>
             <div class="window-body"><img src="captures/02-login.png" alt="Connexion" loading="lazy"></div>
           </div>
@@ -726,11 +727,14 @@
         <h3><span class="lead-num">1.1</span> Mot de passe oublié</h3>
         <p>Cliquez sur <strong>Mot de passe oublié</strong> sous le formulaire. Vous recevez un lien de réinitialisation par email, valable 1 heure.</p>
 
-        <h3><span class="lead-num">1.2</span> Sécurité</h3>
+        <h3><span class="lead-num">1.2</span> Combien de temps reste-t-on connecté&nbsp;?</h3>
+        <p>Votre session se renouvelle toute seule tant que vous utilisez l'application au moins une fois par semaine. Au-delà de 7 jours sans connexion, l'application vous redemande votre mot de passe.</p>
+
+        <h3><span class="lead-num">1.3</span> Sécurité</h3>
         <ul>
-          <li>Authentification JWT signée HS512.</li>
-          <li>Session expirée automatiquement après inactivité.</li>
-          <li>Liens magiques pour le portail client : sans mot de passe, à usage unique.</li>
+          <li>Après <strong>5 mots de passe erronés</strong> de suite, le compte est verrouillé 15 minutes. Les sessions déjà ouvertes ne sont pas touchées.</li>
+          <li>Changer de mot de passe ferme les sessions ouvertes sur les autres appareils.</li>
+          <li>Vos clients accèdent à leur espace par <strong>lien magique</strong> : sans mot de passe, à usage unique.</li>
         </ul>
       </section>
 
@@ -763,7 +767,26 @@
           </figcaption>
         </figure>
 
-        <h3><span class="lead-num">2.1</span> Les indicateurs en haut d'écran</h3>
+        <h3><span class="lead-num">2.1</span> « À traiter aujourd'hui »</h3>
+        <p>En haut du tableau de bord, une carte liste ce qui demande votre attention, l'urgent d'abord. Chaque ligne ouvre directement la fiche concernée&nbsp;:</p>
+        <ul>
+          <li><strong>Pièce en retard</strong> sur sa date prévue, ou attendue aujourd'hui.</li>
+          <li><strong>OR en « Pièces attendues »</strong> sans date depuis 3 jours.</li>
+          <li><strong>Travaux terminés non facturés</strong> (urgent au bout de 3 jours).</li>
+          <li><strong>Devis envoyé</strong> qui expire sous 3 jours, ou sans réponse depuis 5 jours.</li>
+          <li><strong>Facture échue impayée</strong>, avec le reste à payer.</li>
+          <li><strong>Rendez-vous à confirmer</strong> (urgent s'il a lieu dans les 24 h).</li>
+        </ul>
+        <p>Quand il n'y a rien à traiter, la carte disparaît. Le mécanicien ne voit ni les montants, ni les factures.</p>
+        <figure>
+          <div class="window">
+            <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/dashboard</span></div>
+            <div class="window-body"><img src="captures/03-a-traiter.png" alt="Carte À traiter aujourd'hui" loading="lazy"></div>
+          </div>
+          <figcaption><span class="fig-num">Fig. 2.02</span><span class="fig-text">« À traiter aujourd'hui » — l'urgent en premier.</span><span class="fig-loc">/dashboard</span></figcaption>
+        </figure>
+
+        <h3><span class="lead-num">2.2</span> Les indicateurs</h3>
         <ul>
           <li><strong>RDV du jour</strong> — nombre de rendez-vous prévus aujourd'hui.</li>
           <li><strong>OR en cours</strong> — interventions ouvertes dans l'atelier.</li>
@@ -771,7 +794,7 @@
           <li><strong>En attente de règlement</strong> — montant total des factures impayées.</li>
         </ul>
 
-        <h3><span class="lead-num">2.2</span> Sections du dashboard</h3>
+        <h3><span class="lead-num">2.3</span> Sections du dashboard</h3>
         <ul>
           <li><strong>Prochains rendez-vous</strong> — liste à venir avec statut.</li>
           <li><strong>Actions rapides</strong> — nouveau RDV, nouvel OR, nouveau devis, nouveau client.</li>
@@ -786,24 +809,24 @@
           </div>
         </div>
 
-        <h3><span class="lead-num">2.3</span> Accueil rapide (client sans rendez-vous)</h3>
+        <h3><span class="lead-num">2.4</span> Accueil rapide (client sans rendez-vous)</h3>
         <p>Depuis le tableau de bord, le bouton <strong>Accueil rapide</strong> permet, en saisissant une plaque, de retrouver le client et le véhicule puis de créer un OR en deux clics — idéal pour un passage au comptoir.</p>
         <figure>
           <div class="window">
             <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/dashboard</span></div>
             <div class="window-body"><img src="captures/03-accueil-rapide.png" alt="Accueil rapide — plaque vers OR" loading="lazy"></div>
           </div>
-          <figcaption><span class="fig-num">Fig. 2.02</span><span class="fig-text">Accueil rapide : plaque → client → OR.</span><span class="fig-loc">/dashboard</span></figcaption>
+          <figcaption><span class="fig-num">Fig. 2.03</span><span class="fig-text">Accueil rapide : plaque → client → OR.</span><span class="fig-loc">/dashboard</span></figcaption>
         </figure>
 
-        <h3><span class="lead-num">2.4</span> Récap caisse de fin de journée</h3>
-        <p>Dans la <strong>Vue journée</strong>, la carte <strong>Récap caisse</strong> totalise les encaissements du jour (factures payées) par mode de paiement. Le réflexe du soir pour vérifier sa caisse.</p>
+        <h3><span class="lead-num">2.5</span> Récap caisse de fin de journée</h3>
+        <p>Dans la <strong>Vue journée</strong>, la carte <strong>Récap caisse</strong> totalise les règlements encaissés dans la journée par mode de paiement, acomptes compris. Une facture réglée en deux fois apparaît pour chaque versement, le jour où il a été encaissé. Le réflexe du soir pour vérifier sa caisse.</p>
         <figure>
           <div class="window">
             <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/jour</span></div>
             <div class="window-body"><img src="captures/12-recap-caisse.png" alt="Récap caisse" loading="lazy"></div>
           </div>
-          <figcaption><span class="fig-num">Fig. 2.03</span><span class="fig-text">Encaissements du jour par mode de paiement.</span><span class="fig-loc">/jour</span></figcaption>
+          <figcaption><span class="fig-num">Fig. 2.04</span><span class="fig-text">Encaissements du jour par mode de paiement.</span><span class="fig-loc">/jour</span></figcaption>
         </figure>
       </section>
 
@@ -826,7 +849,7 @@
             <div class="window">
               <div class="window-bar">
                 <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-                <span class="addr">/rendez-vous</span>
+                <span class="addr">/appointments/list</span>
               </div>
               <div class="window-body"><img src="captures/04-appointments-list.png" alt="Liste des RDV" loading="lazy"></div>
             </div>
@@ -836,7 +859,7 @@
             <div class="window">
               <div class="window-bar">
                 <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-                <span class="addr">/planning</span>
+                <span class="addr">/appointments</span>
               </div>
               <div class="window-body"><img src="captures/04-appointments-planning.png" alt="Vue planning" loading="lazy"></div>
             </div>
@@ -852,7 +875,8 @@
           <span class="status-arrow">→</span>
           <span class="status-pill sp-done">Terminé</span>
         </div>
-        <p>Un rendez-vous peut être <span class="status-pill sp-cancel">Annulé</span> à tout moment.</p>
+        <p>Un rendez-vous peut être <span class="status-pill sp-cancel">Annulé</span> à tout moment. Si le client ne s'est pas présenté sans prévenir, marquez-le <span class="status-pill sp-cancel">Non présenté</span> (possible une fois l'heure passée)&nbsp;: aucun message n'est envoyé, et vous repérez les clients coutumiers du fait.</p>
+        <p>Sur l'agenda semaine (ordinateur), faites glisser un rendez-vous pour le déplacer. Deux rendez-vous sur le même créneau s'affichent côte à côte.</p>
 
         <h3><span class="lead-num">3.2</span> Créer un rendez-vous manuellement</h3>
         <div class="steps">
@@ -867,11 +891,11 @@
           <div class="window">
             <div class="window-bar">
               <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-              <span class="addr">/rendez-vous/nouveau</span>
+              <span class="addr">/appointments/new</span>
             </div>
             <div class="window-body"><img src="captures/04-appointments-form.png" alt="Formulaire RDV" loading="lazy"></div>
           </div>
-          <figcaption><span class="fig-num">Fig. 3.03</span><span class="fig-text">Formulaire de création de RDV.</span><span class="fig-loc">/nouveau</span></figcaption>
+          <figcaption><span class="fig-num">Fig. 3.03</span><span class="fig-text">Formulaire de création de RDV.</span><span class="fig-loc">/appointments/new</span></figcaption>
         </figure>
 
         <h3><span class="lead-num">3.3</span> Confirmer, modifier, annuler</h3>
@@ -881,13 +905,14 @@
           <li><strong>Annuler</strong> — saisissez une raison optionnelle, email d'annulation envoyé.</li>
           <li><strong>Modifier</strong> — date, heure, service, mécanicien.</li>
           <li><strong>Créer un OR</strong> — génère un ordre de réparation pré-rempli.</li>
+          <li><strong>Faire un PV d'entrée</strong> — état du véhicule à son arrivée (rendez-vous confirmé ou en cours).</li>
         </ul>
 
         <figure>
           <div class="window">
             <div class="window-bar">
               <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-              <span class="addr">/rendez-vous/RDV-2026-0142</span>
+              <span class="addr">/appointments/:id</span>
             </div>
             <div class="window-body"><img src="captures/04-appointments-detail.png" alt="Fiche RDV" loading="lazy"></div>
           </div>
@@ -895,7 +920,8 @@
         </figure>
 
         <h3><span class="lead-num">3.4</span> Réservation en ligne par le client</h3>
-        <p>Vos clients réservent depuis votre page publique, 24h/24. Le RDV apparaît en <span class="status-pill sp-pending">En attente</span> dans votre planning.</p>
+        <p>Vos clients réservent depuis votre page publique, 24h/24. Le client confirme sa réservation avec un code reçu par e-mail, puis le RDV apparaît en <span class="status-pill sp-pending">En attente</span> dans votre planning.</p>
+        <p>Le client peut annuler depuis son espace jusqu'à 24 h avant le rendez-vous. Il ne peut plus annuler un rendez-vous en cours.</p>
 
         <div class="callout tip">
           <div class="callout-mark">✦</div>
@@ -934,7 +960,7 @@
         <h3><span class="lead-num">4.1</span> Créer un client</h3>
         <div class="steps">
           <div class="step"><div class="step-mark"><span class="n">I</span><span class="lab">Étape</span></div><div class="step-body"><h4>« + Nouveau client »</h4><p>Depuis la liste des clients.</p></div></div>
-          <div class="step"><div class="step-mark"><span class="n">II</span><span class="lab">Étape</span></div><div class="step-body"><h4>Remplir le formulaire</h4><p>Prénom, nom, email, téléphone (obligatoires). Adresse et notes restent optionnelles.</p></div></div>
+          <div class="step"><div class="step-mark"><span class="n">II</span><span class="lab">Étape</span></div><div class="step-body"><h4>Remplir le formulaire</h4><p>Prénom, nom, email, téléphone (obligatoires). Adresse et notes restent optionnelles. Pour une société, dépliez <strong>« Client professionnel »</strong>&nbsp;: raison sociale, SIREN et n° de TVA, qui s'impriment sur ses factures.</p></div></div>
           <div class="step"><div class="step-mark"><span class="n">III</span><span class="lab">Étape</span></div><div class="step-body"><h4>Enregistrer</h4><p>Le client est créé et vous êtes redirigé vers sa fiche.</p></div></div>
         </div>
 
@@ -954,21 +980,32 @@
           <div class="window">
             <div class="window-bar">
               <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-              <span class="addr">/clients/marie-dupont</span>
+              <span class="addr">/clients/:id</span>
             </div>
             <div class="window-body"><img src="captures/05-client-detail.png" alt="Fiche client" loading="lazy"></div>
           </div>
           <figcaption><span class="fig-num">Fig. 4.02</span><span class="fig-text">Fiche client — historique complet.</span><span></span></figcaption>
         </figure>
 
-        <h3><span class="lead-num">4.3</span> Opt-out email (RGPD)</h3>
-        <p>Chaque fiche dispose d'un toggle <strong>« Ne plus recevoir d'emails »</strong>. Le client peut aussi se désabonner lui-même via le lien en pied d'email.</p>
+        <h3><span class="lead-num">4.3</span> Client professionnel</h3>
+        <p>Depuis septembre 2027, les factures entre professionnels doivent porter le SIREN et le n° de TVA du client. Renseignez-les une fois sur sa fiche, ils sont repris sur chaque facture.</p>
+        <figure>
+          <div class="window">
+            <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/clients/new</span></div>
+            <div class="window-body"><img src="captures/05-client-pro.png" alt="Bloc client professionnel" loading="lazy"></div>
+          </div>
+          <figcaption><span class="fig-num">Fig. 4.03</span><span class="fig-text">Bloc « Client professionnel (société) ».</span><span class="fig-loc">/clients/new</span></figcaption>
+        </figure>
+
+        <h3><span class="lead-num">4.4</span> Désinscription des e-mails (RGPD)</h3>
+        <p>Chaque fiche dispose d'une case <strong>« Ne plus recevoir d'e-mails »</strong>. Le client peut aussi se désinscrire lui-même par le lien en bas des e-mails de relance. Il continue de recevoir ce qui le concerne directement (confirmation de rendez-vous, facture, véhicule prêt).</p>
+        <p>Une fiche client appartient à votre atelier seul&nbsp;: si la même personne est cliente d'un autre atelier, chacun a sa propre fiche, et vos notes internes ne sont jamais visibles ailleurs.</p>
 
         <div class="callout warn">
           <div class="callout-mark">!</div>
           <div class="callout-body">
             <strong>Suppression définitive</strong>
-            <p>La suppression d'un client est irréversible. Les documents liés (devis, factures) sont anonymisés conformément au RGPD. Préférez le marquage <strong>« inactif »</strong> si vous voulez conserver l'historique.</p>
+            <p>L'effacement d'un client est irréversible&nbsp;: ses données personnelles sont anonymisées, ses devis, OR et factures sont conservés (obligation comptable). Pour simplement le retirer de vos listes, préférez <strong>Archiver</strong>.</p>
           </div>
         </div>
       </section>
@@ -1004,7 +1041,7 @@
           <div class="window">
             <div class="window-bar">
               <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-              <span class="addr">/vehicules/AB-123-CD</span>
+              <span class="addr">/vehicles/:id</span>
             </div>
             <div class="window-body"><img src="captures/06-vehicle-detail.png" alt="Fiche véhicule" loading="lazy"></div>
           </div>
@@ -1026,13 +1063,28 @@
           </div>
         </div>
 
-        <h3><span class="lead-num">5.3</span> PV de réception — checklist adaptée au véhicule</h3>
+        <h3><span class="lead-num">5.3</span> Carnet de santé du véhicule</h3>
+        <p>Sur la fiche véhicule, le <strong>carnet de santé</strong> suit d'une visite à l'autre ce que vos inspections ont relevé&nbsp;:</p>
+        <ul>
+          <li><strong>Points à suivre</strong> — chaque point relevé orange ou rouge reste affiché, avec la date depuis laquelle il est signalé, jusqu'à ce qu'une inspection le revoie vert ou que vous cliquiez <strong>Traité</strong>.</li>
+          <li><strong>Kilométrage</strong> — les relevés des OR et des PV de réception, avec le kilométrage annuel estimé. Un relevé inférieur au précédent est signalé (erreur de saisie ou compteur changé).</li>
+        </ul>
+        <p>Le client voit lui aussi les points à suivre dans son espace, une fois le rapport d'inspection envoyé.</p>
+        <figure>
+          <div class="window">
+            <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/vehicles/:id</span></div>
+            <div class="window-body"><img src="captures/06-vehicle-health.png" alt="Carnet de santé" loading="lazy"></div>
+          </div>
+          <figcaption><span class="fig-num">Fig. 5.02</span><span class="fig-text">Carnet de santé — points à suivre et kilométrage.</span><span class="fig-loc">/vehicles/:id</span></figcaption>
+        </figure>
+
+        <h3><span class="lead-num">5.4</span> PV de réception — checklist adaptée au véhicule</h3>
         <p>À l'entrée comme à la sortie, le <strong>PV de réception</strong> propose une checklist en mode flashcard : validez <strong>« Tout OK »</strong> puis ne signalez que les exceptions (photo possible). La liste de points s'adapte au type de véhicule.</p>
         <div class="figures-2">
           <figure>
             <div class="window"><div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/vehicles/:id/reception</span></div>
               <div class="window-body"><img src="captures/06-reception-auto.png" alt="Réception AUTO" loading="lazy"></div></div>
-            <figcaption><span class="fig-num">Fig. 5.02</span><span class="fig-text">Checklist AUTO.</span><span></span></figcaption>
+            <figcaption><span class="fig-num">Fig. 5.03</span><span class="fig-text">Checklist AUTO.</span><span></span></figcaption>
           </figure>
         </div>
       </section>
@@ -1059,7 +1111,7 @@
           <span class="status-arrow">→</span>
           <span class="status-pill sp-done">Accepté</span>
         </div>
-        <p>Un devis envoyé peut aussi être <span class="status-pill sp-cancel">Refusé</span> ou <span class="status-pill sp-cancel">Expiré</span>. Il n'est modifiable qu'en <span class="status-pill sp-draft">Brouillon</span>.</p>
+        <p>Un devis envoyé peut aussi être <span class="status-pill sp-cancel">Refusé</span>, <span class="status-pill sp-cancel">Expiré</span> ou <span class="status-pill sp-cancel">Annulé</span>. Il n'est modifiable qu'en <span class="status-pill sp-draft">Brouillon</span>.</p>
 
         <h3><span class="lead-num">6.2</span> Créer un devis</h3>
         <div class="steps">
@@ -1091,12 +1143,13 @@
           <li><strong>Envoyer par email</strong> — PDF généré et transmis, statut Envoyé.</li>
           <li><strong>Télécharger PDF</strong> — export immédiat sans envoi.</li>
           <li><strong>Dupliquer</strong> — crée un nouveau devis identique en brouillon.</li>
+          <li><strong>Réviser</strong> — sur un devis envoyé, refusé ou expiré&nbsp;: crée un nouveau brouillon aux mêmes lignes, avec son propre numéro. L'ancien est annulé (le client ne peut plus l'accepter) et les deux fiches se renvoient l'une à l'autre.</li>
           <li><strong>Créer un OR</strong> — après acceptation, génère un OR pré-rempli.</li>
           <li><strong>Créer une facture</strong> — facturation directe sans passer par un OR.</li>
         </ul>
 
         <h3><span class="lead-num">6.4</span> Acceptation en ligne</h3>
-        <p>Depuis son portail, le client consulte le PDF et clique sur <strong>Accepter</strong> ou <strong>Refuser</strong>. L'IP, le user-agent et l'horodatage sont capturés automatiquement pour valeur légale.</p>
+        <p>Depuis l'e-mail reçu ou son espace, le client consulte le PDF et clique sur <strong>Accepter</strong> ou <strong>Refuser</strong>. Seul un devis envoyé peut être accepté. L'IP, le user-agent et l'horodatage sont capturés automatiquement pour valeur légale.</p>
 
         <figure>
           <div class="window">
@@ -1141,6 +1194,7 @@
           <span class="status-arrow">→</span>
           <span class="status-pill sp-done">Facturé</span>
         </div>
+        <p>En cours de travaux, un OR peut passer en <span class="status-pill sp-pending">Pièces attendues</span>, ou être <span class="status-pill sp-cancel">Annulé</span>.</p>
 
         <h3><span class="lead-num">7.2</span> Créer un OR — trois entrées possibles</h3>
         <ul>
@@ -1166,10 +1220,13 @@
           </figure>
         </div>
 
-        <h3><span class="lead-num">7.3</span> Appliquer un template de prestation</h3>
+        <h3><span class="lead-num">7.3</span> Pièce attendue</h3>
+        <p>Sur un OR en <strong>Pièces attendues</strong>, notez la pièce, le fournisseur et la date de livraison prévue. Une date dépassée s'affiche en rouge et remonte dans « À traiter aujourd'hui ». Le client voit la date prévue dans son suivi, sans la référence ni le fournisseur.</p>
+
+        <h3><span class="lead-num">7.4</span> Appliquer un template de prestation</h3>
         <p>Dans le formulaire OR, utilisez le menu <strong>« Appliquer un template »</strong> pour pré-remplir les lignes avec un ensemble de prestations prédéfinies (configurable dans Paramètres → Templates OR).</p>
 
-        <h3><span class="lead-num">7.4</span> Rapport d'inspection</h3>
+        <h3><span class="lead-num">7.5</span> Rapport d'inspection</h3>
         <p>Depuis la fiche OR, le <strong>Rapport d'inspection</strong> documente l'état du véhicule point par point. Idéal pour proposer des interventions complémentaires en toute transparence.</p>
         <div class="figures-2">
           <figure>
@@ -1190,12 +1247,15 @@
         <ul>
           <li>Validez chaque point — <strong style="color: var(--success)">Vert</strong> (OK), <strong style="color: var(--warn)">Orange</strong> (à surveiller), <strong style="color: var(--danger)">Rouge</strong> (à réparer).</li>
           <li>Ajoutez une photo directement depuis l'appareil photo.</li>
-          <li>Le rapport est inclus dans le PDF de l'OR.</li>
+          <li>Envoyez le rapport au client&nbsp;: il le reçoit en PDF par e-mail et le retrouve dans son espace.</li>
+          <li>Depuis le rapport, générez un devis pour les points à réparer.</li>
+          <li>Les points orange et rouge alimentent le <a href="#vehicules">carnet de santé</a> du véhicule.</li>
         </ul>
 
-        <h3><span class="lead-num">7.5</span> Générer le PDF &amp; facturer</h3>
+        <h3><span class="lead-num">7.6</span> Clôturer, générer le PDF &amp; facturer</h3>
         <ul>
-          <li><strong>Télécharger PDF</strong> — document professionnel avec logo, lignes et rapport.</li>
+          <li><strong>Clôturer</strong> — saisissez le kilométrage de sortie et la prochaine révision, et cochez l'envoi de l'e-mail « Véhicule prêt » au client.</li>
+          <li><strong>Télécharger PDF</strong> — document professionnel avec logo et lignes.</li>
           <li><strong>Créer une facture</strong> — disponible quand l'OR est en <span class="status-pill sp-done">Terminé</span>.</li>
           <li><strong>Dupliquer</strong> — crée un nouvel OR brouillon avec les mêmes lignes.</li>
         </ul>
@@ -1216,7 +1276,7 @@
             <span class="chapter-eyebrow">Chapitre VIII · Conformité</span>
             <h2>Facturation.</h2>
             <p class="chapter-intro">
-              Factures conformes à la législation française : numérotation séquentielle.
+              Factures conformes à la législation française, prêtes pour la facture électronique de 2027.
             </p>
           </div>
         </div>
@@ -1233,7 +1293,8 @@
         </div>
 
         <h3><span class="lead-num">8.2</span> Créer une facture</h3>
-        <p>Depuis un OR terminé ou un devis accepté, cliquez sur <strong>Créer une facture</strong>. Les lignes sont reprises automatiquement. Vérifiez puis cliquez sur <strong>Émettre</strong> pour lui attribuer un numéro définitif.</p>
+        <p>Depuis un OR terminé ou un devis accepté, cliquez sur <strong>Créer une facture</strong>. Les lignes sont reprises automatiquement. Choisissez la <strong>nature de l'opération</strong> (biens, services ou les deux), vérifiez puis cliquez sur <strong>Émettre</strong> pour lui attribuer un numéro définitif.</p>
+        <p>Pour émettre, le SIRET et le médiateur de la consommation doivent être renseignés dans <strong>Paramètres → Informations</strong>&nbsp;: ce sont des mentions obligatoires.</p>
         <div class="figures-2">
           <figure>
             <div class="window">
@@ -1247,7 +1308,7 @@
               <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/factures/FACT-2026-0019.pdf</span></div>
               <div class="window-body"><img src="captures/08-invoice-pdf.png" alt="PDF facture" loading="lazy"></div>
             </div>
-            <figcaption><span class="fig-num">Fig. 8.02</span><span class="fig-text">Facture PDF — format FACT-2026-XXXX.</span><span></span></figcaption>
+            <figcaption><span class="fig-num">Fig. 8.02</span><span class="fig-text">Facture PDF — numérotée FA-AAAAMM-NNNN.</span><span></span></figcaption>
           </figure>
         </div>
 
@@ -1255,34 +1316,50 @@
         <div class="steps">
           <div class="step"><div class="step-mark"><span class="n">I</span><span class="lab">Étape</span></div><div class="step-body"><h4>Ouvrir la facture</h4><p>Statut : <span class="status-pill sp-pending">Émise</span> ou <span class="status-pill sp-active">Acompte</span>.</p></div></div>
           <div class="step"><div class="step-mark"><span class="n">II</span><span class="lab">Étape</span></div><div class="step-body"><h4>« Marquer comme payée »</h4><p>Ou <strong>« Enregistrer un acompte »</strong> pour un paiement partiel.</p></div></div>
-          <div class="step"><div class="step-mark"><span class="n">III</span><span class="lab">Étape</span></div><div class="step-body"><h4>Montant &amp; moyen de paiement</h4><p>Espèces, CB, virement, chèque. Le solde restant dû est calculé automatiquement.</p></div></div>
+          <div class="step"><div class="step-mark"><span class="n">III</span><span class="lab">Étape</span></div><div class="step-body"><h4>Montant, moyen et date d'encaissement</h4><p>Espèces, CB, virement, chèque. Indiquez la date réelle si le chèque ou le virement est arrivé un autre jour. Chaque règlement est gardé dans l'échéancier de la facture, et le solde restant dû est calculé automatiquement.</p></div></div>
         </div>
 
         <div class="callout info">
           <div class="callout-mark">i</div>
           <div class="callout-body">
             <strong>Numérotation</strong>
-            <p>Le numéro est attribué automatiquement au format <strong>FACT-2026-0001</strong>. La séquence est continue et conforme à la réglementation française.</p>
+            <p>Le numéro est attribué à l'émission, au format <strong>FA-202611-0001</strong> (avoirs&nbsp;: <strong>AV-…</strong>). La séquence est continue, propre à votre atelier, et conforme à la réglementation française.</p>
           </div>
         </div>
 
-        <h3><span class="lead-num">8.4</span> Envoyer une relance</h3>
-        <p>Ouvrez une facture impayée → <strong>Envoyer une relance</strong>. Un email de rappel est envoyé au client, avec le PDF en pièce jointe.</p>
+        <h3><span class="lead-num">8.4</span> Relances d'impayés</h3>
+        <p>Une facture échue non réglée est relancée automatiquement par e-mail à J+3, J+7, J+14 et J+30 (chaque palier se règle dans <strong>Paramètres → Automatisations</strong>). Elle apparaît aussi dans « À traiter aujourd'hui ».</p>
 
         <h3><span class="lead-num">8.5</span> Encaisser : paiement, acompte, solde, avoir</h3>
-        <p>Depuis la fiche facture, des actions dédiées : <strong>Payer</strong> (paiement total), <strong>Enregistrer un acompte</strong> (calcul du reste à payer), <strong>Solder</strong> le restant, ou émettre un <strong>Avoir</strong>. Le mode de paiement alimente le récap caisse.</p>
+        <p>Depuis la fiche facture, des actions dédiées : <strong>Marquer payée</strong> (enregistre le reste à payer comme un règlement daté), <strong>Enregistrer un acompte</strong>, <strong>Solder</strong> le restant, ou émettre un <strong>Avoir</strong>. Une facture émise ne se modifie pas&nbsp;: pour la corriger, faites un avoir. Chaque règlement alimente le récap caisse et l'export comptable (FEC) à sa date réelle.</p>
         <div class="figures-2">
           <figure>
             <div class="window"><div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/invoices/:id</span></div>
               <div class="window-body"><img src="captures/08-invoice-detail.png" alt="Fiche facture" loading="lazy"></div></div>
-            <figcaption><span class="fig-num">Fig. 8.02</span><span class="fig-text">Fiche facture &amp; actions.</span><span class="fig-loc">/invoices/:id</span></figcaption>
+            <figcaption><span class="fig-num">Fig. 8.03</span><span class="fig-text">Fiche facture &amp; actions.</span><span class="fig-loc">/invoices/:id</span></figcaption>
           </figure>
           <figure>
             <div class="window"><div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/invoices/:id</span></div>
               <div class="window-body"><img src="captures/08-invoice-actions.png" alt="Modales paiement / acompte / solde / avoir" loading="lazy"></div></div>
-            <figcaption><span class="fig-num">Fig. 8.03</span><span class="fig-text">Payer · Acompte · Solder · Avoir.</span><span></span></figcaption>
+            <figcaption><span class="fig-num">Fig. 8.04</span><span class="fig-text">Payer · Acompte · Solder · Avoir.</span><span></span></figcaption>
           </figure>
         </div>
+
+        <h3><span class="lead-num">8.6</span> Facture électronique (Factur-X)</h3>
+        <p>Chaque facture et chaque avoir émis est un <strong>PDF Factur-X</strong>&nbsp;: un PDF lisible par votre client, qui contient aussi les données de la facture au format attendu par les logiciels comptables et les plateformes de la réforme 2027. Vous n'avez rien à faire de plus.</p>
+        <ul>
+          <li><strong>Client professionnel</strong> — son SIREN et son n° de TVA sont repris depuis sa fiche.</li>
+          <li><strong>TVA sur les débits</strong> — si vous avez opté pour ce régime, cochez-le dans <strong>Paramètres → Informations → Mentions légales</strong>, la mention s'imprime sur vos factures.</li>
+          <li><strong>Franchise en base de TVA</strong> — cochez-la au même endroit&nbsp;: la TVA disparaît des PDF et la mention « TVA non applicable, art. 293 B du CGI » est ajoutée.</li>
+        </ul>
+        <div class="callout info">
+          <div class="callout-mark">i</div>
+          <div class="callout-body">
+            <strong>N° de TVA intracommunautaire</strong>
+            <p>Si vous facturez la TVA, renseignez votre n° de TVA dans les Paramètres&nbsp;: sans lui, la facture reste un PDF simple, car son fichier Factur-X serait refusé.</p>
+          </div>
+        </div>
+        <p>La <strong>transmission</strong> des factures par une plateforme agréée, obligatoire pour les PME à partir de septembre 2027, n'est pas encore faite par l'application&nbsp;: le fichier produit est celui qu'une plateforme attend.</p>
       </section>
 
       <!-- ═══ 09 PORTAIL ═══ -->
@@ -1309,23 +1386,31 @@
 
         <h3><span class="lead-num">9.1</span> Ce que peut faire le client</h3>
         <ul>
-          <li>Consulter ses rendez-vous passés et à venir.</li>
-          <li>Voir le détail de ses ordres de réparation.</li>
-          <li>Consulter et télécharger ses devis et factures en PDF.</li>
+          <li>Consulter ses rendez-vous passés et à venir, et annuler jusqu'à 24 h avant.</li>
+          <li>Suivre l'avancement de ses réparations, avec la date prévue d'une pièce attendue.</li>
+          <li>Consulter et télécharger ses devis, factures, avoirs, rapports d'inspection et PV de réception.</li>
           <li>Accepter ou refuser un devis en ligne.</li>
+          <li>Voir, sur la carte de chaque véhicule, les points à suivre relevés lors de vos inspections.</li>
           <li>Envoyer un message au garage.</li>
-          <li>Gérer ses véhicules.</li>
-          <li>Configurer ses préférences de communication (opt-out email).</li>
+          <li>Gérer ses véhicules et ses coordonnées.</li>
+          <li>Régler ses préférences de communication, exporter ses données ou supprimer son compte (RGPD).</li>
         </ul>
+        <figure>
+          <div class="window">
+            <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/mon-espace/vehicules</span></div>
+            <div class="window-body"><img src="captures/09-portal-vehicles.png" alt="Véhicules du client et points à surveiller" loading="lazy"></div>
+          </div>
+          <figcaption><span class="fig-num">Fig. 9.02</span><span class="fig-text">Côté client : les points à surveiller sur son véhicule.</span><span class="fig-loc">/mon-espace/vehicules</span></figcaption>
+        </figure>
+        <p>L'espace tient en quatre entrées&nbsp;: <strong>Accueil</strong>, <strong>Mes rendez-vous</strong>, <strong>Mes documents</strong> et <strong>Mon profil</strong>.</p>
 
-        <h3><span class="lead-num">9.2</span> Envoi du lien magique</h3>
-        <p>Le lien est envoyé automatiquement lors des communications clés (confirmation RDV, envoi devis, envoi facture). Le client clique, et accède directement à son espace sécurisé.</p>
-
+        <h3><span class="lead-num">9.2</span> Le lien magique</h3>
+        <p>Les e-mails importants (confirmation de rendez-vous, devis, facture) contiennent un lien qui ouvre directement l'espace du client, sans mot de passe. Après une réservation en ligne, le client reçoit aussi un lien de bienvenue.</p>
         <div class="callout tip">
           <div class="callout-mark">✦</div>
           <div class="callout-body">
-            <strong>Astuce</strong>
-            <p>Les clients peuvent <strong>bookmarker</strong> leur lien pour y accéder à tout moment, sans redemander un nouveau lien.</p>
+            <strong>À savoir</strong>
+            <p>Chaque lien ne sert qu'<strong>une fois</strong>, pour la sécurité du client. Pour revenir plus tard, il utilise le lien de son dernier e-mail.</p>
           </div>
         </div>
       </section>
@@ -1349,20 +1434,30 @@
             <tr><th>Événement</th><th>Déclencheur</th></tr>
           </thead>
           <tbody>
+            <tr><td>Code de réservation</td><td>Réservation en ligne (le client confirme avec ce code)</td></tr>
             <tr><td>Confirmation de rendez-vous</td><td>Création ou confirmation d'un RDV</td></tr>
-            <tr><td>Rappel 24 h avant le RDV</td><td>Automatique (scheduler)</td></tr>
+            <tr><td>Rappel la veille et 2 h avant le RDV</td><td>Automatique</td></tr>
             <tr><td>Annulation du rendez-vous</td><td>Annulation par le garage</td></tr>
             <tr><td>Devis prêt</td><td>Envoi du devis par email</td></tr>
+            <tr><td>Relance de devis</td><td>Devis envoyé sans réponse depuis 2 jours</td></tr>
             <tr><td>Devis accepté / refusé</td><td>Action du client dans le portail</td></tr>
             <tr><td>Facture émise</td><td>Émission de la facture</td></tr>
             <tr><td>Facture payée</td><td>Marquage comme payée</td></tr>
+            <tr><td>Relances d'impayé</td><td>J+3, J+7, J+14, J+30 après l'échéance</td></tr>
+            <tr><td>Rapport d'inspection (PDF joint)</td><td>Envoi du rapport depuis l'OR</td></tr>
             <tr><td>Véhicule prêt à récupérer</td><td>OR passé à Terminé</td></tr>
             <tr><td>Nouveau message du garage</td><td>Envoi d'un message dans la messagerie</td></tr>
-            <tr><td>Rappel entretien périodique</td><td>Scheduler (configurable)</td></tr>
+            <tr><td>Rappel contrôle technique</td><td>Avant la date de CT du véhicule</td></tr>
+            <tr><td>Rappel entretien périodique</td><td>Avant la date de prochaine révision</td></tr>
+            <tr><td>Relance des points d'inspection à suivre</td><td>60 jours après une inspection, si des points restent ouverts et que le client n'est pas revenu (désactivée par défaut)</td></tr>
           </tbody>
         </table>
+        <p>Les rappels et relances portent un lien de désinscription, et ne partent jamais vers un client désinscrit. Les e-mails qui le concernent directement (confirmation, facture, véhicule prêt) restent envoyés.</p>
 
-        <h3><span class="lead-num">10.2</span> Notifications push pour le garage</h3>
+        <h3><span class="lead-num">10.2</span> SMS (en option)</h3>
+        <p>Si l'envoi de SMS est activé pour votre atelier, trois SMS peuvent partir, chacun avec son interrupteur dans <strong>Paramètres → Automatisations</strong>&nbsp;: confirmation de rendez-vous, rappel la veille, et véhicule prêt.</p>
+
+        <h3><span class="lead-num">10.3</span> Notifications push pour le garage</h3>
         <ul>
           <li>Nouvelle réservation en ligne.</li>
           <li>Devis accepté ou refusé par un client.</li>
@@ -1372,8 +1467,8 @@
           <li>Nouveau client inscrit.</li>
         </ul>
 
-        <h3><span class="lead-num">10.3</span> Tester les templates d'email</h3>
-        <p>Dans <strong>Paramètres → Automatisations</strong>, une section dédiée permet d'envoyer un email de test pour chaque template (confirmation RDV, rappel, devis, facture, véhicule prêt…). Très utile pour valider votre logo et vos mentions avant un premier envoi réel.</p>
+        <h3><span class="lead-num">10.4</span> Tester les e-mails</h3>
+        <p>Dans <strong>Paramètres → Automatisations</strong>, une section dédiée permet d'envoyer un email de test pour chaque template (confirmation RDV, rappel, devis, facture, véhicule prêt…). Très utile pour valider votre logo et vos mentions avant un premier envoi réel. </p>
       </section>
 
       <!-- ═══ 11 PARAMETRES ═══ -->
@@ -1384,38 +1479,51 @@
             <span class="chapter-eyebrow">Chapitre XI · Configuration</span>
             <h2>Paramètres.</h2>
             <p class="chapter-intro">
-              Tout se règle ici. Identité, horaires, prestations, équipe, templates,
-              automatisations. Accessible via l'icône <strong>⚙</strong> en bas de la sidebar.
+              Tout se règle ici. Identité, horaires, prestations, équipe, modèles,
+              automatisations, conformité. Accessible via <strong>Paramètres</strong> en bas du menu.
             </p>
           </div>
         </div>
 
-        <h3><span class="lead-num">11.1</span> Mon Garage</h3>
-        <p>Les informations qui apparaissent sur vos PDFs et votre page publique :</p>
+        <h3><span class="lead-num">11.1</span> Informations</h3>
+        <p>Les informations qui apparaissent sur vos PDF et votre page publique :</p>
         <ul>
-          <li>Nom commercial, SIRET, adresse, téléphone, email.</li>
-          <li>Logo (PNG/JPG, max 5 Mo) — il s'imprime sur tous les PDFs.</li>
-          <li>Description courte et type de garage (Auto / Moto).</li>
+          <li><strong>Identité</strong> — nom commercial, adresse, téléphone, e-mail, type d'activité, logo (image de 5 Mo maximum, imprimée sur tous les PDF). Après un changement d'adresse, la mention « Adresse localisée sur la carte » confirme qu'elle a été trouvée.</li>
+          <li><strong>Mentions légales</strong> — SIRET, forme juridique, n° de TVA, franchise en base de TVA, option pour la TVA sur les débits.</li>
+          <li><strong>Médiateur de la consommation</strong> — nom et site, obligatoires sur les factures.</li>
+          <li><strong>Coordonnées bancaires</strong> — IBAN et BIC, imprimés sur la facture.</li>
+          <li><strong>Certifications &amp; labels</strong>.</li>
         </ul>
         <figure>
           <div class="window">
             <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/parametres/garage</span></div>
             <div class="window-body"><img src="captures/11-settings-garage.png" alt="Paramètres garage" loading="lazy"></div>
           </div>
-          <figcaption><span class="fig-num">Fig. 11.01</span><span class="fig-text">Paramètres › Mon Garage.</span><span></span></figcaption>
+          <figcaption><span class="fig-num">Fig. 11.01</span><span class="fig-text">Paramètres › Informations.</span><span></span></figcaption>
         </figure>
 
-        <h3><span class="lead-num">11.2</span> Disponibilités</h3>
-        <p>Vos horaires d'ouverture jour par jour. Ils déterminent les créneaux disponibles à la réservation en ligne.</p>
+        <h3><span class="lead-num">11.2</span> Annuaire Mon Petit Atelier</h3>
+        <p>La case <strong>« Apparaître dans l'annuaire Mon Petit Atelier »</strong> (décochée par défaut) permet aux clients qui ont déjà un espace de vous trouver et de réserver chez vous. Tant qu'elle n'est pas cochée, votre atelier n'apparaît dans aucune recherche. Votre page de réservation reste accessible par votre lien et votre QR code dans tous les cas.</p>
+        <p>Dans <strong>Services</strong>, chaque prestation peut recevoir une catégorie (vidange, freinage, pneus…). Elle servira à vous trouver par type de prestation.</p>
+        <figure>
+          <div class="window">
+            <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/settings/garage</span></div>
+            <div class="window-body"><img src="captures/11-settings-annuaire.png" alt="Case annuaire" loading="lazy"></div>
+          </div>
+          <figcaption><span class="fig-num">Fig. 11.02</span><span class="fig-text">Paramètres › Informations — annuaire.</span><span class="fig-loc">/settings/garage</span></figcaption>
+        </figure>
+
+        <h3><span class="lead-num">11.3</span> Horaires</h3>
+        <p>Vos horaires d'ouverture jour par jour, en une ou deux plages. Ils déterminent les créneaux disponibles à la réservation en ligne. Le champ <strong>Simultanés</strong> indique combien de rendez-vous vous pouvez accueillir sur un même créneau (nombre de ponts ou de mécaniciens).</p>
         <figure>
           <div class="window">
             <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/parametres/horaires</span></div>
             <div class="window-body"><img src="captures/11-settings-hours.png" alt="Horaires" loading="lazy"></div>
           </div>
-          <figcaption><span class="fig-num">Fig. 11.02</span><span class="fig-text">Paramètres › Disponibilités.</span><span></span></figcaption>
+          <figcaption><span class="fig-num">Fig. 11.03</span><span class="fig-text">Paramètres › Horaires.</span><span></span></figcaption>
         </figure>
 
-        <h3><span class="lead-num">11.3</span> Jours de fermeture</h3>
+        <h3><span class="lead-num">11.4</span> Fermetures</h3>
         <p>Bloquez des dates spécifiques : congés, jours fériés, ponts. Les clients ne peuvent pas réserver sur ces dates.</p>
         <div class="callout warn">
           <div class="callout-mark">!</div>
@@ -1425,45 +1533,91 @@
           </div>
         </div>
 
-        <h3><span class="lead-num">11.4</span> Services (catalogue)</h3>
+        <h3><span class="lead-num">11.5</span> Services et catalogue</h3>
         <p>Pour chaque service :</p>
         <ul>
           <li><strong>Nom</strong> — ex&nbsp;: « Vidange complète ».</li>
           <li><strong>Description</strong> — ce qui est inclus, en clair.</li>
           <li><strong>Durée estimée</strong> — utilisée pour calculer la disponibilité.</li>
           <li><strong>Tarif indicatif</strong> — affiché sur la page publique.</li>
+          <li><strong>Catégorie</strong> — facultative, proposée selon votre type d'activité.</li>
           <li><strong>Actif / Inactif</strong> — masquez sans supprimer.</li>
         </ul>
+        <p>Le <strong>Catalogue</strong> réunit vos pièces et forfaits avec leur prix, pour remplir devis et OR en quelques clics.</p>
         <figure>
           <div class="window">
             <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/parametres/services</span></div>
             <div class="window-body"><img src="captures/11-settings-services.png" alt="Services" loading="lazy"></div>
           </div>
-          <figcaption><span class="fig-num">Fig. 11.03</span><span class="fig-text">Liste des services actifs.</span><span></span></figcaption>
+          <figcaption><span class="fig-num">Fig. 11.04</span><span class="fig-text">Liste des services actifs.</span><span></span></figcaption>
         </figure>
 
-        <h3><span class="lead-num">11.5</span> Mécaniciens</h3>
-        <p>Invitez les membres de votre équipe. Chacun reçoit un email pour créer son accès. Il n'accède qu'à son planning et aux OR qui lui sont assignés.</p>
-
-        <h3><span class="lead-num">11.6</span> Templates OR</h3>
+        <h3><span class="lead-num">11.6</span> Mécaniciens</h3>
+        <p>Ajoutez les membres de votre équipe. Chacun reçoit un e-mail pour choisir son mot de passe. Ce qu'ils peuvent faire est détaillé au <a href="#equipe">chapitre 12</a>.</p>
+        <h3><span class="lead-num">11.7</span> Templates OR / Devis</h3>
         <p>Créez des modèles d'ordres pré-remplis (ex&nbsp;: « Révision 30 000 km » avec toutes les lignes standard). Réutilisables depuis le formulaire OR.</p>
 
-        <h3><span class="lead-num">11.7</span> Grille de contrôle</h3>
+        <h3><span class="lead-num">11.8</span> Template contrôle</h3>
         <p>Personnalisez les items de la grille de contrôle véhicule utilisée dans les rapports d'inspection.</p>
 
-        <h3><span class="lead-num">11.8</span> Automatisations</h3>
+        <h3><span class="lead-num">11.9</span> Automatisations</h3>
         <p>Configurez les comportements automatiques :</p>
         <ul>
-          <li><strong>Rappel entretien périodique</strong> — activez et configurez le délai avant la date de révision.</li>
-          <li><strong>Test des emails</strong> — envoyez un email de test pour chaque template.</li>
+          <li><strong>Rappels de rendez-vous</strong> et SMS (si activés).</li>
+          <li><strong>Relances d'impayés</strong> — chaque palier J+3, J+7, J+14, J+30 s'active séparément.</li>
+          <li><strong>Entretien périodique</strong> — rappel avant la date de révision, et relance des points d'inspection à suivre (désactivée par défaut).</li>
+          <li><strong>Test des e-mails</strong> — envoyez un e-mail de test pour chaque modèle.</li>
         </ul>
         <figure>
           <div class="window">
             <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/parametres/automatisations</span></div>
             <div class="window-body"><img src="captures/11-settings-automations.png" alt="Automatisations" loading="lazy"></div>
           </div>
-          <figcaption><span class="fig-num">Fig. 11.04</span><span class="fig-text">Paramètres › Automatisations.</span><span></span></figcaption>
+          <figcaption><span class="fig-num">Fig. 11.05</span><span class="fig-text">Paramètres › Automatisations.</span><span></span></figcaption>
         </figure>
+
+        <h3><span class="lead-num">11.10</span> Conformité&nbsp;: RGPD et journal d'activité</h3>
+        <p><strong>RGPD</strong> télécharge le registre des traitements de votre atelier. Le <strong>Journal d'activité</strong> retrace qui a fait quoi et quand sur vos devis, factures, règlements, OR, clients et véhicules, filtrable par catégorie. Il est conservé 6 ans, la durée pendant laquelle l'administration fiscale peut revenir sur vos comptes.</p>
+        
+      </section>
+
+      <!-- ═══ 12 ÉQUIPE & SÉCURITÉ ═══ -->
+      <section id="equipe" class="section" data-screen-label="12 Équipe et sécurité">
+        <div class="chapter-head">
+          <div class="chapter-num">12</div>
+          <div>
+            <span class="chapter-eyebrow">Chapitre XII · Équipe</span>
+            <h2>Équipe &amp; sécurité.</h2>
+            <p class="chapter-intro">
+              Qui voit quoi dans votre atelier, et comment vos données sont protégées.
+            </p>
+          </div>
+        </div>
+
+        <h3><span class="lead-num">12.1</span> Gérant et mécanicien</h3>
+        <table class="doc-table">
+          <thead>
+            <tr><th>Le mécanicien peut</th><th>Réservé au gérant</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Voir l'agenda, créer et suivre les rendez-vous</td><td>Factures, règlements, récap caisse</td></tr>
+            <tr><td>Créer et faire avancer les OR, noter une pièce attendue</td><td>Chiffre d'affaires et impayés du tableau de bord</td></tr>
+            <tr><td>Remplir les rapports d'inspection et les PV de réception</td><td>Paramètres de l'atelier, horaires, automatisations</td></tr>
+            <tr><td>Consulter clients, véhicules et carnet de santé</td><td>Gestion des mécaniciens, journal d'activité</td></tr>
+          </tbody>
+        </table>
+        <p>Le mécanicien ne voit aucun montant&nbsp;: ni chiffre d'affaires, ni factures dans l'historique d'un véhicule.</p>
+
+        <h3><span class="lead-num">12.2</span> Départ d'un mécanicien</h3>
+        <p>Dans <strong>Paramètres → Mécaniciens</strong>, désactivez son compte&nbsp;: il ne peut plus se connecter, et ses sessions ouvertes sont refusées. Son historique reste attaché aux OR qu'il a traités.</p>
+
+        <h3><span class="lead-num">12.3</span> Vos données</h3>
+        <ul>
+          <li>Les données de votre atelier ne sont visibles que par votre équipe.</li>
+          <li>Plaques, numéros de série (VIN), IBAN et BIC sont chiffrés en base.</li>
+          <li>Sauvegarde chiffrée chaque nuit, avec un test de restauration chaque mois.</li>
+          <li>Les comptes administrateurs de la plateforme se connectent avec une double authentification.</li>
+        </ul>
       </section>
 
       <!-- ═══ FAQ ═══ -->
@@ -1484,11 +1638,11 @@
         <div class="faq">
           <details class="faq-item">
             <summary class="faq-q">Je ne peux pas me connecter</summary>
-            <div class="faq-a">Vérifiez que votre email est correct (pas d'espace), que la touche Caps Lock n'est pas activée. Cliquez sur <strong>Mot de passe oublié</strong> pour réinitialiser. Videz le cache du navigateur (Ctrl+Shift+Suppr) ou essayez un autre navigateur.</div>
+            <div class="faq-a">Vérifiez que votre email est correct (pas d'espace), que la touche Caps Lock n'est pas activée. Après 5 essais erronés, le compte est verrouillé 15 minutes&nbsp;: patientez, puis réessayez ou cliquez sur <strong>Mot de passe oublié</strong>.</div>
           </details>
           <details class="faq-item">
             <summary class="faq-q">Comment changer mon mot de passe&nbsp;?</summary>
-            <div class="faq-a">Allez dans <strong>Mon profil</strong> (icône en haut à droite) → <strong>Sécurité</strong> → <strong>Changer le mot de passe</strong>.</div>
+            <div class="faq-a">Déconnectez-vous, puis cliquez sur <strong>Mot de passe oublié</strong> sur la page de connexion&nbsp;: vous recevez un lien pour en choisir un nouveau. Vos autres sessions ouvertes sont alors fermées.</div>
           </details>
         </div>
 
@@ -1508,7 +1662,7 @@
         <div class="faq">
           <details class="faq-item">
             <summary class="faq-q">Le PDF ne se génère pas</summary>
-            <div class="faq-a">Vérifiez que le SIRET est renseigné dans <strong>Paramètres → Mon Garage</strong> (obligatoire pour les factures). Si vous avez uploadé un logo, vérifiez qu'il fait moins de 5 Mo. Essayez avec un autre navigateur.</div>
+            <div class="faq-a">Vérifiez que le SIRET et le médiateur de la consommation sont renseignés dans <strong>Paramètres → Informations</strong> (obligatoires pour émettre une facture). Si vous avez uploadé un logo, vérifiez qu'il fait moins de 5 Mo. Essayez avec un autre navigateur.</div>
           </details>
           <details class="faq-item">
             <summary class="faq-q">Le client dit ne pas avoir reçu l'email</summary>
@@ -1524,7 +1678,7 @@
           </details>
           <details class="faq-item">
             <summary class="faq-q">Puis-je modifier une facture déjà émise&nbsp;?</summary>
-            <div class="faq-a">Non — une facture émise ne peut pas être modifiée (obligation légale). Pour corriger, annulez la facture et créez-en une nouvelle.</div>
+            <div class="faq-a">Non — une facture émise ne peut pas être modifiée (obligation légale). Pour la corriger, émettez un <strong>avoir</strong> depuis sa fiche, puis une nouvelle facture.</div>
           </details>
         </div>
 
@@ -1536,7 +1690,7 @@
           </details>
           <details class="faq-item">
             <summary class="faq-q">Comment désactiver les rappels d'entretien automatiques&nbsp;?</summary>
-            <div class="faq-a">Allez dans <strong>Paramètres → Automatisations</strong> et désactivez le toggle <strong>Rappels entretien périodique</strong>.</div>
+            <div class="faq-a">Allez dans <strong>Paramètres → Automatisations</strong> et désactivez l'interrupteur correspondant dans <strong>Entretien périodique</strong>.</div>
           </details>
         </div>
 

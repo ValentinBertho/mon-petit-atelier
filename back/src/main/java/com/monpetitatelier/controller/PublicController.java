@@ -533,6 +533,7 @@ public class PublicController {
                 .durationMinutes(service.getDurationMinutes())
                 .estimatedPrice(service.getEstimatedPrice())
                 .active(service.isActive())
+                .category(service.getCategory())
                 .build();
     }
 

@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: 071-garage-service-category
+      author: claude
+      comment: >-
+        Catégorie facultative sur chaque prestation (vocabulaire commun à tous les ateliers,
+        enum ServiceCategory). Le nom de la prestation reste libre.
+      changes:
+        - addColumn:
+            tableName: garage_services
+            columns:
+              - column:
+                  name: category
+                  type: VARCHAR(40)
+      rollback:
+        - dropColumn:
+            tableName: garage_services
+            columnName: category

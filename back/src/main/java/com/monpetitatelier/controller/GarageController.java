@@ -120,6 +120,9 @@ public class GarageController {
         garage.setAllowedTvaRatesList(request.getAllowedTvaRates());
 
         Garage updated = garageManagementService.updateGarage(id, garage);
+        if (request.getDirectoryListed() != null) {
+            updated = garageManagementService.setDirectoryListed(id, request.getDirectoryListed());
+        }
         return ResponseEntity.ok(mapToGarageResponse(updated));
     }
 
@@ -142,6 +145,7 @@ public class GarageController {
                 .description(request.getDescription())
                 .durationMinutes(request.getDurationMinutes())
                 .estimatedPrice(request.getEstimatedPrice())
+                .category(request.getCategory())
                 .active(true)
                 .build();
 
@@ -159,6 +163,7 @@ public class GarageController {
                 .description(request.getDescription())
                 .durationMinutes(request.getDurationMinutes())
                 .estimatedPrice(request.getEstimatedPrice())
+                .category(request.getCategory())
                 .build();
 
         GarageService updated = garageManagementService.updateService(garageId, serviceId, service);
@@ -204,6 +209,10 @@ public class GarageController {
                 .certifications(garage.getCertifications())
                 .legalForm(garage.getLegalForm())
                 .onboardingCompleted(garage.isOnboardingCompleted())
+                .directoryListed(garage.isDirectoryListed())
+                .directoryListedAt(garage.getDirectoryListedAt())
+                .located(garage.getLatitude() != null && garage.getLongitude() != null)
+                .geocodedAt(garage.getGeocodedAt())
                 .createdAt(garage.getCreatedAt())
                 .activeModules(garageModuleService.getEnabledModules(garage.getId()).stream()
                         .map(Enum::name).toList())
@@ -309,6 +318,7 @@ public class GarageController {
                 .durationMinutes(service.getDurationMinutes())
                 .estimatedPrice(service.getEstimatedPrice())
                 .active(service.isActive())
+                .category(service.getCategory())
                 .build();
     }
 }

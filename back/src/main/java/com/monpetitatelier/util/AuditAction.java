@@ -58,6 +58,10 @@ public final class AuditAction {
     public static final String VEHICLE_DELETED  = "VEHICLE:DELETED";
     public static final String VEHICLE_HEALTH_FINDING_RESOLVED = "VEHICLE:HEALTH_FINDING_RESOLVED";
 
+    // ── Atelier ──────────────────────────────────────────────────────────────
+    public static final String GARAGE_DIRECTORY_LISTED   = "GARAGE:DIRECTORY_LISTED";
+    public static final String GARAGE_DIRECTORY_UNLISTED = "GARAGE:DIRECTORY_UNLISTED";
+
     // ── RGPD ─────────────────────────────────────────────────────────────────
     public static final String GDPR_DATA_EXPORTED     = "GDPR:DATA_EXPORTED";
     public static final String GDPR_CONSENT_UPDATED   = "GDPR:CONSENT_UPDATED";

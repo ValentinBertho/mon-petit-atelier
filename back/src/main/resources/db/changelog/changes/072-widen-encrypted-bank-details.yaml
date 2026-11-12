@@ -1,0 +1,28 @@
+databaseChangeLog:
+  - changeSet:
+      id: 072-widen-encrypted-bank-details
+      author: claude
+      comment: >-
+        L'IBAN et le BIC sont chiffrés au repos (EncryptedStringConverter, « ENC: » + IV + texte +
+        tag GCM en base64) : un IBAN français de 27 caractères occupe 80 caractères en base, un BIC
+        de 8 en occupe 52. Les colonnes, créées à 50 et 20 par la migration 031 avant le
+        chiffrement, refusaient donc tout IBAN et tout BIC dès que FIELD_ENCRYPTION_KEY est
+        définie, c'est-à-dire en production.
+      changes:
+        - modifyDataType:
+            tableName: garages
+            columnName: iban
+            newDataType: VARCHAR(255)
+        - modifyDataType:
+            tableName: garages
+            columnName: bic
+            newDataType: VARCHAR(255)
+      rollback:
+        - modifyDataType:
+            tableName: garages
+            columnName: iban
+            newDataType: VARCHAR(50)
+        - modifyDataType:
+            tableName: garages
+            columnName: bic
+            newDataType: VARCHAR(20)

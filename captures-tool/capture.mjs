@@ -10,6 +10,7 @@
 //
 // Variables d'env optionnelles :
 //   BASE_URL (def. http://localhost:4200)
+//   API_URL  (def. BASE_URL + /api ; mettre http://localhost:8080/api avec `ng serve`)
 //   DEMO_PASSWORD (def. Test1234!)
 //   OWNER_EMAIL / ADMIN_EMAIL / CYCLE_EMAIL / CLIENT_EMAIL
 // =============================================================================
@@ -24,12 +25,13 @@ const OUT = resolve(__dirname, '../front/public-docs/captures');
 mkdirSync(OUT, { recursive: true });
 
 const BASE = process.env.BASE_URL || 'http://localhost:4200';
+const API = process.env.API_URL || `${BASE}/api`;
 const PASSWORD = process.env.DEMO_PASSWORD || 'Test1234!';
 const EMAILS = {
-  owner: process.env.OWNER_EMAIL || 'pierre.martin@monpetitatelier.fr',
+  owner: process.env.OWNER_EMAIL || 'demo@monpetitatelier.fr',
   admin: process.env.ADMIN_EMAIL || 'admin@monpetitatelier.fr',
   cycle: process.env.CYCLE_EMAIL || 'cycle@test.com',
-  client: process.env.CLIENT_EMAIL || 'marie.dupont@email.fr',
+  client: process.env.CLIENT_EMAIL || 'camille.durand@example.com',
 };
 
 const DESKTOP = { width: 1440, height: 900 };
@@ -47,6 +49,43 @@ async function shot(page, file) {
   await page.screenshot({ path: resolve(OUT, file), animations: 'disabled' });
   console.log(`  ✅ ${file}`);
   pass++;
+}
+
+// Capture d'un seul élément de la page (carte, section)
+async function shotElement(locator, file) {
+  await locator.waitFor({ state: 'visible', timeout: 8000 });
+  await locator.scrollIntoViewIfNeeded();
+  await locator.screenshot({ path: resolve(OUT, file), animations: 'disabled' });
+  console.log(`  ✅ ${file}`);
+  pass++;
+}
+
+// Capture de la zone verticale comprise entre deux éléments (sur toute la largeur du premier)
+async function shotBetween(page, from, to, file, padding = 12) {
+  await from.waitFor({ state: 'visible', timeout: 8000 });
+  await from.scrollIntoViewIfNeeded();
+  const a = await from.boundingBox();
+  const b = await to.boundingBox();
+  const parent = await from.locator('xpath=..').boundingBox();
+  const x = Math.max(0, parent.x - padding);
+  const y = Math.max(0, a.y - padding);
+  await page.screenshot({
+    path: resolve(OUT, file),
+    animations: 'disabled',
+    clip: { x, y, width: parent.width + padding * 2, height: b.y - a.y },
+  });
+  console.log(`  ✅ ${file}`);
+  pass++;
+}
+
+// Ouvre un onglet des Paramètres (/settings/garage) par son libellé
+async function openSettingsTab(ctx, label) {
+  const page = await ctx.newPage();
+  await page.goto(`${BASE}/settings/garage`, { waitUntil: 'domcontentloaded' });
+  await settle(page);
+  await page.locator('.settings-nav-item', { hasText: label }).first().click();
+  await settle(page);
+  return page;
 }
 
 async function safe(label, fn) {
@@ -71,32 +110,48 @@ async function captureRoute(ctx, { file, path }) {
   await page.close();
 }
 
-// Va sur une liste, clique le 1er lien vers un détail, capture
-async function captureFirstDetail(ctx, { file, listPath, hrefContains }) {
-  const page = await ctx.newPage();
-  await page.goto(`${BASE}${listPath}`, { waitUntil: 'domcontentloaded' });
-  await settle(page);
-  const link = page.locator(`a[href*="${hrefContains}"]`).first();
-  await link.waitFor({ state: 'visible', timeout: 8000 });
-  await link.click();
-  await settle(page);
-  await shot(page, file);
-  await page.close();
+// Les listes ne portent pas de liens <a> vers les fiches : les éléments à montrer sont choisis
+// par l'API (la requête du contexte joint le cookie de session), en préférant un statut parlant.
+async function apiItems(ctx, garageId, resource) {
+  const sep = resource.includes('?') ? '&' : '?';
+  const res = await ctx.request.get(`${API}/garages/${garageId}/${resource}${sep}page=0&size=100`);
+  if (!res.ok()) throw new Error(`GET ${resource} → ${res.status()}`);
+  const json = await res.json();
+  return Array.isArray(json) ? json : json.content || [];
 }
 
-// Récupère le 1er id d'un type d'entité depuis sa liste
-async function firstId(ctx, listPath, hrefContains) {
+async function pickId(ctx, garageId, resource, preferredStatuses = []) {
+  const items = await apiItems(ctx, garageId, resource);
+  for (const status of preferredStatuses) {
+    const hit = items.find((i) => i.status === status);
+    if (hit) return hit.id;
+  }
+  if (!items.length) throw new Error(`aucun élément pour ${resource}`);
+  return items[0].id;
+}
+
+async function garageIdOf(ctx) {
   const page = await ctx.newPage();
-  await page.goto(`${BASE}${listPath}`, { waitUntil: 'domcontentloaded' });
-  await settle(page);
-  const href = await page.locator(`a[href*="${hrefContains}"]`).first().getAttribute('href');
+  await page.goto(`${BASE}/dashboard`, { waitUntil: 'domcontentloaded' });
+  const user = JSON.parse(await page.evaluate(() => localStorage.getItem('auth_user')));
   await page.close();
-  const m = href && href.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
-  return m ? m[0] : null;
+  return user.garageId;
 }
 
 async function newContext(browser, { mobile = false } = {}) {
-  return browser.newContext(mobile ? { ...MOBILE } : { viewport: DESKTOP });
+  const ctx = await browser.newContext({
+    ...(mobile ? MOBILE : { viewport: DESKTOP }),
+    locale: 'fr-FR',
+    timezoneId: 'Europe/Paris',
+  });
+  // Bandeau cookies et pop-up d'installation déjà vus : ils masqueraient le bas des écrans
+  await ctx.addInitScript(() => {
+    try {
+      localStorage.setItem('cookiesNoticeAck', new Date().toISOString());
+      localStorage.setItem('pwa_install_dismissed', Date.now().toString());
+    } catch (e) { /* stockage indisponible */ }
+  });
+  return ctx;
 }
 
 async function login(ctx, email) {
@@ -107,7 +162,12 @@ async function login(ctx, email) {
   await page.click('.login-submit');
   await page.waitForURL((u) => !u.pathname.endsWith('/login'), { timeout: 20000 }).catch(() => {});
   await settle(page);
+  // Compte ADMIN : la double authentification demande un code TOTP après le mot de passe.
+  const stillOnLogin = page.url().endsWith('/login');
   await page.close();
+  if (stillOnLogin) {
+    throw new Error(`connexion de ${email} non aboutie (compte admin : démarrer l'API avec ADMIN_MFA_ENABLED=false)`);
+  }
 }
 
 // ── Main ─────────────────────────────────────────────────────────────────────
@@ -130,16 +190,15 @@ console.log('• Espace propriétaire (atelier auto)');
 const owner = await newContext(browser);
 await login(owner, EMAILS.owner);
 {
-  // Lien public du garage (slug récupéré via l'API avec le token du owner)
+  // Lien public du garage. Le jeton de session est dans un cookie httpOnly : la requête
+  // passe par le contexte du navigateur, qui le joint d'office.
   let slug = null;
   await safe('slug', async () => {
     const tmp = await owner.newPage();
     await tmp.goto(`${BASE}/dashboard`, { waitUntil: 'domcontentloaded' });
     const user = JSON.parse(await tmp.evaluate(() => localStorage.getItem('auth_user')));
-    const token = await tmp.evaluate(() => localStorage.getItem('auth_token'));
-    const res = await tmp.request.get(`${BASE}/api/garages/${user.garageId}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const res = await owner.request.get(`${API}/garages/${user.garageId}`);
+    if (!res.ok()) throw new Error(`GET /garages → ${res.status()}`);
     slug = (await res.json()).slug;
     await tmp.close();
   });
@@ -161,31 +220,100 @@ await login(owner, EMAILS.owner);
     route('08-invoice-list.png', '/invoices'),
     route('11-settings-garage.png', '/settings/garage'),
     route('11-settings-availabilities.png', '/settings/availabilities'),
-    route('11-settings-hours.png', '/settings/closure-days'),
+    route('11-settings-hours.png', '/settings/availabilities'),
+    route('11-settings-closures.png', '/settings/closure-days'),
     route('11-settings-mechanics.png', '/settings/mechanics'),
     route('11-settings-automations.png', '/settings/automations'),
   ]) {
     await safe(r.file, () => captureRoute(owner, r));
   }
 
-  // Détails (clic sur le 1er élément de la liste)
-  await safe('04-appointments-detail', () => captureFirstDetail(owner, { file: '04-appointments-detail.png', listPath: '/appointments/list', hrefContains: '/appointments/' }));
-  await safe('05-client-detail', () => captureFirstDetail(owner, { file: '05-client-detail.png', listPath: '/clients', hrefContains: '/clients/' }));
-  await safe('06-vehicle-detail', () => captureFirstDetail(owner, { file: '06-vehicle-detail.png', listPath: '/vehicles', hrefContains: '/vehicles/' }));
-  await safe('07-or-detail', () => captureFirstDetail(owner, { file: '07-or-detail.png', listPath: '/repair-orders', hrefContains: '/repair-orders/' }));
-  await safe('08-quote-detail', () => captureFirstDetail(owner, { file: '08-quote-detail.png', listPath: '/quotes', hrefContains: '/quotes/' }));
-  await safe('08-invoice-detail', () => captureFirstDetail(owner, { file: '08-invoice-detail.png', listPath: '/invoices', hrefContains: '/invoices/' }));
+  const garageId = await garageIdOf(owner);
 
-  // Rapport d'inspection + PV réception AUTO (via l'id du 1er véhicule / OR)
+  // Fiches détail : un élément au statut le plus parlant
+  const details = [
+    ['04-appointments-detail.png', 'appointments', 'appointments?paginated=true', ['CONFIRMED', 'PENDING']],
+    ['05-client-detail.png', 'clients', 'clients', []],
+    ['06-vehicle-detail.png', 'vehicles', 'vehicles', []],
+    ['07-or-detail.png', 'repair-orders', 'repair-orders', ['IN_PROGRESS', 'WAITING_PARTS', 'COMPLETED']],
+    ['08-quote-detail.png', 'quotes', 'quotes', ['ACCEPTED', 'SENT']],
+    ['08-invoice-detail.png', 'invoices', 'invoices', ['PARTIALLY_PAID', 'PAID', 'ISSUED']],
+  ];
+  for (const [file, path, resource, statuses] of details) {
+    await safe(file, async () => {
+      const id = await pickId(owner, garageId, resource, statuses);
+      await captureRoute(owner, route(file, `/${path}/${id}`));
+    });
+  }
+
+  // Rapport d'inspection + PV réception AUTO
   await safe('07-or-inspection', async () => {
-    const id = await firstId(owner, '/repair-orders', '/repair-orders/');
-    if (!id) throw new Error('aucun OR');
+    const id = await pickId(owner, garageId, 'repair-orders', ['IN_PROGRESS', 'WAITING_PARTS', 'COMPLETED']);
     await captureRoute(owner, route('07-or-inspection.png', `/repair-orders/${id}/inspection`));
   });
   await safe('06-reception-auto', async () => {
-    const id = await firstId(owner, '/vehicles', '/vehicles/');
-    if (!id) throw new Error('aucun véhicule');
+    const id = await pickId(owner, garageId, 'vehicles');
     await captureRoute(owner, route('06-reception-auto.png', `/vehicles/${id}/reception`));
+  });
+
+  // « À traiter aujourd'hui » (carte du tableau de bord)
+  await safe('03-a-traiter', async () => {
+    const page = await owner.newPage();
+    await page.goto(`${BASE}/dashboard`, { waitUntil: 'domcontentloaded' });
+    await settle(page);
+    await shotElement(page.locator('.dash-attention').first(), '03-a-traiter.png');
+    await page.close();
+  });
+
+  // Carnet de santé : véhicule qui a le plus de points à suivre
+  await safe('06-vehicle-health', async () => {
+    let best = null;
+    for (const v of await apiItems(owner, garageId, 'vehicles')) {
+      const res = await owner.request.get(`${API}/garages/${garageId}/vehicles/${v.id}/health`);
+      if (!res.ok()) continue;
+      const health = await res.json();
+      const score = (health.openFindings || []).length * 10 + (health.mileageHistory || []).length;
+      if ((health.openFindings || []).length && (!best || score > best.score)) best = { id: v.id, score };
+    }
+    if (!best) throw new Error('aucun véhicule avec des points à suivre');
+    const page = await owner.newPage();
+    await page.goto(`${BASE}/vehicles/${best.id}`, { waitUntil: 'domcontentloaded' });
+    await settle(page);
+    await shotElement(page.locator('app-vehicle-health').first(), '06-vehicle-health.png');
+    await page.close();
+  });
+
+  // Fiche client : bloc « Client professionnel » déplié
+  await safe('05-client-pro', async () => {
+    const page = await owner.newPage();
+    await page.goto(`${BASE}/clients/new`, { waitUntil: 'domcontentloaded' });
+    await settle(page);
+    const summary = page.locator('summary', { hasText: 'Client professionnel' }).first();
+    await summary.click();
+    await page.waitForTimeout(300);
+    await shotElement(summary.locator('xpath=..'), '05-client-pro.png');
+    await page.close();
+  });
+
+  // Paramètres : services, annuaire, journal d'activité
+  await safe('11-settings-services', async () => {
+    const page = await openSettingsTab(owner, 'Services');
+    await shot(page, '11-settings-services.png');
+    await page.close();
+  });
+  await safe('11-settings-annuaire', async () => {
+    const page = await owner.newPage();
+    await page.goto(`${BASE}/settings/garage`, { waitUntil: 'domcontentloaded' });
+    await settle(page);
+    const from = page.locator('.form-section-title', { hasText: 'Annuaire des ateliers' }).first();
+    const to = page.locator('.form-section-title', { hasText: 'Médiateur' }).first();
+    await shotBetween(page, from, to, '11-settings-annuaire.png');
+    await page.close();
+  });
+  await safe('11-settings-activity', async () => {
+    const page = await openSettingsTab(owner, "Journal d'activité");
+    await shot(page, '11-settings-activity.png');
+    await page.close();
   });
 
   // Récap caisse (élément ciblé)
@@ -212,15 +340,14 @@ console.log('• Espace propriétaire (atelier cycle)');
 await safe('06-reception-cycle', async () => {
   const ctx = await newContext(browser);
   await login(ctx, EMAILS.cycle);
-  const id = await firstId(ctx, '/vehicles', '/vehicles/');
-  if (!id) throw new Error('aucun véhicule cycle');
+  const id = await pickId(ctx, await garageIdOf(ctx), 'vehicles');
   await captureRoute(ctx, route('06-reception-cycle.png', `/vehicles/${id}/reception`));
   await ctx.close();
 });
 
 // --- Administration plateforme ---
 console.log('• Administration');
-{
+await safe('administration', async () => {
   const admin = await newContext(browser);
   await login(admin, EMAILS.admin);
   for (const r of [
@@ -249,7 +376,7 @@ console.log('• Administration');
     await page.close();
   });
   await admin.close();
-}
+});
 
 // --- Portail client ---
 console.log('• Portail client');
@@ -258,6 +385,7 @@ await safe('portail', async () => {
   await login(ctx, EMAILS.client);
   await captureRoute(ctx, route('09-portal-home.png', '/mon-espace'));
   await captureRoute(ctx, route('09-portal-documents.png', '/mon-espace/documents'));
+  await captureRoute(ctx, route('09-portal-vehicles.png', '/mon-espace/vehicules'));
   await ctx.close();
 });
 
@@ -269,8 +397,7 @@ console.log('• Mobile');
   await safe('13-mobile-dashboard', () => captureRoute(m, route('13-mobile-dashboard.png', '/dashboard')));
   await safe('13-mobile-appointments', () => captureRoute(m, route('13-mobile-appointments.png', '/appointments/list')));
   await safe('13-mobile-reception', async () => {
-    const id = await firstId(m, '/vehicles', '/vehicles/');
-    if (!id) throw new Error('aucun véhicule');
+    const id = await pickId(m, await garageIdOf(m), 'vehicles');
     await captureRoute(m, route('13-mobile-reception.png', `/vehicles/${id}/reception`));
   });
   await m.close();
@@ -280,6 +407,6 @@ await owner.close();
 await browser.close();
 
 console.log(`\n✨ Terminé — ${pass} capture(s), ${skip} ignorée(s).`);
-console.log('   Captures à faire à la main (interactions/PDF) : voir docs/captures/CAPTURES-A-REALISER.md');
+console.log('   Captures à faire à la main (interactions/PDF) : voir front/public-docs/captures/CAPTURES-A-REALISER.md');
 console.log('   → 03-accueil-rapide, 08-invoice-actions, 06-reception-moto, 10-garage-qr,');
 console.log('     07-or-pdf / 08-quote-pdf / 08-invoice-pdf, 02-first-connection, onboarding wizard.\n');

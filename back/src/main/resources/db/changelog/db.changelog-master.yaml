@@ -176,3 +176,12 @@ databaseChangeLog:
 
   - include:
       file: db/changelog/changes/069-quote-revision.yaml
+
+  - include:
+      file: db/changelog/changes/070-garage-directory-and-location.yaml
+
+  - include:
+      file: db/changelog/changes/071-garage-service-category.yaml
+
+  - include:
+      file: db/changelog/changes/072-widen-encrypted-bank-details.yaml

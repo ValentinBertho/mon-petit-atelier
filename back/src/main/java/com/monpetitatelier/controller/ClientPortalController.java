@@ -747,23 +747,23 @@ public class ClientPortalController {
         return getQuote(principal, id);
     }
 
-    // GET /client-portal/garages/search - Search for garages
+    // GET /client-portal/garages/search
+    // Seuls les ateliers qui ont accepté d'apparaître dans l'annuaire, actifs et qui prennent des
+    // rendez-vous en ligne. Avant, tous les ateliers actifs étaient listés sans leur accord.
     @GetMapping("/garages/search")
     public ResponseEntity<List<Map<String, Object>>> searchGarages(
             @RequestParam(required = false) String query,
             @RequestParam(required = false) String city,
             @RequestParam(required = false) String garageType) {
 
-        List<Garage> garages = garageRepository.findAll().stream()
-                .filter(g -> g.isActive())
-                .filter(g -> query == null || query.isEmpty() ||
-                        g.getName().toLowerCase().contains(query.toLowerCase()) ||
-                        (g.getCity() != null && g.getCity().toLowerCase().contains(query.toLowerCase())))
-                .filter(g -> city == null || city.isEmpty() ||
-                        (g.getCity() != null && g.getCity().equalsIgnoreCase(city)))
-                .filter(g -> garageType == null || garageType.isEmpty() ||
-                        g.getGarageType().name().equals(garageType))
-                .collect(Collectors.toList());
+        String pattern = query == null || query.isBlank()
+                ? "%"
+                : "%" + escapeLike(query.trim().toLowerCase(java.util.Locale.ROOT)) + "%";
+        String exactCity = city == null ? "" : city.trim().toLowerCase(java.util.Locale.ROOT);
+        com.monpetitatelier.entity.enums.GarageType type = parseGarageType(garageType);
+
+        List<Garage> garages = garageRepository.searchDirectory(
+                pattern, exactCity, type == null, type != null ? type : com.monpetitatelier.entity.enums.GarageType.AUTO);
 
         List<Map<String, Object>> result = garages.stream().map(g -> {
             Map<String, Object> map = new LinkedHashMap<>();
@@ -1464,5 +1464,20 @@ public class ClientPortalController {
                 String.format("Fiche créée par une réservation depuis le portail client — garage=%s",
                         garage.getId()));
         return saved;
+    }
+
+    private static String escapeLike(String value) {
+        return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+    }
+
+    private static com.monpetitatelier.entity.enums.GarageType parseGarageType(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        try {
+            return com.monpetitatelier.entity.enums.GarageType.valueOf(value.trim().toUpperCase(java.util.Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 }

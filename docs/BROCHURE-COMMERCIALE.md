@@ -1,8 +1,8 @@
 ---
 title: "Mon Petit Atelier"
-subtitle: "Le logiciel de gestion pour garages indépendants"
+subtitle: "Le logiciel de gestion pour ateliers indépendants : auto, moto, vélo"
 author: "Valentin BERTHO — valentin.bertho@gmail.com"
-date: "Avril 2026"
+date: "Novembre 2026"
 lang: fr
 ---
 
@@ -36,7 +36,7 @@ Vos clients réservent directement depuis votre page garage — de chez eux, le 
 
 - Lien de réservation à partager par SMS, email ou QR code
 - Calcul intelligent des créneaux selon la durée de chaque prestation
-- Confirmation automatique + rappel 24h avant le RDV
+- Réservation confirmée par un code envoyé par e-mail, rappels la veille et 2 h avant le RDV
 - Zéro double-réservation
 
 ![Page vitrine du garage et parcours de réservation](<CAPTURES PRODUIT/10-reservation-publique/garage-page.png>)
@@ -55,13 +55,13 @@ Vos clients réservent directement depuis votre page garage — de chez eux, le 
 
 ![Confirmation de réservation](<CAPTURES PRODUIT/10-reservation-publique/booking-step-confirmation.png>)
 
-*Le client reçoit une confirmation par email instantanément. Vous aussi.*
+*Le client reçoit une confirmation par e-mail, et vous une notification.*
 
 ---
 
 ### 2. Agenda & gestion des rendez-vous
 
-Tous vos RDV au même endroit. Vue liste ou vue planning. Filtres par statut (en attente, confirmé, terminé, annulé). Modification et création rapide depuis le back-office.
+Tous vos RDV au même endroit. Vue liste ou vue planning. Filtres par statut (en attente, confirmé, terminé, annulé, non présenté). Glisser-déposer sur la vue semaine pour déplacer un rendez-vous. Modification et création rapide depuis le back-office.
 
 - Messagerie intégrée par rendez-vous pour communiquer avec le client
 - Notifications automatiques à chaque changement de statut
@@ -81,6 +81,8 @@ Une fiche client complète : coordonnées, historique complet, notes internes, p
 - Recherche instantanée par nom, téléphone ou immatriculation
 - Toutes les interventions passées consultables en un clic
 - Rappels automatiques pour les révisions et contrôles techniques à venir
+- Clients professionnels : SIREN et n° de TVA repris sur les factures
+- **Carnet de santé** : les points relevés à l'inspection restent suivis d'une visite à l'autre jusqu'à ce qu'ils soient traités, avec l'historique du kilométrage
 
 ![Liste clients avec recherche](<CAPTURES PRODUIT/05-clients/clients-list.png>)
 
@@ -100,7 +102,8 @@ Une fiche client complète : coordonnées, historique complet, notes internes, p
 
 Créez un ordre de réparation depuis un RDV en un clic. Renseignez les lignes de prestation (main-d'œuvre + pièces), suivez l'avancement et générez un **rapport d'inspection PDF professionnel** à envoyer au client avec photos à l'appui.
 
-- Suivi de statut : Ouvert → En cours → Terminé
+- Suivi de statut : Brouillon → En cours → Pièces attendues → Terminé → Facturé
+- Pièce attendue : fournisseur et date de livraison prévue, retard signalé
 - Rapport d'inspection item par item (catégorie, état OK/Attention/Critique)
 - Photos jointes directement dans le rapport
 - Génération et envoi du PDF au client depuis la fiche OR
@@ -131,8 +134,10 @@ Du devis à la facture en quelques clics. Le client reçoit son devis par email 
 
 - Calcul automatique de la TVA (20 %, 10 %, 5,5 %…)
 - PDF aux normes françaises (SIRET, mentions légales, numérotation)
-- Suivi des statuts : Brouillon → Envoyé → Accepté / Refusé
-- Acompte sur facture avec solde restant calculé
+- Suivi des statuts : Brouillon → Envoyé → Accepté / Refusé, révision d'un devis refusé ou expiré
+- Acomptes, règlements en plusieurs fois, avoirs, relances d'impayés automatiques
+- **Factur-X** : chaque facture émise est prête pour la facture électronique obligatoire de 2027
+- Export comptable FEC
 
 ![Liste des devis](<CAPTURES PRODUIT/08-devis-facturation/quotes-list.png>)
 
@@ -148,7 +153,7 @@ Du devis à la facture en quelques clics. Le client reçoit son devis par email 
 
 ![Aperçu PDF d'une facture](<CAPTURES PRODUIT/08-devis-facturation/invoice-pdf.png>)
 
-*La facture est générée et envoyée automatiquement à la clôture de l'intervention.*
+*La facture se génère depuis l'OR terminé, en un clic, et part au client par e-mail.*
 
 ---
 
@@ -171,6 +176,8 @@ Chaque client a accès à son propre espace en ligne — **sans mot de passe à 
 
 Commencez chaque journée avec une vision claire : rendez-vous planifiés, ordres de réparation actifs, et indicateurs financiers en temps réel.
 
+La carte **« À traiter aujourd'hui »** liste ce qui ne doit pas attendre : pièce en retard, travaux terminés pas encore facturés, devis sans réponse, facture impayée, rendez-vous à confirmer. Le soir, le **récap caisse** totalise les encaissements du jour par mode de paiement.
+
 ![Vue journée — planning du jour](<CAPTURES PRODUIT/12-vue-journee/day-overview.png>)
 
 *Tous les RDV du jour et les OR en cours, sur une seule page.*
@@ -189,7 +196,7 @@ Paramétrez votre garage en autonomie totale : horaires d'ouverture, catalogue d
 
 ![Paramètres — automatisations](<CAPTURES PRODUIT/11-parametres/settings-automations.png>)
 
-*Relances entretien, rappels de RDV, envoi automatique de devis : tout se configure en quelques clics.*
+*Relances entretien, rappels de RDV, relances d'impayés : tout se configure en quelques clics.*
 
 ---
 
@@ -217,9 +224,9 @@ Vos données et celles de vos clients sont protégées et hébergées en Europe.
 |      | Sécurité                                     |
 | ---- | -------------------------------------------- |
 | 🔒   | Communications chiffrées HTTPS (TLS 256-bit) |
-| 🛡️  | Authentification sécurisée par JWT           |
+| 🛡️  | Compte verrouillé après 5 essais erronés     |
 | 🇪🇺 | Données hébergées en Europe                  |
-| 🔄   | Sauvegardes automatiques quotidiennes        |
+| 🔄   | Sauvegarde chiffrée chaque nuit              |
 
 |     | Conformité RGPD                             |
 | --- | ------------------------------------------- |
@@ -235,7 +242,7 @@ Vos données et celles de vos clients sont protégées et hébergées en Europe.
 
 **Étape 1 — Inscription (5 min)**
 
-Créez votre compte, renseignez les informations de votre garage (nom, SIRET, coordonnées, logo).
+Demandez l'ouverture de votre atelier en ligne. Une fois la demande validée, l'assistant de démarrage vous guide : informations de l'atelier (SIRET), prestations, horaires.
 
 **Étape 2 — Configuration (20 min)**
 
@@ -251,12 +258,12 @@ Partagez votre lien de réservation avec vos clients — par SMS, email, QR code
 
 **Email :** valentin.bertho@gmail.com
 
-**Site :** [monpetitatelier.vercel.app](https://monpetitatelier.vercel.app)
+**Site :** [www.monpetitatelier.app](https://www.monpetitatelier.app)
 
 ---
 
 **Mon Petit Atelier — Gagnez du temps. Simplifiez votre quotidien.**
 
-*Document de présentation — Avril 2026 — Phase bêta*
+*Document de présentation — Novembre 2026 — Phase bêta*
 
 </div>
