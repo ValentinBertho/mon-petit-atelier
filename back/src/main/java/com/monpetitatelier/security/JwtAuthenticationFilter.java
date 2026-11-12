@@ -1,5 +1,7 @@
 package com.monpetitatelier.security;
 
+import com.monpetitatelier.util.DemoSandbox;
+
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
@@ -126,12 +128,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 );
 
                 SecurityContextHolder.getContext().setAuthentication(authentication);
+                DemoSandbox.setActive(DemoSandbox.isSandboxEmail(email));
             }
         } catch (Exception ex) {
             log.error("Could not set user authentication in security context: {}", ex.getMessage());
         }
 
-        filterChain.doFilter(request, response);
+        try {
+            filterChain.doFilter(request, response);
+        } finally {
+            DemoSandbox.setActive(false);
+        }
     }
 
     private boolean isStillValidFor(UserDetails userDetails, String jwt) {

@@ -1,5 +1,6 @@
 package com.monpetitatelier.service;
 
+import com.monpetitatelier.util.DemoSandbox;
 import com.monpetitatelier.util.LogMask;
 import com.monpetitatelier.entity.Appointment;
 import com.monpetitatelier.entity.AutomationSettings;
@@ -53,7 +54,7 @@ public class SmsService {
 
     /** SMS de confirmation de RDV (prise en ligne ou confirmation par le garage). */
     public void sendAppointmentConfirmation(Appointment a) {
-        if (a == null || a.getGarage() == null || a.getClient() == null) return;
+        if (a == null || a.getGarage() == null || a.getClient() == null || a.getGarage().isDemo()) return;
         String phone = a.getClient().getPhone();
         if (phone == null || phone.isBlank()) return;
 
@@ -73,7 +74,7 @@ public class SmsService {
 
     /** SMS de rappel la veille du RDV (J-1). */
     public void sendAppointmentReminderJ1(Appointment a) {
-        if (a == null || a.getGarage() == null || a.getClient() == null) return;
+        if (a == null || a.getGarage() == null || a.getClient() == null || a.getGarage().isDemo()) return;
         String phone = a.getClient().getPhone();
         if (phone == null || phone.isBlank()) return;
 
@@ -90,7 +91,8 @@ public class SmsService {
 
     /** SMS "véhicule prêt" lorsqu'un ordre de réparation passe à "Terminé". */
     public void sendVehicleReady(RepairOrder order) {
-        if (order == null || order.getGarage() == null || order.getClient() == null) return;
+        if (order == null || order.getGarage() == null || order.getClient() == null
+                || order.getGarage().isDemo()) return;
         String phone = order.getClient().getPhone();
         if (phone == null || phone.isBlank()) return;
 
@@ -124,6 +126,10 @@ public class SmsService {
      * - Twilio retourne une erreur
      */
     public void sendSms(String toNumber, String message) {
+        if (DemoSandbox.isActive()) {
+            log.info("[SMS] Atelier d'essai — SMS simulé, rien n'est parti");
+            return;
+        }
         if (!smsEnabled) {
             log.info("[SMS] SMS désactivés (SMS_ENABLED=false) — non envoyé à {}", LogMask.phone(toNumber));
             return;

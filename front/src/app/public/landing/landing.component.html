@@ -43,6 +43,14 @@
             Voir la vidéo · 1 min 18
           </button>
         </div>
+        @if (demoAvailable) {
+          <p class="hero__demo">
+            <button type="button" class="hero__demo-link" (click)="startDemo()" [disabled]="demoLoading">
+              {{ demoLoading ? 'Préparation de votre atelier d\'essai…' : 'Essayer sans inscription' }}
+            </button>
+            <span>un atelier fictif rien qu'à vous, rempli et prêt, effacé au bout de 24 h</span>
+          </p>
+        }
         <p class="hero__reassurance">Gratuit pendant la bêta · Sans engagement · Rien à installer</p>
       </div>
 

@@ -45,19 +45,27 @@ public class EmailService {
             .connectTimeout(Duration.ofSeconds(5))
             .build();
     private final EmailQueueRepository emailQueueRepository;
+    private final DemoSandboxGuard demoSandboxGuard;
 
     public EmailService(
             @org.springframework.beans.factory.annotation.Autowired(required = false) JavaMailSender mailSender,
             MailProperties mailProperties,
             AppProperties appProperties,
             ObjectMapper objectMapper,
-            EmailQueueRepository emailQueueRepository
+            EmailQueueRepository emailQueueRepository,
+            DemoSandboxGuard demoSandboxGuard
     ) {
         this.mailSender = mailSender;
         this.mailProperties = mailProperties;
         this.appProperties = appProperties;
         this.objectMapper = objectMapper;
         this.emailQueueRepository = emailQueueRepository;
+        this.demoSandboxGuard = demoSandboxGuard;
+    }
+
+    /** Envoi venant d'un atelier d'essai ou vers une adresse qu'il a saisie : rien ne part. */
+    private boolean isDemoSandboxEmail(UUID garageId, String to) {
+        return demoSandboxGuard != null && demoSandboxGuard.shouldSimulateEmail(garageId, to);
     }
 
     /**
@@ -99,6 +107,15 @@ public class EmailService {
         // le placeholder du gabarit ne doit jamais partir tel quel ni finir dans la file.
         htmlContent = stripUnsubscribePlaceholder(htmlContent);
         EmailQueue queueEntry = createQueueEntry(garageId, to, subject, htmlContent);
+
+        if (isDemoSandboxEmail(garageId, to)) {
+            log.info("[EMAIL] Atelier d'essai — envoi simulé, rien n'est parti");
+            queueEntry.setErrorMessage("Envoi simulé (atelier d'essai)");
+            queueEntry.setStatus(EmailQueueStatus.SENT);
+            queueEntry.setSentAt(LocalDateTime.now());
+            emailQueueRepository.save(queueEntry);
+            return;
+        }
 
         if (!mailProperties.isEnabled()) {
             log.warn("[EMAIL] mail.enabled=false — email non envoyé (mode dev/test)");
@@ -1387,7 +1404,7 @@ public class EmailService {
     /** Envoi brut d'un email HTML (utilisé par le processeur de file d'attente).
      *  N'utilise PAS createQueueEntry pour éviter la création d'entrées dupliquées. */
     public void sendRawEmail(String to, String subject, String htmlBody) {
-        if (!mailProperties.isEnabled()) {
+        if (!mailProperties.isEnabled() || isDemoSandboxEmail(null, to)) {
             return;
         }
         String provider = mailProperties.getProvider() != null ? mailProperties.getProvider().toLowerCase() : "smtp";

@@ -10,6 +10,7 @@ import com.monpetitatelier.entity.enums.AppointmentStatus;
 import com.monpetitatelier.entity.enums.GarageModule;
 import com.monpetitatelier.entity.enums.UserRole;
 import com.monpetitatelier.entity.enums.WorkshopRequestStatus;
+import com.monpetitatelier.exception.BadRequestException;
 import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.ClientRepository;
 import com.monpetitatelier.repository.SlotReservationRepository;
@@ -84,6 +85,11 @@ public class PublicController {
     private Garage resolveBookableGarage(String slug) {
         Garage garage = resolveActiveGarage(slug);
         garageModuleService.requireModule(garage.getId(), GarageModule.BOOKING);
+        // Atelier d'essai : la réservation envoie un code par e-mail à l'adresse saisie, ce qui en
+        // ferait un relais d'e-mails vers n'importe qui.
+        if (garage.isDemo()) {
+            throw new BadRequestException("La réservation en ligne est désactivée sur un atelier d'essai.");
+        }
         return garage;
     }
 
@@ -114,7 +120,8 @@ public class PublicController {
     @GetMapping("/garages/{slug}")
     public ResponseEntity<GaragePublicResponse> getGaragePublicPage(@PathVariable String slug) {
         Garage garage = resolveActiveGarage(slug);
-        boolean bookingEnabled = garageModuleService.isModuleEnabled(garage.getId(), GarageModule.BOOKING);
+        boolean bookingEnabled = !garage.isDemo()
+                && garageModuleService.isModuleEnabled(garage.getId(), GarageModule.BOOKING);
 
         List<GarageServiceResponse> services = garage.getServices().stream()
                 .filter(GarageService::isActive)
@@ -468,7 +475,7 @@ public class PublicController {
     public ResponseEntity<Void> sendContactForm(@PathVariable String slug,
                                                 @RequestBody @Valid com.monpetitatelier.dto.request.ContactFormRequest request) {
         Garage garage = resolveActiveGarage(slug);
-        if (garage.getEmail() == null || garage.getEmail().isBlank()) {
+        if (garage.isDemo() || garage.getEmail() == null || garage.getEmail().isBlank()) {
             return ResponseEntity.ok().build();
         }
 

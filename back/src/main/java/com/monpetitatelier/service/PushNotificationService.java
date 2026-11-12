@@ -26,6 +26,7 @@ public class PushNotificationService {
 
     private final PushSubscriptionRepository pushSubscriptionRepository;
     private final UserRepository userRepository;
+    private final DemoSandboxGuard demoSandboxGuard;
 
     @Value("${app.push.vapid-public-key}")
     private String vapidPublicKey;
@@ -65,6 +66,7 @@ public class PushNotificationService {
     }
 
     public void sendToGarageStaff(UUID garageId, String title, String body) {
+        if (demoSandboxGuard.shouldSimulate(garageId)) return;
         List<PushSubscription> subscriptions = pushSubscriptionRepository.findByGarageId(garageId);
         if (subscriptions.isEmpty()) return;
 

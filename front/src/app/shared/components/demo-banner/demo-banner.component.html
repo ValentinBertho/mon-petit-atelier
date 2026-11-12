@@ -1,0 +1,12 @@
+@if (isDemo) {
+  <div class="demo-banner" role="status">
+    <span class="demo-text">
+      <strong>Atelier d'essai.</strong>
+      Aucun e-mail ni SMS n'est envoyé pour de vrai.
+      @if (expiresLabel) {
+        <span class="demo-expiry">Effacé {{ expiresLabel }}.</span>
+      }
+    </span>
+    <button class="demo-cta" type="button" (click)="createRealWorkshop()">Créer mon vrai atelier</button>
+  </div>
+}

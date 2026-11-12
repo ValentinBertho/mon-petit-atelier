@@ -127,6 +127,11 @@ public class AuthService {
 
         // Check if new email is different and not already in use
         if (newEmail != null && !newEmail.equals(email)) {
+            // Un compte d'essai garde son adresse fictive : c'est elle qui coupe les envois.
+            if (com.monpetitatelier.util.DemoSandbox.isSandboxEmail(email)) {
+                throw new com.monpetitatelier.exception.BadRequestException(
+                        "L'adresse d'un compte d'essai ne peut pas être modifiée.");
+            }
             if (userRepository.existsByEmail(newEmail)) {
                 throw new ConflictException("Email already in use: " + newEmail);
             }

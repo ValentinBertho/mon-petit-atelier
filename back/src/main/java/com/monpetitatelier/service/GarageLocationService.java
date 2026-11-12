@@ -46,7 +46,7 @@ public class GarageLocationService {
             return false;
         }
         Garage garage = garageRepository.findById(garageId).orElse(null);
-        if (garage == null) {
+        if (garage == null || garage.isDemo()) {
             return false;
         }
 

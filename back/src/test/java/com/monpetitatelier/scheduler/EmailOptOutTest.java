@@ -239,7 +239,7 @@ class EmailOptOutTest {
     class CanEmailClient {
 
         private final EmailService realEmailService =
-                new EmailService(null, null, null, null, null);
+                new EmailService(null, null, null, null, null, null);
 
         @Test
         @DisplayName("Un client inscrit avec une adresse est joignable")

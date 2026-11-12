@@ -31,6 +31,7 @@ public interface GarageRepository extends JpaRepository<Garage, UUID> {
     @Query("""
             SELECT g.id FROM Garage g
             WHERE g.latitude IS NULL
+              AND g.demo = false
               AND (g.city IS NOT NULL OR g.zipCode IS NOT NULL)
               AND (g.geocodedAt IS NULL OR g.geocodedAt < :triedBefore)
             ORDER BY g.geocodedAt ASC NULLS FIRST, g.createdAt ASC
@@ -45,6 +46,7 @@ public interface GarageRepository extends JpaRepository<Garage, UUID> {
     @Query("""
             SELECT g FROM Garage g
             WHERE g.active = true
+              AND g.demo = false
               AND g.directoryListed = true
               AND EXISTS (SELECT m FROM GarageModuleEntity m
                           WHERE m.garage = g
@@ -59,4 +61,9 @@ public interface GarageRepository extends JpaRepository<Garage, UUID> {
                                  @Param("city") String city,
                                  @Param("anyType") boolean anyType,
                                  @Param("garageType") GarageType garageType);
+
+    long countByDemoTrue();
+
+    @Query("SELECT g.id FROM Garage g WHERE g.demo = true AND g.demoExpiresAt < :now")
+    List<UUID> findExpiredDemoGarageIds(@Param("now") LocalDateTime now);
 }

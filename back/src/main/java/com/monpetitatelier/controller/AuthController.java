@@ -52,6 +52,8 @@ public class AuthController {
     private final GarageModuleService garageModuleService;
     private final com.monpetitatelier.service.ImpersonationService impersonationService;
     private final AdminMfaService adminMfaService;
+    private final com.monpetitatelier.service.DemoSandboxService demoSandboxService;
+    private final com.monpetitatelier.repository.GarageRepository garageRepository;
 
     /**
      * Public self-registration. The role is NEVER taken from the request body: this endpoint is
@@ -84,6 +86,31 @@ public class AuthController {
                 .build();
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    /** Le bouton « Essayer sans inscription » de la landing ne s'affiche que si la fonction est ouverte. */
+    @GetMapping("/demo")
+    public ResponseEntity<Map<String, Object>> demoStatus() {
+        return ResponseEntity.ok(Map.of("enabled", demoSandboxService.isEnabled()));
+    }
+
+    /**
+     * Crée un atelier d'essai (copie de l'atelier de démonstration) et y ouvre une session de
+     * gérant. 429 si la fonction est coupée ou qu'une limite est atteinte.
+     */
+    @PostMapping("/demo")
+    public ResponseEntity<?> startDemo(HttpServletRequest request, HttpServletResponse httpResponse) {
+        User owner;
+        try {
+            owner = demoSandboxService.create(com.monpetitatelier.security.RateLimitingFilter.resolveIp(request));
+        } catch (com.monpetitatelier.service.DemoSandboxService.UnavailableException e) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of("message", e.getMessage()));
+        }
+        Map<String, String> tokens = authService.issueTokens(UserPrincipal.create(owner));
+        auditLogService.log(owner.getGarage().getId(), owner.getId(), owner.getEmail(),
+                "AUTH:DEMO_SANDBOX_STARTED", "Garage", owner.getGarage().getId().toString(),
+                "Atelier d'essai ouvert depuis la landing");
+        return ResponseEntity.ok(openSession(owner, tokens, httpResponse));
     }
 
     @PostMapping("/login")
@@ -170,6 +197,7 @@ public class AuthController {
                 .garageId(user.getGarage() != null ? user.getGarage().getId() : null)
                 .clientId(resolveClientId(user))
                 .activeModules(resolveActiveModules(user))
+                .demoExpiresAt(resolveDemoExpiresAt(user))
                 .build();
     }
 
@@ -185,6 +213,7 @@ public class AuthController {
                 .garageId(user.getGarage() != null ? user.getGarage().getId() : null)
                 .clientId(resolveClientId(user))
                 .activeModules(resolveActiveModules(user))
+                .demoExpiresAt(resolveDemoExpiresAt(user))
                 .build();
 
         return ResponseEntity.ok(response);
@@ -478,6 +507,18 @@ public class AuthController {
                     .orElse(null);
         }
         return null;
+    }
+
+    /** Avec le fuseau du serveur, pour que le navigateur affiche la bonne heure. */
+    private java.time.OffsetDateTime resolveDemoExpiresAt(User user) {
+        if (user.getGarage() == null) {
+            return null;
+        }
+        return garageRepository.findById(user.getGarage().getId())
+                .filter(com.monpetitatelier.entity.Garage::isDemo)
+                .map(com.monpetitatelier.entity.Garage::getDemoExpiresAt)
+                .map(expiresAt -> expiresAt.atZone(java.time.ZoneId.systemDefault()).toOffsetDateTime())
+                .orElse(null);
     }
 
     private List<String> resolveActiveModules(User user) {

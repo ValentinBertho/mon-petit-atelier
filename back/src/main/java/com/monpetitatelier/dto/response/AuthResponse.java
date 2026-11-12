@@ -42,6 +42,9 @@ public class AuthResponse {
      */
     private String impersonatedBy;
 
+    /** Atelier d'essai : heure à laquelle il sera supprimé ({@code null} pour un vrai compte). */
+    private java.time.OffsetDateTime demoExpiresAt;
+
     /** Horodatage d'expiration du jeton d'usurpation (epoch ms), pour le compte à rebours du bandeau. */
     private Long impersonationExpiresAt;
 

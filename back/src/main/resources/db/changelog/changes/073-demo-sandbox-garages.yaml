@@ -1,0 +1,27 @@
+databaseChangeLog:
+  - changeSet:
+      id: 073-demo-sandbox-garages
+      author: claude
+      comment: >-
+        Ateliers d'essai en libre accès : chaque visiteur reçoit sa copie de l'atelier de
+        démonstration. demo = true coupe tout envoi réel depuis l'atelier ; demo_expires_at
+        donne l'heure à laquelle la tâche de nettoyage le supprime.
+      changes:
+        - addColumn:
+            tableName: garages
+            columns:
+              - column:
+                  name: demo
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: demo_expires_at
+                  type: TIMESTAMP
+        - createIndex:
+            tableName: garages
+            indexName: idx_garages_demo_expires_at
+            columns:
+              - column:
+                  name: demo_expires_at
