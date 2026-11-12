@@ -3,6 +3,7 @@ import { BehaviorSubject } from 'rxjs';
 
 export interface BookingState {
   garageSlug: string;
+  garageName: string;
   serviceId: string;
   serviceName: string;
   serviceDuration: number;
@@ -29,6 +30,7 @@ export interface BookingState {
 export class BookingStateService {
   private initialState: BookingState = {
     garageSlug: '',
+    garageName: '',
     serviceId: '',
     serviceName: '',
     serviceDuration: 0,

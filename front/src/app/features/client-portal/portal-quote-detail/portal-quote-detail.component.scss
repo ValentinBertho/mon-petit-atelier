@@ -367,7 +367,7 @@
   .cp-lines-mobile  { display: block; }
   .cp-lines-desktop { display: none; }
 
-  .cp-action-card,
+  // Le bloc « Votre réponse » reste visible : c'est l'action attendue du client
   .cp-qd-footer { display: none; }
 
   .cp-mobile-fab {

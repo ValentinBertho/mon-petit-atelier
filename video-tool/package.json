@@ -1,0 +1,6 @@
+{
+  "name": "mpa-video-tool",
+  "private": true,
+  "type": "module",
+  "scripts": { "record": "node record.mjs", "build": "node build.mjs" }
+}
