@@ -86,8 +86,10 @@
     position: relative;
     display: grid;
     grid-template-columns: 1fr;
-    gap: 56px;
+    gap: 40px;
     align-items: center;
+
+    @media (min-width: 900px) { gap: 56px; }
 
     @media (min-width: 900px) { grid-template-columns: 1fr 1fr; }
   }
@@ -151,138 +153,89 @@
   margin: 0;
 }
 
-// ── Dashboard mock ─────────────────────────────────────────────────────────────
+// ── Vidéo de présentation ─────────────────────────────────────────────────────
 
-.dashboard-mock {
-  background: var(--paper-2);
-  border: 1px solid var(--border);
+.hero__visual {
+  min-width: 0;
+  scroll-margin-top: 96px;
+}
+
+.video-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
   overflow: hidden;
-  font-size: 13px;
-}
-
-.mock__header {
   background: var(--paper-sunk);
-  border-bottom: 1px solid var(--border);
-  padding: 10px 16px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+
+  video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #000;
+  }
+
+  &--playing video { object-fit: contain; }
+
+  &__play {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 6%;
+    border: 0;
+    background: linear-gradient(to top, rgba(26, 18, 12, 0.28) 0%, transparent 40%);
+    cursor: pointer;
+    font: inherit;
+
+    &:hover .video-frame__play-pill,
+    &:focus-visible .video-frame__play-pill { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(232, 83, 26, 0.5); }
+
+    &:focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: -3px;
+    }
+  }
+
+  &__play-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: 10px 20px 10px 12px;
+    border-radius: var(--radius-full);
+    background: var(--primary);
+    color: #fff;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(232, 83, 26, 0.4);
+    transition: transform var(--duration-fast) var(--ease), box-shadow var(--duration-fast) var(--ease);
+
+    @media (max-width: 600px) {
+      padding: 6px 14px 6px 8px;
+      font-size: var(--text-xs);
+    }
+  }
+
+  &__play-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: 2px;
+  }
 }
 
-.mock__dots {
-  display: flex;
-  gap: 5px;
-}
-
-.mock__dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  display: block;
-}
-
-.mock__title {
-  font-size: 11px;
-  color: var(--ink-3);
-  font-weight: 600;
-  margin-left: 4px;
-}
-
-.mock__stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1px;
-  background: var(--border);
-  border-bottom: 1px solid var(--border);
-}
-
-.mock__stat {
-  background: var(--paper-2);
-  padding: 14px 12px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-
-  &--hl { background: var(--primary-wash); }
-}
-
-.mock__num {
-  font-size: 20px;
-  font-weight: 800;
-  color: var(--ink);
-  font-family: var(--font-display);
-}
-
-.mock__lbl {
-  font-size: 10px;
-  font-weight: 600;
+.video-caption {
+  margin: var(--sp-3) 0 0;
+  font-size: var(--text-sm);
   color: var(--ink-3);
   text-align: center;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.mock__events {
-  padding: 12px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.mock__event {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.mock__time {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--ink-3);
-  width: 36px;
-  flex-shrink: 0;
-  font-weight: 600;
-}
-
-.mock__label {
-  flex: 1;
-  font-size: 12px;
-  color: var(--ink);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mock__badge {
-  padding: 2px 8px;
-  border-radius: var(--radius-full);
-  font-size: 10px;
-  font-weight: 700;
-  flex-shrink: 0;
-
-  &--green  { background: var(--success-bg); color: var(--success-text); }
-  &--orange { background: var(--primary-light); color: var(--orange-ink); }
-  &--gray   { background: var(--paper-sunk); color: var(--ink-3); }
-}
-
-.mock__footer {
-  display: flex;
-  gap: var(--sp-4);
-  padding: 10px 16px;
-  border-top: 1px solid var(--border);
-  background: var(--paper-sunk);
-}
-
-.mock__footer-item {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 11px;
-  color: var(--success);
-  font-weight: 600;
 }
 
 // ── Trust band ─────────────────────────────────────────────────────────────────
@@ -414,6 +367,59 @@
     color: var(--ink-3);
     line-height: 1.6;
     margin: 0;
+  }
+}
+
+// ── Facture électronique ───────────────────────────────────────────────────────
+
+.einvoice {
+  padding: 56px 0;
+  background: var(--primary-wash);
+  border-top: 1px solid var(--primary-light);
+  border-bottom: 1px solid var(--primary-light);
+
+  &__inner {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-6);
+    max-width: 880px;
+
+    @media (max-width: 640px) {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--sp-4);
+    }
+  }
+
+  &__badge {
+    flex-shrink: 0;
+    width: 88px;
+    height: 88px;
+    border-radius: var(--radius-lg);
+    background: var(--primary);
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__text {
+    h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+      font-weight: 800;
+      color: var(--ink);
+      margin: 0 0 var(--sp-2) 0;
+      letter-spacing: -0.02em;
+    }
+    p {
+      margin: 0;
+      color: var(--ink-2);
+      line-height: 1.6;
+    }
   }
 }
 

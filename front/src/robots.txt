@@ -20,4 +20,4 @@ Disallow: /mon-espace
 Disallow: /api/
 
 # Sitemap
-Sitemap: https://monpetitelatelier.fr/sitemap.xml
+Sitemap: https://www.monpetitatelier.app/sitemap.xml
