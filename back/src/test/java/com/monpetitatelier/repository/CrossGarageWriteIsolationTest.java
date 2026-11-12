@@ -8,6 +8,7 @@ import com.monpetitatelier.entity.User;
 import com.monpetitatelier.entity.enums.DayOfWeekFlag;
 import com.monpetitatelier.entity.enums.UserRole;
 import com.monpetitatelier.exception.ResourceNotFoundException;
+import com.monpetitatelier.service.AuditLogService;
 import com.monpetitatelier.service.AvailabilityService;
 import com.monpetitatelier.service.ClosureDayService;
 import com.monpetitatelier.service.GarageManagementService;
@@ -16,6 +17,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 
 import java.math.BigDecimal;
@@ -46,6 +48,7 @@ class CrossGarageWriteIsolationTest {
     @Autowired private AvailabilityService availabilityService;
     @Autowired private ClosureDayService closureDayService;
     @Autowired private GarageManagementService garageManagementService;
+    @MockBean private AuditLogService auditLogService;
     @Autowired private AvailabilityRepository availabilityRepository;
     @Autowired private ClosureDayRepository closureDayRepository;
     @Autowired private UserRepository userRepository;

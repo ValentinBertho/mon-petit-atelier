@@ -52,6 +52,9 @@ public class GarageRequest {
     /** Option pour le paiement de la TVA d'après les débits. */
     private Boolean vatOnDebits;
 
+    /** Accord pour apparaître dans l'annuaire des ateliers. Absent : inchangé. */
+    private Boolean directoryListed;
+
     private String mediatorName;
 
     private String mediatorUrl;

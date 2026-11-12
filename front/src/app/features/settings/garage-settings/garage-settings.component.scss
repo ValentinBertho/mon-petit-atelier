@@ -518,3 +518,23 @@
   &.uploading { opacity: 0.6; cursor: wait; }
 }
 
+
+.location-status {
+  margin: -4px 0 12px;
+  font-size: 13px;
+  color: var(--ink-3);
+
+  &--warn {
+    color: #B45309;
+  }
+}
+
+.service-category {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--paper-2);
+  color: var(--ink-3);
+  font-size: 12px;
+}

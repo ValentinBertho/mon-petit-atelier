@@ -10,6 +10,7 @@ import { ToastService } from '../../../shared/components/toast/toast.service';
 import { FileUploadService } from '../../../core/services/file-upload.service';
 import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 import { Garage, GarageServiceModel, WorkshopCatalogItem } from '../../../core/models/garage.model';
+import { serviceCategoriesFor, serviceCategoryLabel } from '../../../core/models/service-categories';
 import { MechanicSettingsComponent } from '../mechanic-settings/mechanic-settings.component';
 import { AvailabilitySettingsComponent } from '../availability-settings/availability-settings.component';
 import { ClosureDaysComponent } from '../closure-days/closure-days.component';
@@ -106,7 +107,8 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
       // BIC/SWIFT : 8 ou 11 caractères alphanumériques.
       bic: ['', Validators.pattern(/^[A-Za-z0-9]{8}([A-Za-z0-9]{3})?$|^$/)],
       certifications: [''],
-      legalForm: ['']
+      legalForm: [''],
+      directoryListed: [false]
     });
 
     this.serviceForm = this.fb.group({
@@ -114,6 +116,7 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
       description: [''],
       durationMinutes: [60, [Validators.required, Validators.min(15)]],
       estimatedPrice: [0, Validators.min(0)],
+      category: [null as string | null],
       active: [true]
     });
 
@@ -129,6 +132,20 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
     this.loadGarage();
     this.loadServices();
     this.loadCatalog();
+  }
+
+  /** Catégories proposées selon le type d'activité choisi dans la fiche atelier. */
+  get serviceCategories() {
+    return serviceCategoriesFor(this.form.get('garageType')?.value);
+  }
+
+  categoryLabel(code: string | null | undefined): string {
+    return serviceCategoryLabel(code);
+  }
+
+  get locationStatus(): 'located' | 'not-found' | 'pending' {
+    if (this.garage?.located) return 'located';
+    return this.garage?.geocodedAt ? 'not-found' : 'pending';
   }
 
   get allowedTvaRates(): number[] {
@@ -308,6 +325,7 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
       description: '',
       durationMinutes: 60,
       estimatedPrice: 0,
+      category: null,
       active: true
     });
     this.showServiceForm = true;
@@ -315,7 +333,7 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
 
   editService(service: GarageServiceModel): void {
     this.editingServiceId = service.id;
-    this.serviceForm.patchValue(service);
+    this.serviceForm.patchValue({ ...service, category: service.category ?? null });
     this.showServiceForm = true;
   }
 

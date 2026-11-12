@@ -1,9 +1,15 @@
 package com.monpetitatelier.repository;
 
 import com.monpetitatelier.entity.Garage;
+import com.monpetitatelier.entity.enums.GarageType;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -17,4 +23,40 @@ public interface GarageRepository extends JpaRepository<Garage, UUID> {
     boolean existsBySlug(String slug);
 
     boolean existsBySiret(String siret);
+
+    /**
+     * Ateliers sans position à localiser : jamais tentés, ou dont la dernière tentative est plus
+     * ancienne que {@code triedBefore}. Seuls ceux qui ont au moins une ville ou un code postal.
+     */
+    @Query("""
+            SELECT g.id FROM Garage g
+            WHERE g.latitude IS NULL
+              AND (g.city IS NOT NULL OR g.zipCode IS NOT NULL)
+              AND (g.geocodedAt IS NULL OR g.geocodedAt < :triedBefore)
+            ORDER BY g.geocodedAt ASC NULLS FIRST, g.createdAt ASC
+            """)
+    List<UUID> findIdsToGeocode(@Param("triedBefore") LocalDateTime triedBefore, Pageable pageable);
+
+    /**
+     * Ateliers que le gérant a accepté de montrer dans l'annuaire, actifs et qui prennent des
+     * rendez-vous (module Agenda). {@code pattern} : motif LIKE en minuscules sur le nom ou la
+     * ville ({@code %} pour tout) ; {@code city} : ville exacte en minuscules, vide pour toutes.
+     */
+    @Query("""
+            SELECT g FROM Garage g
+            WHERE g.active = true
+              AND g.directoryListed = true
+              AND EXISTS (SELECT m FROM GarageModuleEntity m
+                          WHERE m.garage = g
+                            AND m.module = com.monpetitatelier.entity.enums.GarageModule.BOOKING
+                            AND m.enabled = true)
+              AND (LOWER(g.name) LIKE :pattern OR LOWER(COALESCE(g.city, '')) LIKE :pattern)
+              AND (:city = '' OR LOWER(g.city) = :city)
+              AND (:anyType = true OR g.garageType = :garageType)
+            ORDER BY g.name
+            """)
+    List<Garage> searchDirectory(@Param("pattern") String pattern,
+                                 @Param("city") String city,
+                                 @Param("anyType") boolean anyType,
+                                 @Param("garageType") GarageType garageType);
 }

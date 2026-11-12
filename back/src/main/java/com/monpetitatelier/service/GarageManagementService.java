@@ -2,15 +2,20 @@ package com.monpetitatelier.service;
 
 import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.GarageService;
+import com.monpetitatelier.event.GarageAddressChangedEvent;
 import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.repository.GarageServiceRepository;
+import com.monpetitatelier.util.AuditAction;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 @Service
@@ -19,6 +24,8 @@ public class GarageManagementService {
 
     private final GarageRepository garageRepository;
     private final GarageServiceRepository garageServiceRepository;
+    private final ApplicationEventPublisher eventPublisher;
+    private final AuditLogService auditLogService;
 
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final String ALPHA_NUMERIC = "abcdefghijklmnopqrstuvwxyz0123456789";
@@ -33,7 +40,9 @@ public class GarageManagementService {
         if (garage.getAllowedTvaRates() == null || garage.getAllowedTvaRates().isBlank()) {
             garage.setAllowedTvaRates("20.00,10.00,5.50,0.00");
         }
-        return garageRepository.save(garage);
+        Garage saved = garageRepository.save(garage);
+        eventPublisher.publishEvent(new GarageAddressChangedEvent(saved.getId()));
+        return saved;
     }
 
     public Garage getGarageById(UUID id) {
@@ -49,6 +58,7 @@ public class GarageManagementService {
     @Transactional
     public Garage updateGarage(UUID id, Garage updates) {
         Garage garage = getGarageById(id);
+        String previousAddress = addressKey(garage);
 
         if (updates.getName() != null) {
             garage.setName(updates.getName());
@@ -126,7 +136,39 @@ public class GarageManagementService {
             garage.setLegalForm(updates.getLegalForm());
         }
 
-        return garageRepository.save(garage);
+        boolean addressChanged = !Objects.equals(previousAddress, addressKey(garage));
+        if (addressChanged) {
+            // L'ancienne position ne correspond plus : elle est effacée plutôt que gardée fausse.
+            garage.setLatitude(null);
+            garage.setLongitude(null);
+            garage.setGeocodedAt(null);
+        }
+        Garage saved = garageRepository.save(garage);
+        if (addressChanged) {
+            eventPublisher.publishEvent(new GarageAddressChangedEvent(saved.getId()));
+        }
+        return saved;
+    }
+
+    /** Accord du gérant pour apparaître dans l'annuaire des ateliers, daté et journalisé. */
+    @Transactional
+    public Garage setDirectoryListed(UUID garageId, boolean listed) {
+        Garage garage = getGarageById(garageId);
+        if (garage.isDirectoryListed() == listed) {
+            return garage;
+        }
+        garage.setDirectoryListed(listed);
+        garage.setDirectoryListedAt(listed ? LocalDateTime.now() : null);
+        Garage saved = garageRepository.save(garage);
+        auditLogService.logCurrentUser(garageId,
+                listed ? AuditAction.GARAGE_DIRECTORY_LISTED : AuditAction.GARAGE_DIRECTORY_UNLISTED,
+                "GARAGE", garageId.toString(),
+                listed ? "Atelier visible dans l'annuaire" : "Atelier retiré de l'annuaire");
+        return saved;
+    }
+
+    private static String addressKey(Garage garage) {
+        return garage.getAddressLine1() + "|" + garage.getZipCode() + "|" + garage.getCity();
     }
 
     public List<GarageService> getGarageServices(UUID garageId) {
@@ -157,6 +199,8 @@ public class GarageManagementService {
         if (updates.getEstimatedPrice() != null) {
             service.setEstimatedPrice(updates.getEstimatedPrice());
         }
+        // Facultative : une valeur absente retire la catégorie (le formulaire envoie toujours le champ).
+        service.setCategory(updates.getCategory());
 
         return garageServiceRepository.save(service);
     }

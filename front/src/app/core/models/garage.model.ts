@@ -32,6 +32,13 @@ export interface Garage {
   legalForm?: string;
   onboardingCompleted: boolean;
   activeModules?: string[];
+  /** Accord du gérant pour apparaître dans l'annuaire des ateliers. */
+  directoryListed?: boolean;
+  directoryListedAt?: string | null;
+  /** Adresse localisée sur la carte. */
+  located?: boolean;
+  /** Dernière tentative de localisation : avec located = false, l'adresse est introuvable. */
+  geocodedAt?: string | null;
   createdAt: string;
 }
 
@@ -59,6 +66,8 @@ export interface GarageServiceModel {
   durationMinutes: number;
   estimatedPrice: number;
   active: boolean;
+  /** Catégorie commune (SERVICE_CATEGORIES), facultative. */
+  category?: string | null;
 }
 
 
