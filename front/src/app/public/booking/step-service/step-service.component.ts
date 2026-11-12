@@ -44,6 +44,7 @@ export class StepServiceComponent implements OnInit {
     this.garageService.getPublicGarage(this.slug).subscribe({
       next: (garage) => {
         this.garage = garage;
+        this.bookingState.update({ garageName: garage.name });
         this.loading = false;
       },
       error: () => {

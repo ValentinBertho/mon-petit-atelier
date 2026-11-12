@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.79.2 / frontend 1.79.2)
+### État actuel (novembre 2026 — v0.80.0 / frontend 1.80.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 072, le 047 est volontairement absent)
@@ -199,14 +199,20 @@ mon-petit-atelier/
 
 ### Dernières évolutions significatives
 
-- **Tuile « Factures impayées » alignée sur « À traiter » (v0.79.2 / frontend 1.79.2)** :
-  - CORRIGÉ : la tuile du tableau de bord ne comptait que les factures `OVERDUE` (passées en
-    retard par le traitement quotidien) et leur TTC entier. Une facture échue avec acompte
-    (`PARTIALLY_PAID`) ou échue depuis hier (`ISSUED`) n'y figurait pas : 0 € affiché alors que
-    « À traiter » listait 408,20 € dus. `InvoiceRepository.sumOverdue(garageId, today)` reprend
-    le périmètre d'`AttentionService` : factures (hors avoirs) `ISSUED`, `OVERDUE` ou
-    `PARTIALLY_PAID` dont l'échéance est passée, acompte déduit
-  - TESTS : `OverdueAmountTest` (1, H2). Aucune migration, aucune dépendance ajoutée
+- **Vidéo de présentation tournée et montée par script (v0.80.0 / frontend 1.80.0)** :
+  - OUTIL : dossier `video-tool/` (mode d'emploi dans son README). `record.mjs` joue 7 plans dans
+    Chromium sur l'atelier « Garage des Tilleuls » (réservation sur téléphone, tableau de bord,
+    agenda, inspection, devis signé par la cliente, facture, espace client) avec un curseur
+    visible ; `build.mjs` monte ≈ 80 s en 1080p (cadres navigateur / téléphone, textes, cartons,
+    fondus, musique facultative). Captures CDP en boucle plutôt que le screencast, qui ne rend
+    pas le `deviceScaleFactor`. Aucune dépendance ajoutée (Playwright et ffmpeg de l'environnement)
+  - FIX : l'en-tête du tunnel de réservation affichait le **slug** de l'atelier
+    (« garage-des-tilleuls ») à partir de l'étape 2 : nom mémorisé dans `BookingState.garageName`
+  - FIX : en mode flashcard de l'inspection sur téléphone, la barre de navigation du bas
+    (z-index 300) recouvrait « Suivant » : un point orange ou rouge bloquait la suite. Overlay à 400
+  - FIX : sur téléphone, le bloc « Votre réponse » (Accepter et signer / Refuser) d'un devis de
+    l'espace client était masqué ; l'action n'était accessible que par le bouton flottant
+    « télécharger ». Il reste visible
 
 - **Sentry front, hébergeur dans les pages légales, sauvegardes plus parlantes (v0.79.1 / frontend 1.79.1)** :
   - SENTRY : DSN du projet front renseigné dans `environment.prod.ts` (organisation hébergée en

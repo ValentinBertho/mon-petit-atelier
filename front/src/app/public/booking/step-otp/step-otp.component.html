@@ -4,7 +4,7 @@
   <header class="booking-header">
     <div class="booking-header-inner">
       <div class="booking-brand">
-        <h1 class="garage-name">{{ bookingState.state.garageSlug }}</h1>
+        <h1 class="garage-name">{{ bookingState.state.garageName || bookingState.state.garageSlug }}</h1>
         <span class="booking-tag">Prise de rendez-vous</span>
       </div>
       <nav class="booking-progress" aria-label="Étapes de réservation">
