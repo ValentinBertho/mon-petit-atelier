@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.81.0 / frontend 1.81.0)
+### État actuel (novembre 2026 — v0.81.1 / frontend 1.81.1)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 072, le 047 est volontairement absent)
@@ -199,8 +199,13 @@ mon-petit-atelier/
 
 ### Dernières évolutions significatives
 
+- **Vidéo de présentation v2 (v0.81.1 / frontend 1.81.1)** : plans retournés sur la base de
+  démonstration corrigée (la tuile « Factures impayées » affichait 0 € dans la v1), 78 s au lieu
+  de 82. `front/src/media/presentation.mp4` remplacé (faststart), durée annoncée sur la landing
+  passée à « 1 min 18 ». Affiche inchangée (premier plan identique)
+
 - **Landing page refaite autour de la vidéo de présentation (v0.81.0 / frontend 1.81.0)** :
-  - LANDING : la vidéo (82 s, sans son) remplace le faux tableau de bord du haut de page. Lecture
+  - LANDING : la vidéo (78 s depuis la v0.81.1, sans son) remplace le faux tableau de bord du haut de page. Lecture
     au clic seulement (`preload="none"`), affiche tirée du premier plan, bouton « Voir la vidéo »
     dans le hero et lien « Vidéo » dans le menu. Lien direct à partager :
     `monpetitatelier.app/#video` (défilement géré par le composant). Textes alignés sur l'outil
