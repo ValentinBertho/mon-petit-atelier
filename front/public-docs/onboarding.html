@@ -646,7 +646,7 @@
 
   <!-- ═════════════════════ SIDEBAR ═════════════════════ -->
   <aside class="sidebar">
-    <a href="index.html" class="brand sidebar-brand">
+    <a href="presentation.html" class="brand sidebar-brand">
       <div class="brand-mark">m</div>
       <div>
         <div class="brand-name">Mon Petit <span class="ital">Atelier</span></div>
@@ -728,7 +728,7 @@
     </nav>
 
     <div class="sidebar-foot">
-      Édition 0.13.0 · Avril 2026<br>
+      Édition n° 14 · Novembre 2026<br>
       <a href="mailto:valentin.bertho@gmail.com">valentin.bertho@gmail.com</a>
     </div>
   </aside>
@@ -741,7 +741,7 @@
       <div class="doc-header-meta">
         <div class="meta-left">
           <span>Carnet <b>II / III</b></span>
-          <span>Édition <b>n° 13</b></span>
+          <span>Édition <b>n° 14</b></span>
         </div>
         <span>Mise en service · 30 min</span>
       </div>
@@ -835,12 +835,12 @@
         </div>
 
         <h3><span class="lead-num">0.1</span> Créer votre compte</h3>
-        <p>Tout commence sur la page <strong>Inscription</strong> : renseignez les informations de votre atelier et acceptez les CGU. Vous recevez ensuite un email d'activation.</p>
+        <p>Tout commence sur la page <strong>Inscription</strong> : renseignez les informations de votre atelier et acceptez les CGU et l'accord de traitement des données. Votre demande est vérifiée par notre équipe&nbsp;; une fois validée, vous recevez un e-mail pour choisir votre mot de passe.</p>
         <figure>
           <div class="window">
             <div class="window-bar">
               <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-              <span class="addr">app.monpetitatelier.fr/inscription</span>
+              <span class="addr">www.monpetitatelier.app/inscription</span>
             </div>
             <div class="window-body">
               <img src="captures/00-inscription.png" alt="Formulaire d'inscription professionnel" loading="lazy">
@@ -876,7 +876,7 @@
           <div class="window">
             <div class="window-bar">
               <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-              <span class="addr">app.monpetitatelier.fr/login</span>
+              <span class="addr">www.monpetitatelier.app/login</span>
             </div>
             <div class="window-body">
               <img src="captures/02-login.png" alt="Page de connexion Mon Petit Atelier" loading="lazy">
@@ -893,12 +893,22 @@
           <div class="callout-mark">✦</div>
           <div class="callout-body">
             <strong>Bon réflexe</strong>
-            <p>Modifiez votre mot de passe dès la première connexion, via les paramètres de votre profil.</p>
+            <p>Choisissez un mot de passe que vous n'utilisez nulle part ailleurs. Après 5 essais erronés, le compte se verrouille 15 minutes. En cas d'oubli, le lien <strong>Mot de passe oublié</strong> vous en fait choisir un nouveau.</p>
           </div>
         </div>
 
-        <h3><span class="lead-num">1.1</span> Découvrir l'interface principale</h3>
-        <p>Après connexion, vous arrivez sur le tableau de bord. C'est votre point de départ pour piloter votre activité.</p>
+        <h3><span class="lead-num">1.1</span> L'assistant de démarrage</h3>
+        <p>À votre première connexion, un assistant en quatre étapes vous accueille&nbsp;: <strong>informations de l'atelier</strong> (dont le SIRET), <strong>prestations</strong>, <strong>horaires</strong> et <strong>lien public</strong> de réservation. Le SIRET et les horaires sont indispensables&nbsp;: sans SIRET, aucune facture ne peut être émise, et sans horaires, votre page de réservation n'affiche aucun créneau. Les chapitres suivants détaillent chaque réglage, que vous pourrez reprendre à tout moment dans les Paramètres.</p>
+        <figure>
+          <div class="window">
+            <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/onboarding</span></div>
+            <div class="window-body"><img src="captures/00-onboarding-wizard-1.png" alt="Assistant de démarrage" loading="lazy"></div>
+          </div>
+          <figcaption><span class="fig-num">Fig. 01b</span><span class="fig-text">L'assistant de démarrage.</span><span class="fig-loc">/onboarding</span></figcaption>
+        </figure>
+
+        <h3><span class="lead-num">1.2</span> Découvrir l'interface principale</h3>
+        <p>Ensuite, vous arrivez sur le tableau de bord. C'est votre point de départ pour piloter votre activité.</p>
 
         <figure>
           <div class="window">
@@ -918,9 +928,10 @@
         </figure>
 
         <ul>
-          <li><strong>Sidebar gauche</strong> - navigation vers toutes les sections.</li>
-          <li><strong>KPIs en haut</strong> - RDV du jour, OR en cours, devis en attente, règlement.</li>
-          <li><strong>Prochains RDV &amp; actions rapides</strong> - ce qu'il y a à traiter, accessible en un clic.</li>
+          <li><strong>Menu à gauche</strong> — navigation vers toutes les sections (repliable sur ordinateur).</li>
+          <li><strong>À traiter aujourd'hui</strong> — pièces en retard, travaux à facturer, devis sans réponse, impayés, RDV à confirmer.</li>
+          <li><strong>Indicateurs</strong> — RDV du jour, OR en cours, devis en attente, règlements attendus.</li>
+          <li><strong>Prochains RDV &amp; actions rapides</strong> — accessibles en un clic.</li>
         </ul>
       </section>
 
@@ -943,28 +954,28 @@
             <div class="step-mark"><span class="n">I</span><span class="lab">Étape</span></div>
             <div class="step-body">
               <h4>Aller dans Paramètres</h4>
-              <p>Cliquez sur l'icône <strong>⚙ Paramètres</strong> en bas de la sidebar gauche.</p>
+              <p>Cliquez sur <strong>Paramètres</strong> en bas du menu de gauche.</p>
             </div>
           </div>
           <div class="step">
             <div class="step-mark"><span class="n">II</span><span class="lab">Étape</span></div>
             <div class="step-body">
-              <h4>Ouvrir « Mon Garage »</h4>
-              <p>Sélectionnez la section <strong>Mon Garage</strong> dans le menu des paramètres.</p>
+              <h4>Ouvrir « Informations »</h4>
+              <p>C'est la première section du menu des paramètres.</p>
             </div>
           </div>
           <div class="step">
             <div class="step-mark"><span class="n">III</span><span class="lab">Étape</span></div>
             <div class="step-body">
               <h4>Renseigner les informations</h4>
-              <p>Nom du garage, adresse complète, téléphone, email de contact et SIRET.</p>
+              <p>Nom du garage, adresse complète, téléphone, email de contact. Puis les <strong>mentions légales</strong>&nbsp;: SIRET, forme juridique, n° de TVA (ou franchise en base de TVA), et le <strong>médiateur de la consommation</strong>, obligatoire sur les factures. Ajoutez votre IBAN si vous voulez qu'il figure sur vos factures.</p>
             </div>
           </div>
           <div class="step">
             <div class="step-mark"><span class="n">IV</span><span class="lab">Étape</span></div>
             <div class="step-body">
               <h4>Téléverser votre logo</h4>
-              <p>Format PNG ou JPG, 5 Mo max. Il s'imprimera en tête de tous vos PDFs.</p>
+              <p>Une image de 5 Mo maximum. Elle s'imprimera en tête de tous vos PDF.</p>
             </div>
           </div>
           <div class="step">
@@ -980,7 +991,7 @@
           <div class="window">
             <div class="window-bar">
               <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-              <span class="addr">/parametres/garage</span>
+              <span class="addr">/settings/garage</span>
             </div>
             <div class="window-body">
               <img src="captures/11-settings-garage.png" alt="Paramètres du garage" loading="lazy">
@@ -988,8 +999,8 @@
           </div>
           <figcaption>
             <span class="fig-num">Fig. 03</span>
-            <span class="fig-text">Paramètres › Mon Garage — la fiche d'identité de votre établissement.</span>
-            <span class="fig-loc">/parametres/garage</span>
+            <span class="fig-text">Paramètres › Informations — la fiche d'identité de votre établissement.</span>
+            <span class="fig-loc">/settings/garage</span>
           </figcaption>
         </figure>
 
@@ -1000,6 +1011,9 @@
             <p>Ces informations apparaissent sur les <strong>documents légaux</strong> (devis, factures). Vérifiez deux fois avant d'envoyer le premier devis à un client. Le SIRET, surtout.</p>
           </div>
         </div>
+
+        <h3><span class="lead-num">2.1</span> Apparaître dans l'annuaire (facultatif)</h3>
+        <p>Plus bas dans la même page, la case <strong>« Apparaître dans l'annuaire Mon Petit Atelier »</strong> est décochée par défaut. Cochée, elle permet aux clients qui ont déjà un espace Mon Petit Atelier de vous trouver et de réserver chez vous. Vous pouvez la décocher à tout moment.</p>
       </section>
 
       <!-- ═══ 03 HORAIRES ═══ -->
@@ -1019,7 +1033,7 @@
           <div class="window">
             <div class="window-bar">
               <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-              <span class="addr">/parametres/horaires</span>
+              <span class="addr">/settings/availabilities</span>
             </div>
             <div class="window-body">
               <img src="captures/11-settings-hours.png" alt="Configuration des horaires" loading="lazy">
@@ -1028,7 +1042,7 @@
           <figcaption>
             <span class="fig-num">Fig. 04</span>
             <span class="fig-text">Paramètres › Disponibilités — vos horaires, jour par jour.</span>
-            <span class="fig-loc">/parametres/horaires</span>
+            <span class="fig-loc">/settings/availabilities</span>
           </figcaption>
         </figure>
 
@@ -1039,12 +1053,12 @@
           <div class="callout-mark">✦</div>
           <div class="callout-body">
             <strong>Astuce</strong>
-            <p>Vous pouvez ménager une vraie pause déjeuner en définissant deux plages par jour. Vos créneaux de RDV s'adapteront automatiquement.</p>
+            <p>Vous pouvez ménager une vraie pause déjeuner en définissant deux plages par jour. Vos créneaux de RDV s'adapteront automatiquement. Le champ <strong>Simultanés</strong> indique combien de rendez-vous vous acceptez à la même heure (nombre de ponts ou de mécaniciens).</p>
           </div>
         </div>
 
         <h3><span class="lead-num">3.2</span> Ajouter les jours de fermeture</h3>
-        <p>Allez dans <strong>Paramètres › Jours de fermeture</strong> pour bloquer des dates spécifiques&nbsp;: congés, jours fériés, ponts, fermeture exceptionnelle…</p>
+        <p>Allez dans <strong>Paramètres › Fermetures</strong> pour bloquer des dates spécifiques&nbsp;: congés, jours fériés, ponts, fermeture exceptionnelle…</p>
       </section>
 
       <!-- ═══ 04 CATALOGUE ═══ -->
@@ -1064,7 +1078,7 @@
           <div class="window">
             <div class="window-bar">
               <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-              <span class="addr">/parametres/services</span>
+              <span class="addr">/settings/garage</span>
             </div>
             <div class="window-body">
               <img src="captures/11-settings-services.png" alt="Liste des services" loading="lazy">
@@ -1073,7 +1087,7 @@
           <figcaption>
             <span class="fig-num">Fig. 05</span>
             <span class="fig-text">Paramètres › Services — vos prestations affichées à la réservation.</span>
-            <span class="fig-loc">/parametres/services</span>
+            <span class="fig-loc">Paramètres › Services</span>
           </figcaption>
         </figure>
 
@@ -1084,6 +1098,7 @@
           <li><strong>Description</strong> — ce qui est inclus, en clair pour le client.</li>
           <li><strong>Durée estimée</strong> — sert à calculer la disponibilité.</li>
           <li><strong>Tarif indicatif</strong> — affiché sur la page publique.</li>
+          <li><strong>Catégorie</strong> (facultative) — vidange, freinage, pneus… selon votre type d'activité.</li>
         </ul>
 
         <div class="callout tip">
@@ -1112,7 +1127,7 @@
         <h3><span class="lead-num">5.1</span> Rôles disponibles</h3>
         <ul>
           <li><strong>Propriétaire</strong> (GARAGE_OWNER) — accès complet à toute l'application.</li>
-          <li><strong>Mécanicien</strong> (MECHANIC) — accès à son planning et à ses OR assignés.</li>
+          <li><strong>Mécanicien</strong> (MECHANIC) — agenda, OR, rapports d'inspection, PV de réception, clients et véhicules. Il ne voit aucun montant&nbsp;: ni factures, ni chiffre d'affaires, ni paramètres.</li>
         </ul>
 
         <h3><span class="lead-num">5.2</span> Inviter un mécanicien</h3>
@@ -1182,7 +1197,7 @@
           <div class="window">
             <div class="window-bar">
               <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-              <span class="addr">/rendez-vous/nouveau</span>
+              <span class="addr">/appointments/new</span>
             </div>
             <div class="window-body">
               <img src="captures/04-appointments-form.png" alt="Formulaire de RDV" loading="lazy">
@@ -1191,7 +1206,7 @@
           <figcaption>
             <span class="fig-num">Fig. 07</span>
             <span class="fig-text">Formulaire de création d'un rendez-vous.</span>
-            <span class="fig-loc">/rendez-vous/nouveau</span>
+            <span class="fig-loc">/appointments/new</span>
           </figcaption>
         </figure>
 
@@ -1201,7 +1216,7 @@
           <div class="window">
             <div class="window-bar">
               <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-              <span class="addr">/planning</span>
+              <span class="addr">/appointments</span>
             </div>
             <div class="window-body">
               <img src="captures/04-appointments-planning.png" alt="Vue planning" loading="lazy">
@@ -1210,7 +1225,7 @@
           <figcaption>
             <span class="fig-num">Fig. 08</span>
             <span class="fig-text">Vue planning — tous vos RDV en un coup d'œil.</span>
-            <span class="fig-loc">/planning</span>
+            <span class="fig-loc">/appointments</span>
           </figcaption>
         </figure>
       </section>
@@ -1232,7 +1247,7 @@
           <div class="window">
             <div class="window-bar">
               <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-              <span class="addr">monpetitatelier.fr/votre-garage</span>
+              <span class="addr">www.monpetitatelier.app/garage/votre-atelier</span>
             </div>
             <div class="window-body">
               <img src="captures/10-garage-page.png" alt="Page publique du garage" loading="lazy">
@@ -1241,7 +1256,7 @@
           <figcaption>
             <span class="fig-num">Fig. 09</span>
             <span class="fig-text">Votre page publique — ce que voient vos clients.</span>
-            <span class="fig-loc">votre-garage</span>
+            <span class="fig-loc">/garage/votre-atelier</span>
           </figcaption>
         </figure>
 
@@ -1265,7 +1280,7 @@
             <div class="window">
               <div class="window-bar">
                 <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-                <span class="addr">/réserver/service</span>
+                <span class="addr">/garage/votre-atelier/book</span>
               </div>
               <div class="window-body">
                 <img src="captures/10-booking-service.png" alt="Choix du service" loading="lazy">
@@ -1281,7 +1296,7 @@
             <div class="window">
               <div class="window-bar">
                 <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-                <span class="addr">/réserver/créneau</span>
+                <span class="addr">/garage/votre-atelier/book/slot</span>
               </div>
               <div class="window-body">
                 <img src="captures/10-booking-slot.png" alt="Choix du créneau" loading="lazy">
@@ -1299,7 +1314,7 @@
           <div class="callout-mark">i</div>
           <div class="callout-body">
             <strong>Vous êtes prévenu en temps réel</strong>
-            <p>Dès qu'un client réserve, vous recevez un email + une notification push. Le rendez-vous apparaît immédiatement en statut <strong>« en attente »</strong> dans votre planning, prêt à être confirmé.</p>
+            <p>Le client choisit sa prestation, son créneau, son véhicule, puis confirme avec un code reçu par e-mail. Vous recevez aussitôt une notification (et une notification push si vous les avez autorisées). Le rendez-vous apparaît en statut <strong>« en attente »</strong> dans votre planning, prêt à être confirmé.</p>
           </div>
         </div>
       </section>

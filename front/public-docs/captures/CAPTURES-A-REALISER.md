@@ -1,5 +1,11 @@
 # Captures à réaliser — checklist par document
 
+> Novembre 2026 : la plupart des captures sont régénérées par `captures-tool/` (voir son README)
+> sur l'atelier de démonstration « Garage des Tilleuls ». Restent à faire à la main : modales
+> (accueil rapide, paiement), exports PDF, QR code, première connexion et assistant de démarrage.
+> Nouvelles captures automatiques : `03-a-traiter.png`, `05-client-pro.png`,
+> `06-vehicle-health.png`, `09-portal-vehicles.png`, `11-settings-annuaire.png`.
+
 Convention : déposer les PNG dans `front/public-docs/captures/` avec **exactement** le nom indiqué.
 Desktop = ~1440 px, thème clair, données fictives anonymisées (pas de vrais clients/IBAN).
 Mobile = ~390 px. PDF = 1ʳᵉ page exportée en PNG.

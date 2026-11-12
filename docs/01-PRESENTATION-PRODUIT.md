@@ -1,179 +1,114 @@
 # Mon Petit Atelier - Présentation Produit
 
+> État au 12 novembre 2026 — backend v0.79.0 · frontend v1.79.0 · bêta
+
 ## Vue d'ensemble
 
-**Mon Petit Atelier** est une plateforme SaaS professionnelle de gestion complète pour garages automobiles et ateliers de réparation cycle. 
+**Mon Petit Atelier** est une application en ligne de gestion pour ateliers indépendants : garages automobiles, ateliers moto et ateliers vélo.
 
-Notre solution permet aux professionnels de l'automobile de digitaliser l'ensemble de leurs opérations, de la prise de rendez-vous en ligne jusqu'à la facturation, tout en offrant une expérience client moderne et transparente.
+Elle remplace l'agenda papier, le tableur de factures et les documents éparpillés par un outil unique, accessible depuis un ordinateur, une tablette ou un téléphone, sans rien à installer. Elle couvre tout le parcours d'une intervention, de la réservation en ligne à la facture acquittée, et donne au client final un espace pour suivre ses rendez-vous, ses devis et ses factures.
+
+Production : <https://www.monpetitatelier.app>
 
 ## Problématiques résolues
 
-### Pour les garages :
+### Pour les ateliers
 
-- **Gestion manuelle chronophage** : Calendriers papier, appels téléphoniques constants, organisation complexe
-- **Perte de clientèle** : Difficulté pour les clients de prendre rendez-vous en dehors des heures d'ouverture
-- **Suivi administratif complexe** : Gestion des devis, ordres de réparation, factures dispersés
-- **Communication inefficace** : Échanges par téléphone, manque de traçabilité
-- ### Pour les clients :
+- **Gestion manuelle chronophage** : agenda papier, téléphone qui sonne pour chaque rendez-vous, documents faits à la main
+- **Clients perdus** : impossible de réserver en dehors des heures d'ouverture
+- **Suivi administratif éclaté** : devis, ordres de réparation et factures dans des outils différents
+- **Impayés et oublis** : pas de relance automatique, pas de rappel de contrôle technique ou de révision
+- **Réforme de la facture électronique** (septembre 2027) : des factures à produire dans un format structuré
 
-- **Prise de rendez-vous laborieuse** : Obligation d'appeler pendant les heures ouvrées
-- **Manque de transparence** : Difficulté à suivre l'avancement des réparations
-- **Documents dispersés** : Devis et factures perdus, historique difficile à retrouver
-- **Communication limitée** : Pas de canal direct avec le garage
+### Pour les clients de l'atelier
 
-## Solution apportée
+- **Réservation laborieuse** : obligation d'appeler pendant les heures ouvrées
+- **Manque de transparence** : difficile de suivre l'avancement d'une réparation
+- **Documents perdus** : devis et factures introuvables au retour
 
-Mon Petit Atelier est une **plateforme tout-en-un** qui centralise :
+## Ce que fait l'application
 
-### 🗓️ Prise de rendez-vous intelligente
+### 🗓️ Rendez-vous
 
-- Système de réservation en ligne 24/7 avec calcul automatique des créneaux disponibles
-- Gestion des disponibilités par atelier et par mécanicien
-- Prise en compte des jours de fermeture et des congés
-- Évite les doubles réservations grâce à la synchronisation temps réel
+- Réservation en ligne 24 h/24 par lien ou QR code, confirmée par un code envoyé par e-mail
+- Créneaux calculés selon les horaires, les fermetures, la durée de la prestation et le nombre de rendez-vous simultanés acceptés
+- Agenda semaine avec glisser-déposer, vue liste, vue journée
+- Rappels automatiques la veille et 2 h avant (e-mail, SMS en option)
+- Suivi des clients non présentés, distinct des annulations
 
-### 👥 Gestion clients complète
+### 👥 Clients et véhicules
 
-- Base de données clients centralisée avec historique complet
-- Fiche client détaillée avec informations de contact et préférences
-- Historique des véhicules et interventions
-- Recherche rapide par nom, téléphone ou email
+- Fiche client complète, recherche instantanée, notes internes
+- Clients professionnels : raison sociale, SIREN et n° de TVA repris sur les factures
+- Fiche véhicule avec timeline des OR, rendez-vous et factures, échéances CT et révision
+- **Carnet de santé** : les points relevés aux inspections sont suivis d'une visite à l'autre jusqu'à leur résolution, avec l'historique de kilométrage
+- PV de réception à l'entrée et à la sortie, avec checklist adaptée à l'auto, la moto ou le vélo
 
-### 🚗 Parc automobile
+### 📋 Devis, ordres de réparation, factures
 
-- Gestion des véhicules clients avec toutes les spécifications techniques
-- Suivi des échéances : contrôle technique, révisions
-- Historique des interventions par véhicule
-- Support AUTO et MOTO
+- Devis en PDF, envoyés par e-mail, acceptés en ligne avec signature électronique ; révision d'un devis refusé ou expiré
+- Ordres de réparation avec rapport d'inspection photo (vert / orange / rouge), suivi des pièces attendues, clôture avec e-mail « Véhicule prêt »
+- Factures conformes : numérotation continue, mentions légales, acomptes et règlements multiples, avoirs
+- **Factur-X** : chaque facture émise est un PDF qui embarque ses données au format de la réforme 2027
+- Export comptable FEC et relances d'impayés automatiques
 
-### 📋 Cycle documentaire professionnel
+### 📊 Pilotage
 
-**Devis → Ordre de réparation → Facture**
+- **« À traiter aujourd'hui »** en tête du tableau de bord : pièce en retard, travaux à facturer, devis sans réponse, impayés, rendez-vous à confirmer
+- Chiffre d'affaires, encaissements, impayés, récap caisse de fin de journée
+- Journal d'activité de l'atelier, conservé 6 ans
 
-- Création de devis détaillés avec lignes main-d'œuvre et pièces
-- Génération d'ordres de réparation avec suivi du statut
-- Facturation automatique avec calcul TVA
-- Export PDF professionnel de tous les documents
-- Traçabilité complète de la chaîne documentaire
+### 🔐 Espace client
 
-### 💬 Communication intégrée
+- Accès par lien magique, sans mot de passe
+- Rendez-vous, suivi des réparations, devis à accepter, factures, rapports d'inspection, PV de réception
+- Points à surveiller affichés sur chaque véhicule
+- Préférences de communication, export et suppression des données (RGPD)
 
-- Messagerie intégrée par rendez-vous
-- Notifications automatiques par email/SMS
-- Historique des échanges sauvegardé
-- Transparence totale pour le client
+### 👷 Équipe
 
-### 📊 Tableau de bord temps réel
-
-- Rendez-vous du jour et de la semaine
-- Statistiques clients et véhicules
-- Devis et ordres en attente
-- Suivi des facturations
-
-### 🔐 Espace client dédié
-
-Portail self-service pour les clients :
-
-- Consultation des rendez-vous passés et à venir
-- Accès aux devis, factures et ordres de réparation
-- Gestion de leurs véhicules
-- Messagerie directe avec le garage
-- Validation en ligne des devis
+- Comptes mécaniciens : agenda, OR, inspections, sans accès aux montants ni aux paramètres
+- Désactivation immédiate d'un compte au départ d'un salarié
 
 ## Architecture technique
 
-### Backend robuste
+- **Backend** : Java 21, Spring Boot 3.2, PostgreSQL, migrations Liquibase, API REST
+- **Frontend** : Angular 21, application installable sur téléphone (PWA)
+- **Documents** : PDF générés par OpenHtmlToPDF, PDF/A-3 Factur-X pour les factures émises
+- **Déploiement** : front sur Vercel, API en conteneur Docker
 
-- **Java 21** avec Spring Boot 3 pour la fiabilité et la performance
-- **PostgreSQL** pour la persistance des données
-- **API REST** sécurisée avec authentification JWT
-- **iText7** pour la génération de PDF professionnels
-- **Liquibase** pour la gestion des migrations de base de données
+Le détail est dans [03-SPECIFICATIONS-TECHNIQUES.md](./03-SPECIFICATIONS-TECHNIQUES.md) et dans le [README](../README.md).
 
-### Frontend moderne
+## Modèle
 
-- **Angular 17** pour une interface utilisateur fluide et réactive
-- **TypeScript** pour la robustesse du code
-- **Design responsive** adapté mobile, tablette, desktop
-- **Progressive Web App** pour une expérience native
+### SaaS multi-ateliers
 
-### Infrastructure
-
-- **Docker** pour un déploiement simplifié
-- **Scalable** et prêt pour le cloud
-- **Sécurisé** avec chiffrement des données sensibles
-- **Sauvegarde automatique** des données
-
-## Modèle de déploiement
-
-### SaaS Multi-tenant
-
-- Un seul déploiement pour tous les clients
-- Isolation des données par garage
-- Mises à jour automatiques sans interruption
-- Haute disponibilité garantie
+- Un seul déploiement pour tous les ateliers, mis à jour sans intervention
+- Chaque atelier a ses propres données : ses fiches clients, sa numérotation, son journal. Aucun atelier ne voit les données d'un autre
+- Vendu par briques activables : **Prise de RDV** (agenda, réservation en ligne) et **Commercial** (devis, OR, factures)
 
 ### Public cible
 
-### Garages automobiles
+- Garages automobiles indépendants (1 à 5 personnes)
+- Ateliers moto
+- Ateliers vélo et VAE
 
-- Garages indépendants de toutes tailles (1 à 5 employés)
-  
-  
-  
-  ### Ateliers cycle
+## Avantages
 
-- Ateliers indépendants
-  
-  
-
-## Avantages concurrentiels
-
-### ✅ Solution complète
-
-Contrairement aux solutions partielles, Mon Petit Atelier couvre **100% du cycle de vie** d'une intervention, de la prise de rendez-vous à la facturation.
-
-### ✅ Expérience client supérieure
-
-Portail client dédié offrant autonomie et transparence.
-
-### ✅ Documents professionnels
-
-Génération automatique de PDF aux normes françaises (mentions légales, TVA, SIRET).
-
-### ✅ Communication intégrée
-
-Messagerie et notifications dans la plateforme, pas besoin d'outils externes.
-
-### ✅ Technologie moderne
-
-Stack technique récent garantissant évolutivité, sécurité et performance.
-
-### ✅ Simplicité d'utilisation
-
-Interface intuitive ne nécessitant aucune formation technique approfondie.
+- **Complet** : tout le parcours d'une intervention, de la réservation au règlement
+- **Prêt pour 2027** : factures au format Factur-X, mentions de la réforme déjà en place
+- **Transparent pour le client** : espace en ligne, points à surveiller, suivi des réparations
+- **Simple** : prise en main en 30 minutes avec l'assistant de démarrage
 
 ## Conformité et sécurité
 
-- **RGPD** : Conforme aux réglementations européennes sur la protection des données personnelles
-  - Consentement explicite et gestion des préférences de communication par canal (email, SMS)
-  - Droit d'accès, de rectification et d'effacement des données (droit à l'oubli)
-  - Pseudonymisation des données sensibles
-  - Journalisation des accès et des modifications
-- **Authentification sécurisée** : JSON Web Tokens (JWT) avec rotation des clés et délai d'expiration
-- **Chiffrement** : Communications chiffrées en transit (HTTPS/TLS) et données sensibles chiffrées en base
-- **Rate limiting** : Protection contre les attaques par force brute et les abus d'API
-- **Isolation des données** : Strict cloisonnement multi-tenant — aucun garage n'accède aux données d'un autre
-- **Mots de passe** : Hachage BCrypt, validation de complexité, changement sécurisé avec vérification de l'ancien mot de passe
-- **Logs et traçabilité** : Corrélation des erreurs par ID de corrélation, journalisation structurée pour audit
+- **RGPD** : consentements par canal, désinscription des e-mails, export et effacement des données, registre des traitements
+- **Facturation** : numérotation continue par atelier, médiateur de la consommation exigé, factures émises non modifiables (correction par avoir), FEC
+- **Comptes** : mot de passe haché, verrouillage après 5 essais, sessions fermées au changement de mot de passe, double authentification des administrateurs
+- **Données** : plaques, VIN, IBAN et BIC chiffrés en base ; sauvegarde chiffrée chaque nuit avec test de restauration mensuel
+- **Traçabilité** : journal d'activité des actions métier conservé 6 ans
 
 ---
-
-## Conclusion
-
-**Mon Petit Atelier** répond à un besoin concret et mal adressé : offrir aux garages indépendants un outil numérique complet, abordable et simple d'usage, à la hauteur de ce que les grandes franchises utilisent depuis des années.
-
-En couvrant l'intégralité du parcours — du premier contact client à la clôture de la facture — la plateforme supprime les frictions administratives pour permettre aux professionnels de se concentrer sur leur cœur de métier : **la réparation automobile**.
 
 Pour en savoir plus :
 - [Fiche fonctionnalités détaillée](./02-FICHE-FONCTIONNALITES.md)
