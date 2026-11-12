@@ -9,6 +9,7 @@ complète : API Spring Boot, base PostgreSQL peuplée par le `DataSeeder`, front
 | `tests/reservation.spec.ts` | Un particulier réserve sur la page publique du garage, confirme avec le code reçu par e-mail, le RDV arrive chez le garage, puis il le retrouve dans son espace client via le lien de bienvenue |
 | `tests/devis.spec.ts` | Le gérant crée et envoie un devis, le client l'ouvre depuis l'e-mail (autre navigateur) et l'accepte |
 | `tests/droits-mecanicien.spec.ts` | Le mécanicien voit OR et RDV, pas les factures ni les paramètres (écran et API) |
+| `tests/admin-double-authentification.spec.ts` | L'administrateur associe son application d'authentification à la première connexion, entre avec un code calculé par le test, et le même code est refusé à la connexion suivante |
 
 Les e-mails ne partent pas : `mail-catcher.mjs` se fait passer pour l'API Resend
 (`RESEND_BASE_URL`) et les tests y relisent le code de réservation et les liens magiques.

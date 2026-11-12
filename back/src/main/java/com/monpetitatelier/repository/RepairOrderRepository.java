@@ -20,6 +20,9 @@ public interface RepairOrderRepository extends JpaRepository<RepairOrder, UUID> 
 
     Optional<RepairOrder> findByIdAndGarageId(UUID id, UUID garageId);
 
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"client", "vehicle"})
+    List<RepairOrder> findByGarageIdAndStatusIn(UUID garageId, Collection<com.monpetitatelier.entity.enums.RepairOrderStatus> statuses);
+
     Page<RepairOrder> findByGarageId(UUID garageId, Pageable pageable);
 
     Optional<RepairOrder> findTopByGarageIdOrderByCreatedAtDesc(UUID garageId);

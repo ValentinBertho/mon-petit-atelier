@@ -30,6 +30,9 @@ public interface QuoteRepository extends JpaRepository<Quote, UUID> {
 
     Optional<Quote> findByIdAndGarageId(UUID id, UUID garageId);
 
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"client"})
+    List<Quote> findByGarageIdAndStatus(UUID garageId, QuoteStatus status);
+
     /**
      * Liste paginée de l'écran Devis. Seules les associations {@code @ManyToOne} entrent dans le
      * graphe : y ajouter la collection {@code lines} forcerait Hibernate à paginer en mémoire

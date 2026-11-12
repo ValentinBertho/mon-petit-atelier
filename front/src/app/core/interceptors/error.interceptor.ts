@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { catchError, throwError, EMPTY } from 'rxjs';
+import { catchError, throwError, EMPTY, of, switchMap } from 'rxjs';
 import { ToastService } from '../../shared/components/toast/toast.service';
 import { AuthService } from '../services/auth.service';
 
@@ -24,6 +24,11 @@ function isSilent(url: string): boolean {
   return SILENT_PATTERNS.some(p => url.includes(p));
 }
 
+/** Appels qui portent eux-mêmes la session : on ne tente pas de les renouveler, l'appelant décide. */
+function isSessionCall(url: string): boolean {
+  return url.includes('/auth/refresh') || url.includes('/auth/logout');
+}
+
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const toastService = inject(ToastService);
   const authService = inject(AuthService);
@@ -41,10 +46,27 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
       }
 
       if (error.status === 401) {
-        authService.logout();
-        toastService.error('Session expirée — veuillez vous reconnecter.');
-        router.navigate(['/login']);
-        return EMPTY;
+        const closeSession = () => {
+          authService.logout();
+          toastService.error('Session expirée — veuillez vous reconnecter.');
+          router.navigate(['/login']);
+          return EMPTY;
+        };
+        if (isSessionCall(req.url)) {
+          return throwError(() => error);
+        }
+        if (!authService.isLoggedIn()) {
+          return closeSession();
+        }
+        // Le cookie d'accès a expiré (une heure) : on renouvelle la session puis on rejoue l'appel,
+        // sans que l'utilisateur ne s'en aperçoive. L'appel est rejoué même si le renouvellement
+        // échoue : un autre onglet a pu renouveler entre-temps, et le cookie est alors déjà bon.
+        return authService.refreshSession().pipe(
+          catchError(() => of(undefined)),
+          switchMap(() => next(req)),
+          catchError((retryError: HttpErrorResponse) =>
+            retryError.status === 401 ? closeSession() : throwError(() => retryError))
+        );
       }
 
       if (error.status === 403) {

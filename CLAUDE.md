@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.75.0 / frontend 1.75.0)
+### État actuel (novembre 2026 — v0.76.0 / frontend 1.76.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 069, le 047 est volontairement absent)
@@ -197,6 +197,34 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Sessions qui durent, « À traiter aujourd'hui », parcours admin en e2e (v0.76.0 / frontend 1.76.0)** :
+  - SESSIONS : le front renouvelle la session tout seul. Sur un 401, `errorInterceptor` appelle
+    `POST /auth/refresh` (cookie `refresh_token`, 7 jours, rotation à chaque usage) puis rejoue
+    l'appel ; l'utilisateur ne voit rien. Plusieurs appels en échec en même temps partagent un seul
+    renouvellement (`AuthService.refreshSession`). L'appel est rejoué même si le renouvellement
+    échoue : un autre onglet a pu renouveler entre-temps. Second 401 → session refermée et toast,
+    comme avant. Conséquence : une session reste ouverte tant que l'application est utilisée au
+    moins une fois par semaine ; fermée au bout de 7 jours sans usage. Les sessions « voir en tant
+    que » n'ont pas de refresh token : toujours 30 minutes. Aucun changement côté API
+  - À TRAITER : `GET /garages/{g}/dashboard/attention` (`AttentionService`) et carte « À traiter
+    aujourd'hui » en haut du tableau de bord, triée urgent d'abord puis le plus ancien, chaque ligne
+    ouvrant la fiche concernée (5 lignes, « Tout afficher »). Signaux : pièce en retard sur sa date
+    prévue (urgent) ou attendue aujourd'hui ; OR « Pièces attendues » sans date depuis 3 jours ;
+    travaux terminés non facturés (urgent à 3 jours) ; devis envoyé qui expire sous 3 jours
+    (urgent) ou sans réponse depuis 5 jours ; facture échue impayée (urgent au-delà de 30 jours,
+    reste à payer affiché) ; RDV à confirmer (urgent s'il a lieu sous 24 h). Calculé à la lecture,
+    rien de stocké, aucune notification. **Le mécanicien** ne reçoit ni « à facturer », ni
+    impayés, ni montant de devis (`canSeeFinance`). La carte est absente quand il n'y a rien
+  - À SAVOIR : « terminé le » et « en attente depuis le » sont datés par la dernière modification
+    de l'OR (il n'a pas de date de changement de statut) : une note ajoutée ensuite décale la date
+  - E2E : `admin-double-authentification.spec.ts` — le mot de passe seul n'ouvre aucune session
+    (API), association de l'application à la première connexion, code TOTP calculé par le test,
+    page admin, puis seconde connexion où le code déjà utilisé est refusé et le suivant accepté.
+    Compte `admin@test.com`. La clé est gardée dans le dossier temporaire pour qu'une relance sur
+    la même base puisse se reconnecter. 5 → 6 parcours
+  - TESTS : `AttentionServiceTest` (8), `error.interceptor.spec.ts` (3). 435 → 443 tests backend,
+    25 → 28 tests front. Aucune migration, aucune dépendance ajoutée
 
 - **Correctifs avant bêta, trois ajouts métier et Angular 21 (v0.75.0 / frontend 1.75.0)** :
   - RGPD : **le lien de désinscription des e-mails de relance était vide.** `unsubscribe_token`
