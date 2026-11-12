@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.79.1 / frontend 1.79.1)
+### État actuel (novembre 2026 — v0.79.2 / frontend 1.79.2)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 072, le 047 est volontairement absent)
@@ -198,6 +198,15 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Tuile « Factures impayées » alignée sur « À traiter » (v0.79.2 / frontend 1.79.2)** :
+  - CORRIGÉ : la tuile du tableau de bord ne comptait que les factures `OVERDUE` (passées en
+    retard par le traitement quotidien) et leur TTC entier. Une facture échue avec acompte
+    (`PARTIALLY_PAID`) ou échue depuis hier (`ISSUED`) n'y figurait pas : 0 € affiché alors que
+    « À traiter » listait 408,20 € dus. `InvoiceRepository.sumOverdue(garageId, today)` reprend
+    le périmètre d'`AttentionService` : factures (hors avoirs) `ISSUED`, `OVERDUE` ou
+    `PARTIALLY_PAID` dont l'échéance est passée, acompte déduit
+  - TESTS : `OverdueAmountTest` (1, H2). Aucune migration, aucune dépendance ajoutée
 
 - **Sentry front, hébergeur dans les pages légales, sauvegardes plus parlantes (v0.79.1 / frontend 1.79.1)** :
   - SENTRY : DSN du projet front renseigné dans `environment.prod.ts` (organisation hébergée en

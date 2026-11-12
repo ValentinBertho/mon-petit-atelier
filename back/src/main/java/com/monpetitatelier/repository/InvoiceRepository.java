@@ -72,8 +72,18 @@ public interface InvoiceRepository extends JpaRepository<Invoice, UUID> {
     @Query("SELECT COALESCE(SUM(i.totalTtc), 0) FROM Invoice i WHERE i.garage.id = :garageId AND i.status = 'PAID'")
     BigDecimal sumTotalCollected(@Param("garageId") UUID garageId);
 
-    @Query("SELECT COALESCE(SUM(i.totalTtc), 0) FROM Invoice i WHERE i.garage.id = :garageId AND i.status = 'OVERDUE'")
-    BigDecimal sumOverdue(@Param("garageId") UUID garageId);
+    /**
+     * Reste à payer des factures échues, calculé comme la carte « À traiter aujourd'hui »
+     * ({@code AttentionService}) : émise, en retard ou partiellement payée, échéance passée,
+     * TTC moins les règlements déjà reçus. Ne compter que le statut {@code OVERDUE} laissait de
+     * côté une facture échue avec acompte (elle reste {@code PARTIALLY_PAID}) et celle que le
+     * passage quotidien en retard n'avait pas encore traitée : la tuile affichait 0 € pendant que
+     * la carte listait l'impayé.
+     */
+    @Query("SELECT COALESCE(SUM(i.totalTtc - COALESCE(i.depositAmount, 0)), 0) FROM Invoice i "
+            + "WHERE i.garage.id = :garageId AND i.type = com.monpetitatelier.entity.enums.InvoiceType.INVOICE "
+            + "AND i.status IN ('ISSUED','OVERDUE','PARTIALLY_PAID') AND i.dueDate < :today")
+    BigDecimal sumOverdue(@Param("garageId") UUID garageId, @Param("today") LocalDate today);
 
     @Query("SELECT COALESCE(SUM(i.totalTtc), 0) FROM Invoice i WHERE i.garage.id = :garageId AND i.repairOrder IS NOT NULL")
     BigDecimal sumRepairOrderRevenue(@Param("garageId") UUID garageId);
