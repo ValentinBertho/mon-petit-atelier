@@ -186,17 +186,30 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.79.0 / frontend 1.79.0)
+### État actuel (novembre 2026 — v0.79.1 / frontend 1.79.1)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 072, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 - **Préparation bêta ouverte** : vagues 0 et 1 livrées, plus les correctifs bloquants issus de
   l'audit produit (`docs/08-AUDIT-PRODUIT-UX-METIER.md`). Reste à traiter avant ouverture :
-  renseigner `sentryDsn` dans `environment.prod.ts`, régénérer la paire VAPID
+  régénérer la paire VAPID (la clé publique est aussi écrite dans
+  `push-notification.service.ts`), corriger le secret `S3_ENDPOINT` des sauvegardes
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Sentry front, hébergeur dans les pages légales, sauvegardes plus parlantes (v0.79.1 / frontend 1.79.1)** :
+  - SENTRY : DSN du projet front renseigné dans `environment.prod.ts` (organisation hébergée en
+    UE, `ingest.de.sentry.io`). Le DSN n'est pas un secret. Le back avait déjà `SENTRY_DSN`
+  - LÉGAL : Railway Corp. (548 Market St PMB 68956, San Francisco) nommé comme hébergeur du
+    serveur et de la base, serveurs à Amsterdam, dans les mentions légales, la politique de
+    confidentialité et le DPA (sous-traitant ultérieur). Sentry précisé « données dans l'UE ».
+    Toujours absents faute d'immatriculation : forme juridique, SIRET, adresse de l'éditeur
+  - SAUVEGARDES : l'étape des fichiers envoyés échouait sur « Could not connect to the endpoint
+    URL » sans dire pourquoi (valeurs masquées). Elle dit maintenant si `S3_ENDPOINT` n'a pas de
+    `https://`, est une adresse interne, ou est injoignable. Cause probable à corriger dans les
+    secrets GitHub, pas dans le code
 
 - **Documentation à jour et nouvelles captures (v0.79.0 / frontend 1.79.0)** :
   - DOCS PUBLIÉES (`front/public-docs/`) : `guide.html`, `onboarding.html` et `presentation.html`
