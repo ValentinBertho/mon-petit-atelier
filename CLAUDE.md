@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.78.0 / frontend 1.78.0)
+### État actuel (novembre 2026 — v0.79.0 / frontend 1.79.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 072, le 047 est volontairement absent)
@@ -197,6 +197,24 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Documentation à jour et nouvelles captures (v0.79.0 / frontend 1.79.0)** :
+  - DOCS PUBLIÉES (`front/public-docs/`) : `guide.html`, `onboarding.html` et `presentation.html`
+    alignés sur l'outil actuel (« À traiter aujourd'hui », carnet de santé, client professionnel,
+    Factur-X, révision de devis, pièce attendue, non-présenté, code de réservation, annuaire,
+    droits du mécanicien, verrouillage et double authentification). Nouveau chapitre 12
+    « Équipe & sécurité » du guide. Les trois liens morts vers `docs/index.html` pointent vers
+    `presentation.html`
+  - CAPTURES : une quarantaine regénérées sur l'atelier de démonstration « Garage des Tilleuls »
+    par `captures-tool/capture.mjs` (session par cookie, identifiants lus par l'API, locale fr-FR,
+    bandeaux cookies et PWA masqués). Les captures admin (`14-admin-*`) ne sont **jamais**
+    commitées : `front/public-docs/` est servi publiquement
+  - DOCS INTERNES : README, `docs/01` à `06` et la brochure réécrits ou corrigés ; plusieurs
+    affirmations fausses retirées (`/api/v1`, Angular Material, cache, iframe d'intégration
+    bloquée par `X-Frame-Options`, offre commerciale expirée)
+  - À SAVOIR : la page « Journal des e-mails » (`/settings/notifications-log`) existe mais aucun
+    lien de l'application n'y mène. Le délai d'annulation client (24 h) n'est pas réglable dans
+    l'interface. Aucun code applicatif modifié
 
 - **Atelier de démonstration « Garage des Tilleuls » (v0.78.0 / frontend 1.78.0)** :
   - DÉMO : 4e atelier du seed (`ShowcaseGarageSeeder`, appelé en fin de `DataSeeder.seedData`),

@@ -1,809 +1,274 @@
 # Mon Petit Atelier - Fiche Fonctionnalités Détaillée
 
+> État au 12 novembre 2026 — backend v0.79.0 · frontend v1.79.0. Ne figure ici que ce qui est
+> disponible dans l'application. Les évolutions envisagées sont listées à la fin, à part.
+
 ## 📋 Table des matières
 
-1. [Gestion des rendez-vous](#1-gestion-des-rendez-vous)
-2. [Gestion clients](#2-gestion-clients)
-3. [Gestion des véhicules](#3-gestion-des-véhicules)
+1. [Rendez-vous](#1-rendez-vous)
+2. [Clients](#2-clients)
+3. [Véhicules](#3-véhicules)
 4. [Devis](#4-devis)
 5. [Ordres de réparation](#5-ordres-de-réparation)
 6. [Facturation](#6-facturation)
-7. [Catalogue de services](#7-catalogue-de-services)
-8. [Disponibilités et planning](#8-disponibilités-et-planning)
-9. [Communication](#9-communication)
-10. [Espace client](#10-espace-client)
-11. [Multi-ateliers](#11-multi-ateliers)
-12. [Tableau de bord et statistiques](#12-tableau-de-bord-et-statistiques)
-13. [Administration](#13-administration)
+7. [Tableau de bord et pilotage](#7-tableau-de-bord-et-pilotage)
+8. [Communications](#8-communications)
+9. [Espace client](#9-espace-client)
+10. [Paramètres](#10-paramètres)
+11. [Équipe et droits](#11-équipe-et-droits)
+12. [Administration de la plateforme](#12-administration-de-la-plateforme)
+13. [Sécurité et conformité](#13-sécurité-et-conformité)
+14. [Modules et organisation](#14-modules-et-organisation)
 
 ---
 
-## 1. Gestion des rendez-vous
+## 1. Rendez-vous
 
-### 1.1 Prise de rendez-vous en ligne (côté client)
+*Module « Prise de RDV » (`BOOKING`).*
 
-#### Widget de réservation public
+### 1.1 Réservation en ligne (côté client)
 
-- **Accès sans compte** : Prise de rendez-vous sans création de compte obligatoire
-- **Formulaire en 5 étapes** :
-  1. **Informations client** : Prénom, nom, email, téléphone
-  2. **Véhicule** : Immatriculation, marque, modèle, carburant, année
-  3. **Service** : Sélection parmi le catalogue du garage
-  4. **Créneau** : Choix du jour et de l'heure parmi les disponibilités
-  5. **Confirmation** : Récapitulatif et validation
+- Page publique de l'atelier (`/garage/<slug>`) : prestations, horaires, contacts cliquables, bouton « Réserver » par prestation, QR code à imprimer
+- Parcours : prestation → créneau → véhicule → coordonnées → **code reçu par e-mail** → confirmation
+- Créneaux calculés selon les horaires (une ou deux plages par jour), les fermetures, la durée de la prestation et le nombre de RDV simultanés acceptés
+- Réservation protégée contre les doubles réservations (transaction sérialisable, créneau réservé le temps du parcours)
+- Sans compte : la fiche client et le véhicule sont créés dans l'atelier, avec un lien de bienvenue vers l'espace client
+- Atelier désactivé ou sans module Agenda : la page renvoie vers le téléphone de l'atelier
 
-#### Calcul intelligent des créneaux
+### 1.2 Agenda (côté atelier)
 
-- **Durée adaptée** : Créneaux générés en fonction de la durée du service choisi
-- **Disponibilités réelles** : Uniquement les horaires d'ouverture configurés
-- **Jours fériés** : Exclusion automatique des jours de fermeture
-- **Évitement des chevauchements** : Pas de double réservation possible
-- **Vue calendaire** : Visualisation simple des jours disponibles
+- Vue semaine (grille horaire), vue jour, vue liste (par défaut sur mobile)
+- Glisser-déposer pour déplacer un RDV (ordinateur, statuts « En attente » et « Confirmé »), par pas de 15 min
+- RDV qui se recouvrent affichés côte à côte
+- Création manuelle, pré-remplie depuis la fiche client ou véhicule
+- Affectation à un mécanicien
+- Statuts : `PENDING → CONFIRMED → IN_PROGRESS → COMPLETED`, `CANCELLED`, `NO_SHOW` (« Non présenté », possible une fois l'heure passée, sans message au client)
+- Actions : confirmer, démarrer, clôturer, annuler (motif), créer un OR, faire un PV d'entrée
+- Messagerie atelier ↔ client par rendez-vous
+- Annulation par le client depuis son espace : refusée sous 24 h ou une fois le RDV en cours
 
-#### Confirmation instantanée
+### 1.3 Vue journée
 
-- **Email de confirmation** : Envoyé automatiquement au client
-- **Récapitulatif détaillé** : Date, heure, service, coordonnées du garage
-- **Instructions** : Message personnalisable par le garage
-
-### 1.2 Gestion des rendez-vous (côté garage)
-
-#### Visualisation
-
-- **Vue calendrier** : Planning journalier/hebdomadaire
-- **Vue liste** : Tous les rendez-vous avec filtres
-- **Filtres avancés** :
-  - Par statut (en attente, confirmé, en cours, terminé, annulé)
-  - Par date (aujourd'hui, cette semaine, plage personnalisée)
-  - Par mécanicien assigné
-  - Par client ou véhicule
-
-#### Détails d'un rendez-vous
-
-- **Informations client** : Nom, contact, historique
-- **Véhicule** : Immatriculation, caractéristiques, historique d'entretien
-- **Service réservé** : Description, durée estimée, tarif
-- **Notes** :
-  - Notes du client (saisies lors de la réservation)
-  - Notes internes du garage (non visibles par le client)
-
-#### Workflow de statut
-
-```
-PENDING (En attente)
-    ↓ [Confirmer]
-CONFIRMED (Confirmé)
-    ↓ [Démarrer]
-IN_PROGRESS (En cours)
-    ↓ [Terminer]
-COMPLETED (Terminé)
-
-Possibilité d'annuler à tout moment → CANCELLED
-```
-
-#### Actions disponibles
-
-- **Confirmer** : Valider un rendez-vous en attente
-- **Démarrer** : Marquer le début de l'intervention
-- **Terminer** : Clôturer l'intervention
-- **Annuler** : Avec raison optionnelle
-- **Modifier** : Changer la date, l'heure ou le service
-- **Créer un ordre de réparation** : Directement depuis le rendez-vous
-
-#### Notifications automatiques
-
-- **Au client** :
-  - Confirmation de réservation
-  - Rappel 24h avant
-  - Changement de statut
-  - Annulation
-- **Au garage** :
-  - Nouvelle réservation
-  - Rendez-vous du jour
-  - Rendez-vous en retard
+- RDV du jour et OR actifs sur une page
+- **Récap caisse** : règlements encaissés dans la journée par mode de paiement (réservé au gérant)
 
 ---
 
-## 2. Gestion clients
+## 2. Clients
 
-### 2.1 Base de données clients
-
-#### Fiche client complète
-
-**Informations personnelles** :
-
-- Civilité, prénom, nom
-- Email (unique)
-- Téléphone fixe et mobile
-- Date de naissance
-
-**Adresse** :
-
-- Rue, complément d'adresse
-- Code postal, ville
-- Pays
-
-**Préférences** :
-
-- Canal de communication préféré (email, SMS, téléphone)
-- Langue
-- Acceptation marketing
-
-**Conformité RGPD** :
-
-- Date de consentement
-- Possibilité de retrait
-- Export des données personnelles
-- Droit à l'oubli
-
-#### Historique client
-
-- **Tous les rendez-vous** : Passés et à venir
-- **Tous les véhicules** : Parc automobile complet
-- **Ordres de réparation** : Interventions réalisées
-- **Devis** : En cours et acceptés/refusés
-- **Factures** : Avec statut de paiement
-- **Notes internes** : Commentaires du garage (non visibles par le client)
-
-### 2.2 Opérations sur les clients
-
-#### Création de client
-
-- **Formulaire complet** avec validation
-- **Détection de doublons** : Alerte si email ou téléphone existe déjà
-- **Association automatique** au garage
-- **Possibilité de créer un compte** : Pour accès à l'espace client
-
-#### Recherche et filtres
-
-- **Recherche textuelle** : Par nom, prénom, email, téléphone
-- **Filtres** :
-  - Clients actifs/inactifs
-  - Dernière visite (< 6 mois, > 1 an, etc.)
-  - Garage d'appartenance (multi-ateliers)
-  - Chiffre d'affaires généré
-- **Tri** : Par nom, date de création, dernière visite
-
-#### Import/Export
-
-- **Import CSV** : Pour migration depuis autre logiciel
-- **Export Excel** : Liste de clients avec critères
-- **Export RGPD** : Données complètes d'un client
+- Fiche : coordonnées, adresse, notes internes, consentements, désinscription des e-mails
+- **Client professionnel** : raison sociale, SIREN (9 chiffres), n° de TVA intracommunautaire
+- Onglets : véhicules, OR, devis, factures (factures masquées au mécanicien)
+- Actions rapides : nouveau RDV, nouvel OR, pré-remplis
+- Recherche paginée par nom, e-mail, téléphone
+- **Une fiche par atelier** : la même personne chez deux ateliers a deux fiches, reliées à un même compte d'espace client. Notes, coordonnées et documents ne passent jamais d'un atelier à l'autre
+- Même e-mail dans le même atelier : la fiche existante est reprise (pas de doublon)
+- Archivage (masqué des listes, historique conservé)
+- Effacement RGPD : données personnelles anonymisées, photos supprimées, devis / OR / factures conservés
 
 ---
 
-## 3. Gestion des véhicules
+## 3. Véhicules
 
-### 3.1 Fiche véhicule
-
-#### Identification
-
-- **Immatriculation** : Format français ou international
-- **N° de série/Châssis** : Pour identification unique
-- **VIN (Vehicle Identification Number)** : 17 caractères
-
-#### Caractéristiques techniques
-
-- **Marque** : Peugeot, Renault, BMW, etc.
-- **Modèle** : 208, Clio, X5, etc.
-- **Année de mise en circulation**
-- **Type de carburant** :
-  - Essence
-  - Diesel
-  - Électrique
-  - Hybride
-  - GPL
-  - E85
-- **Kilométrage actuel**
-
-#### Suivi d'entretien
-
-- **Date du prochain contrôle technique**
-- **Date de la prochaine révision**
-- **Alertes automatiques** : Notifications avant échéance
-
-#### Propriétaire et garage
-
-- **Lien au client** : Propriétaire du véhicule
-- **Garage de rattachement** : Pour multi-ateliers
-- **Historique** : Tous les rendez-vous et interventions
-
-### 3.2 Opérations sur les véhicules
-
-- **Ajout** : Depuis la fiche client ou de manière indépendante
-- **Modification** : Mise à jour des informations et kilométrage
-- **Recherche** : Par immatriculation, VIN, marque/modèle
+- Types : auto, moto, vélo
+- Fiche : immatriculation, marque, modèle, année, carburant, kilométrage, VIN, prochain CT, prochaine révision
+- Liste paginée, recherche serveur (plaque, VIN, marque, modèle, client)
+- Timeline : OR, RDV et factures dans l'ordre chronologique (sans factures ni montants pour le mécanicien)
+- **Carnet de santé** :
+  - points d'inspection orange / rouge suivis d'une inspection à l'autre (rapprochés par catégorie et libellé), avec la date depuis laquelle ils sont signalés, jusqu'à ce qu'une inspection les revoie verts ou que l'atelier clique « Traité » (note facultative)
+  - historique de kilométrage (entrée / sortie des OR, PV de réception), relevé inférieur au précédent signalé, kilométrage annuel estimé à partir de trois mois de relevés
+  - relance facultative du client 60 jours après l'inspection si des points restent ouverts et qu'il n'est pas revenu
+- **PV de réception** à l'entrée et à la sortie : checklist adaptée au type de véhicule, mode « Tout OK » puis exceptions, photos, lié à l'OR et au RDV
+- Plaque et VIN chiffrés en base
 
 ---
 
 ## 4. Devis
 
-### 4.1 Création de devis
+*Module « Commercial » (`COMMERCIAL`).*
 
-#### En-tête
-
-- **N° de devis** : Généré automatiquement
-- **Date d'émission**
-- **Client** : Sélection depuis la base
-- **Véhicule** : Associé au client
-- **Lien optionnel** : Rendez-vous
-
-#### Corps du devis - Lignes de détail
-
-**Ligne main-d'œuvre** :
-
-- Description de l'intervention
-- Nombre d'heures
-- Taux horaire
-- Montant HT
-
-**Ligne pièce** :
-
-- Désignation de la pièce
-- Référence fournisseur
-- Quantité
-- Prix unitaire HT
-- Montant HT
-
-#### Totaux automatiques
-
-- **Total HT** : Somme de toutes les lignes
-- **TVA** : 20% (configurable par ligne si nécessaire)
-- **Total TTC** : Montant final
-
-#### Conditions
-
-- **Validité du devis** : Durée (30 jours par défaut)
-- **Conditions de paiement** : À la commande, à réception, etc.
-- **Garanties** : Texte personnalisable
-- **Mentions légales** : Ajoutées automatiquement
-
-### 4.2 Gestion des devis
-
-#### Statuts
-
-- **DRAFT (Brouillon)** : En cours de rédaction
-- **SENT (Envoyé)** : Transmis au client
-- **ACCEPTED (Accepté)** : Validé par le client
-- **REFUSED (Refusé)** : Décliné par le client
-- **EXPIRED (Expiré)** : Date de validité dépassée
-
-#### Actions
-
-- **Envoyer par email** : PDF généré et envoyé au client
-- **Télécharger PDF** : Export professionnel
-- **Dupliquer** : Créer un nouveau devis sur base existante
-- **Transformer en ordre de réparation** : Après acceptation
-- **Transformer en facture** : Directement si aucune OR
-- **Annuler** : Marquer comme non valide
-
-#### Suivi
-
-- **Liste des devis** : Avec filtres par statut et date
-- **Alertes** : Devis en attente de réponse > 7 jours
-- **Taux d'acceptation** : Statistiques globales
-
-### 4.3 Validation client (Espace client)
-
-- **Consultation en ligne** : PDF intégré
-- **Acceptation en un clic** : Signature électronique simple
-- **Refus avec commentaire** : Feedback au garage
-- **Historique** : Tous les devis reçus
+- Création à la volée, depuis un RDV, un OR ou un rapport d'inspection
+- Lignes main-d'œuvre et pièces, catalogue de l'atelier, modèles réutilisables, TVA par ligne
+- PDF à l'en-tête de l'atelier, mentions légales (garantie de conformité, médiateur, rétractation), QR code
+- Envoi par e-mail ; acceptation ou refus en ligne par le client avec **signature électronique** (date, IP, navigateur)
+- Statuts : `DRAFT → SENT → ACCEPTED / REFUSED / EXPIRED`, `CANCELLED` ; modifiable seulement en brouillon ; seul un devis envoyé peut être accepté
+- **Révision** d'un devis envoyé, refusé ou expiré : nouveau brouillon numéroté, l'ancien est annulé, liens « Remplace » / « Remplacé par »
+- Duplication ; conversion en OR ou en facture (devis accepté)
+- Relance automatique du client à J+2 sans réponse
+- Numérotation `DEV-AAAAMMJJ-NNNN`, propre à chaque atelier
 
 ---
 
 ## 5. Ordres de réparation
 
-### 5.1 Création d'ordre de réparation (OR)
-
-#### Origine
-
-- **Manuel** : Création directe
-- **Depuis un rendez-vous** : Pré-remplissage automatique
-- **Depuis un devis accepté** : Reprise des lignes
-
-#### En-tête
-
-- **N° d'ordre** : Unique et séquentiel
-- **Date de création**
-- **Client et véhicule**
-- **Mécanicien assigné**
-- **Date de début prévue**
-- **Date de fin estimée**
-
-#### Détail des travaux
-
-**Lignes de main-d'œuvre** :
-
-- Description de l'opération
-- Temps estimé vs temps réel
-- Taux horaire
-- Montant
-
-**Lignes de pièces** :
-
-- Désignation et référence
-- Fournisseur
-- Quantité commandée vs utilisée
-- Prix unitaire et total
-
-#### Observations
-
-- **Constat initial** : État du véhicule à l'arrivée
-- **Travaux effectués** : Description détaillée
-- **Recommandations** : Points d'attention pour le client
-- **Photos** : Possibilité d'ajouter des images (à venir)
-
-### 5.2 Workflow d'ordre de réparation
-
-```
-DRAFT (Brouillon)
-    ↓
-IN_PROGRESS (En cours)
-    ↓
-WAITING_PARTS (Attente pièces) [optionnel]
-    ↓
-COMPLETED (Terminé)
-    ↓
-INVOICED (Facturé)
-```
-
-#### Actions par statut
-
-**DRAFT** :
-
-- Modifier les lignes
-- Assigner un mécanicien
-- Passer en cours
-
-**IN_PROGRESS** :
-
-- Ajouter/modifier des lignes
-- Noter le temps passé réel
-- Mettre en attente pièces
-- Marquer comme terminé
-
-**WAITING_PARTS** :
-
-- Enregistrer réception des pièces
-- Reprendre les travaux
-
-**COMPLETED** :
-
-- Générer un devis récapitulatif
-- Créer une facture
-- Envoyer au client
-
-**INVOICED** :
-
-- Consultation uniquement
-- Lien vers la facture
-
-### 5.3 Suivi et reporting
-
-- **Liste des OR** : Filtres par statut, date, mécanicien
-- **OR en cours** : Dashboard temps réel
-- **OR en retard** : Alertes si dépassement date estimée
-- **Temps moyen** : Statistiques par type d'intervention
-- **Export PDF** : Document professionnel avec logo garage
+- Création depuis un RDV, un devis accepté, l'accueil rapide (plaque → client → OR) ou à la volée
+- Lignes main-d'œuvre et pièces, modèles de prestations, duplication
+- Statuts : `DRAFT → IN_PROGRESS → WAITING_PARTS → COMPLETED → INVOICED`, `CANCELLED`
+- **Pièce attendue** : pièce, fournisseur, date prévue ; date dépassée en rouge ; date visible du client (pas la référence ni le fournisseur)
+- **Rapport d'inspection** : mode flashcard plein écran, vert / orange / rouge / non applicable, photo par point, articles du catalogue liés, devis généré depuis le rapport, PDF envoyé au client
+- Clôture : kilométrage de sortie, prochaine révision, e-mail « Véhicule prêt » (et SMS si activé)
+- PDF, aperçu intégré
+- Numérotation `OR-AAAAMMJJ-NNNN`, propre à chaque atelier
 
 ---
 
 ## 6. Facturation
 
-### 6.1 Création de facture
+*Réservée au gérant.*
 
-#### Origine
-
-- **Depuis un ordre de réparation** : Facturation après intervention
-- **Depuis un devis accepté** : Facturation directe
-- **Manuelle** : Pour prestations diverses
-
-#### Structure
-
-**En-tête** :
-
-- **N° de facture** : Unique et conforme (séquence annuelle)
-- **Date d'émission**
-- **Date d'échéance** : +30 jours par défaut
-- **Coordonnées garage** : Raison sociale, SIRET, adresse, TVA intracommunautaire
-- **Coordonnées client** : Facturation et livraison si différente
-
-**Corps** :
-
-- Reprise des lignes OR ou devis
-- Description, quantité, prix unitaire HT, TVA, montant TTC
-- Totaux : HT par taux de TVA, montant TVA, TTC
-
-**Pied** :
-
-- Conditions de paiement
-- Moyens de paiement acceptés
-- Pénalités de retard
-- Mentions légales obligatoires
-
-### 6.2 Gestion des factures
-
-#### Statuts
-
-- **DRAFT (Brouillon)** : En préparation
-- **ISSUED (Émise)** : Envoyée au client
-- **PAID (Payée)** : Encaissée
-- **OVERDUE (Impayée)** : Échéance dépassée
-- **CANCELLED (Annulée)** : Avoir émis
-
-#### Actions
-
-- **Émettre** : Enregistrer et envoyer
-- **Envoyer par email** : PDF joint
-- **Marquer comme payée** : Enregistrer paiement
-- **Créer un avoir** : En cas d'annulation partielle/totale
-- **Relancer** : Email automatique de relance
-- **Exporter en comptabilité** : Format compatible expert-comptable
-
-#### Suivi financier
-
-- **Chiffre d'affaires** : Par période, par garage
-- **Impayés** : Liste et montant total
-- **Taux de recouvrement** : Délai moyen de paiement
-- **Export comptable** : CSV ou FEC (Fichier des Écritures Comptables)
+- Création depuis un OR terminé, un devis accepté ou à la volée ; brouillon modifiable, puis **émission** (numéro définitif `FA-AAAAMM-NNNN`, avoirs `AV-…`)
+- Émission exigée avec SIRET et médiateur de la consommation renseignés
+- Nature de l'opération (biens, services, les deux) ; échéance à J+30 par défaut
+- Statuts : `DRAFT → ISSUED → PARTIALLY_PAID → PAID`, `OVERDUE`, `CANCELLED` ; facture émise non modifiable ni supprimable
+- **Règlements** : plusieurs versements par facture, chacun avec montant, mode (espèces, CB, chèque, virement) et date d'encaissement ; « Marquer payée », acompte, solde ; échéancier sur la fiche
+- **Avoirs** total ou partiel, liés à la facture d'origine
+- **Factur-X** : toute facture ou tout avoir émis est un PDF/A-3B qui embarque le XML EN 16931, construit sur les montants enregistrés
+  - client professionnel : SIREN et n° de TVA
+  - TVA sur les débits, franchise en base (mention art. 293 B)
+  - un atelier qui facture la TVA sans n° de TVA garde un PDF simple
+- **Relances d'impayés** automatiques à J+3, J+7, J+14, J+30 (paliers activables)
+- **Export FEC** (journal des ventes et de banque, une écriture par règlement à sa date) et journal des ventes CSV
+- Mentions légales : pénalités de retard, indemnité de 40 €, escompte, TVA intracommunautaire, IBAN / BIC, QR code
 
 ---
 
-## 7. Catalogue de services
+## 7. Tableau de bord et pilotage
 
-### 7.1 Configuration du catalogue
-
-#### Par garage
-
-- **Nom du service** : "Vidange", "Révision complète", "Changement plaquettes"
-- **Description** : Détail de la prestation
-- **Durée estimée** : En minutes (ex: 60 min)
-- **Prix indicatif** : Montant HT (affiché au client lors de la réservation)
-- **Catégorie** : Entretien, Réparation, Carrosserie, Pneumatiques, etc.
-- **Type de véhicule** : Auto, Moto, Les deux
-- **Actif/Inactif** : Masquer sans supprimer
-
-### 7.2 Utilisation
-
-- **Réservation en ligne** : Client sélectionne parmi services actifs
-- **Calcul de créneaux** : Durée utilisée pour générer les disponibilités
-- **Pré-remplissage** : OR et devis créés automatiquement depuis un RDV
-- **Statistiques** : Services les plus demandés
+- **« À traiter aujourd'hui »** (urgent d'abord, chaque ligne ouvre sa fiche) :
+  - pièce en retard sur sa date prévue (urgent) ou attendue aujourd'hui
+  - OR « Pièces attendues » sans date depuis 3 jours
+  - travaux terminés non facturés (urgent à 3 jours)
+  - devis envoyé qui expire sous 3 jours (urgent) ou sans réponse depuis 5 jours
+  - facture échue impayée (urgent au-delà de 30 jours)
+  - RDV à confirmer (urgent s'il a lieu sous 24 h)
+- Indicateurs : RDV du jour, OR en cours, devis en attente, chiffre d'affaires, facturé, encaissé, impayés (montants masqués au mécanicien)
+- Prochains RDV, actions rapides, lien de réservation
+- Recherche globale (`Ctrl+K` / `Cmd+K`) : clients, véhicules (plaque normalisée), OR, devis, factures
+- Journal d'activité de l'atelier (gérant) : devis, factures, règlements, OR, clients, véhicules, RGPD, annuaire ; filtre par catégorie ; conservé 6 ans
 
 ---
 
-## 8. Disponibilités et planning
+## 8. Communications
 
-### 8.1 Disponibilités hebdomadaires
+### 8.1 E-mails au client
 
-#### Configuration par jour de la semaine
+| E-mail | Déclencheur |
+|---|---|
+| Code de réservation | Réservation en ligne |
+| Confirmation de RDV | Création ou confirmation |
+| Rappels | Veille et 2 h avant |
+| Annulation | Annulation par l'atelier |
+| Nouveau message | Message de l'atelier |
+| Devis | Envoi ; relance à J+2 |
+| Rapport d'inspection (PDF) | Envoi depuis l'OR |
+| Véhicule prêt | Clôture de l'OR |
+| Facture émise, facture payée | Émission, règlement |
+| Relances d'impayé | J+3, J+7, J+14, J+30 |
+| Rappel CT, rappel d'entretien | Avant l'échéance, selon le préavis de l'atelier |
+| Points d'inspection à suivre | 60 jours après l'inspection (désactivé par défaut) |
 
-Pour chaque jour (Lundi à Dimanche) :
+- Rappels et relances avec lien de désinscription ; aucun envoi non contractuel vers un client désinscrit
+- File d'envoi avec 3 tentatives ; un rappel par échéance (pas de doublon)
+- E-mail de test pour chaque modèle
 
-- **Actif/Inactif** : Garage ouvert ou fermé
-- **Heure d'ouverture** : Ex: 08h00
-- **Heure de fermeture** : Ex: 18h00
-- **Durée des créneaux** : Ex: 30 minutes
-- **Pause déjeuner** : Ex: 12h00-14h00 (exclusion automatique)
+### 8.2 SMS (Twilio, facultatif)
 
-#### Exemple de configuration
+Confirmation de RDV, rappel J-1, véhicule prêt, chacun avec son interrupteur.
 
-```
-Lundi    : 08:00 - 12:00 et 14:00 - 18:00 (créneaux de 30 min)
-Mardi    : 08:00 - 12:00 et 14:00 - 18:00
-Mercredi : 08:00 - 12:00 (fermé l'après-midi)
-Jeudi    : 08:00 - 12:00 et 14:00 - 18:00
-Vendredi : 08:00 - 12:00 et 14:00 - 17:00
-Samedi   : 09:00 - 12:00
-Dimanche : Fermé
-```
+### 8.3 Notifications de l'atelier
 
-### 8.2 Jours de fermeture exceptionnelle
-
-#### Gestion des fermetures
-
-- **Date de fermeture** : Jour spécifique
-- **Raison** : Congés, jour férié, formation, maintenance, etc.
-- **Validation** : Impossible de réserver sur ces dates
-
-#### Jours fériés
-
-- **Import automatique** : Jours fériés français
-- **Personnalisable** : Ajout/suppression manuel
-
-#### Alertes
-
-- **Rendez-vous existants** : Avertissement si fermeture créée avec RDV planifiés
-- **Clients informés** : Notification automatique en cas de changement
+Dans l'application et en notification push : nouveau RDV, annulation par le client, devis accepté / refusé / expiré, facture payée, nouveau message, nouveau client.
 
 ---
 
-## 9. Communication
+## 9. Espace client
 
-### 9.1 Messagerie par rendez-vous
-
-#### Interface
-
-- **Fil de conversation** : Comme un chat
-- **Participants** : Client et garage
-- **Contexte** : Lié à un rendez-vous spécifique
-
-#### Fonctionnalités
-
-- **Envoi de messages** : Texte simple
-- **Notifications** :
-  - Email au destinataire si non connecté
-  - Badge "non lu" sur l'interface
-- **Historique** : Conservation de tous les échanges
-- **Horodatage** : Date et heure de chaque message
-
-#### Cas d'usage
-
-- Questions avant le rendez-vous
-- Demande de pièces complémentaires
-- Information sur l'avancement
-- Validation d'un diagnostic
-- Récupération du véhicule
-
-### 9.2 Notifications système
-
-#### Types de notifications
-
-**Pour les clients** :
-
-- Confirmation de rendez-vous
-- Rappel 24h avant
-- Changement de statut (en cours, terminé)
-- Devis prêt
-- Facture disponible
-- Nouveau message du garage
-
-**Pour le garage** :
-
-- Nouvelle réservation en ligne
-- Nouveau message client
-- Devis accepté/refusé
-- Échéance de facture dépassée
-
-#### Canaux
-
-- **In-app** : Notification dans l'interface
-- **Email** : Envoi automatique
-- **SMS** : À activer (intégration Twilio/Vonage)
+- Accès par lien magique (à usage unique) depuis les e-mails, sans mot de passe
+- Quatre entrées : Accueil, Mes rendez-vous, Mes documents, Mon profil
+- RDV (annulation jusqu'à 24 h avant), suivi des réparations avec date prévue d'une pièce attendue
+- Devis à accepter ou refuser, factures et avoirs, rapports d'inspection, PV de réception, aperçu PDF
+- Véhicules avec les **points à suivre** des rapports envoyés
+- Messagerie avec l'atelier
+- Réservation chez un autre atelier de l'annuaire (ateliers qui ont donné leur accord) : une fiche est créée dans ce nouvel atelier
+- Préférences : canal préféré, 5 consentements, export JSON, retrait des consentements, suppression du compte
 
 ---
 
-## 10. Espace client
+## 10. Paramètres
 
-### 10.1 Accès
+*Réservés au gérant.*
 
-#### Connexion
+| Section | Contenu |
+|---|---|
+| Informations | Identité, adresse (position calculée, « Adresse localisée sur la carte »), type d'activité, logo, mentions légales (SIRET, forme juridique, TVA, franchise, TVA sur les débits), **annuaire** (accord, décoché par défaut), médiateur, IBAN / BIC, certifications |
+| Services | Prestations : nom, description, durée, prix, catégorie facultative, actif / inactif |
+| Catalogue | Pièces et forfaits avec prix |
+| Mécaniciens | Ajout (e-mail pour choisir le mot de passe), désactivation, suppression |
+| Messages | Messages types pour la messagerie |
+| Templates OR / Devis | Modèles de lignes réutilisables |
+| Template contrôle | Points du rapport d'inspection |
+| Horaires | Une ou deux plages par jour, durée de créneau, RDV simultanés |
+| Fermetures | Dates de fermeture exceptionnelle |
+| Automatisations | Rappels, relances d'impayés, entretien périodique, relance des points d'inspection, SMS, e-mails de test |
+| RGPD | Registre des traitements (PDF) |
+| Journal d'activité | Voir § 7 |
 
-- **Email + mot de passe**
-- **Récupération de mot de passe** : Par email
-- **Création de compte** :
-  - Depuis la réservation en ligne
-  - Invitation par le garage
-
-### 10.2 Dashboard client
-
-#### Vue d'ensemble
-
-- **Prochain rendez-vous** : Date, heure, garage, service
-- **Rendez-vous passés** : Historique avec statut
-- **Réparations en cours** : Suivi temps réel
-- **Factures impayées** : Montant et échéance
-- **Messages non lus** : Nombre de conversations actives
-
-### 10.3 Mes véhicules
-
-- **Liste de mes véhicules** : Immatriculation, marque, modèle
-- **Fiche véhicule** :
-  - Informations techniques
-  - Historique d'interventions
-  - Prochaines échéances (CT, révision)
-- **Ajout de véhicule** : Formulaire simplifié
-
-### 10.4 Mes rendez-vous
-
-- **À venir** : Liste avec possibilité d'annulation
-- **Passés** : Historique avec détails de l'intervention
-- **Messagerie** : Accès direct aux conversations
-
-### 10.5 Mes documents
-
-#### Devis
-
-- **Liste** : Tous les devis reçus avec statut
-- **Consultation PDF** : En ligne ou téléchargement
-- **Action** : Accepter ou refuser
-
-#### Factures
-
-- **Liste** : Toutes les factures avec statut de paiement
-- **Téléchargement PDF** : Pour comptabilité personnelle
-- **Paiement en ligne** : À venir (Stripe/PayPlug)
-
-#### Ordres de réparation
-
-- **Consultation** : Détail des travaux effectués
-- **Validation** : Signature électronique de réception
-
-### 10.6 Recherche de garage
-
-- **Recherche géographique** : Par ville ou code postal
-- **Filtres** :
-  - Type de garage (Auto/Moto)
-  - Services proposés
-  - Distance
-- **Fiche garage** : Services, horaires, coordonnées
-- **Réservation directe** : Depuis la recherche
+À la première connexion, un **assistant de démarrage** guide le gérant : infos atelier (SIRET), prestations, horaires, lien public.
 
 ---
 
-## 11. Multi-ateliers
+## 11. Équipe et droits
 
-### 11.1 Architecture
+| Rôle | Accès |
+|---|---|
+| Gérant (`GARAGE_OWNER`) | Tout son atelier |
+| Mécanicien (`MECHANIC`) | Agenda, OR, inspections, PV, clients, véhicules. Ni factures, ni récap caisse, ni montants, ni paramètres |
+| Client (`CLIENT`) | Son espace uniquement |
+| Admin plateforme (`ADMIN`) | Supervision de tous les ateliers |
 
-#### Organisation
-
-- **Compte principal** : Un compte pour gérer plusieurs garages
-- **Garages indépendants** : Chaque garage a sa propre configuration
-- **Données partagées** : Clients peuvent être associés à plusieurs garages
-
-#### Isolation des données
-
-- **Séparation stricte** : Rendez-vous, OR, factures isolés par garage
-- **Permissions** : Utilisateurs peuvent avoir accès à 1 ou plusieurs garages
-
-### 11.2 Gestion centralisée
-
-#### Dashboard consolidé
-
-- **Vue multi-sites** : Statistiques agrégées
-- **Comparaison** : Performance entre garages
-- **Export global** : Données de tous les établissements
-
-#### Administration
-
-- **Création de garage** :
-  - Informations (nom, SIRET, adresse)
-  - Type (Auto/Moto)
-  - Logo
-  - Slug pour URL publique (ex: mon-garage-paris)
-- **Configuration par garage** :
-  - Catalogue de services
-  - Disponibilités
-  - Équipe
-  - Paramètres spécifiques
-
-### 11.3 Équipes
-
-#### Utilisateurs multi-sites
-
-- **Garage owner** : Accès à tous les garages
-- **Mécanicien** : Affecté à un ou plusieurs garages
-- **Admin système** : Gestion globale
-
-#### Affectation
-
-- **Par défaut** : Garage principal
-- **Sélecteur de garage** : Switch entre établissements dans l'interface
+- Un mécanicien désactivé ne peut plus se connecter, ses sessions sont refusées
+- Planning des mécaniciens et demandes en attente pour le gérant ; « Mon planning » pour le mécanicien
 
 ---
 
-## 12. Tableau de bord et statistiques
+## 12. Administration de la plateforme
 
-### 12.1 Dashboard garage
-
-#### KPIs temps réel
-
-- **Rendez-vous aujourd'hui** : Nombre et liste
-- **Rendez-vous cette semaine** : Calendrier
-- **Total clients** : Nombre de clients actifs
-- **Total véhicules** : Parc automobile géré
-- **Ordres de réparation en cours** : Nombre
-- **Devis en attente** : À valider ou envoyer
-- **Factures impayées** : Montant total
-
-#### Graphiques
-
-- **Évolution des rendez-vous** : Par semaine/mois
-- **CA mensuel** : Factures payées
-- **Taux d'occupation** : Créneaux réservés vs disponibles
-- **Services populaires** : Top 10
-
-### 12.2 Rapports
-
-#### Financiers
-
-- **Chiffre d'affaires** : Par période, par garage
-- **Impayés** : Liste et relances
-- **Devis en attente** : Taux de conversion
-
-#### Opérationnels
-
-- **Taux de remplissage** : Planning occupé
-- **Temps moyen par service** : Optimisation
-- **Clients récurrents** : Fidélisation
-- **Nouveaux clients** : Acquisition
-
-#### Export
-
-- **Excel** : Tous les rapports
-- **PDF** : Pour présentation
-- **Comptabilité** : Format FEC
+- Tableau de bord global, ateliers, utilisateurs, demandes d'ouverture d'atelier (validation), journal, communications
+- Activation des modules par atelier
+- « Voir en tant que » : session d'observation de 30 min sur un compte non admin, actions sortantes bloquées, journalisée
+- Suppression forcée d'un atelier (confirmation par son nom exact)
+- Double authentification obligatoire (application TOTP)
 
 ---
 
-## 13. Administration
+## 13. Sécurité et conformité
 
-### 13.1 Gestion des utilisateurs
-
-#### Rôles
-
-- **ADMIN** : Accès total, gestion système
-- **GARAGE_OWNER** : Gestion d'un ou plusieurs garages
-- **MECHANIC** : Utilisation opérationnelle
-- **CLIENT** : Espace client uniquement
-
-#### Actions
-
-- **Créer un utilisateur** : Email, nom, rôle
-- **Modifier** : Informations et permissions
-- **Désactiver** : Suppression logique sans perte de données
-- **Réinitialiser mot de passe** : Pour support
-
-### 13.2 Paramètres généraux
-
-#### Garage
-
-- **Informations légales** : SIRET, TVA intracommunautaire
-- **Coordonnées** : Adresse, téléphone, email
-- **Logo** : Upload d'image
-- **Conditions générales** : Textes personnalisés
-
-#### Notifications
-
-- **Templates d'emails** : Personnalisation des messages automatiques
-- **Configuration SMTP** : Serveur d'envoi
-- **SMS** : Intégration API (Twilio, etc.)
-
-#### Facturation
-
-- **Numérotation** : Préfixe et format
-- **Mentions légales** : Pied de facture
-- **Moyens de paiement** : Espèces, CB, virement, chèque
-
-#### Intégrations
-
-- **API externe** : Clés d'accès
-- **Comptabilité** : Export automatique
-- **Calendrier** : Google Calendar sync (à venir)
+- Session dans un cookie httpOnly, renouvelée automatiquement (7 jours sans usage = reconnexion)
+- Verrouillage 15 min après 5 mots de passe faux ; changement de mot de passe = autres sessions fermées
+- Chiffrement en base : plaque, VIN, IBAN, BIC
+- Limitation de débit sur la connexion, les envois de fichiers, la réservation et les routes publiques
+- Envois de fichiers : images seulement, 5 Mo
+- Journal d'audit : actions métier 6 ans, connexions 1 an ; pas de donnée personnelle dans le journal
+- RGPD : consentements datés avec preuve, registre, export, effacement, purge de rétention
+- Sauvegarde chiffrée chaque nuit, test de restauration mensuel
 
 ---
 
-## ✅ Résumé des fonctionnalités
+## 14. Modules et organisation
 
-| Module                   | Fonctionnalités clés               | Statut       |
-| ------------------------ | ---------------------------------- | ------------ |
-| **Rendez-vous**          | Prise en ligne, planning, workflow | ✅ Production |
-| **Clients**              | Base de données, historique, RGPD  | ✅ Production |
-| **Véhicules**            | Fiche complète, suivi entretien    | ✅ Production |
-| **Devis**                | Création, PDF, validation client   | ✅ Production |
-| **Ordres de réparation** | Workflow complet, PDF              | ✅ Production |
-| **Facturation**          | Émission, paiement, relances       | ✅ Production |
-| **Catalogue**            | Services personnalisables          | ✅ Production |
-| **Disponibilités**       | Planning hebdomadaire, fermetures  | ✅ Production |
-| **Communication**        | Messagerie, notifications          | ✅ Production |
-| **Espace client**        | Portail self-service complet       | ✅ Production |
-| **Multi-ateliers**       | Gestion centralisée                | ✅ Production |
-| **Dashboard**            | Statistiques et KPIs               | ✅ Production |
-| **Administration**       | Utilisateurs, paramètres           | ✅ Production |
-| **Paiement en ligne**    | Stripe/PayPlug                     | 🔄 Roadmap   |
-| **Stock pièces**         | Gestion d'inventaire               | 🔄 Roadmap   |
+| Module | Contenu |
+|---|---|
+| Socle (toujours actif) | Tableau de bord, clients, véhicules, paramètres, notifications, RGPD, espace client |
+| Prise de RDV (`BOOKING`) | Agenda, réservation en ligne, vue journée, rappels, page publique |
+| Commercial (`COMMERCIAL`) | Devis, OR, factures, avoirs, catalogue, modèles, inspection, FEC |
+
+Chaque atelier est indépendant : ses données, sa numérotation, ses réglages.
 
 ---
 
-**Mon Petit Atelier** - Solution complète pour moderniser votre garage
+## Évolutions envisagées (non disponibles)
+
+- Page publique d'annuaire par ville ou rayon et par catégorie de prestation, quand une zone comptera assez d'ateliers listés
+- Transmission des factures par une plateforme agréée (réforme 2027)
+- Rappel automatique et message client à la date prévue d'une pièce attendue
+- Paiement en ligne, gestion de stock

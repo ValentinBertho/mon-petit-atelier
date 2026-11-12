@@ -1,6 +1,6 @@
 # Mon Petit Atelier
 
-> Plateforme SaaS de gestion complète pour ateliers indépendants (auto, moto, cycle) — backend v0.55.0 · frontend v1.55.0
+> Plateforme SaaS de gestion complète pour ateliers indépendants (auto, moto, cycle) — backend v0.79.0 · frontend v1.79.0 (bêta)
 
 Rendez-vous en ligne, ordres de réparation, rapports d'inspection, devis, factures PDF, portail client self-service, export comptable FEC et tableau de bord en temps réel.
 
@@ -35,26 +35,32 @@ L'application est commercialisée par **briques fonctionnelles** activables ind�
 
 Les clients disposent de leur propre portail sécurisé (accès par lien magique, sans mot de passe) pour consulter leurs rendez-vous, signer électroniquement leurs devis, accéder à leurs factures et visualiser leurs rapports d'inspection.
 
+Production : front sur <https://www.monpetitatelier.app>, API sur `api.monpetitatelier.app`.
+
 ---
 
 ## Fonctionnalités
 
 ### Gestion de l'atelier
-- Multi-atelier : un compte admin peut gérer plusieurs établissements
+- Multi-atelier : chaque atelier est cloisonné (ses propres fiches clients, ses propres numérotations) ; l'admin plateforme les supervise tous
 - Types d'atelier : automobile, moto, cycle (vélo/VAE), multi-activité
 - Système de modules SaaS : activation/désactivation des briques par atelier depuis l'admin
 - Catalogue de services personnalisable avec tarifs
 - Jours de fermeture exceptionnels et plages de disponibilités configurables
 - Logo atelier uploadé (stockage local ou S3-compatible) affiché dans tous les PDF
 - Page vitrine publique : contacts cliquables, horaires, bouton "Réserver" par prestation, QR code
-- Vue journée de l'atelier : synthèse des RDV du jour et des OR actifs
+- Vue journée de l'atelier : synthèse des RDV du jour et des OR actifs, récap caisse par mode de paiement
+- Carte « À traiter aujourd'hui » en tête du tableau de bord : pièce en retard, travaux terminés non facturés, devis qui expire ou sans réponse, facture échue, RDV à confirmer (urgent d'abord)
+- Annuaire des ateliers (préparation) : case d'accord « Apparaître dans l'annuaire », décochée par défaut ; position GPS calculée depuis l'adresse (Base Adresse Nationale) ; catégorie facultative sur chaque prestation. Aucune page publique d'annuaire pour l'instant
 
 ### Clients et véhicules
-- Fiche client complète avec consentement RGPD granulaire (5 types), opt-out email, archivage per-atelier
-- Déduplication automatique à la création (par e-mail ou plaque d'immatriculation)
-- Archivage soft-delete par atelier (les autres ateliers du client ne sont pas affectés)
+- Fiche client complète avec consentement RGPD granulaire (5 types), opt-out email, archivage
+- **Une fiche par atelier** : la même personne cliente de deux ateliers a deux fiches distinctes, reliées au même compte portail ; notes et coordonnées ne fuient jamais d'un atelier à l'autre
+- Client professionnel : raison sociale, SIREN, n° de TVA (repris sur les factures)
+- Déduplication à la création (même e-mail dans le même atelier = fiche existante)
 - Suppression/anonymisation RGPD : données personnelles effacées, documents comptables conservés
 - Historique véhicule unifié : timeline chronologique OR + RDV + factures
+- **Carnet de santé** : points d'inspection orange/rouge suivis d'une visite à l'autre jusqu'à résolution, historique de kilométrage (relevé incohérent signalé, kilométrage annuel estimé), relance client facultative 60 jours après l'inspection
 - PV de réception véhicule : checklist standardisée (extérieur, vitrages, pneumatiques, intérieur, équipements) avec photos et notation par item
 - Chiffrement au repos AES-256-GCM : VIN, plaques d'immatriculation, IBAN, BIC
 - Portail client : connexion par lien magique, mise à jour du profil, historique complet
@@ -64,10 +70,12 @@ Les clients disposent de leur propre portail sécurisé (accès par lien magique
 - Réservation en ligne 24h/24 via lien public ou QR code, sans création de compte
 - Vue semaine avec grille horaire 8h-19h et positionnement visuel des RDV
 - Disponibilités temps réel calculées dynamiquement
+- Confirmation de la réservation en ligne par code envoyé par e-mail
 - Rappels automatiques par e-mail (J-1, H-2) et SMS (optionnel)
+- Statut « Non présenté » distinct de l'annulation ; annulation client refusée sous 24 h ou une fois le RDV en cours
 - Messagerie intégrée atelier ↔ client avec bulles de conversation
 - Confirmation, annulation, et suivi de statut en temps réel
-- Drag-drop pour replanifier (vue semaine desktop)
+- Drag-drop pour replanifier (vue semaine desktop), RDV simultanés affichés côte à côte
 
 ### Devis (module COMMERCIAL)
 - Création depuis un OR, un RDV ou à la volée
@@ -76,13 +84,14 @@ Les clients disposent de leur propre portail sécurisé (accès par lien magique
 - Statuts : `DRAFT → SENT → ACCEPTED / REFUSED / EXPIRED / CANCELLED`
 - Verrouillage automatique après envoi
 - Duplication d'un devis en un clic
+- Révision d'un devis envoyé, refusé ou expiré : nouveau brouillon numéroté, l'ancien est annulé, liens « Remplace / Remplacé par »
 - Génération de devis directement depuis un rapport d'inspection
 - Mentions légales : garantie de conformité (L217-3), médiateur consommation (L612-1), droit de rétractation (L221-28)
 
 ### Facturation (module COMMERCIAL)
 - Conversion devis ou OR → facture en un clic
 - Statuts : `DRAFT → ISSUED → PAID / PARTIALLY_PAID / OVERDUE / CANCELLED`
-- Enregistrement d'un acompte avec calcul du solde restant
+- Journal des règlements (`invoice_payments`) : plusieurs versements par facture, chacun daté et avec son mode ; acompte, solde, « Marquer payée »
 - Avoirs (avoir total, partiel ou libre) avec liaison à la facture d'origine
 - PDF professionnel avec QR code de paiement et mentions légales conformes
 - **Factur-X** : chaque facture et avoir émis est un PDF/A-3 qui embarque le XML EN 16931 (`factur-x.xml`), lisible par les logiciels comptables. Mentions de la réforme 2027 : SIREN et n° de TVA du client professionnel, catégorie de l'opération, option TVA sur les débits
@@ -90,7 +99,7 @@ Les clients disposent de leur propre portail sécurisé (accès par lien magique
 - Export CSV du journal des ventes
 - Suivi des impayés : indicateur visuel J+X sur les factures en retard
 - Relances automatiques échelonnées : J+3, J+7, J+14, J+30 (configurables)
-- Tableau de bord financier : CA du mois, en attente, déjà encaissé
+- Tableau de bord financier : CA du mois, en attente, déjà encaissé (masqué au mécanicien)
 - Mentions légales : pénalités de retard, indemnité 40€ recouvrement, escompte (L441-10), TVA intracommunautaire
 
 ### Ordres de réparation (module COMMERCIAL)
@@ -98,7 +107,9 @@ Les clients disposent de leur propre portail sécurisé (accès par lien magique
 - Suivi des pièces (catalogue), de la main-d'œuvre et des totaux HT/TTC
 - Application de templates de prestations pré-configurés
 - Duplication d'OR en un clic
-- Statuts : `OPEN → IN_PROGRESS → WAITING_PARTS → COMPLETED / CANCELLED`
+- Statuts : `DRAFT → IN_PROGRESS → WAITING_PARTS → COMPLETED → INVOICED`, ou `CANCELLED`
+- Pièce attendue : pièce, fournisseur, date prévue (date dépassée signalée, date visible du client)
+- Clôture avec kilométrage de sortie, prochaine révision et e-mail « Véhicule prêt »
 - Annulation douce (soft-cancel)
 - PV de réception véhicule lié
 - Aperçu PDF inline (overlay iframe) sans téléchargement
@@ -119,26 +130,30 @@ Les clients disposent de leur propre portail sécurisé (accès par lien magique
 - Recherche par plaque normalisée (strip non-alphanumérique, insensible à la casse et aux tirets)
 
 ### Notifications et communications
-- **E-mails clients** : confirmation RDV, rappel, annulation, envoi de devis, véhicule prêt, facture émise, facture payée, devis accepté/refusé, nouveau message, rapport d'inspection, relance entretien périodique, relances impayés échelonnées
+- **E-mails clients** : code de réservation, confirmation RDV, rappels J-1 et H-2, annulation, envoi de devis, relance de devis J+2, véhicule prêt, facture émise, facture payée, devis accepté/refusé, nouveau message, rapport d'inspection, rappels CT et entretien périodique, relance des points d'inspection à suivre, relances impayés échelonnées
+- **SMS** (Twilio, facultatif) : confirmation de RDV, rappel J-1, véhicule prêt
 - **Push notifications atelier** (WebPush VAPID) : nouveau RDV, devis refusé, facture payée, nouveau message, devis expiré, nouveau client
 - File d'attente des e-mails avec retry automatique (jusqu'à 3 tentatives, toutes les 60 s)
-- Opt-out email RGPD par lien de désinscription
+- Lien de désinscription dans les rappels et relances (page `/desinscription`, confirmation par `POST`) ; les envois non contractuels ne partent jamais vers un client désinscrit
 - Journal des 50 derniers e-mails envoyés dans les paramètres
 - Envoi de test pour chaque template e-mail
 
 ### Paramètres et automatisations
 - Activation/désactivation des e-mails automatiques par type
 - Délai de rappel RDV configurable
-- Toggle relance entretien périodique + seuil de jours
+- Toggle relance entretien périodique + seuil de jours, relance des points d'inspection (désactivée par défaut)
 - Relances impayés : toggles J+3, J+7, J+14, J+30
 - Gestion des templates d'OR réutilisables
 - Journal des notifications avec statut, tentatives et sujet
+- Journal d'activité de l'atelier (devis, factures, règlements, OR, clients, véhicules, RGPD), conservé 6 ans, réservé au gérant
 
 ### Portail client
 - Accès sans mot de passe par lien magique (token à usage unique)
 - Stat-cards cliquables vers chaque section (RDV, OR, devis, factures)
 - Aperçu PDF inline pour factures, devis et OR
 - Consultation du rapport d'inspection avec items colorés et PDF téléchargeable
+- Points à suivre affichés sur la carte de chaque véhicule (rapports envoyés au client seulement)
+- Suivi de l'OR avec date prévue d'une pièce attendue
 - Signature électronique des devis
 - Mise à jour du profil, gestion des véhicules, préférences RGPD granulaires
 - Export JSON des données personnelles (Article 20 RGPD)
@@ -150,7 +165,8 @@ Les clients disposent de leur propre portail sécurisé (accès par lien magique
 - Bouton FAB "Support" flottant dans l'application
 
 ### Administration
-- Gestion des utilisateurs et des ateliers (CRUD)
+- Gestion des utilisateurs et des ateliers (CRUD, suppression forcée d'un atelier avec confirmation par son nom)
+- « Voir en tant que » : session d'observation de 30 min sur un compte non admin, actions sortantes bloquées, tout est journalisé
 - Gestion des modules SaaS par atelier (toggles BOOKING / COMMERCIAL)
 - Workflow d'approbation des demandes de création d'atelier
 - Statistiques plateforme globales (ateliers, utilisateurs, OR, devis, factures, RDV)
@@ -158,9 +174,11 @@ Les clients disposent de leur propre portail sécurisé (accès par lien magique
 - Réinitialisation de la base (environnement de démonstration, protégée par mot de passe)
 
 ### Sécurité
-- Authentification JWT HS512 (access 1h + refresh 7j avec rotation)
+- Authentification JWT HS512 dans un cookie httpOnly (`SameSite=Strict`) : aucun jeton dans `localStorage`. Accès 1 h, renouvelé automatiquement par le cookie `refresh_token` (7 j, rotation à chaque usage) : une session reste ouverte tant que l'application sert au moins une fois par semaine
+- **Double authentification (TOTP) des comptes ADMIN** ; gérants, mécaniciens et clients se connectent au mot de passe seul
+- Verrouillage du compte 15 min après 5 mots de passe faux ; changement de mot de passe = sessions ouvertes fermées ; compte désactivé = connexion et renouvellement refusés
 - Token blacklist serveur-side (table `token_blacklist`, nettoyage horaire)
-- Cookie httpOnly pour le JWT (dual header+cookie)
+- Rôles contrôlés côté serveur : le mécanicien n'a ni factures, ni paramètres, ni montants
 - Rate limiting par IP : auth (5/min), upload (10/min), réservation (10/min), public (30/min)
 - Chiffrement AES-256-GCM au repos (VIN, plaques, IBAN, BIC)
 - Headers de sécurité HTTP (CSP, HSTS, X-Frame-Options, Referrer-Policy, Permissions-Policy)
@@ -168,7 +186,8 @@ Les clients disposent de leur propre portail sécurisé (accès par lien magique
 - Race condition protection : `@Transactional(isolation = SERIALIZABLE)` sur création RDV, `@Lock(PESSIMISTIC_WRITE)` sur séquences devis/factures/OR
 - Sentry : monitoring erreurs backend et frontend
 - Spring Actuator : endpoints health, metrics, loggers (sécurisés)
-- Uploads : images uniquement, 5 Mo max
+- Uploads : images uniquement (format détecté par signature), 5 Mo max ; logo des PDF lu seulement depuis le dossier d'envoi
+- E-mails et téléphones masqués dans les journaux applicatifs
 
 ---
 
@@ -179,7 +198,7 @@ Les clients disposent de leur propre portail sécurisé (accès par lien magique
 | Backend | Spring Boot | 3.2.2 |
 | Langage backend | Java | 21 |
 | Frontend | Angular (standalone components) | 21.2 |
-| Langage frontend | TypeScript | 5.4 |
+| Langage frontend | TypeScript | 5.9 |
 | Base de données | PostgreSQL | 14+ |
 | Migrations DB | Liquibase (YAML) | — |
 | Authentification | JWT HS512 + Magic Links | — |
@@ -191,7 +210,8 @@ Les clients disposent de leur propre portail sécurisé (accès par lien magique
 | Push notifications | WebPush VAPID (`nl.martijndwars:web-push`) | 5.1.1 |
 | Stockage fichiers | Local filesystem ou S3-compatible | — |
 | Documentation API | Springdoc OpenAPI / Swagger | 2.3.0 |
-| Monitoring erreurs | Sentry (backend + frontend) | 8.x |
+| Monitoring erreurs | Sentry (backend 7.x, frontend 10.x) | — |
+| Tests de bout en bout | Playwright (dossier `e2e/`) | 1.63 |
 | Déploiement frontend | Vercel | — |
 | Déploiement backend | Docker / Docker Compose | — |
 
@@ -204,7 +224,7 @@ mon-petit-atelier/
 ├── back/
 │   └── src/main/java/com/monpetitatelier/
 │       ├── config/         # Configuration Spring (Security, CORS, intercepteurs modules)
-│       ├── controller/     # ~25 contrôleurs REST
+│       ├── controller/     # 28 contrôleurs REST
 │       ├── service/        # Logique métier (~28 services)
 │       ├── entity/         # Entités JPA (25+ tables, héritent de BaseEntity)
 │       ├── repository/     # Spring Data JPA repositories
@@ -214,16 +234,19 @@ mon-petit-atelier/
 │       └── exception/      # GlobalExceptionHandler, exceptions métier
 │
 │   └── src/main/resources/
-│       ├── db/changelog/changes/   # Migrations Liquibase (001 → 058)
+│       ├── db/changelog/changes/   # Migrations Liquibase (001 → 072, 047 absent)
 │       └── templates/pdf/          # Templates HTML Thymeleaf pour génération PDF
 │
 ├── front/
+│   ├── public-docs/        # Guides HTML publiés sous /docs (+ captures)
 │   └── src/app/
 │       ├── core/           # Services Angular, modèles, guards, intercepteurs
 │       ├── features/       # Modules fonctionnels (14 dossiers)
 │       └── shared/         # Composants UI réutilisables
 │
-└── docs/                   # Documentation projet
+├── e2e/                    # Parcours de bout en bout Playwright
+├── captures-tool/          # Génération des captures des guides publiés
+└── docs/                   # Documentation interne
 ```
 
 ### Modules Angular (features/)
@@ -231,15 +254,15 @@ mon-petit-atelier/
 | Module | Description |
 |--------|-------------|
 | `auth` | Connexion, inscription, reset mot de passe |
-| `dashboard` | Tableau de bord adaptatif + vue journée |
+| `dashboard` | Tableau de bord adaptatif, « À traiter aujourd'hui », vue journée |
 | `clients` | Gestion des clients, archivage, RGPD |
-| `vehicles` | Gestion des véhicules, historique unifié, PV de réception |
+| `vehicles` | Gestion des véhicules, historique unifié, carnet de santé, PV de réception |
 | `appointments` | Rendez-vous, messagerie, agenda semaine/jour/liste |
 | `quotes` | Devis, signature électronique, PDF |
 | `invoices` | Factures, acomptes, export FEC/CSV, suivi impayés |
 | `repair-orders` | OR, rapport d'inspection, templates |
 | `client-portal` | Espace client self-service complet |
-| `settings` | Paramètres atelier, automatisations, journal |
+| `settings` | Paramètres atelier, automatisations, journal des e-mails, journal d'activité |
 | `admin` | Interface d'administration plateforme + gestion modules |
 | `notifications` | Centre de notifications push |
 | `mechanic` | Vue dédiée mécanicien |
@@ -304,10 +327,10 @@ navigateur — et **le port 8081 n'a pas besoin d'être ouvert** pour que l'appl
 
 ### Comptes de démonstration
 
-Au premier démarrage sur une base vide, le backend applique les 58 migrations Liquibase puis
-injecte un jeu de données de démonstration (4 ateliers, 12 comptes, 17 clients, 20 véhicules,
-42 rendez-vous, devis, OR et factures). Les deux modules `BOOKING` et `COMMERCIAL` sont activés
-sur tous les ateliers.
+Au premier démarrage sur une base vide, le backend applique les migrations Liquibase puis
+injecte un jeu de données de démonstration (4 ateliers, avec leurs comptes, clients, véhicules,
+rendez-vous, devis, OR et factures, dates relatives au jour du démarrage). Les deux modules
+`BOOKING` et `COMMERCIAL` sont activés sur tous les ateliers.
 
 **Mot de passe commun : `Test1234!`**
 
@@ -317,16 +340,22 @@ sur tous les ateliers.
 | `francois.dupont@monpetitatelier.fr` | `GARAGE_OWNER` — Auto Service Dupont |
 | `cycle@test.com` | `GARAGE_OWNER` — L'Atelier du Cycle |
 | `lucas.bernard@monpetitatelier.fr` | `MECHANIC` — Garage Martin & Fils |
-| `admin@monpetitatelier.fr` | `ADMIN` plateforme |
+| `admin@monpetitatelier.fr` | `ADMIN` plateforme (double authentification : associer une application TOTP à la première connexion) |
+| `marie.dupont@email.fr` | `CLIENT` — espace client (`/mon-espace`) |
 | `demo@monpetitatelier.fr` | `GARAGE_OWNER` — Garage des Tilleuls, l'atelier de présentation |
 | `camille.durand@example.com` | `CLIENT` — espace client de la démo (devis à accepter) |
 
 Le **Garage des Tilleuls** est fait pour présenter l'outil à un atelier : une journée cohérente,
 dates relatives au jour du chargement. Contenu et scénario de présentation :
-[`docs/10-ATELIER-DE-DEMONSTRATION.md`](docs/10-ATELIER-DE-DEMONSTRATION.md).
+[`docs/10-ATELIER-DE-DEMONSTRATION.md`](docs/10-ATELIER-DE-DEMONSTRATION.md). C'est aussi
+l'atelier utilisé pour les captures des guides (`captures-tool/`).
 
-À la première connexion, un compte `GARAGE_OWNER` est redirigé vers l'écran d'onboarding
-(SIRET et horaires d'ouverture) : c'est le comportement attendu, pas une erreur.
+Les ateliers de démonstration sont créés avec l'onboarding terminé : la connexion ouvre
+directement le tableau de bord. Un atelier réel, lui, passe par l'assistant de démarrage
+(SIRET, prestations, horaires, lien public) à sa première connexion.
+
+Pour parcourir les écrans d'administration sans application TOTP, démarrer le backend avec
+`ADMIN_MFA_ENABLED=false` (jamais en production).
 
 ### Commandes Docker utiles
 
@@ -395,6 +424,7 @@ Aucune de ces intégrations n'est nécessaire pour parcourir l'application.
 | Le conteneur `frontend` ne démarre pas | il attend que `backend` soit *healthy* (`depends_on: condition: service_healthy`) | patienter ; le backend met 30 à 60 s à démarrer. Vérifier avec `docker compose ps` et `docker compose logs backend` |
 | `backend` en boucle de redémarrage, logs `Connection refused` | PostgreSQL pas encore prêt | normalement géré par le healthcheck ; sinon `docker compose restart backend` |
 | Build frontend très lent ou qui échoue sur des binaires natifs | un `front/node_modules` construit sur la machine hôte partait dans l'image | `front/.dockerignore` l'exclut désormais ; en cas de doute, `docker compose build --no-cache frontend` |
+| Connexion refusée (429) après plusieurs essais | verrouillage du compte : 15 min après 5 mots de passe faux | patienter, ou `UPDATE users SET failed_login_attempts = 0, locked_until = NULL WHERE email = '…';` |
 | Écran de connexion OK mais 403 « module non activé » | ateliers créés sans modules (base seedée avant le correctif) | `docker compose down -v && docker compose up -d` pour réinjecter les données de démonstration |
 | Modification de code sans effet | les images embarquent le code compilé | `docker compose up --build -d <service>` |
 | Modification d'un template e-mail sans effet | les gabarits sont des *text blocks* Java compilés au démarrage | reconstruire le backend |
@@ -523,6 +553,9 @@ une étape de ce guide.
 | `SENTRY_DSN` | Monitoring d'erreurs backend (front : `environment.prod.ts`) | — |
 | `APP_FEATURES_SEED_ENABLED` / `SEED_PASSWORD` | Jeu de démonstration. `true` hors prod ; en prod, exige `SEED_PASSWORD` et crée aussi deux comptes `ADMIN` plateforme | `true` (hors prod) |
 | `APP_FEATURES_DB_RESET_ENABLED` / `APP_ADMIN_DB_RESET_PASSWORD` | Endpoint de réinitialisation. **À laisser à `false` en production** | `false` |
+| `GEOCODING_ENABLED` / `GEOCODING_BASE_URL` | Position GPS des ateliers depuis leur adresse (Géoplateforme IGN, sans clé). Le serveur doit pouvoir joindre `data.geopf.fr` | `true` |
+| `AUDIT_RETENTION_YEARS` / `AUDIT_LOGIN_RETENTION_DAYS` | Conservation du journal d'audit : actions métier / traces de connexion | `6` / `365` |
+| `RATE_LIMIT_ENABLED` | Limiteur de débit par IP. À ne couper que pour un test de charge | `true` |
 
 La liste complète et commentée se trouve dans `.env.example`.
 
@@ -589,6 +622,8 @@ L'application est vendue par briques activables indépendamment par atelier :
 | `VehicleReceptionController` | `/garages/{id}/vehicle-receptions` | — |
 | `DashboardController` | `/garages/{id}/dashboard` | — |
 | `GarageController` | `/garages` | — |
+| `GarageActivityController` | `/garages/{id}/activity` | — (gérant) |
+| `MechanicController` | `/garages/{id}/mechanics` | — (gérant) |
 | `ClientPortalController` | `/client-portal` | — |
 | `AdminController` | `/admin` | — (ADMIN only) |
 
@@ -596,20 +631,20 @@ L'application est vendue par briques activables indépendamment par atelier :
 
 | Entité | Cycle de vie |
 |--------|-------------|
-| `Appointment` | `PENDING → CONFIRMED → IN_PROGRESS → COMPLETED / CANCELLED` |
+| `Appointment` | `PENDING → CONFIRMED → IN_PROGRESS → COMPLETED / CANCELLED / NO_SHOW` |
 | `Quote` | `DRAFT → SENT → ACCEPTED / REFUSED / EXPIRED / CANCELLED` |
 | `Invoice` | `DRAFT → ISSUED → PAID / PARTIALLY_PAID / OVERDUE / CANCELLED` |
-| `RepairOrder` | `OPEN → IN_PROGRESS → WAITING_PARTS → COMPLETED / CANCELLED` |
+| `RepairOrder` | `DRAFT → IN_PROGRESS → WAITING_PARTS → COMPLETED → INVOICED`, ou `CANCELLED` |
 
 ### Migrations Liquibase
 
-58 migrations numérotées dans `back/src/main/resources/db/changelog/changes/` (001 → 058). Chaque changement de schéma fait l'objet d'un fichier YAML distinct, référencé dans `db.changelog-master.yaml`.
+Migrations numérotées dans `back/src/main/resources/db/changelog/changes/` (001 → 072, le 047 est volontairement absent). Chaque changement de schéma fait l'objet d'un fichier YAML distinct, référencé dans `db.changelog-master.yaml`.
 
 ---
 
 ## API
 
-**Authentification :** `Authorization: Bearer <jwt>` sur toutes les routes sauf `/public/**` et `/auth/**`.
+**Authentification :** le front s'appuie sur le seul cookie httpOnly `jwt` (et `refresh_token` pour `POST /auth/refresh`). L'en-tête `Authorization: Bearer <jwt>` reste accepté pour les clients d'API, les tests e2e et le test de charge : le jeton est aussi renvoyé dans le corps de la réponse de connexion. Toutes les routes sont authentifiées sauf `/public/**` et les routes publiques de `/auth/**`.
 
 **Codes de retour notables :**
 
@@ -619,10 +654,11 @@ L'application est vendue par briques activables indépendamment par atelier :
 | `201` | Création |
 | `204` | Suppression |
 | `400` | Validation échouée |
+| `401` | Non authentifié, session expirée, code de double authentification refusé |
 | `403` | Accès refusé (rôle insuffisant, module désactivé, ou ressource d'un autre atelier) |
 | `404` | Ressource introuvable |
 | `409` | Conflit (contrainte d'intégrité, modification concurrente) |
-| `429` | Rate limit dépassé |
+| `429` | Rate limit dépassé, ou compte verrouillé (en-tête `Retry-After`) |
 
 **Documentation Swagger :** `http://localhost:8081/api/swagger-ui.html` avec la stack Docker, `http://localhost:8080/api/swagger-ui.html` avec un backend lancé en local.
 
@@ -632,9 +668,9 @@ L'application est vendue par briques activables indépendamment par atelier :
 
 | Rôle | Description |
 |------|-------------|
-| `ADMIN` | Supervision plateforme, gestion ateliers/modules, statistiques globales |
-| `GARAGE_OWNER` | Gestion complète de son atelier : clients, véhicules, OR, devis, factures, paramètres |
-| `MECHANIC` | Accès aux rendez-vous et ordres de réparation de son atelier |
+| `ADMIN` | Supervision plateforme, gestion ateliers/modules, statistiques globales, « voir en tant que ». Double authentification obligatoire |
+| `GARAGE_OWNER` | Gestion complète de son atelier : clients, véhicules, OR, devis, factures, paramètres, mécaniciens, journal d'activité |
+| `MECHANIC` | Rendez-vous, OR, inspections, PV de réception, clients et véhicules de son atelier. Ni factures, ni paramètres, ni montants (API : 403 ou valeurs `null`) |
 | `CLIENT` | Portail self-service uniquement (via magic link, sans mot de passe) |
 
 ---
@@ -650,6 +686,10 @@ L'application est vendue par briques activables indépendamment par atelier :
 | Mentions légales OR | Garantie 2 ans, restitution pièces (L224-70), médiateur consommation |
 | Numérotation séquentielle | Séquences atomiques per-garage (PostgreSQL `INSERT ON CONFLICT`) |
 | Conservation des factures | `@PreRemove` empêche la suppression physique (L123-22 Code de commerce) |
+| Facture électronique | PDF/A-3B Factur-X, profil EN 16931, pour toute facture et tout avoir émis ; mentions 2027 (SIREN/TVA du client, catégorie d'opération, TVA sur les débits). Transmission par plateforme agréée : hors périmètre |
+| Médiateur de la consommation (L616-1) | Exigé pour émettre une facture |
+| Franchise en base de TVA (293 B CGI) | TVA masquée sur les PDF, mention ajoutée |
+| Journal d'audit | Actions métier conservées 6 ans, traces de connexion 1 an |
 
 ### RGPD
 | Fonctionnalité | Implémentation |
@@ -659,7 +699,7 @@ L'application est vendue par briques activables indépendamment par atelier :
 | Droit à l'oubli (Art. 17) | `GdprService.anonymizeClient()` : anonymisation complète, suppression fichiers |
 | Portabilité (Art. 20) | Export JSON des données personnelles depuis le portail client |
 | Retrait consentement (Art. 7) | Reset global des consentements depuis le portail |
-| Opt-out e-mail | Lien de désinscription dans chaque email |
+| Opt-out e-mail | Lien de désinscription dans chaque rappel et relance, honoré par tous les envois non contractuels |
 | Rétention automatique | Scheduler quotidien 01h30 : purge des données expirées |
 | Conservation comptable | Devis, factures et OR conservés avec client anonymisé |
 | Chiffrement au repos | AES-256-GCM sur VIN, plaques, IBAN, BIC |
@@ -678,7 +718,7 @@ et servis sous `/docs`. Ils sont donc **publiquement accessibles** : n'y mettre 
 | `front/public-docs/onboarding.html` | Guide de démarrage pour le gérant (lié depuis le tableau de bord) |
 | `front/public-docs/guide.html` | Manuel d'utilisation complet (lié depuis le tableau de bord) |
 | `front/public-docs/presentation.html` | Présentation produit (liée depuis l'écran de connexion) |
-| `front/public-docs/captures/` | Captures utilisées par les trois guides (`CAPTURES-A-REALISER.md` : checklist de re-shoot) |
+| `front/public-docs/captures/` | Captures utilisées par les trois guides, régénérées par `captures-tool/` (`CAPTURES-A-REALISER.md` : ce qui reste à faire à la main) |
 | `front/public-docs/shared/` | Feuille de style et script communs aux guides |
 
 ### Interne au dépôt
@@ -692,8 +732,10 @@ et servis sous `/docs`. Ils sont donc **publiquement accessibles** : n'y mettre 
 | `docs/03-SPECIFICATIONS-TECHNIQUES.md` | Spécifications techniques détaillées |
 | `docs/05-PRESENTATION-COMMERCIALE.md` | Argumentaire commercial |
 | `docs/06-GUIDE-ONBOARDING.md` | Parcours de prise en main du gérant |
-| `docs/08-AUDIT-PRODUIT-UX-METIER.md` | Audit produit / UX / métier dérivé du code (août 2026) |
+| `docs/08-AUDIT-PRODUIT-UX-METIER.md` | Audit produit / UX / métier dérivé du code (août 2026, historique : la plupart des points sont traités) |
 | `docs/09-GUIDE-DEBUG.md` | Mémo de débogage : Docker, IntelliJ, VS Code |
+| `e2e/README.md` | Parcours de bout en bout Playwright : lancement et mode d'emploi |
+| `captures-tool/README.md` | Régénération des captures des guides publiés |
 | `docs/BROCHURE-COMMERCIALE.md` | Brochure illustrée (source des captures : `docs/CAPTURES PRODUIT/`) |
 
 ---

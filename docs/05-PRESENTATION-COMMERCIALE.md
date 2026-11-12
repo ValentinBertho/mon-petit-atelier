@@ -1,250 +1,121 @@
 # Mon Petit Atelier
 
-## La solution digitale pour garages automobiles modernes
+## Le logiciel de gestion des ateliers indépendants : auto, moto, vélo
 
 ---
 
-# 🎯 Votre défi quotidien
+# 🎯 Votre quotidien
 
-## Vous êtes gérant de garage et vous faites face à :
+## Vous tenez un atelier et vous faites face à :
 
-- ☎️ **Téléphone qui sonne sans arrêt** pour des prises de rendez-vous
-- 📝 **Agenda papier** difficile à gérer et sources d'erreurs
-- ⏰ **Clients qui réservent uniquement pendant vos heures d'ouverture**
-- 📄 **Devis et factures à rédiger manuellement** (perte de temps)
-- 💬 **Communication compliquée** avec les clients pendant les réparations
-- 📊 **Difficulté à avoir une vision claire** de votre activité
-- 🏢 **Impossible de gérer plusieurs ateliers** efficacement
-
-### 💸 Résultat : Temps perdu, clients perdus, croissance freinée
+- ☎️ **Un téléphone qui sonne sans arrêt** pour des rendez-vous, en plein milieu d'une intervention
+- 📝 **Un agenda papier** source d'oublis et de doubles réservations
+- ⏰ **Des clients qui ne peuvent réserver qu'aux heures d'ouverture**
+- 📄 **Des devis et factures faits à la main**, et la facture électronique obligatoire qui arrive en 2027
+- 💸 **Des impayés** qu'on oublie de relancer
+- 🔧 **Des travaux terminés** qu'on oublie de facturer, des pièces commandées qu'on perd de vue
 
 ---
 
-# ✨ Mon Petit Atelier : La solution tout-en-un
+# ✨ Mon Petit Atelier : tout au même endroit
 
-## Une plateforme SaaS complète pour moderniser votre garage
+### 🗓️ Réservation en ligne 24 h/24
 
-### 🗓️ Réservation en ligne 24/7
+Vos clients réservent depuis votre page ou votre QR code, à n'importe quelle heure. Les créneaux tiennent compte de vos horaires, de vos fermetures et du nombre de véhicules que vous pouvez prendre en même temps.
 
-Vos clients prennent rendez-vous quand ils veulent, où ils veulent. Plus d'appels à gérer pendant les interventions.
+### 📋 Clients, véhicules et carnet de santé
 
-### 📋 Gestion complète clients & véhicules
+Tout l'historique d'un véhicule en un écran : interventions, rendez-vous, factures, kilométrage. Les points relevés lors de vos inspections restent suivis jusqu'à ce qu'ils soient traités.
 
-Toutes les informations centralisées. Historique d'entretien, échéances CT, préférences clients.
+### 💼 Devis → Ordre de réparation → Facture
 
-### 💼 Cycle documentaire automatisé
+En un clic d'un document à l'autre. PDF à votre logo, devis signés en ligne par le client, factures prêtes pour la réforme 2027.
 
-Devis → Ordre de réparation → Facture. Génération PDF professionnelle en un clic.
+### 📊 « À traiter aujourd'hui »
 
-### 💬 Communication intégrée
+Chaque matin, la liste de ce qui demande votre attention : une pièce en retard, des travaux terminés pas encore facturés, un devis sans réponse, une facture impayée, un rendez-vous à confirmer.
 
-Messagerie par rendez-vous. Notifications automatiques. Transparence totale pour vos clients.
+### 💬 Vos clients informés sans décrocher
 
-### 🏢 Multi-ateliers
-
-Gérez plusieurs garages depuis une seule plateforme. Vision consolidée et paramétrage indépendant.
-
-### 📊 Pilotage en temps réel
-
-Dashboard avec KPIs essentiels : CA, rendez-vous du jour, factures impayées, statistiques.
+Confirmations, rappels, véhicule prêt, relances : les e-mails partent tout seuls. Vos clients suivent leurs réparations et leurs documents dans leur espace.
 
 ---
 
 # 🎁 Ce que vous gagnez
 
-## Temps
+## Du temps
 
-- Plus besoin de gérer les appels pour les RDV. Vos clients réservent en ligne en 3 clics.
+- Les clients réservent en ligne : moins d'appels pendant les interventions
+- Les documents se remplissent depuis le rendez-vous ou le devis
 
-- Génération automatique des documents. Pré-remplissage intelligent depuis les rendez-vous.
+## Du chiffre d'affaires
 
-## Chiffre d'affaires
+- Réservation possible le soir et le week-end
+- Travaux terminés et impayés remontés chaque matin : rien n'est oublié
+- Relances d'impayés automatiques à J+3, J+7, J+14 et J+30
+- Rappels de contrôle technique et de révision qui font revenir les clients
 
-- Réservation 24/7, même le dimanche soir. Vous ne perdez plus aucun client.
+## Des clients fidèles
 
-### 📈 **Meilleure trésorerie**
-
-- Suivi rigoureux des factures. Relances automatiques. Paiement en ligne (bientôt).
-
-## Satisfaction client
-
-### ⭐ **Expérience moderne**
-
-- Portail client dédié. Suivi en temps réel. Communication transparente.
-
-### ⭐ **Fidélisation accrue**
-
-- Historique accessible. Rappels d'échéances.
+- Un espace client clair : rendez-vous, devis, factures, rapports d'inspection
+- Les points à surveiller sur leur véhicule, visibles par eux aussi
+- Un SMS ou un e-mail quand le véhicule est prêt
 
 ---
 
 # 🔥 Fonctionnalités clés
 
-## 1️⃣ Prise de rendez-vous intelligente
+## 1️⃣ Rendez-vous
 
-**Widget public sur votre site**
+- Page de réservation publique et QR code à afficher au comptoir
+- Réservation confirmée par un code envoyé par e-mail
+- Rappels automatiques la veille et 2 h avant
+- Agenda semaine avec glisser-déposer, vue liste, vue journée
+- Affectation à un mécanicien
+- Suivi des clients non présentés
+- SMS de confirmation, de rappel et de véhicule prêt (en option)
 
-- Intégrable en 2 minutes
-- Pas de compte obligatoire pour les clients
+## 2️⃣ Clients et véhicules
 
-**Calcul automatique des créneaux**
+- Fiche client avec historique complet et notes internes
+- Clients professionnels : SIREN et n° de TVA repris sur les factures
+- Fiche véhicule : échéances CT et révision, timeline des interventions
+- Carnet de santé : points d'inspection à suivre, historique de kilométrage
+- PV de réception à l'entrée et à la sortie, avec photos (checklists auto, moto et vélo)
 
-- Basé sur la durée de chaque service
-- Respect de vos horaires d'ouverture
-- Évite les double-réservations
-- Gère les jours fériés et fermetures
-
-**Notifications automatiques**
-
-- Confirmation immédiate par email
-- Rappel 24h avant le RDV
-- Notification de changement de statut
-
----
-
-## 2️⃣ Gestion clients professionnelle
-
-**Fiche client complète**
-
-- Informations de contact
-- Adresse complète
-- Historique de tous les RDV
-- Notes internes (non visibles client)
-- Conformité RGPD
-
-**Parc automobile**
-
-- Tous les véhicules du client
-- Immatriculation, marque, modèle
-- VIN, type de carburant, kilométrage
-- Prochaines échéances (CT, révision)
-
-**Recherche puissante**
-
-- Par nom, prénom, email, téléphone
-- Filtres : actifs, inactifs, dernière visite
-- Export Excel pour mailing
-
----
-
-## 3️⃣ Cycle documentaire complet
+## 3️⃣ Devis, ordres de réparation, factures
 
 ### Devis
 
-- Création en quelques clics
-- Lignes main-d'œuvre et pièces
-- Calcul automatique TVA (20%,10%,5,5% ...)
-- Génération PDF professionnelle
-- Envoi par email
-- **Validation en ligne par le client**
+- Lignes main-d'œuvre et pièces, catalogue de vos tarifs, calcul HT / TVA / TTC
+- Envoi par e-mail, **acceptation en ligne par le client** avec signature électronique
+- Révision d'un devis refusé ou expiré, duplication en un clic
 
 ### Ordres de réparation
 
-- Création depuis un RDV ou un devis
-- Suivi du statut (brouillon, en cours, terminé, facturé)
-- Ajout de lignes pendant l'intervention
-- Photos (à venir)
+- Création depuis un rendez-vous, un devis ou au comptoir à partir de la plaque
+- Rapport d'inspection point par point (vert, orange, rouge) avec photos, envoyé au client en PDF
+- Suivi des pièces attendues avec date de livraison prévue
+- Modèles de prestations réutilisables
 
 ### Factures
 
-- Génération depuis OR ou devis
-- Numérotation automatique conforme
-- Mentions légales incluses
-- Export comptable (FEC)
-- Suivi des paiements
-- Relances automatiques
+- Numérotation continue et mentions légales incluses
+- **Factur-X** : prêtes pour la facture électronique obligatoire
+- Acomptes, règlements en plusieurs fois, avoirs
+- Récap caisse de fin de journée, export comptable FEC
 
-**🎨 PDF professionnels**
+## 4️⃣ Espace client
 
-- Logo du garage
-- Informations légales (SIRET, TVA)
-- Mise en page soignée
-- Conforme normes françaises
+- Accès par lien magique, sans mot de passe
+- Rendez-vous, suivi des réparations, devis à accepter, factures et rapports
+- Préférences de communication, export et suppression de ses données
 
----
+## 5️⃣ Votre équipe
 
-## 4️⃣ Planning & Disponibilités
-
-**Configuration hebdomadaire**
-
-- Horaires par jour de la semaine
-- Pause déjeuner automatique (à venir)
-
-**Jours de fermeture**
-
-- Congés, jours fériés, formations
-- Alerte si RDV déjà pris
-- Import automatique jours fériés français
-
-**Affectation des mécaniciens**
-
-- à venir
-
----
-
-## 5️⃣ Espace client dédié
-
-**Portail self-service pour vos clients**
-
-### Dashboard
-
-- Prochain rendez-vous
-- Réparations en cours
-- Factures impayées
-- Messages non lus
-
-### Mes véhicules
-
-- Liste des véhicules
-- Historique d'interventions
-- Prochaines échéances
-- Ajout de véhicules
-
-### Mes documents
-
-- Tous les devis (acceptation en ligne)
-- Toutes les factures (téléchargement PDF)
-- Ordres de réparation
-
-### Messagerie
-
-- Chat avec le garage par rendez-vous
-- Notifications email si absent
-- Historique conservé
-
-### Recherche de garage
-
-- Trouver un garage proche
-- Réservation directe
-
-
-
----
-
-## 6️⃣ Communication & Notifications
-
-**Messagerie intégrée**
-
-- Par rendez-vous
-- Client et garage
-- Notifications email automatiques
-
-**Notifications système**
-
-- Nouveau RDV en ligne (garage)
-- Confirmation RDV (client)
-- Rappel 24h avant (client)
-- Changement de statut (client)
-- Devis prêt (client)
-- Facture disponible (client)
-
-**Multi-canal (roadmap)**
-
-- Email ✅
-- SMS (intégration Twilio)
-- Push mobile (apps natives)
-
-
+- Comptes mécaniciens : agenda, OR, inspections, sans accès aux montants ni aux factures
+- Désactivation immédiate au départ d'un salarié
+- Journal d'activité : qui a fait quoi, conservé 6 ans
 
 ---
 
@@ -252,152 +123,37 @@ Dashboard avec KPIs essentiels : CA, rendez-vous du jour, factures impayées, st
 
 ## 1. Inscription (5 min)
 
-- Créez votre compte
-- Renseignez les infos de votre garage
-- Uploadez votre logo
+Demandez l'ouverture de votre atelier sur [www.monpetitatelier.app/inscription](https://www.monpetitatelier.app/inscription). Vous recevez un e-mail pour choisir votre mot de passe une fois la demande validée.
 
 ## 2. Configuration (20 min)
 
-- Définissez vos horaires d'ouverture
-- Ajoutez vos services (vidange, révision...)
-- Créez vos premiers utilisateurs
+L'assistant de démarrage vous guide : informations de l'atelier (SIRET), prestations, horaires d'ouverture, lien de réservation.
 
 ## 3. Lancement (5 min)
 
-- Intégrez le widget sur votre site
-- Partagez le lien de réservation
-- Recevez vos premiers RDV en ligne ! 🎉
-
-
+Partagez votre lien de réservation, affichez votre QR code, et recevez vos premiers rendez-vous en ligne.
 
 ---
 
-# 🔒 Sécurité & Conformité
+# 🔒 Sécurité et conformité
 
-### 🛡️ Données sécurisées
-
-- Chiffrement SSL/TLS (256-bit)
-- Sauvegardes quotidiennes (rétention 30 jours)
-- Authentification sécurisée (JWT)
-
-### ⚖️ Conformité RGPD
-
-- Consentement explicite des clients
-- Droit d'accès et de suppression
-- Export des données sur demande
-- DPO disponible
-
-
-
----
-
-
-
-### Offre valable jusqu'au 31 mars 2026
-
-- ✅ Formation avancée 4h (valeur 400€)
-- ✅ Intégration site web incluse (valeur 200€)
-- ✅ Import de votre base clients gratuit (valeur 300€)
-- ✅ Logo & personnalisation (valeur 150€)
-
-### 🎯 Soit 1050€ d'économies !
-
----
-
-# 📞 Essayez gratuitement
-
-## **30 jours d'essai gratuit**
-
-### Sans carte bancaire, sans engagement
-
-**Ce que vous pouvez tester** :
-
-- ✅ Créer votre garage et configurer vos services
-- ✅ Ajouter des clients et véhicules
-- ✅ Prendre des rendez-vous manuellement
-- ✅ Générer des devis, OR et factures
-- ✅ Tester le portail client
-- ✅ Essayer le widget de réservation
-
-**Accompagnement inclus** :
-
-- Démo personnalisée en visio (30 min)
-- Support par email et chat
-- Accès à la documentation complète
-
-### 👉 [**Démarrer l'essai gratuit**](https://monpetitatelier.fr/signup)
-
----
-
-# 🤝 Besoin d'en savoir plus ?
-
-## Nous sommes là pour vous
-
-### 📧 Email
-
-contact@monpetitatelier.fr
-*Réponse sous 24h*
-
-### 📞 Téléphone
-
-+33 (0)1 XX XX XX XX
-*Lun-Ven 9h-18h*
-
-### 💬 Chat en direct
-
-Disponible sur notre site
-*Lun-Ven 9h-19h*
-
-### 📅 Réserver une démo
-
-[calendly.com/monpetitatelier](https://calendly.com/monpetitatelier)
-*Démo de 30 min en visio*
-
-### 🏢 Rendez-vous sur site
-
-*Possible pour les plans Premium et Enterprise*
-
----
-
-# 🌐 Rejoignez la révolution digitale des garages
-
-## **Mon Petit Atelier**
-
-### Gagnez du temps. Gagnez des clients. Gagnez en sérénité.
-
-**Website** : [www.monpetitatelier.fr](https://www.monpetitatelier.fr)
-**Email** : contact@monpetitatelier.fr
-**Téléphone** : +33 (0)1 XX XX XX XX
-
-**Réseaux sociaux** :
-
-- LinkedIn : /company/monpetitatelier
-- Facebook : /monpetitatelierFR
-- Instagram : @monpetitatelier
-- YouTube : Mon Petit Atelier (tutoriels)
+- Les données de votre atelier ne sont visibles que par votre équipe
+- Plaques, VIN et coordonnées bancaires chiffrés en base
+- Sauvegarde chiffrée chaque nuit, restauration testée chaque mois
+- Compte verrouillé après 5 mots de passe erronés
+- RGPD : consentements, désinscription, export et effacement des données
+- Facturation conforme : numérotation continue, médiateur de la consommation, factures non modifiables une fois émises, FEC
 
 ---
 
 # 🎬 Et maintenant ?
 
-## 1️⃣ [**Essai gratuit 30 jours**](https://monpetitatelier.fr/signup)
+**Mon Petit Atelier est en bêta ouverte.**
 
-Testez sans risque
-
-## 2️⃣ [**Réserver une démo**](https://calendly.com/monpetitatelier)
-
-On vous montre tout en 30 min
-
-## 3️⃣ [**Télécharger la brochure PDF**](https://monpetitatelier.fr/brochure.pdf)
-
-Pour partager en interne
+- Créer votre atelier : [www.monpetitatelier.app/inscription](https://www.monpetitatelier.app/inscription)
+- Découvrir l'application : [présentation en ligne](https://www.monpetitatelier.app/docs/presentation.html)
+- Une question, une démonstration : valentin.bertho@gmail.com
 
 ---
 
-**Mon Petit Atelier** - *La solution qui grandit avec vous* 🚀
-
----
-
-*Document commercial v1.0 - Janvier 2026*
-*Toutes les fonctionnalités mentionnées sont disponibles ou en développement actif (voir roadmap)*
-*Les tarifs sont susceptibles d'évoluer. Offre de lancement sous réserve de conditions.*
+*Document commercial — novembre 2026. Les fonctionnalités décrites sont disponibles dans la version en ligne.*
