@@ -89,7 +89,7 @@ public class DashboardService {
         BigDecimal previousMonthRevenue = invoiceRepository.sumTurnoverByGarageAndPeriod(garageId, previousMonthStart, previousMonthEnd);
         BigDecimal totalInvoiced = invoiceRepository.sumTotalInvoiced(garageId);
         BigDecimal totalCollected = invoiceRepository.sumTotalCollected(garageId);
-        BigDecimal overdueAmount = invoiceRepository.sumOverdue(garageId);
+        BigDecimal overdueAmount = invoiceRepository.sumOverdue(garageId, today);
         BigDecimal repairOrderRevenue = invoiceRepository.sumRepairOrderRevenue(garageId);
         BigDecimal quoteRevenue = invoiceRepository.sumQuoteRevenue(garageId);
         BigDecimal miscRevenue = totalInvoiced.subtract(repairOrderRevenue).subtract(quoteRevenue);
