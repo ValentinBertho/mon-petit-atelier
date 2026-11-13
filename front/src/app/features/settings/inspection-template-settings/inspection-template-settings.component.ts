@@ -4,7 +4,11 @@ import { FormsModule } from '@angular/forms';
 import { GarageService } from '../../../core/services/garage.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../shared/components/toast/toast.service';
-import { InspectionItemCategory, INSPECTION_CATEGORIES } from '../../../core/models/inspection-report.model';
+import {
+  InspectionItemCategory,
+  defaultInspectionItems,
+  inspectionCategoriesFor
+} from '../../../core/models/inspection-report.model';
 
 interface TemplateItem {
   id?: string;
@@ -30,7 +34,10 @@ export class InspectionTemplateSettingsComponent implements OnInit {
   loading = true;
   saving = false;
 
-  readonly categories = INSPECTION_CATEGORIES;
+  /** Atelier vélo : catégories et points par défaut du vélo. */
+  readonly isBikeWorkshop = this.authService.isBikeWorkshop();
+  readonly categories = inspectionCategoriesFor(this.isBikeWorkshop);
+  readonly labelPlaceholder = this.isBikeWorkshop ? 'Ex : Chaîne (usure)' : 'Ex : Pneumatique avant gauche';
 
   ngOnInit(): void {
     this.garageId = this.authService.getGarageId() || '';
@@ -59,25 +66,8 @@ export class InspectionTemplateSettingsComponent implements OnInit {
   }
 
   private getDefaultItems(): TemplateItem[] {
-    const defaults: { category: InspectionItemCategory; label: string }[] = [
-      { category: 'TIRES',      label: 'Pneumatique avant gauche' },
-      { category: 'TIRES',      label: 'Pneumatique avant droit' },
-      { category: 'TIRES',      label: 'Pneumatique arrière gauche' },
-      { category: 'TIRES',      label: 'Pneumatique arrière droit' },
-      { category: 'BRAKES',     label: 'Freins avant' },
-      { category: 'BRAKES',     label: 'Freins arrière' },
-      { category: 'LIGHTING',   label: 'Feux avant' },
-      { category: 'LIGHTING',   label: 'Feux arrière' },
-      { category: 'BODYWORK',   label: 'Carrosserie générale' },
-      { category: 'FLUIDS',     label: 'Niveau huile moteur' },
-      { category: 'FLUIDS',     label: 'Liquide de frein' },
-      { category: 'FLUIDS',     label: 'Liquide de refroidissement' },
-      { category: 'SUSPENSION', label: 'Amortisseurs avant' },
-      { category: 'SUSPENSION', label: 'Amortisseurs arrière' },
-      { category: 'WINDSHIELD', label: 'Pare-brise' },
-      { category: 'BATTERY',    label: 'Batterie' },
-    ];
-    return defaults.map((d, idx) => ({ category: d.category, label: d.label, sortOrder: idx }));
+    return defaultInspectionItems(this.isBikeWorkshop)
+      .map((d, idx) => ({ category: d.category, label: d.label, sortOrder: idx }));
   }
 
   addItem(category: InspectionItemCategory): void {

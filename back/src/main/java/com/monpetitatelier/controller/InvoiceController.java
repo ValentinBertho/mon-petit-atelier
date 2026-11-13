@@ -271,7 +271,9 @@ public class InvoiceController {
                 invoice.getClient().getFirstName(),
                 invoice.getGarage().getName(),
                 invoice.getInvoiceNumber(),
-                request.getMessage()
+                request.getMessage(),
+                invoice.getRepairOrder() != null && invoice.getRepairOrder().getVehicle() != null
+                        && invoice.getRepairOrder().getVehicle().isCycle()
         );
         return ResponseEntity.ok().build();
     }

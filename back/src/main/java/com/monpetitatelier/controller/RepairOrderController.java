@@ -299,7 +299,8 @@ public class RepairOrderController {
                 order.getClient().getFirstName(),
                 order.getGarage().getName(),
                 order.getOrderNumber(),
-                request.getMessage()
+                request.getMessage(),
+                order.getVehicle() != null && order.getVehicle().isCycle()
         );
         return ResponseEntity.ok().build();
     }
@@ -357,6 +358,10 @@ public class RepairOrderController {
                 .vehicleInfo(order.getVehicle() != null
                         ? order.getVehicle().getDisplayLabel()
                         : null)
+                .vehicleType(order.getVehicle() != null && order.getVehicle().getVehicleType() != null
+                        ? order.getVehicle().getVehicleType().name() : null)
+                .bikeType(order.getVehicle() != null && order.getVehicle().getBikeType() != null
+                        ? order.getVehicle().getBikeType().name() : null)
                 .mechanicId(order.getMechanic() != null ? order.getMechanic().getId() : null)
                 .mechanicFullName(order.getMechanic() != null
                         ? order.getMechanic().getFirstName() + " " + order.getMechanic().getLastName()

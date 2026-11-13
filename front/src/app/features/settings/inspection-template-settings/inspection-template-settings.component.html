@@ -11,7 +11,7 @@
           }
         </select>
         <input type="text" class="form-control form-control-sm label-input"
-               [(ngModel)]="item.label" placeholder="Ex : Pneumatique avant gauche" />
+               [(ngModel)]="item.label" [placeholder]="labelPlaceholder" />
         <div class="item-actions">
           <button type="button" class="btn-icon btn-icon-move" title="Monter" (click)="moveUp($index)" [disabled]="$index === 0">▲</button>
           <button type="button" class="btn-icon btn-icon-move" title="Descendre" (click)="moveDown($index)" [disabled]="$index === items.length - 1">▼</button>

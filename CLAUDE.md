@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.84.0 / frontend 1.84.0)
+### État actuel (novembre 2026 — v0.85.0 / frontend 1.85.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 074, le 047 est volontairement absent)
@@ -198,6 +198,31 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Ateliers vélo au quotidien : inspection, prestations de départ, e-mails (v0.85.0 / frontend 1.85.0)** :
+  - CONTEXTE : lot 3 du plan « terminer la partie atelier vélo » (13/11)
+  - INSPECTION : trois catégories vélo dans `InspectionItemCategory` (`DRIVETRAIN` « Transmission »,
+    `WHEELS` « Roues », `FRAME` « Cadre et direction »), aucune migration (colonne `VARCHAR(30)`).
+    Points par défaut et catégories proposées selon le véhicule (`defaultInspectionItems`,
+    `inspectionCategoriesFor` dans `inspection-report.model.ts`) : pneus, roues, freins, chaîne,
+    cassette, dérailleurs, câbles, cadre, direction, pédalier, éclairage, batterie et moteur (retirés
+    pour un vélo dont le type est connu et n'est pas électrique). Un vélo reçu par un atelier qui
+    n'est pas `CYCLE` prend ces points plutôt que le modèle auto de l'atelier.
+    `RepairOrderResponse.vehicleType` / `bikeType` pour le savoir. Paramètres > modèle d'inspection :
+    points et catégories vélo pour un atelier vélo. Libellés des nouvelles catégories dans le PDF,
+    le carnet de santé et les icônes de la fiche OR
+  - PRESTATIONS DE DÉPART : l'assistant de démarrage propose des prestations vélo à un atelier vélo
+    (révision, révision VAE, crevaison, freins, plaquettes, vitesses, chaîne, dévoilage), auto et
+    vélo à un atelier multi-activité (`core/models/service-presets.ts`). La catégorie de prestation
+    est désormais posée à la création
+  - E-MAILS ET SMS : « vélo » au lieu de « véhicule » pour un vélo (statut d'OR, rapport
+    d'inspection, rappel d'entretien, carnet de santé, message de l'atelier, SMS véhicule prêt) :
+    paramètre `boolean bike` sur les méthodes d'`EmailService` concernées. Aucun rappel de CT pour un
+    vélo (`ReminderScheduler.sendMotReminders`). Le SMS « prêt » ne dit plus « Votre véhicule votre
+    véhicule » quand marque et modèle manquent
+  - NON FAIT (lot 4) : atelier vélo de démo, essai sans inscription vélo, captures
+  - TESTS : `DueDateReminderSchedulerTest` (+1, vélo sans rappel CT), `inspection-report.model.spec.ts`
+    (3). 480 → 481 tests backend, 34 → 37 front. Aucune migration, aucune dépendance ajoutée
 
 - **Ateliers vélo utilisables : vélo sans plaque, réservation, documents (v0.84.0 / frontend 1.84.0)** :
   - CONTEXTE : lots 1 et 2 du plan « terminer la partie atelier vélo » (13/11). Avant, créer un

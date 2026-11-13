@@ -406,9 +406,19 @@ public class EmailService {
         sendEmail(to, subject, htmlContent);
     }
 
+    /** « vélo » pour un atelier vélo, « véhicule » sinon : le client d'un vélociste n'a pas de « véhicule ». */
+    private static String vehicleNoun(boolean bike) {
+        return bike ? "vélo" : "véhicule";
+    }
+
+    private static String capitalize(String word) {
+        return Character.toUpperCase(word.charAt(0)) + word.substring(1);
+    }
+
     /** Notification de changement de statut d'ordre de réparation. */
     public void sendRepairOrderStatusChangedEmail(UUID garageId, String to, String firstName, String garageName,
-                                                   String orderNumber, String newStatus) {
+                                                   String orderNumber, String newStatus, boolean bike) {
+        String noun = vehicleNoun(bike);
         String statusLabel = switch (newStatus) {
             case "IN_PROGRESS"    -> "En cours";
             case "WAITING_PARTS"  -> "En attente de pièces";
@@ -416,21 +426,21 @@ public class EmailService {
             case "CANCELLED"      -> "Annulé";
             default               -> newStatus;
         };
-        String subject = "Votre véhicule : " + statusLabel + " - " + garageName;
+        String subject = "Votre " + noun + " : " + statusLabel + " - " + garageName;
         String htmlContent = getEmailTemplate()
                 .replace("{{title}}", "Mise à jour de votre ordre de réparation")
-                .replace("{{preheader}}", "Le statut de votre véhicule a changé")
+                .replace("{{preheader}}", "Le statut de votre " + noun + " a changé")
                 .replace("{{content}}", String.format("""
                         <p>Bonjour <strong>%s</strong>,</p>
-                        <p>Le statut de votre véhicule en réparation chez <strong>%s</strong> vient d'être mis à jour.</p>
+                        <p>Le statut de votre %s en réparation chez <strong>%s</strong> vient d'être mis à jour.</p>
                         <div class="info-card">
                             <div class="info-row"><span class="label">Référence OR</span><span class="value">%s</span></div>
                             <div class="info-row"><span class="label">Nouveau statut</span><span class="value">%s</span></div>
                         </div>
                         <div class="btn-wrapper">
-                            <a href="%s/mon-espace/reparations" class="btn" target="_blank">Suivre mon véhicule</a>
+                            <a href="%s/mon-espace/reparations" class="btn" target="_blank">Suivre mon %s</a>
                         </div>
-                        """, firstName, garageName, orderNumber, statusLabel, appProperties.getUrl()));
+                        """, firstName, noun, garageName, orderNumber, statusLabel, appProperties.getUrl(), noun));
         sendEmail(garageId, to, subject, htmlContent);
     }
 
@@ -677,24 +687,25 @@ public class EmailService {
     /** Rappel entretien / révision périodique. */
     public void sendMaintenanceReminderEmail(String to, String firstName, String garageName,
                                              String vehicleInfo, String serviceDate, String bookingUrl, int daysLeft,
-                                             String unsubscribeLink) {
+                                             String unsubscribeLink, boolean bike) {
+        String noun = vehicleNoun(bike);
         String subject = "Entretien périodique à prévoir - " + vehicleInfo;
         String urgencyText = daysLeft <= 7 ? "dans " + daysLeft + " jour(s)" : "le " + serviceDate;
         String html = getEmailTemplate()
                 .replace("{{title}}", "Rappel d'entretien périodique")
-                .replace("{{preheader}}", "L'entretien de votre véhicule est à prévoir prochainement")
+                .replace("{{preheader}}", "L'entretien de votre " + noun + " est à prévoir prochainement")
                 .replace("{{content}}", String.format("""
                         <p>Bonjour <strong>%s</strong>,</p>
-                        <p>L'entretien périodique de votre véhicule est prévu <strong>%s</strong>. Pensez à planifier votre révision !</p>
+                        <p>L'entretien périodique de votre %s est prévu <strong>%s</strong>. Pensez à planifier votre révision !</p>
                         <div class="warning-card">
-                            <div class="info-row"><span class="label">Véhicule</span><span class="value">%s</span></div>
+                            <div class="info-row"><span class="label">%s</span><span class="value">%s</span></div>
                             <div class="info-row"><span class="label">Date d'entretien prévue</span><span class="value">%s</span></div>
                         </div>
                         <div class="btn-wrapper">
                             <a href="%s" class="btn" target="_blank">Prendre rendez-vous</a>
                         </div>
                         <p style="font-size:13px;color:#6B7280;text-align:center;">%s se fera un plaisir de vous accueillir.</p>
-                        """, firstName, urgencyText, vehicleInfo, serviceDate, bookingUrl, garageName))
+                        """, firstName, noun, urgencyText, capitalize(noun), vehicleInfo, serviceDate, bookingUrl, garageName))
                 .replace("{{unsubscribe}}", renderUnsubscribeFooter(unsubscribeLink));
         sendEmail(to, subject, html);
     }
@@ -705,17 +716,18 @@ public class EmailService {
      */
     public void sendVehicleHealthReminderEmail(UUID garageId, String to, String firstName, String garageName,
                                                String vehicleInfo, java.util.List<String> findings,
-                                               String bookingUrl, String unsubscribeLink) {
+                                               String bookingUrl, String unsubscribeLink, boolean bike) {
+        String noun = vehicleNoun(bike);
         String rows = findings.stream()
                 .map(f -> "<li style=\"margin:4px 0;\">" + esc(f) + "</li>")
                 .collect(java.util.stream.Collectors.joining());
-        String subject = "Points à surveiller sur votre véhicule - " + vehicleInfo;
+        String subject = "Points à surveiller sur votre " + noun + " - " + vehicleInfo;
         String html = getEmailTemplate()
-                .replace("{{title}}", "Le suivi de votre véhicule")
+                .replace("{{title}}", "Le suivi de votre " + noun)
                 .replace("{{preheader}}", "Des points relevés lors de votre dernier passage restent à traiter")
                 .replace("{{content}}", String.format("""
                         <p>Bonjour <strong>%s</strong>,</p>
-                        <p>Lors de son dernier passage chez <strong>%s</strong>, votre véhicule <strong>%s</strong> présentait des points à surveiller. Ils n'ont pas encore été traités :</p>
+                        <p>Lors de son dernier passage chez <strong>%s</strong>, votre %s <strong>%s</strong> présentait des points à surveiller. Ils n'ont pas encore été traités :</p>
                         <div class="warning-card">
                             <ul style="margin:0;padding-left:18px;">%s</ul>
                         </div>
@@ -723,7 +735,7 @@ public class EmailService {
                         <div class="btn-wrapper">
                             <a href="%s" class="btn" target="_blank">Prendre rendez-vous</a>
                         </div>
-                        """, esc(firstName), esc(garageName), esc(vehicleInfo), rows, bookingUrl))
+                        """, esc(firstName), esc(garageName), noun, esc(vehicleInfo), rows, bookingUrl))
                 .replace("{{unsubscribe}}", renderUnsubscribeFooter(unsubscribeLink));
         sendEmail(garageId, to, subject, html);
     }
@@ -753,46 +765,48 @@ public class EmailService {
 
     /** Message ad-hoc du garagiste vers le client (ex: "votre voiture est prête"). */
     public void sendAdHocMessageToClient(String to, String firstName, String garageName,
-                                          String orderNumber, String message) {
+                                          String orderNumber, String message, boolean bike) {
         firstName = esc(firstName); garageName = esc(garageName); message = esc(message);
-        String subject = "Message de " + garageName + " concernant votre véhicule";
+        String noun = vehicleNoun(bike);
+        String subject = "Message de " + garageName + " concernant votre " + noun;
         String htmlContent = getEmailTemplate()
                 .replace("{{title}}", "Message de votre garage")
                 .replace("{{preheader}}", "Un message de " + garageName)
                 .replace("{{content}}", String.format("""
                         <p>Bonjour <strong>%s</strong>,</p>
-                        <p><strong>%s</strong> vous envoie un message concernant votre véhicule (référence OR : <strong>%s</strong>) :</p>
+                        <p><strong>%s</strong> vous envoie un message concernant votre %s (référence : <strong>%s</strong>) :</p>
                         <div class="info-card">
                             <p style="font-size:15px;color:#111827;font-style:italic;margin:0;">"%s"</p>
                         </div>
                         <div class="btn-wrapper">
-                            <a href="%s/mon-espace/reparations" class="btn" target="_blank">Suivre mon véhicule</a>
+                            <a href="%s/mon-espace/reparations" class="btn" target="_blank">Suivre mon %s</a>
                         </div>
-                        """, firstName, garageName, orderNumber, message, appProperties.getUrl()));
+                        """, firstName, garageName, noun, orderNumber, message, appProperties.getUrl(), noun));
         sendEmail(to, subject, htmlContent);
     }
 
     /** Email d'envoi du rapport d'inspection au client (avec PDF en pièce jointe). */
     public void sendInspectionReportEmail(String to, String firstName, String garageName,
                                            String orderNumber, String vehicleInfo,
-                                           byte[] pdfBytes) {
+                                           byte[] pdfBytes, boolean bike) {
         firstName = esc(firstName); garageName = esc(garageName); vehicleInfo = esc(vehicleInfo);
-        String subject = "Rapport d'inspection de votre véhicule - " + garageName;
+        String noun = vehicleNoun(bike);
+        String subject = "Rapport d'inspection de votre " + noun + " - " + garageName;
         String htmlContent = getEmailTemplate()
                 .replace("{{title}}", "Rapport d'inspection")
-                .replace("{{preheader}}", "Rapport d'inspection de votre véhicule par " + garageName)
+                .replace("{{preheader}}", "Rapport d'inspection de votre " + noun + " par " + garageName)
                 .replace("{{content}}", String.format("""
                         <p>Bonjour <strong>%s</strong>,</p>
-                        <p><strong>%s</strong> a réalisé un rapport d'inspection complet de votre véhicule. Vous trouverez le rapport détaillé en pièce jointe de cet email.</p>
+                        <p><strong>%s</strong> a réalisé un rapport d'inspection complet de votre %s. Vous trouverez le rapport détaillé en pièce jointe de cet email.</p>
                         <div class="info-card">
-                            <div class="info-row"><span class="label">Véhicule</span><span class="value">%s</span></div>
+                            <div class="info-row"><span class="label">%s</span><span class="value">%s</span></div>
                             <div class="info-row"><span class="label">Référence OR</span><span class="value">%s</span></div>
                         </div>
                         <div class="btn-wrapper">
                             <a href="%s/mon-espace/reparations" class="btn" target="_blank">Consulter mon espace client</a>
                         </div>
                         <p style="font-size:12px;color:#9CA3AF;text-align:center;margin-top:8px;">Le rapport complet est joint en pièce jointe (PDF).</p>
-                        """, firstName, garageName, vehicleInfo, orderNumber, appProperties.getUrl()));
+                        """, firstName, garageName, noun, capitalize(noun), vehicleInfo, orderNumber, appProperties.getUrl()));
         sendEmailWithAttachment(to, subject, htmlContent, pdfBytes, "Rapport-inspection-" + orderNumber + ".pdf");
     }
 

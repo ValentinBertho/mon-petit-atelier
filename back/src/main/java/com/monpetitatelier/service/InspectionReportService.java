@@ -106,7 +106,8 @@ public class InspectionReportService {
                 ro.getGarage().getName(),
                 ro.getOrderNumber(),
                 vehicleInfo,
-                pdfBytes
+                pdfBytes,
+                ro.getVehicle() != null && ro.getVehicle().isCycle()
         );
 
         report.setSentAt(LocalDateTime.now());

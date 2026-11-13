@@ -118,7 +118,8 @@ public class NotificationTriggerService {
                 emailService.sendRepairOrderStatusChangedEmail(
                         order.getGarage() != null ? order.getGarage().getId() : null,
                         client.getEmail(), firstName, garageName,
-                        orderNumber, newStatus.name());
+                        orderNumber, newStatus.name(),
+                        order.getVehicle() != null && order.getVehicle().isCycle());
             } catch (Exception e) {
                 log.warn("Email OR non envoyé à {} : {}", LogMask.email(client.getEmail()), e.getMessage());
             }

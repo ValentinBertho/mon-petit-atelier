@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -136,6 +137,20 @@ class DueDateReminderSchedulerTest {
     }
 
     @Test
+    @DisplayName("CT : un vélo ne reçoit jamais de rappel de contrôle technique")
+    void motReminderSkipsBikes() {
+        Vehicle vehicle = vehicleWithMot(LocalDate.now().plusDays(10));
+        vehicle.setVehicleType(com.monpetitatelier.entity.enums.VehicleType.CYCLE);
+        when(vehicleRepository.findByNextMotDateBetween(any(), any())).thenReturn(List.of(vehicle));
+
+        scheduler.sendMotReminders();
+
+        verify(emailService, never()).sendMotReminderEmail(
+                anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyInt(), any());
+        verify(reminderDedupService, never()).tryReserve(anyString(), anyString(), any());
+    }
+
+    @Test
     @DisplayName("CT : un client désinscrit ne reçoit plus de rappel")
     void motReminderRespectsEmailOptOut() {
         Vehicle vehicle = vehicleWithMot(LocalDate.now().plusDays(10));
@@ -180,7 +195,7 @@ class DueDateReminderSchedulerTest {
 
         verify(emailService).sendMaintenanceReminderEmail(
                 eq("marie@example.fr"), eq("Marie"), eq("Garage Martin"),
-                anyString(), anyString(), anyString(), eq(5), any());
+                anyString(), anyString(), anyString(), eq(5), any(), eq(false));
     }
 
     @Test
@@ -193,6 +208,6 @@ class DueDateReminderSchedulerTest {
         scheduler.sendMaintenanceReminders();
 
         verify(emailService, never()).sendMaintenanceReminderEmail(
-                anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyInt(), any());
+                anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyInt(), any(), anyBoolean());
     }
 }

@@ -20,6 +20,8 @@ export interface RepairOrder {
   clientFullName: string;
   clientId: string;
   vehicleInfo: string;
+  vehicleType?: string;
+  bikeType?: string;
   vehicleId: string;
   mechanicFullName: string;
   mechanicId?: string;

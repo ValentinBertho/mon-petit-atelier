@@ -26,6 +26,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -97,7 +98,7 @@ class VehicleHealthReminderSchedulerTest {
         ArgumentCaptor<List<String>> lines = ArgumentCaptor.forClass(List.class);
         verify(emailService).sendVehicleHealthReminderEmail(eq(garage.getId()), eq("marie@example.fr"), eq("Marie"),
                 eq("Garage Martin & Fils"), anyString(), lines.capture(),
-                eq("https://app.example/garage/garage-martin-fils"), any());
+                eq("https://app.example/garage/garage-martin-fils"), any(), eq(false));
         assertThat(lines.getValue()).containsExactly(
                 "Plaquettes avant — à surveiller, relevé le " + TODAY.minusDays(60).format(
                         java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")) + " (60 %)");
@@ -113,7 +114,7 @@ class VehicleHealthReminderSchedulerTest {
                 .thenReturn(List.of(newer, inspectedOrder));
 
         assertThat(scheduler.sendVehicleHealthReminders(TODAY)).isZero();
-        verify(emailService, never()).sendVehicleHealthReminderEmail(any(), any(), any(), any(), any(), anyList(), any(), any());
+        verify(emailService, never()).sendVehicleHealthReminderEmail(any(), any(), any(), any(), any(), anyList(), any(), any(), anyBoolean());
     }
 
     @Test

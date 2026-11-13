@@ -103,10 +103,11 @@ public class VehicleHealthReminderScheduler {
                 client.getEmail(),
                 client.getFirstName() != null ? client.getFirstName() : "Client",
                 garage.getName(),
-                label != null ? label : "votre véhicule",
+                label != null ? label : (vehicle.isCycle() ? "votre vélo" : "votre véhicule"),
                 open.stream().map(VehicleHealthReminderScheduler::describe).toList(),
                 appProperties.getUrl() + "/garage/" + garage.getSlug(),
-                emailService.buildUnsubscribeLink(client, appProperties.getUrl()));
+                emailService.buildUnsubscribeLink(client, appProperties.getUrl()),
+                vehicle.isCycle());
         return true;
     }
 

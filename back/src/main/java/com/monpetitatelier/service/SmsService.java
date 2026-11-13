@@ -103,16 +103,13 @@ public class SmsService {
         if (!reminderDedupService.tryReserve("SMS_VEHICLE_READY", "REPAIR_ORDER", order.getId())) return;
 
         Vehicle v = order.getVehicle();
-        String vehicle = "votre véhicule";
-        if (v != null) {
-            String label = ((v.getBrand() != null ? v.getBrand() + " " : "")
-                    + (v.getModel() != null ? v.getModel() : "")).trim();
-            if (!label.isBlank()) vehicle = label;
-        }
+        String noun = v != null && v.isCycle() ? "vélo" : "véhicule";
+        String label = v == null ? "" : ((v.getBrand() != null ? v.getBrand() + " " : "")
+                + (v.getModel() != null ? v.getModel() : "")).trim();
         String garagePhone = order.getGarage().getPhone() != null ? order.getGarage().getPhone() : "";
         String msg = String.format(
-                "Votre véhicule %s est prêt chez %s. Vous pouvez venir le récupérer. Contact : %s",
-                vehicle, order.getGarage().getName(), garagePhone);
+                "Votre %s%s est prêt chez %s. Vous pouvez venir le récupérer. Contact : %s",
+                noun, label.isBlank() ? "" : " " + label, order.getGarage().getName(), garagePhone);
         sendSms(phone, msg);
     }
 

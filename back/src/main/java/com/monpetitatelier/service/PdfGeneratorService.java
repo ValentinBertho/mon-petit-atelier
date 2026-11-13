@@ -347,6 +347,9 @@ public class PdfGeneratorService {
             case "SUSPENSION" -> "Suspension";
             case "WINDSHIELD" -> "Vitrage";
             case "BATTERY"    -> "Batterie";
+            case "DRIVETRAIN" -> "Transmission";
+            case "WHEELS"     -> "Roues";
+            case "FRAME"      -> "Cadre et direction";
             default           -> "Autre";
         };
     }
