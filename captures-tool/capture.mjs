@@ -12,7 +12,8 @@
 //   BASE_URL (def. http://localhost:4200)
 //   API_URL  (def. BASE_URL + /api ; mettre http://localhost:8080/api avec `ng serve`)
 //   DEMO_PASSWORD (def. Test1234!)
-//   OWNER_EMAIL / ADMIN_EMAIL / CYCLE_EMAIL / CLIENT_EMAIL
+//   OWNER_EMAIL / ADMIN_EMAIL / CYCLE_EMAIL / CLIENT_EMAIL / BIKE_EMAIL / BIKE_CLIENT_EMAIL
+//   ONLY=velo : seulement les captures de l'atelier vélo de démonstration (velo-*.png)
 // =============================================================================
 
 import { chromium, devices } from 'playwright';
@@ -33,6 +34,8 @@ const EMAILS = {
   owner: process.env.OWNER_EMAIL || 'demo@monpetitatelier.fr',
   admin: process.env.ADMIN_EMAIL || 'admin@monpetitatelier.fr',
   cycle: process.env.CYCLE_EMAIL || 'cycle@test.com',
+  bike: process.env.BIKE_EMAIL || 'demo.velo@monpetitatelier.fr',
+  bikeClient: process.env.BIKE_CLIENT_EMAIL || 'lea.martin@example.com',
   client: process.env.CLIENT_EMAIL || 'camille.durand@example.com',
 };
 
@@ -212,6 +215,9 @@ async function login(ctx, email) {
 const browser = await chromium.launch();
 
 console.log(`\n📸 Captures vers ${OUT}\n   App : ${BASE}\n`);
+
+const ONLY_BIKE = process.env.ONLY === 'velo';
+if (!ONLY_BIKE) {
 
 // --- Public (sans authentification) ---
 console.log('• Pages publiques');
@@ -512,6 +518,89 @@ console.log('• Mobile');
 }
 
 await owner.close();
+}
+
+// --- Atelier vélo de démonstration « Atelier Rayon Vert » ---
+console.log('• Atelier vélo de démonstration');
+{
+  const ctx = await newContext(browser);
+  await login(ctx, EMAILS.bike);
+  const garageId = await garageIdOf(ctx);
+  const vehicles = await apiItems(ctx, garageId, 'vehicles');
+  const lea = vehicles.find((v) => v.brand === 'Moustache') || vehicles[0];
+
+  await safe('velo-dashboard', () => captureRoute(ctx, route('velo-dashboard.png', '/dashboard')));
+  await safe('velo-a-traiter', async () => {
+    const page = await ctx.newPage();
+    await page.goto(`${BASE}/dashboard`, { waitUntil: 'domcontentloaded' });
+    await settle(page);
+    await shotElement(page.locator('.dash-attention').first(), 'velo-a-traiter.png');
+    await page.close();
+  });
+  await safe('velo-liste', () => captureRoute(ctx, route('velo-liste.png', '/vehicles')));
+  await safe('velo-fiche', () => captureRoute(ctx, route('velo-fiche.png', `/vehicles/${lea.id}`)));
+  await safe('velo-carnet-sante', async () => {
+    const page = await ctx.newPage();
+    await page.goto(`${BASE}/vehicles/${lea.id}`, { waitUntil: 'domcontentloaded' });
+    await settle(page);
+    await shotElement(page.locator('app-vehicle-health').first(), 'velo-carnet-sante.png');
+    await page.close();
+  });
+  await safe('velo-reception', () => captureRoute(ctx, route('velo-reception.png', `/vehicles/${lea.id}/reception`)));
+  await safe('velo-or / velo-inspection', async () => {
+    const id = await pickId(ctx, garageId, 'repair-orders', ['IN_PROGRESS']);
+    await captureRoute(ctx, route('velo-or-detail.png', `/repair-orders/${id}`));
+    await captureRoute(ctx, route('velo-inspection.png', `/repair-orders/${id}/inspection`));
+  });
+  await safe('velo-devis-pdf', async () => {
+    const id = await pickId(ctx, garageId, 'quotes', ['SENT']);
+    await pdfShot(ctx, `${API}/garages/${garageId}/quotes/${id}/pdf`, 'velo-devis-pdf.png');
+  });
+  await safe('velo-page-atelier', async () => {
+    const res = await ctx.request.get(`${API}/garages/${garageId}`);
+    await captureRoute(ctx, route('velo-page-atelier.png', `/garage/${(await res.json()).slug}`));
+  });
+  await ctx.close();
+
+  // Réservation sur téléphone, jusqu'à l'étape « Votre vélo »
+  await safe('velo-reservation-mobile', async () => {
+    const m = await newContext(browser, { mobile: true });
+    const slug = 'atelier-rayon-vert';
+    const page = await m.newPage();
+    await page.goto(`${BASE}/garage/${slug}/book`, { waitUntil: 'domcontentloaded' });
+    await settle(page);
+    await page.locator('.svc-card').first().click();
+    await settle(page);
+    const dateInput = page.locator('#date-input');
+    for (let offset = 2; offset < 16; offset++) {
+      const day = new Date();
+      day.setDate(day.getDate() + offset);
+      if (day.getDay() === 0) continue;
+      await dateInput.fill(day.toISOString().slice(0, 10));
+      await dateInput.dispatchEvent('change');
+      await page.locator('.slots-grid, .no-slots').first().waitFor({ timeout: 8000 });
+      if ((await page.locator('.slot-btn').count()) > 0) break;
+    }
+    await page.locator('.slot-btn').nth(2).click();
+    await page.getByRole('button', { name: /Continuer|Suivant/ }).click();
+    await page.waitForURL(/\/book\/vehicle$/, { timeout: 15000 });
+    await settle(page);
+    await page.locator('#anonBikeType').selectOption('ELECTRIC');
+    await page.locator('#anonBrand').fill('Gazelle');
+    await page.locator('#anonModel').fill('Ultimate C380');
+    await shot(page, 'velo-reservation-mobile.png');
+    await m.close();
+  });
+
+  // Espace client de Léa : son vélo et les points à suivre
+  await safe('velo-espace-client', async () => {
+    const c = await newContext(browser, { mobile: true });
+    await login(c, EMAILS.bikeClient);
+    await captureRoute(c, route('velo-espace-client.png', '/mon-espace/vehicules'));
+    await c.close();
+  });
+}
+
 await browser.close();
 
 console.log(`\n✨ Terminé — ${pass} capture(s), ${skip} ignorée(s).`);

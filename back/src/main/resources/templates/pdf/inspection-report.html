@@ -217,7 +217,7 @@
 
         <!-- Vehicle -->
         <div class="vehicle-box" th:if="${vehicle != null}">
-            <div class="vehicle-label">🚗 Identification du véhicule</div>
+            <div class="vehicle-label" th:text="${vehicle.cycle} ? '🚲 Identification du vélo' : '🚗 Identification du véhicule'">🚗 Identification du véhicule</div>
             <table class="vehicle-table">
                 <tr>
                     <td><strong>Marque</strong><span th:text="${vehicle.brand}"></span></td>

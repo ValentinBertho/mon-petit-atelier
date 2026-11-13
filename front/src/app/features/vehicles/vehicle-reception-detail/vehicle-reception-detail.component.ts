@@ -130,7 +130,8 @@ interface CategoryGroup {
               </div>
             </div>
 
-            <!-- Reception infos -->
+            <!-- Reception infos (aucune pour un vélo : ni kilométrage ni carburant) -->
+            @if (reception.mileage != null || reception.fuelLevel) {
             <div class="card">
               <h3 class="card-title">Infos relevées</h3>
               <div class="chips-row">
@@ -144,6 +145,7 @@ interface CategoryGroup {
                 </div>
               </div>
             </div>
+            }
 
             <!-- Linked OR -->
             @if (reception.repairOrderId) {

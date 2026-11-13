@@ -192,9 +192,11 @@
 
         <!-- ═══ Vehicle + client card ═══ -->
         <div class="vehicle-card card">
-          <div class="vehicle-car-thumb" aria-hidden="true">
-            <app-car-side [width]="70" color="#7A5C3E" tint="#E8D9C7" body="#15110D" accent="#FBF7F1"/>
-          </div>
+          @if (repairOrder.vehicleType !== 'CYCLE') {
+            <div class="vehicle-car-thumb" aria-hidden="true">
+              <app-car-side [width]="70" color="#7A5C3E" tint="#E8D9C7" body="#15110D" accent="#FBF7F1"/>
+            </div>
+          }
           <div class="vehicle-info">
             <div class="vehicle-name">{{ getVehicleTitle() }}
               @if (getVehicleSubtitle()) { <span class="vehicle-sub"> {{ getVehicleSubtitle() }}</span> }

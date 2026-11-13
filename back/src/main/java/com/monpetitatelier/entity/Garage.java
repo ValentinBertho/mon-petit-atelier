@@ -211,4 +211,15 @@ public class Garage extends BaseEntity {
                 .reduce((a, b) -> a + "," + b)
                 .orElse("20.00,10.00,5.50,0.00");
     }
+
+    /** Sous-titre des documents PDF, sous le nom de l'atelier. */
+    public String getActivityLabel() {
+        if (garageType == null) return "Atelier automobile";
+        return switch (garageType) {
+            case CYCLE -> "Atelier vélo";
+            case MOTO -> "Atelier moto";
+            case MULTI -> "Atelier auto et vélo";
+            default -> "Atelier automobile";
+        };
+    }
 }

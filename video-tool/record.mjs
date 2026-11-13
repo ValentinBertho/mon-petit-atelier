@@ -8,12 +8,16 @@ import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { startRecording } from './lib/recorder.mjs';
 import { CURSOR_SCRIPT, human } from './lib/human.mjs';
-import { scenes } from './scenes.mjs';
+import { scenes as carScenes } from './scenes.mjs';
+import { scenes as bikeScenes } from './scenes-velo.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
 const here = dirname(fileURLToPath(import.meta.url));
-const OUT = resolve(here, 'out/clips');
+// VARIANT=velo : la version « atelier vélo », tournée sur l'Atelier Rayon Vert
+const bike = process.env.VARIANT === 'velo';
+const scenes = bike ? bikeScenes : carScenes;
+const OUT = resolve(here, bike ? 'out/clips-velo' : 'out/clips');
 mkdirSync(OUT, { recursive: true });
 
 export const config = {
@@ -21,9 +25,9 @@ export const config = {
   api: process.env.API_URL || 'http://localhost:8080/api',
   mail: process.env.MAIL_CATCHER_URL || 'http://localhost:4599',
   password: process.env.DEMO_PASSWORD || 'Test1234!',
-  owner: process.env.OWNER_EMAIL || 'demo@monpetitatelier.fr',
-  client: process.env.CLIENT_EMAIL || 'camille.durand@example.com',
-  slug: process.env.GARAGE_SLUG || 'garage-des-tilleuls',
+  owner: process.env.OWNER_EMAIL || (bike ? 'demo.velo@monpetitatelier.fr' : 'demo@monpetitatelier.fr'),
+  client: process.env.CLIENT_EMAIL || (bike ? 'lea.martin@example.com' : 'camille.durand@example.com'),
+  slug: process.env.GARAGE_SLUG || (bike ? 'atelier-rayon-vert' : 'garage-des-tilleuls'),
 };
 
 const FORMATS = {
@@ -48,7 +52,7 @@ for (const scene of scenes) {
   let stop;
   try {
     await scene.prepare?.(tools);
-    stop = await startRecording(page, resolve(here, 'out/frames', scene.name), fmt.size);
+    stop = await startRecording(page, resolve(here, 'out/frames', (bike ? 'velo-' : '') + scene.name), fmt.size);
     await h.sleep(400);
     await scene.play(tools);
     await h.sleep(scene.tail ?? 900);

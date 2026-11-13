@@ -16,7 +16,7 @@
         <span class="badge badge-{{ quote.status }}">{{ statusLabels[quote.status] || quote.status }}</span>
       </div>
       @if (quote.vehicleInfo) {
-        <div class="cp-qd-meta">🚗 {{ quote.vehicleInfo }}</div>
+        <div class="cp-qd-meta">{{ quote.bike ? '🚲' : '🚗' }} {{ quote.vehicleInfo }}</div>
       }
       @if (quote.garageName) {
         <div class="cp-qd-meta">🔧 {{ quote.garageName }}</div>

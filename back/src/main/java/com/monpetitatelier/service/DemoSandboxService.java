@@ -88,6 +88,12 @@ public class DemoSandboxService {
      */
     @Transactional
     public User create(String clientIp) {
+        return create(clientIp, false);
+    }
+
+    /** {@code bike} : copie de l'atelier vélo de démonstration plutôt que du garage auto. */
+    @Transactional
+    public User create(String clientIp, boolean bike) {
         if (!enabled) {
             throw new UnavailableException("L'essai sans inscription n'est pas ouvert pour le moment.");
         }
@@ -103,14 +109,15 @@ public class DemoSandboxService {
 
         String key = UUID.randomUUID().toString().replace("-", "").substring(0, 10);
         ShowcaseGarageSeeder.Identity identity = new ShowcaseGarageSeeder.Identity(
-                "Garage des Tilleuls",
+                bike ? "Atelier Rayon Vert" : "Garage des Tilleuls",
                 "essai-" + key,
                 fakeSiret(),
                 "gerant-" + key + "@" + DemoSandbox.EMAIL_DOMAIN,
                 "meca-" + key + "@" + DemoSandbox.EMAIL_DOMAIN,
                 "cliente-" + key + "@" + DemoSandbox.EMAIL_DOMAIN,
                 true,
-                LocalDateTime.now().plusHours(lifetimeHours));
+                LocalDateTime.now().plusHours(lifetimeHours),
+                bike);
 
         // Mot de passe aléatoire jamais communiqué : on n'entre dans un atelier d'essai que par ce bouton.
         String password = passwordEncoder.encode(UUID.randomUUID() + UUID.randomUUID().toString());

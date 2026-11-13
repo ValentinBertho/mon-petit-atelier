@@ -65,6 +65,37 @@ télécharger le PDF Factur-X sans rien régler avant.
 
 Les étapes 5 à 9 modifient les données. Pour rejouer la démo, recharger le jeu.
 
+## Atelier vélo « Atelier Rayon Vert »
+
+Même principe pour démontrer à un atelier vélo (`Identity.bikeShowcase()` dans
+`ShowcaseGarageSeeder`, slug `atelier-rayon-vert`, Nantes). Vélos sans plaque ni kilométrage,
+identifiés par marque et n° de série.
+
+| Compte | Rôle |
+|---|---|
+| `demo.velo@monpetitatelier.fr` | Gérante, Élodie Garnier |
+| `demo.velo.meca@monpetitatelier.fr` | Mécanicien cycles, Hugo Perrin |
+| `lea.martin@example.com` | Cliente avec espace client |
+
+Mot de passe : celui du seed (`Test1234!` hors production).
+
+- **Léa Martin**, vélo électrique Moustache : révision du jour en cours, PV d'entrée, inspection
+  vélo (plaquettes arrière et pneu arrière en rouge, éclairage en orange, batterie et moteur au
+  vert), devis envoyé à accepter depuis l'espace client. Carnet de santé : deux points relevés
+  « à surveiller » il y a 70 jours et passés au rouge.
+- **À traiter aujourd'hui** : pièce en retard sur le vélo cargo de Thomas Riou (capteur de
+  couple), transmission de Nadia Bensaïd terminée mais pas facturée, réservation en ligne de
+  Manon Tessier à confirmer, devis de Vincent Hamon (VTT) qui expire, facture échue des Coursiers
+  Nantais (client professionnel, flotte de vélos cargo) avec un acompte.
+- Devis signé en ligne (Inès Lambert, VAE), lapin (Olivier Caron), crevaison cet après-midi.
+
+Scénario conseillé : le même que ci-dessus, en partant de Léa. Mémo à laisser après la démo :
+`/docs/demarrage-velo.html`. Captures : `front/public-docs/captures/velo-*.png`
+(`ONLY=velo npm run capture` dans `captures-tool/`).
+
+L'essai sans inscription de la landing propose les deux : « garage auto » ou « atelier vélo »
+(`POST /auth/demo` avec `{"garageType":"CYCLE"}`).
+
 ## Charger ou recharger le jeu
 
 Le jeu est créé par le `DataSeeder` (`app.features.seed-enabled`), en même temps que les trois
@@ -74,7 +105,7 @@ ateliers historiques, **uniquement sur une base vide**.
   du jour.
 - **Sans tout effacer** : tableau de bord admin → « Réinitialisation base de données » (compte `admin@…`, nécessite
   `APP_FEATURES_DB_RESET_ENABLED=true` et le mot de passe `APP_ADMIN_DB_RESET_PASSWORD`). Seuls les
-  quatre ateliers de démonstration et leurs comptes sont supprimés puis recréés.
+  cinq ateliers de démonstration et leurs comptes sont supprimés puis recréés.
 
 Les adresses des clients sont en `example.com` (domaine réservé) et les téléphones dans les plages
 fictives de l'ARCEP : une relance automatique partie d'une instance de démo n'atteint personne.

@@ -55,6 +55,13 @@ mécaniciens/automatisations/journal d'activité), page garage publique,
 communications), **espace client** (accueil, documents, véhicules), et le **mobile**
 (dashboard/agenda/réception).
 
+## Atelier vélo
+`ONLY=velo npm run capture` ne refait que les 12 captures `velo-*.png` de l'atelier vélo de
+démonstration « Atelier Rayon Vert » (`demo.velo@monpetitatelier.fr`, cliente
+`lea.martin@example.com`) : tableau de bord, « À traiter », liste et fiche vélo, carnet de santé,
+PV de réception, OR, inspection, PDF du devis, page publique, réservation sur téléphone
+(étape « Votre vélo ») et espace client. Elles illustrent `demarrage-velo.html`.
+
 ## Captures plus délicates, désormais automatiques
 - `03-accueil-rapide.png` : modale Accueil rapide, avec la plaque d'un véhicule du jeu de démo
 - `08-invoice-actions.png` : modale de règlement d'une facture émise non soldée

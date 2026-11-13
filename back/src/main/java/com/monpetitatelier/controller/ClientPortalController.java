@@ -513,6 +513,7 @@ public class ClientPortalController {
 
         if (quote.getVehicle() != null) {
             map.put("vehicleInfo", quote.getVehicle().getDisplayLabel());
+            map.put("bike", quote.getVehicle().isCycle());
         }
 
         if (quote.getGarage() != null) {
