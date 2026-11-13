@@ -358,17 +358,20 @@ export class AppointmentDetailComponent implements OnInit, AfterViewChecked {
     return `${m} min`;
   }
 
-  /** First 2 words of vehicleInfo e.g. "Peugeot 308" */
+  /** Brand and model ("Peugeot 308"), before the plate or serial number */
   getVehicleTitle(): string {
     const info = this.appointment?.vehicleInfo?.trim() || '';
     if (!info) return 'Véhicule';
-    const words = info.split(/\s+/);
-    return words.slice(0, 2).join(' ');
+    const dash = info.indexOf(' - ');
+    if (dash > 0) return info.slice(0, dash);
+    return info.split(/\s+/).slice(0, 2).join(' ');
   }
 
-  /** Remaining words e.g. "GT Line 2021" */
+  /** Plate or serial number ("AB-123-CD", "n° de série X"), else the remaining words */
   getVehicleSubtitle(): string {
     const info = this.appointment?.vehicleInfo?.trim() || '';
+    const dash = info.indexOf(' - ');
+    if (dash > 0) return info.slice(dash + 3);
     const words = info.split(/\s+/);
     return words.length > 2 ? words.slice(2).join(' ') : '';
   }

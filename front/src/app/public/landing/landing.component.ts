@@ -31,6 +31,8 @@ export class LandingComponent implements OnInit, AfterViewInit {
 
   currentYear = new Date().getFullYear();
   videoStarted = false;
+  /** Vidéo « atelier vélo » plutôt que garage auto (lien direct : #video-velo) */
+  bikeVideo = false;
 
   // Icônes SVG écrites ici, jamais issues d'une saisie : sans bypass, le sanitizer d'Angular retire le <svg>.
   features = [
@@ -67,6 +69,7 @@ export class LandingComponent implements OnInit, AfterViewInit {
   ];
 
   ngOnInit(): void {
+    this.bikeVideo = this.route.snapshot.fragment === 'video-velo';
     this.authService.isDemoAvailable().subscribe({
       next: available => this.demoAvailable = available,
       error: () => this.demoAvailable = false
@@ -134,8 +137,9 @@ export class LandingComponent implements OnInit, AfterViewInit {
   ];
 
   ngAfterViewInit(): void {
-    // Lien partagé « monpetitatelier.app/#video » : le router ne fait pas défiler seul.
-    if (this.route.snapshot.fragment === 'video') {
+    // Liens partagés « monpetitatelier.app/#video » et « /#video-velo » : le router ne fait pas défiler seul.
+    const fragment = this.route.snapshot.fragment;
+    if (fragment === 'video' || fragment === 'video-velo') {
       setTimeout(() => this.scrollToVideo(), 0);
     }
   }
@@ -148,6 +152,13 @@ export class LandingComponent implements OnInit, AfterViewInit {
     video.play().catch(() => {
       // Lecture refusée par le navigateur : les contrôles restent affichés pour la lancer à la main.
     });
+  }
+
+  selectVideo(bike: boolean): void {
+    if (this.bikeVideo === bike) return;
+    this.videoRef?.nativeElement.pause();
+    this.videoStarted = false;
+    this.bikeVideo = bike;
   }
 
   goToVideo(event: Event): void {

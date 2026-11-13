@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.86.0 / frontend 1.86.0)
+### État actuel (novembre 2026 — v0.87.0 / frontend 1.87.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 074, le 047 est volontairement absent)
@@ -198,6 +198,23 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Vidéo de présentation pour les ateliers vélo (v0.87.0 / frontend 1.87.0)** :
+  - VIDÉO : 84 s, sans son, tournée sur l'« Atelier Rayon Vert » par `video-tool/`
+    (`VARIANT=velo node record.mjs` puis `VARIANT=velo node build.mjs`, plans dans
+    `scenes-velo.mjs`, textes dans `BIKE_FILM`) : réservation d'un vélo de ville sur téléphone,
+    « À traiter aujourd'hui », PV d'entrée d'un vélo crevé, inspection du VAE de Léa, devis signé
+    depuis l'espace client, facture, carnet de santé du vélo. Fichier
+    `front/src/media/presentation-velo.mp4`, affiche `assets/video/presentation-velo-poster.jpg`
+  - LANDING : sélecteur « Garage auto / Atelier vélo » au-dessus de la vidéo ; lien direct
+    `monpetitatelier.app/#video-velo` (ouvre la vidéo vélo et y fait défiler). Le mémo
+    `demarrage-velo.html` pointe dessus
+  - VU AU TOURNAGE, CORRIGÉ : la bande de padding au-dessus de l'en-tête collant du PV de réception
+    laissait voir la liste défiler ; l'en-tête de la fiche RDV coupait le libellé du véhicule au
+    deuxième mot (« Gazelle Ultimate » / « C8 - n° de série… ») : coupé désormais avant la plaque
+    ou le n° de série ; devis de l'espace client : 🚲 au lieu de 🚗 pour un vélo (champ `bike`)
+  - SEED : le vélo de Julien Pagès (Atelier Rayon Vert) a un type (ville) et un n° de série
+  - Aucune migration, aucune dépendance ajoutée. 482 tests backend, 37 front
 
 - **Démo vélo : atelier « Atelier Rayon Vert », essai vélo, captures et mémo (v0.86.0 / frontend 1.86.0)** :
   - CONTEXTE : lot 4 (dernier) du plan « terminer la partie atelier vélo » (13/11)

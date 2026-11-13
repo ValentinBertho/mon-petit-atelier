@@ -64,16 +64,24 @@
       </div>
 
       <div class="hero__visual" id="video">
+        <div class="video-switch" role="group" aria-label="Choisir la vidéo">
+          <button type="button" class="video-switch__btn" [class.video-switch__btn--active]="!bikeVideo"
+            [attr.aria-pressed]="!bikeVideo" (click)="selectVideo(false)">Garage auto</button>
+          <button type="button" class="video-switch__btn" [class.video-switch__btn--active]="bikeVideo"
+            [attr.aria-pressed]="bikeVideo" (click)="selectVideo(true)">Atelier vélo</button>
+        </div>
         <div class="video-frame" [class.video-frame--playing]="videoStarted">
           <video #presentationVideo
-            src="media/presentation.mp4"
-            poster="assets/video/presentation-poster.jpg"
+            [src]="bikeVideo ? 'media/presentation-velo.mp4' : 'media/presentation.mp4'"
+            [poster]="bikeVideo ? 'assets/video/presentation-velo-poster.jpg' : 'assets/video/presentation-poster.jpg'"
             preload="none"
             playsinline
             muted
             [attr.controls]="videoStarted ? '' : null"
             (ended)="onVideoEnded()"
-            aria-label="Vidéo de présentation de Mon Petit Atelier, 1 minute 18, sans son">
+            [attr.aria-label]="bikeVideo
+              ? 'Vidéo de présentation pour les ateliers vélo, 1 minute 24, sans son'
+              : 'Vidéo de présentation de Mon Petit Atelier, 1 minute 18, sans son'">
           </video>
           @if (!videoStarted) {
             <button type="button" class="video-frame__play" (click)="playVideo()"
@@ -82,13 +90,17 @@
                 <span class="video-frame__play-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><polygon points="7 4 20 12 7 20 7 4"/></svg>
                 </span>
-                Découvrir l'outil en 1 min 18
+                Découvrir l'outil en {{ bikeVideo ? '1 min 24' : '1 min 18' }}
               </span>
             </button>
           }
         </div>
         <p class="video-caption">
-          Une journée au « Garage des Tilleuls », notre atelier de démonstration. Vidéo sans son.
+          @if (bikeVideo) {
+            Une journée à l'« Atelier Rayon Vert », notre atelier vélo de démonstration. Vidéo sans son.
+          } @else {
+            Une journée au « Garage des Tilleuls », notre atelier de démonstration. Vidéo sans son.
+          }
         </p>
       </div>
     </div>

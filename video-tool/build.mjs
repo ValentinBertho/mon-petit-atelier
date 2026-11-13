@@ -14,14 +14,18 @@ const { chromium } = require('playwright');
 const here = dirname(fileURLToPath(import.meta.url));
 const OUT = resolve(here, 'out');
 const GFX = resolve(OUT, 'gfx');
-const SEG = resolve(OUT, 'segments');
+const SEG = resolve(OUT, process.env.VARIANT === 'velo' ? 'segments-velo' : 'segments');
 mkdirSync(GFX, { recursive: true });
 mkdirSync(SEG, { recursive: true });
 const FPS = 30;
 const FADE = 0.5; // durée des fondus entre plans
 
+// VARIANT=velo : la version « atelier vélo » (plans de out/clips-velo, tournés par VARIANT=velo node record.mjs)
+const bike = process.env.VARIANT === 'velo';
+const CLIPS = resolve(OUT, bike ? 'clips-velo' : 'clips');
+
 // Le film : chaque plan = un clip, des tronçons accélérés [début, fin, vitesse], et son texte.
-const FILM = [
+const CAR_FILM = [
   { card: 'intro', lines: ['Mon Petit <span>Atelier</span>', 'La gestion des ateliers indépendants, enfin simple', 'Auto · Moto · Vélo'], duration: 4 },
   { clip: 'reservation', format: 'mobile', cuts: [[0.3, 12, 1.6], [12, 30, 3], [30, 40, 1.4]],
     kicker: 'Réservation en ligne', title: 'Vos clients réservent, 24&nbsp;h/24', sub: 'Prestation, créneau, véhicule : c\'est confirmé, sans un coup de fil.' },
@@ -40,6 +44,27 @@ const FILM = [
   { card: 'outro', lines: ['Mon Petit <span>Atelier</span>', 'Rendez-vous, réparations, devis, factures : tout au même endroit', 'monpetitatelier.app'], duration: 4.5 },
 ];
 
+const BIKE_FILM = [
+  { card: 'intro', lines: ['Mon Petit <span>Atelier</span>', 'La gestion des ateliers vélo, enfin simple', 'Révisions · Réparations · VAE · Cargos'], duration: 4 },
+  { clip: 'reservation', format: 'mobile', cuts: [[0.3, 12, 1.9], [12, 32, 3.2], [32, 42, 1.5]],
+    kicker: 'Réservation en ligne', title: 'Vos clients réservent, 24&nbsp;h/24', sub: 'Prestation, créneau, type de vélo : c\'est confirmé, sans un coup de fil.' },
+  { clip: 'tableau-de-bord', format: 'desktop', cuts: [[0.3, 99, 1.15]],
+    kicker: 'Tableau de bord', title: 'Chaque matin, l\'essentiel', sub: 'La pièce du cargo en retard, la transmission à facturer, la réservation de Chloé à confirmer.' },
+  { clip: 'reception', format: 'mobile', cuts: [[0.3, 99, 1.9]],
+    kicker: 'Accueil du vélo', title: 'Le PV d\'entrée, au comptoir', sub: 'Cadre, roues, freins, transmission : l\'état du vélo noté avant l\'intervention.' },
+  { clip: 'inspection', format: 'mobile', cuts: [[0.3, 99, 2.9]],
+    kicker: 'À l\'atelier', title: 'L\'inspection, point par point', sub: 'Chaîne, freins, batterie du VAE : vert, orange ou rouge, sur le téléphone.' },
+  { clip: 'devis-client', format: 'mobile', cuts: [[0.3, 99, 1.2]],
+    kicker: 'Devis', title: 'Accepté et signé du bout du doigt', sub: 'Le client reçoit son devis et le signe depuis son téléphone.' },
+  { clip: 'facture', format: 'desktop', cuts: [[0.3, 99, 1.1]],
+    kicker: 'Facturation', title: 'De l\'ordre de réparation à la facture', sub: 'Numérotée, avec les mentions légales, au format Factur-X.' },
+  { clip: 'portail', format: 'mobile', cuts: [[0.3, 99, 1]],
+    kicker: 'Espace client', title: 'Le carnet de santé du vélo', sub: 'Vos clients voient ce qui est à surveiller, et reviennent chez vous.' },
+  { card: 'outro', lines: ['Mon Petit <span>Atelier</span>', 'Pensé aussi pour les ateliers vélo', 'monpetitatelier.app'], duration: 4.5 },
+];
+
+const FILM = bike ? BIKE_FILM : CAR_FILM;
+
 const ff = (args) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...args], { stdio: 'inherit' });
 const probe = (f) => parseFloat(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString());
 
@@ -55,7 +80,7 @@ async function renderPng(html, file) {
 await renderPng(frameHtml('desktop'), resolve(GFX, 'frame-desktop.png'));
 await renderPng(frameHtml('mobile'), resolve(GFX, 'frame-mobile.png'));
 for (const [i, s] of FILM.entries()) {
-  if (s.clip) await renderPng(captionHtml(s.format, s), resolve(GFX, `caption-${i}.png`));
+  if (s.clip) await renderPng(captionHtml(s.format, s), resolve(GFX, `caption-${bike ? 'velo-' : ''}${i}.png`));
 }
 // Cartons animés
 for (const [i, s] of FILM.entries()) {
@@ -64,7 +89,7 @@ for (const [i, s] of FILM.entries()) {
   const stop = await startRecording(page, resolve(OUT, 'frames', `card-${i}`), { width: W, height: H });
   await page.setContent(cardHtml({ logoPath: resolve(here, '../front/src/assets/images/logo.png'), lines: s.lines, kind: s.card }), { waitUntil: 'networkidle' });
   await page.waitForTimeout(s.duration * 1000);
-  await stop(resolve(GFX, `card-${i}.mp4`));
+  await stop(resolve(GFX, `card-${bike ? 'velo-' : ''}${i}.mp4`));
 }
 await browser.close();
 
@@ -73,11 +98,11 @@ const segments = [];
 for (const [i, s] of FILM.entries()) {
   const out = resolve(SEG, `${String(i).padStart(2, '0')}.mp4`);
   if (s.card) {
-    const src = resolve(GFX, `card-${i}.mp4`);
+    const src = resolve(GFX, `card-${bike ? 'velo-' : ''}${i}.mp4`);
     const len = probe(src);
     ff(['-ss', String(Math.max(0, len - s.duration)), '-i', src, '-t', String(s.duration), '-vf', `fps=${FPS},format=yuv420p`, '-c:v', 'libx264', '-crf', '16', out]);
   } else {
-    const src = resolve(OUT, 'clips', `${s.clip}.mp4`);
+    const src = resolve(CLIPS, `${s.clip}.mp4`);
     if (!existsSync(src)) throw new Error(`plan manquant : ${src} (lancer record.mjs)`);
     const len = probe(src);
     const L = LAYOUT[s.format].screen;
@@ -88,7 +113,7 @@ for (const [i, s] of FILM.entries()) {
       `color=c=#F4EFE7:s=${W}x${H}:r=${FPS}[bg];[bg][v]overlay=${L.x}:${L.y}:shortest=1[a];` +
       `[a][1:v]overlay=0:0:shortest=1[b];` +
       `[2:v]format=rgba,fade=in:st=0.25:d=0.6:alpha=1[cap];[b][cap]overlay=shortest=1:x=0:y='if(lt(t,0.25),24,if(lt(t,0.85),24*(1-(t-0.25)/0.6),0))'[o];[o]format=yuv420p`;
-    ff(['-i', src, '-loop', '1', '-i', resolve(GFX, `frame-${s.format}.png`), '-loop', '1', '-i', resolve(GFX, `caption-${i}.png`),
+    ff(['-i', src, '-loop', '1', '-i', resolve(GFX, `frame-${s.format}.png`), '-loop', '1', '-i', resolve(GFX, `caption-${bike ? 'velo-' : ''}${i}.png`),
       '-filter_complex', filter, '-shortest', '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-r', String(FPS), out]);
   }
   segments.push(out);
@@ -105,7 +130,7 @@ for (let k = 1; k < segments.length; k++) {
   last = label;
 }
 const total = durations.reduce((a, b) => a + b, 0) - FADE * (segments.length - 1);
-const final = resolve(OUT, 'mon-petit-atelier-presentation.mp4');
+const final = resolve(OUT, bike ? 'mon-petit-atelier-velo.mp4' : 'mon-petit-atelier-presentation.mp4');
 const inputs = segments.flatMap(f => ['-i', f]);
 const music = process.env.MUSIC;
 if (music) {

@@ -687,7 +687,7 @@ public class ShowcaseGarageSeeder {
         Vehicle bOlivier = bike(olivier, "Peugeot", "LC01", 2015, BikeType.CITY, null, null, null);
         Vehicle bInes = bike(ines, "Trek", "Allant+ 7", 2023, BikeType.ELECTRIC, "WTU318C9182T",
                 today.plusMonths(6), null);
-        Vehicle bJulien = bike(julien, "B'Twin", "Riverside 500", 2021, BikeType.OTHER, null, null, null);
+        Vehicle bJulien = bike(julien, "B'Twin", "Riverside 500", 2021, BikeType.CITY, "WTU214A07391", null, null);
 
         // ── Léa Martin : l'histoire complète d'un vélo électrique ─
         // Il y a 8 mois : révision, facturée et payée.

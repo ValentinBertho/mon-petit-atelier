@@ -1,5 +1,5 @@
 // Les plans, dans l'ordre du film. `format` : desktop (fenêtre de navigateur) ou mobile (téléphone).
-const nextWorkingDay = (offset) => {
+export const nextWorkingDay = (offset) => {
   const d = new Date();
   d.setDate(d.getDate() + offset);
   while (d.getDay() === 0) d.setDate(d.getDate() + 1);
@@ -206,7 +206,7 @@ export const scenes = [
   },
 ];
 
-async function readOtp(config, hint) {
+export async function readOtp(config, hint) {
   const match = (hint || '').match(/[\w.+-]+@example\.com/);
   const to = match?.[0];
   for (let i = 0; i < 40; i++) {

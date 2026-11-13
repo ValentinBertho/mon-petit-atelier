@@ -30,6 +30,21 @@ node build.mjs                  # → out/mon-petit-atelier-presentation.mp4
 MUSIC=musique.mp3 node build.mjs   # avec une piste son (fondu d'entrée et de sortie)
 ```
 
+## Version « atelier vélo »
+
+`VARIANT=velo` tourne et monte la version pour les ateliers vélo (≈ 85 s), sur l'atelier de
+démonstration « Atelier Rayon Vert » : plans dans `scenes-velo.mjs` (réservation d'un vélo,
+« À traiter », PV d'entrée, inspection, devis signé par Léa, facture, carnet de santé dans
+l'espace client), textes dans `BIKE_FILM` en tête de `build.mjs`.
+
+```bash
+VARIANT=velo node record.mjs    # → out/clips-velo/*.mp4
+VARIANT=velo node build.mjs     # → out/mon-petit-atelier-velo.mp4
+```
+
+Publiée sur la landing sous `front/src/media/presentation-velo.mp4` (affiche :
+`front/src/assets/video/presentation-velo-poster.jpg`), lien direct `monpetitatelier.app/#video-velo`.
+
 L'ordre des plans de `record.mjs` compte : la réservation de Léa (premier plan) est confirmée
 dans le plan « tableau de bord ».
 

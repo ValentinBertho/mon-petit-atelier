@@ -335,13 +335,15 @@ interface ChecklistCategory {
     }
 
     /* Sticky header */
+    /* Collé au bord haut de la zone de défilement, padding de la page compris (24 px, 16 px
+       sur téléphone) : sinon la liste défile visible dans cette bande, au-dessus de l'en-tête */
     .sticky-header {
       position: sticky;
-      top: 0;
+      top: -24px;
       z-index: 10;
       background: var(--paper-0, #fff);
-      padding: 10px 0 0;
-      margin: 0 -12px 16px;
+      padding: 34px 0 0;
+      margin: -24px -12px 16px;
       padding-left: 12px;
       padding-right: 12px;
       border-bottom: 1px solid var(--border);
@@ -914,6 +916,11 @@ interface ChecklistCategory {
     /* On mobile the global bottom navigation bar (fixed, ~72px, z-index 300)
        would cover the step footer. Lift the footer just above it. */
     @media (max-width: 768px) {
+      .sticky-header {
+        top: -16px;
+        padding-top: 26px;
+        margin-top: -16px;
+      }
       .sticky-footer {
         bottom: calc(72px + env(safe-area-inset-bottom, 0px));
         padding-bottom: 12px;
