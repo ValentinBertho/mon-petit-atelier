@@ -186,10 +186,10 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.83.0 / frontend 1.83.0)
+### État actuel (novembre 2026 — v0.84.0 / frontend 1.84.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- Migrations Liquibase appliquées (001 → 073, le 047 est volontairement absent)
+- Migrations Liquibase appliquées (001 → 074, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 - **Préparation bêta ouverte** : vagues 0 et 1 livrées, plus les correctifs bloquants issus de
   l'audit produit (`docs/08-AUDIT-PRODUIT-UX-METIER.md`). Reste à traiter avant ouverture :
@@ -198,6 +198,43 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Ateliers vélo utilisables : vélo sans plaque, réservation, documents (v0.84.0 / frontend 1.84.0)** :
+  - CONTEXTE : lots 1 et 2 du plan « terminer la partie atelier vélo » (13/11). Avant, créer un
+    vélo depuis le back-office partait en 400 (`VehicleRequest.registrationNumber` en
+    `@NotBlank`), la réservation en ligne exigeait une immatriculation et enregistrait le vélo
+    comme une auto, et un atelier multi-activité ne pouvait pas enregistrer de vélo
+  - IDENTIFICATION : `VehicleService.validateIdentification` — une auto exige sa plaque, un vélo
+    sa marque **ou** son numéro de série. `resolveVehicleType(garage, demandé)` : vélo pour un
+    atelier `CYCLE`, au choix pour `MULTI`, auto sinon (moto comprise, pas de type `MOTO`).
+    Appliqué au back-office et à l'espace client. Doublons d'un vélo par numéro de série (casse,
+    espaces, tirets ignorés), jamais sans numéro ; 409 si le numéro existe déjà dans l'atelier
+  - TYPE DE VÉLO : enum `BikeType` (`ROAD`, `MOUNTAIN`, `CITY`, `ELECTRIC`, `CARGO`, `OTHER`),
+    facultatif, colonne `vehicles.bike_type` (migration 074). Libellés : `BikeType.label()` et
+    `core/models/bike-types.ts`
+  - RÉSERVATION : `GaragePublicResponse.garageType`. Chez un atelier vélo, l'étape « Votre
+    vélo » demande type, marque, modèle et n° de série facultatif (au moins type, marque ou
+    n° de série). `slot_reservations.serial_number` / `bike_type` (migration 074) les gardent
+    jusqu'au code. Le vélo est créé en `CYCLE` ; un n° de série connu sous un autre client n'est
+    pas rattaché (RDV sans vélo). Client connecté : seuls ses vélos sont proposés
+  - LIBELLÉS : `Vehicle.getDisplayLabel()` donne « Marque Modèle - n° de série X » pour un vélo
+    (repris par les listes, e-mails, OR, devis, factures, PV). `getIdentifier()` /
+    `getIdentifierLabel()` : les PDF (devis, OR, inspection, PV) impriment « N° de série » et plus
+    de kilométrage pour un vélo. `AuthResponse.garageType` → `AuthService.isBikeWorkshop()` : menu
+    « Vélos », liste sans kilométrage ni CT, fiche vélo (n° de série, type, sans illustration de
+    voiture ni compteur), formulaires en ligne (devis, OR, RDV, fiche client) avec type et n° de
+    série, OR sans kilométrage, accueil rapide par n° de série, marque ou client. La recherche
+    « par plaque » trouve aussi un n° de série. L'astérisque trompeur « Kilométrage à l'entrée »
+    de l'OR est retiré pour tous
+  - ESPACE CLIENT : type de vélo, `alert()` remplacés par des toasts
+  - SESSION : `garageType` n'arrive qu'à la connexion suivante ; avant, le front garde les
+    libellés auto (la fiche véhicule relit la fiche atelier en repli)
+  - NON FAIT (lots 3 et 4) : inspection par défaut et catégories vélo, catalogue de départ,
+    textes des e-mails (« Votre véhicule est prêt »), démo vélo, essai sans inscription vélo
+  - TESTS : `BikeVehicleTest` (7), `bike-types.spec.ts` (3). 472 → 480 tests backend, 31 → 34 front.
+    Vérifié sur PostgreSQL 16 : vélo créé sans plaque, doublon par n° de série, 400 sans marque ni
+    n° de série, réservation publique complète sur « L'Atelier du Cycle » (vélo créé en `CYCLE`),
+    les 6 parcours e2e toujours au vert. Aucune dépendance ajoutée
 
 - **Essai sans inscription : un atelier jetable par visiteur (v0.83.0 / frontend 1.83.0)** :
   - PARCOURS : lien « Essayer sans inscription » sous les boutons du haut de la landing, affiché

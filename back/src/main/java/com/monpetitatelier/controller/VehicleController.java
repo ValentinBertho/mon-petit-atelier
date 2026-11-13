@@ -145,17 +145,13 @@ public class VehicleController {
     @Transactional
     public ResponseEntity<VehicleResponse> createVehicle(@PathVariable UUID garageId, @Valid @RequestBody VehicleRequest request) {
         Optional<Garage> garage = garageRepository.findByid(garageId);
-        if (garage.isPresent()) {
-            switch (garage.get().getGarageType()) {
-                case CYCLE -> request.setVehicleType(VehicleType.CYCLE);
-                default -> request.setVehicleType(VehicleType.AUTO);
-            }
-        }
+        garage.ifPresent(g -> request.setVehicleType(VehicleService.resolveVehicleType(g, request.getVehicleType())));
 
         Vehicle vehicle = Vehicle.builder()
                 .registrationNumber(request.getRegistrationNumber())
                 .vehicleType(request.getVehicleType())
                 .serialNumber(request.getSerialNumber())
+                .bikeType(request.getVehicleType() == VehicleType.CYCLE ? request.getBikeType() : null)
                 .brand(request.getBrand())
                 .model(request.getModel())
                 .year(request.getYear())
@@ -166,6 +162,7 @@ public class VehicleController {
                 .nextServiceDate(request.getNextServiceDate())
                 .notes(request.getNotes())
                 .build();
+        VehicleService.validateIdentification(vehicle);
 
         VehicleService.VehicleCreationResult result = vehicleService.createVehicle(garageId, vehicle, request.getClientId());
         VehicleResponse response = mapToResponse(result.vehicle());
@@ -179,17 +176,13 @@ public class VehicleController {
     public ResponseEntity<VehicleResponse> updateVehicle(@PathVariable UUID garageId, @PathVariable UUID id,
                                                          @Valid @RequestBody VehicleRequest request) {
         Optional<Garage> garage = garageRepository.findByid(garageId);
-        if (garage.isPresent()) {
-            switch (garage.get().getGarageType()) {
-                case CYCLE -> request.setVehicleType(VehicleType.CYCLE);
-                default -> request.setVehicleType(VehicleType.AUTO);
-            }
-        }
+        garage.ifPresent(g -> request.setVehicleType(VehicleService.resolveVehicleType(g, request.getVehicleType())));
 
         Vehicle vehicle = Vehicle.builder()
                 .registrationNumber(request.getRegistrationNumber())
                 .vehicleType(request.getVehicleType())
                 .serialNumber(request.getSerialNumber())
+                .bikeType(request.getVehicleType() == VehicleType.CYCLE ? request.getBikeType() : null)
                 .brand(request.getBrand())
                 .model(request.getModel())
                 .year(request.getYear())
@@ -200,6 +193,7 @@ public class VehicleController {
                 .nextServiceDate(request.getNextServiceDate())
                 .notes(request.getNotes())
                 .build();
+        VehicleService.validateIdentification(vehicle);
 
         Vehicle updated = vehicleService.updateVehicle(id, garageId, vehicle);
         return ResponseEntity.ok(mapToResponse(updated));
@@ -242,7 +236,8 @@ public class VehicleController {
 
     private VehicleResponse mapToResponse(Vehicle vehicle) { /* unchanged mapping */
         return VehicleResponse.builder().id(vehicle.getId()).registrationNumber(vehicle.getRegistrationNumber())
-                .vehicleType(vehicle.getVehicleType()).serialNumber(vehicle.getSerialNumber()).brand(vehicle.getBrand()).model(vehicle.getModel())
+                .vehicleType(vehicle.getVehicleType()).serialNumber(vehicle.getSerialNumber())
+                .bikeType(vehicle.getBikeType()).displayLabel(vehicle.getDisplayLabel()).brand(vehicle.getBrand()).model(vehicle.getModel())
                 .year(vehicle.getYear()).vin(vehicle.getVin()).fuelType(vehicle.getFuelType()).mileage(vehicle.getMileage())
                 .nextMotDate(vehicle.getNextMotDate()).nextServiceDate(vehicle.getNextServiceDate()).notes(vehicle.getNotes())
                 .clientId(vehicle.getClient() != null ? vehicle.getClient().getId() : null)
@@ -259,7 +254,7 @@ public class VehicleController {
                 .totalParts(ro.getTotalParts()).totalLabor(ro.getTotalLabor()).totalAmount(ro.getTotalAmount())
                 .mileageAtEntry(ro.getMileageAtEntry())
                 .clientFullName(ro.getClient() != null ? ro.getClient().getFirstName() + " " + ro.getClient().getLastName() : null)
-                .vehicleInfo(ro.getVehicle() != null ? ro.getVehicle().getBrand() + " " + ro.getVehicle().getModel() + " - " + ro.getVehicle().getRegistrationNumber() : null)
+                .vehicleInfo(ro.getVehicle() != null ? ro.getVehicle().getDisplayLabel() : null)
                 .createdAt(ro.getCreatedAt()).build();
     }
 }

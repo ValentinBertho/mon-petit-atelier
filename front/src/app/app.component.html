@@ -67,11 +67,11 @@
         <span class="nav-label">Clients</span>
       </a>
 
-      <a class="nav-item" title="Véhicules" routerLink="/vehicles" routerLinkActive="active" (click)="closeMobileSidebar()">
+      <a class="nav-item" [title]="authService.isBikeWorkshop() ? 'Vélos' : 'Véhicules'" routerLink="/vehicles" routerLinkActive="active" (click)="closeMobileSidebar()">
         <span class="nav-icon">
           <svg viewBox="0 0 24 24"><path d="M5 17H3a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1l2-3h8l2 3h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2m0 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm-8 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0z"/></svg>
         </span>
-        <span class="nav-label">V&#233;hicules</span>
+        <span class="nav-label">{{ authService.isBikeWorkshop() ? 'Vélos' : 'Véhicules' }}</span>
       </a>
 
       @if (moduleService.hasCommercial) {

@@ -6,6 +6,7 @@ import { BookingStateService } from '../booking-state.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ClientPortalService } from '../../../core/services/client-portal.service';
 import { ClientVehicle } from '../../../core/models/appointment.model';
+import { BIKE_TYPES } from '../../../core/models/bike-types';
 
 @Component({
   selector: 'app-step-vehicle',
@@ -29,9 +30,18 @@ export class StepVehicleComponent implements OnInit {
 
   // Form fields (shared)
   registrationNumber = '';
+  serialNumber = '';
+  bikeType = '';
   vehicleBrand = '';
   vehicleModel = '';
   clientNotes = '';
+
+  readonly bikeTypes = BIKE_TYPES;
+
+  /** Atelier vélo : pas d'immatriculation, on décrit le vélo. */
+  get isBike(): boolean {
+    return this.bookingState.isBike;
+  }
 
   // Booking state (logged-in direct booking)
   bookingLoading = false;
@@ -59,6 +69,8 @@ export class StepVehicleComponent implements OnInit {
 
     const state = this.bookingState.state;
     this.registrationNumber = state.registrationNumber;
+    this.serialNumber = state.serialNumber;
+    this.bikeType = state.bikeType;
     this.vehicleBrand = state.vehicleBrand;
     this.vehicleModel = state.vehicleModel;
     this.clientNotes = state.clientNotes;
@@ -73,7 +85,9 @@ export class StepVehicleComponent implements OnInit {
     this.loadingVehicles = true;
     this.clientPortalService.getVehicles().subscribe({
       next: (list) => {
-        this.vehicles = list as ClientVehicle[];
+        // Un atelier vélo ne propose que les vélos du client, un atelier auto que ses autres véhicules.
+        this.vehicles = (list as ClientVehicle[])
+          .filter(v => (v.vehicleType === 'CYCLE') === this.isBike);
         this.loadingVehicles = false;
         if (this.vehicles.length === 1 && !this.selectedVehicleId) {
           this.selectVehicle(this.vehicles[0]);
@@ -87,6 +101,8 @@ export class StepVehicleComponent implements OnInit {
     this.selectedVehicleId = vehicle.id;
     this.showNewVehicleForm = false;
     this.registrationNumber = vehicle.registrationNumber;
+    this.serialNumber = vehicle.serialNumber || '';
+    this.bikeType = vehicle.bikeType || '';
     this.vehicleBrand = vehicle.brand || '';
     this.vehicleModel = vehicle.model || '';
   }
@@ -96,16 +112,26 @@ export class StepVehicleComponent implements OnInit {
     if (this.showNewVehicleForm) {
       this.selectedVehicleId = null;
       this.registrationNumber = '';
+      this.serialNumber = '';
+      this.bikeType = '';
       this.vehicleBrand = '';
       this.vehicleModel = '';
     }
   }
 
-  get isValid(): boolean {
-    if (this.isLoggedIn) {
-      return !!(this.selectedVehicleId || (this.showNewVehicleForm && this.registrationNumber.trim()));
+  /** Nouveau véhicule saisi : une plaque pour une auto ; type, marque ou n° de série pour un vélo. */
+  private get newVehicleDescribed(): boolean {
+    if (this.isBike) {
+      return !!(this.bikeType || this.vehicleBrand.trim() || this.serialNumber.trim());
     }
     return this.registrationNumber.trim().length > 0;
+  }
+
+  get isValid(): boolean {
+    if (this.isLoggedIn) {
+      return !!(this.selectedVehicleId || (this.showNewVehicleForm && this.newVehicleDescribed));
+    }
+    return this.newVehicleDescribed;
   }
 
   goNext(): void {
@@ -114,7 +140,9 @@ export class StepVehicleComponent implements OnInit {
       this.bookDirectly();
     } else {
       this.bookingState.update({
-        registrationNumber: this.registrationNumber.trim(),
+        registrationNumber: this.isBike ? '' : this.registrationNumber.trim(),
+        serialNumber: this.isBike ? this.serialNumber.trim() : '',
+        bikeType: this.isBike ? this.bikeType : '',
         vehicleBrand: this.vehicleBrand.trim(),
         vehicleModel: this.vehicleModel.trim(),
         clientNotes: this.clientNotes.trim()
@@ -139,7 +167,12 @@ export class StepVehicleComponent implements OnInit {
     if (this.selectedVehicleId) {
       request.vehicleId = this.selectedVehicleId;
     } else {
-      request.registrationNumber = this.registrationNumber.trim();
+      if (this.isBike) {
+        if (this.serialNumber.trim()) request.serialNumber = this.serialNumber.trim();
+        if (this.bikeType) request.bikeType = this.bikeType;
+      } else {
+        request.registrationNumber = this.registrationNumber.trim();
+      }
       if (this.vehicleBrand.trim()) request.vehicleBrand = this.vehicleBrand.trim();
       if (this.vehicleModel.trim()) request.vehicleModel = this.vehicleModel.trim();
     }
@@ -150,6 +183,8 @@ export class StepVehicleComponent implements OnInit {
           confirmed: true,
           vehicleId: this.selectedVehicleId || '',
           registrationNumber: res.registrationNumber || this.registrationNumber,
+          serialNumber: this.serialNumber,
+          bikeType: this.bikeType,
           vehicleBrand: res.vehicleBrand || this.vehicleBrand,
           vehicleModel: res.vehicleModel || this.vehicleModel,
           clientNotes: this.clientNotes.trim()

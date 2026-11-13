@@ -429,7 +429,7 @@
                     </div>
                     <div class="vehicle-mini__info">
                       <span class="vehicle-mini__name">{{ getVehicleLabel(v) }}</span>
-                      <span class="vehicle-mini__plate mono tnum">{{ v.registrationNumber || '—' }}</span>
+                      <span class="vehicle-mini__plate mono tnum">{{ vehicleIdentifier(v) || '—' }}</span>
                     </div>
                   </a>
                 }

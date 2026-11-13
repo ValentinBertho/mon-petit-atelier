@@ -138,6 +138,7 @@ public class PublicController {
                 : List.of();
 
         GaragePublicResponse response = GaragePublicResponse.builder()
+                .garageType(garage.getGarageType() != null ? garage.getGarageType().name() : null)
                 .name(garage.getName())
                 .slug(garage.getSlug())
                 .addressLine1(garage.getAddressLine1())
@@ -236,34 +237,9 @@ public class PublicController {
         // Find or create client
         Client client = findOrCreateClient(reservation, garage);
 
-        // Find or create vehicle
-        Vehicle vehicle = null;
-        if (reservation.getRegistrationNumber() != null && !reservation.getRegistrationNumber().isBlank()) {
-            java.util.Optional<Vehicle> existingVehicle = vehicleService.findByGarageAndPlate(garage.getId(), reservation.getRegistrationNumber());
-            if (existingVehicle.isPresent()) {
-                Vehicle found = existingVehicle.get();
-                // Si la plaque appartient à un autre client, vérifier que l'email correspond
-                if (found.getClient() != null && !found.getClient().getId().equals(client.getId())) {
-                    String vehicleClientEmail = found.getClient().getEmail();
-                    String reservationEmail = reservation.getEmail();
-                    if (vehicleClientEmail == null || reservationEmail == null
-                            || !vehicleClientEmail.equalsIgnoreCase(reservationEmail)) {
-                        throw new com.monpetitatelier.exception.ConflictException(
-                                "Cette plaque est déjà enregistrée avec un autre compte. Veuillez utiliser l'adresse email associée à ce véhicule.");
-                    }
-                }
-                vehicle = found;
-            } else {
-                Vehicle newVehicle = Vehicle.builder()
-                        .registrationNumber(reservation.getRegistrationNumber())
-                        .brand(reservation.getVehicleBrand())
-                        .model(reservation.getVehicleModel())
-                        .client(client)
-                        .garage(garage)
-                        .build();
-                vehicle = vehicleService.createVehicle(garage.getId(), newVehicle);
-            }
-        }
+        Vehicle vehicle = garage.getGarageType() == com.monpetitatelier.entity.enums.GarageType.CYCLE
+                ? findOrCreateBike(reservation, garage, client)
+                : findOrCreateCar(reservation, garage, client);
 
         // Get service
         GarageService garageService = garageManagementService.getServiceById(reservation.getServiceId(), garage.getId());
@@ -289,6 +265,68 @@ public class PublicController {
         handleClientAuthentication(client, saved, garage);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(mapToAppointmentResponse(saved));
+    }
+
+    /** Véhicule d'une réservation chez un atelier auto : retrouvé ou créé par sa plaque. */
+    private Vehicle findOrCreateCar(SlotReservation reservation, Garage garage, Client client) {
+        if (reservation.getRegistrationNumber() == null || reservation.getRegistrationNumber().isBlank()) {
+            return null;
+        }
+        java.util.Optional<Vehicle> existingVehicle = vehicleService.findByGarageAndPlate(garage.getId(), reservation.getRegistrationNumber());
+        if (existingVehicle.isPresent()) {
+            Vehicle found = existingVehicle.get();
+            // Si la plaque appartient à un autre client, vérifier que l'email correspond
+            if (found.getClient() != null && !found.getClient().getId().equals(client.getId())) {
+                String vehicleClientEmail = found.getClient().getEmail();
+                String reservationEmail = reservation.getEmail();
+                if (vehicleClientEmail == null || reservationEmail == null
+                        || !vehicleClientEmail.equalsIgnoreCase(reservationEmail)) {
+                    throw new com.monpetitatelier.exception.ConflictException(
+                            "Cette plaque est déjà enregistrée avec un autre compte. Veuillez utiliser l'adresse email associée à ce véhicule.");
+                }
+            }
+            return found;
+        }
+        Vehicle newVehicle = Vehicle.builder()
+                .registrationNumber(reservation.getRegistrationNumber())
+                .brand(reservation.getVehicleBrand())
+                .model(reservation.getVehicleModel())
+                .client(client)
+                .garage(garage)
+                .build();
+        return vehicleService.createVehicle(garage.getId(), newVehicle);
+    }
+
+    /**
+     * Vélo d'une réservation chez un atelier vélo : pas de plaque, on retrouve le vélo par son
+     * numéro de série s'il a été donné, sinon on le crée dès qu'on a une marque, un numéro ou un
+     * type. Un numéro de série connu sous un autre client n'est pas rattaché à ce client-ci : le
+     * rendez-vous part sans vélo, le garage le complétera.
+     */
+    private Vehicle findOrCreateBike(SlotReservation reservation, Garage garage, Client client) {
+        boolean hasSerial = reservation.getSerialNumber() != null && !reservation.getSerialNumber().isBlank();
+        boolean hasBrand = reservation.getVehicleBrand() != null && !reservation.getVehicleBrand().isBlank();
+        if (!hasSerial && !hasBrand && reservation.getBikeType() == null) {
+            return null;
+        }
+        if (hasSerial) {
+            java.util.Optional<Vehicle> known = vehicleService.findByGarageAndSerial(garage.getId(), reservation.getSerialNumber());
+            if (known.isPresent()) {
+                Vehicle found = known.get();
+                boolean sameClient = found.getClient() != null && found.getClient().getId().equals(client.getId());
+                return sameClient ? found : null;
+            }
+        }
+        Vehicle newBike = Vehicle.builder()
+                .vehicleType(com.monpetitatelier.entity.enums.VehicleType.CYCLE)
+                .serialNumber(hasSerial ? reservation.getSerialNumber().trim() : null)
+                .bikeType(reservation.getBikeType())
+                .brand(reservation.getVehicleBrand())
+                .model(reservation.getVehicleModel())
+                .client(client)
+                .garage(garage)
+                .build();
+        return vehicleService.createVehicle(garage.getId(), newBike);
     }
 
     /**

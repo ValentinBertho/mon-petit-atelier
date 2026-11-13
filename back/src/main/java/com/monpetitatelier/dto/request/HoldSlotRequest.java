@@ -34,6 +34,11 @@ public class HoldSlotRequest {
     private String registrationNumber;
     private String vehicleBrand;
     private String vehicleModel;
+
+    /** Ateliers vélo : numéro de série du cadre (facultatif) et type de vélo (BikeType, facultatif). */
+    @jakarta.validation.constraints.Size(max = 100)
+    private String serialNumber;
+    private String bikeType;
     private String clientNotes;
 
     /** Used only for the OTP email body (not persisted). */

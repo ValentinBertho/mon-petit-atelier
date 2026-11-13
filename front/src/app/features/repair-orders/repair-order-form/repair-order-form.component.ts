@@ -16,6 +16,7 @@ import { WorkshopCatalogItem } from '../../../core/models/garage.model';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { SearchableSelectComponent, SelectOption } from '../../../shared/components/searchable-select/searchable-select.component';
 import { CarSideComponent } from '../../../shared/illustrations/car-side.component';
+import { BIKE_TYPES, bikeIdentificationValidator, newVehiclePayload, vehicleIdentifier } from '../../../core/models/bike-types';
 
 @Component({
   selector: 'app-repair-order-form',
@@ -31,6 +32,15 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
   private vehicleService = inject(VehicleService);
   private garageService = inject(GarageService);
   private authService = inject(AuthService);
+  /** Atelier vélo : le nouveau véhicule est un vélo (type, marque, n° de série), sans plaque. */
+  readonly isBike = this.authService.isBikeWorkshop();
+  readonly bikeTypes = BIKE_TYPES;
+  readonly vehicleIdentifier = vehicleIdentifier;
+
+  /** Vélo (atelier vélo ou vélo choisi dans un atelier multi-activité) : ni kilométrage ni CT. */
+  get selectedIsBike(): boolean {
+    return this.isBike || this.getSelectedVehicle()?.vehicleType === 'CYCLE';
+  }
   private templateService = inject(RepairOrderTemplateService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
@@ -98,12 +108,14 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
     });
 
     this.newVehicleForm = this.fb.group({
-      registrationNumber: ['', Validators.required],
+      registrationNumber: ['', this.isBike ? [] : Validators.required],
+      serialNumber: [''],
+      bikeType: [''],
       brand: [''],
       model: [''],
       year: [null],
       fuelType: ['']
-    });
+    }, { validators: this.isBike ? [bikeIdentificationValidator as any] : [] });
 
     const garageId = this.authService.getGarageId(); if (!garageId) return;
 
@@ -199,13 +211,13 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
 
   get lines(): FormArray { return this.form.get('lines') as FormArray; }
   getSelectedClientName(): string { const id=this.form.get('clientId')?.value; const c=this.clients.find(x=>x.id===id); return c ? `${c.firstName} ${c.lastName}` : "-"; }
-  getSelectedVehicleName(): string { const id=this.form.get('vehicleId')?.value; const v=this.vehicles.find(x=>x.id===id); return v ? `${v.registrationNumber} - ${v.brand} ${v.model}` : "-"; }
+  getSelectedVehicleName(): string { const id=this.form.get('vehicleId')?.value; const v=this.vehicles.find(x=>x.id===id); return v ? `${vehicleIdentifier(v)} - ${v.brand} ${v.model}` : "-"; }
 
   getSelectedClient(): Client | undefined { return this.clients.find(c => c.id === this.form.get('clientId')?.value); }
   clearClient(): void { this.form.patchValue({ clientId: '', vehicleId: '' }); this.vehicles = []; this.vehicleMode = 'none'; }
   selectVehicle(v: Vehicle): void { this.form.patchValue({ vehicleId: v.id }); this.vehicleMode = 'existing'; this.onVehicleChange(); }
   isVehicleSelected(v: Vehicle): boolean { return this.form.get('vehicleId')?.value === v.id; }
-  getVehicleLabel(v: Vehicle): string { return [v.brand, v.model].filter(Boolean).join(' ') || v.registrationNumber || '—'; }
+  getVehicleLabel(v: Vehicle): string { return [v.brand, v.model].filter(Boolean).join(' ') || vehicleIdentifier(v) || '—'; }
   getSelectedVehicle(): Vehicle | undefined { return this.vehicles.find(v => v.id === this.form.get('vehicleId')?.value); }
 
   onClientChange(): void {
@@ -280,7 +292,7 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
       switchMap((client) => {
         this.form.patchValue({ clientId: client.id });
         if (this.vehicleMode === 'new') {
-          const vehicleData = { ...this.newVehicleForm.value, clientId: client.id };
+          const vehicleData = newVehiclePayload({ ...this.newVehicleForm.value, clientId: client.id }, this.isBike);
           return this.vehicleService.createVehicle(garageId, vehicleData).pipe(
             switchMap((vehicle) => { this.form.patchValue({ vehicleId: vehicle.id }); return of(null); })
           );

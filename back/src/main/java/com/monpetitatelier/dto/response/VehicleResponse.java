@@ -1,5 +1,6 @@
 package com.monpetitatelier.dto.response;
 
+import com.monpetitatelier.entity.enums.BikeType;
 import com.monpetitatelier.entity.enums.VehicleType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -23,6 +24,11 @@ public class VehicleResponse {
     private VehicleType vehicleType;
 
     private String serialNumber;
+
+    private BikeType bikeType;
+
+    /** « Marque Modèle - plaque », ou « - n° de série » pour un vélo. */
+    private String displayLabel;
 
     private String brand;
 

@@ -1,0 +1,24 @@
+databaseChangeLog:
+  - changeSet:
+      id: 074-bike-type
+      author: claude
+      comment: >-
+        Ateliers vélo : type du vélo (route, VTT, ville, électrique, cargo, autre), facultatif.
+        La réservation en ligne garde aussi le numéro de série et le type saisis par le client
+        jusqu'à la confirmation du code, comme elle garde déjà la plaque.
+      changes:
+        - addColumn:
+            tableName: vehicles
+            columns:
+              - column:
+                  name: bike_type
+                  type: VARCHAR(20)
+        - addColumn:
+            tableName: slot_reservations
+            columns:
+              - column:
+                  name: serial_number
+                  type: VARCHAR(100)
+              - column:
+                  name: bike_type
+                  type: VARCHAR(20)

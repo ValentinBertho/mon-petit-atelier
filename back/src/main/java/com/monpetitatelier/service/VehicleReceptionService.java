@@ -189,10 +189,7 @@ public class VehicleReceptionService {
         String vehicleInfo = null;
         if (reception.getVehicle() != null) {
             Vehicle v = reception.getVehicle();
-            vehicleInfo = (v.getRegistrationNumber() != null ? v.getRegistrationNumber() + " " : "")
-                    + (v.getBrand() != null ? v.getBrand() : "")
-                    + (v.getModel() != null ? " " + v.getModel() : "");
-            vehicleInfo = vehicleInfo.trim();
+            vehicleInfo = v.getDisplayLabel();
         }
 
         String clientFullName = null;

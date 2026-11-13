@@ -222,12 +222,12 @@
                 <tr>
                     <td><strong>Marque</strong><span th:text="${vehicle.brand}"></span></td>
                     <td><strong>Modèle</strong><span th:text="${vehicle.model}"></span></td>
-                    <td><strong>Immatriculation</strong><span th:text="${vehicle.registrationNumber}"></span></td>
-                    <td th:if="${vehicle.mileage != null}">
+                    <td><strong th:text="${vehicle.identifierLabel}">Immatriculation</strong><span th:text="${vehicle.identifier}"></span></td>
+                    <td th:if="${vehicle.mileage != null and !vehicle.cycle}">
                         <strong>Kilométrage</strong>
                         <span th:text="${#numbers.formatInteger(vehicle.mileage, 1, 'COMMA') + ' km'}"></span>
                     </td>
-                    <td th:if="${vehicle.mileage == null}"></td>
+                    <td th:if="${vehicle.mileage == null or vehicle.cycle}"></td>
                 </tr>
                 <tr th:if="${vehicle.vin != null or vehicle.vehicleType != null}">
                     <td th:if="${vehicle.vin != null}"><strong>VIN</strong><span th:text="${vehicle.vin}"></span></td>

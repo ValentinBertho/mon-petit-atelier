@@ -256,7 +256,7 @@
       <div class="quick-or-panel__head">
         <div>
           <h2 class="quick-or-panel__title" id="quick-or-title">Accueil rapide</h2>
-          <p class="quick-or-panel__sub">Entrez la plaque pour retrouver automatiquement le client et le véhicule.</p>
+          <p class="quick-or-panel__sub">{{ isBikeWorkshop ? 'Entrez le numéro de série, la marque ou le nom du client pour retrouver le vélo.' : 'Entrez la plaque pour retrouver automatiquement le client et le véhicule.' }}</p>
         </div>
         <button class="quick-or-close" (click)="closeQuickOR()" aria-label="Fermer">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -265,11 +265,11 @@
 
       <div class="quick-or-body">
         <div class="form-group">
-          <label class="form-label" for="quick-plate">Plaque d'immatriculation</label>
+          <label class="form-label" for="quick-plate">{{ isBikeWorkshop ? 'Vélo ou client' : 'Plaque d\'immatriculation' }}</label>
           <div class="quick-plate-row">
             <input id="quick-plate" type="text" class="form-control quick-plate-input"
                    [(ngModel)]="quickPlate"
-                   placeholder="AB-123-CD"
+                   [placeholder]="isBikeWorkshop ? 'N° de série, marque, client…' : 'AB-123-CD'"
                    (keyup.enter)="searchByPlate()"
                    autocomplete="off"
                    autocapitalize="characters"
@@ -302,7 +302,7 @@
 
         @if (quickNotFound) {
           <div class="quick-not-found">
-            <p>Aucun véhicule trouvé pour cette plaque.</p>
+            <p>{{ isBikeWorkshop ? 'Aucun vélo trouvé.' : 'Aucun véhicule trouvé pour cette plaque.' }}</p>
             <button class="btn btn-secondary" (click)="navigateToNewOR()">
               Créer un OR sans client existant
             </button>

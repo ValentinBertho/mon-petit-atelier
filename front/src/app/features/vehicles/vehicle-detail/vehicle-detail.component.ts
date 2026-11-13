@@ -15,6 +15,7 @@ import { KmGaugeComponent } from '../../../shared/illustrations/km-gauge.compone
 import { avatarTone } from '../../../shared/utils/avatar-tone';
 import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 import { VehicleHealthComponent } from '../vehicle-health/vehicle-health.component';
+import { bikeTypeLabel } from '../../../core/models/bike-types';
 
 interface TimelineEvent {
   type: 'repair' | 'appointment' | 'invoice';
@@ -172,8 +173,20 @@ export class VehicleDetailComponent implements OnInit {
   }
 
   /** "FR · Diesel · 2021" */
+  get isBike(): boolean {
+    return this.vehicle?.vehicleType === 'CYCLE';
+  }
+
+  bikeTypeLabel = bikeTypeLabel;
+
   getVehicleEyebrow(): string {
     const parts: string[] = [];
+    if (this.isBike) {
+      const type = bikeTypeLabel(this.vehicle?.bikeType);
+      if (type) parts.push(type);
+      if (this.vehicle?.year) parts.push(String(this.vehicle.year));
+      return parts.join(' · ');
+    }
     if (this.vehicle?.registrationNumber) parts.push('FR');
     if (this.vehicle?.fuelType) parts.push(this.vehicle.fuelType);
     if (this.vehicle?.year) parts.push(String(this.vehicle.year));

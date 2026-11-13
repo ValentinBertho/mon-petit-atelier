@@ -15,7 +15,7 @@
           <div class="step-divider done"></div>
           <div class="step completed"><span class="step-dot">✓</span><span class="step-label">Créneau</span></div>
           <div class="step-divider done"></div>
-          <div class="step completed"><span class="step-dot">✓</span><span class="step-label">Véhicule</span></div>
+          <div class="step completed"><span class="step-dot">✓</span><span class="step-label">{{ bookingState.isBike ? 'Vélo' : 'Véhicule' }}</span></div>
           <div class="step-divider done"></div>
           <div class="step active"><span class="step-dot">✓</span><span class="step-label">Confirmation</span></div>
         </nav>
@@ -25,7 +25,7 @@
           <div class="step-divider done"></div>
           <div class="step completed"><span class="step-dot">✓</span><span class="step-label">Créneau</span></div>
           <div class="step-divider done"></div>
-          <div class="step completed"><span class="step-dot">✓</span><span class="step-label">Véhicule</span></div>
+          <div class="step completed"><span class="step-dot">✓</span><span class="step-label">{{ bookingState.isBike ? 'Vélo' : 'Véhicule' }}</span></div>
           <div class="step-divider done"></div>
           <div class="step completed"><span class="step-dot">✓</span><span class="step-label">Coordonnées</span></div>
           <div class="step-divider done"></div>
@@ -72,7 +72,17 @@
           </div>
         </div>
 
-        @if (bookingState.state.registrationNumber) {
+        @if (bookingState.isBike && (bookingState.state.vehicleBrand || bookingState.state.bikeType || bookingState.state.serialNumber)) {
+          <div class="conf-row">
+            <span class="conf-label">Vélo</span>
+            <span class="conf-value">
+              {{ bookingState.state.vehicleBrand || bikeTypeLabel(bookingState.state.bikeType) || 'Vélo' }} {{ bookingState.state.vehicleModel }}
+              @if (bookingState.state.serialNumber) {
+                <span class="conf-vehicle-info"> — n° {{ bookingState.state.serialNumber }}</span>
+              }
+            </span>
+          </div>
+        } @else if (bookingState.state.registrationNumber) {
           <div class="conf-row">
             <span class="conf-label">Véhicule</span>
             <span class="conf-value conf-plate">

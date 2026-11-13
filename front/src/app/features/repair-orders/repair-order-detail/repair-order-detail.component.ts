@@ -42,6 +42,8 @@ export class RepairOrderDetailComponent implements OnInit {
   private authService = inject(AuthService);
   /** Facturation réservée au propriétaire : l'API refuse le mécanicien. */
   readonly isOwner = this.authService.isGarageOwner();
+  /** Atelier vélo : pas de kilométrage. */
+  readonly isBikeWorkshop = this.authService.isBikeWorkshop();
   private inspectionService = inject(InspectionReportService);
   private receptionService = inject(VehicleReceptionService);
   private toastService = inject(ToastService);

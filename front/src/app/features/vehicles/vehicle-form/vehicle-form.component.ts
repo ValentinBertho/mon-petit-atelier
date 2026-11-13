@@ -8,6 +8,7 @@ import { ClientService } from '../../../core/services/client.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { GarageService } from '../../../core/services/garage.service';
 import { Client } from '../../../core/models/client.model';
+import { BIKE_TYPES } from '../../../core/models/bike-types';
 import { SpinnerComponent } from '../../../shared/components';
 
 @Component({
@@ -47,6 +48,7 @@ export class VehicleFormComponent implements OnInit {
   /** 'existing' = select from list, 'new' = inline creation */
   clientMode: 'existing' | 'new' = 'existing';
 
+  bikeTypes = BIKE_TYPES;
   fuelTypes = ['ESSENCE', 'DIESEL', 'ELECTRIQUE', 'HYBRIDE', 'GPL', 'AUTRE'];
   fuelTypeLabels: Record<string, string> = {
     'ESSENCE': 'Essence',
@@ -62,6 +64,7 @@ export class VehicleFormComponent implements OnInit {
       registrationNumber: [''],
       vehicleType: ['AUTO'],
       serialNumber: [''],
+      bikeType: [''],
       brand: [''],
       model: [''],
       year: [null, [Validators.min(1900), Validators.max(2100)]],
@@ -92,17 +95,29 @@ export class VehicleFormComponent implements OnInit {
     }
   }
 
+  /** Le type d'atelier vient de la session ; la fiche atelier n'est lue que pour une session plus ancienne. */
   private loadGarageType(): void {
+    const fromSession = this.authService.getCurrentUser()?.garageType;
+    if (fromSession) {
+      this.applyGarageType(fromSession);
+      return;
+    }
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
     this.garageService.getGarage(garageId).subscribe({
-      next: (garage) => {
-        this.garageType = garage.garageType || 'AUTO';
-        if (this.garageType === 'CYCLE') {
-          this.form.patchValue({ vehicleType: 'CYCLE' });
-        }
-      }
+      next: (garage) => this.applyGarageType(garage.garageType || 'AUTO')
     });
+  }
+
+  private applyGarageType(garageType: string): void {
+    this.garageType = garageType;
+    if (garageType === 'CYCLE' && !this.isEdit) {
+      this.form.patchValue({ vehicleType: 'CYCLE' });
+    }
+  }
+
+  get isBike(): boolean {
+    return this.form.get('vehicleType')?.value === 'CYCLE';
   }
 
   private loadClients(): void {
@@ -137,7 +152,7 @@ export class VehicleFormComponent implements OnInit {
     this.loading = true;
     this.vehicleService.getVehicle(garageId, this.vehicleId).subscribe({
       next: (vehicle) => {
-        this.form.patchValue(vehicle);
+        this.form.patchValue({ ...vehicle, bikeType: vehicle.bikeType || '' });
         this.loading = false;
 
         if (vehicle.clientId) {
@@ -209,6 +224,11 @@ export class VehicleFormComponent implements OnInit {
       this.form.markAllAsTouched();
       return;
     }
+    const identificationError = this.identificationError();
+    if (identificationError) {
+      this.error = identificationError;
+      return;
+    }
 
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
@@ -223,7 +243,7 @@ export class VehicleFormComponent implements OnInit {
     clientId$.pipe(
       switchMap((client) => {
         this.form.patchValue({ clientId: client.id });
-        const data = this.form.value;
+        const data = this.buildPayload();
         return this.isEdit
           ? this.vehicleService.updateVehicle(garageId, this.vehicleId, data)
           : this.vehicleService.createVehicle(garageId, data);
@@ -245,6 +265,26 @@ export class VehicleFormComponent implements OnInit {
         this.error = err.error?.message || 'Une erreur est survenue lors de l\'enregistrement.';
       }
     });
+  }
+
+  /** Une auto se reconnaît à sa plaque, un vélo à sa marque ou à son numéro de série. */
+  private identificationError(): string {
+    const v = this.form.value;
+    if (this.isBike) {
+      return (v.brand || '').trim() || (v.serialNumber || '').trim()
+        ? '' : 'Indiquez au moins la marque ou le numéro de série du vélo.';
+    }
+    return (v.registrationNumber || '').trim() ? '' : 'L\'immatriculation est requise pour un véhicule automobile.';
+  }
+
+  /** Un vélo n'envoie ni plaque, ni carburant, ni kilométrage, ni contrôle technique. */
+  private buildPayload(): any {
+    const data = { ...this.form.value };
+    if (this.isBike) {
+      return { ...data, registrationNumber: '', vin: '', fuelType: '', mileage: null, nextMotDate: '',
+        bikeType: data.bikeType || null };
+    }
+    return { ...data, bikeType: null, serialNumber: data.serialNumber || '' };
   }
 
   hasError(field: string): boolean {

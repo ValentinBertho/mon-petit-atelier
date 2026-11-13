@@ -12,6 +12,7 @@ import { CardComponent, SpinnerComponent } from '../../../shared/components';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { CarSideComponent } from '../../../shared/illustrations/car-side.component';
 import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
+import { vehicleIdentifier } from '../../../core/models/bike-types';
 export type SortKey = 'name' | 'recent' | 'vehicles';
 
 @Component({
@@ -29,6 +30,7 @@ export type SortKey = 'name' | 'recent' | 'vehicles';
   styleUrl: './client-list.component.scss'
 })
 export class ClientListComponent implements OnInit, OnDestroy {
+  readonly vehicleIdentifier = vehicleIdentifier;
   private clientService  = inject(ClientService);
   private authService    = inject(AuthService);
   private vehicleService = inject(VehicleService);

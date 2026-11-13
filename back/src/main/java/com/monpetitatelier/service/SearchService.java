@@ -75,12 +75,11 @@ public class SearchService {
         if (normalizedPlate.isBlank()) return List.of();
         // Registration numbers are encrypted — load all and filter in Java (same as VehicleService.searchByPlate)
         return vehicleRepository.findByGarageId(garageId).stream()
-                .filter(v -> v.getRegistrationNumber() != null &&
-                        v.getRegistrationNumber().toUpperCase().replaceAll("[^A-Z0-9]", "").contains(normalizedPlate))
+                .filter(v -> VehicleService.matchesPlateOrSerial(v, normalizedPlate))
                 .limit(MAX_RESULTS)
                 .map(v -> SearchResponse.VehicleResult.builder()
                         .id(v.getId())
-                        .registrationNumber(v.getRegistrationNumber())
+                        .registrationNumber(v.isCycle() ? v.getSerialNumber() : v.getRegistrationNumber())
                         .brand(v.getBrand())
                         .model(v.getModel())
                         .clientFullName(v.getClient() != null

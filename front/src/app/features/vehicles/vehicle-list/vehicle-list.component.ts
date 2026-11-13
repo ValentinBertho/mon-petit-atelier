@@ -51,8 +51,13 @@ export class VehicleListComponent implements OnInit, OnDestroy {
   sortBy: SortKey         = 'name';
   showSortDropdown        = false;
 
-  readonly filterKeys: FilterKey[] = ['all', 'mot_overdue', 'service_soon', 'new_this_year'];
-  readonly sortKeys:   SortKey[]   = ['name', 'brand', 'mot_date'];
+  /** Atelier vélo : ni plaque, ni kilométrage, ni contrôle technique. */
+  readonly isBikeWorkshop = this.authService.isBikeWorkshop();
+
+  readonly filterKeys: FilterKey[] = this.isBikeWorkshop
+    ? ['all', 'service_soon', 'new_this_year']
+    : ['all', 'mot_overdue', 'service_soon', 'new_this_year'];
+  readonly sortKeys:   SortKey[]   = this.isBikeWorkshop ? ['name', 'brand'] : ['name', 'brand', 'mot_date'];
 
   readonly filterLabels: Record<FilterKey, string> = {
     all:           'Tous',
@@ -62,7 +67,7 @@ export class VehicleListComponent implements OnInit, OnDestroy {
   };
 
   readonly sortLabels: Record<SortKey, string> = {
-    name:     'Immatriculation',
+    name:     this.isBikeWorkshop ? 'N° de série' : 'Immatriculation',
     brand:    'Marque',
     mot_date: 'Prochain CT',
   };
@@ -98,7 +103,7 @@ export class VehicleListComponent implements OnInit, OnDestroy {
     switch (this.sortBy) {
       case 'brand':    list.sort((a, b) => (a.brand || '').localeCompare(b.brand || ''));                                                                                         break;
       case 'mot_date': list.sort((a, b) => { if (!a.nextMotDate) return 1; if (!b.nextMotDate) return -1; return new Date(a.nextMotDate).getTime() - new Date(b.nextMotDate).getTime(); }); break;
-      default:         list.sort((a, b) => (a.registrationNumber || '').localeCompare(b.registrationNumber || ''));
+      default:         list.sort((a, b) => this.identifierOf(a).localeCompare(this.identifierOf(b)));
     }
     return list;
   }
@@ -121,7 +126,7 @@ export class VehicleListComponent implements OnInit, OnDestroy {
     const m = (v.model || '').trim();
     if (b && m) return (b[0] + m[0]).toUpperCase();
     if (b) return b.substring(0, 2).toUpperCase();
-    const p = (v.registrationNumber || '').replace(/[^A-Z0-9]/gi, '');
+    const p = this.identifierOf(v).replace(/[^A-Z0-9]/gi, '');
     return p.substring(0, 2).toUpperCase() || '??';
   }
 
@@ -205,14 +210,20 @@ export class VehicleListComponent implements OnInit, OnDestroy {
     return pages;
   }
 
+  /** La plaque d'une auto, le numéro de série d'un vélo. */
+  identifierOf(v: Vehicle): string {
+    return (v.vehicleType === 'CYCLE' ? v.serialNumber : v.registrationNumber) || '';
+  }
+
   getVehicleIcon(vehicleType?: string): string {
-    const icons: Record<string, string> = { AUTO: '🚗', MOTO: '🏍️', TRUCK: '🚚', VAN: '🚐' };
+    const icons: Record<string, string> = { AUTO: '🚗', MOTO: '🏍️', TRUCK: '🚚', VAN: '🚐', CYCLE: '🚲' };
     return icons[vehicleType || 'AUTO'] || '🚗';
   }
 
   async archiveVehicle(vehicle: Vehicle): Promise<void> {
-    const label = `${vehicle.registrationNumber} (${vehicle.brand || ''} ${vehicle.model || ''})`.trim();
-    if (!await this.confirmService.confirm(`Archiver le véhicule "${label}" ?`)) return;
+    const label = `${this.identifierOf(vehicle)} (${vehicle.brand || ''} ${vehicle.model || ''})`.trim();
+    const noun = vehicle.vehicleType === 'CYCLE' ? 'le vélo' : 'le véhicule';
+    if (!await this.confirmService.confirm(`Archiver ${noun} "${label}" ?`)) return;
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
     this.vehicleService.archiveVehicle(garageId, vehicle.id).subscribe({

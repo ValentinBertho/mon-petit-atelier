@@ -19,6 +19,7 @@ import { TimeSlot, Appointment } from '../../../core/models/appointment.model';
 import { GarageServiceModel } from '../../../core/models/garage.model';
 import { Client } from '../../../core/models/client.model';
 import { Vehicle } from '../../../core/models/vehicle.model';
+import { BIKE_TYPES, bikeIdentificationValidator, newVehiclePayload, vehicleIdentifier } from '../../../core/models/bike-types';
 
 @Component({
   selector: 'app-appointment-new',
@@ -44,6 +45,10 @@ export class AppointmentNewComponent implements OnInit {
   private vehicleService     = inject(VehicleService);
   private mechanicService    = inject(MechanicService);
   private authService        = inject(AuthService);
+  /** Atelier vélo : le nouveau véhicule est un vélo (type, marque, n° de série), sans plaque. */
+  readonly isBike = this.authService.isBikeWorkshop();
+  readonly bikeTypes = BIKE_TYPES;
+  readonly vehicleIdentifier = vehicleIdentifier;
   private router             = inject(Router);
   private route              = inject(ActivatedRoute);
   private toastService       = inject(ToastService);
@@ -181,12 +186,14 @@ export class AppointmentNewComponent implements OnInit {
     });
 
     this.newVehicleForm = this.fb.group({
-      registrationNumber: ['', Validators.required],
+      registrationNumber: ['', this.isBike ? [] : Validators.required],
+      serialNumber: [''],
+      bikeType: [''],
       brand:   [''],
       model:   [''],
       year:    [null],
       fuelType:[''],
-    });
+    }, { validators: this.isBike ? [bikeIdentificationValidator as any] : [] });
 
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
@@ -404,7 +411,7 @@ export class AppointmentNewComponent implements OnInit {
       switchMap((client) => {
         this.form.patchValue({ clientId: client.id });
         if (this.vehicleMode === 'new') {
-          const vData = { ...this.newVehicleForm.value, clientId: client.id };
+          const vData = newVehiclePayload({ ...this.newVehicleForm.value, clientId: client.id }, this.isBike);
           return this.vehicleService.createVehicle(garageId, vData).pipe(
             switchMap((v) => { this.form.patchValue({ vehicleId: v.id }); return of(null); })
           );

@@ -6,6 +6,7 @@ import { ClientService } from '../../../core/services/client.service';
 import { VehicleService } from '../../../core/services/vehicle.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../shared/components/toast/toast.service';
+import { BIKE_TYPES, bikeIdentificationValidator, newVehiclePayload, vehicleIdentifier } from '../../../core/models/bike-types';
 
 @Component({
   selector: 'app-client-form',
@@ -19,6 +20,10 @@ export class ClientFormComponent implements OnInit {
   private clientService = inject(ClientService);
   private vehicleService = inject(VehicleService);
   private authService = inject(AuthService);
+  /** Atelier vélo : le nouveau véhicule est un vélo (type, marque, n° de série), sans plaque. */
+  readonly isBike = this.authService.isBikeWorkshop();
+  readonly bikeTypes = BIKE_TYPES;
+  readonly vehicleIdentifier = vehicleIdentifier;
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private toastService = inject(ToastService);
@@ -53,12 +58,14 @@ export class ClientFormComponent implements OnInit {
     });
 
     this.vehicleForm = this.fb.group({
-      registrationNumber: ['', Validators.required],
+      registrationNumber: ['', this.isBike ? [] : Validators.required],
+      serialNumber: [''],
+      bikeType: [''],
       brand: [''],
       model: [''],
       year: [null],
       fuelType: ['']
-    });
+    }, { validators: this.isBike ? [bikeIdentificationValidator as any] : [] });
 
     this.clientId = this.route.snapshot.paramMap.get('id') || '';
     if (this.clientId) {
@@ -129,7 +136,7 @@ export class ClientFormComponent implements OnInit {
           return;
         }
         if (!this.isEdit && this.addVehicle && this.vehicleForm.valid) {
-          const vehicleData = { ...this.vehicleForm.value, clientId: client.id };
+          const vehicleData = newVehiclePayload({ ...this.vehicleForm.value, clientId: client.id }, this.isBike);
           this.vehicleService.createVehicle(garageId, vehicleData).subscribe({
             next: () => { this.toastService.success(this.isEdit ? 'Client mis à jour.' : 'Client créé avec succès.'); this.router.navigate(['/clients', client.id]); },
             error: () => {

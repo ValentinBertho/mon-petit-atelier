@@ -3,6 +3,10 @@ export interface Vehicle {
   registrationNumber: string;
   vehicleType: string;
   serialNumber: string;
+  /** Vélos : ROAD, MOUNTAIN, CITY, ELECTRIC, CARGO, OTHER (cf. bike-types.ts). */
+  bikeType?: string | null;
+  /** « Marque Modèle - plaque », ou « - n° de série » pour un vélo. */
+  displayLabel?: string;
   brand: string;
   model: string;
   year: number;
@@ -21,9 +25,10 @@ export interface Vehicle {
 }
 
 export interface VehicleRequest {
-  registrationNumber: string;
+  registrationNumber?: string;
   vehicleType?: string;
   serialNumber?: string;
+  bikeType?: string | null;
   brand?: string;
   model?: string;
   year?: number;

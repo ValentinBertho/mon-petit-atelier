@@ -38,6 +38,7 @@
       <p class="health-empty">Aucun point d'inspection à suivre.</p>
     }
 
+    @if (showMileage) {
     <div class="mileage">
       <div class="mileage-header">
         <h3 class="mileage-title">Kilométrage relevé</h3>
@@ -71,5 +72,6 @@
         <p class="health-empty">Aucun kilométrage relevé sur les OR ou les PV de réception.</p>
       }
     </div>
+    }
   }
 </section>

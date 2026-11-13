@@ -6,8 +6,8 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
     </a>
     <div class="vf-title">
-      <h1>{{ isEdit ? 'Modifier le véhicule' : 'Nouveau véhicule' }}</h1>
-      <p class="vf-subtitle">{{ isEdit ? 'Mettez à jour les informations' : 'Ajouter un véhicule' }}</p>
+      <h1>{{ isEdit ? (isBike ? 'Modifier le vélo' : 'Modifier le véhicule') : (isBike ? 'Nouveau vélo' : 'Nouveau véhicule') }}</h1>
+      <p class="vf-subtitle">{{ isEdit ? 'Mettez à jour les informations' : (isBike ? 'Ajouter un vélo' : 'Ajouter un véhicule') }}</p>
     </div>
   </div>
 
@@ -22,7 +22,7 @@
     @if (existingVehicleLoaded) {
       <div class="vf-info-banner">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        <p>Ce véhicule existe déjà dans votre garage. La fiche a été chargée.</p>
+        <p>{{ isBike ? 'Un vélo avec ce numéro de série existe déjà dans votre atelier.' : 'Ce véhicule existe déjà dans votre garage.' }} La fiche a été chargée.</p>
       </div>
     }
 
@@ -41,13 +41,25 @@
           <h3>Identification</h3>
         </div>
 
-        <!-- Vehicle type (CYCLE / MULTI garages) -->
-        @if (garageType === 'CYCLE' || garageType === 'MULTI') {
+        <!-- Vehicle type (MULTI garages only: a bike workshop only has bikes) -->
+        @if (garageType === 'MULTI') {
           <div class="form-group">
             <label for="vehicleType">Type de véhicule</label>
             <select id="vehicleType" class="form-control" formControlName="vehicleType">
               <option value="AUTO">Automobile</option>
-              <option value="CYCLE">Vélo / Cycle</option>
+              <option value="CYCLE">Vélo</option>
+            </select>
+          </div>
+        }
+
+        @if (isBike) {
+          <div class="form-group">
+            <label for="bikeType">Type de vélo <span class="field-optional">(optionnel)</span></label>
+            <select id="bikeType" class="form-control" formControlName="bikeType">
+              <option value="">Non précisé</option>
+              @for (t of bikeTypes; track t.code) {
+                <option [value]="t.code">{{ t.label }}</option>
+              }
             </select>
           </div>
         }
@@ -55,17 +67,17 @@
         <div class="form-row">
           <div class="form-group">
             <label for="brand">Marque</label>
-            <input id="brand" type="text" class="form-control" formControlName="brand" placeholder="Renault, Peugeot, Citroën..." />
+            <input id="brand" type="text" class="form-control" formControlName="brand" [placeholder]="isBike ? 'Giant, Trek, Decathlon...' : 'Renault, Peugeot, Citroën...'" />
           </div>
           <div class="form-group">
             <label for="model">Modèle</label>
-            <input id="model" type="text" class="form-control" formControlName="model" placeholder="Clio, 308, C3..." />
+            <input id="model" type="text" class="form-control" formControlName="model" [placeholder]="isBike ? 'Escape 3, Riverside 500...' : 'Clio, 308, C3...'" />
           </div>
         </div>
 
         <div class="form-row">
           <div class="form-group">
-            @if (form.get('vehicleType')?.value !== 'CYCLE') {
+            @if (!isBike) {
               <label for="registrationNumber">Immatriculation</label>
               <input id="registrationNumber" type="text" class="form-control" style="text-transform: uppercase"
                      formControlName="registrationNumber" placeholder="AB-123-CD" autocapitalize="characters" />
@@ -74,11 +86,13 @@
                 <div class="error-message">{{ getError('registrationNumber') }}</div>
               }
             }
-            @if (form.get('vehicleType')?.value === 'CYCLE') {
-              <label for="serialNumber">Numéro de série</label>
-              <input id="serialNumber" type="text" class="form-control" formControlName="serialNumber" placeholder="Numéro de série du cadre" />
+            @if (isBike) {
+              <label for="serialNumber">Numéro de série <span class="field-optional">(optionnel)</span></label>
+              <input id="serialNumber" type="text" class="form-control" formControlName="serialNumber" placeholder="Gravé sous le pédalier" />
+              <small class="field-hint">Marque ou numéro de série : au moins l'un des deux.</small>
             }
           </div>
+          @if (!isBike) {
           <div class="form-group">
             <label for="vin">Numéro VIN <span class="field-optional">(optionnel)</span></label>
             <input id="vin" type="text" class="form-control" style="text-transform: uppercase"
@@ -88,6 +102,7 @@
               <div class="error-message">{{ getError('vin') }}</div>
             }
           </div>
+          }
         </div>
 
         <div class="form-row">
@@ -98,7 +113,7 @@
               <div class="error-message">{{ getError('year') }}</div>
             }
           </div>
-          @if (form.get('vehicleType')?.value !== 'CYCLE') {
+          @if (!isBike) {
             <div class="form-group">
               <label for="fuelType">Carburant</label>
               <select id="fuelType" class="form-control" formControlName="fuelType">
@@ -111,6 +126,7 @@
           }
         </div>
 
+        @if (!isBike) {
         <div class="form-row">
           <div class="form-group">
             <label for="mileage">Kilométrage</label>
@@ -119,13 +135,12 @@
               <div class="error-message">{{ getError('mileage') }}</div>
             }
           </div>
-          @if (form.get('vehicleType')?.value !== 'CYCLE') {
-            <div class="form-group">
-              <label for="nextMotDate">Prochain contrôle technique</label>
-              <input id="nextMotDate" type="date" class="form-control" formControlName="nextMotDate" />
-            </div>
-          }
+          <div class="form-group">
+            <label for="nextMotDate">Prochain contrôle technique</label>
+            <input id="nextMotDate" type="date" class="form-control" formControlName="nextMotDate" />
+          </div>
         </div>
+        }
 
         <div class="form-group">
           <label for="nextServiceDate">Prochain entretien</label>
@@ -135,7 +150,7 @@
         <div class="form-group">
           <label for="notes">Notes internes</label>
           <textarea id="notes" class="form-control" formControlName="notes" rows="3"
-            placeholder="Notes sur le véhicule (historique, particularités...)"></textarea>
+            [placeholder]="isBike ? 'Notes sur le vélo (taille du cadre, équipements...)' : 'Notes sur le véhicule (historique, particularités...)'"></textarea>
         </div>
       </div>
 

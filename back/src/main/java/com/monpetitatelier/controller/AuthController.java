@@ -83,6 +83,7 @@ public class AuthController {
                 .garageId(user.getGarage() != null ? user.getGarage().getId() : null)
                 .clientId(resolveClientId(user))
                 .activeModules(resolveActiveModules(user))
+                .garageType(resolveGarageType(user))
                 .build();
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -197,6 +198,7 @@ public class AuthController {
                 .garageId(user.getGarage() != null ? user.getGarage().getId() : null)
                 .clientId(resolveClientId(user))
                 .activeModules(resolveActiveModules(user))
+                .garageType(resolveGarageType(user))
                 .demoExpiresAt(resolveDemoExpiresAt(user))
                 .build();
     }
@@ -213,6 +215,7 @@ public class AuthController {
                 .garageId(user.getGarage() != null ? user.getGarage().getId() : null)
                 .clientId(resolveClientId(user))
                 .activeModules(resolveActiveModules(user))
+                .garageType(resolveGarageType(user))
                 .demoExpiresAt(resolveDemoExpiresAt(user))
                 .build();
 
@@ -518,6 +521,15 @@ public class AuthController {
                 .filter(com.monpetitatelier.entity.Garage::isDemo)
                 .map(com.monpetitatelier.entity.Garage::getDemoExpiresAt)
                 .map(expiresAt -> expiresAt.atZone(java.time.ZoneId.systemDefault()).toOffsetDateTime())
+                .orElse(null);
+    }
+
+    private String resolveGarageType(User user) {
+        if (user.getGarage() == null) {
+            return null;
+        }
+        return garageRepository.findById(user.getGarage().getId())
+                .map(g -> g.getGarageType() != null ? g.getGarageType().name() : null)
                 .orElse(null);
     }
 

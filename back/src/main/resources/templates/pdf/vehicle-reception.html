@@ -183,8 +183,8 @@
                     <span th:text="${vehicle.model}">Clio</span>
                 </td>
                 <td>
-                    <strong>Immatriculation</strong>
-                    <span th:text="${vehicle.registrationNumber}">AB-123-CD</span>
+                    <strong th:text="${vehicle.identifierLabel}">Immatriculation</strong>
+                    <span th:text="${vehicle.identifier}">AB-123-CD</span>
                 </td>
                 <td th:if="${vehicle.vin != null}">
                     <strong>N° VIN</strong>
@@ -204,7 +204,7 @@
     <div class="meta-box">
         <table class="meta-table">
             <tr>
-                <td th:if="${reception.mileage != null}">
+                <td th:if="${reception.mileage != null and (vehicle == null or !vehicle.cycle)}">
                     <strong>Kilométrage</strong>
                     <span th:text="${reception.mileage + ' km'}">0 km</span>
                 </td>

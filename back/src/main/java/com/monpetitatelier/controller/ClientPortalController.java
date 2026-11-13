@@ -220,6 +220,14 @@ public class ClientPortalController {
         if (request.containsKey("vehicleType") && request.get("vehicleType") != null) {
             try { vehicle.setVehicleType(com.monpetitatelier.entity.enums.VehicleType.valueOf((String) request.get("vehicleType"))); } catch (IllegalArgumentException ignored) {}
         }
+        // Un atelier vélo ne reçoit que des vélos, un atelier auto que des autos.
+        vehicle.setVehicleType(VehicleService.resolveVehicleType(vehicle.getGarage(), vehicle.getVehicleType()));
+        if (request.containsKey("bikeType")) {
+            vehicle.setBikeType(com.monpetitatelier.entity.enums.BikeType.parse((String) request.get("bikeType")));
+        }
+        if (!vehicle.isCycle()) {
+            vehicle.setBikeType(null);
+        }
         if (request.containsKey("nextMotDate") && request.get("nextMotDate") != null && !((String) request.get("nextMotDate")).isBlank())
             vehicle.setNextMotDate(LocalDate.parse((String) request.get("nextMotDate")));
         if (request.containsKey("nextServiceDate") && request.get("nextServiceDate") != null && !((String) request.get("nextServiceDate")).isBlank())
@@ -247,6 +255,8 @@ public class ClientPortalController {
         map.put("vehicleType", v.getVehicleType() != null ? v.getVehicleType().name() : "AUTO");
         map.put("registrationNumber", v.getRegistrationNumber());
         map.put("serialNumber", v.getSerialNumber());
+        map.put("bikeType", v.getBikeType() != null ? v.getBikeType().name() : null);
+        map.put("displayLabel", v.getDisplayLabel());
         map.put("brand", v.getBrand());
         map.put("model", v.getModel());
         map.put("year", v.getYear());
@@ -810,9 +820,7 @@ public class ClientPortalController {
             map.put("servicePrice", appointment.getService().getEstimatedPrice());
         }
         if (appointment.getVehicle() != null) {
-            map.put("vehicleInfo", appointment.getVehicle().getBrand() + " " +
-                                   appointment.getVehicle().getModel() + " - " +
-                                   appointment.getVehicle().getRegistrationNumber());
+            map.put("vehicleInfo", appointment.getVehicle().getDisplayLabel());
         }
         map.put("garageName", appointment.getGarage() != null ? appointment.getGarage().getName() : null);
 
@@ -1292,6 +1300,7 @@ public class ClientPortalController {
         response.put("garageName", garage.getName());
         if (vehicle != null) {
             response.put("registrationNumber", vehicle.getRegistrationNumber());
+            response.put("vehicleLabel", vehicle.getDisplayLabel());
             response.put("vehicleBrand", vehicle.getBrand());
             response.put("vehicleModel", vehicle.getModel());
         }
@@ -1308,20 +1317,24 @@ public class ClientPortalController {
             }
             // Véhicule connu d'un autre atelier de la personne : chaque atelier tient sa propre
             // fiche véhicule, on le déclare donc à celui-ci, sur la fiche client de cet atelier.
-            Optional<Vehicle> alreadyHere = owned.getRegistrationNumber() == null ? Optional.empty()
-                    : vehicleService.findByGarageAndPlate(garage.getId(), owned.getRegistrationNumber())
-                            .filter(v -> v.getClient().getId().equals(client.getId()));
-            return alreadyHere.orElseGet(() -> vehicleService.createVehicle(garage.getId(), Vehicle.builder()
-                    .vehicleType(owned.getVehicleType())
+            Vehicle copy = Vehicle.builder()
+                    .vehicleType(VehicleService.resolveVehicleType(garage, owned.getVehicleType()))
                     .registrationNumber(owned.getRegistrationNumber())
                     .serialNumber(owned.getSerialNumber())
+                    .bikeType(owned.getBikeType())
                     .brand(owned.getBrand())
                     .model(owned.getModel())
                     .year(owned.getYear())
                     .fuelType(owned.getFuelType())
                     .client(client)
                     .garage(garage)
-                    .build()));
+                    .build();
+            return vehicleService.findExisting(garage.getId(), copy)
+                    .filter(v -> v.getClient().getId().equals(client.getId()))
+                    .orElseGet(() -> vehicleService.createVehicle(garage.getId(), copy));
+        }
+        if (garage.getGarageType() == com.monpetitatelier.entity.enums.GarageType.CYCLE) {
+            return resolveNewBike(request, client, garage);
         }
         if (request.getRegistrationNumber() != null && !request.getRegistrationNumber().isBlank()) {
             return vehicleService.findByGarageAndPlate(garage.getId(), request.getRegistrationNumber())
@@ -1338,6 +1351,36 @@ public class ClientPortalController {
                     });
         }
         return null;
+    }
+
+    /**
+     * Nouveau vélo saisi pendant une réservation chez un atelier vélo : retrouvé par son numéro de
+     * série s'il est déjà sur la fiche de ce client, créé sinon (marque, numéro ou type suffisent).
+     */
+    private Vehicle resolveNewBike(ClientBookingRequest request, Client client, Garage garage) {
+        boolean hasSerial = request.getSerialNumber() != null && !request.getSerialNumber().isBlank();
+        boolean hasBrand = request.getVehicleBrand() != null && !request.getVehicleBrand().isBlank();
+        com.monpetitatelier.entity.enums.BikeType bikeType =
+                com.monpetitatelier.entity.enums.BikeType.parse(request.getBikeType());
+        if (!hasSerial && !hasBrand && bikeType == null) {
+            return null;
+        }
+        if (hasSerial) {
+            Optional<Vehicle> known = vehicleService.findByGarageAndSerial(garage.getId(), request.getSerialNumber());
+            if (known.isPresent()) {
+                // Un numéro déjà enregistré pour un autre client n'est pas rattaché à celui-ci.
+                return known.get().getClient().getId().equals(client.getId()) ? known.get() : null;
+            }
+        }
+        return vehicleService.createVehicle(garage.getId(), Vehicle.builder()
+                .vehicleType(com.monpetitatelier.entity.enums.VehicleType.CYCLE)
+                .serialNumber(hasSerial ? request.getSerialNumber().trim() : null)
+                .bikeType(bikeType)
+                .brand(request.getVehicleBrand())
+                .model(request.getVehicleModel())
+                .client(client)
+                .garage(garage)
+                .build());
     }
 
 

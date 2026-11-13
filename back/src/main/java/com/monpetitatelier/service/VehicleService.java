@@ -3,6 +3,8 @@ package com.monpetitatelier.service;
 import com.monpetitatelier.entity.Client;
 import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.Vehicle;
+import com.monpetitatelier.entity.enums.VehicleType;
+import com.monpetitatelier.exception.BadRequestException;
 import com.monpetitatelier.exception.ConflictException;
 import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.ClientRepository;
@@ -34,12 +36,9 @@ public class VehicleService {
         Client client = clientRepository.findById(clientId)
                 .orElseThrow(() -> new ResourceNotFoundException("Client", "id", clientId));
 
-        String reg = vehicle.getRegistrationNumber();
-        if (reg != null && !reg.isBlank()) {
-            java.util.Optional<Vehicle> existing = findByGarageAndPlate(garageId, reg);
-            if (existing.isPresent()) {
-                return new VehicleCreationResult(existing.get(), true);
-            }
+        java.util.Optional<Vehicle> existing = findExisting(garageId, vehicle);
+        if (existing.isPresent()) {
+            return new VehicleCreationResult(existing.get(), true);
         }
 
         vehicle.setGarage(garage);
@@ -83,7 +82,17 @@ public class VehicleService {
             track(changed, "type", vehicle.getVehicleType(), updates.getVehicleType());
             vehicle.setVehicleType(updates.getVehicleType());
         }
+        if (updates.getBikeType() != null) {
+            track(changed, "type de vélo", vehicle.getBikeType(), updates.getBikeType());
+            vehicle.setBikeType(updates.getBikeType());
+        }
+        if (!vehicle.isCycle()) {
+            vehicle.setBikeType(null);
+        }
         if (updates.getSerialNumber() != null) {
+            if (vehicle.isCycle()) {
+                ensureUniqueSerialNumber(garageId, updates.getSerialNumber(), vehicle.getId());
+            }
             track(changed, "n° de série", vehicle.getSerialNumber(), updates.getSerialNumber());
             vehicle.setSerialNumber(updates.getSerialNumber());
         }
@@ -150,6 +159,78 @@ public class VehicleService {
                         vehicle.getModel() != null ? vehicle.getModel() : "?", garageId));
     }
 
+    /**
+     * Type de véhicule imposé par l'atelier : vélo pour un atelier vélo, auto pour un atelier
+     * auto ou moto, au choix pour un atelier multi-activité (auto si rien n'est précisé).
+     */
+    public static VehicleType resolveVehicleType(Garage garage, VehicleType requested) {
+        if (garage == null || garage.getGarageType() == null) {
+            return requested != null ? requested : VehicleType.AUTO;
+        }
+        return switch (garage.getGarageType()) {
+            case CYCLE -> VehicleType.CYCLE;
+            case MULTI -> requested != null ? requested : VehicleType.AUTO;
+            default -> VehicleType.AUTO;
+        };
+    }
+
+    /**
+     * Un véhicule doit pouvoir être reconnu : une auto par sa plaque, un vélo par sa marque ou
+     * son numéro de série (beaucoup de vélos n'en ont pas de lisible).
+     */
+    public static void validateIdentification(Vehicle vehicle) {
+        if (vehicle.isCycle()) {
+            if (isBlank(vehicle.getBrand()) && isBlank(vehicle.getSerialNumber())) {
+                throw new BadRequestException("Indiquez au moins la marque ou le numéro de série du vélo.");
+            }
+            return;
+        }
+        if (isBlank(vehicle.getRegistrationNumber())) {
+            throw new BadRequestException("L'immatriculation est obligatoire.");
+        }
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
+    }
+
+    /**
+     * Véhicule déjà connu de l'atelier : par la plaque pour une auto, par le numéro de série pour
+     * un vélo. Un vélo sans numéro de série n'est jamais rapproché (deux vélos de la même marque
+     * peuvent appartenir au même client).
+     */
+    public java.util.Optional<Vehicle> findExisting(UUID garageId, Vehicle candidate) {
+        if (candidate.isCycle()) {
+            return findByGarageAndSerial(garageId, candidate.getSerialNumber());
+        }
+        return findByGarageAndPlate(garageId, candidate.getRegistrationNumber());
+    }
+
+    /** Normalize a serial number for comparison: uppercase, alphanumeric only. */
+    private static String normalizeSerial(String serial) {
+        return serial == null ? "" : serial.toUpperCase().replaceAll("[^A-Z0-9]", "");
+    }
+
+    /** Vélo non archivé de l'atelier portant ce numéro de série (casse, espaces et tirets ignorés). */
+    public java.util.Optional<Vehicle> findByGarageAndSerial(UUID garageId, String serialNumber) {
+        String normalized = normalizeSerial(serialNumber);
+        if (normalized.isBlank()) {
+            return java.util.Optional.empty();
+        }
+        return vehicleRepository.findByGarageId(garageId).stream()
+                .filter(Vehicle::isCycle)
+                .filter(v -> normalizeSerial(v.getSerialNumber()).equals(normalized))
+                .findFirst();
+    }
+
+    private void ensureUniqueSerialNumber(UUID garageId, String serialNumber, UUID currentVehicleId) {
+        findByGarageAndSerial(garageId, serialNumber)
+                .filter(existing -> currentVehicleId == null || !existing.getId().equals(currentVehicleId))
+                .ifPresent(existing -> {
+                    throw new ConflictException("Un vélo avec ce numéro de série existe déjà dans cet atelier.");
+                });
+    }
+
     /** Normalize a plate for comparison: uppercase, alphanumeric only. */
     private static String normalizePlate(String plate) {
         return plate == null ? "" : plate.toUpperCase().replaceAll("[^A-Z0-9]", "");
@@ -172,7 +253,11 @@ public class VehicleService {
 
     @Transactional
     public Vehicle createVehicle(UUID garageId, Vehicle vehicle) {
-        ensureUniqueRegistrationNumber(garageId, vehicle.getRegistrationNumber(), null);
+        if (vehicle.isCycle()) {
+            ensureUniqueSerialNumber(garageId, vehicle.getSerialNumber(), null);
+        } else {
+            ensureUniqueRegistrationNumber(garageId, vehicle.getRegistrationNumber(), null);
+        }
         if (vehicle.getGarage() == null) {
             Garage garage = garageRepository.findById(garageId)
                     .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
@@ -239,7 +324,7 @@ public class VehicleService {
     }
 
     private boolean matches(Vehicle vehicle, String needle, String plateNeedle) {
-        if (!plateNeedle.isBlank() && normalizePlate(vehicle.getRegistrationNumber()).contains(plateNeedle)) {
+        if (matchesPlateOrSerial(vehicle, plateNeedle)) {
             return true;
         }
         if (contains(vehicle.getVin(), needle)
@@ -263,9 +348,20 @@ public class VehicleService {
         String normalized = plate.toUpperCase().replaceAll("[^A-Z0-9]", "");
         if (normalized.isBlank()) return List.of();
         return vehicleRepository.findByGarageId(garageId).stream()
-                .filter(v -> v.getRegistrationNumber() != null &&
-                        v.getRegistrationNumber().toUpperCase().replaceAll("[^A-Z0-9]", "").contains(normalized))
+                .filter(v -> matchesPlateOrSerial(v, normalized))
                 .collect(java.util.stream.Collectors.toList());
+    }
+
+    /**
+     * La plaque d'une auto ou le numéro de série d'un vélo contient {@code normalized}
+     * (majuscules, lettres et chiffres seulement). Sert aux recherches « par plaque ».
+     */
+    public static boolean matchesPlateOrSerial(Vehicle vehicle, String normalized) {
+        if (normalized == null || normalized.isBlank()) return false;
+        if (vehicle.isCycle() && normalizeSerial(vehicle.getSerialNumber()).contains(normalized)) {
+            return true;
+        }
+        return normalizePlate(vehicle.getRegistrationNumber()).contains(normalized);
     }
 
     @Transactional

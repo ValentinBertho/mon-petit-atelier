@@ -1,5 +1,6 @@
 package com.monpetitatelier.entity;
 
+import com.monpetitatelier.entity.enums.BikeType;
 import com.monpetitatelier.entity.enums.VehicleType;
 import com.monpetitatelier.security.EncryptedStringConverter;
 import jakarta.persistence.*;
@@ -28,6 +29,11 @@ public class Vehicle extends BaseEntity {
     @Column(name = "vehicle_type", nullable = false)
     @Builder.Default
     private VehicleType vehicleType = VehicleType.AUTO;
+
+    /** Vélos seulement, facultatif. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "bike_type", length = 20)
+    private BikeType bikeType;
 
     @Column
     private String brand;
@@ -86,14 +92,46 @@ public class Vehicle extends BaseEntity {
         return EncryptedStringConverter.isCiphertext(vin) ? null : vin;
     }
 
-    /** Libellé « Marque Modèle - AA-123-BB ». L'immatriculation est omise si elle est illisible. */
+    /** Un vélo n'a ni plaque, ni kilométrage, ni contrôle technique. */
+    @Transient
+    public boolean isCycle() {
+        return vehicleType == VehicleType.CYCLE;
+    }
+
+    /**
+     * Libellé « Marque Modèle - AA-123-BB ». L'immatriculation est omise si elle est illisible.
+     * Pour un vélo : « Marque Modèle - n° de série XYZ », et le type de vélo à défaut de marque.
+     */
     @Transient
     public String getDisplayLabel() {
         String label = ((brand != null ? brand : "") + " " + (model != null ? model : "")).trim();
+        if (isCycle()) {
+            if (label.isEmpty()) {
+                label = bikeType != null ? bikeType.label() : "Vélo";
+            }
+            return serialNumber == null || serialNumber.isBlank()
+                    ? label
+                    : label + " - n° de série " + serialNumber.trim();
+        }
         String plate = getRegistrationNumber();
         if (plate == null || plate.isBlank()) {
             return label.isEmpty() ? null : label;
         }
         return label.isEmpty() ? plate : label + " - " + plate;
+    }
+
+    /** Ce qui identifie le véhicule sur un document : la plaque, ou le n° de série d'un vélo. */
+    @Transient
+    public String getIdentifier() {
+        if (isCycle()) {
+            return serialNumber == null || serialNumber.isBlank() ? null : serialNumber.trim();
+        }
+        return getRegistrationNumber();
+    }
+
+    /** Intitulé de {@link #getIdentifier()} : « Immatriculation » ou « N° de série ». */
+    @Transient
+    public String getIdentifierLabel() {
+        return isCycle() ? "N° de série" : "Immatriculation";
     }
 }
