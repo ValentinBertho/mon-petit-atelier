@@ -31,8 +31,8 @@ export class VehicleLabelService {
       icon: 'M5 17h14M5 17a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1l2-3h8l2 3h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2M5 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm14 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z'
     },
     CYCLE: {
-      singular: 'Cycle',
-      plural: 'Cycles',
+      singular: 'Vélo',
+      plural: 'Vélos',
       registration: 'Numéro de série',
       registrationPlaceholder: 'WTU123456789',
       brandLabel: 'Marque',

@@ -147,7 +147,7 @@
                 </div>
                 <div class="an-vehicle-info">
                   <span class="an-vehicle-name">{{ getVehicleLabel(v) }}</span>
-                  <span class="an-vehicle-plate mono">{{ v.registrationNumber || '—' }}</span>
+                  <span class="an-vehicle-plate mono">{{ vehicleIdentifier(v) || '—' }}</span>
                 </div>
                 @if (isVehicleSelected(v)) {
                   <div class="an-vehicle-check">
@@ -166,27 +166,48 @@
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5">
                 <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
               </svg>
-              <span>Nouveau véhicule</span>
+              <span>{{ isBike ? 'Nouveau vélo' : 'Nouveau véhicule' }}</span>
             </button>
           </div>
 
           <!-- New vehicle inline form -->
           @if (vehicleMode === 'new') {
             <div [formGroup]="newVehicleForm" class="an-inline-form an-inline-form--mt">
-              <div class="form-group">
-                <label>Immatriculation <span class="required">*</span></label>
-                <input type="text" class="form-control" formControlName="registrationNumber"
-                  placeholder="AB-123-CD" style="text-transform:uppercase"
-                  [class.is-invalid]="newVehicleForm.get('registrationNumber')?.invalid && newVehicleForm.get('registrationNumber')?.touched"/>
-              </div>
+              @if (isBike) {
+                <div class="form-group">
+                  <label>Type de vélo</label>
+                  <select class="form-control" formControlName="bikeType">
+                    <option value="">Non précisé</option>
+                    @for (t of bikeTypes; track t.code) {
+                      <option [value]="t.code">{{ t.label }}</option>
+                    }
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Numéro de série</label>
+                  <input type="text" class="form-control" formControlName="serialNumber" placeholder="Gravé sous le pédalier" />
+                  @if (newVehicleForm.hasError('bikeIdentification') && newVehicleForm.touched) {
+                    <div class="error-message">Indiquez la marque ou le numéro de série.</div>
+                  } @else {
+                    <small class="field-hint">Marque ou numéro de série : au moins l'un des deux.</small>
+                  }
+                </div>
+              } @else {
+                <div class="form-group">
+                  <label>Immatriculation <span class="required">*</span></label>
+                  <input type="text" class="form-control" formControlName="registrationNumber"
+                    placeholder="AB-123-CD" style="text-transform:uppercase"
+                    [class.is-invalid]="newVehicleForm.get('registrationNumber')?.invalid && newVehicleForm.get('registrationNumber')?.touched"/>
+                </div>
+              }
               <div class="form-row">
                 <div class="form-group">
                   <label>Marque</label>
-                  <input type="text" class="form-control" formControlName="brand" placeholder="Renault…"/>
+                  <input type="text" class="form-control" formControlName="brand" [placeholder]="isBike ? 'Giant, Trek…' : 'Renault…'"/>
                 </div>
                 <div class="form-group">
                   <label>Modèle</label>
-                  <input type="text" class="form-control" formControlName="model" placeholder="Clio…"/>
+                  <input type="text" class="form-control" formControlName="model" [placeholder]="isBike ? 'Escape 3…' : 'Clio…'"/>
                 </div>
               </div>
               <div class="form-row mb-0">

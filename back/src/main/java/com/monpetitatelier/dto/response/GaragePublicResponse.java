@@ -39,4 +39,6 @@ public class GaragePublicResponse {
     private String certifications;
     /** False when the BOOKING module is disabled: the front must hide the booking funnel. */
     private boolean bookingEnabled;
+    /** AUTO, MOTO, CYCLE, MULTI : un atelier vélo demande un vélo, pas une immatriculation. */
+    private String garageType;
 }

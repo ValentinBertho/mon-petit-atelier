@@ -212,7 +212,7 @@
         </div>
 
         <!-- ═══ Kilométrage entrée ═══ -->
-        @if (repairOrder.mileageAtEntry) {
+        @if (repairOrder.mileageAtEntry && !isBikeWorkshop) {
           <div class="or-mileage-badge">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
               <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 6v4l3 3"/>
@@ -395,6 +395,7 @@
   <app-modal [isOpen]="showCloseModal" title="Terminer l'ordre de réparation" (close)="cancelCloseModal()" [size]="'sm'">
     <p style="margin-bottom: 16px; color: var(--ink-3); font-size: 0.875rem;">Renseignez les informations de clôture (optionnel).</p>
 
+    @if (!isBikeWorkshop) {
     <div class="form-group">
       <label class="form-label">Kilométrage de sortie</label>
       <div style="display: flex; align-items: center; gap: 8px;">
@@ -403,6 +404,7 @@
         <span style="color: var(--ink-3); font-size: 0.875rem; flex-shrink: 0;">km</span>
       </div>
     </div>
+    }
 
     <div class="form-group">
       <label class="form-label">Prochain entretien dans</label>

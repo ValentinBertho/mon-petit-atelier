@@ -29,6 +29,8 @@ const SOURCE_LABELS: Record<string, string> = {
 export class VehicleHealthComponent implements OnInit {
   @Input({ required: true }) garageId!: string;
   @Input({ required: true }) vehicleId!: string;
+  /** Un vélo n'a pas de compteur : la partie kilométrage est masquée. */
+  @Input() showMileage = true;
 
   private vehicleService = inject(VehicleService);
   private toast = inject(ToastService);

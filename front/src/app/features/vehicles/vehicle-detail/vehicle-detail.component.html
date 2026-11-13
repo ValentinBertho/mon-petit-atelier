@@ -10,7 +10,7 @@
       <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
     </svg>
     <p>{{ error }}</p>
-    <a routerLink="/vehicles" class="btn btn-ghost btn-sm">← Retour aux véhicules</a>
+    <a routerLink="/vehicles" class="btn btn-ghost btn-sm">← Retour</a>
   </div>
 }
 
@@ -23,7 +23,7 @@
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <polyline points="15 18 9 12 15 6"/>
       </svg>
-      Véhicules
+      {{ isBike ? 'Vélos' : 'Véhicules' }}
     </a>
 
     <!-- ═══ Hero card — night ═══ -->
@@ -49,7 +49,7 @@
             <div class="hero-vehicle-variant">{{ getVehicleVariant() }}</div>
           }
         </div>
-        @if (vehicle.mileage) {
+        @if (vehicle.mileage && !isBike) {
           <app-km-gauge
             [value]="vehicle.mileage"
             [pct]="getMileagePct()"
@@ -59,30 +59,45 @@
       </div>
 
       <!-- Car illustration -->
-      <div class="hero-car" aria-hidden="true">
-        <app-car-side [width]="260" [color]="getCarColor()" tint="#C9D4E0" body="#0A0907" accent="#E5DCCE"/>
-      </div>
+      @if (!isBike) {
+        <div class="hero-car" aria-hidden="true">
+          <app-car-side [width]="260" [color]="getCarColor()" tint="#C9D4E0" body="#0A0907" accent="#E5DCCE"/>
+        </div>
+      }
 
       <!-- ID grid -->
       <div class="hero-id-grid">
+        @if (isBike) {
+          <div class="id-field">
+            <span class="id-label">N° de série</span>
+            <span class="id-value mono">{{ vehicle.serialNumber || '—' }}</span>
+          </div>
+          <div class="id-field">
+            <span class="id-label">Type</span>
+            <span class="id-value">{{ bikeTypeLabel(vehicle.bikeType) || '—' }}</span>
+          </div>
+        } @else {
+          <div class="id-field">
+            <span class="id-label">Immat.</span>
+            <span class="id-value">{{ vehicle.registrationNumber || '—' }}</span>
+          </div>
+          <div class="id-field">
+            <span class="id-label">VIN</span>
+            <span class="id-value mono id-vin">{{ vehicle.vin || '—' }}</span>
+          </div>
+        }
         <div class="id-field">
-          <span class="id-label">Immat.</span>
-          <span class="id-value">{{ vehicle.registrationNumber || '—' }}</span>
-        </div>
-        <div class="id-field">
-          <span class="id-label">VIN</span>
-          <span class="id-value mono id-vin">{{ vehicle.vin || '—' }}</span>
-        </div>
-        <div class="id-field">
-          <span class="id-label">Mise en circulation</span>
+          <span class="id-label">{{ isBike ? 'Année' : 'Mise en circulation' }}</span>
           <span class="id-value">{{ vehicle.year ? vehicle.year : '—' }}</span>
         </div>
-        <div class="id-field">
-          <span class="id-label">Prochain CT</span>
-          <span class="id-value" [class.id-value--overdue]="vehicle.nextMotDate && isOverdue(vehicle.nextMotDate)">
-            {{ vehicle.nextMotDate ? formatShortDate(vehicle.nextMotDate) : '—' }}
-          </span>
-        </div>
+        @if (!isBike) {
+          <div class="id-field">
+            <span class="id-label">Prochain CT</span>
+            <span class="id-value" [class.id-value--overdue]="vehicle.nextMotDate && isOverdue(vehicle.nextMotDate)">
+              {{ vehicle.nextMotDate ? formatShortDate(vehicle.nextMotDate) : '—' }}
+            </span>
+          </div>
+        }
       </div>
     </div>
 
@@ -125,7 +140,7 @@
     }
 
     <!-- ═══ Carnet de santé ═══ -->
-    <app-vehicle-health [garageId]="garageId" [vehicleId]="vehicle.id"></app-vehicle-health>
+    <app-vehicle-health [garageId]="garageId" [vehicleId]="vehicle.id" [showMileage]="!isBike"></app-vehicle-health>
 
     <!-- ═══ PV de réception ═══ -->
     <div class="receptions-section">
@@ -167,7 +182,7 @@
           </div>
         } @else {
           <div class="receptions-empty">
-            <p>Aucun PV de réception pour ce véhicule.</p>
+            <p>Aucun PV de réception pour {{ isBike ? 'ce vélo' : 'ce véhicule' }}.</p>
             @if (vehicle.clientId) {
               <a [routerLink]="['/vehicles', vehicle.id, 'reception']" class="btn btn-primary btn-sm">
                 Créer un PV de réception
@@ -241,7 +256,7 @@
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
           </svg>
-          <p>Aucun historique pour ce véhicule.</p>
+          <p>Aucun historique pour {{ isBike ? 'ce vélo' : 'ce véhicule' }}.</p>
         </div>
       }
     }
@@ -280,7 +295,7 @@
         </a>
       }
       <button class="btn btn-ghost veh-action-secondary" (click)="archiveVehicle()" type="button">
-        Archiver le véhicule
+        {{ isBike ? 'Archiver le vélo' : 'Archiver le véhicule' }}
       </button>
       <a [routerLink]="['/vehicles', vehicle.id, 'edit']" class="btn btn-ghost veh-action-primary">
         Modifier
@@ -300,6 +315,6 @@
       <rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>
     </svg>
     <p>Véhicule introuvable.</p>
-    <a routerLink="/vehicles" class="btn btn-ghost btn-sm">← Retour aux véhicules</a>
+    <a routerLink="/vehicles" class="btn btn-ghost btn-sm">← Retour</a>
   </div>
 }

@@ -63,6 +63,8 @@ export interface HoldSlotRequest {
   registrationNumber?: string;
   vehicleBrand?: string;
   vehicleModel?: string;
+  serialNumber?: string;
+  bikeType?: string;
   clientNotes?: string;
 }
 
@@ -90,6 +92,10 @@ export interface ClientBookingRequest {
 export interface ClientVehicle {
   id: string;
   registrationNumber: string;
+  vehicleType?: string;
+  serialNumber?: string;
+  bikeType?: string | null;
+  displayLabel?: string;
   brand: string;
   model: string;
   year?: number;

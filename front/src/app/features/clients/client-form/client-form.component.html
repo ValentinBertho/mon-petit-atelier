@@ -214,7 +214,7 @@
             <button type="button" class="cf-btn-toggle" (click)="toggleAddVehicle()">
               @if (!addVehicle) {
                 <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                Ajouter un véhicule
+                {{ isBike ? 'Ajouter un vélo' : 'Ajouter un véhicule' }}
               } @else {
                 <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 Annuler
@@ -228,21 +228,42 @@
 
           @if (addVehicle) {
             <div [formGroup]="vehicleForm">
-              <div class="form-group">
-                <label for="registrationNumber">Immatriculation <span class="cf-required">*</span></label>
-                <input
-                  id="registrationNumber"
-                  type="text"
-                  class="form-control"
-                  formControlName="registrationNumber"
-                  placeholder="AB-123-CD"
-                  [class.is-invalid]="hasVehicleError('registrationNumber')"
-                  style="text-transform: uppercase"
-                />
-                @if (hasVehicleError('registrationNumber')) {
-                  <div class="error-message">Ce champ est requis.</div>
-                }
-              </div>
+              @if (isBike) {
+                <div class="form-group">
+                  <label>Type de vélo</label>
+                  <select class="form-control" formControlName="bikeType">
+                    <option value="">Non précisé</option>
+                    @for (t of bikeTypes; track t.code) {
+                      <option [value]="t.code">{{ t.label }}</option>
+                    }
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Numéro de série</label>
+                  <input type="text" class="form-control" formControlName="serialNumber" placeholder="Gravé sous le pédalier" />
+                  @if (vehicleForm.hasError('bikeIdentification') && vehicleForm.touched) {
+                    <div class="error-message">Indiquez la marque ou le numéro de série.</div>
+                  } @else {
+                    <small class="field-hint">Marque ou numéro de série : au moins l'un des deux.</small>
+                  }
+                </div>
+              } @else {
+                <div class="form-group">
+                  <label for="registrationNumber">Immatriculation <span class="cf-required">*</span></label>
+                  <input
+                    id="registrationNumber"
+                    type="text"
+                    class="form-control"
+                    formControlName="registrationNumber"
+                    placeholder="AB-123-CD"
+                    [class.is-invalid]="hasVehicleError('registrationNumber')"
+                    style="text-transform: uppercase"
+                  />
+                  @if (hasVehicleError('registrationNumber')) {
+                    <div class="error-message">Ce champ est requis.</div>
+                  }
+                </div>
+              }
               <div class="form-row">
                 <div class="form-group">
                   <label for="vBrand">Marque</label>

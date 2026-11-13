@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BookingStateService } from '../booking-state.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { bikeTypeLabel } from '../../../core/models/bike-types';
 
 @Component({
   selector: 'app-step-confirmation',
@@ -12,6 +13,7 @@ import { AuthService } from '../../../core/services/auth.service';
   styleUrl: './step-confirmation.component.scss'
 })
 export class StepConfirmationComponent implements OnInit {
+  readonly bikeTypeLabel = bikeTypeLabel;
   slug = '';
   isLoggedIn = false;
 

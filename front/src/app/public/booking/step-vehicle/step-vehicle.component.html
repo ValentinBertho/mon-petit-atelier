@@ -15,7 +15,7 @@
           <div class="step-divider done"></div>
           <div class="step completed"><span class="step-dot">✓</span><span class="step-label">Créneau</span></div>
           <div class="step-divider done"></div>
-          <div class="step active"><span class="step-dot">3</span><span class="step-label">Véhicule</span></div>
+          <div class="step active"><span class="step-dot">3</span><span class="step-label">{{ bookingState.isBike ? 'Vélo' : 'Véhicule' }}</span></div>
           <div class="step-divider"></div>
           <div class="step"><span class="step-dot">4</span><span class="step-label">Confirmation</span></div>
         </nav>
@@ -25,7 +25,7 @@
           <div class="step-divider done"></div>
           <div class="step completed"><span class="step-dot">✓</span><span class="step-label">Créneau</span></div>
           <div class="step-divider done"></div>
-          <div class="step active"><span class="step-dot">3</span><span class="step-label">Véhicule</span></div>
+          <div class="step active"><span class="step-dot">3</span><span class="step-label">{{ bookingState.isBike ? 'Vélo' : 'Véhicule' }}</span></div>
           <div class="step-divider"></div>
           <div class="step"><span class="step-dot">4</span><span class="step-label">Coordonnées</span></div>
           <div class="step-divider"></div>
@@ -39,7 +39,7 @@
 
   <!-- ── Contenu ── -->
   <main class="booking-content">
-    <h2 class="step-title">Votre véhicule</h2>
+    <h2 class="step-title">{{ isBike ? 'Votre vélo' : 'Votre véhicule' }}</h2>
 
     <!-- ── MODE CONNECTÉ ── -->
     @if (isLoggedIn) {
@@ -47,12 +47,12 @@
       @if (loadingVehicles) {
         <div class="booking-loading">
           <div class="spinner"></div>
-          <p>Chargement de vos véhicules…</p>
+          <p>Chargement…</p>
         </div>
       } @else {
 
         @if (vehicles.length > 0) {
-          <p class="form-label" style="margin-bottom: var(--sp-3)">Sélectionnez votre véhicule</p>
+          <p class="form-label" style="margin-bottom: var(--sp-3)">{{ isBike ? 'Sélectionnez votre vélo' : 'Sélectionnez votre véhicule' }}</p>
           <div class="veh-list">
             @for (v of vehicles; track v.id) {
               <button
@@ -68,9 +68,16 @@
                   </svg>
                 </div>
                 <div class="veh-info">
-                  <span class="veh-plate">{{ v.registrationNumber }}</span>
-                  @if (v.brand || v.model) {
-                    <span class="veh-desc">{{ v.brand }} {{ v.model }}</span>
+                  @if (isBike) {
+                    <span class="veh-plate">{{ v.brand || 'Vélo' }} {{ v.model }}</span>
+                    @if (v.serialNumber) {
+                      <span class="veh-desc">N° de série {{ v.serialNumber }}</span>
+                    }
+                  } @else {
+                    <span class="veh-plate">{{ v.registrationNumber }}</span>
+                    @if (v.brand || v.model) {
+                      <span class="veh-desc">{{ v.brand }} {{ v.model }}</span>
+                    }
                   }
                 </div>
                 @if (selectedVehicleId === v.id) {
@@ -88,7 +95,7 @@
         <button class="veh-add-btn" type="button" (click)="toggleNewVehicleForm()">
           @if (!showNewVehicleForm) {
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Ajouter un nouveau véhicule
+            {{ isBike ? 'Ajouter un vélo' : 'Ajouter un nouveau véhicule' }}
           } @else {
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             Annuler l'ajout
@@ -96,11 +103,37 @@
         </button>
 
         @if (vehicles.length === 0 && !showNewVehicleForm) {
-          <p class="veh-hint">Aucun véhicule enregistré. Ajoutez-en un ci-dessus.</p>
+          <p class="veh-hint">{{ isBike ? 'Aucun vélo enregistré.' : 'Aucun véhicule enregistré.' }} Ajoutez-en un ci-dessus.</p>
         }
 
         @if (showNewVehicleForm) {
           <div class="veh-new-form">
+            @if (isBike) {
+            <div class="form-group">
+              <label class="form-label" for="newBikeType">Type de vélo</label>
+              <select id="newBikeType" class="form-input" [(ngModel)]="bikeType" name="bikeType">
+                <option value="">Choisir…</option>
+                @for (t of bikeTypes; track t.code) {
+                  <option [value]="t.code">{{ t.label }}</option>
+                }
+              </select>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="newBrand">Marque</label>
+                <input id="newBrand" type="text" class="form-input" [(ngModel)]="vehicleBrand" name="vehicleBrand" placeholder="Giant, Trek, Decathlon…" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="newModel">Modèle</label>
+                <input id="newModel" type="text" class="form-input" [(ngModel)]="vehicleModel" name="vehicleModel" placeholder="Escape 3…" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="newSerial">Numéro de série (facultatif)</label>
+              <input id="newSerial" type="text" class="form-input" [(ngModel)]="serialNumber" name="serialNumber" placeholder="Gravé sous le pédalier" />
+            </div>
+            <p class="veh-hint">Indiquez au moins le type ou la marque de votre vélo.</p>
+            } @else {
             <div class="form-group">
               <label class="form-label" for="newReg">Immatriculation <span aria-hidden="true">*</span></label>
               <input id="newReg" type="text" class="form-input" [(ngModel)]="registrationNumber" name="registrationNumber" placeholder="AA-123-BB" />
@@ -115,6 +148,7 @@
                 <input id="newModel" type="text" class="form-input" [(ngModel)]="vehicleModel" name="vehicleModel" placeholder="Clio" />
               </div>
             </div>
+            }
           </div>
         }
 
@@ -145,9 +179,35 @@
 
     <!-- ── MODE ANONYME ── -->
     @if (!isLoggedIn) {
-      <p class="step-subtitle">Renseignez les informations de votre véhicule.</p>
+      <p class="step-subtitle">{{ isBike ? 'Décrivez votre vélo.' : 'Renseignez les informations de votre véhicule.' }}</p>
       <form (ngSubmit)="goNext()" #vehicleForm="ngForm">
 
+        @if (isBike) {
+        <div class="form-group">
+          <label class="form-label" for="anonBikeType">Type de vélo</label>
+          <select id="anonBikeType" class="form-input" [(ngModel)]="bikeType" name="bikeType">
+            <option value="">Choisir…</option>
+            @for (t of bikeTypes; track t.code) {
+              <option [value]="t.code">{{ t.label }}</option>
+            }
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="anonBrand">Marque</label>
+            <input id="anonBrand" type="text" class="form-input" [(ngModel)]="vehicleBrand" name="vehicleBrand" placeholder="Giant, Trek, Decathlon…" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="anonModel">Modèle</label>
+            <input id="anonModel" type="text" class="form-input" [(ngModel)]="vehicleModel" name="vehicleModel" placeholder="Escape 3…" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="anonSerial">Numéro de série (facultatif)</label>
+          <input id="anonSerial" type="text" class="form-input" [(ngModel)]="serialNumber" name="serialNumber" placeholder="Gravé sous le pédalier" />
+        </div>
+        <p class="veh-hint">Indiquez au moins le type ou la marque de votre vélo.</p>
+        } @else {
         <div class="form-group">
           <label class="form-label" for="registrationNumber">Immatriculation <span aria-hidden="true">*</span></label>
           <input id="registrationNumber" type="text" class="form-input" [(ngModel)]="registrationNumber"
@@ -169,6 +229,8 @@
               name="vehicleModel" placeholder="Clio, 308…" />
           </div>
         </div>
+
+        }
 
         <div class="form-actions">
           <button class="btn-back" (click)="goBack()" type="button">

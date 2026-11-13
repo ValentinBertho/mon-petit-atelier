@@ -65,6 +65,8 @@ public class SlotReservationService {
                 .registrationNumber(request.getRegistrationNumber())
                 .vehicleBrand(request.getVehicleBrand())
                 .vehicleModel(request.getVehicleModel())
+                .serialNumber(request.getSerialNumber())
+                .bikeType(com.monpetitatelier.entity.enums.BikeType.parse(request.getBikeType()))
                 .clientNotes(request.getClientNotes())
                 .verificationCodeHash(otpHash)
                 .expiresAt(LocalDateTime.now().plusMinutes(OTP_EXPIRY_MINUTES))

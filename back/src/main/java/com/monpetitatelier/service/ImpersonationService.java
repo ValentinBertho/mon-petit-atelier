@@ -90,6 +90,8 @@ public class ImpersonationService {
                 .garageId(target.getGarage() != null ? target.getGarage().getId() : null)
                 .clientId(resolveClientId(target))
                 .activeModules(resolveActiveModules(target))
+                .garageType(target.getGarage() != null && target.getGarage().getGarageType() != null
+                        ? target.getGarage().getGarageType().name() : null)
                 .impersonatedBy(actor.getEmail())
                 .impersonationExpiresAt(System.currentTimeMillis() + jwtTokenProvider.getImpersonationExpirationMs())
                 .build();
@@ -131,6 +133,8 @@ public class ImpersonationService {
                 .role(actor.getRole().name())
                 .garageId(actor.getGarage() != null ? actor.getGarage().getId() : null)
                 .activeModules(resolveActiveModules(actor))
+                .garageType(actor.getGarage() != null && actor.getGarage().getGarageType() != null
+                        ? actor.getGarage().getGarageType().name() : null)
                 .build();
     }
 

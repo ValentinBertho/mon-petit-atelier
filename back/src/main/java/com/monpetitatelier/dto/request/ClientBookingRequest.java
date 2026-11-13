@@ -23,5 +23,9 @@ public class ClientBookingRequest {
     private String vehicleBrand;
     private String vehicleModel;
 
+    /** Ateliers vélo : numéro de série et type du vélo (BikeType), tous deux facultatifs. */
+    private String serialNumber;
+    private String bikeType;
+
     private String clientNotes;
 }

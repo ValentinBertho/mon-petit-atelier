@@ -59,6 +59,14 @@ public class SlotReservation {
     @Column(name = "vehicle_model", length = 100)
     private String vehicleModel;
 
+    /** Ateliers vélo : numéro de série du cadre, à la place de la plaque. */
+    @Column(name = "serial_number", length = 100)
+    private String serialNumber;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "bike_type", length = 20)
+    private com.monpetitatelier.entity.enums.BikeType bikeType;
+
     @Column(name = "client_notes", columnDefinition = "text")
     private String clientNotes;
 

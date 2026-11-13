@@ -24,7 +24,7 @@ export class StepServiceComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private garageService: GarageService,
-    private bookingState: BookingStateService
+    public bookingState: BookingStateService
   ) {}
 
   ngOnInit(): void {
@@ -44,7 +44,7 @@ export class StepServiceComponent implements OnInit {
     this.garageService.getPublicGarage(this.slug).subscribe({
       next: (garage) => {
         this.garage = garage;
-        this.bookingState.update({ garageName: garage.name });
+        this.bookingState.update({ garageName: garage.name, garageType: garage.garageType || '' });
         this.loading = false;
       },
       error: () => {

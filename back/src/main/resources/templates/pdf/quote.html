@@ -157,10 +157,10 @@
                     <span th:text="${vehicle.model}">Clio</span>
                 </td>
                 <td>
-                    <strong>Immatriculation</strong>
-                    <span th:text="${vehicle.registrationNumber}">AB-123-CD</span>
+                    <strong th:text="${vehicle.identifierLabel}">Immatriculation</strong>
+                    <span th:text="${vehicle.identifier}">AB-123-CD</span>
                 </td>
-                <td th:if="${vehicle.mileage != null}">
+                <td th:if="${vehicle.mileage != null and !vehicle.cycle}">
                     <strong>Kilométrage</strong>
                     <span th:text="${vehicle.mileage + ' km'}"></span>
                 </td>

@@ -20,6 +20,7 @@ import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
+import { vehicleIdentifier } from '../../../core/models/bike-types';
 
 @Component({
   selector: 'app-client-detail',
@@ -29,6 +30,7 @@ import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.se
   styleUrl: './client-detail.component.scss'
 })
 export class ClientDetailComponent implements OnInit {
+  readonly vehicleIdentifier = vehicleIdentifier;
   private route = inject(ActivatedRoute);
   private statusLabelPipe = new StatusLabelPipe();
   private router = inject(Router);

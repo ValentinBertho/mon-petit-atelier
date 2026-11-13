@@ -13,6 +13,7 @@ import { AuthResponse } from '../../core/models/user.model';
 import { SpinnerComponent, EmptyStateComponent, BadgeComponent } from '../../shared/components';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { vehicleIdentifier } from '../../core/models/bike-types';
 
 @Component({
   selector: 'app-dashboard',
@@ -24,6 +25,8 @@ import { takeUntil } from 'rxjs/operators';
 export class DashboardComponent implements OnInit, OnDestroy {
   private dashboardService = inject(DashboardService);
   private authService = inject(AuthService);
+  /** Atelier vélo : l'accueil rapide cherche par n° de série, marque ou nom du client. */
+  readonly isBikeWorkshop = this.authService.isBikeWorkshop();
   private garageService = inject(GarageService);
   moduleService = inject(ModuleService);
   private appointmentService = inject(AppointmentService);
@@ -176,7 +179,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.quickSearching = true;
     this.quickResult = null;
     this.quickNotFound = false;
-    this.vehicleService.searchByPlate(garageId, plate).pipe(takeUntil(this.destroy$)).subscribe({
+    const search$ = this.isBikeWorkshop
+      ? this.vehicleService.searchVehicles(garageId, this.quickPlate.trim())
+      : this.vehicleService.searchByPlate(garageId, plate);
+    search$.pipe(takeUntil(this.destroy$)).subscribe({
       next: (vehicles) => {
         this.quickSearching = false;
         if (vehicles.length > 0) {
@@ -185,7 +191,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
             clientId: v.clientId,
             vehicleId: v.id,
             clientName: v.clientFullName ?? 'Client',
-            vehicleLabel: [v.registrationNumber, v.brand, v.model].filter(Boolean).join(' — ')
+            vehicleLabel: [vehicleIdentifier(v), v.brand, v.model].filter(Boolean).join(' — ')
           };
         } else {
           this.quickNotFound = true;

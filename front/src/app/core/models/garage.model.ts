@@ -57,6 +57,8 @@ export interface GaragePublic {
   certifications?: string;
   /** False quand le module BOOKING est désactivé : la vitrine reste visible, pas la réservation. */
   bookingEnabled?: boolean;
+  /** AUTO, MOTO, CYCLE, MULTI. */
+  garageType?: string;
 }
 
 export interface GarageServiceModel {

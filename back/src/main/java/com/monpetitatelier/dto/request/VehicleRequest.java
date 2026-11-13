@@ -1,8 +1,8 @@
 package com.monpetitatelier.dto.request;
 
+import com.monpetitatelier.entity.enums.BikeType;
 import com.monpetitatelier.entity.enums.VehicleType;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
@@ -14,13 +14,18 @@ import java.util.UUID;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class VehicleRequest {
 
-    @NotBlank(message = "L'immatriculation est obligatoire")
+    // Obligatoire pour une auto, facultative pour un vélo : contrôlé par
+    // VehicleService.validateIdentification, qui connaît le type de l'atelier.
     @Size(max = 15, message = "L'immatriculation ne doit pas dépasser 15 caractères")
     private String registrationNumber;
 
     private VehicleType vehicleType;
 
+    @Size(max = 100, message = "Le numéro de série ne doit pas dépasser 100 caractères")
     private String serialNumber;
+
+    /** Vélos seulement : ROAD, MOUNTAIN, CITY, ELECTRIC, CARGO, OTHER. */
+    private BikeType bikeType;
 
     private String brand;
 

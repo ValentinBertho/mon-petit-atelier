@@ -100,6 +100,11 @@ export class AuthService {
     return this.getCurrentUser()?.role === 'GARAGE_OWNER';
   }
 
+  /** Atelier vélo : on y parle de vélos, de numéro de série, jamais de plaque ni de kilométrage. */
+  isBikeWorkshop(): boolean {
+    return this.getCurrentUser()?.garageType === 'CYCLE';
+  }
+
   /** true quand la session courante est une observation « voir en tant que » ouverte par un admin. */
   isImpersonating(): boolean {
     return !!this.getCurrentUser()?.impersonatedBy;

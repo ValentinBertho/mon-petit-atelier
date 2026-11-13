@@ -4,6 +4,8 @@ import { BehaviorSubject } from 'rxjs';
 export interface BookingState {
   garageSlug: string;
   garageName: string;
+  /** CYCLE : le client décrit son vélo (type, marque, n° de série) au lieu d'une plaque. */
+  garageType: string;
   serviceId: string;
   serviceName: string;
   serviceDuration: number;
@@ -12,6 +14,8 @@ export interface BookingState {
   vehicleBrand: string;
   vehicleModel: string;
   registrationNumber: string;
+  serialNumber: string;
+  bikeType: string;
   firstName: string;
   lastName: string;
   email: string;
@@ -31,6 +35,7 @@ export class BookingStateService {
   private initialState: BookingState = {
     garageSlug: '',
     garageName: '',
+    garageType: '',
     serviceId: '',
     serviceName: '',
     serviceDuration: 0,
@@ -39,6 +44,8 @@ export class BookingStateService {
     vehicleBrand: '',
     vehicleModel: '',
     registrationNumber: '',
+    serialNumber: '',
+    bikeType: '',
     firstName: '',
     lastName: '',
     email: '',
@@ -55,6 +62,19 @@ export class BookingStateService {
   state$ = this.stateSubject.asObservable();
 
   get state(): BookingState { return this.stateSubject.value; }
+
+  get isBike(): boolean {
+    return this.state.garageType === 'CYCLE';
+  }
+
+  /** Le véhicule est décrit : une plaque pour une auto ; type, marque ou n° de série pour un vélo. */
+  get hasVehicle(): boolean {
+    const s = this.state;
+    if (this.isBike) {
+      return !!(s.bikeType || s.vehicleBrand || s.serialNumber || s.vehicleId);
+    }
+    return !!s.registrationNumber;
+  }
 
   update(partial: Partial<BookingState>): void {
     this.stateSubject.next({ ...this.state, ...partial });

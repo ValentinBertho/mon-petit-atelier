@@ -3,7 +3,7 @@
   <!-- ── Top bar ── -->
   <div class="crm-topbar">
     <div class="crm-topbar__left">
-      <span class="crm-title">Véhicules</span>
+      <span class="crm-title">{{ isBikeWorkshop ? 'Vélos' : 'Véhicules' }}</span>
       @if (!loading) {
         <span class="crm-count label-eyebrow">{{ totalElements }}</span>
       }
@@ -20,7 +20,7 @@
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
           <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
         </svg>
-        Nouveau véhicule
+        {{ isBikeWorkshop ? 'Nouveau vélo' : 'Nouveau véhicule' }}
       </a>
     </div>
   </div>
@@ -36,7 +36,7 @@
         type="search"
         [(ngModel)]="searchQuery"
         (input)="onSearchInput()"
-        placeholder="Rechercher par immatriculation, marque, client, VIN…"
+        [placeholder]="isBikeWorkshop ? 'Rechercher par n° de série, marque, client…' : 'Rechercher par immatriculation, marque, client, VIN…'"
         autocomplete="off"
       />
       @if (searchQuery) {
@@ -113,8 +113,10 @@
               <tr>
                 <th>Véhicule</th>
                 <th>Propriétaire</th>
-                <th>Kilométrage</th>
-                <th>Prochain CT</th>
+                @if (!isBikeWorkshop) {
+                  <th>Kilométrage</th>
+                  <th>Prochain CT</th>
+                }
                 <th>Entretien</th>
                 <th class="col-chevron"></th>
               </tr>
@@ -122,7 +124,7 @@
             <tbody>
               @if (filteredAndSorted.length === 0) {
                 <tr>
-                  <td colspan="6" style="text-align:center; padding: 40px 16px; color: var(--ink-3);">
+                  <td [attr.colspan]="isBikeWorkshop ? 4 : 6" style="text-align:center; padding: 40px 16px; color: var(--ink-3);">
                     @if (searchQuery || activeFilter !== 'all') {
                       Aucun véhicule ne correspond à ce filtre.
                     } @else {
@@ -142,7 +144,7 @@
                     <div class="row-vehicle">
                       <div class="row-veh-icon">{{ getVehicleIcon(v.vehicleType) }}</div>
                       <div class="row-identity">
-                        <span class="row-plate">{{ v.registrationNumber || '—' }}</span>
+                        <span class="row-plate">{{ identifierOf(v) || '—' }}</span>
                         <span class="row-sub">{{ v.brand }} {{ v.model }}</span>
                       </div>
                     </div>
@@ -155,6 +157,7 @@
                       <span class="row-empty">—</span>
                     }
                   </td>
+                  @if (!isBikeWorkshop) {
                   <!-- Kilométrage -->
                   <td>
                     <span class="mono" style="font-size: var(--text-sm); color: var(--ink-2);">{{ formatMileage(v.mileage) }}</span>
@@ -167,6 +170,7 @@
                       <span class="row-empty">—</span>
                     }
                   </td>
+                  }
                   <!-- Entretien -->
                   <td>
                     @if (v.nextServiceDate) {
@@ -199,7 +203,7 @@
               <div class="vc-top">
                 <div class="vc-icon">{{ getVehicleIcon(v.vehicleType) }}</div>
                 <div class="vc-identity">
-                  <div class="vc-plate">{{ v.registrationNumber }}</div>
+                  <div class="vc-plate">{{ identifierOf(v) }}</div>
                   <p class="vc-brand">{{ v.brand }} {{ v.model }}</p>
                 </div>
               </div>
@@ -278,7 +282,7 @@
             </div>
 
             <!-- Plate -->
-            <div class="rail-plate">{{ selectedVehicle.registrationNumber || '—' }}</div>
+            <div class="rail-plate">{{ identifierOf(selectedVehicle) || '—' }}</div>
 
             <!-- Brand / Model -->
             <div class="rail-name">{{ selectedVehicle.brand }} {{ selectedVehicle.model }}</div>
@@ -291,7 +295,7 @@
               @if (selectedVehicle.fuelType) {
                 <span class="rail-chip">{{ selectedVehicle.fuelType }}</span>
               }
-              @if (selectedVehicle.mileage) {
+              @if (selectedVehicle.mileage && selectedVehicle.vehicleType !== 'CYCLE') {
                 <span class="rail-chip mono">{{ formatMileage(selectedVehicle.mileage) }}</span>
               }
             </div>
@@ -395,7 +399,7 @@
               <div class="vc-top">
                 <div class="vc-icon">{{ getVehicleIcon(v.vehicleType) }}</div>
                 <div class="vc-identity">
-                  <div class="vc-plate vc-plate--archived">{{ v.registrationNumber }}</div>
+                  <div class="vc-plate vc-plate--archived">{{ identifierOf(v) }}</div>
                   <p class="vc-brand">{{ v.brand }} {{ v.model }}</p>
                   @if (v.clientFullName) { <span class="vc-archived-sub">{{ v.clientFullName }}</span> }
                   @if (v.archivedAt) { <span class="vc-archived-sub">Archivé le {{ v.archivedAt | date:'dd/MM/yyyy' }}</span> }

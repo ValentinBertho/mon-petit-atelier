@@ -5,6 +5,8 @@ import { RouterLink } from '@angular/router';
 import { ClientPortalService } from '../../../core/services/client-portal.service';
 import { VehicleLabelService, VehicleType } from '../../../core/services/vehicle-label.service';
 import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
+import { ToastService } from '../../../shared/components/toast/toast.service';
+import { BIKE_TYPES, bikeTypeLabel } from '../../../core/models/bike-types';
 
 @Component({
   selector: 'app-portal-vehicles',
@@ -17,6 +19,9 @@ export class PortalVehiclesComponent implements OnInit {
   private portalService = inject(ClientPortalService);
   labelService = inject(VehicleLabelService);
   private confirmService = inject(ConfirmDialogService);
+  private toastService = inject(ToastService);
+  readonly bikeTypes = BIKE_TYPES;
+  readonly bikeTypeLabel = bikeTypeLabel;
   vehicles: any[] = [];
   loading = true;
   showModal = false;
@@ -28,6 +33,7 @@ export class PortalVehiclesComponent implements OnInit {
     vehicleType: 'AUTO',
     registrationNumber: '',
     serialNumber: '',
+    bikeType: '',
     brand: '',
     model: '',
     year: null,
@@ -73,6 +79,7 @@ export class PortalVehiclesComponent implements OnInit {
       vehicleType: vehicle.vehicleType || 'AUTO',
       registrationNumber: vehicle.registrationNumber || '',
       serialNumber: vehicle.serialNumber || '',
+      bikeType: vehicle.bikeType || '',
       brand: vehicle.brand || '',
       model: vehicle.model || '',
       year: vehicle.year || null,
@@ -94,6 +101,7 @@ export class PortalVehiclesComponent implements OnInit {
       vehicleType: 'AUTO',
       registrationNumber: '',
       serialNumber: '',
+      bikeType: '',
       brand: '',
       model: '',
       year: null,
@@ -106,17 +114,17 @@ export class PortalVehiclesComponent implements OnInit {
   saveVehicle(): void {
     if (this.saving) return;
 
-    const request = { ...this.form };
+    const request = { ...this.form, bikeType: this.form.vehicleType === 'CYCLE' ? (this.form.bikeType || null) : null };
 
     // Validation simple
     if (this.form.vehicleType === 'CYCLE') {
       if (!this.form.serialNumber && !this.form.brand) {
-        alert('Veuillez renseigner au moins le numéro de série ou la marque');
+        this.toastService.error('Indiquez au moins le numéro de série ou la marque du vélo.');
         return;
       }
     } else {
       if (!this.form.registrationNumber && !this.form.brand) {
-        alert('Veuillez renseigner au moins l\'immatriculation ou la marque');
+        this.toastService.error('Indiquez au moins l\'immatriculation ou la marque.');
         return;
       }
     }
@@ -130,11 +138,11 @@ export class PortalVehiclesComponent implements OnInit {
           this.saving = false;
           this.closeModal();
           this.loadVehicles();
+          this.toastService.success('Modifications enregistrées');
         },
-        error: (err) => {
+        error: () => {
           this.saving = false;
-          alert('Erreur lors de la mise à jour du véhicule');
-          console.error(err);
+          this.toastService.error('Impossible d\'enregistrer les modifications.');
         }
       });
     } else {
@@ -144,11 +152,11 @@ export class PortalVehiclesComponent implements OnInit {
           this.saving = false;
           this.closeModal();
           this.loadVehicles();
+          this.toastService.success(this.form.vehicleType === 'CYCLE' ? 'Vélo ajouté' : 'Véhicule ajouté');
         },
-        error: (err) => {
+        error: () => {
           this.saving = false;
-          alert('Erreur lors de la création du véhicule');
-          console.error(err);
+          this.toastService.error('Impossible d\'ajouter ce véhicule.');
         }
       });
     }
@@ -162,10 +170,10 @@ export class PortalVehiclesComponent implements OnInit {
     this.portalService.archiveVehicle(vehicle.id).subscribe({
       next: () => {
         this.loadVehicles();
+        this.toastService.success('Archivé');
       },
-      error: (err) => {
-        alert('Erreur lors de l\'archivage du véhicule');
-        console.error(err);
+      error: () => {
+        this.toastService.error('Impossible d\'archiver ce véhicule.');
       }
     });
   }

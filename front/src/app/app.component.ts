@@ -163,7 +163,7 @@ export class AppComponent implements OnInit, OnDestroy {
       '/invoices': { link: '/invoices/new', label: 'Nouvelle facture' },
       '/repair-orders': { link: '/repair-orders/new', label: 'Nouvel ordre de réparation' },
       '/clients': { link: '/clients/new', label: 'Nouveau client' },
-      '/vehicles': { link: '/vehicles/new', label: 'Nouveau véhicule' },
+      '/vehicles': { link: '/vehicles/new', label: this.authService.isBikeWorkshop() ? 'Nouveau vélo' : 'Nouveau véhicule' },
     };
     if (lists[url]) return lists[url];
     return this.moduleService.hasBooking ? { link: '/appointments/new', label: 'Nouveau rendez-vous' } : null;

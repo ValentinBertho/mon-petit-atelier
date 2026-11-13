@@ -35,6 +35,9 @@ public class AuthResponse {
 
     private List<String> activeModules;
 
+    /** Type de l'atelier (AUTO, MOTO, CYCLE, MULTI) : le front dit « vélo » au lieu de « véhicule ». */
+    private String garageType;
+
     /**
      * E-mail de l'administrateur qui observe ce compte via « voir en tant que ».
      * {@code null} pour une session normale — le front s'en sert pour afficher le bandeau

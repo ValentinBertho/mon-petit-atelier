@@ -37,7 +37,7 @@
               <div class="cp-vehicle-title-row">
                 <h3 class="cp-vehicle-brand">{{ v.brand }} {{ v.model }}</h3>
                 <span class="cp-vehicle-type-badge" [class.cp-type-badge--cycle]="v.vehicleType === 'CYCLE'">
-                  {{ v.vehicleType === 'CYCLE' ? 'Cycle' : 'Auto' }}
+                  {{ v.vehicleType === 'CYCLE' ? (bikeTypeLabel(v.bikeType) || 'Vélo') : 'Auto' }}
                 </span>
               </div>
               <div class="cp-plate">
@@ -158,9 +158,21 @@
             <label for="vehicleType">Type de véhicule</label>
             <select id="vehicleType" class="form-control" [(ngModel)]="form.vehicleType" name="vehicleType">
               <option value="AUTO">Véhicule automobile</option>
-              <option value="CYCLE">Cycle / Vélo</option>
+              <option value="CYCLE">Vélo</option>
             </select>
           </div>
+
+          @if (form.vehicleType === 'CYCLE') {
+            <div class="form-group">
+              <label for="bikeType">Type de vélo</label>
+              <select id="bikeType" class="form-control" [(ngModel)]="form.bikeType" name="bikeType">
+                <option value="">Non précisé</option>
+                @for (t of bikeTypes; track t.code) {
+                  <option [value]="t.code">{{ t.label }}</option>
+                }
+              </select>
+            </div>
+          }
 
           @if (form.vehicleType === 'AUTO') {
             <div class="form-group">
@@ -172,18 +184,18 @@
           @if (form.vehicleType === 'CYCLE') {
             <div class="form-group">
               <label for="serialNumber">Numéro de série</label>
-              <input type="text" id="serialNumber" class="form-control" [(ngModel)]="form.serialNumber" name="serialNumber" placeholder="12345678">
+              <input type="text" id="serialNumber" class="form-control" [(ngModel)]="form.serialNumber" name="serialNumber" placeholder="Gravé sous le pédalier">
             </div>
           }
 
           <div class="form-row">
             <div class="form-group">
               <label for="brand">Marque</label>
-              <input type="text" id="brand" class="form-control" [(ngModel)]="form.brand" name="brand" placeholder="Renault, Peugeot...">
+              <input type="text" id="brand" class="form-control" [(ngModel)]="form.brand" name="brand" [placeholder]="form.vehicleType === 'CYCLE' ? 'Giant, Trek, Decathlon...' : 'Renault, Peugeot...'">
             </div>
             <div class="form-group">
               <label for="model">Modèle</label>
-              <input type="text" id="model" class="form-control" [(ngModel)]="form.model" name="model" placeholder="Clio, 208...">
+              <input type="text" id="model" class="form-control" [(ngModel)]="form.model" name="model" [placeholder]="form.vehicleType === 'CYCLE' ? 'Escape 3...' : 'Clio, 208...'">
             </div>
           </div>
 

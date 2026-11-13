@@ -42,7 +42,7 @@ export class StepClientComponent implements OnInit {
       || this.route.snapshot.paramMap.get('slug')
       || '';
 
-    if (!this.bookingState.state.registrationNumber) {
+    if (!this.bookingState.hasVehicle) {
       this.router.navigate(['/garage', this.slug, 'book']);
       return;
     }
@@ -97,6 +97,8 @@ export class StepClientComponent implements OnInit {
       registrationNumber: state.registrationNumber,
       vehicleBrand: state.vehicleBrand,
       vehicleModel: state.vehicleModel,
+      serialNumber: state.serialNumber || undefined,
+      bikeType: state.bikeType || undefined,
       clientNotes: this.clientNotes.trim()
     };
 

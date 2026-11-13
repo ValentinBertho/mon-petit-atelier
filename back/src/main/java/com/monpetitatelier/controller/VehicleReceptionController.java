@@ -77,8 +77,8 @@ public class VehicleReceptionController {
 
         String typeLabel = reception.getType() != null && reception.getType().name().equals("EXIT") ? "SORTIE" : "ENTREE";
         Vehicle v = reception.getVehicle();
-        String plate = v != null && v.getRegistrationNumber() != null
-                ? v.getRegistrationNumber().replaceAll("[^A-Za-z0-9-]", "_")
+        String plate = v != null && v.getIdentifier() != null
+                ? v.getIdentifier().replaceAll("[^A-Za-z0-9-]", "_")
                 : "VEHICULE";
         LocalDate date = reception.getPerformedAt() != null
                 ? reception.getPerformedAt().toLocalDate()

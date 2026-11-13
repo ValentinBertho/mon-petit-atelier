@@ -16,6 +16,7 @@ import { TimeSlot } from '../../../core/models/appointment.model';
 import { GarageServiceModel } from '../../../core/models/garage.model';
 import { Client } from '../../../core/models/client.model';
 import { Vehicle } from '../../../core/models/vehicle.model';
+import { BIKE_TYPES, bikeIdentificationValidator, newVehiclePayload, vehicleIdentifier } from '../../../core/models/bike-types';
 
 @Component({
   selector: 'app-appointment-form',
@@ -32,6 +33,10 @@ export class AppointmentFormComponent implements OnInit {
   private vehicleService = inject(VehicleService);
   private mechanicService = inject(MechanicService);
   private authService = inject(AuthService);
+  /** Atelier vélo : le nouveau véhicule est un vélo (type, marque, n° de série), sans plaque. */
+  readonly isBike = this.authService.isBikeWorkshop();
+  readonly bikeTypes = BIKE_TYPES;
+  readonly vehicleIdentifier = vehicleIdentifier;
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private toastService = inject(ToastService);
@@ -87,12 +92,14 @@ export class AppointmentFormComponent implements OnInit {
     });
 
     this.newVehicleForm = this.fb.group({
-      registrationNumber: ['', Validators.required],
+      registrationNumber: ['', this.isBike ? [] : Validators.required],
+      serialNumber: [''],
+      bikeType: [''],
       brand: [''],
       model: [''],
       year: [null],
       fuelType: ['']
-    });
+    }, { validators: this.isBike ? [bikeIdentificationValidator as any] : [] });
 
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
@@ -219,7 +226,7 @@ export class AppointmentFormComponent implements OnInit {
   getSelectedVehicleName(): string {
     const vehicleId = this.form.get('vehicleId')?.value;
     const v = this.vehicles.find(x => x.id === vehicleId);
-    return v ? `${v.registrationNumber} - ${v.brand} ${v.model}` : '-';
+    return v ? `${vehicleIdentifier(v)} - ${v.brand} ${v.model}` : '-';
   }
 
   onSubmit(): void {
@@ -249,7 +256,7 @@ export class AppointmentFormComponent implements OnInit {
         this.form.patchValue({ clientId });
 
         if (this.vehicleMode === 'new') {
-          const vehicleData = { ...this.newVehicleForm.value, clientId };
+          const vehicleData = newVehiclePayload({ ...this.newVehicleForm.value, clientId }, this.isBike);
           return this.vehicleService.createVehicle(garageId, vehicleData).pipe(
             switchMap((vehicle) => {
               this.form.patchValue({ vehicleId: vehicle.id });
