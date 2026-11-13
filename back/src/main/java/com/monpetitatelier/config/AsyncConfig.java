@@ -2,7 +2,10 @@ package com.monpetitatelier.config;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.aop.interceptor.AsyncUncaughtExceptionHandler;
+import com.monpetitatelier.util.DemoSandbox;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.task.TaskDecorator;
 import org.springframework.scheduling.annotation.AsyncConfigurer;
 
 import java.lang.reflect.Method;
@@ -14,6 +17,15 @@ import java.lang.reflect.Method;
 @Configuration
 @Slf4j
 public class AsyncConfig implements AsyncConfigurer {
+
+    /**
+     * Appliqué par Spring Boot à l'exécuteur des méthodes @Async : un e-mail envoyé en tâche de
+     * fond depuis une session d'essai sait encore qu'il vient d'une session d'essai.
+     */
+    @Bean
+    public TaskDecorator demoSandboxTaskDecorator() {
+        return DemoSandbox::propagate;
+    }
 
     @Override
     public AsyncUncaughtExceptionHandler getAsyncUncaughtExceptionHandler() {

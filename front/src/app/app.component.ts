@@ -20,6 +20,7 @@ import { PwaInstallBannerComponent } from './shared/components/pwa-install-banne
 import { ConfirmDialogComponent } from './shared/components/confirm-dialog/confirm-dialog.component';
 import { CommandPaletteComponent } from './shared/components/command-palette/command-palette.component';
 import { ImpersonationBannerComponent } from './shared/components/impersonation-banner/impersonation-banner.component';
+import { DemoBannerComponent } from './shared/components/demo-banner/demo-banner.component';
 import { interval, Subscription } from 'rxjs';
 import { NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
@@ -28,7 +29,7 @@ import { environment } from '../environments/environment';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterOutlet, RouterLink, RouterLinkActive, ToastContainerComponent, CookieBannerComponent, PwaInstallBannerComponent, ConfirmDialogComponent, CommandPaletteComponent, ImpersonationBannerComponent, StatusLabelPipe],
+  imports: [CommonModule, FormsModule, RouterOutlet, RouterLink, RouterLinkActive, ToastContainerComponent, CookieBannerComponent, PwaInstallBannerComponent, ConfirmDialogComponent, CommandPaletteComponent, ImpersonationBannerComponent, DemoBannerComponent, StatusLabelPipe],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
@@ -92,6 +93,11 @@ export class AppComponent implements OnInit, OnDestroy {
 
   get isImpersonating(): boolean {
     return this.authService.isImpersonating();
+  }
+
+  /** Bandeau fixe en haut (observation ou atelier d'essai) : la mise en page descend d'autant. */
+  get hasTopBanner(): boolean {
+    return this.isImpersonating || this.authService.isDemo();
   }
 
   ngOnInit(): void {

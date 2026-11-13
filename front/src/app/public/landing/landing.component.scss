@@ -153,6 +153,33 @@
   margin: 0;
 }
 
+.hero__demo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-2);
+  margin: 0 0 var(--sp-3);
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+}
+
+.hero__demo-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: progress;
+    text-decoration: none;
+  }
+}
+
 // ── Vidéo de présentation ─────────────────────────────────────────────────────
 
 .hero__visual {

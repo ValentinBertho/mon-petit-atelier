@@ -185,3 +185,6 @@ databaseChangeLog:
 
   - include:
       file: db/changelog/changes/072-widen-encrypted-bank-details.yaml
+
+  - include:
+      file: db/changelog/changes/073-demo-sandbox-garages.yaml

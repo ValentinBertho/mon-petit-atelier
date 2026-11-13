@@ -143,6 +143,14 @@ public class Garage extends BaseEntity {
     @Column(name = "directory_listed_at")
     private java.time.LocalDateTime directoryListedAt;
 
+    /** Atelier d'essai créé par un visiteur : aucun envoi réel n'en part, il est supprimé à {@code demoExpiresAt}. */
+    @Column(name = "demo", nullable = false)
+    @Builder.Default
+    private boolean demo = false;
+
+    @Column(name = "demo_expires_at")
+    private java.time.LocalDateTime demoExpiresAt;
+
     @OneToMany(mappedBy = "garage", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<User> users = new ArrayList<>();

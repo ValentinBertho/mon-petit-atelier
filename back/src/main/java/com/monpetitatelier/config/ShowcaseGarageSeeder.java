@@ -8,7 +8,6 @@ import com.monpetitatelier.util.MoneyMath;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
@@ -45,9 +44,26 @@ import java.util.Map;
  */
 @Slf4j
 @Component
-@ConditionalOnProperty(name = "app.features.seed-enabled", havingValue = "true")
 @RequiredArgsConstructor
 public class ShowcaseGarageSeeder {
+
+    /**
+     * Ce qui distingue une copie de l'atelier d'une autre : nom, slug, comptes. L'atelier de
+     * démonstration du seed utilise {@link #showcase()} ; un atelier d'essai en libre accès reçoit
+     * des adresses dans un domaine qui n'existe pas et le drapeau {@code demo}.
+     */
+    public record Identity(String garageName, String slug, String siret, String ownerEmail, String mechanicEmail,
+                           String clientAccountEmail, boolean demo, LocalDateTime demoExpiresAt) {
+
+        public static Identity showcase() {
+            return new Identity("Garage des Tilleuls", SLUG, "91234567500017", "demo@monpetitatelier.fr",
+                    "demo.meca@monpetitatelier.fr", "camille.durand@example.com", false, null);
+        }
+    }
+
+    /** Atelier créé et son gérant. */
+    public record Seeded(Garage garage, User owner) {
+    }
 
     public static final String SLUG = "garage-des-tilleuls";
 
@@ -96,15 +112,23 @@ public class ShowcaseGarageSeeder {
     private final List<Runnable> backdating = new ArrayList<>();
 
     public void seed(String encodedPassword) {
+        seed(encodedPassword, Identity.showcase());
+    }
+
+    /**
+     * Synchronisé : le seeder garde son état de travail dans des champs, et plusieurs visiteurs
+     * peuvent demander un atelier d'essai en même temps.
+     */
+    public synchronized Seeded seed(String encodedPassword, Identity identity) {
         today = LocalDate.now();
         numberCounters.clear();
         backdating.clear();
 
         // ── Atelier ──────────────────────────────────────────────
         garage = garageRepository.save(Garage.builder()
-                .name("Garage des Tilleuls")
-                .slug(SLUG)
-                .siret("91234567500017")
+                .name(identity.garageName())
+                .slug(identity.slug())
+                .siret(identity.siret())
                 .tvaIntracommunautaire("FR65912345675")
                 .legalForm("SARL")
                 .capitalSocial("10 000 €")
@@ -128,8 +152,10 @@ public class ShowcaseGarageSeeder {
                 .certifications("Qualification climatisation (attestation de capacité catégorie V)")
                 .onboardingCompleted(true)
                 .active(true)
-                .directoryListed(true)
-                .directoryListedAt(LocalDateTime.now())
+                .directoryListed(!identity.demo())
+                .directoryListedAt(identity.demo() ? null : LocalDateTime.now())
+                .demo(identity.demo())
+                .demoExpiresAt(identity.demoExpiresAt())
                 // Position posée d'avance : sans elle, le rattrapage horaire appellerait le service
                 // de géocodage pour un atelier qui n'existe pas.
                 .latitude(47.2184)
@@ -139,15 +165,15 @@ public class ShowcaseGarageSeeder {
         garageModuleService.initializeModulesForGarage(garage);
 
         User owner = userRepository.save(User.builder()
-                .email("demo@monpetitatelier.fr").password(encodedPassword)
+                .email(identity.ownerEmail()).password(encodedPassword)
                 .firstName("Julien").lastName("Lemoine").phone("06 39 98 00 01")
                 .role(UserRole.GARAGE_OWNER).garage(garage).enabled(true).build());
         User karim = userRepository.save(User.builder()
-                .email("demo.meca@monpetitatelier.fr").password(encodedPassword)
+                .email(identity.mechanicEmail()).password(encodedPassword)
                 .firstName("Karim").lastName("Haddad").phone("06 39 98 00 02")
                 .role(UserRole.MECHANIC).garage(garage).enabled(true).build());
         User camilleAccount = userRepository.save(User.builder()
-                .email("camille.durand@example.com").password(encodedPassword)
+                .email(identity.clientAccountEmail()).password(encodedPassword)
                 .firstName("Camille").lastName("Durand").phone("06 39 98 00 11")
                 .role(UserRole.CLIENT).enabled(true).build());
 
@@ -195,7 +221,7 @@ public class ShowcaseGarageSeeder {
                 .reason("Jour de l'an").garage(garage).build());
 
         // ── Clients et véhicules ─────────────────────────────────
-        Client camille = client("Camille", "Durand", "camille.durand@example.com", "06 39 98 00 11",
+        Client camille = client("Camille", "Durand", identity.clientAccountEmail(), "06 39 98 00 11",
                 "14 rue Crébillon", "44000", "Nantes", null, camilleAccount);
         Client bruno = client("Bruno", "Lefèvre", "bruno.lefevre@example.com", "06 39 98 00 12",
                 "3 allée des Peupliers", "44300", "Nantes", null, null);
@@ -493,9 +519,9 @@ public class ShowcaseGarageSeeder {
         // pourrait réécrire updated_at par-dessus les dates posées ci-dessus.
         entityManager.clear();
 
-        log.info("  Atelier de démonstration « {} » créé : 11 clients, 12 véhicules "
-                + "(gérant demo@monpetitatelier.fr, mécanicien demo.meca@monpetitatelier.fr, "
-                + "cliente camille.durand@example.com)", garage.getName());
+        log.info("  Atelier « {} » ({}) créé : 11 clients, 12 véhicules", garage.getName(),
+                identity.demo() ? "essai en libre accès" : "démonstration");
+        return new Seeded(garage, owner);
     }
 
     // ── Construction ─────────────────────────────────────────────

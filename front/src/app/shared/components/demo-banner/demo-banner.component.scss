@@ -1,0 +1,51 @@
+.demo-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 9997;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 39px;
+  padding: 6px 16px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.demo-text {
+  min-width: 0;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.demo-expiry {
+  margin-left: 4px;
+  opacity: 0.8;
+}
+
+.demo-cta {
+  flex: none;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--primary-hover);
+  }
+}
+
+@media (max-width: 768px) {
+  .demo-expiry {
+    display: none;
+  }
+}

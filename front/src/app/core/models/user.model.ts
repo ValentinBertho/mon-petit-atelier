@@ -36,6 +36,8 @@ export interface AuthResponse {
   impersonatedBy?: string;
   /** Expiration du jeton d'observation (epoch ms), pour le compte à rebours du bandeau. */
   impersonationExpiresAt?: number;
+  /** Atelier d'essai en libre accès : date de suppression (ISO), absente pour un vrai compte. */
+  demoExpiresAt?: string;
   /** Compte ADMIN : mot de passe correct, code de l'application d'authentification attendu. */
   mfaRequired?: boolean;
   /** Aucune application encore associée : afficher le QR code avant de demander le code. */

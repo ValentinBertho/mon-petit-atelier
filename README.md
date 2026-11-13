@@ -556,6 +556,7 @@ une étape de ce guide.
 | `GEOCODING_ENABLED` / `GEOCODING_BASE_URL` | Position GPS des ateliers depuis leur adresse (Géoplateforme IGN, sans clé). Le serveur doit pouvoir joindre `data.geopf.fr` | `true` |
 | `AUDIT_RETENTION_YEARS` / `AUDIT_LOGIN_RETENTION_DAYS` | Conservation du journal d'audit : actions métier / traces de connexion | `6` / `365` |
 | `RATE_LIMIT_ENABLED` | Limiteur de débit par IP. À ne couper que pour un test de charge | `true` |
+| `DEMO_SANDBOX_ENABLED` | Bouton « Essayer sans inscription » de la landing : un atelier d'essai par visiteur (copie du Garage des Tilleuls), sans aucun envoi réel, supprimé au bout de `DEMO_SANDBOX_LIFETIME_HOURS` (24). Limites : `DEMO_SANDBOX_MAX_PER_IP` (3 par jour) et `DEMO_SANDBOX_MAX_ACTIVE` (200) | `false` |
 
 La liste complète et commentée se trouve dans `.env.example`.
 

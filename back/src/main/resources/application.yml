@@ -74,6 +74,14 @@ app:
     # Jeu de données de démonstration (3 garages fictifs + leurs clients/véhicules/documents).
     # Activé hors production ; en production il faut l'activer explicitement ET définir SEED_PASSWORD.
     seed-enabled: ${APP_FEATURES_SEED_ENABLED:true}
+  demo-sandbox:
+    # Bouton « Essayer sans inscription » : chaque visiteur reçoit sa copie de l'atelier de
+    # démonstration (aucun e-mail, SMS ni push réel), supprimée au bout de lifetime-hours.
+    # Coupé par défaut : à activer explicitement, en production comme ailleurs.
+    enabled: ${DEMO_SANDBOX_ENABLED:false}
+    lifetime-hours: ${DEMO_SANDBOX_LIFETIME_HOURS:24}
+    max-per-ip-per-day: ${DEMO_SANDBOX_MAX_PER_IP:3}
+    max-active: ${DEMO_SANDBOX_MAX_ACTIVE:200}
   seed:
     # Mot de passe des comptes de démonstration. Obligatoire dès que le seeding tourne en prod.
     password: ${SEED_PASSWORD:}

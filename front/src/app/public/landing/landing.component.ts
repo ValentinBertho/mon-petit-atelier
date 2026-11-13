@@ -1,8 +1,10 @@
-import { AfterViewInit, Component, ElementRef, ViewChild, inject } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
+import { AuthService } from '../../core/services/auth.service';
+import { ToastService } from '../../shared/components/toast/toast.service';
 
 const ICON_OPEN = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">';
 
@@ -13,9 +15,15 @@ const ICON_OPEN = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" s
   templateUrl: './landing.component.html',
   styleUrl: './landing.component.scss'
 })
-export class LandingComponent implements AfterViewInit {
+export class LandingComponent implements OnInit, AfterViewInit {
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private sanitizer = inject(DomSanitizer);
+  private authService = inject(AuthService);
+  private toast = inject(ToastService);
+
+  demoAvailable = false;
+  demoLoading = false;
 
   @ViewChild('presentationVideo') private videoRef?: ElementRef<HTMLVideoElement>;
 
@@ -55,6 +63,25 @@ export class LandingComponent implements AfterViewInit {
       desc: 'Vos clients retrouvent rendez-vous, devis et factures sans mot de passe. Rappels de rendez-vous, de contrôle technique et d\'entretien envoyés tout seuls.'
     }
   ];
+
+  ngOnInit(): void {
+    this.authService.isDemoAvailable().subscribe({
+      next: available => this.demoAvailable = available,
+      error: () => this.demoAvailable = false
+    });
+  }
+
+  startDemo(): void {
+    if (this.demoLoading) return;
+    this.demoLoading = true;
+    this.authService.startDemo().subscribe({
+      next: () => this.router.navigate(['/dashboard']),
+      error: err => {
+        this.demoLoading = false;
+        this.toast.error(err?.error?.message || 'Impossible d\'ouvrir l\'atelier d\'essai. Réessayez dans un instant.');
+      }
+    });
+  }
 
   featureIcons: SafeHtml[] = this.features.map(f => this.sanitizer.bypassSecurityTrustHtml(f.icon));
 

@@ -131,7 +131,7 @@ public class RateLimitingFilter extends OncePerRequestFilter {
         return "public";
     }
 
-    private String resolveIp(HttpServletRequest request) {
+    public static String resolveIp(HttpServletRequest request) {
         // X-Forwarded-For is appended left-to-right: [client, proxy1, ...]. A client can forge the
         // left-most entries, so we take the RIGHT-MOST one (added by our trusted edge/proxy) to
         // prevent rate-limit bypass via a spoofed header. Falls back to the socket address.

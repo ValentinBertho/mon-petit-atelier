@@ -3,8 +3,9 @@
 </div>
 
 <app-impersonation-banner></app-impersonation-banner>
+<app-demo-banner></app-demo-banner>
 
-<div class="app-layout" [class.has-impersonation]="isImpersonating" *ngIf="isLoggedIn && !isPublicRoute; else publicLayout">
+<div class="app-layout" [class.has-impersonation]="hasTopBanner" *ngIf="isLoggedIn && !isPublicRoute; else publicLayout">
 
   <!-- Mobile backdrop -->
   <div

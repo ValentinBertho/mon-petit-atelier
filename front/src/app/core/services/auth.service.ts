@@ -35,6 +35,18 @@ export class AuthService {
     );
   }
 
+  /** Le bouton « Essayer sans inscription » n'apparaît que si l'essai est ouvert côté serveur. */
+  isDemoAvailable(): Observable<boolean> {
+    return this.http.get<{ enabled: boolean }>(`${this.apiUrl}/auth/demo`).pipe(map(r => !!r.enabled));
+  }
+
+  /** Crée un atelier d'essai et y ouvre une session de gérant. */
+  startDemo(): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.apiUrl}/auth/demo`, {}).pipe(
+      tap(response => this.storeAuth(response))
+    );
+  }
+
   register(request: RegisterRequest): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.apiUrl}/auth/register`, request);
   }
@@ -91,6 +103,11 @@ export class AuthService {
   /** true quand la session courante est une observation « voir en tant que » ouverte par un admin. */
   isImpersonating(): boolean {
     return !!this.getCurrentUser()?.impersonatedBy;
+  }
+
+  /** Session ouverte par « Essayer sans inscription » sur un atelier d'essai. */
+  isDemo(): boolean {
+    return !!this.getCurrentUser()?.demoExpiresAt;
   }
 
   /**

@@ -186,10 +186,10 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.82.0 / frontend 1.82.0)
+### État actuel (novembre 2026 — v0.83.0 / frontend 1.83.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- Migrations Liquibase appliquées (001 → 072, le 047 est volontairement absent)
+- Migrations Liquibase appliquées (001 → 073, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 - **Préparation bêta ouverte** : vagues 0 et 1 livrées, plus les correctifs bloquants issus de
   l'audit produit (`docs/08-AUDIT-PRODUIT-UX-METIER.md`). Reste à traiter avant ouverture :
@@ -198,6 +198,37 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Essai sans inscription : un atelier jetable par visiteur (v0.83.0 / frontend 1.83.0)** :
+  - PARCOURS : lien « Essayer sans inscription » sous les boutons du haut de la landing, affiché
+    seulement si `GET /auth/demo` répond `enabled`. `POST /auth/demo` crée une copie du Garage des
+    Tilleuls (`ShowcaseGarageSeeder.seed(password, Identity)`, slug `essai-…`, SIRET fictif en
+    `000…` avec clé de Luhn) et ouvre la session du gérant (cookies comme une connexion). Bandeau
+    noir permanent `<app-demo-banner>` (« Atelier d'essai… Effacé vendredi à 23 h 42 », bouton
+    « Créer mon vrai atelier »)
+  - CLOISONNEMENT : chaque essai est un atelier à part (`garages.demo`, `demo_expires_at`,
+    migration 073), invisible des autres visiteurs. Comptes en `@essai.monpetitatelier.invalid`
+    (`util/DemoSandbox`), mot de passe aléatoire jamais communiqué, adresse non modifiable
+  - AUCUN ENVOI RÉEL (`DemoSandboxGuard`) : un e-mail est simulé (écrit dans `email_queue` en
+    `SENT` avec « Envoi simulé (atelier d'essai) ») s'il part d'une session d'essai (drapeau de fil
+    posé par `JwtAuthenticationFilter`, recopié dans les tâches `@Async` par un `TaskDecorator`),
+    s'il est rattaché à un atelier d'essai, s'il vise le domaine réservé, ou si son destinataire
+    n'est connu que d'ateliers d'essai (relances planifiées, mot de passe oublié). Un vrai client
+    d'un vrai atelier dont un visiteur a recopié l'adresse continue de recevoir ses e-mails. SMS
+    et push coupés aussi. Réservation publique refusée sur un atelier d'essai (400, vitrine
+    `bookingEnabled: false`), formulaire de contact ignoré, ni annuaire ni géocodage
+  - LIMITES : 3 essais par IP et par jour (en mémoire), 200 ateliers d'essai actifs au plus
+    (429 au-delà). `DemoSandboxCleanupScheduler` (toutes les 15 min, ShedLock) supprime les essais
+    échus par `GarageForceDeleteService`, journal d'audit compris
+  - CONFIG : `DEMO_SANDBOX_ENABLED` (**`false` par défaut, partout**), `DEMO_SANDBOX_LIFETIME_HOURS`
+    (24), `DEMO_SANDBOX_MAX_PER_IP` (3), `DEMO_SANDBOX_MAX_ACTIVE` (200). `ShowcaseGarageSeeder`
+    n'est plus conditionné au seed (il ne fait rien tant qu'on ne l'appelle pas) ; l'alignement des
+    compteurs de numérotation passe dans `DocumentSequenceSync`
+  - TESTS : `DemoSandboxGuardTest` (5, H2), `DemoSandboxServiceTest` (5). 460 → 472 tests backend.
+    Vérifié sur PostgreSQL 16 : essai créé, « À traiter » rempli, client à adresse réelle créé et
+    devis envoyé (simulés tous les deux), numéro de devis sans collision, réservation 400, essai
+    échu supprimé avec son compte d'espace client et son journal
+  - Aucune dépendance ajoutée
 
 - **Supports de présentation complétés (v0.82.0 / frontend 1.82.0)** :
   - MÉMO : `front/public-docs/demarrage.html` (servi sous `/docs/demarrage.html`), deux pages A4 à
