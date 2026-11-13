@@ -256,6 +256,7 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (updatedGarage) => {
           this.garage = updatedGarage;
+          this.authService.updateGarageType(updatedGarage.garageType);
           this.saving = false;
           this.success = 'Informations mises à jour avec succès.';
           setTimeout(() => (this.success = ''), 4000);

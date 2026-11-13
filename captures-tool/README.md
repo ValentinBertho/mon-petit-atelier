@@ -56,7 +56,7 @@ communications), **espace client** (accueil, documents, véhicules), et le **mob
 (dashboard/agenda/réception).
 
 ## Atelier vélo
-`ONLY=velo npm run capture` ne refait que les 12 captures `velo-*.png` de l'atelier vélo de
+`ONLY=velo npm run capture` ne refait que les 17 captures `velo-*.png` de l'atelier vélo de
 démonstration « Atelier Rayon Vert » (`demo.velo@monpetitatelier.fr`, cliente
 `lea.martin@example.com`) : tableau de bord, « À traiter », liste et fiche vélo, carnet de santé,
 PV de réception, OR, inspection, PDF du devis, page publique, réservation sur téléphone

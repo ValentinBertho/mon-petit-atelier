@@ -1,1730 +1,426 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-v="auto">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Guide d'Utilisation — Mon Petit Atelier</title>
+<title>Guide d'utilisation — Mon Petit Atelier</title>
+<meta name="description" content="Mon Petit Atelier au quotidien : rendez-vous, accueil, réparation, inspection, devis, facture, suivi du client.">
+<script>(function(){var v='auto';try{var q=new URLSearchParams(location.search).get('atelier');if(q==='velo'||location.hash==='#velo'){v='velo';}else if(q!=='auto'&&localStorage.getItem('mpa-guide-version')==='velo'){v='velo';}}catch(e){}document.documentElement.setAttribute('data-v',v);})();</script>
 <link rel="stylesheet" href="shared/atelier.css">
-<style>
-  /* ═════ Guide d'utilisation — reprend l'ossature de l'onboarding ═════ */
-
-  :root { --sidebar-w: 320px; }
-
-  .progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 200; }
-  .progress-bar { height: 100%; background: var(--copper); transform: scaleX(0); transform-origin: 0 0; transition: transform .1s linear; }
-
-  .doc-layout { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); min-height: 100vh; }
-  @media (max-width: 960px) { .doc-layout { grid-template-columns: 1fr; } }
-
-  /* SIDEBAR */
-  .sidebar {
-    position: sticky; top: 0; height: 100vh;
-    background: var(--ink); color: var(--paper-warm);
-    padding: 28px 0; overflow-y: auto;
-    display: flex; flex-direction: column;
-    border-right: 1px solid rgba(255,255,255,0.06);
-  }
-  @media (max-width: 960px) { .sidebar { position: static; height: auto; padding: 24px; } }
-  .sidebar::-webkit-scrollbar { width: 6px; }
-  .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 3px; }
-
-  .sidebar-brand { padding: 0 28px 24px; border-bottom: 1px solid rgba(255,255,255,0.08); }
-  .sidebar-brand .brand-mark { background: var(--copper); color: var(--paper-warm); }
-  .sidebar-brand .brand-name { color: var(--paper-warm); }
-  .sidebar-brand .brand-name .ital { color: var(--copper-2); }
-  .sidebar-brand .brand-sub { color: rgba(251,246,235,0.45); }
-
-  .sidebar-doctype {
-    margin: 22px 28px 0; padding: 14px 16px;
-    border: 1px dashed rgba(255,255,255,0.18);
-    border-radius: 8px;
-    font-family: var(--font-mono); font-size: 0.7rem;
-    letter-spacing: 0.1em; text-transform: uppercase;
-    color: rgba(251,246,235,0.7);
-    display: flex; align-items: center; gap: 10px;
-    line-height: 1.4;
-  }
-  .sidebar-doctype .dotnum {
-    width: 26px; height: 26px; border-radius: 50%;
-    background: var(--copper); color: var(--paper-warm);
-    display: grid; place-items: center;
-    font-family: var(--font-serif); font-style: italic;
-    font-size: 0.95rem; text-transform: none; letter-spacing: 0;
-  }
-
-  /* Quick search field (visual only) */
-  .sidebar-search {
-    margin: 18px 28px 0;
-    position: relative;
-  }
-  .sidebar-search input {
-    width: 100%;
-    padding: 9px 12px 9px 32px;
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.10);
-    border-radius: 8px;
-    color: var(--paper-warm);
-    font-family: var(--font-sans);
-    font-size: 0.85rem;
-    outline: none;
-    transition: border-color .15s ease;
-  }
-  .sidebar-search input::placeholder { color: rgba(251,246,235,0.4); }
-  .sidebar-search input:focus { border-color: var(--copper); }
-  .sidebar-search svg {
-    position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
-    width: 14px; height: 14px; stroke: rgba(251,246,235,0.4); fill: none; stroke-width: 2;
-  }
-  .sidebar-search kbd {
-    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
-    font-family: var(--font-mono); font-size: 0.65rem;
-    color: rgba(251,246,235,0.35);
-    padding: 2px 6px;
-    border: 1px solid rgba(255,255,255,0.12);
-    border-radius: 4px;
-  }
-
-  .sidebar-nav { padding: 16px 0; flex: 1; }
-  .toc-title {
-    padding: 18px 28px 6px;
-    font-family: var(--font-mono); font-size: 0.62rem;
-    letter-spacing: 0.18em; text-transform: uppercase;
-    color: rgba(251,246,235,0.32);
-  }
-  .toc { list-style: none; }
-  .toc a {
-    display: grid; grid-template-columns: 22px 1fr;
-    align-items: center; gap: 12px;
-    padding: 8px 28px;
-    color: rgba(251,246,235,0.7); text-decoration: none;
-    font-size: 0.88rem; line-height: 1.3;
-    border-left: 2px solid transparent;
-    transition: all .15s ease;
-  }
-  .toc a:hover { color: var(--paper-warm); background: rgba(255,255,255,0.03); }
-  .toc a.active {
-    color: var(--paper-warm);
-    background: rgba(184,74,32,0.10);
-    border-left-color: var(--copper);
-  }
-  .toc .nav-icon {
-    color: rgba(251,246,235,0.4);
-    width: 16px; height: 16px;
-    stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
-  }
-  .toc a.active .nav-icon { color: var(--copper-2); }
-
-  .sidebar-foot {
-    padding: 18px 28px; border-top: 1px solid rgba(255,255,255,0.08);
-    font-family: var(--font-mono); font-size: 0.7rem;
-    letter-spacing: 0.08em; color: rgba(251,246,235,0.4);
-    line-height: 1.5;
-  }
-  .sidebar-foot a { color: var(--copper-2); }
-
-  /* MAIN */
-  .main { background: var(--paper); }
-  .doc-header {
-    padding: clamp(60px, 9vw, 110px) clamp(28px, 6vw, 80px) clamp(50px, 7vw, 80px);
-    border-bottom: 1px solid var(--rule);
-    position: relative; overflow: hidden;
-  }
-  .doc-header-meta {
-    display: flex; justify-content: space-between; align-items: baseline;
-    margin-bottom: clamp(32px, 5vw, 56px);
-    font-family: var(--font-mono); font-size: 0.72rem;
-    letter-spacing: 0.12em; text-transform: uppercase;
-    color: var(--muted);
-    padding-bottom: 18px; border-bottom: 1px solid var(--rule);
-  }
-  .doc-header-meta .meta-left { display: flex; gap: 28px; }
-  .doc-header-meta b { color: var(--ink); font-weight: 500; }
-  .doc-eyebrow {
-    font-family: var(--font-mono); font-size: 0.74rem;
-    letter-spacing: 0.16em; text-transform: uppercase;
-    color: var(--copper);
-  }
-  .doc-title {
-    font-family: var(--font-serif);
-    font-size: clamp(2.4rem, 6vw, 4.6rem);
-    font-weight: 300; line-height: 0.98;
-    letter-spacing: -0.03em; color: var(--ink);
-    margin-top: 24px; max-width: 18ch;
-  }
-  .doc-title .ital { font-style: italic; color: var(--copper); }
-  .doc-lede {
-    margin-top: 28px;
-    font-family: var(--font-serif);
-    font-size: clamp(1.15rem, 1.7vw, 1.4rem);
-    font-weight: 300; line-height: 1.45;
-    color: var(--ink-3); max-width: 60ch;
-  }
-  .doc-header-grid {
-    margin-top: clamp(40px, 5vw, 60px);
-    display: grid; grid-template-columns: repeat(3, 1fr);
-    border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
-  }
-  @media (max-width: 700px) { .doc-header-grid { grid-template-columns: 1fr; } }
-  .dh-cell { padding: 22px 24px 22px 0; border-right: 1px solid var(--rule); }
-  .dh-cell:last-child { border-right: 0; padding-right: 0; }
-  @media (max-width: 700px) { .dh-cell { border-right: 0; border-bottom: 1px dashed var(--rule); padding: 18px 0; } .dh-cell:last-child { border-bottom: 0; } }
-  .dh-label {
-    font-family: var(--font-mono); font-size: 0.7rem;
-    letter-spacing: 0.12em; text-transform: uppercase;
-    color: var(--muted); margin-bottom: 8px;
-    display: flex; align-items: center; gap: 8px;
-  }
-  .dh-value {
-    font-family: var(--font-serif); font-size: 1.3rem;
-    font-weight: 500; letter-spacing: -0.01em; color: var(--ink);
-  }
-  .dh-value em { color: var(--copper); font-style: italic; }
-
-  .content { padding: clamp(50px, 6vw, 88px) clamp(28px, 6vw, 80px); max-width: 980px; }
-
-  /* SECTION */
-  .section { margin-bottom: clamp(80px, 10vw, 140px); scroll-margin-top: 24px; }
-
-  .chapter-head {
-    display: grid; grid-template-columns: 90px 1fr;
-    gap: 28px; align-items: start;
-    margin-bottom: 36px; padding-bottom: 28px;
-    border-bottom: 1px solid var(--rule);
-  }
-  .chapter-num {
-    font-family: var(--font-serif);
-    font-size: 4.4rem; font-style: italic; font-weight: 300;
-    color: var(--copper); line-height: 0.85;
-    letter-spacing: -0.04em; text-align: right;
-    font-feature-settings: "lnum";
-  }
-  .chapter-head h2 {
-    font-family: var(--font-serif);
-    font-size: clamp(1.8rem, 3.4vw, 2.6rem);
-    font-weight: 400; line-height: 1.05;
-    letter-spacing: -0.02em; color: var(--ink);
-  }
-  .chapter-eyebrow {
-    font-family: var(--font-mono); font-size: 0.7rem;
-    letter-spacing: 0.15em; text-transform: uppercase;
-    color: var(--muted); margin-bottom: 8px; display: block;
-  }
-  .chapter-intro {
-    margin-top: 14px;
-    font-family: var(--font-serif); font-size: 1.15rem;
-    line-height: 1.5; font-weight: 300; color: var(--ink-3);
-    max-width: 56ch;
-  }
-
-  .content h3 {
-    font-family: var(--font-serif); font-size: 1.4rem;
-    font-weight: 500; margin: 40px 0 12px;
-    color: var(--ink); letter-spacing: -0.015em;
-  }
-  .content h3 .lead-num {
-    font-family: var(--font-mono); font-size: 0.7rem;
-    color: var(--copper); margin-right: 12px;
-    letter-spacing: 0.12em; vertical-align: middle;
-  }
-  .content h4 {
-    font-family: var(--font-sans); font-size: 0.85rem;
-    font-weight: 600; text-transform: uppercase;
-    letter-spacing: 0.06em; color: var(--ink);
-    margin: 28px 0 10px;
-  }
-  .content p {
-    font-size: 1.02rem; line-height: 1.65;
-    color: var(--ink-3); margin: 0 0 16px; max-width: 70ch;
-  }
-  .content p strong, .content li strong { color: var(--ink); font-weight: 600; }
-  .content ul:not(.bare):not(.checklist):not(.steps-list):not(.toc) {
-    list-style: none; padding: 0; margin: 16px 0 24px; max-width: 70ch;
-  }
-  .content ul:not(.bare):not(.checklist):not(.steps-list):not(.toc) li {
-    position: relative; padding: 6px 0 6px 28px;
-    font-size: 1rem; color: var(--ink-3); line-height: 1.55;
-  }
-  .content ul:not(.bare):not(.checklist):not(.steps-list):not(.toc) li::before {
-    content: '→'; position: absolute; left: 4px; top: 6px;
-    color: var(--copper); font-family: var(--font-mono);
-  }
-
-  /* STEPS */
-  .steps { margin: 28px 0; counter-reset: step; }
-  .step {
-    display: grid; grid-template-columns: 60px 1fr;
-    gap: 24px; padding: 20px 0;
-    border-bottom: 1px dashed var(--rule);
-  }
-  .step:last-child { border-bottom: 0; }
-  .step-mark { text-align: right; padding-top: 4px; }
-  .step-mark .n {
-    font-family: var(--font-serif); font-style: italic;
-    font-size: 1.8rem; color: var(--copper);
-    line-height: 1; font-feature-settings: "lnum";
-  }
-  .step-mark .lab {
-    display: block; font-family: var(--font-mono);
-    font-size: 0.62rem; letter-spacing: 0.12em;
-    color: var(--muted); text-transform: uppercase; margin-top: 4px;
-  }
-  .step-body h4 {
-    font-family: var(--font-serif); font-size: 1.15rem;
-    font-weight: 500; margin: 0 0 6px;
-    color: var(--ink); text-transform: none; letter-spacing: -0.005em;
-  }
-  .step-body p {
-    margin: 0; font-size: 0.96rem; color: var(--ink-3); line-height: 1.55;
-  }
-
-  /* CALLOUT */
-  .callout {
-    margin: 28px 0; padding: 22px 26px;
-    border-radius: var(--r-md);
-    background: var(--paper-warm);
-    border: 1px solid var(--rule);
-    border-left: 4px solid var(--copper);
-    display: grid; grid-template-columns: 42px 1fr;
-    gap: 18px; align-items: start; max-width: 76ch;
-  }
-  .callout-mark {
-    width: 36px; height: 36px; border-radius: 50%;
-    background: var(--copper-wash); color: var(--copper);
-    display: grid; place-items: center;
-    font-family: var(--font-serif); font-style: italic;
-    font-size: 1rem; font-weight: 500; flex-shrink: 0;
-  }
-  .callout strong {
-    display: block; font-family: var(--font-mono);
-    font-size: 0.7rem; letter-spacing: 0.14em;
-    text-transform: uppercase; color: var(--copper); margin-bottom: 6px;
-  }
-  .callout-body p { margin: 0; font-size: 0.95rem; color: var(--ink-3); line-height: 1.55; }
-  .callout.tip { border-left-color: var(--success); }
-  .callout.tip strong { color: var(--success); }
-  .callout.tip .callout-mark { background: var(--success-bg); color: var(--success); }
-  .callout.warn { border-left-color: var(--warn); }
-  .callout.warn strong { color: var(--warn); }
-  .callout.warn .callout-mark { background: var(--warn-bg); color: var(--warn); }
-  .callout.info { border-left-color: var(--info); }
-  .callout.info strong { color: var(--info); }
-  .callout.info .callout-mark { background: rgba(47,78,120,0.10); color: var(--info); }
-
-  /* FIGURES */
-  figure { margin: 32px 0 40px; }
-  figure .window { transform: rotate(-0.3deg); }
-  figcaption {
-    margin-top: 16px;
-    display: grid; grid-template-columns: auto 1fr auto;
-    gap: 16px; align-items: baseline;
-    font-family: var(--font-mono); font-size: 0.72rem;
-    letter-spacing: 0.06em; color: var(--muted);
-  }
-  figcaption .fig-num { color: var(--copper); font-weight: 500; }
-  figcaption .fig-text {
-    color: var(--ink-3); font-family: var(--font-serif);
-    font-size: 0.95rem; font-style: italic; letter-spacing: 0;
-  }
-  figcaption .fig-loc { text-transform: uppercase; letter-spacing: 0.12em; }
-  .figures-2 {
-    display: grid; grid-template-columns: 1fr 1fr;
-    gap: 24px; margin: 32px 0 40px;
-  }
-  @media (max-width: 700px) { .figures-2 { grid-template-columns: 1fr; } }
-
-  /* STATUS FLOW */
-  .status-flow {
-    display: flex; gap: 8px; align-items: center;
-    flex-wrap: wrap; margin: 18px 0 24px;
-    padding: 18px 22px;
-    background: var(--paper-warm);
-    border: 1px solid var(--rule);
-    border-radius: var(--r-md);
-  }
-  .status-pill {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 5px 12px; border-radius: 99px;
-    font-family: var(--font-mono); font-size: 0.72rem;
-    letter-spacing: 0.05em; font-weight: 500;
-    border: 1px solid;
-    background: var(--paper-warm);
-  }
-  .status-pill::before {
-    content: ''; width: 6px; height: 6px; border-radius: 50%;
-    background: currentColor;
-  }
-  .sp-draft   { color: var(--muted); border-color: var(--rule); }
-  .sp-pending { color: var(--warn); border-color: var(--warn); background: var(--warn-bg); }
-  .sp-active  { color: var(--info); border-color: var(--info); background: rgba(47,78,120,0.08); }
-  .sp-done    { color: var(--success); border-color: var(--success); background: var(--success-bg); }
-  .sp-cancel  { color: var(--danger); border-color: var(--danger); background: rgba(153,48,40,0.08); }
-  .status-arrow {
-    font-family: var(--font-mono); color: var(--copper); font-size: 0.9rem;
-  }
-
-  /* TABLE */
-  .doc-table {
-    width: 100%;
-    margin: 22px 0 28px;
-    border-collapse: collapse;
-    background: var(--paper-warm);
-    border: 1px solid var(--rule);
-    border-radius: var(--r-md);
-    overflow: hidden;
-    font-size: 0.92rem;
-  }
-  .doc-table thead {
-    background: var(--paper-2);
-  }
-  .doc-table th {
-    text-align: left;
-    padding: 12px 18px;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--muted);
-    font-weight: 500;
-    border-bottom: 1px solid var(--rule);
-  }
-  .doc-table td {
-    padding: 14px 18px;
-    border-bottom: 1px dashed var(--rule);
-    color: var(--ink-2);
-    vertical-align: top;
-  }
-  .doc-table tr:last-child td { border-bottom: 0; }
-  .doc-table tr:hover td { background: rgba(255,255,255,0.4); }
-  .doc-table td:first-child { font-weight: 500; color: var(--ink); }
-
-  /* FAQ */
-  .faq { margin: 24px 0 36px; }
-  .faq-item {
-    border: 1px solid var(--rule);
-    background: var(--paper-warm);
-    border-radius: var(--r-md);
-    margin-bottom: 10px;
-    overflow: hidden;
-  }
-  .faq-q {
-    padding: 18px 22px;
-    font-family: var(--font-serif);
-    font-size: 1.08rem;
-    font-weight: 500;
-    color: var(--ink);
-    cursor: pointer;
-    display: flex; justify-content: space-between; align-items: center;
-    gap: 16px;
-    list-style: none;
-    letter-spacing: -0.005em;
-  }
-  .faq-q::-webkit-details-marker { display: none; }
-  .faq-q::after {
-    content: '+';
-    font-family: var(--font-mono);
-    font-size: 1.4rem;
-    color: var(--copper);
-    line-height: 1;
-    transition: transform .2s ease;
-  }
-  details[open] .faq-q::after { transform: rotate(45deg); }
-  .faq-a {
-    padding: 0 22px 20px;
-    font-size: 0.95rem;
-    color: var(--ink-3);
-    line-height: 1.6;
-    border-top: 1px dashed var(--rule);
-    padding-top: 16px;
-  }
-  .faq-a a { color: var(--copper); }
-
-  /* MODULE INDEX (top of guide) */
-  .modules-index {
-    margin: 0 0 80px;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    padding: 28px;
-    background: var(--paper-warm);
-    border: 1px solid var(--rule);
-    border-radius: var(--r-lg);
-  }
-  @media (max-width: 800px) { .modules-index { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 540px) { .modules-index { grid-template-columns: 1fr; } }
-  .modules-index .mi-title {
-    grid-column: 1/-1;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 6px;
-  }
-  .mi-item {
-    display: flex; align-items: center; gap: 10px;
-    padding: 12px 14px;
-    border-radius: 8px;
-    text-decoration: none;
-    color: var(--ink);
-    transition: background .15s ease;
-    border: 1px solid transparent;
-    font-size: 0.93rem;
-  }
-  .mi-item:hover {
-    background: var(--paper);
-    border-color: var(--rule);
-    text-decoration: none;
-  }
-  .mi-item .mi-num {
-    font-family: var(--font-mono);
-    font-size: 0.65rem;
-    color: var(--copper);
-    letter-spacing: 0.08em;
-  }
-  .mi-item .mi-name {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-size: 1.02rem;
-    font-weight: 500;
-  }
-
-  /* BACK TOP */
-  .back-top {
-    position: fixed; bottom: 24px; right: 24px;
-    width: 46px; height: 46px;
-    background: var(--ink); color: var(--paper-warm);
-    border-radius: 50%; display: grid; place-items: center;
-    box-shadow: var(--shadow-3); transition: all .2s ease;
-    z-index: 100;
-    border: 1px solid var(--paper-2);
-  }
-  .back-top:hover { background: var(--copper); transform: translateY(-2px); }
-
-  @media print {
-    .sidebar, .back-top { display: none; }
-    .doc-layout { grid-template-columns: 1fr; }
-    details { break-inside: avoid; }
-    details[open] .faq-a { display: block; }
-    details:not([open]) .faq-a { display: block !important; }
-  }
-</style>
+<link rel="stylesheet" href="shared/guides.css">
 </head>
-<body class="has-grain">
+<body>
 
-<div class="progress" aria-hidden="true"><div class="progress-bar" data-progress></div></div>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="/"><span class="brand-mark">m</span><span class="brand-name">Mon Petit <span class="ital">Atelier</span></span></a>
+    <nav class="topbar-nav" aria-label="Guides">
+      <a href="presentation.html" data-keep-v>Présentation</a>
+      <a href="onboarding.html" data-keep-v>Démarrage</a>
+      <a href="guide.html" data-keep-v aria-current="page">Guide</a>
+    </nav>
+  </div>
+</header>
 
-<div class="doc-layout">
-
-  <!-- ═════════════ SIDEBAR ═════════════ -->
-  <aside class="sidebar">
-    <a href="presentation.html" class="brand sidebar-brand">
-      <div class="brand-mark">m</div>
-      <div>
-        <div class="brand-name">Mon Petit <span class="ital">Atelier</span></div>
-        <div class="brand-sub">Le carnet de l'indépendant</div>
-      </div>
-    </a>
-
-    <div class="sidebar-doctype">
-      <div class="dotnum">III</div>
-      <div>
-        Carnet III / III<br>
-        Guide d'utilisation
-      </div>
-    </div>
-
-    <div class="sidebar-search" aria-hidden="true">
-      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-      <input type="text" placeholder="Rechercher un chapitre…">
-      <kbd>⌘ K</kbd>
-    </div>
-
-    <nav class="sidebar-nav" data-toc>
-      <div class="toc-title">Démarrage</div>
-      <ul class="toc">
-        <li><a href="#connexion">
-          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
-          <span>Connexion</span>
-        </a></li>
-        <li><a href="#dashboard">
-          <svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
-          <span>Tableau de bord</span>
-        </a></li>
-      </ul>
-
-      <div class="toc-title">Gestion quotidienne</div>
-      <ul class="toc">
-        <li><a href="#rdv">
-          <svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>
-          <span>Rendez-vous</span>
-        </a></li>
-        <li><a href="#clients">
-          <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 21c1-4 4.5-6 7-6s6 2 7 6"/></svg>
-          <span>Clients</span>
-        </a></li>
-        <li><a href="#vehicules">
-          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M4 14l1.5-5A2 2 0 0 1 7.5 7.5h9a2 2 0 0 1 2 1.5L20 14M4 14h16v4a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-1H9v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4z"/></svg>
-          <span>Véhicules</span>
-        </a></li>
-      </ul>
-
-      <div class="toc-title">Documents</div>
-      <ul class="toc">
-        <li><a href="#devis">
-          <svg class="nav-icon" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
-          <span>Devis</span>
-        </a></li>
-        <li><a href="#or">
-          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M14.7 6.3l3 3-9.3 9.3-3.3.7.7-3.3 9-9.7z"/></svg>
-          <span>Ordres de réparation</span>
-        </a></li>
-        <li><a href="#facturation">
-          <svg class="nav-icon" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
-          <span>Facturation</span>
-        </a></li>
-      </ul>
-
-      <div class="toc-title">Client &amp; comms</div>
-      <ul class="toc">
-        <li><a href="#portail">
-          <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
-          <span>Portail client</span>
-        </a></li>
-        <li><a href="#notifications">
-          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9zM10 21a2 2 0 0 0 4 0"/></svg>
-          <span>Notifications</span>
-        </a></li>
-      </ul>
-
-      <div class="toc-title">Configuration</div>
-      <ul class="toc">
-        <li><a href="#parametres">
-          <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v6M12 17v6M4.2 4.2l4.2 4.2M15.6 15.6l4.2 4.2M1 12h6M17 12h6M4.2 19.8l4.2-4.2M15.6 8.4l4.2-4.2"/></svg>
-          <span>Paramètres</span>
-        </a></li>
-        <li><a href="#equipe">
-          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M12 1l9 4v6c0 5-3.8 9.4-9 11-5.2-1.6-9-6-9-11V5l9-4z"/></svg>
-          <span>Équipe &amp; sécurité</span>
-        </a></li>
-        <li><a href="#faq">
-          <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-1 .5-1 1-1 1.7M12 17h.01"/></svg>
-          <span>FAQ &amp; dépannage</span>
-        </a></li>
-      </ul>
-
-      <div class="toc-title" style="margin-top: 24px;">Autres carnets</div>
-      <ul class="toc">
-        <li><a href="presentation.html" style="border-left: 2px solid transparent;">
-          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 8h18"/></svg>
-          <span>Présentation client</span>
-        </a></li>
-        <li><a href="onboarding.html" style="border-left: 2px solid transparent;">
-          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M9 5H4v14h16V9M14 4l6 6M14 4v6h6"/></svg>
-          <span>Guide d'onboarding</span>
-        </a></li>
-      </ul>
+<main class="page">
+  <div class="page-grid with-toc">
+    <nav class="toc" aria-label="Chapitres">
+      <ol>
+        <li><a href="#matin">Le matin</a></li>
+        <li><a href="#rdv">Les rendez-vous</a></li>
+        <li><a href="#arrivee">Un client arrive</a></li>
+        <li><a href="#atelier">À l'atelier</a></li>
+        <li><a href="#devis">Le devis</a></li>
+        <li><a href="#facture">La facture</a></li>
+        <li><a href="#client">Le client chez lui</a></li>
+        <li><a href="#suivi">Le suivi <span data-only="auto">du véhicule</span><span data-only="velo">du vélo</span></a></li>
+        <li><a href="#reglages">Réglages et équipe</a></li>
+        <li><a href="#souci">En cas de souci</a></li>
+      </ol>
     </nav>
 
-    <div class="sidebar-foot">
-      Édition n° 14 · Novembre 2026<br>
-      <a href="mailto:valentin.bertho@gmail.com">valentin.bertho@gmail.com</a>
-    </div>
-  </aside>
-
-  <!-- ═════════════ MAIN ═════════════ -->
-  <main class="main">
-
-    <header class="doc-header">
-      <div class="doc-header-meta">
-        <div class="meta-left">
-          <span>Carnet <b>III / III</b></span>
-          <span>Édition <b>n° 14</b></span>
-        </div>
-        <span>12 chapitres · Référence complète</span>
-      </div>
-
-      <p class="doc-eyebrow">Guide d'utilisation</p>
-      <h1 class="doc-title">
-        Le manuel<br>complet de votre<br><span class="ital">atelier</span>.
-      </h1>
-      <p class="doc-lede">
-        Tout ce que vous devez savoir, chapitre par chapitre.
-      </p>
-
-      <div class="doc-header-grid">
-        <div class="dh-cell">
-          <div class="dh-label">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 8h16"/></svg>
-            Format
-          </div>
-          <div class="dh-value">Référence <em>complète</em></div>
-        </div>
-        <div class="dh-cell">
-          <div class="dh-label">
-            <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M8 4v4M16 4v4"/></svg>
-            Chapitres
-          </div>
-          <div class="dh-value">12 sections <em>indexées</em></div>
-        </div>
-        <div class="dh-cell">
-          <div class="dh-label">
-            <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-            Mise à jour
-          </div>
-          <div class="dh-value">Novembre <em>2026</em></div>
-        </div>
-      </div>
-    </header>
-
     <div class="content">
-
-      <!-- ═══ Module index ═══ -->
-      <div class="modules-index reveal">
-        <div class="mi-title">Aller directement à…</div>
-        <a class="mi-item" href="#connexion"><span class="mi-num">01</span><span class="mi-name">Connexion</span></a>
-        <a class="mi-item" href="#dashboard"><span class="mi-num">02</span><span class="mi-name">Tableau de bord</span></a>
-        <a class="mi-item" href="#rdv"><span class="mi-num">03</span><span class="mi-name">Rendez-vous</span></a>
-        <a class="mi-item" href="#clients"><span class="mi-num">04</span><span class="mi-name">Clients</span></a>
-        <a class="mi-item" href="#vehicules"><span class="mi-num">05</span><span class="mi-name">Véhicules</span></a>
-        <a class="mi-item" href="#devis"><span class="mi-num">06</span><span class="mi-name">Devis</span></a>
-        <a class="mi-item" href="#or"><span class="mi-num">07</span><span class="mi-name">Ordres de réparation</span></a>
-        <a class="mi-item" href="#facturation"><span class="mi-num">08</span><span class="mi-name">Facturation</span></a>
-        <a class="mi-item" href="#portail"><span class="mi-num">09</span><span class="mi-name">Portail client</span></a>
-        <a class="mi-item" href="#notifications"><span class="mi-num">10</span><span class="mi-name">Notifications</span></a>
-        <a class="mi-item" href="#parametres"><span class="mi-num">11</span><span class="mi-name">Paramètres</span></a>
-        <a class="mi-item" href="#equipe"><span class="mi-num">12</span><span class="mi-name">Équipe &amp; sécurité</span></a>
-        <a class="mi-item" href="#faq"><span class="mi-num">FAQ</span><span class="mi-name">Dépannage</span></a>
-      </div>
-
-      <!-- ═══ 01 CONNEXION ═══ -->
-      <section id="connexion" class="section" data-screen-label="01 Connexion">
-        <div class="chapter-head">
-          <div class="chapter-num">01</div>
-          <div>
-            <span class="chapter-eyebrow">Chapitre I · Accès</span>
-            <h2>Connexion à l'application.</h2>
-            <p class="chapter-intro">
-              Rendez-vous sur l'application avec votre email et votre mot de passe.
-            </p>
+      <section class="hero">
+        <h1>Le guide de <em>tous les jours</em>.</h1>
+        <p class="lede">Dans l'ordre d'une journée à l'atelier. Une tâche, quelques étapes, une image.</p>
+        <div class="vswitch-row">
+          <div class="vswitch" role="group" aria-label="Type d'atelier">
+            <button type="button" data-set-v="auto">Garage auto</button>
+            <button type="button" data-set-v="velo">Atelier vélo</button>
           </div>
+          <span class="hint">Atelier moto : suivez la version auto.</span>
         </div>
-
-        <figure>
-          <div class="window">
-            <div class="window-bar">
-              <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-              <span class="addr">www.monpetitatelier.app/login</span>
-            </div>
-            <div class="window-body"><img src="captures/02-login.png" alt="Connexion" loading="lazy"></div>
-          </div>
-          <figcaption>
-            <span class="fig-num">Fig. 1.01</span>
-            <span class="fig-text">Écran de connexion.</span>
-            <span class="fig-loc">/login</span>
-          </figcaption>
-        </figure>
-
-        <h3><span class="lead-num">1.1</span> Mot de passe oublié</h3>
-        <p>Cliquez sur <strong>Mot de passe oublié</strong> sous le formulaire. Vous recevez un lien de réinitialisation par email, valable 1 heure.</p>
-
-        <h3><span class="lead-num">1.2</span> Combien de temps reste-t-on connecté&nbsp;?</h3>
-        <p>Votre session se renouvelle toute seule tant que vous utilisez l'application au moins une fois par semaine. Au-delà de 7 jours sans connexion, l'application vous redemande votre mot de passe.</p>
-
-        <h3><span class="lead-num">1.3</span> Sécurité</h3>
-        <ul>
-          <li>Après <strong>5 mots de passe erronés</strong> de suite, le compte est verrouillé 15 minutes. Les sessions déjà ouvertes ne sont pas touchées.</li>
-          <li>Changer de mot de passe ferme les sessions ouvertes sur les autres appareils.</li>
-          <li>Vos clients accèdent à leur espace par <strong>lien magique</strong> : sans mot de passe, à usage unique.</li>
-        </ul>
       </section>
 
-      <!-- ═══ 02 DASHBOARD ═══ -->
-      <section id="dashboard" class="section" data-screen-label="02 Tableau de bord">
-        <div class="chapter-head">
-          <div class="chapter-num">02</div>
-          <div>
-            <span class="chapter-eyebrow">Chapitre II · Pilotage</span>
-            <h2>Tableau de bord.</h2>
-            <p class="chapter-intro">
-              Votre point de départ chaque matin. L'activité du jour, les actions à
-              traiter, vos chiffres en temps réel.
-            </p>
-          </div>
-        </div>
+      <nav class="summary" aria-label="Sommaire">
+        <h2>Sommaire</h2>
+        <ol>
+          <li><a href="#matin">Le matin</a></li>
+          <li><a href="#rdv">Les rendez-vous</a></li>
+          <li><a href="#arrivee">Un client arrive</a></li>
+          <li><a href="#atelier">À l'atelier</a></li>
+          <li><a href="#devis">Le devis</a></li>
+          <li><a href="#facture">La facture</a></li>
+          <li><a href="#client">Le client chez lui</a></li>
+          <li><a href="#suivi">Le suivi <span data-only="auto">du véhicule</span><span data-only="velo">du vélo</span></a></li>
+          <li><a href="#reglages">Réglages et équipe</a></li>
+          <li><a href="#souci">En cas de souci</a></li>
+        </ol>
+      </nav>
 
-        <figure>
-          <div class="window">
-            <div class="window-bar">
-              <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-              <span class="addr">/dashboard</span>
-            </div>
-            <div class="window-body"><img src="captures/03-dashboard.png" alt="Tableau de bord" loading="lazy"></div>
-          </div>
-          <figcaption>
-            <span class="fig-num">Fig. 2.01</span>
-            <span class="fig-text">Tableau de bord — la vue de bienvenue.</span>
-            <span class="fig-loc">/dashboard</span>
-          </figcaption>
-        </figure>
+      <!-- 1 ─────────────────────────────────────────────────────── -->
+      <section class="chapter" id="matin">
+        <h2><span class="n">1</span>Le matin</h2>
 
-        <h3><span class="lead-num">2.1</span> « À traiter aujourd'hui »</h3>
-        <p>En haut du tableau de bord, une carte liste ce qui demande votre attention, l'urgent d'abord. Chaque ligne ouvre directement la fiche concernée&nbsp;:</p>
-        <ul>
-          <li><strong>Pièce en retard</strong> sur sa date prévue, ou attendue aujourd'hui.</li>
-          <li><strong>OR en « Pièces attendues »</strong> sans date depuis 3 jours.</li>
-          <li><strong>Travaux terminés non facturés</strong> (urgent au bout de 3 jours).</li>
-          <li><strong>Devis envoyé</strong> qui expire sous 3 jours, ou sans réponse depuis 5 jours.</li>
-          <li><strong>Facture échue impayée</strong>, avec le reste à payer.</li>
-          <li><strong>Rendez-vous à confirmer</strong> (urgent s'il a lieu dans les 24 h).</li>
-        </ul>
-        <p>Quand il n'y a rien à traiter, la carte disparaît. Le mécanicien ne voit ni les montants, ni les factures.</p>
-        <figure>
-          <div class="window">
-            <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/dashboard</span></div>
-            <div class="window-body"><img src="captures/03-a-traiter.png" alt="Carte À traiter aujourd'hui" loading="lazy"></div>
-          </div>
-          <figcaption><span class="fig-num">Fig. 2.02</span><span class="fig-text">« À traiter aujourd'hui » — l'urgent en premier.</span><span class="fig-loc">/dashboard</span></figcaption>
-        </figure>
-
-        <h3><span class="lead-num">2.2</span> Les indicateurs</h3>
-        <ul>
-          <li><strong>RDV du jour</strong> — nombre de rendez-vous prévus aujourd'hui.</li>
-          <li><strong>OR en cours</strong> — interventions ouvertes dans l'atelier.</li>
-          <li><strong>Devis en attente</strong> — envoyés, non encore acceptés ni refusés.</li>
-          <li><strong>En attente de règlement</strong> — montant total des factures impayées.</li>
-        </ul>
-
-        <h3><span class="lead-num">2.3</span> Sections du dashboard</h3>
-        <ul>
-          <li><strong>Prochains rendez-vous</strong> — liste à venir avec statut.</li>
-          <li><strong>Actions rapides</strong> — nouveau RDV, nouvel OR, nouveau devis, nouveau client.</li>
-          <li><strong>Ressources</strong> — accès au guide de démarrage et au guide d'utilisation.</li>
-        </ul>
-
-        <div class="callout tip">
-          <div class="callout-mark">✦</div>
-          <div class="callout-body">
-            <strong>Astuce</strong>
-            <p>Le bouton <strong>« Vue journée »</strong> ouvre une vue resserrée du planning du jour avec la liste des OR actifs. Idéal au comptoir le matin.</p>
-          </div>
-        </div>
-
-        <h3><span class="lead-num">2.4</span> Accueil rapide (client sans rendez-vous)</h3>
-        <p>Depuis le tableau de bord, le bouton <strong>Accueil rapide</strong> permet, en saisissant une plaque, de retrouver le client et le véhicule puis de créer un OR en deux clics — idéal pour un passage au comptoir.</p>
-        <figure>
-          <div class="window">
-            <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/dashboard</span></div>
-            <div class="window-body"><img src="captures/03-accueil-rapide.png" alt="Accueil rapide — plaque vers OR" loading="lazy"></div>
-          </div>
-          <figcaption><span class="fig-num">Fig. 2.03</span><span class="fig-text">Accueil rapide : plaque → client → OR.</span><span class="fig-loc">/dashboard</span></figcaption>
-        </figure>
-
-        <h3><span class="lead-num">2.5</span> Récap caisse de fin de journée</h3>
-        <p>Dans la <strong>Vue journée</strong>, la carte <strong>Récap caisse</strong> totalise les règlements encaissés dans la journée par mode de paiement, acomptes compris. Une facture réglée en deux fois apparaît pour chaque versement, le jour où il a été encaissé. Le réflexe du soir pour vérifier sa caisse.</p>
-        <figure>
-          <div class="window">
-            <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/jour</span></div>
-            <div class="window-body"><img src="captures/12-recap-caisse.png" alt="Récap caisse" loading="lazy"></div>
-          </div>
-          <figcaption><span class="fig-num">Fig. 2.04</span><span class="fig-text">Encaissements du jour par mode de paiement.</span><span class="fig-loc">/jour</span></figcaption>
-        </figure>
-      </section>
-
-      <!-- ═══ 03 RDV ═══ -->
-      <section id="rdv" class="section" data-screen-label="03 Rendez-vous">
-        <div class="chapter-head">
-          <div class="chapter-num">03</div>
-          <div>
-            <span class="chapter-eyebrow">Chapitre III · Planning</span>
-            <h2>Rendez-vous.</h2>
-            <p class="chapter-intro">
-              Centralise tout votre planning : création, visualisation, confirmation,
-              annulation. Vue calendrier ou vue liste, c'est vous qui choisissez.
-            </p>
-          </div>
-        </div>
-
-        <div class="figures-2">
-          <figure>
-            <div class="window">
-              <div class="window-bar">
-                <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-                <span class="addr">/appointments/list</span>
-              </div>
-              <div class="window-body"><img src="captures/04-appointments-list.png" alt="Liste des RDV" loading="lazy"></div>
-            </div>
-            <figcaption><span class="fig-num">Fig. 3.01</span><span class="fig-text">Vue liste — filtrable.</span><span></span></figcaption>
+        <div class="task">
+          <h3>Voir ce qui ne doit pas attendre</h3>
+          <p>En haut du <b>Tableau de bord</b>, la carte « À traiter aujourd'hui ». L'urgent est en premier. Cliquez sur une ligne pour ouvrir la fiche.</p>
+          <ul class="plain">
+            <li>Pièce en retard ou attendue aujourd'hui</li>
+            <li>Travaux terminés pas encore facturés</li>
+            <li>Devis qui expire ou reste sans réponse</li>
+            <li>Facture échue et impayée</li>
+            <li>Réservation en ligne à confirmer</li>
+          </ul>
+          <figure class="shot">
+            <a data-only="auto" href="captures/03-a-traiter.png"><img src="captures/03-a-traiter.png" alt="Carte « À traiter aujourd'hui »" loading="lazy"></a>
+            <a data-only="velo" href="captures/velo-a-traiter.png"><img src="captures/velo-a-traiter.png" alt="Carte « À traiter aujourd'hui » d'un atelier vélo" loading="lazy"></a>
           </figure>
-          <figure>
-            <div class="window">
-              <div class="window-bar">
-                <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-                <span class="addr">/appointments</span>
-              </div>
-              <div class="window-body"><img src="captures/04-appointments-planning.png" alt="Vue planning" loading="lazy"></div>
-            </div>
-            <figcaption><span class="fig-num">Fig. 3.02</span><span class="fig-text">Vue planning — calendaire.</span><span></span></figcaption>
+          <p class="note"><b>Rien à traiter ?</b> La carte disparaît.</p>
+        </div>
+
+        <div class="task">
+          <h3>Voir sa journée</h3>
+          <p>Menu <b>Vue journée</b> : les rendez-vous du jour et les réparations en cours. Le soir, la carte <b>Récap caisse</b> totalise ce qui a été encaissé, par mode de paiement.</p>
+        </div>
+      </section>
+
+      <!-- 2 ─────────────────────────────────────────────────────── -->
+      <section class="chapter" id="rdv">
+        <h2><span class="n">2</span>Les rendez-vous</h2>
+
+        <div class="task">
+          <h3>Prendre un rendez-vous au téléphone</h3>
+          <ol class="steps">
+            <li><b>Rendez-vous</b> → <span class="btn-name">Nouveau RDV</span>.</li>
+            <li>Cherchez le client, ou créez-le depuis le formulaire.</li>
+            <li>Choisissez <span data-only="auto">le véhicule</span><span data-only="velo">le vélo</span>, la prestation, le jour et l'heure.</li>
+            <li>Enregistrez. Le client reçoit une confirmation par e-mail.</li>
+          </ol>
+          <figure class="shot">
+            <a data-only="auto" href="captures/04-appointments-planning.png"><img src="captures/04-appointments-planning.png" alt="Planning de la semaine" loading="lazy"></a>
+            <a data-only="velo" href="captures/velo-planning.png"><img src="captures/velo-planning.png" alt="Planning de la semaine d'un atelier vélo" loading="lazy"></a>
+          </figure>
+          <p class="note"><b>Sur ordinateur</b>, faites glisser un rendez-vous dans le planning pour le déplacer.</p>
+        </div>
+
+        <div class="task">
+          <h3>Confirmer une réservation en ligne</h3>
+          <p>Le client a réservé seul sur votre page <span data-only="velo">(il a indiqué le type, la marque et parfois le n° de série de son vélo)</span>. Il attend votre accord.</p>
+          <ol class="steps">
+            <li><b>Rendez-vous</b>, onglet <b>À traiter</b>.</li>
+            <li><span class="btn-name">Planifier</span> sur la ligne. Le client est prévenu par e-mail.</li>
+          </ol>
+        </div>
+
+        <div class="task">
+          <h3>Le client n'est pas venu</h3>
+          <p>Une fois l'heure passée, marquez le rendez-vous <span class="btn-name">Non présenté</span>. Aucun message n'est envoyé au client.</p>
+        </div>
+      </section>
+
+      <!-- 3 ─────────────────────────────────────────────────────── -->
+      <section class="chapter" id="arrivee">
+        <h2><span class="n">3</span>Un client arrive</h2>
+
+        <div class="task">
+          <h3>Accueil rapide (sans rendez-vous)</h3>
+          <ol class="steps">
+            <li><b>Tableau de bord</b> → <span class="btn-name">Accueil rapide</span>.</li>
+            <li data-only="auto">Tapez la <b>plaque</b>.</li>
+            <li data-only="velo">Tapez le <b>n° de série</b>, la <b>marque</b> ou le <b>nom du client</b>.</li>
+            <li><span class="btn-name">Créer un ordre de réparation</span>. Client et <span data-only="auto">véhicule</span><span data-only="velo">vélo</span> sont déjà remplis.</li>
+          </ol>
+          <figure class="shot phone-shot">
+            <a data-only="auto" href="captures/03-accueil-rapide.png"><img src="captures/03-accueil-rapide.png" alt="Accueil rapide par la plaque" loading="lazy"></a>
+            <a data-only="velo" href="captures/velo-accueil-rapide.png"><img src="captures/velo-accueil-rapide.png" alt="Accueil rapide d'un vélo" loading="lazy"></a>
           </figure>
         </div>
 
-        <h3><span class="lead-num">3.1</span> Statuts d'un rendez-vous</h3>
-        <div class="status-flow">
-          <span class="status-pill sp-pending">En attente</span>
-          <span class="status-arrow">→</span>
-          <span class="status-pill sp-active">Confirmé</span>
-          <span class="status-arrow">→</span>
-          <span class="status-pill sp-done">Terminé</span>
-        </div>
-        <p>Un rendez-vous peut être <span class="status-pill sp-cancel">Annulé</span> à tout moment. Si le client ne s'est pas présenté sans prévenir, marquez-le <span class="status-pill sp-cancel">Non présenté</span> (possible une fois l'heure passée)&nbsp;: aucun message n'est envoyé, et vous repérez les clients coutumiers du fait.</p>
-        <p>Sur l'agenda semaine (ordinateur), faites glisser un rendez-vous pour le déplacer. Deux rendez-vous sur le même créneau s'affichent côte à côte.</p>
-
-        <h3><span class="lead-num">3.2</span> Créer un rendez-vous manuellement</h3>
-        <div class="steps">
-          <div class="step"><div class="step-mark"><span class="n">I</span><span class="lab">Étape</span></div><div class="step-body"><h4>« + Nouveau rendez-vous »</h4><p>Depuis la vue liste ou le planning.</p></div></div>
-          <div class="step"><div class="step-mark"><span class="n">II</span><span class="lab">Étape</span></div><div class="step-body"><h4>Choisir le client et le véhicule</h4><p>Recherchez un client existant ou créez-en un directement depuis le formulaire.</p></div></div>
-          <div class="step"><div class="step-mark"><span class="n">III</span><span class="lab">Étape</span></div><div class="step-body"><h4>Service, date et heure</h4><p>Sélectionnez la prestation. La durée est calculée automatiquement.</p></div></div>
-          <div class="step"><div class="step-mark"><span class="n">IV</span><span class="lab">Étape</span></div><div class="step-body"><h4>Assigner un mécanicien (optionnel)</h4><p>Le RDV apparaîtra dans son planning.</p></div></div>
-          <div class="step"><div class="step-mark"><span class="n">V</span><span class="lab">Étape</span></div><div class="step-body"><h4>Enregistrer</h4><p>Le client reçoit un email de confirmation automatique.</p></div></div>
+        <div class="task">
+          <h3>Nouveau client, <span data-only="auto">nouveau véhicule</span><span data-only="velo">nouveau vélo</span></h3>
+          <ol class="steps">
+            <li><b>Clients</b> → <span class="btn-name">Nouveau client</span> : nom, téléphone, e-mail.</li>
+            <li data-only="auto">Sur sa fiche, ajoutez un véhicule : <b>plaque</b>, marque, modèle, kilométrage. Les dates de contrôle technique et de révision servent aux rappels.</li>
+            <li data-only="velo">Sur sa fiche, ajoutez un vélo : <b>type</b> (route, VTT, ville, électrique, cargo), marque, modèle, <b>n° de série</b>. Il faut au moins la marque ou le n° de série.</li>
+          </ol>
+          <figure class="shot">
+            <a data-only="auto" href="captures/06-vehicle-form.png"><img src="captures/06-vehicle-form.png" alt="Fiche de création d'un véhicule" loading="lazy"></a>
+            <a data-only="velo" href="captures/velo-formulaire.png"><img src="captures/velo-formulaire.png" alt="Fiche de création d'un vélo" loading="lazy"></a>
+          </figure>
+          <p class="note" data-only="auto"><b>Une société ?</b> Dépliez « Client professionnel » : raison sociale, SIREN, n° de TVA. Ils s'impriment sur ses factures.</p>
+          <p class="note" data-only="velo"><b>Une flotte d'entreprise ?</b> Dépliez « Client professionnel » : raison sociale, SIREN, n° de TVA. Ils s'impriment sur ses factures.</p>
         </div>
 
-        <figure>
-          <div class="window">
-            <div class="window-bar">
-              <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-              <span class="addr">/appointments/new</span>
-            </div>
-            <div class="window-body"><img src="captures/04-appointments-form.png" alt="Formulaire RDV" loading="lazy"></div>
-          </div>
-          <figcaption><span class="fig-num">Fig. 3.03</span><span class="fig-text">Formulaire de création de RDV.</span><span class="fig-loc">/appointments/new</span></figcaption>
-        </figure>
-
-        <h3><span class="lead-num">3.3</span> Confirmer, modifier, annuler</h3>
-        <p>Ouvrez la fiche d'un RDV et utilisez les actions :</p>
-        <ul>
-          <li><strong>Confirmer</strong> — passe en <span class="status-pill sp-active">Confirmé</span>, email envoyé au client.</li>
-          <li><strong>Annuler</strong> — saisissez une raison optionnelle, email d'annulation envoyé.</li>
-          <li><strong>Modifier</strong> — date, heure, service, mécanicien.</li>
-          <li><strong>Créer un OR</strong> — génère un ordre de réparation pré-rempli.</li>
-          <li><strong>Faire un PV d'entrée</strong> — état du véhicule à son arrivée (rendez-vous confirmé ou en cours).</li>
-        </ul>
-
-        <figure>
-          <div class="window">
-            <div class="window-bar">
-              <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-              <span class="addr">/appointments/:id</span>
-            </div>
-            <div class="window-body"><img src="captures/04-appointments-detail.png" alt="Fiche RDV" loading="lazy"></div>
-          </div>
-          <figcaption><span class="fig-num">Fig. 3.04</span><span class="fig-text">Fiche rendez-vous — actions disponibles.</span><span></span></figcaption>
-        </figure>
-
-        <h3><span class="lead-num">3.4</span> Réservation en ligne par le client</h3>
-        <p>Vos clients réservent depuis votre page publique, 24h/24. Le client confirme sa réservation avec un code reçu par e-mail, puis le RDV apparaît en <span class="status-pill sp-pending">En attente</span> dans votre planning.</p>
-        <p>Le client peut annuler depuis son espace jusqu'à 24 h avant le rendez-vous. Il ne peut plus annuler un rendez-vous en cours.</p>
-
-        <div class="callout tip">
-          <div class="callout-mark">✦</div>
-          <div class="callout-body">
-            <strong>Lien de réservation</strong>
-            <p>Retrouvez votre URL publique dans le tableau de bord. Partagez-la sur votre site, Google My Business, ou imprimez le QR code à afficher au comptoir.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- ═══ 04 CLIENTS ═══ -->
-      <section id="clients" class="section" data-screen-label="04 Clients">
-        <div class="chapter-head">
-          <div class="chapter-num">04</div>
-          <div>
-            <span class="chapter-eyebrow">Chapitre IV · Annuaire</span>
-            <h2>Clients.</h2>
-            <p class="chapter-intro">
-              Annuaire complet, recherche en temps réel, historique de chaque contact.
-              Tout en un écran.
-            </p>
-          </div>
-        </div>
-
-        <figure>
-          <div class="window">
-            <div class="window-bar">
-              <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-              <span class="addr">/clients</span>
-            </div>
-            <div class="window-body"><img src="captures/05-clients-list.png" alt="Liste des clients" loading="lazy"></div>
-          </div>
-          <figcaption><span class="fig-num">Fig. 4.01</span><span class="fig-text">Liste des clients — recherche par nom, email ou téléphone.</span><span class="fig-loc">/clients</span></figcaption>
-        </figure>
-
-        <h3><span class="lead-num">4.1</span> Créer un client</h3>
-        <div class="steps">
-          <div class="step"><div class="step-mark"><span class="n">I</span><span class="lab">Étape</span></div><div class="step-body"><h4>« + Nouveau client »</h4><p>Depuis la liste des clients.</p></div></div>
-          <div class="step"><div class="step-mark"><span class="n">II</span><span class="lab">Étape</span></div><div class="step-body"><h4>Remplir le formulaire</h4><p>Prénom, nom, email, téléphone (obligatoires). Adresse et notes restent optionnelles. Pour une société, dépliez <strong>« Client professionnel »</strong>&nbsp;: raison sociale, SIREN et n° de TVA, qui s'impriment sur ses factures.</p></div></div>
-          <div class="step"><div class="step-mark"><span class="n">III</span><span class="lab">Étape</span></div><div class="step-body"><h4>Enregistrer</h4><p>Le client est créé et vous êtes redirigé vers sa fiche.</p></div></div>
-        </div>
-
-        <h3><span class="lead-num">4.2</span> Fiche client</h3>
-        <p>Tout ce qui concerne le client, en un coup d'œil :</p>
-        <ul>
-          <li><strong>Coordonnées</strong> — email, téléphone, adresse.</li>
-          <li><strong>Véhicules</strong> — liste de tous ses véhicules.</li>
-          <li><strong>Rendez-vous</strong> — passés et à venir.</li>
-          <li><strong>Devis</strong> — en cours et archivés.</li>
-          <li><strong>Factures</strong> — avec statut de paiement.</li>
-          <li><strong>Ordres de réparation</strong> — historique des interventions.</li>
-          <li><strong>Notes internes</strong> — visibles uniquement par le garage.</li>
-        </ul>
-
-        <figure>
-          <div class="window">
-            <div class="window-bar">
-              <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-              <span class="addr">/clients/:id</span>
-            </div>
-            <div class="window-body"><img src="captures/05-client-detail.png" alt="Fiche client" loading="lazy"></div>
-          </div>
-          <figcaption><span class="fig-num">Fig. 4.02</span><span class="fig-text">Fiche client — historique complet.</span><span></span></figcaption>
-        </figure>
-
-        <h3><span class="lead-num">4.3</span> Client professionnel</h3>
-        <p>Depuis septembre 2027, les factures entre professionnels doivent porter le SIREN et le n° de TVA du client. Renseignez-les une fois sur sa fiche, ils sont repris sur chaque facture.</p>
-        <figure>
-          <div class="window">
-            <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/clients/new</span></div>
-            <div class="window-body"><img src="captures/05-client-pro.png" alt="Bloc client professionnel" loading="lazy"></div>
-          </div>
-          <figcaption><span class="fig-num">Fig. 4.03</span><span class="fig-text">Bloc « Client professionnel (société) ».</span><span class="fig-loc">/clients/new</span></figcaption>
-        </figure>
-
-        <h3><span class="lead-num">4.4</span> Désinscription des e-mails (RGPD)</h3>
-        <p>Chaque fiche dispose d'une case <strong>« Ne plus recevoir d'e-mails »</strong>. Le client peut aussi se désinscrire lui-même par le lien en bas des e-mails de relance. Il continue de recevoir ce qui le concerne directement (confirmation de rendez-vous, facture, véhicule prêt).</p>
-        <p>Une fiche client appartient à votre atelier seul&nbsp;: si la même personne est cliente d'un autre atelier, chacun a sa propre fiche, et vos notes internes ne sont jamais visibles ailleurs.</p>
-
-        <div class="callout warn">
-          <div class="callout-mark">!</div>
-          <div class="callout-body">
-            <strong>Suppression définitive</strong>
-            <p>L'effacement d'un client est irréversible&nbsp;: ses données personnelles sont anonymisées, ses devis, OR et factures sont conservés (obligation comptable). Pour simplement le retirer de vos listes, préférez <strong>Archiver</strong>.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- ═══ 05 VEHICULES ═══ -->
-      <section id="vehicules" class="section" data-screen-label="05 Véhicules">
-        <div class="chapter-head">
-          <div class="chapter-num">05</div>
-          <div>
-            <span class="chapter-eyebrow">Chapitre V · Parc</span>
-            <h2>Véhicules.</h2>
-            <p class="chapter-intro">
-              Un client, un ou plusieurs véhicules. Chaque fiche centralise l'historique
-              et les dates qui comptent : CT, prochaine révision.
-            </p>
-          </div>
-        </div>
-
-        <h3><span class="lead-num">5.1</span> Ajouter un véhicule</h3>
-        <p>Depuis la fiche client → section <strong>Véhicules</strong> → <strong>+ Ajouter un véhicule</strong>. Renseignez :</p>
-        <ul>
-          <li><strong>Immatriculation</strong> — format français ou international.</li>
-          <li><strong>Marque, modèle, année</strong>.</li>
-          <li><strong>Type de carburant</strong> — essence, diesel, électrique, hybride, GPL, E85.</li>
-          <li><strong>Kilométrage actuel</strong>.</li>
-          <li><strong>VIN / n° de châssis</strong> (optionnel).</li>
-          <li><strong>Date du prochain contrôle technique</strong>.</li>
-          <li><strong>Date de la prochaine révision</strong>.</li>
-        </ul>
-
-        <h3><span class="lead-num">5.2</span> Fiche véhicule &amp; timeline</h3>
-        <figure>
-          <div class="window">
-            <div class="window-bar">
-              <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-              <span class="addr">/vehicles/:id</span>
-            </div>
-            <div class="window-body"><img src="captures/06-vehicle-detail.png" alt="Fiche véhicule" loading="lazy"></div>
-          </div>
-          <figcaption><span class="fig-num">Fig. 5.01</span><span class="fig-text">Fiche véhicule — timeline chronologique des interventions.</span><span></span></figcaption>
-        </figure>
-
-        <p>La timeline regroupe :</p>
-        <ul>
-          <li>Tous les ordres de réparation (avec statut).</li>
-          <li>Tous les rendez-vous passés et à venir.</li>
-          <li>Toutes les factures associées.</li>
-        </ul>
-
-        <div class="callout tip">
-          <div class="callout-mark">✦</div>
-          <div class="callout-body">
-            <strong>Rappel entretien</strong>
-            <p>Si la date de prochaine révision est renseignée, un email de rappel est envoyé automatiquement au client selon le délai configuré dans <strong>Paramètres → Automatisations</strong>.</p>
-          </div>
-        </div>
-
-        <h3><span class="lead-num">5.3</span> Carnet de santé du véhicule</h3>
-        <p>Sur la fiche véhicule, le <strong>carnet de santé</strong> suit d'une visite à l'autre ce que vos inspections ont relevé&nbsp;:</p>
-        <ul>
-          <li><strong>Points à suivre</strong> — chaque point relevé orange ou rouge reste affiché, avec la date depuis laquelle il est signalé, jusqu'à ce qu'une inspection le revoie vert ou que vous cliquiez <strong>Traité</strong>.</li>
-          <li><strong>Kilométrage</strong> — les relevés des OR et des PV de réception, avec le kilométrage annuel estimé. Un relevé inférieur au précédent est signalé (erreur de saisie ou compteur changé).</li>
-        </ul>
-        <p>Le client voit lui aussi les points à suivre dans son espace, une fois le rapport d'inspection envoyé.</p>
-        <figure>
-          <div class="window">
-            <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/vehicles/:id</span></div>
-            <div class="window-body"><img src="captures/06-vehicle-health.png" alt="Carnet de santé" loading="lazy"></div>
-          </div>
-          <figcaption><span class="fig-num">Fig. 5.02</span><span class="fig-text">Carnet de santé — points à suivre et kilométrage.</span><span class="fig-loc">/vehicles/:id</span></figcaption>
-        </figure>
-
-        <h3><span class="lead-num">5.4</span> PV de réception — checklist adaptée au véhicule</h3>
-        <p>À l'entrée comme à la sortie, le <strong>PV de réception</strong> propose une checklist en mode flashcard : validez <strong>« Tout OK »</strong> puis ne signalez que les exceptions (photo possible). La liste de points s'adapte au type de véhicule.</p>
-        <div class="figures-2">
-          <figure>
-            <div class="window"><div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/vehicles/:id/reception</span></div>
-              <div class="window-body"><img src="captures/06-reception-auto.png" alt="Réception AUTO" loading="lazy"></div></div>
-            <figcaption><span class="fig-num">Fig. 5.03</span><span class="fig-text">Checklist AUTO.</span><span></span></figcaption>
+        <div class="task">
+          <h3>Faire le PV de réception</h3>
+          <p>L'état <span data-only="auto">du véhicule</span><span data-only="velo">du vélo</span> à son arrivée, pour éviter les litiges.</p>
+          <ol class="steps">
+            <li>Sur le rendez-vous ou la réparation, <span class="btn-name">Faire un PV d'entrée</span>.</li>
+            <li><span data-only="auto">Kilométrage et carburant, puis les</span><span data-only="velo">Les</span> points un par un : « Tout OK », ou signalez ce qui ne va pas, avec une photo.</li>
+            <li>Validez. Faites de même à la sortie.</li>
+          </ol>
+          <figure class="shot">
+            <a data-only="auto" href="captures/06-reception-auto.png"><img src="captures/06-reception-auto.png" alt="PV de réception d'une voiture" loading="lazy"></a>
+            <a data-only="velo" href="captures/velo-reception.png"><img src="captures/velo-reception.png" alt="PV de réception d'un vélo" loading="lazy"></a>
           </figure>
         </div>
       </section>
 
-      <!-- ═══ 06 DEVIS ═══ -->
-      <section id="devis" class="section" data-screen-label="06 Devis">
-        <div class="chapter-head">
-          <div class="chapter-num">06</div>
-          <div>
-            <span class="chapter-eyebrow">Chapitre VI · Documents</span>
-            <h2>Devis.</h2>
-            <p class="chapter-intro">
-              Créez des devis professionnels en PDF, envoyez-les par email, laissez vos
-              clients les accepter en ligne. Le tout signé, daté, archivé.
-            </p>
-          </div>
-        </div>
+      <!-- 4 ─────────────────────────────────────────────────────── -->
+      <section class="chapter" id="atelier">
+        <h2><span class="n">4</span>À l'atelier</h2>
+        <p class="intro">L'<b>ordre de réparation</b> (OR) suit le travail, de l'arrivée à la facture.</p>
 
-        <h3><span class="lead-num">6.1</span> Statuts d'un devis</h3>
-        <div class="status-flow">
-          <span class="status-pill sp-draft">Brouillon</span>
-          <span class="status-arrow">→</span>
-          <span class="status-pill sp-pending">Envoyé</span>
-          <span class="status-arrow">→</span>
-          <span class="status-pill sp-done">Accepté</span>
-        </div>
-        <p>Un devis envoyé peut aussi être <span class="status-pill sp-cancel">Refusé</span>, <span class="status-pill sp-cancel">Expiré</span> ou <span class="status-pill sp-cancel">Annulé</span>. Il n'est modifiable qu'en <span class="status-pill sp-draft">Brouillon</span>.</p>
-
-        <h3><span class="lead-num">6.2</span> Créer un devis</h3>
-        <div class="steps">
-          <div class="step"><div class="step-mark"><span class="n">I</span><span class="lab">Étape</span></div><div class="step-body"><h4>Devis → + Nouveau devis</h4><p>Sélectionnez le client et le véhicule concerné.</p></div></div>
-          <div class="step"><div class="step-mark"><span class="n">II</span><span class="lab">Étape</span></div><div class="step-body"><h4>Ajouter des lignes</h4><p><strong>Main-d'œuvre</strong> : description, heures, taux horaire. <strong>Pièce</strong> : désignation, référence, quantité, prix unitaire.</p></div></div>
-          <div class="step"><div class="step-mark"><span class="n">III</span><span class="lab">Étape</span></div><div class="step-body"><h4>Vérifier les totaux</h4><p>HT, TVA et TTC sont calculés automatiquement.</p></div></div>
-          <div class="step"><div class="step-mark"><span class="n">IV</span><span class="lab">Étape</span></div><div class="step-body"><h4>Enregistrer ou envoyer</h4><p>Sauvegardez en brouillon ou cliquez sur <strong>Envoyer par email</strong> pour transmettre le PDF.</p></div></div>
-        </div>
-
-        <div class="figures-2">
-          <figure>
-            <div class="window">
-              <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/devis/nouveau</span></div>
-              <div class="window-body"><img src="captures/08-quote-form.png" alt="Formulaire devis" loading="lazy"></div>
-            </div>
-            <figcaption><span class="fig-num">Fig. 6.01</span><span class="fig-text">Formulaire de création d'un devis.</span><span></span></figcaption>
-          </figure>
-          <figure>
-            <div class="window">
-              <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/devis/D-2026-0042.pdf</span></div>
-              <div class="window-body"><img src="captures/08-quote-pdf.png" alt="PDF devis" loading="lazy"></div>
-            </div>
-            <figcaption><span class="fig-num">Fig. 6.02</span><span class="fig-text">PDF généré — prêt à envoyer.</span><span></span></figcaption>
+        <div class="task">
+          <h3>Ouvrir un ordre de réparation</h3>
+          <p>Trois façons : depuis un rendez-vous (<span class="btn-name">Créer un OR</span>), depuis un devis accepté (<span class="btn-name">Générer l'OR</span>), ou <b>Ordres de réparation</b> → <span class="btn-name">Nouvel OR</span>.</p>
+          <ol class="steps">
+            <li>Ajoutez les lignes : main-d'œuvre et pièces.</li>
+            <li><span class="btn-name">Démarrer les travaux</span> quand <span data-only="auto">le véhicule</span><span data-only="velo">le vélo</span> est à l'atelier.</li>
+          </ol>
+          <figure class="shot">
+            <a data-only="auto" href="captures/07-or-detail.png"><img src="captures/07-or-detail.png" alt="Ordre de réparation" loading="lazy"></a>
+            <a data-only="velo" href="captures/velo-or-detail.png"><img src="captures/velo-or-detail.png" alt="Ordre de réparation d'un vélo" loading="lazy"></a>
           </figure>
         </div>
 
-        <h3><span class="lead-num">6.3</span> Actions sur un devis</h3>
-        <ul>
-          <li><strong>Envoyer par email</strong> — PDF généré et transmis, statut Envoyé.</li>
-          <li><strong>Télécharger PDF</strong> — export immédiat sans envoi.</li>
-          <li><strong>Dupliquer</strong> — crée un nouveau devis identique en brouillon.</li>
-          <li><strong>Réviser</strong> — sur un devis envoyé, refusé ou expiré&nbsp;: crée un nouveau brouillon aux mêmes lignes, avec son propre numéro. L'ancien est annulé (le client ne peut plus l'accepter) et les deux fiches se renvoient l'une à l'autre.</li>
-          <li><strong>Créer un OR</strong> — après acceptation, génère un OR pré-rempli.</li>
-          <li><strong>Créer une facture</strong> — facturation directe sans passer par un OR.</li>
-        </ul>
-
-        <h3><span class="lead-num">6.4</span> Acceptation en ligne</h3>
-        <p>Depuis l'e-mail reçu ou son espace, le client consulte le PDF et clique sur <strong>Accepter</strong> ou <strong>Refuser</strong>. Seul un devis envoyé peut être accepté. L'IP, le user-agent et l'horodatage sont capturés automatiquement pour valeur légale.</p>
-
-        <figure>
-          <div class="window">
-            <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/devis</span></div>
-            <div class="window-body"><img src="captures/08-quotes-list.png" alt="Liste devis" loading="lazy"></div>
-          </div>
-          <figcaption><span class="fig-num">Fig. 6.03</span><span class="fig-text">Liste des devis — filtrables par statut.</span><span></span></figcaption>
-        </figure>
-
-        <h3><span class="lead-num">6.5</span> Fiche devis &amp; signature électronique</h3>
-        <p>La fiche détaille les lignes et totaux. À l'acceptation, la <strong>signature électronique</strong> du client est capturée (avec date, IP et user-agent) pour valeur probante.</p>
-        <figure>
-          <div class="window">
-            <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/quotes/:id</span></div>
-            <div class="window-body"><img src="captures/08-quote-detail.png" alt="Fiche devis avec signature" loading="lazy"></div>
-          </div>
-          <figcaption><span class="fig-num">Fig. 6.04</span><span class="fig-text">Fiche devis — signature électronique à l'acceptation.</span><span class="fig-loc">/quotes/:id</span></figcaption>
-        </figure>
-      </section>
-
-      <!-- ═══ 07 OR ═══ -->
-      <section id="or" class="section" data-screen-label="07 Ordres de réparation">
-        <div class="chapter-head">
-          <div class="chapter-num">07</div>
-          <div>
-            <span class="chapter-eyebrow">Chapitre VII · Interventions</span>
-            <h2>Ordres de réparation.</h2>
-            <p class="chapter-intro">
-              L'OR documente une intervention de A à Z. Créé depuis un RDV, un devis
-              accepté ou manuellement. Le carnet d'atelier de chaque voiture.
-            </p>
-          </div>
+        <div class="task">
+          <h3>Attendre une pièce</h3>
+          <ol class="steps">
+            <li>Passez l'OR en <span class="btn-name">Attente pièces</span>.</li>
+            <li>Notez la pièce, le fournisseur et la date prévue.</li>
+          </ol>
+          <p class="note"><b>Date dépassée ?</b> Elle s'affiche en rouge et remonte dans « À traiter aujourd'hui ». Le client voit seulement la date prévue.</p>
         </div>
 
-        <h3><span class="lead-num">7.1</span> Statuts d'un OR</h3>
-        <div class="status-flow">
-          <span class="status-pill sp-draft">Brouillon</span>
-          <span class="status-arrow">→</span>
-          <span class="status-pill sp-active">En cours</span>
-          <span class="status-arrow">→</span>
-          <span class="status-pill sp-done">Terminé</span>
-          <span class="status-arrow">→</span>
-          <span class="status-pill sp-done">Facturé</span>
-        </div>
-        <p>En cours de travaux, un OR peut passer en <span class="status-pill sp-pending">Pièces attendues</span>, ou être <span class="status-pill sp-cancel">Annulé</span>.</p>
-
-        <h3><span class="lead-num">7.2</span> Créer un OR — trois entrées possibles</h3>
-        <ul>
-          <li><strong>Depuis un rendez-vous</strong> — fiche RDV → <strong>Créer un OR</strong> (client, véhicule et service pré-remplis).</li>
-          <li><strong>Depuis un devis accepté</strong> — fiche devis → <strong>Créer un OR</strong> (lignes reprises automatiquement).</li>
-          <li><strong>Manuellement</strong> — Ordres de réparation → <strong>+ Nouvel OR</strong>.</li>
-        </ul>
-
-        <div class="figures-2">
-          <figure>
-            <div class="window">
-              <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/or/nouveau</span></div>
-              <div class="window-body"><img src="captures/07-or-form.png" alt="Formulaire OR" loading="lazy"></div>
-            </div>
-            <figcaption><span class="fig-num">Fig. 7.01</span><span class="fig-text">Formulaire de création d'un OR.</span><span></span></figcaption>
-          </figure>
-          <figure>
-            <div class="window">
-              <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/or/OR-2026-0042</span></div>
-              <div class="window-body"><img src="captures/07-or-detail.png" alt="Détail OR" loading="lazy"></div>
-            </div>
-            <figcaption><span class="fig-num">Fig. 7.02</span><span class="fig-text">Fiche OR — suivi en temps réel.</span><span></span></figcaption>
+        <div class="task">
+          <h3>Faire l'inspection sur téléphone</h3>
+          <ol class="steps">
+            <li>Sur l'OR, <span class="btn-name">Rapport d'inspection</span>.</li>
+            <li>Pour chaque point : <b>vert</b> (bon), <b>orange</b> (à surveiller), <b>rouge</b> (à réparer). Photo si besoin.</li>
+            <li><span class="btn-name">Envoyer au client</span> : il reçoit le rapport en PDF.</li>
+            <li>Des points rouges ? <span class="btn-name">Devis en un clic</span> prépare le devis.</li>
+          </ol>
+          <p data-only="velo">Les points vélo sont proposés d'office : pneus, roues, freins, chaîne, cassette, dérailleurs, câbles, cadre, direction, pédalier, éclairage. Batterie et moteur en plus pour un VAE.</p>
+          <figure class="shot">
+            <a data-only="auto" href="captures/07-or-flashcard.png"><img src="captures/07-or-flashcard.png" alt="Inspection point par point" loading="lazy"></a>
+            <a data-only="velo" href="captures/velo-inspection.png"><img src="captures/velo-inspection.png" alt="Inspection d'un VAE" loading="lazy"></a>
           </figure>
         </div>
 
-        <h3><span class="lead-num">7.3</span> Pièce attendue</h3>
-        <p>Sur un OR en <strong>Pièces attendues</strong>, notez la pièce, le fournisseur et la date de livraison prévue. Une date dépassée s'affiche en rouge et remonte dans « À traiter aujourd'hui ». Le client voit la date prévue dans son suivi, sans la référence ni le fournisseur.</p>
-
-        <h3><span class="lead-num">7.4</span> Appliquer un template de prestation</h3>
-        <p>Dans le formulaire OR, utilisez le menu <strong>« Appliquer un template »</strong> pour pré-remplir les lignes avec un ensemble de prestations prédéfinies (configurable dans Paramètres → Templates OR).</p>
-
-        <h3><span class="lead-num">7.5</span> Rapport d'inspection</h3>
-        <p>Depuis la fiche OR, le <strong>Rapport d'inspection</strong> documente l'état du véhicule point par point. Idéal pour proposer des interventions complémentaires en toute transparence.</p>
-        <div class="figures-2">
-          <figure>
-            <div class="window">
-              <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/or/OR-2026-0042/inspection</span></div>
-              <div class="window-body"><img src="captures/07-or-inspection.png" alt="Rapport inspection" loading="lazy"></div>
-            </div>
-            <figcaption><span class="fig-num">Fig. 7.03</span><span class="fig-text">Rapport d'inspection — vue liste.</span><span></span></figcaption>
-          </figure>
-          <figure>
-            <div class="window">
-              <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/inspection?flashcard</span></div>
-              <div class="window-body"><img src="captures/07-or-flashcard.png" alt="Mode flashcard" loading="lazy"></div>
-            </div>
-            <figcaption><span class="fig-num">Fig. 7.04</span><span class="fig-text">Mode flashcard — plein écran.</span><span></span></figcaption>
-          </figure>
-        </div>
-        <ul>
-          <li>Validez chaque point — <strong style="color: var(--success)">Vert</strong> (OK), <strong style="color: var(--warn)">Orange</strong> (à surveiller), <strong style="color: var(--danger)">Rouge</strong> (à réparer).</li>
-          <li>Ajoutez une photo directement depuis l'appareil photo.</li>
-          <li>Envoyez le rapport au client&nbsp;: il le reçoit en PDF par e-mail et le retrouve dans son espace.</li>
-          <li>Depuis le rapport, générez un devis pour les points à réparer.</li>
-          <li>Les points orange et rouge alimentent le <a href="#vehicules">carnet de santé</a> du véhicule.</li>
-        </ul>
-
-        <h3><span class="lead-num">7.6</span> Clôturer, générer le PDF &amp; facturer</h3>
-        <ul>
-          <li><strong>Clôturer</strong> — saisissez le kilométrage de sortie et la prochaine révision, et cochez l'envoi de l'e-mail « Véhicule prêt » au client.</li>
-          <li><strong>Télécharger PDF</strong> — document professionnel avec logo et lignes.</li>
-          <li><strong>Créer une facture</strong> — disponible quand l'OR est en <span class="status-pill sp-done">Terminé</span>.</li>
-          <li><strong>Dupliquer</strong> — crée un nouvel OR brouillon avec les mêmes lignes.</li>
-        </ul>
-        <figure>
-          <div class="window">
-            <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/or/OR-2026-0042.pdf</span></div>
-            <div class="window-body"><img src="captures/07-or-pdf.png" alt="PDF OR" loading="lazy"></div>
-          </div>
-          <figcaption><span class="fig-num">Fig. 7.05</span><span class="fig-text">OR en PDF — document professionnel avec logo.</span><span></span></figcaption>
-        </figure>
-      </section>
-
-      <!-- ═══ 08 FACTURATION ═══ -->
-      <section id="facturation" class="section" data-screen-label="08 Facturation">
-        <div class="chapter-head">
-          <div class="chapter-num">08</div>
-          <div>
-            <span class="chapter-eyebrow">Chapitre VIII · Conformité</span>
-            <h2>Facturation.</h2>
-            <p class="chapter-intro">
-              Factures conformes à la législation française, prêtes pour la facture électronique de 2027.
-            </p>
-          </div>
-        </div>
-
-        <h3><span class="lead-num">8.1</span> Statuts d'une facture</h3>
-        <div class="status-flow">
-          <span class="status-pill sp-draft">Brouillon</span>
-          <span class="status-arrow">→</span>
-          <span class="status-pill sp-pending">Émise</span>
-          <span class="status-arrow">→</span>
-          <span class="status-pill sp-active">Acompte</span>
-          <span class="status-arrow">→</span>
-          <span class="status-pill sp-done">Payée</span>
-        </div>
-
-        <h3><span class="lead-num">8.2</span> Créer une facture</h3>
-        <p>Depuis un OR terminé ou un devis accepté, cliquez sur <strong>Créer une facture</strong>. Les lignes sont reprises automatiquement. Choisissez la <strong>nature de l'opération</strong> (biens, services ou les deux), vérifiez puis cliquez sur <strong>Émettre</strong> pour lui attribuer un numéro définitif.</p>
-        <p>Pour émettre, le SIRET et le médiateur de la consommation doivent être renseignés dans <strong>Paramètres → Informations</strong>&nbsp;: ce sont des mentions obligatoires.</p>
-        <div class="figures-2">
-          <figure>
-            <div class="window">
-              <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/factures</span></div>
-              <div class="window-body"><img src="captures/08-invoice-list.png" alt="Liste factures" loading="lazy"></div>
-            </div>
-            <figcaption><span class="fig-num">Fig. 8.01</span><span class="fig-text">Liste des factures avec statuts.</span><span></span></figcaption>
-          </figure>
-          <figure>
-            <div class="window">
-              <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/factures/FACT-2026-0019.pdf</span></div>
-              <div class="window-body"><img src="captures/08-invoice-pdf.png" alt="PDF facture" loading="lazy"></div>
-            </div>
-            <figcaption><span class="fig-num">Fig. 8.02</span><span class="fig-text">Facture PDF — numérotée FA-AAAAMM-NNNN.</span><span></span></figcaption>
-          </figure>
-        </div>
-
-        <h3><span class="lead-num">8.3</span> Enregistrer un paiement</h3>
-        <div class="steps">
-          <div class="step"><div class="step-mark"><span class="n">I</span><span class="lab">Étape</span></div><div class="step-body"><h4>Ouvrir la facture</h4><p>Statut : <span class="status-pill sp-pending">Émise</span> ou <span class="status-pill sp-active">Acompte</span>.</p></div></div>
-          <div class="step"><div class="step-mark"><span class="n">II</span><span class="lab">Étape</span></div><div class="step-body"><h4>« Marquer comme payée »</h4><p>Ou <strong>« Enregistrer un acompte »</strong> pour un paiement partiel.</p></div></div>
-          <div class="step"><div class="step-mark"><span class="n">III</span><span class="lab">Étape</span></div><div class="step-body"><h4>Montant, moyen et date d'encaissement</h4><p>Espèces, CB, virement, chèque. Indiquez la date réelle si le chèque ou le virement est arrivé un autre jour. Chaque règlement est gardé dans l'échéancier de la facture, et le solde restant dû est calculé automatiquement.</p></div></div>
-        </div>
-
-        <div class="callout info">
-          <div class="callout-mark">i</div>
-          <div class="callout-body">
-            <strong>Numérotation</strong>
-            <p>Le numéro est attribué à l'émission, au format <strong>FA-202611-0001</strong> (avoirs&nbsp;: <strong>AV-…</strong>). La séquence est continue, propre à votre atelier, et conforme à la réglementation française.</p>
-          </div>
-        </div>
-
-        <h3><span class="lead-num">8.4</span> Relances d'impayés</h3>
-        <p>Une facture échue non réglée est relancée automatiquement par e-mail à J+3, J+7, J+14 et J+30 (chaque palier se règle dans <strong>Paramètres → Automatisations</strong>). Elle apparaît aussi dans « À traiter aujourd'hui ».</p>
-
-        <h3><span class="lead-num">8.5</span> Encaisser : paiement, acompte, solde, avoir</h3>
-        <p>Depuis la fiche facture, des actions dédiées : <strong>Marquer payée</strong> (enregistre le reste à payer comme un règlement daté), <strong>Enregistrer un acompte</strong>, <strong>Solder</strong> le restant, ou émettre un <strong>Avoir</strong>. Une facture émise ne se modifie pas&nbsp;: pour la corriger, faites un avoir. Chaque règlement alimente le récap caisse et l'export comptable (FEC) à sa date réelle.</p>
-        <div class="figures-2">
-          <figure>
-            <div class="window"><div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/invoices/:id</span></div>
-              <div class="window-body"><img src="captures/08-invoice-detail.png" alt="Fiche facture" loading="lazy"></div></div>
-            <figcaption><span class="fig-num">Fig. 8.03</span><span class="fig-text">Fiche facture &amp; actions.</span><span class="fig-loc">/invoices/:id</span></figcaption>
-          </figure>
-          <figure>
-            <div class="window"><div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/invoices/:id</span></div>
-              <div class="window-body"><img src="captures/08-invoice-actions.png" alt="Modales paiement / acompte / solde / avoir" loading="lazy"></div></div>
-            <figcaption><span class="fig-num">Fig. 8.04</span><span class="fig-text">Payer · Acompte · Solder · Avoir.</span><span></span></figcaption>
-          </figure>
-        </div>
-
-        <h3><span class="lead-num">8.6</span> Facture électronique (Factur-X)</h3>
-        <p>Chaque facture et chaque avoir émis est un <strong>PDF Factur-X</strong>&nbsp;: un PDF lisible par votre client, qui contient aussi les données de la facture au format attendu par les logiciels comptables et les plateformes de la réforme 2027. Vous n'avez rien à faire de plus.</p>
-        <ul>
-          <li><strong>Client professionnel</strong> — son SIREN et son n° de TVA sont repris depuis sa fiche.</li>
-          <li><strong>TVA sur les débits</strong> — si vous avez opté pour ce régime, cochez-le dans <strong>Paramètres → Informations → Mentions légales</strong>, la mention s'imprime sur vos factures.</li>
-          <li><strong>Franchise en base de TVA</strong> — cochez-la au même endroit&nbsp;: la TVA disparaît des PDF et la mention « TVA non applicable, art. 293 B du CGI » est ajoutée.</li>
-        </ul>
-        <div class="callout info">
-          <div class="callout-mark">i</div>
-          <div class="callout-body">
-            <strong>N° de TVA intracommunautaire</strong>
-            <p>Si vous facturez la TVA, renseignez votre n° de TVA dans les Paramètres&nbsp;: sans lui, la facture reste un PDF simple, car son fichier Factur-X serait refusé.</p>
-          </div>
-        </div>
-        <p>La <strong>transmission</strong> des factures par une plateforme agréée, obligatoire pour les PME à partir de septembre 2027, n'est pas encore faite par l'application&nbsp;: le fichier produit est celui qu'une plateforme attend.</p>
-      </section>
-
-      <!-- ═══ 09 PORTAIL ═══ -->
-      <section id="portail" class="section" data-screen-label="09 Portail client">
-        <div class="chapter-head">
-          <div class="chapter-num">09</div>
-          <div>
-            <span class="chapter-eyebrow">Chapitre IX · Côté client</span>
-            <h2>Portail client.</h2>
-            <p class="chapter-intro">
-              Un espace self-service, accessible par <strong>lien magique</strong>,
-              sans création de compte ni mot de passe.
-            </p>
-          </div>
-        </div>
-
-        <figure>
-          <div class="window">
-            <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/portail</span></div>
-            <div class="window-body"><img src="captures/09-portal-home.png" alt="Portail client" loading="lazy"></div>
-          </div>
-          <figcaption><span class="fig-num">Fig. 9.01</span><span class="fig-text">Portail client — tableau de bord du client.</span><span></span></figcaption>
-        </figure>
-
-        <h3><span class="lead-num">9.1</span> Ce que peut faire le client</h3>
-        <ul>
-          <li>Consulter ses rendez-vous passés et à venir, et annuler jusqu'à 24 h avant.</li>
-          <li>Suivre l'avancement de ses réparations, avec la date prévue d'une pièce attendue.</li>
-          <li>Consulter et télécharger ses devis, factures, avoirs, rapports d'inspection et PV de réception.</li>
-          <li>Accepter ou refuser un devis en ligne.</li>
-          <li>Voir, sur la carte de chaque véhicule, les points à suivre relevés lors de vos inspections.</li>
-          <li>Envoyer un message au garage.</li>
-          <li>Gérer ses véhicules et ses coordonnées.</li>
-          <li>Régler ses préférences de communication, exporter ses données ou supprimer son compte (RGPD).</li>
-        </ul>
-        <figure>
-          <div class="window">
-            <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/mon-espace/vehicules</span></div>
-            <div class="window-body"><img src="captures/09-portal-vehicles.png" alt="Véhicules du client et points à surveiller" loading="lazy"></div>
-          </div>
-          <figcaption><span class="fig-num">Fig. 9.02</span><span class="fig-text">Côté client : les points à surveiller sur son véhicule.</span><span class="fig-loc">/mon-espace/vehicules</span></figcaption>
-        </figure>
-        <p>L'espace tient en quatre entrées&nbsp;: <strong>Accueil</strong>, <strong>Mes rendez-vous</strong>, <strong>Mes documents</strong> et <strong>Mon profil</strong>.</p>
-
-        <h3><span class="lead-num">9.2</span> Le lien magique</h3>
-        <p>Les e-mails importants (confirmation de rendez-vous, devis, facture) contiennent un lien qui ouvre directement l'espace du client, sans mot de passe. Après une réservation en ligne, le client reçoit aussi un lien de bienvenue.</p>
-        <div class="callout tip">
-          <div class="callout-mark">✦</div>
-          <div class="callout-body">
-            <strong>À savoir</strong>
-            <p>Chaque lien ne sert qu'<strong>une fois</strong>, pour la sécurité du client. Pour revenir plus tard, il utilise le lien de son dernier e-mail.</p>
-          </div>
+        <div class="task">
+          <h3>Terminer la réparation</h3>
+          <ol class="steps">
+            <li><span class="btn-name">Marquer comme terminé</span>.</li>
+            <li data-only="auto">Notez le kilométrage de sortie et la date du prochain entretien.</li>
+            <li data-only="velo">Notez la date du prochain entretien.</li>
+            <li>Laissez cochée la case pour prévenir le client que <span data-only="auto">son véhicule</span><span data-only="velo">son vélo</span> est prêt.</li>
+          </ol>
         </div>
       </section>
 
-      <!-- ═══ 10 NOTIFICATIONS ═══ -->
-      <section id="notifications" class="section" data-screen-label="10 Notifications">
-        <div class="chapter-head">
-          <div class="chapter-num">10</div>
-          <div>
-            <span class="chapter-eyebrow">Chapitre X · Communications</span>
-            <h2>Notifications &amp; emails.</h2>
-            <p class="chapter-intro">
-              Les bons emails au bon moment.
-            </p>
-          </div>
+      <!-- 5 ─────────────────────────────────────────────────────── -->
+      <section class="chapter" id="devis">
+        <h2><span class="n">5</span>Le devis</h2>
+
+        <div class="task">
+          <h3>Faire et envoyer un devis</h3>
+          <ol class="steps">
+            <li><b>Devis</b> → <span class="btn-name">Nouveau devis</span>. Choisissez le client et <span data-only="auto">le véhicule</span><span data-only="velo">le vélo</span>.</li>
+            <li><span class="btn-name">Ajouter une ligne</span> : main-d'œuvre ou pièce. Les totaux se calculent seuls.</li>
+            <li><span class="btn-name">Envoyer le devis</span>. Le client le reçoit par e-mail.</li>
+          </ol>
+          <figure class="shot">
+            <a data-only="auto" href="captures/08-quote-pdf.png"><img src="captures/08-quote-pdf.png" alt="Devis en PDF" loading="lazy"></a>
+            <a data-only="velo" href="captures/velo-devis-pdf.png"><img src="captures/velo-devis-pdf.png" alt="Devis vélo en PDF" loading="lazy"></a>
+          </figure>
         </div>
 
-        <h3><span class="lead-num">10.1</span> Emails envoyés aux clients</h3>
-        <table class="doc-table">
-          <thead>
-            <tr><th>Événement</th><th>Déclencheur</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>Code de réservation</td><td>Réservation en ligne (le client confirme avec ce code)</td></tr>
-            <tr><td>Confirmation de rendez-vous</td><td>Création ou confirmation d'un RDV</td></tr>
-            <tr><td>Rappel la veille et 2 h avant le RDV</td><td>Automatique</td></tr>
-            <tr><td>Annulation du rendez-vous</td><td>Annulation par le garage</td></tr>
-            <tr><td>Devis prêt</td><td>Envoi du devis par email</td></tr>
-            <tr><td>Relance de devis</td><td>Devis envoyé sans réponse depuis 2 jours</td></tr>
-            <tr><td>Devis accepté / refusé</td><td>Action du client dans le portail</td></tr>
-            <tr><td>Facture émise</td><td>Émission de la facture</td></tr>
-            <tr><td>Facture payée</td><td>Marquage comme payée</td></tr>
-            <tr><td>Relances d'impayé</td><td>J+3, J+7, J+14, J+30 après l'échéance</td></tr>
-            <tr><td>Rapport d'inspection (PDF joint)</td><td>Envoi du rapport depuis l'OR</td></tr>
-            <tr><td>Véhicule prêt à récupérer</td><td>OR passé à Terminé</td></tr>
-            <tr><td>Nouveau message du garage</td><td>Envoi d'un message dans la messagerie</td></tr>
-            <tr><td>Rappel contrôle technique</td><td>Avant la date de CT du véhicule</td></tr>
-            <tr><td>Rappel entretien périodique</td><td>Avant la date de prochaine révision</td></tr>
-            <tr><td>Relance des points d'inspection à suivre</td><td>60 jours après une inspection, si des points restent ouverts et que le client n'est pas revenu (désactivée par défaut)</td></tr>
-          </tbody>
-        </table>
-        <p>Les rappels et relances portent un lien de désinscription, et ne partent jamais vers un client désinscrit. Les e-mails qui le concernent directement (confirmation, facture, véhicule prêt) restent envoyés.</p>
-
-        <h3><span class="lead-num">10.2</span> SMS (en option)</h3>
-        <p>Si l'envoi de SMS est activé pour votre atelier, trois SMS peuvent partir, chacun avec son interrupteur dans <strong>Paramètres → Automatisations</strong>&nbsp;: confirmation de rendez-vous, rappel la veille, et véhicule prêt.</p>
-
-        <h3><span class="lead-num">10.3</span> Notifications push pour le garage</h3>
-        <ul>
-          <li>Nouvelle réservation en ligne.</li>
-          <li>Devis accepté ou refusé par un client.</li>
-          <li>Facture payée.</li>
-          <li>Nouveau message d'un client.</li>
-          <li>Devis expiré sans réponse.</li>
-          <li>Nouveau client inscrit.</li>
-        </ul>
-
-        <h3><span class="lead-num">10.4</span> Tester les e-mails</h3>
-        <p>Dans <strong>Paramètres → Automatisations</strong>, une section dédiée permet d'envoyer un email de test pour chaque template (confirmation RDV, rappel, devis, facture, véhicule prêt…). Très utile pour valider votre logo et vos mentions avant un premier envoi réel. </p>
-
-        <h3><span class="lead-num">10.5</span> Journal des e-mails</h3>
-        <p><strong>Paramètres → Journal des e-mails</strong> liste les 50 derniers e-mails envoyés par l'application&nbsp;: date, destinataire, sujet, statut (envoyé, en attente, échec) et nombre de tentatives. C'est le premier endroit à regarder quand un client dit ne rien avoir reçu.</p>
-      </section>
-
-      <!-- ═══ 11 PARAMETRES ═══ -->
-      <section id="parametres" class="section" data-screen-label="11 Paramètres">
-        <div class="chapter-head">
-          <div class="chapter-num">11</div>
-          <div>
-            <span class="chapter-eyebrow">Chapitre XI · Configuration</span>
-            <h2>Paramètres.</h2>
-            <p class="chapter-intro">
-              Tout se règle ici. Identité, horaires, prestations, équipe, modèles,
-              automatisations, conformité. Accessible via <strong>Paramètres</strong> en bas du menu.
-            </p>
-          </div>
+        <div class="task">
+          <h3>Le client accepte</h3>
+          <p>Il clique <b>Accepter</b> depuis l'e-mail ou son espace. Vous recevez une notification. Le devis passe en « Accepté » : <span class="btn-name">Générer l'OR</span>.</p>
+          <p class="note"><b>Accord au comptoir ?</b> Sur le devis envoyé, <span class="btn-name">Signer et valider</span>.</p>
         </div>
 
-        <h3><span class="lead-num">11.1</span> Informations</h3>
-        <p>Les informations qui apparaissent sur vos PDF et votre page publique :</p>
-        <ul>
-          <li><strong>Identité</strong> — nom commercial, adresse, téléphone, e-mail, type d'activité, logo (image de 5 Mo maximum, imprimée sur tous les PDF). Après un changement d'adresse, la mention « Adresse localisée sur la carte » confirme qu'elle a été trouvée.</li>
-          <li><strong>Mentions légales</strong> — SIRET, forme juridique, n° de TVA, franchise en base de TVA, option pour la TVA sur les débits.</li>
-          <li><strong>Médiateur de la consommation</strong> — nom et site, obligatoires sur les factures.</li>
-          <li><strong>Coordonnées bancaires</strong> — IBAN et BIC, imprimés sur la facture.</li>
-          <li><strong>Certifications &amp; labels</strong>.</li>
-        </ul>
-        <figure>
-          <div class="window">
-            <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/parametres/garage</span></div>
-            <div class="window-body"><img src="captures/11-settings-garage.png" alt="Paramètres garage" loading="lazy"></div>
-          </div>
-          <figcaption><span class="fig-num">Fig. 11.01</span><span class="fig-text">Paramètres › Informations.</span><span></span></figcaption>
-        </figure>
-
-        <h3><span class="lead-num">11.2</span> Annuaire Mon Petit Atelier</h3>
-        <p>La case <strong>« Apparaître dans l'annuaire Mon Petit Atelier »</strong> (décochée par défaut) permet aux clients qui ont déjà un espace de vous trouver et de réserver chez vous. Tant qu'elle n'est pas cochée, votre atelier n'apparaît dans aucune recherche. Votre page de réservation reste accessible par votre lien et votre QR code dans tous les cas.</p>
-        <p>Dans <strong>Services</strong>, chaque prestation peut recevoir une catégorie (vidange, freinage, pneus…). Elle servira à vous trouver par type de prestation.</p>
-        <figure>
-          <div class="window">
-            <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/settings/garage</span></div>
-            <div class="window-body"><img src="captures/11-settings-annuaire.png" alt="Case annuaire" loading="lazy"></div>
-          </div>
-          <figcaption><span class="fig-num">Fig. 11.02</span><span class="fig-text">Paramètres › Informations — annuaire.</span><span class="fig-loc">/settings/garage</span></figcaption>
-        </figure>
-
-        <h3><span class="lead-num">11.3</span> Horaires</h3>
-        <p>Vos horaires d'ouverture jour par jour, en une ou deux plages. Ils déterminent les créneaux disponibles à la réservation en ligne. Le champ <strong>Simultanés</strong> indique combien de rendez-vous vous pouvez accueillir sur un même créneau (nombre de ponts ou de mécaniciens).</p>
-        <figure>
-          <div class="window">
-            <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/parametres/horaires</span></div>
-            <div class="window-body"><img src="captures/11-settings-hours.png" alt="Horaires" loading="lazy"></div>
-          </div>
-          <figcaption><span class="fig-num">Fig. 11.03</span><span class="fig-text">Paramètres › Horaires.</span><span></span></figcaption>
-        </figure>
-
-        <h3><span class="lead-num">11.4</span> Fermetures</h3>
-        <p>Bloquez des dates spécifiques : congés, jours fériés, ponts. Les clients ne peuvent pas réserver sur ces dates.</p>
-        <div class="callout warn">
-          <div class="callout-mark">!</div>
-          <div class="callout-body">
-            <strong>Attention</strong>
-            <p>Si des rendez-vous existent déjà sur une date que vous bloquez, vous devez les déplacer manuellement.</p>
-          </div>
-        </div>
-
-        <h3><span class="lead-num">11.5</span> Services et catalogue</h3>
-        <p>Pour chaque service :</p>
-        <ul>
-          <li><strong>Nom</strong> — ex&nbsp;: « Vidange complète ».</li>
-          <li><strong>Description</strong> — ce qui est inclus, en clair.</li>
-          <li><strong>Durée estimée</strong> — utilisée pour calculer la disponibilité.</li>
-          <li><strong>Tarif indicatif</strong> — affiché sur la page publique.</li>
-          <li><strong>Catégorie</strong> — facultative, proposée selon votre type d'activité.</li>
-          <li><strong>Actif / Inactif</strong> — masquez sans supprimer.</li>
-        </ul>
-        <p>Le <strong>Catalogue</strong> réunit vos pièces et forfaits avec leur prix, pour remplir devis et OR en quelques clics.</p>
-        <figure>
-          <div class="window">
-            <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/parametres/services</span></div>
-            <div class="window-body"><img src="captures/11-settings-services.png" alt="Services" loading="lazy"></div>
-          </div>
-          <figcaption><span class="fig-num">Fig. 11.04</span><span class="fig-text">Liste des services actifs.</span><span></span></figcaption>
-        </figure>
-
-        <h3><span class="lead-num">11.6</span> Mécaniciens</h3>
-        <p>Ajoutez les membres de votre équipe. Chacun reçoit un e-mail pour choisir son mot de passe. Ce qu'ils peuvent faire est détaillé au <a href="#equipe">chapitre 12</a>.</p>
-        <h3><span class="lead-num">11.7</span> Templates OR / Devis</h3>
-        <p>Créez des modèles d'ordres pré-remplis (ex&nbsp;: « Révision 30 000 km » avec toutes les lignes standard). Réutilisables depuis le formulaire OR.</p>
-
-        <h3><span class="lead-num">11.8</span> Template contrôle</h3>
-        <p>Personnalisez les items de la grille de contrôle véhicule utilisée dans les rapports d'inspection.</p>
-
-        <h3><span class="lead-num">11.9</span> Automatisations</h3>
-        <p>Configurez les comportements automatiques :</p>
-        <ul>
-          <li><strong>Rappels de rendez-vous</strong> et SMS (si activés).</li>
-          <li><strong>Relances d'impayés</strong> — chaque palier J+3, J+7, J+14, J+30 s'active séparément.</li>
-          <li><strong>Entretien périodique</strong> — rappel avant la date de révision, et relance des points d'inspection à suivre (désactivée par défaut).</li>
-          <li><strong>Test des e-mails</strong> — envoyez un e-mail de test pour chaque modèle.</li>
-        </ul>
-        <figure>
-          <div class="window">
-            <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/parametres/automatisations</span></div>
-            <div class="window-body"><img src="captures/11-settings-automations.png" alt="Automatisations" loading="lazy"></div>
-          </div>
-          <figcaption><span class="fig-num">Fig. 11.05</span><span class="fig-text">Paramètres › Automatisations.</span><span></span></figcaption>
-        </figure>
-
-        <h3><span class="lead-num">11.10</span> Conformité&nbsp;: RGPD et journal d'activité</h3>
-        <p><strong>RGPD</strong> télécharge le registre des traitements de votre atelier. Le <strong>Journal d'activité</strong> retrace qui a fait quoi et quand sur vos devis, factures, règlements, OR, clients et véhicules, filtrable par catégorie. Il est conservé 6 ans, la durée pendant laquelle l'administration fiscale peut revenir sur vos comptes.</p>
-        
-      </section>
-
-      <!-- ═══ 12 ÉQUIPE & SÉCURITÉ ═══ -->
-      <section id="equipe" class="section" data-screen-label="12 Équipe et sécurité">
-        <div class="chapter-head">
-          <div class="chapter-num">12</div>
-          <div>
-            <span class="chapter-eyebrow">Chapitre XII · Équipe</span>
-            <h2>Équipe &amp; sécurité.</h2>
-            <p class="chapter-intro">
-              Qui voit quoi dans votre atelier, et comment vos données sont protégées.
-            </p>
-          </div>
-        </div>
-
-        <h3><span class="lead-num">12.1</span> Gérant et mécanicien</h3>
-        <table class="doc-table">
-          <thead>
-            <tr><th>Le mécanicien peut</th><th>Réservé au gérant</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>Voir l'agenda, créer et suivre les rendez-vous</td><td>Factures, règlements, récap caisse</td></tr>
-            <tr><td>Créer et faire avancer les OR, noter une pièce attendue</td><td>Chiffre d'affaires et impayés du tableau de bord</td></tr>
-            <tr><td>Remplir les rapports d'inspection et les PV de réception</td><td>Paramètres de l'atelier, horaires, automatisations</td></tr>
-            <tr><td>Consulter clients, véhicules et carnet de santé</td><td>Gestion des mécaniciens, journal d'activité</td></tr>
-          </tbody>
-        </table>
-        <p>Le mécanicien ne voit aucun montant&nbsp;: ni chiffre d'affaires, ni factures dans l'historique d'un véhicule.</p>
-
-        <h3><span class="lead-num">12.2</span> Départ d'un mécanicien</h3>
-        <p>Dans <strong>Paramètres → Mécaniciens</strong>, désactivez son compte&nbsp;: il ne peut plus se connecter, et ses sessions ouvertes sont refusées. Son historique reste attaché aux OR qu'il a traités.</p>
-
-        <h3><span class="lead-num">12.3</span> Vos données</h3>
-        <ul>
-          <li>Les données de votre atelier ne sont visibles que par votre équipe.</li>
-          <li>Plaques, numéros de série (VIN), IBAN et BIC sont chiffrés en base.</li>
-          <li>Sauvegarde chiffrée chaque nuit, avec un test de restauration chaque mois.</li>
-          <li>Les comptes administrateurs de la plateforme se connectent avec une double authentification.</li>
-        </ul>
-      </section>
-
-      <!-- ═══ FAQ ═══ -->
-      <section id="faq" class="section" data-screen-label="12 FAQ">
-        <div class="chapter-head">
-          <div class="chapter-num" style="font-style: normal; font-size: 3.6rem;">?</div>
-          <div>
-            <span class="chapter-eyebrow">Annexe · Dépannage</span>
-            <h2>FAQ &amp; problèmes courants.</h2>
-            <p class="chapter-intro">
-              Les questions qui reviennent. Cliquez sur une question pour voir la réponse.
-              Pour le reste : <a href="mailto:valentin.bertho@gmail.com">on est là</a>.
-            </p>
-          </div>
-        </div>
-
-        <h3>Avant de commencer</h3>
-        <div class="faq">
-          <details class="faq-item">
-            <summary class="faq-q">Combien ça coûte&nbsp;?</summary>
-            <div class="faq-a">Rien pendant la bêta. Les tarifs définitifs seront annoncés au moins 30 jours avant toute facturation, et vous pourrez partir sans frais avant leur entrée en vigueur.</div>
-          </details>
-          <details class="faq-item">
-            <summary class="faq-q">Où sont hébergées mes données&nbsp;?</summary>
-            <div class="faq-a">En Europe, sur des serveurs situés à Amsterdam (Pays-Bas), chez l'hébergeur Railway. Les échanges sont chiffrés, et les données les plus sensibles (plaques, numéros de série, IBAN) le sont aussi en base. Une sauvegarde chiffrée est faite chaque nuit. Le détail est dans la <a href="/legal/privacy-policy">politique de confidentialité</a>.</div>
-          </details>
-        </div>
-
-        <h3>Connexion</h3>
-        <div class="faq">
-          <details class="faq-item">
-            <summary class="faq-q">Je ne peux pas me connecter</summary>
-            <div class="faq-a">Vérifiez que votre email est correct (pas d'espace), que la touche Caps Lock n'est pas activée. Après 5 essais erronés, le compte est verrouillé 15 minutes&nbsp;: patientez, puis réessayez ou cliquez sur <strong>Mot de passe oublié</strong>.</div>
-          </details>
-          <details class="faq-item">
-            <summary class="faq-q">Comment changer mon mot de passe&nbsp;?</summary>
-            <div class="faq-a">Déconnectez-vous, puis cliquez sur <strong>Mot de passe oublié</strong> sur la page de connexion&nbsp;: vous recevez un lien pour en choisir un nouveau. Vos autres sessions ouvertes sont alors fermées.</div>
-          </details>
-        </div>
-
-        <h3>Rendez-vous</h3>
-        <div class="faq">
-          <details class="faq-item">
-            <summary class="faq-q">Aucun créneau n'est disponible sur la page de réservation</summary>
-            <div class="faq-a">Vérifiez que&nbsp;: (1) vos disponibilités sont configurées dans Paramètres → Disponibilités, (2) aucun jour de fermeture ne couvre toutes les dates affichées, (3) le service sélectionné a une durée définie, (4) tous les créneaux ne sont pas déjà réservés.</div>
-          </details>
-          <details class="faq-item">
-            <summary class="faq-q">Comment bloquer un créneau sans rendez-vous client&nbsp;?</summary>
-            <div class="faq-a">Créez un rendez-vous manuellement avec un client fictif ou « Atelier » et choisissez l'heure souhaitée. Le créneau sera bloqué pour la réservation en ligne.</div>
-          </details>
-        </div>
-
-        <h3>Documents PDF</h3>
-        <div class="faq">
-          <details class="faq-item">
-            <summary class="faq-q">Le PDF ne se génère pas</summary>
-            <div class="faq-a">Vérifiez que le SIRET et le médiateur de la consommation sont renseignés dans <strong>Paramètres → Informations</strong> (obligatoires pour émettre une facture). Si vous avez uploadé un logo, vérifiez qu'il fait moins de 5 Mo. Essayez avec un autre navigateur.</div>
-          </details>
-          <details class="faq-item">
-            <summary class="faq-q">Le client dit ne pas avoir reçu l'email</summary>
-            <div class="faq-a">Ouvrez <strong>Paramètres → Journal des e-mails</strong>&nbsp;: il liste les 50 derniers envois, avec leur statut. Si l'e-mail est parti, vérifiez l'adresse dans la fiche du client et demandez-lui de regarder ses spams. Vous pouvez renvoyer l'e-mail depuis la fiche du document.</div>
-          </details>
-        </div>
-
-        <h3>Facturation</h3>
-        <div class="faq">
-          <details class="faq-item">
-            <summary class="faq-q">Comment gérer un paiement partiel (acompte)&nbsp;?</summary>
-            <div class="faq-a">Ouvrez la facture émise → <strong>Enregistrer un acompte</strong>. Saisissez le montant reçu. Le solde restant dû est calculé automatiquement et affiché sur la fiche.</div>
-          </details>
-          <details class="faq-item">
-            <summary class="faq-q">Puis-je modifier une facture déjà émise&nbsp;?</summary>
-            <div class="faq-a">Non — une facture émise ne peut pas être modifiée (obligation légale). Pour la corriger, émettez un <strong>avoir</strong> depuis sa fiche, puis une nouvelle facture.</div>
-          </details>
-        </div>
-
-        <h3>Notifications</h3>
-        <div class="faq">
-          <details class="faq-item">
-            <summary class="faq-q">Je ne reçois pas les notifications push</summary>
-            <div class="faq-a">Vérifiez que les notifications sont autorisées dans votre navigateur (cliquez sur le cadenas dans la barre d'adresse). Si vous avez récemment changé de navigateur, reconnectez-vous pour réabonner les notifications push.</div>
-          </details>
-          <details class="faq-item">
-            <summary class="faq-q">Comment désactiver les rappels d'entretien automatiques&nbsp;?</summary>
-            <div class="faq-a">Allez dans <strong>Paramètres → Automatisations</strong> et désactivez l'interrupteur correspondant dans <strong>Entretien périodique</strong>.</div>
-          </details>
-        </div>
-
-        <div class="callout tip" style="margin-top: 32px;">
-          <div class="callout-mark">✉</div>
-          <div class="callout-body">
-            <strong>Support</strong>
-            <p>Une question qui n'est pas dans cette liste ? Écrivez à <a href="mailto:valentin.bertho@gmail.com">valentin.bertho@gmail.com</a>.</p>
-          </div>
+        <div class="task">
+          <h3>Changer un devis déjà envoyé</h3>
+          <p>Un devis envoyé ne se modifie plus. Cliquez <span class="btn-name">Réviser</span> : un nouveau devis est créé avec les mêmes lignes, et l'ancien ne peut plus être accepté.</p>
         </div>
       </section>
+
+      <!-- 6 ─────────────────────────────────────────────────────── -->
+      <section class="chapter" id="facture">
+        <h2><span class="n">6</span>La facture</h2>
+
+        <div class="task">
+          <h3>Facturer une réparation</h3>
+          <ol class="steps">
+            <li>Sur l'OR terminé, <span class="btn-name">Générer la facture</span>. Les lignes sont reprises.</li>
+            <li>Vérifiez, puis <span class="btn-name">Émettre la facture</span>. Elle reçoit son numéro et part au client.</li>
+          </ol>
+          <p class="note"><b>Bloqué ?</b> Il manque le SIRET ou le médiateur dans Paramètres → Informations.</p>
+          <figure class="shot">
+            <a data-only="auto" href="captures/08-invoice-pdf.png"><img src="captures/08-invoice-pdf.png" alt="Facture en PDF" loading="lazy"></a>
+            <a data-only="velo" href="captures/velo-facture-pdf.png"><img src="captures/velo-facture-pdf.png" alt="Facture d'un atelier vélo en PDF" loading="lazy"></a>
+          </figure>
+        </div>
+
+        <div class="task">
+          <h3>Encaisser</h3>
+          <ol class="steps">
+            <li>Ouvrez la facture.</li>
+            <li><span class="btn-name">Marquer comme payée</span>, ou <span class="btn-name">Enregistrer un acompte</span> si le client paie en plusieurs fois.</li>
+            <li>Mode de paiement (espèces, carte, chèque, virement) et date d'encaissement.</li>
+          </ol>
+          <figure class="shot phone-shot"><a href="captures/08-invoice-actions.png"><img src="captures/08-invoice-actions.png" alt="Fenêtre d'encaissement" loading="lazy"></a></figure>
+        </div>
+
+        <div class="task">
+          <h3>Corriger une facture émise</h3>
+          <p>Une facture émise ne se modifie pas (c'est la loi). Sur la facture, <span class="btn-name">Avoir</span> pour l'annuler, puis refaites-en une.</p>
+        </div>
+
+        <div class="task">
+          <h3>Les impayés</h3>
+          <p>Le client est relancé tout seul par e-mail 3, 7, 14 et 30 jours après l'échéance. Réglable dans Paramètres → Automatisations.</p>
+        </div>
+
+        <div class="task">
+          <h3>Facture électronique 2027</h3>
+          <p>Vos factures sont déjà au format <b>Factur-X</b> : rien à faire. Si vous facturez la TVA, renseignez votre n° de TVA dans Paramètres → Informations.</p>
+        </div>
+      </section>
+
+      <!-- 7 ─────────────────────────────────────────────────────── -->
+      <section class="chapter" id="client">
+        <h2><span class="n">7</span>Le client chez lui</h2>
+
+        <div class="task">
+          <h3>Son espace client</h3>
+          <p>Il l'ouvre avec le lien de ses e-mails, sans mot de passe. Il y trouve ses rendez-vous, devis, factures, rapports d'inspection, et les points à surveiller sur <span data-only="auto">sa voiture</span><span data-only="velo">son vélo</span>. Il peut accepter un devis, annuler un rendez-vous jusqu'à 24 h avant, et vous écrire.</p>
+          <figure class="shot" data-only="auto"><a href="captures/09-portal-vehicles.png"><img src="captures/09-portal-vehicles.png" alt="Espace client" loading="lazy"></a></figure>
+          <figure class="shot phone-shot" data-only="velo"><a href="captures/velo-espace-client.png"><img src="captures/velo-espace-client.png" alt="Espace client sur téléphone" loading="lazy"></a></figure>
+        </div>
+
+        <div class="task">
+          <h3>Les e-mails qui partent tout seuls</h3>
+          <ul class="plain">
+            <li>Confirmation et rappels de rendez-vous (la veille et 2 h avant)</li>
+            <li>Devis, facture, rapport d'inspection</li>
+            <li><span data-only="auto">Véhicule prêt</span><span data-only="velo">Vélo prêt</span></li>
+            <li>Relances d'impayés</li>
+            <li data-only="auto">Rappels de contrôle technique et de révision</li>
+            <li data-only="velo">Rappel de révision (pas de contrôle technique pour un vélo)</li>
+          </ul>
+          <p class="note"><b>« Je n'ai rien reçu »</b> : regardez Paramètres → Journal des e-mails. Il montre les 50 derniers envois et s'ils sont partis.</p>
+        </div>
+      </section>
+
+      <!-- 8 ─────────────────────────────────────────────────────── -->
+      <section class="chapter" id="suivi">
+        <h2><span class="n">8</span>Le suivi <span data-only="auto">du véhicule</span><span data-only="velo">du vélo</span></h2>
+
+        <div class="task">
+          <h3>Le carnet de santé</h3>
+          <p>Sur la fiche <span data-only="auto">du véhicule</span><span data-only="velo">du vélo</span>, les points orange et rouges des inspections restent affichés d'une visite à l'autre<span data-only="auto">, avec l'historique du kilométrage</span>.</p>
+          <ol class="steps">
+            <li>Réparé ? Cliquez <span class="btn-name">Traité</span>.</li>
+            <li>Revu vert à l'inspection suivante ? Il disparaît tout seul.</li>
+          </ol>
+          <figure class="shot">
+            <a data-only="auto" href="captures/06-vehicle-health.png"><img src="captures/06-vehicle-health.png" alt="Carnet de santé d'un véhicule" loading="lazy"></a>
+            <a data-only="velo" href="captures/velo-carnet-sante.png"><img src="captures/velo-carnet-sante.png" alt="Carnet de santé d'un vélo" loading="lazy"></a>
+          </figure>
+        </div>
+
+        <div class="task">
+          <h3>Les rappels au client</h3>
+          <p data-only="auto">Renseignez les dates de contrôle technique et de prochaine révision sur la fiche du véhicule : le client reçoit un rappel avant chacune.</p>
+          <p data-only="velo">Renseignez la date de prochaine révision sur la fiche du vélo : le client reçoit un rappel avant.</p>
+          <p>Le délai se règle dans Paramètres → Automatisations.</p>
+        </div>
+      </section>
+
+      <!-- 9 ─────────────────────────────────────────────────────── -->
+      <section class="chapter" id="reglages">
+        <h2><span class="n">9</span>Réglages et équipe</h2>
+        <p class="intro">Tout est dans le menu <b>Paramètres</b> (gérant seulement).</p>
+        <div class="table-wrap">
+          <table class="simple">
+            <thead><tr><th>Onglet</th><th>Pour quoi faire</th></tr></thead>
+            <tbody>
+              <tr><td><b>Informations</b></td><td>Nom, type d'atelier, logo, SIRET, TVA, médiateur, IBAN, QR code, annuaire</td></tr>
+              <tr><td><b>Services</b></td><td>Les prestations réservables en ligne, avec durée et prix</td></tr>
+              <tr><td><b>Catalogue</b></td><td>Vos pièces et forfaits, pour remplir devis et OR plus vite</td></tr>
+              <tr><td><b>Mécaniciens</b></td><td>Créer ou désactiver un compte</td></tr>
+              <tr><td><b>Templates OR / Devis</b></td><td>Des réparations types prêtes à appliquer</td></tr>
+              <tr><td><b>Template contrôle</b></td><td>Les points de l'inspection<span data-only="velo"> (points vélo d'office)</span></td></tr>
+              <tr><td><b>Horaires</b> et <b>Fermetures</b></td><td>Ce qui ouvre ou ferme les créneaux de réservation</td></tr>
+              <tr><td><b>Automatisations</b></td><td>Rappels, relances d'impayés, SMS, e-mails de test</td></tr>
+              <tr><td><b>Conformité</b></td><td>Registre RGPD, journal d'activité, journal des e-mails</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="task">
+          <h3>Ce que voit un mécanicien</h3>
+          <p><b>Oui</b> : agenda, réparations, inspections, PV de réception, clients, <span data-only="auto">véhicules</span><span data-only="velo">vélos</span>.<br><b>Non</b> : factures, montants, chiffre d'affaires, Paramètres.</p>
+        </div>
+
+        <div class="task">
+          <h3>Un mécanicien s'en va</h3>
+          <p>Paramètres → Mécaniciens : désactivez son compte. Il ne peut plus se connecter. Son travail reste sur les réparations.</p>
+        </div>
+      </section>
+
+      <!-- 10 ────────────────────────────────────────────────────── -->
+      <section class="chapter" id="souci">
+        <h2><span class="n">10</span>En cas de souci</h2>
+
+        <details class="qa"><summary>Je ne peux plus me connecter</summary>
+          <p>Après 5 erreurs de mot de passe, le compte est bloqué 15 minutes. Attendez, ou cliquez <b>Mot de passe oublié</b>.</p></details>
+        <details class="qa"><summary>Aucun créneau sur ma page de réservation</summary>
+          <p>Vérifiez vos horaires (Paramètres → Horaires), vos fermetures, et que la prestation a une durée.</p></details>
+        <details class="qa"><summary>Je ne peux pas émettre une facture</summary>
+          <p>Il manque le SIRET ou le médiateur de la consommation dans Paramètres → Informations.</p></details>
+        <details class="qa"><summary>Le client n'a pas reçu l'e-mail</summary>
+          <p>Paramètres → Journal des e-mails : s'il est parti, vérifiez l'adresse sur la fiche client et demandez-lui de regarder ses courriers indésirables.</p></details>
+        <details class="qa"><summary>Bloquer un créneau sans client</summary>
+          <p>Créez un rendez-vous au nom d'un client « Atelier ».</p></details>
+        <details class="qa" data-only="auto"><summary>Je répare aussi des vélos</summary>
+          <p>Paramètres → Informations → Type d'activité : « Multi-activité ». Chaque fiche devient une auto ou un vélo.</p></details>
+        <details class="qa" data-only="velo"><summary>Je répare aussi des autos ou des motos</summary>
+          <p>Paramètres → Informations → Type d'activité : « Multi-activité ». Chaque fiche devient une auto ou un vélo.</p></details>
+        <details class="qa" data-only="velo"><summary>Le vélo n'a pas de n° de série lisible</summary>
+          <p>La marque suffit. Le vélo se retrouve aussi par le nom du client.</p></details>
+        <details class="qa"><summary>Combien ça coûte ?</summary>
+          <p>Rien pendant la bêta. Les tarifs seront annoncés au moins 30 jours avant, et vous pourrez partir sans frais.</p></details>
+        <details class="qa"><summary>Où sont mes données ?</summary>
+          <p>En Europe, sur des serveurs à Amsterdam. Sauvegarde chaque nuit. Vos factures s'exportent à tout moment (Factures → <b>Export FEC</b>).</p></details>
+
+        <p class="note"><b>Autre question :</b> <a href="mailto:valentin.bertho@gmail.com">valentin.bertho@gmail.com</a></p>
+      </section>
+
+      <footer class="page-foot">
+        <span>Mon Petit Atelier · guide d'utilisation · novembre 2026</span>
+        <a href="onboarding.html" data-keep-v>Démarrage</a>
+        <a href="presentation.html" data-keep-v>Présentation</a>
+      </footer>
     </div>
-  </main>
-</div>
+  </div>
+</main>
 
-<button class="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Retour en haut" aria-label="Retour en haut">
-  <svg class="icon" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-</button>
-
-<script src="shared/atelier.js"></script>
+<script src="shared/guides.js"></script>
 </body>
 </html>

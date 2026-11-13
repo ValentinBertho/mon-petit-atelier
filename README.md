@@ -720,7 +720,7 @@ et servis sous `/docs`. Ils sont donc **publiquement accessibles** : n'y mettre 
 | `front/public-docs/guide.html` | Manuel d'utilisation complet (lié depuis le tableau de bord) |
 | `front/public-docs/presentation.html` | Présentation produit (liée depuis l'écran de connexion) |
 | `front/public-docs/demarrage.html` | Mémo de démarrage de deux pages A4, à laisser à un atelier après une démonstration (bouton « Imprimer / PDF ») |
-| `front/public-docs/captures/` | Captures utilisées par les trois guides, régénérées par `captures-tool/` (`CAPTURES-A-REALISER.md` : ce qui reste à faire à la main) |
+| `front/public-docs/captures/` | Captures utilisées par les trois guides, régénérées par `captures-tool/` (`captures/README.md` : la liste des captures utilisées, à ne pas dépasser) |
 | `front/public-docs/shared/` | Feuille de style et script communs aux guides |
 
 ### Interne au dépôt

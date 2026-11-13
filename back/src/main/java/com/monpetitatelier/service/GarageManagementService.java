@@ -2,7 +2,9 @@ package com.monpetitatelier.service;
 
 import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.GarageService;
+import com.monpetitatelier.entity.enums.GarageType;
 import com.monpetitatelier.event.GarageAddressChangedEvent;
+import com.monpetitatelier.exception.BadRequestException;
 import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.repository.GarageServiceRepository;
@@ -165,6 +167,26 @@ public class GarageManagementService {
                 "GARAGE", garageId.toString(),
                 listed ? "Atelier visible dans l'annuaire" : "Atelier retiré de l'annuaire");
         return saved;
+    }
+
+    /**
+     * Type d'activité choisi par le gérant (assistant de démarrage, Paramètres). Un atelier créé
+     * depuis une demande d'inscription démarre en garage auto : c'est ici qu'un atelier vélo le devient.
+     * Absent du builder de {@code updateGarage}, qui pose AUTO par défaut et l'écraserait.
+     */
+    public Garage setGarageType(UUID garageId, String value) {
+        GarageType type;
+        try {
+            type = GarageType.valueOf(value.trim().toUpperCase(java.util.Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            throw new BadRequestException("Type d'atelier inconnu : " + value);
+        }
+        Garage garage = getGarageById(garageId);
+        if (garage.getGarageType() == type) {
+            return garage;
+        }
+        garage.setGarageType(type);
+        return garageRepository.save(garage);
     }
 
     private static String addressKey(Garage garage) {

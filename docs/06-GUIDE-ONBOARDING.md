@@ -7,6 +7,10 @@ Ce guide accompagne un nouvel atelier de la demande d'ouverture au premier rende
 - Guide d'onboarding : <https://www.monpetitatelier.app/docs/onboarding.html>
 - Guide d'utilisation : <https://www.monpetitatelier.app/docs/guide.html>
 
+Chaque guide a une version garage auto et une version atelier vélo (bouton en haut de page, ou lien
+direct `?atelier=velo`, par exemple <https://www.monpetitatelier.app/docs/guide.html?atelier=velo>).
+Un atelier moto suit la version auto.
+
 ---
 
 ## 📑 Table des matières
@@ -29,8 +33,8 @@ Ce guide accompagne un nouvel atelier de la demande d'ouverture au premier rende
 
 À la première connexion, un assistant en quatre étapes s'ouvre :
 
-1. **Infos atelier** : nom, **SIRET** (obligatoire), forme juridique, téléphone, e-mail, adresse
-2. **Prestations** : cochez vos prestations courantes, avec durée et prix indicatif
+1. **Infos atelier** : nom, **type d'atelier** (garage, moto, vélo, auto et vélo), **SIRET** (obligatoire), forme juridique, téléphone, e-mail, adresse
+2. **Prestations** : cochez vos prestations courantes, avec durée et prix indicatif. Un atelier vélo se voit proposer des prestations vélo (révision, crevaison, freins, chaîne…)
 3. **Horaires** : jours d'ouverture, une ou deux plages par jour
 4. **Lien public** : votre adresse de réservation et son QR code
 
