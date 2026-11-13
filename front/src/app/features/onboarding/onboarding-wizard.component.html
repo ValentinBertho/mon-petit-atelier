@@ -203,6 +203,19 @@
             </div>
 
             <div class="wiz-form-row">
+              <div class="wiz-form-group wiz-form-group--full">
+                <label>Type d'atelier</label>
+                <select class="wiz-input wiz-input--select" [(ngModel)]="garageInfo.garageType">
+                  <option value="AUTO">Garage automobile</option>
+                  <option value="MOTO">Atelier moto</option>
+                  <option value="CYCLE">Atelier vélo</option>
+                  <option value="MULTI">Auto et vélo (multi-activité)</option>
+                </select>
+                <small class="wiz-hint">Les prestations proposées à l'étape suivante en dépendent.</small>
+              </div>
+            </div>
+
+            <div class="wiz-form-row">
               <div class="wiz-form-group">
                 <label>SIRET <span class="wiz-req">*</span></label>
                 <input type="text" class="wiz-input" [(ngModel)]="garageInfo.siret" placeholder="123 456 789 00012" maxlength="17" />

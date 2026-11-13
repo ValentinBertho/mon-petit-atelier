@@ -123,6 +123,9 @@ public class GarageController {
         if (request.getDirectoryListed() != null) {
             updated = garageManagementService.setDirectoryListed(id, request.getDirectoryListed());
         }
+        if (request.getGarageType() != null && !request.getGarageType().isBlank()) {
+            updated = garageManagementService.setGarageType(id, request.getGarageType());
+        }
         return ResponseEntity.ok(mapToGarageResponse(updated));
     }
 
@@ -209,6 +212,7 @@ public class GarageController {
                 .certifications(garage.getCertifications())
                 .legalForm(garage.getLegalForm())
                 .onboardingCompleted(garage.isOnboardingCompleted())
+                .garageType(garage.getGarageType() != null ? garage.getGarageType().name() : null)
                 .directoryListed(garage.isDirectoryListed())
                 .directoryListedAt(garage.getDirectoryListedAt())
                 .located(garage.getLatitude() != null && garage.getLongitude() != null)

@@ -105,6 +105,13 @@ export class AuthService {
     return this.getCurrentUser()?.garageType === 'CYCLE';
   }
 
+  /** Le type d'atelier vient de changer (assistant de démarrage) : menus et libellés suivent sans reconnexion. */
+  updateGarageType(garageType: string | null | undefined): void {
+    const current = this.getCurrentUser();
+    if (!current || !garageType || current.garageType === garageType) return;
+    this.storeAuth({ ...current, garageType } as AuthResponse);
+  }
+
   /** true quand la session courante est une observation « voir en tant que » ouverte par un admin. */
   isImpersonating(): boolean {
     return !!this.getCurrentUser()?.impersonatedBy;

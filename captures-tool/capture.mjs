@@ -556,6 +556,29 @@ console.log('• Atelier vélo de démonstration');
     const id = await pickId(ctx, garageId, 'quotes', ['SENT']);
     await pdfShot(ctx, `${API}/garages/${garageId}/quotes/${id}/pdf`, 'velo-devis-pdf.png');
   });
+  // Pour les guides (version vélo) : planning, création d'un vélo, prestations, accueil rapide, facture
+  await safe('velo-planning', () => captureRoute(ctx, route('velo-planning.png', '/appointments')));
+  await safe('velo-formulaire', () => captureRoute(ctx, route('velo-formulaire.png', '/vehicles/new')));
+  await safe('velo-prestations', async () => {
+    const page = await openSettingsTab(ctx, 'Services');
+    await shot(page, 'velo-prestations.png');
+    await page.close();
+  });
+  await safe('velo-accueil-rapide', async () => {
+    const page = await ctx.newPage();
+    await page.goto(`${BASE}/dashboard`, { waitUntil: 'domcontentloaded' });
+    await settle(page);
+    await page.locator('button', { hasText: 'Accueil rapide' }).first().click();
+    await page.fill('#quick-plate', lea.brand);
+    await page.locator('.quick-or-panel button.btn-primary').first().click();
+    await settle(page);
+    await shotElement(page.locator('.quick-or-panel').first(), 'velo-accueil-rapide.png');
+    await page.close();
+  });
+  await safe('velo-facture-pdf', async () => {
+    const id = await pickId(ctx, garageId, 'invoices', ['PARTIALLY_PAID', 'PAID', 'ISSUED']);
+    await pdfShot(ctx, `${API}/garages/${garageId}/invoices/${id}/pdf`, 'velo-facture-pdf.png');
+  });
   await safe('velo-page-atelier', async () => {
     const res = await ctx.request.get(`${API}/garages/${garageId}`);
     await captureRoute(ctx, route('velo-page-atelier.png', `/garage/${(await res.json()).slug}`));

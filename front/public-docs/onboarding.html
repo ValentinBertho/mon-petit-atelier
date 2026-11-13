@@ -1,1404 +1,178 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-v="auto">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Guide d'Onboarding — Mon Petit Atelier</title>
+<title>Démarrage — Mon Petit Atelier</title>
+<meta name="description" content="Ouvrir son atelier sur Mon Petit Atelier en une demi-heure : accès, assistant, réglages, équipe, téléphone, QR code.">
+<script>(function(){var v='auto';try{var q=new URLSearchParams(location.search).get('atelier');if(q==='velo'||location.hash==='#velo'){v='velo';}else if(q!=='auto'&&localStorage.getItem('mpa-guide-version')==='velo'){v='velo';}}catch(e){}document.documentElement.setAttribute('data-v',v);})();</script>
 <link rel="stylesheet" href="shared/atelier.css">
-<style>
-  /* ═════ Page-spécifique : Guide d'Onboarding (et Guide d'utilisation) ═════ */
-
-  :root {
-    --sidebar-w: 300px;
-  }
-
-  /* Progress bar */
-  .progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 200; }
-  .progress-bar {
-    height: 100%; background: var(--copper);
-    transform: scaleX(0); transform-origin: 0 0;
-    transition: transform .1s linear;
-  }
-
-  /* ── LAYOUT ──────────────────────────────── */
-  .doc-layout {
-    display: grid;
-    grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
-    min-height: 100vh;
-  }
-  @media (max-width: 960px) {
-    .doc-layout { grid-template-columns: 1fr; }
-  }
-
-  /* ── SIDEBAR ─────────────────────────────── */
-  .sidebar {
-    position: sticky; top: 0;
-    height: 100vh;
-    background: var(--ink);
-    color: var(--paper-warm);
-    padding: 28px 0;
-    overflow-y: auto;
-    display: flex; flex-direction: column;
-    border-right: 1px solid rgba(255,255,255,0.06);
-  }
-  @media (max-width: 960px) {
-    .sidebar { position: static; height: auto; padding: 24px; }
-  }
-
-  /* Custom scrollbar */
-  .sidebar::-webkit-scrollbar { width: 6px; }
-  .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 3px; }
-  .sidebar::-webkit-scrollbar-track { background: transparent; }
-
-  .sidebar-brand {
-    padding: 0 28px 24px;
-    border-bottom: 1px solid rgba(255,255,255,0.08);
-  }
-  .sidebar-brand .brand-mark {
-    background: var(--copper);
-    color: var(--paper-warm);
-  }
-  .sidebar-brand .brand-name { color: var(--paper-warm); }
-  .sidebar-brand .brand-name .ital { color: var(--copper-2); }
-  .sidebar-brand .brand-sub { color: rgba(251,246,235,0.45); }
-
-  .sidebar-doctype {
-    margin: 22px 28px 0;
-    padding: 14px 16px;
-    border: 1px dashed rgba(255,255,255,0.18);
-    border-radius: 8px;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: rgba(251,246,235,0.7);
-    display: flex; align-items: center; gap: 10px;
-    line-height: 1.4;
-  }
-  .sidebar-doctype .dotnum {
-    width: 26px; height: 26px; border-radius: 50%;
-    background: var(--copper); color: var(--paper-warm);
-    display: grid; place-items: center;
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-size: 0.95rem;
-    text-transform: none;
-    letter-spacing: 0;
-  }
-
-  .sidebar-nav {
-    padding: 16px 0;
-    flex: 1;
-  }
-  .toc-title {
-    padding: 18px 28px 6px;
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: rgba(251,246,235,0.32);
-  }
-  .toc {
-    list-style: none;
-    margin: 0; padding: 0;
-  }
-  .toc a {
-    display: grid;
-    grid-template-columns: 28px 1fr auto;
-    align-items: center;
-    gap: 12px;
-    padding: 9px 28px;
-    color: rgba(251,246,235,0.7);
-    text-decoration: none;
-    font-size: 0.88rem;
-    line-height: 1.3;
-    border-left: 2px solid transparent;
-    transition: all .15s ease;
-    font-family: var(--font-sans);
-  }
-  .toc a:hover { color: var(--paper-warm); background: rgba(255,255,255,0.03); }
-  .toc a.active {
-    color: var(--paper-warm);
-    background: rgba(184,74,32,0.10);
-    border-left-color: var(--copper);
-  }
-  .toc .step-num {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    color: rgba(251,246,235,0.4);
-    letter-spacing: 0.05em;
-  }
-  .toc a.active .step-num { color: var(--copper-2); }
-  .toc .check {
-    display: inline-block;
-    width: 18px; height: 18px;
-    border-radius: 50%;
-    background: rgba(255,255,255,0.06);
-    color: transparent;
-    text-align: center;
-    line-height: 18px;
-    font-size: 0.7rem;
-    font-family: var(--font-mono);
-    transition: all .2s ease;
-  }
-  .toc a.done .check {
-    background: var(--success);
-    color: var(--paper-warm);
-  }
-  .toc a.done .check::after { content: '✓'; }
-
-  .sidebar-foot {
-    padding: 18px 28px;
-    border-top: 1px solid rgba(255,255,255,0.08);
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.08em;
-    color: rgba(251,246,235,0.4);
-    line-height: 1.5;
-  }
-  .sidebar-foot a {
-    color: var(--copper-2);
-    text-decoration: none;
-  }
-  .sidebar-foot a:hover { text-decoration: underline; }
-
-  /* ── MAIN CONTENT ──────────────────────────── */
-  .main { background: var(--paper); }
-
-  /* HEADER */
-  .doc-header {
-    padding: clamp(60px, 9vw, 110px) clamp(28px, 6vw, 80px) clamp(50px, 7vw, 80px);
-    border-bottom: 1px solid var(--rule);
-    position: relative;
-    overflow: hidden;
-  }
-  .doc-header-meta {
-    display: flex; justify-content: space-between; align-items: baseline;
-    margin-bottom: clamp(32px, 5vw, 56px);
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--muted);
-    padding-bottom: 18px;
-    border-bottom: 1px solid var(--rule);
-  }
-  .doc-header-meta .meta-left { display: flex; gap: 28px; }
-  .doc-header-meta b { color: var(--ink); font-weight: 500; }
-
-  .doc-eyebrow {
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--copper);
-  }
-  .doc-title {
-    font-family: var(--font-serif);
-    font-size: clamp(2.4rem, 6vw, 4.6rem);
-    font-weight: 300;
-    line-height: 0.98;
-    letter-spacing: -0.03em;
-    color: var(--ink);
-    margin-top: 24px;
-    max-width: 18ch;
-  }
-  .doc-title .ital { font-style: italic; color: var(--copper); }
-  .doc-lede {
-    margin-top: 28px;
-    font-family: var(--font-serif);
-    font-size: clamp(1.15rem, 1.7vw, 1.4rem);
-    font-weight: 300;
-    line-height: 1.45;
-    color: var(--ink-3);
-    max-width: 60ch;
-  }
-  .doc-header-grid {
-    margin-top: clamp(40px, 5vw, 60px);
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0;
-    border-top: 1px solid var(--rule);
-    border-bottom: 1px solid var(--rule);
-  }
-  @media (max-width: 700px) { .doc-header-grid { grid-template-columns: 1fr; } }
-  .dh-cell {
-    padding: 22px 24px 22px 0;
-    border-right: 1px solid var(--rule);
-  }
-  .dh-cell:last-child { border-right: 0; padding-right: 0; }
-  @media (max-width: 700px) {
-    .dh-cell { border-right: 0; border-bottom: 1px dashed var(--rule); padding: 18px 0; }
-    .dh-cell:last-child { border-bottom: 0; }
-  }
-  .dh-label {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 8px;
-    display: flex; align-items: center; gap: 8px;
-  }
-  .dh-value {
-    font-family: var(--font-serif);
-    font-size: 1.3rem;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    color: var(--ink);
-  }
-  .dh-value em { color: var(--copper); font-style: italic; }
-
-  /* CONTENT BODY */
-  .content {
-    padding: clamp(50px, 6vw, 88px) clamp(28px, 6vw, 80px);
-    max-width: 980px;
-  }
-
-  /* SECTION */
-  .section {
-    margin-bottom: clamp(80px, 10vw, 140px);
-    scroll-margin-top: 24px;
-  }
-
-  /* Section marker — chapter-style */
-  .chapter-head {
-    display: grid;
-    grid-template-columns: 80px 1fr;
-    gap: 28px;
-    align-items: start;
-    margin-bottom: 36px;
-    padding-bottom: 28px;
-    border-bottom: 1px solid var(--rule);
-  }
-  .chapter-num {
-    font-family: var(--font-serif);
-    font-size: 4.4rem;
-    font-style: italic;
-    font-weight: 300;
-    color: var(--copper);
-    line-height: 0.85;
-    letter-spacing: -0.04em;
-    text-align: right;
-    font-feature-settings: "lnum";
-  }
-  .chapter-head h2 {
-    font-family: var(--font-serif);
-    font-size: clamp(1.8rem, 3.4vw, 2.6rem);
-    font-weight: 400;
-    line-height: 1.05;
-    letter-spacing: -0.02em;
-    color: var(--ink);
-  }
-  .chapter-eyebrow {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 8px;
-    display: block;
-  }
-  .chapter-intro {
-    margin-top: 14px;
-    font-family: var(--font-serif);
-    font-size: 1.15rem;
-    line-height: 1.5;
-    font-weight: 300;
-    color: var(--ink-3);
-    max-width: 56ch;
-  }
-
-  /* Body text */
-  .content h3 {
-    font-family: var(--font-serif);
-    font-size: 1.4rem;
-    font-weight: 500;
-    margin: 40px 0 12px;
-    color: var(--ink);
-    letter-spacing: -0.015em;
-  }
-  .content h3 .lead-num {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    color: var(--copper);
-    margin-right: 12px;
-    letter-spacing: 0.12em;
-    vertical-align: middle;
-    font-style: normal;
-  }
-  .content h4 {
-    font-family: var(--font-sans);
-    font-size: 0.85rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--ink);
-    margin: 28px 0 10px;
-  }
-  .content p {
-    font-size: 1.02rem;
-    line-height: 1.65;
-    color: var(--ink-3);
-    margin: 0 0 16px;
-    max-width: 70ch;
-  }
-  .content p strong, .content li strong { color: var(--ink); font-weight: 600; }
-  .content ul:not(.bare):not(.checklist):not(.steps-list) {
-    list-style: none;
-    padding: 0;
-    margin: 16px 0 24px;
-    max-width: 70ch;
-  }
-  .content ul:not(.bare):not(.checklist):not(.steps-list) li {
-    position: relative;
-    padding: 6px 0 6px 28px;
-    font-size: 1rem;
-    color: var(--ink-3);
-    line-height: 1.55;
-  }
-  .content ul:not(.bare):not(.checklist):not(.steps-list) li::before {
-    content: '→';
-    position: absolute;
-    left: 4px; top: 6px;
-    color: var(--copper);
-    font-family: var(--font-mono);
-  }
-
-  /* STEPS — workbook style */
-  .steps {
-    margin: 28px 0;
-    counter-reset: step;
-    position: relative;
-    padding-left: 0;
-  }
-  .step {
-    display: grid;
-    grid-template-columns: 60px 1fr;
-    gap: 24px;
-    padding: 20px 0;
-    position: relative;
-    border-bottom: 1px dashed var(--rule);
-  }
-  .step:last-child { border-bottom: 0; }
-  .step-mark {
-    text-align: right;
-    padding-top: 4px;
-  }
-  .step-mark .n {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-size: 1.8rem;
-    color: var(--copper);
-    line-height: 1;
-    font-feature-settings: "lnum";
-  }
-  .step-mark .lab {
-    display: block;
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
-    letter-spacing: 0.12em;
-    color: var(--muted);
-    text-transform: uppercase;
-    margin-top: 4px;
-  }
-  .step-body h4 {
-    font-family: var(--font-serif);
-    font-size: 1.15rem;
-    font-weight: 500;
-    margin: 0 0 6px;
-    color: var(--ink);
-    text-transform: none;
-    letter-spacing: -0.005em;
-  }
-  .step-body p {
-    margin: 0;
-    font-size: 0.96rem;
-    color: var(--ink-3);
-    line-height: 1.55;
-  }
-
-  /* CALLOUT — fiches d'atelier */
-  .callout {
-    margin: 28px 0;
-    padding: 22px 26px;
-    border-radius: var(--r-md);
-    background: var(--paper-warm);
-    border: 1px solid var(--rule);
-    border-left: 4px solid var(--copper);
-    display: grid;
-    grid-template-columns: 42px 1fr;
-    gap: 18px;
-    align-items: start;
-    max-width: 76ch;
-  }
-  .callout-mark {
-    width: 36px; height: 36px;
-    border-radius: 50%;
-    background: var(--copper-wash);
-    color: var(--copper);
-    display: grid; place-items: center;
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-size: 1rem;
-    font-weight: 500;
-    flex-shrink: 0;
-  }
-  .callout strong {
-    display: block;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--copper);
-    margin-bottom: 6px;
-  }
-  .callout-body p { margin: 0; font-size: 0.95rem; color: var(--ink-3); line-height: 1.55; }
-  .callout-body p + p { margin-top: 8px; }
-  .callout.tip { border-left-color: var(--success); }
-  .callout.tip strong { color: var(--success); }
-  .callout.tip .callout-mark { background: var(--success-bg); color: var(--success); }
-  .callout.warn { border-left-color: var(--warn); }
-  .callout.warn strong { color: var(--warn); }
-  .callout.warn .callout-mark { background: var(--warn-bg); color: var(--warn); }
-  .callout.info { border-left-color: var(--info); }
-  .callout.info strong { color: var(--info); }
-  .callout.info .callout-mark { background: rgba(47,78,120,0.10); color: var(--info); }
-
-  /* FIGURE — screenshot with editorial caption */
-  figure {
-    margin: 32px 0 40px;
-  }
-  figure .window { transform: rotate(-0.3deg); }
-  figcaption {
-    margin-top: 16px;
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: 16px;
-    align-items: baseline;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.06em;
-    color: var(--muted);
-  }
-  figcaption .fig-num {
-    color: var(--copper);
-    font-weight: 500;
-  }
-  figcaption .fig-text {
-    color: var(--ink-3);
-    font-family: var(--font-serif);
-    font-size: 0.95rem;
-    font-style: italic;
-    letter-spacing: 0;
-  }
-  figcaption .fig-loc {
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-  }
-
-  /* DUAL FIGURES */
-  .figures-2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 24px;
-    margin: 32px 0 40px;
-  }
-  @media (max-width: 700px) { .figures-2 { grid-template-columns: 1fr; } }
-
-  /* CHECKLIST end-of-onboarding */
-  .checklist {
-    list-style: none;
-    margin: 28px 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
-  @media (max-width: 700px) { .checklist { grid-template-columns: 1fr; } }
-  .checklist li {
-    display: flex; align-items: center; gap: 14px;
-    padding: 14px 18px;
-    background: var(--paper-warm);
-    border: 1px solid var(--rule);
-    border-radius: var(--r-md);
-    font-size: 0.95rem;
-    color: var(--ink-2);
-  }
-  .checklist li .ck {
-    width: 24px; height: 24px;
-    border-radius: 50%;
-    background: var(--success);
-    color: var(--paper-warm);
-    display: grid; place-items: center;
-    font-size: 0.8rem;
-    flex-shrink: 0;
-  }
-
-  /* NEXT CARDS */
-  .next-grid {
-    margin-top: 28px;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-  }
-  @media (max-width: 800px) { .next-grid { grid-template-columns: 1fr; } }
-  .next-card {
-    background: var(--paper-warm);
-    border: 1px solid var(--rule);
-    border-radius: var(--r-lg);
-    padding: 24px;
-    text-decoration: none;
-    color: var(--ink);
-    transition: all .2s ease;
-    display: block;
-  }
-  .next-card:hover {
-    text-decoration: none;
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-2);
-    border-color: var(--copper-soft);
-  }
-  .next-card .nc-num {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.12em;
-    color: var(--copper);
-  }
-  .next-card h4 {
-    font-family: var(--font-serif);
-    font-size: 1.2rem;
-    font-weight: 500;
-    text-transform: none;
-    letter-spacing: -0.01em;
-    margin: 14px 0 6px;
-    color: var(--ink);
-  }
-  .next-card p {
-    font-size: 0.88rem;
-    color: var(--muted);
-    margin: 0;
-    line-height: 1.5;
-  }
-  .next-card .arrow {
-    margin-top: 14px;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: var(--copper);
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  /* FINAL CTA */
-  .final-cta {
-    margin-top: 80px;
-    padding: 40px;
-    border-radius: var(--r-xl);
-    background: var(--ink);
-    color: var(--paper-warm);
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 30px;
-    align-items: center;
-  }
-  @media (max-width: 700px) { .final-cta { grid-template-columns: 1fr; text-align: center; } }
-  .final-cta h3 {
-    font-family: var(--font-serif);
-    font-size: 1.6rem;
-    font-weight: 400;
-    color: var(--paper-warm);
-    letter-spacing: -0.015em;
-    margin-bottom: 6px;
-  }
-  .final-cta h3 em { color: var(--copper-2); font-style: italic; }
-  .final-cta p { margin: 0; color: rgba(251,246,235,0.7); }
-  .final-cta .btn-copper { background: var(--copper-2); color: var(--ink); }
-
-  /* BACK TO TOP */
-  .back-top {
-    position: fixed; bottom: 24px; right: 24px;
-    width: 46px; height: 46px;
-    background: var(--ink);
-    color: var(--paper-warm);
-    border-radius: 50%;
-    display: grid; place-items: center;
-    box-shadow: var(--shadow-3);
-    transition: all .2s ease;
-    z-index: 100;
-    border: 1px solid var(--paper-2);
-  }
-  .back-top:hover { background: var(--copper); transform: translateY(-2px); }
-
-  /* Print */
-  @media print {
-    .sidebar, .back-top { display: none; }
-    .doc-layout { grid-template-columns: 1fr; }
-    .doc-header { background: var(--paper) !important; -webkit-print-color-adjust: exact; }
-  }
-</style>
+<link rel="stylesheet" href="shared/guides.css">
 </head>
-<body class="has-grain">
+<body>
 
-<div class="progress" aria-hidden="true"><div class="progress-bar" data-progress></div></div>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="/"><span class="brand-mark">m</span><span class="brand-name">Mon Petit <span class="ital">Atelier</span></span></a>
+    <nav class="topbar-nav" aria-label="Guides">
+      <a href="presentation.html" data-keep-v>Présentation</a>
+      <a href="onboarding.html" data-keep-v aria-current="page">Démarrage</a>
+      <a href="guide.html" data-keep-v>Guide</a>
+    </nav>
+  </div>
+</header>
 
-<div class="doc-layout">
-
-  <!-- ═════════════════════ SIDEBAR ═════════════════════ -->
-  <aside class="sidebar">
-    <a href="presentation.html" class="brand sidebar-brand">
-      <div class="brand-mark">m</div>
-      <div>
-        <div class="brand-name">Mon Petit <span class="ital">Atelier</span></div>
-        <div class="brand-sub">Le carnet de l'indépendant</div>
-      </div>
-    </a>
-
-    <div class="sidebar-doctype">
-      <div class="dotnum">II</div>
-      <div>
-        Carnet II / III<br>
-        Guide d'onboarding
-      </div>
-    </div>
-
-    <nav class="sidebar-nav" data-toc>
-      <div class="toc-title">Table des matières</div>
-      <ul class="toc">
-        <li><a href="#welcome">
-          <span class="step-num">00</span>
-          <span>Bienvenue</span>
-          <span class="check"></span>
-        </a></li>
-        <li><a href="#connexion">
-          <span class="step-num">01</span>
-          <span>Première connexion</span>
-          <span class="check"></span>
-        </a></li>
-        <li><a href="#garage">
-          <span class="step-num">02</span>
-          <span>Votre garage</span>
-          <span class="check"></span>
-        </a></li>
-        <li><a href="#horaires">
-          <span class="step-num">03</span>
-          <span>Horaires &amp; fermetures</span>
-          <span class="check"></span>
-        </a></li>
-        <li><a href="#catalogue">
-          <span class="step-num">04</span>
-          <span>Catalogue de prestations</span>
-          <span class="check"></span>
-        </a></li>
-        <li><a href="#mecaniciens">
-          <span class="step-num">05</span>
-          <span>Mécaniciens</span>
-          <span class="check"></span>
-        </a></li>
-        <li><a href="#premier-rdv">
-          <span class="step-num">06</span>
-          <span>Premier rendez-vous</span>
-          <span class="check"></span>
-        </a></li>
-        <li><a href="#booking">
-          <span class="step-num">07</span>
-          <span>Réservation en ligne</span>
-          <span class="check"></span>
-        </a></li>
-        <li><a href="#pret">
-          <span class="step-num">✓</span>
-          <span>C'est prêt</span>
-          <span class="check"></span>
-        </a></li>
-      </ul>
-
-      <div class="toc-title" style="margin-top: 24px;">Autres carnets</div>
-      <ul class="toc">
-        <li><a href="presentation.html" style="border-left: 2px solid transparent;">
-          <span class="step-num">I</span>
-          <span>Présentation client</span>
-          <span></span>
-        </a></li>
-        <li><a href="guide.html" style="border-left: 2px solid transparent;">
-          <span class="step-num">III</span>
-          <span>Guide d'utilisation</span>
-          <span></span>
-        </a></li>
-      </ul>
+<main class="page">
+  <div class="page-grid with-toc">
+    <nav class="toc" aria-label="Étapes">
+      <ol>
+        <li><a href="#acces">Demander son accès</a></li>
+        <li><a href="#mot-de-passe">Choisir son mot de passe</a></li>
+        <li><a href="#assistant">L'assistant</a></li>
+        <li><a href="#parametres">Compléter les réglages</a></li>
+        <li><a href="#mecaniciens">Ajouter ses mécaniciens</a></li>
+        <li><a href="#telephone">Installer sur le téléphone</a></li>
+        <li><a href="#qr">Faire connaître son lien</a></li>
+        <li><a href="#essai">Premier essai</a></li>
+        <li><a href="#liste">C'est prêt ?</a></li>
+      </ol>
     </nav>
 
-    <div class="sidebar-foot">
-      Édition n° 14 · Novembre 2026<br>
-      <a href="mailto:valentin.bertho@gmail.com">valentin.bertho@gmail.com</a>
-    </div>
-  </aside>
-
-  <!-- ═════════════════════ MAIN ═════════════════════ -->
-  <main class="main">
-
-    <!-- ────── HEADER ────── -->
-    <header class="doc-header">
-      <div class="doc-header-meta">
-        <div class="meta-left">
-          <span>Carnet <b>II / III</b></span>
-          <span>Édition <b>n° 14</b></span>
-        </div>
-        <span>Mise en service · 30 min</span>
-      </div>
-
-      <p class="doc-eyebrow">Guide d'onboarding</p>
-      <h1 class="doc-title">
-        Prenez la main<br>sur votre atelier,<br>.
-      </h1>
-      <p class="doc-lede">
-        Ce carnet vous accompagne pas à pas pour configurer Mon Petit Atelier.
-      </p>
-
-      <div class="doc-header-grid">
-        <div class="dh-cell">
-          <div class="dh-label">
-            <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-            Durée estimée
-          </div>
-          <div class="dh-value">Environ <em>30 minutes</em></div>
-        </div>
-        <div class="dh-cell">
-          <div class="dh-label">
-            <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M8 4v4M16 4v4"/></svg>
-            Étapes
-          </div>
-          <div class="dh-value">8 chapitres <em>numérotés</em></div>
-        </div>
-        <div class="dh-cell">
-          <div class="dh-label">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg>
-            Pré-requis
-          </div>
-          <div class="dh-value">Identifiants reçus <em>par email</em></div>
-        </div>
-      </div>
-    </header>
-
-    <!-- ────── CONTENT ────── -->
     <div class="content">
-
-      <!-- ═══ 00 BIENVENUE ═══ -->
-      <section id="welcome" class="section" data-screen-label="00 Bienvenue">
-        <div class="chapter-head">
-          <div class="chapter-num">00</div>
-          <div>
-            <span class="chapter-eyebrow">Avant de démarrer</span>
-            <h2>Bienvenue dans votre atelier numérique.</h2>
-            <p class="chapter-intro">
-              Mon Petit Atelier centralise tout ce qui tournait autour de votre carnet
-              papier : rendez-vous, OR, devis, factures, portail client. On va le
-              configurer ensemble.
-            </p>
+      <section class="hero">
+        <h1>Ouvrir votre <em data-only="auto">garage</em><em data-only="velo">atelier vélo</em> en une demi-heure.</h1>
+        <p class="lede">Huit étapes, dans l'ordre. Gardez votre SIRET sous la main.</p>
+        <div class="vswitch-row">
+          <div class="vswitch" role="group" aria-label="Type d'atelier">
+            <button type="button" data-set-v="auto">Garage auto</button>
+            <button type="button" data-set-v="velo">Atelier vélo</button>
           </div>
-        </div>
-
-        <p>En suivant ce guide, vous allez&nbsp;:</p>
-        <ul>
-          <li>configurer les informations de votre garage,</li>
-          <li>définir vos horaires et jours de fermeture,</li>
-          <li>créer votre catalogue de prestations,</li>
-          <li>ajouter vos mécaniciens,</li>
-          <li>créer votre premier rendez-vous,</li>
-          <li>activer la réservation en ligne pour vos clients.</li>
-        </ul>
-
-        <div class="callout info">
-          <div class="callout-mark">i</div>
-          <div class="callout-body">
-            <strong>Pré-requis</strong>
-            <p>
-              Vous devez avoir reçu vos identifiants de connexion par email.
-              Si ce n'est pas encore le cas, écrivez-nous à
-              <a href="mailto:valentin.bertho@gmail.com">valentin.bertho@gmail.com</a>.
-            </p>
-          </div>
+          <span class="hint">Atelier moto : suivez la version auto.</span>
         </div>
       </section>
 
-      <!-- ═══ 01 CONNEXION ═══ -->
-      <section id="connexion" class="section" data-screen-label="01 Connexion">
-        <div class="chapter-head">
-          <div class="chapter-num">01</div>
-          <div>
-            <span class="chapter-eyebrow">Chapitre I · Mise en route</span>
-            <h2>Votre première connexion.</h2>
-            <p class="chapter-intro">
-              Rendez-vous sur l'application avec l'email et le mot de passe temporaire
-              que vous avez reçus. C'est la porte d'entrée du carnet.
-            </p>
-          </div>
-        </div>
-
-        <h3><span class="lead-num">0.1</span> Créer votre compte</h3>
-        <p>Tout commence sur la page <strong>Inscription</strong> : renseignez les informations de votre atelier et acceptez les CGU et l'accord de traitement des données. Votre demande est vérifiée par notre équipe&nbsp;; une fois validée, vous recevez un e-mail pour choisir votre mot de passe.</p>
-        <figure>
-          <div class="window">
-            <div class="window-bar">
-              <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-              <span class="addr">www.monpetitatelier.app/inscription</span>
-            </div>
-            <div class="window-body">
-              <img src="captures/00-inscription.png" alt="Formulaire d'inscription professionnel" loading="lazy">
-            </div>
-          </div>
-          <figcaption>
-            <span class="fig-num">Fig. 00a</span>
-            <span class="fig-text">Inscription de votre atelier.</span>
-            <span class="fig-loc">/inscription</span>
-          </figcaption>
-        </figure>
-
-        <h3><span class="lead-num">0.2</span> Définir votre mot de passe</h3>
-        <p>Le lien reçu par email vous amène sur l'écran de définition de mot de passe. Une fois validé, vous pouvez vous connecter.</p>
-        <figure>
-          <div class="window">
-            <div class="window-bar">
-              <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-              <span class="addr">/auth/first-connection</span>
-            </div>
-            <div class="window-body">
-              <img src="captures/02-first-connection.png" alt="Définir son mot de passe" loading="lazy">
-            </div>
-          </div>
-          <figcaption>
-            <span class="fig-num">Fig. 00b</span>
-            <span class="fig-text">Première connexion — choix du mot de passe.</span>
-            <span class="fig-loc">/auth/first-connection</span>
-          </figcaption>
-        </figure>
-
-        <figure>
-          <div class="window">
-            <div class="window-bar">
-              <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-              <span class="addr">www.monpetitatelier.app/login</span>
-            </div>
-            <div class="window-body">
-              <img src="captures/02-login.png" alt="Page de connexion Mon Petit Atelier" loading="lazy">
-            </div>
-          </div>
-          <figcaption>
-            <span class="fig-num">Fig. 01</span>
-            <span class="fig-text">Page de connexion — saisissez votre email et votre mot de passe.</span>
-            <span class="fig-loc">/login</span>
-          </figcaption>
-        </figure>
-
-        <div class="callout tip">
-          <div class="callout-mark">✦</div>
-          <div class="callout-body">
-            <strong>Bon réflexe</strong>
-            <p>Choisissez un mot de passe que vous n'utilisez nulle part ailleurs. Après 5 essais erronés, le compte se verrouille 15 minutes. En cas d'oubli, le lien <strong>Mot de passe oublié</strong> vous en fait choisir un nouveau.</p>
-          </div>
-        </div>
-
-        <h3><span class="lead-num">1.1</span> L'assistant de démarrage</h3>
-        <p>À votre première connexion, un assistant en quatre étapes vous accueille&nbsp;: <strong>informations de l'atelier</strong> (dont le SIRET), <strong>prestations</strong>, <strong>horaires</strong> et <strong>lien public</strong> de réservation. Le SIRET et les horaires sont indispensables&nbsp;: sans SIRET, aucune facture ne peut être émise, et sans horaires, votre page de réservation n'affiche aucun créneau. Les chapitres suivants détaillent chaque réglage, que vous pourrez reprendre à tout moment dans les Paramètres.</p>
-        <figure>
-          <div class="window">
-            <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/onboarding</span></div>
-            <div class="window-body"><img src="captures/00-onboarding-wizard-1.png" alt="Assistant de démarrage" loading="lazy"></div>
-          </div>
-          <figcaption><span class="fig-num">Fig. 01b</span><span class="fig-text">L'assistant de démarrage.</span><span class="fig-loc">/onboarding</span></figcaption>
-        </figure>
-
-        <h3><span class="lead-num">1.2</span> Découvrir l'interface principale</h3>
-        <p>Ensuite, vous arrivez sur le tableau de bord. C'est votre point de départ pour piloter votre activité.</p>
-
-        <figure>
-          <div class="window">
-            <div class="window-bar">
-              <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-              <span class="addr">/dashboard</span>
-            </div>
-            <div class="window-body">
-              <img src="captures/03-dashboard.png" alt="Tableau de bord principal" loading="lazy">
-            </div>
-          </div>
-          <figcaption>
-            <span class="fig-num">Fig. 02</span>
-            <span class="fig-text">Le tableau de bord — vue d'ensemble de votre activité.</span>
-            <span class="fig-loc">/dashboard</span>
-          </figcaption>
-        </figure>
-
-        <ul>
-          <li><strong>Menu à gauche</strong> — navigation vers toutes les sections (repliable sur ordinateur).</li>
-          <li><strong>À traiter aujourd'hui</strong> — pièces en retard, travaux à facturer, devis sans réponse, impayés, RDV à confirmer.</li>
-          <li><strong>Indicateurs</strong> — RDV du jour, OR en cours, devis en attente, règlements attendus.</li>
-          <li><strong>Prochains RDV &amp; actions rapides</strong> — accessibles en un clic.</li>
-        </ul>
+      <section class="chapter" id="acces">
+        <h2><span class="n">1</span>Demander son accès</h2>
+        <ol class="steps">
+          <li>Ouvrez <a href="/inscription">monpetitatelier.app/inscription</a>.</li>
+          <li>Remplissez le nom de l'atelier, la ville et vos coordonnées.</li>
+          <li>Cochez les deux cases, puis <span class="btn-name">Envoyer ma demande d'inscription</span>.</li>
+        </ol>
+        <p class="note"><b>Ensuite :</b> nous vérifions la demande. Vous recevez un e-mail sous 24 à 48 h ouvrées.</p>
+        <figure class="shot"><a href="captures/00-inscription.png"><img src="captures/00-inscription.png" alt="Page d'inscription" loading="lazy"></a></figure>
       </section>
 
-      <!-- ═══ 02 GARAGE ═══ -->
-      <section id="garage" class="section" data-screen-label="02 Garage">
-        <div class="chapter-head">
-          <div class="chapter-num">02</div>
-          <div>
-            <span class="chapter-eyebrow">Chapitre II · Identité</span>
-            <h2>Les informations de votre garage.</h2>
-            <p class="chapter-intro">
-              Elles apparaîtront sur vos PDFs (devis, factures, OR) et sur votre page
-              publique. Renseignez-les avec soin.
-            </p>
-          </div>
-        </div>
-
-        <div class="steps">
-          <div class="step">
-            <div class="step-mark"><span class="n">I</span><span class="lab">Étape</span></div>
-            <div class="step-body">
-              <h4>Aller dans Paramètres</h4>
-              <p>Cliquez sur <strong>Paramètres</strong> en bas du menu de gauche.</p>
-            </div>
-          </div>
-          <div class="step">
-            <div class="step-mark"><span class="n">II</span><span class="lab">Étape</span></div>
-            <div class="step-body">
-              <h4>Ouvrir « Informations »</h4>
-              <p>C'est la première section du menu des paramètres.</p>
-            </div>
-          </div>
-          <div class="step">
-            <div class="step-mark"><span class="n">III</span><span class="lab">Étape</span></div>
-            <div class="step-body">
-              <h4>Renseigner les informations</h4>
-              <p>Nom du garage, adresse complète, téléphone, email de contact. Puis les <strong>mentions légales</strong>&nbsp;: SIRET, forme juridique, n° de TVA (ou franchise en base de TVA), et le <strong>médiateur de la consommation</strong>, obligatoire sur les factures. Ajoutez votre IBAN si vous voulez qu'il figure sur vos factures.</p>
-            </div>
-          </div>
-          <div class="step">
-            <div class="step-mark"><span class="n">IV</span><span class="lab">Étape</span></div>
-            <div class="step-body">
-              <h4>Téléverser votre logo</h4>
-              <p>Une image de 5 Mo maximum. Elle s'imprimera en tête de tous vos PDF.</p>
-            </div>
-          </div>
-          <div class="step">
-            <div class="step-mark"><span class="n">V</span><span class="lab">Étape</span></div>
-            <div class="step-body">
-              <h4>Enregistrer</h4>
-              <p>Validez. C'est officiel : votre carte de visite numérique est posée.</p>
-            </div>
-          </div>
-        </div>
-
-        <figure>
-          <div class="window">
-            <div class="window-bar">
-              <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-              <span class="addr">/settings/garage</span>
-            </div>
-            <div class="window-body">
-              <img src="captures/11-settings-garage.png" alt="Paramètres du garage" loading="lazy">
-            </div>
-          </div>
-          <figcaption>
-            <span class="fig-num">Fig. 03</span>
-            <span class="fig-text">Paramètres › Informations — la fiche d'identité de votre établissement.</span>
-            <span class="fig-loc">/settings/garage</span>
-          </figcaption>
-        </figure>
-
-        <div class="callout warn">
-          <div class="callout-mark">!</div>
-          <div class="callout-body">
-            <strong>À vérifier</strong>
-            <p>Ces informations apparaissent sur les <strong>documents légaux</strong> (devis, factures). Vérifiez deux fois avant d'envoyer le premier devis à un client. Le SIRET, surtout.</p>
-          </div>
-        </div>
-
-        <h3><span class="lead-num">2.1</span> Apparaître dans l'annuaire (facultatif)</h3>
-        <p>Plus bas dans la même page, la case <strong>« Apparaître dans l'annuaire Mon Petit Atelier »</strong> est décochée par défaut. Cochée, elle permet aux clients qui ont déjà un espace Mon Petit Atelier de vous trouver et de réserver chez vous. Vous pouvez la décocher à tout moment.</p>
+      <section class="chapter" id="mot-de-passe">
+        <h2><span class="n">2</span>Choisir son mot de passe</h2>
+        <ol class="steps">
+          <li>Cliquez sur le lien de l'e-mail reçu.</li>
+          <li>Choisissez un mot de passe que vous n'utilisez nulle part ailleurs.</li>
+          <li>Connectez-vous avec votre e-mail et ce mot de passe.</li>
+        </ol>
+        <p class="note"><b>Oublié ?</b> Sur la page de connexion, <span class="btn-name">Mot de passe oublié</span>.</p>
       </section>
 
-      <!-- ═══ 03 HORAIRES ═══ -->
-      <section id="horaires" class="section" data-screen-label="03 Horaires">
-        <div class="chapter-head">
-          <div class="chapter-num">03</div>
-          <div>
-            <span class="chapter-eyebrow">Chapitre III · Disponibilités</span>
-            <h2>Vos horaires d'ouverture.</h2>
-            <p class="chapter-intro">
-              Ils déterminent les créneaux disponibles à la réservation en ligne.
-            </p>
-          </div>
-        </div>
-
-        <figure>
-          <div class="window">
-            <div class="window-bar">
-              <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-              <span class="addr">/settings/availabilities</span>
-            </div>
-            <div class="window-body">
-              <img src="captures/11-settings-hours.png" alt="Configuration des horaires" loading="lazy">
-            </div>
-          </div>
-          <figcaption>
-            <span class="fig-num">Fig. 04</span>
-            <span class="fig-text">Paramètres › Disponibilités — vos horaires, jour par jour.</span>
-            <span class="fig-loc">/settings/availabilities</span>
-          </figcaption>
-        </figure>
-
-        <h3><span class="lead-num">3.1</span> Définir les plages horaires</h3>
-        <p>Pour chaque jour de la semaine : activez/désactivez le jour, puis renseignez vos plages d'ouverture (ex&nbsp;: 8h00 — 12h00 et 14h00 — 18h00).</p>
-
-        <div class="callout tip">
-          <div class="callout-mark">✦</div>
-          <div class="callout-body">
-            <strong>Astuce</strong>
-            <p>Vous pouvez ménager une vraie pause déjeuner en définissant deux plages par jour. Vos créneaux de RDV s'adapteront automatiquement. Le champ <strong>Simultanés</strong> indique combien de rendez-vous vous acceptez à la même heure (nombre de ponts ou de mécaniciens).</p>
-          </div>
-        </div>
-
-        <h3><span class="lead-num">3.2</span> Ajouter les jours de fermeture</h3>
-        <p>Allez dans <strong>Paramètres › Fermetures</strong> pour bloquer des dates spécifiques&nbsp;: congés, jours fériés, ponts, fermeture exceptionnelle…</p>
-      </section>
-
-      <!-- ═══ 04 CATALOGUE ═══ -->
-      <section id="catalogue" class="section" data-screen-label="04 Catalogue">
-        <div class="chapter-head">
-          <div class="chapter-num">04</div>
-          <div>
-            <span class="chapter-eyebrow">Chapitre IV · Prestations</span>
-            <h2>Votre catalogue de prestations.</h2>
-            <p class="chapter-intro">
-              Il liste tout ce que vous savez faire. Il s'affiche sur votre page publique.
-            </p>
-          </div>
-        </div>
-
-        <figure>
-          <div class="window">
-            <div class="window-bar">
-              <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-              <span class="addr">/settings/garage</span>
-            </div>
-            <div class="window-body">
-              <img src="captures/11-settings-services.png" alt="Liste des services" loading="lazy">
-            </div>
-          </div>
-          <figcaption>
-            <span class="fig-num">Fig. 05</span>
-            <span class="fig-text">Paramètres › Services — vos prestations affichées à la réservation.</span>
-            <span class="fig-loc">Paramètres › Services</span>
-          </figcaption>
-        </figure>
-
-        <h3><span class="lead-num">4.1</span> Ajouter vos services</h3>
-        <p>Pour chaque prestation, renseignez :</p>
-        <ul>
-          <li><strong>Nom</strong> — ex&nbsp;: Vidange, Révision 30 000 km, Plaquettes avant.</li>
-          <li><strong>Description</strong> — ce qui est inclus, en clair pour le client.</li>
-          <li><strong>Durée estimée</strong> — sert à calculer la disponibilité.</li>
-          <li><strong>Tarif indicatif</strong> — affiché sur la page publique.</li>
-          <li><strong>Catégorie</strong> (facultative) — vidange, freinage, pneus… selon votre type d'activité.</li>
-        </ul>
-
-        <div class="callout tip">
-          <div class="callout-mark">✦</div>
-          <div class="callout-body">
-            <strong>Astuce de mise en route</strong>
-            <p>Commencez avec vos 5 à 10 prestations les plus fréquentes. Vous pourrez compléter le catalogue au fil de l'eau.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- ═══ 05 MECANICIENS ═══ -->
-      <section id="mecaniciens" class="section" data-screen-label="05 Mécaniciens">
-        <div class="chapter-head">
-          <div class="chapter-num">05</div>
-          <div>
-            <span class="chapter-eyebrow">Chapitre V · Équipe</span>
-            <h2>Ajouter vos mécaniciens.</h2>
-            <p class="chapter-intro">
-              Invitez votre équipe pour qu'elle accède à son planning et à ses
-              interventions. Chacun voit ce qui le regarde.
-            </p>
-          </div>
-        </div>
-
-        <h3><span class="lead-num">5.1</span> Rôles disponibles</h3>
-        <ul>
-          <li><strong>Propriétaire</strong> (GARAGE_OWNER) — accès complet à toute l'application.</li>
-          <li><strong>Mécanicien</strong> (MECHANIC) — agenda, OR, rapports d'inspection, PV de réception, clients et véhicules. Il ne voit aucun montant&nbsp;: ni factures, ni chiffre d'affaires, ni paramètres.</li>
-        </ul>
-
-        <h3><span class="lead-num">5.2</span> Inviter un mécanicien</h3>
-        <div class="steps">
-          <div class="step">
-            <div class="step-mark"><span class="n">I</span><span class="lab">Étape</span></div>
-            <div class="step-body">
-              <h4>Paramètres › Mécaniciens</h4>
-              <p>Cliquez sur <strong>Ajouter un mécanicien</strong>.</p>
-            </div>
-          </div>
-          <div class="step">
-            <div class="step-mark"><span class="n">II</span><span class="lab">Étape</span></div>
-            <div class="step-body">
-              <h4>Renseigner les coordonnées</h4>
-              <p>Prénom, nom, email professionnel. Un email d'invitation est envoyé automatiquement.</p>
-            </div>
-          </div>
-          <div class="step">
-            <div class="step-mark"><span class="n">III</span><span class="lab">Étape</span></div>
-            <div class="step-body">
-              <h4>Le mécanicien accepte</h4>
-              <p>Il clique sur le lien reçu et choisit son mot de passe. Voilà.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ═══ 06 PREMIER RDV ═══ -->
-      <section id="premier-rdv" class="section" data-screen-label="06 Premier RDV">
-        <div class="chapter-head">
-          <div class="chapter-num">06</div>
-          <div>
-            <span class="chapter-eyebrow">Chapitre VI · Mise en main</span>
-            <h2>Votre première prise de rendez-vous.</h2>
-            <p class="chapter-intro">
-              Pour vous familiariser avec le flux : on crée un client, on lui pose un
-              rendez-vous, on regarde le planning.
-            </p>
-          </div>
-        </div>
-
-        <h3><span class="lead-num">6.1</span> Créer un client</h3>
-        <p>Allez dans <strong>Clients › Nouveau client</strong> et renseignez prénom, nom, téléphone, email. Vous pourrez ajouter son véhicule juste derrière, depuis sa fiche.</p>
-
-        <figure>
-          <div class="window">
-            <div class="window-bar">
-              <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-              <span class="addr">/clients</span>
-            </div>
-            <div class="window-body">
-              <img src="captures/05-clients-list.png" alt="Liste des clients" loading="lazy">
-            </div>
-          </div>
-          <figcaption>
-            <span class="fig-num">Fig. 06</span>
-            <span class="fig-text">Clients — votre annuaire centralisé.</span>
-            <span class="fig-loc">/clients</span>
-          </figcaption>
-        </figure>
-
-        <h3><span class="lead-num">6.2</span> Créer un rendez-vous</h3>
-        <p>Depuis le menu <strong>Rendez-vous › Nouveau</strong>, choisissez le client, le véhicule, la prestation et le créneau. Le RDV apparaît immédiatement au planning.</p>
-
-        <figure>
-          <div class="window">
-            <div class="window-bar">
-              <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-              <span class="addr">/appointments/new</span>
-            </div>
-            <div class="window-body">
-              <img src="captures/04-appointments-form.png" alt="Formulaire de RDV" loading="lazy">
-            </div>
-          </div>
-          <figcaption>
-            <span class="fig-num">Fig. 07</span>
-            <span class="fig-text">Formulaire de création d'un rendez-vous.</span>
-            <span class="fig-loc">/appointments/new</span>
-          </figcaption>
-        </figure>
-
-        <h3><span class="lead-num">6.3</span> Visualiser le planning</h3>
-
-        <figure>
-          <div class="window">
-            <div class="window-bar">
-              <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-              <span class="addr">/appointments</span>
-            </div>
-            <div class="window-body">
-              <img src="captures/04-appointments-planning.png" alt="Vue planning" loading="lazy">
-            </div>
-          </div>
-          <figcaption>
-            <span class="fig-num">Fig. 08</span>
-            <span class="fig-text">Vue planning — tous vos RDV en un coup d'œil.</span>
-            <span class="fig-loc">/appointments</span>
-          </figcaption>
+      <section class="chapter" id="assistant">
+        <h2><span class="n">3</span>L'assistant de démarrage</h2>
+        <p class="intro">Il s'ouvre tout seul à la première connexion. Quatre écrans.</p>
+        <ol class="steps">
+          <li><b>Infos atelier</b> : nom, <b>type d'atelier</b> (choisissez <span data-only="auto">« Garage automobile » ou « Atelier moto »</span><span data-only="velo">« Atelier vélo », ou « Auto et vélo » si vous faites les deux</span>), <b>SIRET</b>, adresse.</li>
+          <li><b>Prestations</b> : cochez celles que vous faites parmi <span data-only="auto">vidange, révision, freins, pneus…</span><span data-only="velo">révision, révision VAE, crevaison, freins, chaîne, dévoilage…</span></li>
+          <li><b>Horaires</b> : les jours et heures d'ouverture.</li>
+          <li><b>Lien public</b> : votre page de réservation. Copiez-la.</li>
+        </ol>
+        <p class="note"><b>Sans SIRET</b>, pas de facture. <b>Sans horaires</b>, aucun créneau à réserver.</p>
+        <figure class="shot">
+          <a data-only="auto" href="captures/11-settings-services.png"><img src="captures/11-settings-services.png" alt="Prestations d'un garage" loading="lazy"></a>
+          <a data-only="velo" href="captures/velo-prestations.png"><img src="captures/velo-prestations.png" alt="Prestations d'un atelier vélo" loading="lazy"></a>
+          <figcaption>Vos prestations, modifiables ensuite dans Paramètres → Services.</figcaption>
         </figure>
       </section>
 
-      <!-- ═══ 07 BOOKING ═══ -->
-      <section id="booking" class="section" data-screen-label="07 Réservation en ligne">
-        <div class="chapter-head">
-          <div class="chapter-num">07</div>
-          <div>
-            <span class="chapter-eyebrow">Chapitre VII · Côté client</span>
-            <h2>Activer la réservation en ligne.</h2>
-            <p class="chapter-intro">
-              Vos clients réservent directement depuis votre page publique, 24h/24.
-            </p>
-          </div>
-        </div>
-
-        <figure>
-          <div class="window">
-            <div class="window-bar">
-              <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-              <span class="addr">www.monpetitatelier.app/garage/votre-atelier</span>
-            </div>
-            <div class="window-body">
-              <img src="captures/10-garage-page.png" alt="Page publique du garage" loading="lazy">
-            </div>
-          </div>
-          <figcaption>
-            <span class="fig-num">Fig. 09</span>
-            <span class="fig-text">Votre page publique — ce que voient vos clients.</span>
-            <span class="fig-loc">/garage/votre-atelier</span>
-          </figcaption>
-        </figure>
-
-        <h3><span class="lead-num">7.1</span> Partager votre lien de réservation</h3>
-        <ul>
-          <li>Copiez votre lien unique depuis le tableau de bord.</li>
-          <li>Mettez-le sur votre site, Google My Business, vos réseaux sociaux.</li>
-          <li>Imprimez le QR code et affichez-le dans l'atelier.</li>
-        </ul>
-        <figure>
-          <div class="window">
-            <div class="window-bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="addr">/garage/votre-atelier</span></div>
-            <div class="window-body"><img src="captures/10-garage-qr.png" alt="QR code de réservation" loading="lazy"></div>
-          </div>
-          <figcaption><span class="fig-num">Fig. 07b</span><span class="fig-text">Votre QR code de réservation à afficher à l'atelier.</span><span></span></figcaption>
-        </figure>
-
-        <h3><span class="lead-num">7.2</span> Le parcours de réservation côté client</h3>
-        <div class="figures-2">
-          <figure>
-            <div class="window">
-              <div class="window-bar">
-                <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-                <span class="addr">/garage/votre-atelier/book</span>
-              </div>
-              <div class="window-body">
-                <img src="captures/10-booking-service.png" alt="Choix du service" loading="lazy">
-              </div>
-            </div>
-            <figcaption>
-              <span class="fig-num">Fig. 10</span>
-              <span class="fig-text">Étape 1 — choix de la prestation.</span>
-              <span></span>
-            </figcaption>
-          </figure>
-          <figure>
-            <div class="window">
-              <div class="window-bar">
-                <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-                <span class="addr">/garage/votre-atelier/book/slot</span>
-              </div>
-              <div class="window-body">
-                <img src="captures/10-booking-slot.png" alt="Choix du créneau" loading="lazy">
-              </div>
-            </div>
-            <figcaption>
-              <span class="fig-num">Fig. 11</span>
-              <span class="fig-text">Étape 2 — sélection du créneau.</span>
-              <span></span>
-            </figcaption>
-          </figure>
-        </div>
-
-        <div class="callout info">
-          <div class="callout-mark">i</div>
-          <div class="callout-body">
-            <strong>Vous êtes prévenu en temps réel</strong>
-            <p>Le client choisit sa prestation, son créneau, son véhicule, puis confirme avec un code reçu par e-mail. Vous recevez aussitôt une notification (et une notification push si vous les avez autorisées). Le rendez-vous apparaît en statut <strong>« en attente »</strong> dans votre planning, prêt à être confirmé.</p>
-          </div>
-        </div>
+      <section class="chapter" id="parametres">
+        <h2><span class="n">4</span>Compléter les réglages</h2>
+        <p class="intro">Menu <b>Paramètres → Informations</b>. Tout ce qui s'imprime sur vos devis et factures.</p>
+        <ol class="steps">
+          <li><b>Logo</b> : une image de moins de 5 Mo.</li>
+          <li><b>Mentions légales</b> : forme juridique, n° de TVA, ou la case « franchise en base de TVA ».</li>
+          <li><b>Médiateur de la consommation</b> : obligatoire sur les factures.</li>
+          <li><b>IBAN</b> : pour qu'il figure sur vos factures.</li>
+          <li><span class="btn-name">Enregistrer</span>.</li>
+        </ol>
+        <p>Puis <b>Paramètres → Fermetures</b> : congés et jours fériés.</p>
+        <figure class="shot"><a href="captures/11-settings-garage.png"><img src="captures/11-settings-garage.png" alt="Paramètres, informations de l'atelier" loading="lazy"></a></figure>
+        <p class="note"><b>Facultatif :</b> la case « Apparaître dans l'annuaire Mon Petit Atelier » laisse les clients qui ont déjà un espace vous trouver.</p>
       </section>
 
-      <!-- ═══ ✓ C'EST PRÊT ═══ -->
-      <section id="pret" class="section" data-screen-label="08 Prêt">
-        <div class="chapter-head">
-          <div class="chapter-num" style="color: var(--success); font-style: normal;">✓</div>
-          <div>
-            <span class="chapter-eyebrow">Carnet terminé</span>
-            <h2>C'est prêt. Votre atelier est <em style="color: var(--copper); font-style: italic;">à la main</em>.</h2>
-            <p class="chapter-intro">
-              Vous avez fait le tour de la configuration. Voilà ce que vous avez installé.
-            </p>
-          </div>
-        </div>
+      <section class="chapter" id="mecaniciens">
+        <h2><span class="n">5</span>Ajouter ses mécaniciens</h2>
+        <ol class="steps">
+          <li><b>Paramètres → Mécaniciens</b>.</li>
+          <li>Prénom, nom, e-mail.</li>
+          <li><span class="btn-name">Créer le compte et envoyer l'invitation</span>. Il choisit son mot de passe avec le lien reçu.</li>
+        </ol>
+        <p class="note"><b>Il voit</b> l'agenda, les réparations, les inspections, les clients. <b>Il ne voit pas</b> les factures, le chiffre d'affaires ni les réglages.</p>
+      </section>
 
+      <section class="chapter" id="telephone">
+        <h2><span class="n">6</span>Installer sur le téléphone</h2>
+        <ol class="steps">
+          <li>Ouvrez <b>monpetitatelier.app</b> sur votre téléphone et connectez-vous.</li>
+          <li><b>iPhone</b> : bouton Partager, puis « Sur l'écran d'accueil ». <b>Android</b> : <span class="btn-name">Installer l'application</span>.</li>
+          <li>L'icône apparaît avec vos autres applications.</li>
+        </ol>
+        <p class="note"><b>Au premier passage</b>, une fenêtre vous montre comment faire.</p>
+      </section>
+
+      <section class="chapter" id="qr">
+        <h2><span class="n">7</span>Faire connaître son lien</h2>
+        <ol class="steps">
+          <li><b>Paramètres → Informations</b> : imprimez l'affiche avec le QR code et posez-la au comptoir.</li>
+          <li>Ajoutez votre lien de réservation sur votre fiche Google.</li>
+          <li>Et sur votre site ou vos réseaux sociaux.</li>
+        </ol>
+        <figure class="shot"><a href="captures/10-garage-qr.png"><img src="captures/10-garage-qr.png" alt="Affiche avec le QR code de réservation" loading="lazy"></a></figure>
+      </section>
+
+      <section class="chapter" id="essai">
+        <h2><span class="n">8</span>Premier essai</h2>
+        <p class="intro">Pour prendre la main, créez-vous comme client.</p>
+        <ol class="steps">
+          <li><b>Clients</b> → <span class="btn-name">Nouveau client</span> : nom, téléphone, e-mail.</li>
+          <li data-only="auto">Sur sa fiche, ajoutez un véhicule : la <b>plaque</b>, la marque, le modèle.</li>
+          <li data-only="velo">Sur sa fiche, ajoutez un vélo : le <b>type</b> (ville, VAE, cargo…), la marque, et le <b>n° de série</b> s'il est lisible. Pas de plaque.</li>
+          <li><b>Rendez-vous</b> → <span class="btn-name">Nouveau RDV</span> : client, prestation, créneau.</li>
+        </ol>
+        <figure class="shot">
+          <a data-only="auto" href="captures/06-vehicle-form.png"><img src="captures/06-vehicle-form.png" alt="Fiche de création d'un véhicule" loading="lazy"></a>
+          <a data-only="velo" href="captures/velo-formulaire.png"><img src="captures/velo-formulaire.png" alt="Fiche de création d'un vélo" loading="lazy"></a>
+        </figure>
+        <p>La suite (réparation, devis, facture) est dans le <a href="guide.html" data-keep-v>guide d'utilisation</a>.</p>
+      </section>
+
+      <section class="chapter" id="liste">
+        <h2><span class="n">✓</span>C'est prêt ?</h2>
         <ul class="checklist">
-          <li><span class="ck">✓</span> Connexion à l'application réussie</li>
-          <li><span class="ck">✓</span> Informations du garage configurées</li>
-          <li><span class="ck">✓</span> Horaires d'ouverture définis</li>
-          <li><span class="ck">✓</span> Jours de fermeture renseignés</li>
-          <li><span class="ck">✓</span> Catalogue de prestations créé</li>
-          <li><span class="ck">✓</span> Équipe invitée</li>
-          <li><span class="ck">✓</span> Premier rendez-vous créé</li>
-          <li><span class="ck">✓</span> Lien de réservation partagé</li>
+          <li>SIRET, horaires et prestations renseignés</li>
+          <li>Médiateur, IBAN et logo dans Paramètres → Informations</li>
+          <li>Jours de fermeture posés</li>
+          <li>Un compte pour chaque mécanicien</li>
+          <li>Application installée sur le téléphone</li>
+          <li>Affiche QR code au comptoir, lien sur la fiche Google</li>
+          <li>Un client, <span data-only="auto">un véhicule</span><span data-only="velo">un vélo</span> et un rendez-vous d'essai</li>
         </ul>
-
-        <h3 style="margin-top: 56px;">La suite — par où continuer</h3>
-        <div class="next-grid">
-          <a href="guide.html#or" class="next-card">
-            <div class="nc-num">SUITE.01</div>
-            <h4>Créer un OR</h4>
-            <p>Gérez une première intervention de bout en bout avec un ordre de réparation.</p>
-            <span class="arrow">Lire le chapitre →</span>
-          </a>
-          <a href="guide.html#devis" class="next-card">
-            <div class="nc-num">SUITE.02</div>
-            <h4>Envoyer un devis</h4>
-            <p>Créez et envoyez un devis PDF en quelques clics. Acceptation en ligne incluse.</p>
-            <span class="arrow">Lire le chapitre →</span>
-          </a>
-          <a href="guide.html#notifications" class="next-card">
-            <div class="nc-num">SUITE.03</div>
-            <h4>Activer les rappels</h4>
-            <p>Configurez les relances d'entretien automatiques pour vos clients fidèles.</p>
-            <span class="arrow">Lire le chapitre →</span>
-          </a>
-        </div>
-
-        <div class="final-cta">
-          <div>
-            <h3>Une question, un grain de sable&nbsp;? <em>Écrivez-nous.</em></h3>
-          </div>
-          <a href="mailto:valentin.bertho@gmail.com" class="btn btn-copper">
-            Contacter le support
-            <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
-          </a>
-        </div>
       </section>
 
+      <footer class="page-foot">
+        <span>Une question ? <a href="mailto:valentin.bertho@gmail.com">valentin.bertho@gmail.com</a></span>
+        <a data-only="auto" href="demarrage.html">Mémo à imprimer</a>
+        <a data-only="velo" href="demarrage-velo.html">Mémo à imprimer</a>
+        <a href="guide.html" data-keep-v>Guide d'utilisation</a>
+      </footer>
     </div>
-  </main>
-</div>
+  </div>
+</main>
 
-<button class="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Retour en haut" aria-label="Retour en haut">
-  <svg class="icon" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-</button>
-
-<script src="shared/atelier.js"></script>
-<script>
-  // Mark completed steps in sidebar as the user scrolls past
-  const tocLinks = document.querySelectorAll('[data-toc] a[href^="#"]');
-  const sectionEls = Array.from(tocLinks).map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
-  function updateDone() {
-    const y = window.scrollY + window.innerHeight * 0.45;
-    sectionEls.forEach((s, i) => {
-      const next = sectionEls[i+1];
-      const passed = next ? next.offsetTop <= y : s.offsetTop + s.offsetHeight <= y;
-      tocLinks[i].classList.toggle('done', passed);
-    });
-  }
-  window.addEventListener('scroll', updateDone, { passive: true });
-  updateDone();
-</script>
+<script src="shared/guides.js"></script>
 </body>
 </html>

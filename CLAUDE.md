@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.87.0 / frontend 1.87.0)
+### État actuel (novembre 2026 — v0.88.0 / frontend 1.88.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 074, le 047 est volontairement absent)
@@ -198,6 +198,30 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Guides publiés réécrits, version auto et version vélo (v0.88.0 / frontend 1.88.0)** :
+  - GUIDES : `presentation.html`, `onboarding.html` et `guide.html` réécrits pour des lecteurs
+    manuels : 7 400 → environ 2 500 mots. Le guide suit une journée d'atelier (le matin, rendez-vous,
+    arrivée du client, atelier, devis, facture, client chez lui, suivi, réglages, souci) ; une tâche =
+    un titre, des étapes numérotées, une capture. Décor éditorial (folio, éditions, carnets) retiré
+  - AUTO / VÉLO : chaque page a un sélecteur « Garage auto / Atelier vélo » (`<html data-v>`,
+    éléments `data-only="auto|velo"`, `shared/guides.css` et `shared/guides.js`), mémorisé
+    (`localStorage` `mpa-guide-version`), lien direct `?atelier=velo` (ou `#velo`). La moto suit la
+    version auto. Les liens « Prise en main » et « Guide utilisateur » du tableau de bord ouvrent la
+    bonne version. La présentation lit la vidéo auto ou vélo. `shared/atelier.js` supprimé (inutilisé)
+  - CAPTURES : 5 captures vélo ajoutées à `captures-tool` (`velo-planning`, `velo-formulaire`,
+    `velo-prestations`, `velo-accueil-rapide`, `velo-facture-pdf`). 58 captures qu'aucun guide
+    n'utilisait retirées ; `captures/README.md` liste celles qui servent
+  - FIX : **le type d'atelier n'était jamais enregistré.** `PUT /garages/{id}` ignorait `garageType`
+    (le builder pose AUTO par défaut) et `GarageResponse` ne le renvoyait pas : le sélecteur « Type
+    d'activité » des Paramètres revenait toujours à « Garage automobile », et un atelier ouvert par
+    une demande d'inscription (toujours créé en AUTO) ne pouvait devenir atelier vélo que par l'admin.
+    `GarageManagementService.setGarageType` (400 si inconnu), `GarageResponse.garageType`
+  - ASSISTANT : « Type d'atelier » à l'étape Infos atelier ; les prestations proposées à l'étape
+    suivante en dépendent. `AuthService.updateGarageType` met le profil à jour : menus et libellés
+    vélo sans reconnexion (aussi après un changement dans les Paramètres)
+  - TESTS : `GarageTypeChangeTest` (3). 482 → 485 tests backend, 37 front. Aucune migration, aucune
+    dépendance ajoutée
 
 - **Vidéo de présentation pour les ateliers vélo (v0.87.0 / frontend 1.87.0)** :
   - VIDÉO : 84 s, sans son, tournée sur l'« Atelier Rayon Vert » par `video-tool/`

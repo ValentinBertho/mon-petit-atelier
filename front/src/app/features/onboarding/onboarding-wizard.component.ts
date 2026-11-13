@@ -47,7 +47,7 @@ export class OnboardingWizardComponent implements OnInit {
   garage: Garage | null = null;
 
   // Step 2 — Garage info
-  garageInfo = { name: '', siret: '', legalForm: '', phone: '', email: '', addressLine1: '', zipCode: '', city: '' };
+  garageInfo = { name: '', garageType: 'AUTO', siret: '', legalForm: '', phone: '', email: '', addressLine1: '', zipCode: '', city: '' };
 
   // Step 3 — Services
   servicePresets: ServicePreset[] = this.presetsFor(null);
@@ -85,6 +85,7 @@ export class OnboardingWizardComponent implements OnInit {
         this.servicePresets = this.presetsFor(g.garageType);
         this.garageInfo = {
           name: g.name || '',
+          garageType: g.garageType || 'AUTO',
           siret: g.siret || '',
           legalForm: g.legalForm || '',
           phone: g.phone || '',
@@ -141,7 +142,13 @@ export class OnboardingWizardComponent implements OnInit {
       ...this.garageInfo,
       allowedTvaRates: this.garage.allowedTvaRates
     }).subscribe({
-      next: (g) => { this.garage = g; this.saving = false; this.step++; },
+      next: (g) => {
+        this.garage = g;
+        this.servicePresets = this.presetsFor(g.garageType);
+        this.authService.updateGarageType(g.garageType);
+        this.saving = false;
+        this.step++;
+      },
       error: () => { this.saving = false; this.toastService.error('Erreur lors de la sauvegarde.'); }
     });
   }

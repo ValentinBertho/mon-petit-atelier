@@ -78,6 +78,9 @@ public class GarageResponse {
 
     private List<String> activeModules;
 
+    /** AUTO, MOTO, CYCLE ou MULTI : libellés, prestations proposées et inspection en dépendent. */
+    private String garageType;
+
     private boolean directoryListed;
 
     private LocalDateTime directoryListedAt;
