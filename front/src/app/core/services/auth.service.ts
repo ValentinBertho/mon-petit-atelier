@@ -40,9 +40,9 @@ export class AuthService {
     return this.http.get<{ enabled: boolean }>(`${this.apiUrl}/auth/demo`).pipe(map(r => !!r.enabled));
   }
 
-  /** Crée un atelier d'essai et y ouvre une session de gérant. */
-  startDemo(): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${this.apiUrl}/auth/demo`, {}).pipe(
+  /** Crée un atelier d'essai (garage auto, ou atelier vélo si `bike`) et y ouvre une session de gérant. */
+  startDemo(bike = false): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.apiUrl}/auth/demo`, { garageType: bike ? 'CYCLE' : 'AUTO' }).pipe(
       tap(response => this.storeAuth(response))
     );
   }

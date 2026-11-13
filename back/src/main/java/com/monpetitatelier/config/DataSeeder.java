@@ -56,6 +56,11 @@ import java.util.Map;
  *   - demo.meca@monpetitatelier.fr      (MECHANIC)
  *   - camille.durand@example.com        (CLIENT, espace client)
  *
+ * Atelier vélo de présentation « Atelier Rayon Vert » (même seeder) :
+ *   - demo.velo@monpetitatelier.fr      (GARAGE_OWNER)
+ *   - demo.velo.meca@monpetitatelier.fr (MECHANIC)
+ *   - lea.martin@example.com            (CLIENT, espace client)
+ *
  * Données seed (mars 2026) :
  *   - 3 garages · 10 users · 14 clients · 16 véhicules
  *   - 30+ rendez-vous (historique 3 mois + planning 3 semaines)
@@ -1558,6 +1563,7 @@ public class DataSeeder implements CommandLineRunner {
         log.info("  Notifications créées : 18");
 
         showcaseGarageSeeder.seed(encodedPassword);
+        showcaseGarageSeeder.seed(encodedPassword, ShowcaseGarageSeeder.Identity.bikeShowcase());
         documentSequenceSync.syncAll();
 
         log.info("=== Données de démonstration insérées avec succès ===");
@@ -1569,6 +1575,7 @@ public class DataSeeder implements CommandLineRunner {
             log.info("  Connexion : pierre.martin@monpetitatelier.fr / {}", DEV_PASSWORD);
             log.info("  Connexion : francois.dupont@monpetitatelier.fr / {}", DEV_PASSWORD);
             log.info("  Démonstration : demo@monpetitatelier.fr / {}", DEV_PASSWORD);
+            log.info("  Démonstration vélo : demo.velo@monpetitatelier.fr / {}", DEV_PASSWORD);
         }
     }
 

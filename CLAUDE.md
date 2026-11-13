@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.85.0 / frontend 1.85.0)
+### État actuel (novembre 2026 — v0.86.0 / frontend 1.86.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 074, le 047 est volontairement absent)
@@ -198,6 +198,35 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Démo vélo : atelier « Atelier Rayon Vert », essai vélo, captures et mémo (v0.86.0 / frontend 1.86.0)** :
+  - CONTEXTE : lot 4 (dernier) du plan « terminer la partie atelier vélo » (13/11)
+  - DÉMO : 5e atelier du seed, « Atelier Rayon Vert » (`CYCLE`, Nantes, slug `atelier-rayon-vert`),
+    créé par `ShowcaseGarageSeeder` avec `Identity.bikeShowcase()` (nouveau champ `bike` de
+    `Identity`, scénario `seedBikeWorkshop`). Plutôt qu'enrichir « L'Atelier du Cycle », qui sert
+    aux tests : l'essai sans inscription a besoin d'un scénario rejouable. 9 clients, 10 vélos sans
+    plaque ni kilométrage, VAE en révision avec PV, inspection vélo rouge/orange et devis envoyé,
+    carnet de santé, et une cause pour chaque ligne de « À traiter » (pièce de cargo en retard,
+    transmission à facturer, réservation à confirmer, devis qui expire, facture échue d'un client
+    pro). Comptes `demo.velo@monpetitatelier.fr`, `demo.velo.meca@monpetitatelier.fr`,
+    `lea.martin@example.com`, ajoutés à la RAZ. Détail : `docs/10-ATELIER-DE-DEMONSTRATION.md`
+  - ESSAI SANS INSCRIPTION : la landing propose « garage auto » ou « atelier vélo ».
+    `POST /auth/demo` accepte un corps facultatif `{"garageType":"CYCLE"}` (`DemoSandboxRequest`) ;
+    sans corps, garage auto comme avant
+  - PDF : l'en-tête disait « Atelier automobile » pour tout le monde. `Garage.getActivityLabel()`
+    (« Atelier vélo », « Atelier moto », « Atelier auto et vélo »). « Vélo concerné » /
+    « Identification du vélo » sur devis, OR, PV et rapport d'inspection d'un vélo
+  - PV DE RÉCEPTION : plus de kilométrage ni de niveau de carburant pour un vélo (saisie,
+    récapitulatif, fiche du PV). Fiche OR : plus de silhouette de voiture pour un vélo. Espace
+    client : « À surveiller sur ce vélo »
+  - SUPPORTS : 12 captures `front/public-docs/captures/velo-*.png` (`ONLY=velo npm run capture`),
+    mémo `front/public-docs/demarrage-velo.html` (servi sous `/docs/demarrage-velo.html`, ajouté
+    au sitemap)
+  - TESTS : `DemoSandboxServiceTest` (+1). 481 → 482 tests backend, 37 front. Vérifié sur
+    PostgreSQL 16 : seed complet, « À traiter » (6 lignes), carnet de santé, numérotation sans
+    collision, PDF devis/OR/PV/inspection, espace client de Léa, mécanicien 403 sur les factures,
+    essai vélo et essai auto depuis la landing. Aucune migration, aucune dépendance ajoutée
+  - RESTE : faire tester par un ou deux vrais ateliers vélo ; une page ou section vélo sur la landing
 
 - **Ateliers vélo au quotidien : inspection, prestations de départ, e-mails (v0.85.0 / frontend 1.85.0)** :
   - CONTEXTE : lot 3 du plan « terminer la partie atelier vélo » (13/11)

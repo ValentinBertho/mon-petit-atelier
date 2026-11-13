@@ -45,9 +45,18 @@
         </div>
         @if (demoAvailable) {
           <p class="hero__demo">
-            <button type="button" class="hero__demo-link" (click)="startDemo()" [disabled]="demoLoading">
-              {{ demoLoading ? 'Préparation de votre atelier d\'essai…' : 'Essayer sans inscription' }}
-            </button>
+            @if (demoLoading) {
+              <span class="hero__demo-progress">
+                Préparation de votre {{ demoLoadingBike ? 'atelier vélo' : 'atelier' }} d'essai…
+              </span>
+            } @else {
+              <span class="hero__demo-choice">
+                Essayer sans inscription :
+                <button type="button" class="hero__demo-link" (click)="startDemo()">garage auto</button>
+                ou
+                <button type="button" class="hero__demo-link" (click)="startDemo(true)">atelier vélo</button>
+              </span>
+            }
             <span>un atelier fictif rien qu'à vous, rempli et prêt, effacé au bout de 24 h</span>
           </p>
         }

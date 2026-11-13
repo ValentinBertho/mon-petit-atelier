@@ -86,7 +86,7 @@
           <!-- Carnet de santé : points relevés par l'atelier et pas encore traités -->
           @if (v.healthFindings?.length > 0) {
             <div class="cp-health">
-              <div class="cp-health-title">À surveiller sur ce véhicule</div>
+              <div class="cp-health-title">À surveiller sur ce {{ v.vehicleType === 'CYCLE' ? 'vélo' : 'véhicule' }}</div>
               <ul class="cp-health-list">
                 @for (f of v.healthFindings; track $index) {
                   <li class="cp-health-item" [class.cp-health-item--red]="f.status === 'RED'">

@@ -87,24 +87,26 @@ interface ChecklistCategory {
               </div>
             </div>
 
-            <div class="field-group">
-              <label class="field-label" for="mileage-input">Kilométrage</label>
-              <input id="mileage-input" type="number" inputmode="numeric" [(ngModel)]="mileage" placeholder="ex: 85000" class="input input-lg">
-            </div>
-
-            <div class="field-group">
-              <label class="field-label">Niveau carburant</label>
-              <div class="fuel-buttons">
-                @for (level of fuelLevels; track level) {
-                  <button type="button"
-                          class="fuel-btn"
-                          [class.active]="fuelLevel === level"
-                          (click)="fuelLevel = level">
-                    {{ level }}
-                  </button>
-                }
+            @if (!isBike) {
+              <div class="field-group">
+                <label class="field-label" for="mileage-input">Kilométrage</label>
+                <input id="mileage-input" type="number" inputmode="numeric" [(ngModel)]="mileage" placeholder="ex: 85000" class="input input-lg">
               </div>
-            </div>
+
+              <div class="field-group">
+                <label class="field-label">Niveau carburant</label>
+                <div class="fuel-buttons">
+                  @for (level of fuelLevels; track level) {
+                    <button type="button"
+                            class="fuel-btn"
+                            [class.active]="fuelLevel === level"
+                            (click)="fuelLevel = level">
+                      {{ level }}
+                    </button>
+                  }
+                </div>
+              </div>
+            }
 
             <div class="field-group">
               <label class="field-label" for="performed-by-input">Réalisé par</label>
@@ -233,14 +235,16 @@ interface ChecklistCategory {
                   <span class="recap-key">Type</span>
                   <span class="recap-val">{{ receptionType === 'ENTRY' ? 'Entrée' : 'Sortie' }}</span>
                 </div>
-                <div class="recap-row">
-                  <span class="recap-key">Kilométrage</span>
-                  <span class="recap-val">{{ mileage ? mileage + ' km' : '—' }}</span>
-                </div>
-                <div class="recap-row">
-                  <span class="recap-key">Carburant</span>
-                  <span class="recap-val">{{ fuelLevel || '—' }}</span>
-                </div>
+                @if (!isBike) {
+                  <div class="recap-row">
+                    <span class="recap-key">Kilométrage</span>
+                    <span class="recap-val">{{ mileage ? mileage + ' km' : '—' }}</span>
+                  </div>
+                  <div class="recap-row">
+                    <span class="recap-key">Carburant</span>
+                    <span class="recap-val">{{ fuelLevel || '—' }}</span>
+                  </div>
+                }
                 <div class="recap-row">
                   <span class="recap-key">Réalisé par</span>
                   <span class="recap-val">{{ performedBy || '—' }}</span>
@@ -943,6 +947,8 @@ export class VehicleReceptionComponent implements OnInit {
   receptionType: 'ENTRY' | 'EXIT' = 'ENTRY';
   mileage: number | null = null;
   fuelLevel = '1/2';
+  /** Vélo : ni kilométrage ni niveau de carburant. */
+  isBike = false;
   performedBy = '';
   notes = '';
 
@@ -1018,7 +1024,10 @@ export class VehicleReceptionComponent implements OnInit {
         this.clientId = vehicle.clientId || '';
         // Adapte la checklist au type de véhicule (moto/cycle/auto)
         this.categories = this.buildChecklist(vehicle.vehicleType);
-        if (vehicle.mileage) {
+        this.isBike = vehicle.vehicleType === 'CYCLE';
+        if (this.isBike) {
+          this.fuelLevel = '';
+        } else if (vehicle.mileage) {
           this.mileage = vehicle.mileage;
         }
         this.loading = false;
@@ -1042,7 +1051,7 @@ export class VehicleReceptionComponent implements OnInit {
 
   canProceed(): boolean {
     if (this.currentStep === 1) {
-      return !!this.performedBy && !!this.fuelLevel;
+      return !!this.performedBy && (this.isBike || !!this.fuelLevel);
     }
     return true;
   }
@@ -1170,8 +1179,8 @@ export class VehicleReceptionComponent implements OnInit {
       clientId: this.clientId,
       repairOrderId: this.repairOrderId || null,
       type: this.receptionType,
-      mileage: this.mileage,
-      fuelLevel: this.fuelLevel || null,
+      mileage: this.isBike ? null : this.mileage,
+      fuelLevel: this.isBike ? null : (this.fuelLevel || null),
       notes: this.notes || null,
       performedBy: this.performedBy || null,
       items: allItems

@@ -75,6 +75,20 @@ class DemoSandboxServiceTest {
     }
 
     @Test
+    @DisplayName("Garage auto par défaut, atelier vélo sur demande")
+    void bikeSandboxOnRequest() {
+        DemoSandboxService service = service(true, 200);
+        service.create("1.2.3.4");
+        service.create("1.2.3.4", true);
+
+        ArgumentCaptor<ShowcaseGarageSeeder.Identity> identity = ArgumentCaptor.forClass(ShowcaseGarageSeeder.Identity.class);
+        verify(seeder, org.mockito.Mockito.times(2)).seed(anyString(), identity.capture());
+        assertThat(identity.getAllValues()).extracting(ShowcaseGarageSeeder.Identity::bike).containsExactly(false, true);
+        assertThat(identity.getAllValues().get(1).garageName()).isEqualTo("Atelier Rayon Vert");
+        assertThat(identity.getAllValues().get(1).demo()).isTrue();
+    }
+
+    @Test
     @DisplayName("Au plus 3 ateliers par adresse IP et par jour")
     void limitsPerIp() {
         DemoSandboxService service = service(true, 200);

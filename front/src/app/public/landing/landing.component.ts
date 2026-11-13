@@ -24,6 +24,8 @@ export class LandingComponent implements OnInit, AfterViewInit {
 
   demoAvailable = false;
   demoLoading = false;
+  /** Essai en cours de préparation : garage auto ou atelier vélo. */
+  demoLoadingBike = false;
 
   @ViewChild('presentationVideo') private videoRef?: ElementRef<HTMLVideoElement>;
 
@@ -71,10 +73,11 @@ export class LandingComponent implements OnInit, AfterViewInit {
     });
   }
 
-  startDemo(): void {
+  startDemo(bike = false): void {
     if (this.demoLoading) return;
     this.demoLoading = true;
-    this.authService.startDemo().subscribe({
+    this.demoLoadingBike = bike;
+    this.authService.startDemo(bike).subscribe({
       next: () => this.router.navigate(['/dashboard']),
       error: err => {
         this.demoLoading = false;

@@ -96,21 +96,24 @@ public class AuthController {
     }
 
     /**
-     * Crée un atelier d'essai (copie de l'atelier de démonstration) et y ouvre une session de
-     * gérant. 429 si la fonction est coupée ou qu'une limite est atteinte.
+     * Crée un atelier d'essai (copie du garage ou de l'atelier vélo de démonstration, selon
+     * {@code garageType}) et y ouvre une session de gérant. Corps facultatif : sans lui, garage
+     * auto. 429 si la fonction est coupée ou qu'une limite est atteinte.
      */
     @PostMapping("/demo")
-    public ResponseEntity<?> startDemo(HttpServletRequest request, HttpServletResponse httpResponse) {
+    public ResponseEntity<?> startDemo(@RequestBody(required = false) com.monpetitatelier.dto.request.DemoSandboxRequest body,
+                                       HttpServletRequest request, HttpServletResponse httpResponse) {
+        boolean bike = body != null && body.isBike();
         User owner;
         try {
-            owner = demoSandboxService.create(com.monpetitatelier.security.RateLimitingFilter.resolveIp(request));
+            owner = demoSandboxService.create(com.monpetitatelier.security.RateLimitingFilter.resolveIp(request), bike);
         } catch (com.monpetitatelier.service.DemoSandboxService.UnavailableException e) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of("message", e.getMessage()));
         }
         Map<String, String> tokens = authService.issueTokens(UserPrincipal.create(owner));
         auditLogService.log(owner.getGarage().getId(), owner.getId(), owner.getEmail(),
                 "AUTH:DEMO_SANDBOX_STARTED", "Garage", owner.getGarage().getId().toString(),
-                "Atelier d'essai ouvert depuis la landing");
+                bike ? "Atelier vélo d'essai ouvert depuis la landing" : "Atelier d'essai ouvert depuis la landing");
         return ResponseEntity.ok(openSession(owner, tokens, httpResponse));
     }
 
