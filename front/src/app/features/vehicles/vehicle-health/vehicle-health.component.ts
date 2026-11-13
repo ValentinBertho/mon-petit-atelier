@@ -8,7 +8,8 @@ import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.se
 
 const CATEGORY_LABELS: Record<string, string> = {
   TIRES: 'Pneumatiques', BRAKES: 'Freinage', LIGHTING: 'Éclairage', BODYWORK: 'Carrosserie',
-  FLUIDS: 'Niveaux', SUSPENSION: 'Suspension', WINDSHIELD: 'Vitrage', BATTERY: 'Batterie', OTHER: 'Divers',
+  FLUIDS: 'Niveaux', SUSPENSION: 'Suspension', WINDSHIELD: 'Vitrage', BATTERY: 'Batterie',
+  DRIVETRAIN: 'Transmission', WHEELS: 'Roues', FRAME: 'Cadre et direction', OTHER: 'Divers',
 };
 
 const SOURCE_LABELS: Record<string, string> = {

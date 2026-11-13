@@ -8,12 +8,14 @@ import { AuthService } from '../../core/services/auth.service';
 import { AvailabilityService } from '../../core/services/availability.service';
 import { ToastService } from '../../shared/components/toast/toast.service';
 import { Garage } from '../../core/models/garage.model';
+import { servicePresetsFor } from '../../core/models/service-presets';
 
 interface ServicePreset {
   name: string;
   description: string;
   durationMinutes: number;
   estimatedPrice: number;
+  category?: string;
   selected: boolean;
 }
 
@@ -48,16 +50,7 @@ export class OnboardingWizardComponent implements OnInit {
   garageInfo = { name: '', siret: '', legalForm: '', phone: '', email: '', addressLine1: '', zipCode: '', city: '' };
 
   // Step 3 — Services
-  servicePresets: ServicePreset[] = [
-    { name: 'Vidange + filtre à huile', description: 'Vidange moteur et remplacement filtre à huile', durationMinutes: 60, estimatedPrice: 89, selected: false },
-    { name: 'Révision complète', description: 'Contrôle et remplacement des consommables', durationMinutes: 90, estimatedPrice: 149, selected: false },
-    { name: 'Freins (disques + plaquettes)', description: 'Remplacement disques et plaquettes d\'un essieu', durationMinutes: 90, estimatedPrice: 180, selected: false },
-    { name: 'Changement pneumatiques', description: 'Montage et équilibrage 4 pneus', durationMinutes: 60, estimatedPrice: 60, selected: false },
-    { name: 'Diagnostic électronique', description: 'Lecture et analyse des codes défauts', durationMinutes: 30, estimatedPrice: 55, selected: false },
-    { name: 'Contrôle pré-CT', description: 'Vérification complète avant contrôle technique', durationMinutes: 60, estimatedPrice: 75, selected: false },
-    { name: 'Distribution / courroie', description: 'Remplacement courroie de distribution', durationMinutes: 180, estimatedPrice: 350, selected: false },
-    { name: 'Climatisation (recharge)', description: 'Recharge gaz et contrôle circuit clim', durationMinutes: 60, estimatedPrice: 95, selected: false },
-  ];
+  servicePresets: ServicePreset[] = this.presetsFor(null);
   customService = { name: '', durationMinutes: 60, estimatedPrice: 0 };
   showCustomService = false;
 
@@ -72,6 +65,11 @@ export class OnboardingWizardComponent implements OnInit {
     { dayOfWeek: 0, label: 'Dimanche', active: false, startTime: '08:00', endTime: '12:00' },
   ];
 
+  /** Un atelier vélo démarre avec des prestations de vélo, pas une vidange. */
+  private presetsFor(garageType: string | null | undefined): ServicePreset[] {
+    return servicePresetsFor(garageType).map(p => ({ ...p, selected: false }));
+  }
+
   get garageId(): string | null { return this.authService.getGarageId(); }
   get selectedServices(): ServicePreset[] { return this.servicePresets.filter(s => s.selected); }
   get publicUrl(): string { return this.garage?.slug ? `${window.location.origin}/garage/${this.garage.slug}` : ''; }
@@ -84,6 +82,7 @@ export class OnboardingWizardComponent implements OnInit {
       next: (g) => {
         this.garage = g;
         if (g.onboardingCompleted) { this.router.navigate(['/dashboard']); return; }
+        this.servicePresets = this.presetsFor(g.garageType);
         this.garageInfo = {
           name: g.name || '',
           siret: g.siret || '',
@@ -154,7 +153,7 @@ export class OnboardingWizardComponent implements OnInit {
     if (toCreate.length === 0) { this.step++; return; }
     this.saving = true;
     const requests = toCreate.map(s =>
-      this.garageService.addService(id, { name: s.name, description: s.description, durationMinutes: s.durationMinutes, estimatedPrice: s.estimatedPrice, active: true })
+      this.garageService.addService(id, { name: s.name, description: s.description, durationMinutes: s.durationMinutes, estimatedPrice: s.estimatedPrice, category: s.category, active: true })
     );
     forkJoin(requests).subscribe({
       next: () => { this.saving = false; this.step++; },

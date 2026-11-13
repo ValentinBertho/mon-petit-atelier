@@ -423,7 +423,7 @@
       <input type="checkbox" id="notify-client-cb" [(ngModel)]="closeForm.notifyClient"
              style="width: 16px; height: 16px; cursor: pointer; accent-color: var(--primary);">
       <label for="notify-client-cb" style="font-size: 0.875rem; color: var(--ink-2); cursor: pointer; user-select: none;">
-        Envoyer un email "Véhicule prêt" au client
+        Envoyer un email « {{ isBikeWorkshop ? 'Vélo prêt' : 'Véhicule prêt' }} » au client
       </label>
     </div>
 

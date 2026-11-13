@@ -255,7 +255,8 @@ public class QuoteController {
                 quote.getClient().getFirstName(),
                 quote.getGarage().getName(),
                 quote.getQuoteNumber(),
-                request.getMessage()
+                request.getMessage(),
+                quote.getVehicle() != null && quote.getVehicle().isCycle()
         );
         return ResponseEntity.ok().build();
     }

@@ -6,6 +6,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { InspectionReportService } from '../../../core/services/inspection-report.service';
+import { RepairOrderService } from '../../../core/services/repair-order.service';
 import { GarageService } from '../../../core/services/garage.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../shared/components/toast/toast.service';
@@ -17,7 +18,9 @@ import {
   InspectionItemCategory,
   InspectionItemStatus,
   INSPECTION_CATEGORIES,
-  CatalogItemRef
+  CatalogItemRef,
+  defaultInspectionItems,
+  inspectionCategoriesFor
 } from '../../../core/models/inspection-report.model';
 import { WorkshopCatalogItem } from '../../../core/models/garage.model';
 
@@ -34,6 +37,7 @@ export class InspectionReportComponent implements OnInit {
   private sanitizer = inject(DomSanitizer);
   private inspectionService = inject(InspectionReportService);
   private garageService = inject(GarageService);
+  private repairOrderService = inject(RepairOrderService);
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
   private fileUploadService = inject(FileUploadService);
@@ -54,6 +58,13 @@ export class InspectionReportComponent implements OnInit {
   catalogItems: WorkshopCatalogItem[] = [];
 
   readonly categories = INSPECTION_CATEGORIES;
+  /** Catégories proposées pour un nouveau point, selon le véhicule de l'OR. */
+  addableCategories = inspectionCategoriesFor(false);
+
+  /** Le véhicule de l'OR est un vélo : points et catégories du vélo. */
+  isBike = false;
+  /** Vélo électrique ; `undefined` si le type n'est pas renseigné. */
+  private isElectricBike: boolean | undefined;
   readonly statusOptions: { value: InspectionItemStatus; label: string }[] = [
     { value: 'GREEN',  label: '✅ Bon état' },
     { value: 'ORANGE', label: '⚠️ À surveiller' },
@@ -80,8 +91,12 @@ export class InspectionReportComponent implements OnInit {
     forkJoin({
       report: this.inspectionService.getReport(this.garageId, this.repairOrderId).pipe(catchError(() => of(null))),
       catalog: this.garageService.getCatalogItems(this.garageId).pipe(catchError(() => of([]))),
+      order: this.repairOrderService.getRepairOrder(this.garageId, this.repairOrderId).pipe(catchError(() => of(null))),
     }).subscribe({
-      next: ({ report, catalog }) => {
+      next: ({ report, catalog, order }) => {
+        this.isBike = order?.vehicleType === 'CYCLE';
+        this.isElectricBike = order?.bikeType ? order.bikeType === 'ELECTRIC' : undefined;
+        this.addableCategories = inspectionCategoriesFor(this.isBike);
         this.catalogItems = (catalog as WorkshopCatalogItem[]).filter(c => c.active);
         if (report) {
           this.report = report;
@@ -103,7 +118,10 @@ export class InspectionReportComponent implements OnInit {
   private loadTemplateItems(): void {
     this.garageService.getInspectionTemplate(this.garageId).subscribe({
       next: (res) => {
-        if (res.items && res.items.length > 0) {
+        // Le modèle de l'atelier suit son activité : un vélo reçu par un garage auto
+        // prend les points vélo par défaut plutôt qu'une liste de pneus et de pare-brise.
+        const templateFitsVehicle = !this.isBike || this.authService.isBikeWorkshop();
+        if (templateFitsVehicle && res.items && res.items.length > 0) {
           this.items = res.items.map((it, idx) => ({
             category: it.category as InspectionItemCategory,
             label: it.label,
@@ -126,24 +144,7 @@ export class InspectionReportComponent implements OnInit {
   }
 
   private initDefaultItems(): void {
-    const defaults: { category: InspectionItemCategory; label: string }[] = [
-      { category: 'TIRES',      label: 'Pneumatique avant gauche' },
-      { category: 'TIRES',      label: 'Pneumatique avant droit' },
-      { category: 'TIRES',      label: 'Pneumatique arrière gauche' },
-      { category: 'TIRES',      label: 'Pneumatique arrière droit' },
-      { category: 'BRAKES',     label: 'Freins avant' },
-      { category: 'BRAKES',     label: 'Freins arrière' },
-      { category: 'LIGHTING',   label: 'Feux avant' },
-      { category: 'LIGHTING',   label: 'Feux arrière' },
-      { category: 'BODYWORK',   label: 'Carrosserie générale' },
-      { category: 'FLUIDS',     label: 'Niveau huile moteur' },
-      { category: 'FLUIDS',     label: 'Liquide de frein' },
-      { category: 'FLUIDS',     label: 'Liquide de refroidissement' },
-      { category: 'SUSPENSION', label: 'Amortisseurs avant' },
-      { category: 'SUSPENSION', label: 'Amortisseurs arrière' },
-      { category: 'WINDSHIELD', label: 'Pare-brise' },
-      { category: 'BATTERY',    label: 'Batterie' },
-    ];
+    const defaults = defaultInspectionItems(this.isBike, this.isElectricBike);
     this.items = defaults.map((d, idx) => ({
       category: d.category,
       label: d.label,

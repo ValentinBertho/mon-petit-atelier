@@ -202,6 +202,9 @@ export class RepairOrderDetailComponent implements OnInit {
       SUSPENSION: 'M12 2L4 6v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V6l-8-4z',
       WINDSHIELD: 'M3 7l5-5h8l5 5v10l-5 5H8l-5-5V7zm9 11a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm0-4V9',
       BODYWORK:   'M5 4h14l2 7H3L5 4zm0 7v9h14v-9H5zm3 3h8v2H8v-2z',
+      DRIVETRAIN: 'M7 12a3 3 0 1 0 0-.01zm10 0a3 3 0 1 0 0-.01zM7 9h10M7 15h10',
+      WHEELS:     'M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2zm0 2v16M4 12h16M6.3 6.3l11.4 11.4M17.7 6.3L6.3 17.7',
+      FRAME:      'M5 18l5-10h6l3 10M10 8l3 10M5 18h8',
       OTHER:      'M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z',
     };
     return icons[category] || icons['OTHER'];

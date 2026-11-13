@@ -60,6 +60,10 @@ public class RepairOrderResponse {
 
     private String vehicleInfo;
 
+    private String vehicleType;
+
+    private String bikeType;
+
     private UUID mechanicId;
 
     private String mechanicFullName;

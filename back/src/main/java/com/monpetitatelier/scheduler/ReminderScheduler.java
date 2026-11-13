@@ -268,7 +268,8 @@ public class ReminderScheduler {
                         v.getNextServiceDate().format(DATE_FMT),
                         appProperties().getUrl() + "/garage/" + v.getGarage().getSlug(),
                         (int) daysLeft,
-                        emailService.buildUnsubscribeLink(v.getClient(), appProperties().getUrl()));
+                        emailService.buildUnsubscribeLink(v.getClient(), appProperties().getUrl()),
+                        v.isCycle());
                 sent++;
             } catch (Exception e) {
                 log.error("Failed maintenance reminder for vehicle={}", v.getId(), e);
@@ -288,6 +289,8 @@ public class ReminderScheduler {
         for (Vehicle v : vehicles) {
             try {
                 if (v.getGarage() == null || v.getClient() == null) continue;
+                // Un vélo ne passe pas de contrôle technique : une date restée d'un ancien type ne relance personne.
+                if (v.isCycle()) continue;
                 if (!emailService.canEmailClient(v.getClient())) continue;
 
                 AutomationSettings settings = getSettings(v.getGarage().getId());

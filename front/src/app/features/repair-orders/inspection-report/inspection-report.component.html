@@ -171,7 +171,7 @@
   <div class="card">
     <h3>Ajouter un point hors catégorie</h3>
     <div class="add-item-row">
-      @for (cat of categories; track cat.value) {
+      @for (cat of addableCategories; track cat.value) {
         <button type="button" class="btn btn-ghost btn-sm" (click)="addItem(cat.value)">
           + {{ cat.label }}
         </button>
