@@ -4,6 +4,7 @@ import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.User;
 import com.monpetitatelier.entity.VerificationToken;
 import com.monpetitatelier.entity.WorkshopCreationRequest;
+import com.monpetitatelier.entity.enums.GarageType;
 import com.monpetitatelier.entity.enums.TokenType;
 import com.monpetitatelier.entity.enums.UserRole;
 import com.monpetitatelier.entity.enums.WorkshopRequestStatus;
@@ -70,6 +71,7 @@ class WorkshopRequestApprovalTest {
                 .contactLastName("Roue")
                 .email("jeanne@example.com")
                 .city("Lorient")
+                .garageType(GarageType.CYCLE)
                 .status(WorkshopRequestStatus.PENDING)
                 .build();
         request.setId(requestId);
@@ -104,6 +106,7 @@ class WorkshopRequestApprovalTest {
         verify(verificationTokenService).createToken(owner.capture(), eq(TokenType.FIRST_CONNECTION), eq(24));
         assertThat(owner.getValue().getEmail()).isEqualTo("jeanne@example.com");
         assertThat(owner.getValue().getRole()).isEqualTo(UserRole.GARAGE_OWNER);
+        assertThat(owner.getValue().getGarage().getGarageType()).isEqualTo(GarageType.CYCLE);
         verify(emailService).sendFirstConnectionEmail("jeanne@example.com", "Jeanne", "jeton-123");
         assertThat(body).containsEntry("firstConnectionEmailSent", true);
     }

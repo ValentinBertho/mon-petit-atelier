@@ -1,5 +1,6 @@
 package com.monpetitatelier.controller;
 
+import com.monpetitatelier.util.BotCheck;
 import com.monpetitatelier.util.LogMask;
 import com.monpetitatelier.dto.request.ConfirmBookingRequest;
 import com.monpetitatelier.dto.request.HoldSlotRequest;
@@ -8,6 +9,7 @@ import com.monpetitatelier.dto.response.*;
 import com.monpetitatelier.entity.*;
 import com.monpetitatelier.entity.enums.AppointmentStatus;
 import com.monpetitatelier.entity.enums.GarageModule;
+import com.monpetitatelier.entity.enums.GarageType;
 import com.monpetitatelier.entity.enums.UserRole;
 import com.monpetitatelier.entity.enums.WorkshopRequestStatus;
 import com.monpetitatelier.exception.BadRequestException;
@@ -96,32 +98,77 @@ public class PublicController {
         return garage;
     }
 
+    private static final java.util.regex.Pattern EMAIL_FORMAT =
+            java.util.regex.Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+
     @PostMapping("/workshop-requests")
     @Transactional
     public ResponseEntity<?> createWorkshopRequest(@RequestBody java.util.Map<String, String> request) {
-        if (request.get("workshopName") == null || request.get("email") == null || request.get("contactFirstName") == null || request.get("contactLastName") == null) {
+        String workshopName = trimToNull(request.get("workshopName"));
+        String firstName = trimToNull(request.get("contactFirstName"));
+        String lastName = trimToNull(request.get("contactLastName"));
+        String email = trimToNull(request.get("email"));
+        if (workshopName == null || email == null || firstName == null || lastName == null) {
             return ResponseEntity.badRequest().body(java.util.Map.of("error", "Champs obligatoires manquants"));
+        }
+        if (email.length() > 180 || !EMAIL_FORMAT.matcher(email).matches()) {
+            return ResponseEntity.badRequest().body(java.util.Map.of("error", "Adresse e-mail invalide"));
+        }
+        if (workshopName.length() > 180 || firstName.length() > 120 || lastName.length() > 120
+                || length(request.get("phone")) > 30 || length(request.get("city")) > 120
+                || length(request.get("message")) > 2500) {
+            return ResponseEntity.badRequest().body(java.util.Map.of("error", "Un champ est trop long"));
+        }
+        GarageType garageType;
+        try {
+            String type = trimToNull(request.get("garageType"));
+            garageType = type == null ? GarageType.AUTO : GarageType.valueOf(type);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(java.util.Map.of("error", "Type d'atelier inconnu"));
+        }
+
+        java.util.Map<String, Object> accepted = java.util.Map.of(
+                "status", WorkshopRequestStatus.PENDING.name(),
+                "message", "Demande envoyée, notre équipe reviendra vers vous rapidement.");
+
+        // Robot : même réponse qu'une demande reçue, pour ne pas lui apprendre ce qui l'a trahi.
+        if (BotCheck.looksAutomated(request.get("website"), request.get("fillMs"))) {
+            log.info("[PUBLIC] Demande d'atelier écartée (anti-robot) pour {}", LogMask.email(email));
+            return ResponseEntity.status(HttpStatus.CREATED).body(accepted);
+        }
+        // Une demande par adresse et par jour : la même adresse saisie en boucle ne reçoit pas un
+        // e-mail à chaque fois, et la liste de l'admin ne se remplit pas de doublons.
+        if (workshopCreationRequestRepository.existsByEmailIgnoreCaseAndCreatedAtAfter(
+                email, java.time.LocalDateTime.now().minusHours(24))) {
+            log.info("[PUBLIC] Demande d'atelier en double sous 24 h ignorée pour {}", LogMask.email(email));
+            return ResponseEntity.status(HttpStatus.CREATED).body(accepted);
         }
 
         WorkshopCreationRequest created = workshopCreationRequestRepository.save(WorkshopCreationRequest.builder()
-                .workshopName(request.get("workshopName"))
-                .contactFirstName(request.get("contactFirstName"))
-                .contactLastName(request.get("contactLastName"))
-                .email(request.get("email"))
-                .phone(request.get("phone"))
-                .city(request.get("city"))
+                .workshopName(workshopName)
+                .contactFirstName(firstName)
+                .contactLastName(lastName)
+                .email(email)
+                .phone(trimToNull(request.get("phone")))
+                .city(trimToNull(request.get("city")))
                 .message(request.getOrDefault("message", ""))
+                .garageType(garageType)
                 .status(WorkshopRequestStatus.PENDING)
                 .build());
 
         notifyWorkshopRequest(created);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(java.util.Map.of(
-                "id", created.getId(),
-                "status", created.getStatus().name(),
-                "message", "Demande envoyée, notre équipe reviendra vers vous rapidement."
-        ));
+        return ResponseEntity.status(HttpStatus.CREATED).body(accepted);
     }
+
+    private static String trimToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
+    }
+
+    private static int length(String value) {
+        return value == null ? 0 : value.length();
+    }
+
     /**
      * Accusé de réception au garagiste et alerte à l'équipe. Un e-mail en échec ne fait pas échouer
      * la demande : elle est enregistrée et reste visible dans l'admin.
@@ -139,8 +186,9 @@ public class PublicController {
             return;
         }
         try {
+            GarageType type = request.getGarageType() != null ? request.getGarageType() : GarageType.AUTO;
             emailService.sendWorkshopRequestAdminNotification(adminNotificationEmail.trim(), request.getWorkshopName(),
-                    request.getContactFirstName() + " " + request.getContactLastName(), request.getEmail(),
+                    type.label(), request.getContactFirstName() + " " + request.getContactLastName(), request.getEmail(),
                     request.getPhone(), request.getCity(), request.getMessage());
         } catch (Exception e) {
             log.warn("[PUBLIC] Alerte de nouvelle demande d'atelier non envoyée : {}", e.getMessage());
@@ -544,6 +592,10 @@ public class PublicController {
                                                 @RequestBody @Valid com.monpetitatelier.dto.request.ContactFormRequest request) {
         Garage garage = resolveActiveGarage(slug);
         if (garage.isDemo() || garage.getEmail() == null || garage.getEmail().isBlank()) {
+            return ResponseEntity.ok().build();
+        }
+        if (BotCheck.looksAutomated(request.getWebsite(), request.getFillMs())) {
+            log.info("[CONTACT] Message écarté (anti-robot) pour garage={}", garage.getId());
             return ResponseEntity.ok().build();
         }
 

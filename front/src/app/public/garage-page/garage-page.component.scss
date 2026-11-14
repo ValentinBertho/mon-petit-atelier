@@ -667,3 +667,12 @@ textarea.gp-input {
 .gp-footer-sep {
   opacity: 0.3;
 }
+
+// Champ piège anti-robot : hors de l'écran, ignoré par le clavier et les lecteurs d'écran.
+.gp-hp-field {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

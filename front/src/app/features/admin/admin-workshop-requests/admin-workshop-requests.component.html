@@ -37,7 +37,7 @@
               <tr>
                 <td>
                   <div class="font-semibold">{{ req.workshopName }}</div>
-                  <div class="text-xs text-secondary">{{ req.email }}</div>
+                  <div class="text-xs text-secondary">{{ garageTypeLabel(req.garageType) }} · {{ req.email }}</div>
                 </td>
                 <td>{{ req.contactFirstName }} {{ req.contactLastName }}</td>
                 <td>{{ req.city || '-' }}</td>

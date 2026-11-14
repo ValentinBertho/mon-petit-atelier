@@ -64,6 +64,15 @@ export class AdminWorkshopRequestsComponent implements OnInit {
     });
   }
 
+  garageTypeLabel(type: string | undefined): string {
+    switch (type) {
+      case 'CYCLE': return 'Atelier vélo';
+      case 'MOTO': return 'Atelier moto';
+      case 'MULTI': return 'Auto et vélo';
+      default: return 'Garage auto';
+    }
+  }
+
   formatDate(value: string): string {
     if (!value) return '-';
     return new Date(value).toLocaleString('fr-FR');

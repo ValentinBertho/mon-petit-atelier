@@ -354,7 +354,8 @@ public class EmailService {
     }
 
     /** Prévient l'équipe Mon Petit Atelier qu'une demande d'ouverture d'atelier attend une réponse. */
-    public void sendWorkshopRequestAdminNotification(String to, String workshopName, String contactName,
+    public void sendWorkshopRequestAdminNotification(String to, String workshopName, String activityLabel,
+                                                     String contactName,
                                                      String contactEmail, String phone, String city,
                                                      String message) {
         String subject = "Nouvelle demande d'atelier : " + workshopName;
@@ -365,6 +366,7 @@ public class EmailService {
                 .replace("{{content}}", String.format("""
                         <p>Un atelier demande à ouvrir son compte.</p>
                         <p><strong>Atelier :</strong> %s<br>
+                        <strong>Type :</strong> %s<br>
                         <strong>Contact :</strong> %s<br>
                         <strong>E-mail :</strong> %s<br>
                         <strong>Téléphone :</strong> %s<br>
@@ -373,7 +375,7 @@ public class EmailService {
                         <div class="btn-wrapper">
                             <a href="%s" class="btn" target="_blank">Voir les demandes</a>
                         </div>
-                        """, esc(workshopName), esc(contactName), esc(contactEmail), esc(orDash(phone)),
+                        """, esc(workshopName), esc(activityLabel), esc(contactName), esc(contactEmail), esc(orDash(phone)),
                         esc(orDash(city)), esc(orDash(message)), adminLink));
         sendEmail(to, subject, htmlContent);
     }
