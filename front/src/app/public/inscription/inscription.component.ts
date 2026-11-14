@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { WorkshopRequestService } from '../../core/services/workshop-request.service';
+import { WorkshopRequestPayload, WorkshopRequestService } from '../../core/services/workshop-request.service';
 
 @Component({
   selector: 'app-inscription',
@@ -14,14 +14,18 @@ import { WorkshopRequestService } from '../../core/services/workshop-request.ser
 export class InscriptionComponent {
   private workshopRequestService = inject(WorkshopRequestService);
 
-  form = {
+  private readonly openedAt = Date.now();
+
+  form: WorkshopRequestPayload = {
+    garageType: 'AUTO',
     workshopName: '',
     contactFirstName: '',
     contactLastName: '',
     email: '',
     phone: '',
     city: '',
-    message: ''
+    message: '',
+    website: ''
   };
 
   cgAccepted = false;
@@ -47,14 +51,16 @@ export class InscriptionComponent {
     this.loading = true;
     this.error = '';
 
-    this.workshopRequestService.create(this.form).subscribe({
+    this.workshopRequestService.create({ ...this.form, fillMs: String(Date.now() - this.openedAt) }).subscribe({
       next: () => {
         this.loading = false;
         this.success = true;
       },
-      error: () => {
+      error: (err) => {
         this.loading = false;
-        this.error = 'Impossible d\'envoyer la demande. Merci de réessayer ou de nous contacter par email.';
+        this.error = err?.status === 400 && err?.error?.error
+          ? err.error.error + '.'
+          : 'Impossible d\'envoyer la demande. Merci de réessayer ou de nous contacter par email.';
       }
     });
   }

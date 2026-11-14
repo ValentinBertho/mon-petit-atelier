@@ -25,6 +25,8 @@ export class GaragePageComponent implements OnInit, OnDestroy {
   contactEmail = '';
   contactPhone = '';
   contactMessage = '';
+  contactWebsite = '';
+  private readonly openedAt = Date.now();
   sendingContact = false;
   contactSent = false;
   contactError = '';
@@ -227,7 +229,9 @@ export class GaragePageComponent implements OnInit, OnDestroy {
       name: this.contactName,
       email: this.contactEmail,
       phone: this.contactPhone || undefined,
-      message: this.contactMessage
+      message: this.contactMessage,
+      website: this.contactWebsite,
+      fillMs: String(Date.now() - this.openedAt)
     }).subscribe({
       next: () => {
         this.sendingContact = false;

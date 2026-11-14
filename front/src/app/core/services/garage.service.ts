@@ -66,7 +66,7 @@ export class GarageService {
     return this.http.post<Garage>(`${this.apiUrl}/garages/${garageId}/complete-onboarding`, {});
   }
 
-  sendContactForm(slug: string, form: { name: string; email: string; phone?: string; subject?: string; message: string }): Observable<void> {
+  sendContactForm(slug: string, form: { name: string; email: string; phone?: string; subject?: string; message: string; website?: string; fillMs?: string }): Observable<void> {
     return this.http.post<void>(`${this.apiUrl}/public/garages/${slug}/contact`, form);
   }
 

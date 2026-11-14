@@ -11,7 +11,7 @@ export const routes: Routes = [
   { path: '', loadComponent: () => import('./public/landing/landing.component').then(m => m.LandingComponent), canActivate: [landingGuard] },
   { path: 'inscription', loadComponent: () => import('./public/inscription/inscription.component').then(m => m.InscriptionComponent), canActivate: [publicOnlyGuard] },
   { path: 'cgu', loadComponent: () => import('./public/legal/cgu.component').then(m => m.CguComponent) },
-  { path: 'demander-atelier', loadComponent: () => import('./public/request-workshop/request-workshop.component').then(m => m.RequestWorkshopComponent) },
+  { path: 'demander-atelier', redirectTo: 'inscription', pathMatch: 'full' },
   { path: 'login', loadComponent: () => import('./features/auth/login/login.component').then(m => m.LoginComponent) },
   { path: 'desinscription', loadComponent: () => import('./public/unsubscribe/unsubscribe.component').then(m => m.UnsubscribeComponent) },
   { path: 'magic-link', loadComponent: () => import('./features/auth/magic-link-handler/magic-link-handler.component').then(m => m.MagicLinkHandlerComponent) },

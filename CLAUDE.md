@@ -186,10 +186,10 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.89.1 / frontend 1.89.1)
+### État actuel (novembre 2026 — v0.90.0 / frontend 1.90.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- Migrations Liquibase appliquées (001 → 074, le 047 est volontairement absent)
+- Migrations Liquibase appliquées (001 → 075, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 - **Préparation bêta ouverte** : vagues 0 et 1 livrées, plus les correctifs bloquants issus de
   l'audit produit (`docs/08-AUDIT-PRODUIT-UX-METIER.md`). Reste à traiter avant ouverture :
@@ -198,6 +198,28 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Type d'atelier à l'inscription et anti-robot des formulaires publics (v0.90.0 / frontend 1.90.0)** :
+  - CONTEXTE : liste « bêta ouverte à tous » du 14/11. Anne garde la validation des ateliers à la main
+  - INSCRIPTION : le formulaire `/inscription` demande le type d'atelier (garage auto, moto, vélo, auto
+    et vélo), gardé dans `workshop_creation_requests.garage_type` (migration 075) et repris à la
+    création de l'atelier quand l'admin valide. Affiché dans la liste admin des demandes et dans l'alerte
+    e-mail à l'équipe. Une demande sans type (ancienne page, appel direct) reste un garage auto ; type
+    inconnu → 400. `GarageType.label()` (repris par `Garage.getActivityLabel()`)
+  - ANTI-ROBOT (`util/BotCheck`, sans service tiers ni dépendance) : champ piège invisible `website` et
+    temps de remplissage `fillMs` (moins de 3 s = robot) sur la demande d'atelier et le formulaire de
+    contact d'un atelier. Un robot reçoit la même réponse qu'un humain, rien n'est enregistré ni envoyé.
+    Un `fillMs` absent est accepté (page restée en cache pendant un déploiement). Demande d'atelier :
+    format de l'e-mail et longueur des champs contrôlés (400), et **une seule demande par adresse sur
+    24 h** (les suivantes répondent 201 sans e-mail) : une adresse saisie en boucle ne reçoit pas un
+    accusé à chaque fois
+  - LIMITE : un robot qui appelle l'API directement passe le champ piège et le temps ; restent les
+    limites par IP et par adresse. Un captcha (Cloudflare Turnstile) demanderait un compte Cloudflare
+  - SUPPR : l'ancienne page `/demander-atelier` (`request-workshop`, liée nulle part, sans CGU ni DPA)
+    redirige vers `/inscription`
+  - TESTS : `WorkshopRequestFormTest` (6), `BotCheckTest` (1), `WorkshopRequestApprovalTest` vérifie le
+    type repris. 491 → 498 tests backend, 37 front. Vérifié sur PostgreSQL 16 : demande vélo → atelier
+    créé en `CYCLE`, doublon, champ piège, envoi trop rapide ignorés sans e-mail. Aucune dépendance ajoutée
 
 - **Quatre vidéos courtes par module, solde d'une facture avec acompte réparé (v0.89.1 / frontend 1.89.1)** :
   - VIDÉOS : « Réservation en ligne » et « Devis et factures », chacune en version garage auto

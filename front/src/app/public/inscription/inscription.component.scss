@@ -371,3 +371,12 @@ textarea.form-control { resize: vertical; }
     margin-bottom: 28px !important;
   }
 }
+
+// Champ piège anti-robot : hors de l'écran, ignoré par le clavier et les lecteurs d'écran.
+.hp-field {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

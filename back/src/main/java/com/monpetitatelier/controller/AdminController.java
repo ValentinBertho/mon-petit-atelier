@@ -577,7 +577,7 @@ public class AdminController {
                 .phone(workshopRequest.getPhone())
                 .email(workshopRequest.getEmail())
                 .description(workshopRequest.getMessage())
-                .garageType(GarageType.AUTO)
+                .garageType(workshopRequest.getGarageType() != null ? workshopRequest.getGarageType() : GarageType.AUTO)
                 .subscriptionPlan("STARTER")
                 .active(true)
                 .build();
@@ -667,6 +667,7 @@ public class AdminController {
         map.put("phone", r.getPhone());
         map.put("city", r.getCity());
         map.put("message", r.getMessage());
+        map.put("garageType", r.getGarageType() != null ? r.getGarageType().name() : GarageType.AUTO.name());
         map.put("status", r.getStatus().name());
         map.put("adminNote", r.getAdminNote());
         map.put("createdAt", r.getCreatedAt());

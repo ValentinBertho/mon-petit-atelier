@@ -11,6 +11,11 @@ export interface WorkshopRequestPayload {
   phone?: string;
   city?: string;
   message?: string;
+  garageType: 'AUTO' | 'MOTO' | 'CYCLE' | 'MULTI';
+  /** Champ piège anti-robot, toujours vide pour un humain. */
+  website?: string;
+  /** Temps passé sur le formulaire, en millisecondes. */
+  fillMs?: string;
 }
 
 @Injectable({ providedIn: 'root' })

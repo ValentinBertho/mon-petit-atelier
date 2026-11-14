@@ -56,7 +56,7 @@ class WorkshopRequestNotificationTest {
 
         verify(emailService).sendWorkshopRequestReceivedEmail("jeanne@example.com", "Jeanne", "Cycles du Port");
         verify(emailService).sendWorkshopRequestAdminNotification("equipe@example.com", "Cycles du Port",
-                "Jeanne Roue", "jeanne@example.com", "0612345678", "Lorient", "");
+                "Atelier automobile", "Jeanne Roue", "jeanne@example.com", "0612345678", "Lorient", "");
     }
 
     @Test
@@ -67,7 +67,7 @@ class WorkshopRequestNotificationTest {
 
         assertThat(publicController.createWorkshopRequest(form).getStatusCode().value()).isEqualTo(201);
         verify(emailService).sendWorkshopRequestAdminNotification(anyString(), anyString(), anyString(),
-                anyString(), anyString(), anyString(), anyString());
+                anyString(), anyString(), anyString(), anyString(), anyString());
     }
 
     @Test
@@ -78,6 +78,6 @@ class WorkshopRequestNotificationTest {
 
         verify(emailService).sendWorkshopRequestReceivedEmail(anyString(), anyString(), anyString());
         verify(emailService, never()).sendWorkshopRequestAdminNotification(anyString(), anyString(), anyString(),
-                anyString(), anyString(), anyString(), anyString());
+                anyString(), anyString(), anyString(), anyString(), anyString());
     }
 }

@@ -1,5 +1,6 @@
 package com.monpetitatelier.entity;
 
+import com.monpetitatelier.entity.enums.GarageType;
 import com.monpetitatelier.entity.enums.WorkshopRequestStatus;
 import jakarta.persistence.*;
 import lombok.*;
@@ -36,6 +37,11 @@ public class WorkshopCreationRequest extends BaseEntity {
 
     @Column(length = 2500)
     private String message;
+
+    /** Type d'atelier choisi à la demande ; absent pour les demandes faites avant la migration 075. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "garage_type", length = 20)
+    private GarageType garageType;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)

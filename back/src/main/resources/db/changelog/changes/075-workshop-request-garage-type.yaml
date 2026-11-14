@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: 075-workshop-request-garage-type
+      author: claude
+      comment: >-
+        Demande d'ouverture d'atelier : type d'atelier choisi par le garagiste (auto, moto, vélo,
+        auto et vélo), repris à la création de l'atelier. Vide pour les demandes déjà en base,
+        traitées comme un garage auto, comme avant.
+      changes:
+        - addColumn:
+            tableName: workshop_creation_requests
+            columns:
+              - column:
+                  name: garage_type
+                  type: VARCHAR(20)

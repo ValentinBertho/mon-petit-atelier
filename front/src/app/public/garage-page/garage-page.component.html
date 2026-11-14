@@ -284,6 +284,10 @@
               <label>Message *</label>
               <textarea class="gp-input" [(ngModel)]="contactMessage" rows="4" placeholder="Votre message…"></textarea>
             </div>
+            <div class="gp-hp-field" aria-hidden="true">
+              <label for="gp-website">Ne pas remplir ce champ</label>
+              <input id="gp-website" type="text" [(ngModel)]="contactWebsite" tabindex="-1" autocomplete="off" />
+            </div>
             <button class="btn btn-primary"
               (click)="sendContactForm()"
               [disabled]="sendingContact || !contactName.trim() || !contactEmail.trim() || !contactMessage.trim()">

@@ -28,4 +28,10 @@ public class ContactFormRequest {
     @NotBlank
     @Size(max = 2000)
     private String message;
+
+    /** Champ piège, invisible pour un humain (voir {@code BotCheck}). */
+    private String website;
+
+    /** Temps passé sur le formulaire, en millisecondes, mesuré par la page. */
+    private String fillMs;
 }
