@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.88.0 / frontend 1.88.0)
+### État actuel (novembre 2026 — v0.89.0 / frontend 1.89.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 074, le 047 est volontairement absent)
@@ -198,6 +198,30 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Inscription d'un atelier réparée (v0.89.0 / frontend 1.89.0)** :
+  - CONTEXTE : défauts trouvés au ré-audit avant bêta du 14/11, reproduits en local
+  - FIX : **l'e-mail de bienvenue ne partait jamais à la validation d'une demande d'atelier.**
+    `AdminController` appelait `AuthService.sendFirstConnectionEmail(String)`, en `REQUIRES_NEW` :
+    le compte tout juste créé n'était pas encore en base pour cette transaction (« User not found »),
+    et l'écran admin ne le signalait pas. Jeton et e-mail sont désormais faits dans la transaction de
+    la validation (comme pour un mécanicien) ; un envoi en échec n'annule pas l'ouverture de l'atelier
+    et reste dans la file d'e-mails
+  - SEC : **valider une demande faite avec une adresse déjà connue déplaçait ce compte** (gérant d'un
+    autre atelier, client, admin) dans le nouvel atelier, en GARAGE_OWNER. La validation est
+    refusée en 409 si un compte existe pour cette adresse (casse ignorée,
+    `UserRepository.existsByEmailIgnoreCase`). `createOrUpdateOwnerFromWorkshopRequest` devient
+    `createOwnerFromWorkshopRequest`
+  - E-MAILS : à chaque demande du formulaire public, accusé de réception au garagiste
+    (`sendWorkshopRequestReceivedEmail`) et alerte à l'équipe (`sendWorkshopRequestAdminNotification`,
+    lien vers `/admin/workshop-requests`), champs échappés. Adresse : `ADMIN_NOTIFICATION_EMAIL`
+    (`app.admin.notification-email`, défaut l'adresse de contact). Un échec d'envoi ne perd pas la demande
+  - FRONT : l'admin (liste des demandes et tableau de bord) affiche un toast : atelier ouvert et
+    e-mail parti, e-mail non parti (renvoyer vers « Mot de passe oublié »), ou le message du 409
+  - TESTS : `WorkshopRequestApprovalTest` (3), `WorkshopRequestNotificationTest` (3). 485 → 491 tests
+    backend. Vérifié en local sur PostgreSQL 16 : demande → deux e-mails, validation → e-mail de
+    bienvenue, mot de passe choisi par son lien, connexion ; demandes avec l'adresse d'un gérant et
+    d'un admin refusées, comptes inchangés. Aucune migration, aucune dépendance ajoutée
 
 - **Guides publiés réécrits, version auto et version vélo (v0.88.0 / frontend 1.88.0)** :
   - GUIDES : `presentation.html`, `onboarding.html` et `guide.html` réécrits pour des lecteurs

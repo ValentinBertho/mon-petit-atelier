@@ -337,6 +337,51 @@ public class EmailService {
         sendEmail(to, subject, htmlContent);
     }
 
+    /** Accusé de réception envoyé au garagiste qui vient de remplir le formulaire d'inscription. */
+    public void sendWorkshopRequestReceivedEmail(String to, String firstName, String workshopName) {
+        firstName = esc(firstName); workshopName = esc(workshopName);
+        String subject = "Votre demande d'ouverture d'atelier est bien reçue";
+        String htmlContent = getEmailTemplate()
+                .replace("{{title}}", "Demande bien reçue")
+                .replace("{{preheader}}", "Nous ouvrons votre atelier et revenons vers vous")
+                .replace("{{content}}", String.format("""
+                        <p>Bonjour <strong>%s</strong>,</p>
+                        <p>Merci ! Votre demande d'ouverture de l'atelier <strong>%s</strong> sur Mon Petit Atelier est bien reçue.</p>
+                        <p>Nous la regardons rapidement. Dès que votre atelier est ouvert, vous recevez un second e-mail pour choisir votre mot de passe.</p>
+                        <p style="margin-top:16px;font-size:13px;color:#9CA3AF;">Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.</p>
+                        """, firstName, workshopName));
+        sendEmail(to, subject, htmlContent);
+    }
+
+    /** Prévient l'équipe Mon Petit Atelier qu'une demande d'ouverture d'atelier attend une réponse. */
+    public void sendWorkshopRequestAdminNotification(String to, String workshopName, String contactName,
+                                                     String contactEmail, String phone, String city,
+                                                     String message) {
+        String subject = "Nouvelle demande d'atelier : " + workshopName;
+        String adminLink = appProperties.getUrl() + "/admin/workshop-requests";
+        String htmlContent = getEmailTemplate()
+                .replace("{{title}}", "Nouvelle demande d'atelier")
+                .replace("{{preheader}}", "Un atelier attend votre validation")
+                .replace("{{content}}", String.format("""
+                        <p>Un atelier demande à ouvrir son compte.</p>
+                        <p><strong>Atelier :</strong> %s<br>
+                        <strong>Contact :</strong> %s<br>
+                        <strong>E-mail :</strong> %s<br>
+                        <strong>Téléphone :</strong> %s<br>
+                        <strong>Ville :</strong> %s</p>
+                        <p><strong>Message :</strong><br>%s</p>
+                        <div class="btn-wrapper">
+                            <a href="%s" class="btn" target="_blank">Voir les demandes</a>
+                        </div>
+                        """, esc(workshopName), esc(contactName), esc(contactEmail), esc(orDash(phone)),
+                        esc(orDash(city)), esc(orDash(message)), adminLink));
+        sendEmail(to, subject, htmlContent);
+    }
+
+    private static String orDash(String value) {
+        return value == null || value.isBlank() ? "-" : value;
+    }
+
     public void sendPasswordResetEmail(String to, String firstName, String token) {
         String resetLink = appProperties.getUrl() + "/auth/reset-password?token=" + token;
         String subject = "Réinitialisation de votre mot de passe";

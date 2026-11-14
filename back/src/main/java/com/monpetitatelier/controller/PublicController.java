@@ -59,6 +59,9 @@ public class PublicController {
     private final GarageModuleService garageModuleService;
     private final com.monpetitatelier.service.AuditLogService auditLogService;
 
+    @org.springframework.beans.factory.annotation.Value("${app.admin.notification-email:}")
+    private String adminNotificationEmail;
+
     /**
      * Résout un atelier par son slug et vérifie qu'il est toujours actif.
      *
@@ -111,12 +114,39 @@ public class PublicController {
                 .status(WorkshopRequestStatus.PENDING)
                 .build());
 
+        notifyWorkshopRequest(created);
+
         return ResponseEntity.status(HttpStatus.CREATED).body(java.util.Map.of(
                 "id", created.getId(),
                 "status", created.getStatus().name(),
                 "message", "Demande envoyée, notre équipe reviendra vers vous rapidement."
         ));
     }
+    /**
+     * Accusé de réception au garagiste et alerte à l'équipe. Un e-mail en échec ne fait pas échouer
+     * la demande : elle est enregistrée et reste visible dans l'admin.
+     */
+    private void notifyWorkshopRequest(WorkshopCreationRequest request) {
+        try {
+            emailService.sendWorkshopRequestReceivedEmail(request.getEmail(), request.getContactFirstName(),
+                    request.getWorkshopName());
+        } catch (Exception e) {
+            log.warn("[PUBLIC] Accusé de réception de demande d'atelier non envoyé à {} : {}",
+                    LogMask.email(request.getEmail()), e.getMessage());
+        }
+        if (adminNotificationEmail == null || adminNotificationEmail.isBlank()) {
+            log.warn("[PUBLIC] Nouvelle demande d'atelier, mais aucune adresse ADMIN_NOTIFICATION_EMAIL pour prévenir l'équipe");
+            return;
+        }
+        try {
+            emailService.sendWorkshopRequestAdminNotification(adminNotificationEmail.trim(), request.getWorkshopName(),
+                    request.getContactFirstName() + " " + request.getContactLastName(), request.getEmail(),
+                    request.getPhone(), request.getCity(), request.getMessage());
+        } catch (Exception e) {
+            log.warn("[PUBLIC] Alerte de nouvelle demande d'atelier non envoyée : {}", e.getMessage());
+        }
+    }
+
     @GetMapping("/garages/{slug}")
     public ResponseEntity<GaragePublicResponse> getGaragePublicPage(@PathVariable String slug) {
         Garage garage = resolveActiveGarage(slug);
