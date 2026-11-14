@@ -334,6 +334,90 @@ export const scenes = [
       await h.settle(2200);
     },
   },
+
+  // ── Plans de la vidéo « espace client », tournés sur téléphone avec le compte du client ──
+  {
+    name: 'client-accueil',
+    format: 'mobile',
+    async prepare({ page, config, login, h }) {
+      await login(config.client);
+      await page.goto(`${config.base}/mon-espace`);
+      await h.settle(1200);
+    },
+    async play({ h }) {
+      await h.sleep(900);
+      await h.scroll(420, { duration: 1500 });
+      await h.sleep(700);
+      await h.scroll(420, { duration: 1300 });
+      await h.sleep(900);
+    },
+  },
+  {
+    // La réparation en cours : avancement et détail des travaux
+    name: 'client-suivi',
+    format: 'mobile',
+    async prepare({ page, config, login, h }) {
+      await login(config.client);
+      await page.goto(`${config.base}/mon-espace/reparations`);
+      await h.settle(1200);
+    },
+    async play({ page, h }) {
+      await h.sleep(500);
+      await h.click(page.locator('a[href*="/mon-espace/reparations/"]').first(), { after: 300 });
+      await page.waitForURL(/\/mon-espace\/reparations\/[0-9a-f-]{36}$/);
+      await h.settle(1000);
+      await h.moveTo({ x: 190, y: 420 }, { duration: 500 });
+      await h.scroll(330, { duration: 1300 });
+      await h.sleep(1000);
+      await h.scroll(450, { duration: 1300 });
+      await h.sleep(1000);
+    },
+  },
+  {
+    // Une question au garage, depuis la fiche du rendez-vous
+    name: 'client-message',
+    format: 'mobile',
+    message: 'Merci ! Je peux passer récupérer la voiture vers 18 h ?',
+    async prepare({ page, config, login, h }) {
+      await login(config.client);
+      await page.goto(`${config.base}/mon-espace/rendez-vous`);
+      await h.settle(1200);
+    },
+    async play({ page, h }) {
+      await h.click(page.locator('.cp-apt-card').first(), { after: 300 });
+      await page.waitForURL(/\/mon-espace\/rendez-vous\/[0-9a-f-]{36}$/);
+      await h.settle(900);
+      const box = page.locator('textarea').first();
+      await box.evaluate(el => el.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+      await h.sleep(1200);
+      await h.type(box, this.message, { delay: 40 });
+      await h.click(page.getByRole('button', { name: 'Envoyer le message' }), { after: 400 });
+      await h.settle(900);
+      // Le message envoyé arrive en bas du fil, qui défile dans son propre cadre
+      await page.locator('.cp-messages-container').evaluate(el => el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' }));
+      await h.sleep(1600);
+    },
+  },
+  {
+    // Ses factures, toujours à portée de main
+    name: 'client-factures',
+    format: 'mobile',
+    async prepare({ page, config, login, h }) {
+      await login(config.client);
+      await page.goto(`${config.base}/mon-espace/documents`);
+      await h.settle(1200);
+    },
+    async play({ page, h }) {
+      await h.sleep(500);
+      await h.click(page.locator('.status-tab', { hasText: 'Factures' }), { after: 700 });
+      await h.click(page.locator('a.cp-doc-row').first(), { after: 300 });
+      await page.waitForURL(/\/mon-espace\/factures\/[0-9a-f-]{36}$/);
+      await h.settle(1000);
+      await h.moveTo({ x: 190, y: 420 }, { duration: 500 });
+      await h.scroll(700, { duration: 1700 });
+      await h.sleep(1300);
+    },
+  },
 ];
 
 export async function readOtp(config, hint) {

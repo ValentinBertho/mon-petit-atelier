@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.90.0 / frontend 1.90.0)
+### État actuel (novembre 2026 — v0.90.1 / frontend 1.90.1)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 075, le 047 est volontairement absent)
@@ -198,6 +198,17 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Vidéos courtes de l'espace client, TVA d'une facture de l'espace client (v0.90.1 / frontend 1.90.1)** :
+  - VIDÉOS : « L'espace client », vu par le client sur téléphone, en version garage auto (Camille
+    Durand, Garage des Tilleuls) et atelier vélo (Léa Martin, Atelier Rayon Vert), 47 à 48 s, sans
+    son : accueil, suivi d'une réparation, message au garage, devis signé, factures, carnet de santé.
+    `video-tool/` : `FILM=client` (`CLIENT_FILM`), nouveaux plans `client-accueil`, `client-suivi`,
+    `client-message`, `client-factures`. Fichiers non commités : dossier partagé du projet,
+    `video/mon-petit-atelier-client-{auto,velo}.mp4`. Landing inchangée
+  - FIX : la ligne « TVA » du détail d'une facture dans l'espace client restait vide :
+    `GET /client-portal/invoices/{id}` ne renvoyait pas `totalTva`
+  - Aucune migration, aucune dépendance ajoutée
 
 - **Type d'atelier à l'inscription et anti-robot des formulaires publics (v0.90.0 / frontend 1.90.0)** :
   - CONTEXTE : liste « bêta ouverte à tous » du 14/11. Anne garde la validation des ateliers à la main
