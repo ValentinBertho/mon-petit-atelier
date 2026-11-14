@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.89.0 / frontend 1.89.0)
+### État actuel (novembre 2026 — v0.89.1 / frontend 1.89.1)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 074, le 047 est volontairement absent)
@@ -198,6 +198,26 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Quatre vidéos courtes par module, solde d'une facture avec acompte réparé (v0.89.1 / frontend 1.89.1)** :
+  - VIDÉOS : « Réservation en ligne » et « Devis et factures », chacune en version garage auto
+    (Garage des Tilleuls) et atelier vélo (Atelier Rayon Vert), 46 à 48 s, sans son. Pour les guides,
+    les e-mails de prospection et les réseaux ; la landing garde les vidéos d'ensemble.
+    `video-tool/` : `FILM=reservation|commercial` dans `build.mjs` (`BOOKING_FILM`,
+    `COMMERCIAL_FILM`), nouveaux plans `lien-reservation` (adresse et affiche QR code, adresse de
+    production affichée), `email-confirmation` (l'e-mail reçu par le client), `devis` (devis créé
+    depuis le catalogue puis envoyé), `paiement` (solde d'une facture avec acompte). Fichiers non
+    commités : dossier partagé du projet, `video/mon-petit-atelier-{reservation,commercial}-{auto,velo}.mp4`
+  - FIX : **« Solder la facture » échouait sur une facture avec acompte** dès que la soustraction
+    tombait mal en JavaScript (808,20 − 400 = 408,20000000000005, refusé par l'API comme dépassant
+    le reste à payer ; toast « Erreur lors du solde de la facture »). Reste arrondi au centime dans
+    `invoice-detail.component.ts`
+  - FIX : bouton « Créer le devis » de la colonne de droite écrasé à la hauteur de son texte
+    (`flex: 1` dans une colonne) ; icône de téléphone remplacée par une coche sur « Créer le devis »
+    et « Créer la facture »
+  - À SAVOIR : le formulaire de devis dessine une voiture sur la carte d'un vélo (visible dans la
+    vidéo vélo). Inchangé
+  - Aucune migration, aucune dépendance ajoutée
 
 - **Inscription d'un atelier réparée (v0.89.0 / frontend 1.89.0)** :
   - CONTEXTE : défauts trouvés au ré-audit avant bêta du 14/11, reproduits en local

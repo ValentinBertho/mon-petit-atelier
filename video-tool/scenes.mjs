@@ -1,4 +1,15 @@
 // Les plans, dans l'ordre du film. `format` : desktop (fenêtre de navigateur) ou mobile (téléphone).
+import { readFileSync, writeFileSync, mkdirSync } from 'fs';
+import { resolve, dirname } from 'path';
+import { fileURLToPath } from 'url';
+
+// L'adresse du client qui réserve, gardée pour le plan « e-mail de confirmation »
+const STATE_DIR = resolve(dirname(fileURLToPath(import.meta.url)), 'out');
+export const saveBookedEmail = (config, email) => {
+  mkdirSync(STATE_DIR, { recursive: true });
+  writeFileSync(resolve(STATE_DIR, `reservation-${config.slug}.json`), JSON.stringify({ email }));
+};
+const bookedEmail = (config) => JSON.parse(readFileSync(resolve(STATE_DIR, `reservation-${config.slug}.json`), 'utf8')).email;
 export const nextWorkingDay = (offset) => {
   const d = new Date();
   d.setDate(d.getDate() + offset);
@@ -44,6 +55,7 @@ export const scenes = [
       await h.type('#firstName', 'Léa', { delay: 40 });
       await h.type('#lastName', 'Martin', { delay: 40 });
       const email = `lea.martin.${Date.now().toString(36)}@example.com`;
+      saveBookedEmail(config, email);
       await h.type('#email', email, { delay: 20 });
       await h.type('#phone', '06 12 34 56 78', { delay: 35 });
       await h.click('input[name=rgpdConsent]');
@@ -202,6 +214,124 @@ export const scenes = [
       const health = page.locator('.cp-health').first();
       if (await health.count()) { await health.scrollIntoViewIfNeeded(); }
       await h.sleep(1800);
+    },
+  },
+  {
+    // Le lien de réservation et l'affiche QR code à imprimer, dans les Paramètres
+    name: 'lien-reservation',
+    format: 'desktop',
+    async prepare({ page, config, login, h }) {
+      await login(config.owner);
+      await page.goto(`${config.base}/settings/garage`);
+      await page.locator('.public-url-box').waitFor();
+      // Tourné en local : on affiche (et on met dans le QR code) l'adresse de production
+      await page.evaluate((slug) => {
+        const c = window.ng.getComponent(document.querySelector('app-garage-settings'));
+        Object.defineProperty(c, 'publicUrl', { get: () => `https://www.monpetitatelier.app/garage/${slug}` });
+        window.ng.applyChanges(c);
+      }, config.slug);
+      await h.settle(900);
+    },
+    async play({ page, h }) {
+      await page.locator('.public-url-box').evaluate(el => el.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+      await h.sleep(1000);
+      await h.moveTo(page.locator('.public-url-value'), { duration: 700 });
+      await h.sleep(500);
+      await h.click(page.locator('.public-url-box button'), { after: 700 });
+      await page.locator('.qr-poster-card').evaluate(el => el.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+      await h.sleep(1200);
+      await h.moveTo(page.locator('.qr-poster-card__qr'), { duration: 700 });
+      await h.sleep(700);
+      await h.moveTo(page.getByRole('button', { name: /Télécharger l'affiche/ }), { duration: 600 });
+      await h.sleep(900);
+    },
+  },
+  {
+    // Le client qui vient de réserver reçoit la confirmation du garage (e-mail lu dans le faux service d'e-mail)
+    name: 'email-confirmation',
+    format: 'mobile',
+    async prepare({ page, config }) {
+      const to = bookedEmail(config);
+      let mail;
+      for (let i = 0; i < 40 && !mail; i++) {
+        const list = await (await fetch(`${config.mail}/emails?to=${encodeURIComponent(to)}`)).json();
+        // Le dernier envoyé : celui de la confirmation par le garage
+        mail = list.reverse().find(e => /^Confirmation de votre rendez-vous/.test(e.subject));
+        if (!mail) await new Promise(r => setTimeout(r, 500));
+      }
+      if (!mail) throw new Error(`e-mail de confirmation introuvable pour ${to}`);
+      await page.setContent(mail.html, { waitUntil: 'networkidle' });
+      await page.waitForTimeout(500);
+    },
+    async play({ h }) {
+      await h.sleep(1400);
+      await h.scroll(380, { duration: 1600 });
+      await h.sleep(1600);
+    },
+  },
+  {
+    // Un devis fait en quelques clics : client, véhicule, deux lignes du catalogue
+    name: 'devis',
+    format: 'desktop',
+    client: 'Marc Le Gall',
+    async prepare({ page, config, login, h }) {
+      await login(config.owner);
+      await page.goto(`${config.base}/quotes/new`);
+      await page.locator('.ss-input').waitFor();
+      await h.settle(900);
+    },
+    async play({ page, h }) {
+      await h.type(page.locator('.ss-input'), this.client.split(' ').pop().slice(0, 4), { delay: 90 });
+      await h.sleep(300);
+      await h.click(page.locator('.ss-item', { hasText: this.client }).first(), { after: 500 });
+      await page.locator('.qf-vehicle-card:not(.qf-vehicle-card--new)').first().waitFor();
+      await h.click(page.locator('.qf-vehicle-card:not(.qf-vehicle-card--new)').first(), { after: 500 });
+      const catalog = page.locator('select.catalog-select').last();
+      await catalog.evaluate(el => el.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+      await h.sleep(800);
+      for (const n of [1, 2]) {
+        await h.moveTo(catalog, { duration: 450 });
+        await catalog.selectOption({ index: n });
+        await h.sleep(300);
+        await h.click(page.locator('.catalog-add-btn').last(), { after: 600 });
+      }
+      await h.scroll(250, { duration: 800 });
+      await h.sleep(500);
+      await h.click(page.locator('.qf-sidebar .qf-submit-btn'), { after: 300 });
+      // Le devis enregistré apparaît en brouillon dans la liste : on l'ouvre et on l'envoie
+      await page.waitForURL(/\/quotes$/);
+      await h.settle(900);
+      await h.click(page.locator('tr', { hasText: this.client }).filter({ hasText: 'Brouillon' }).first(), { after: 900 });
+      await h.click(page.getByRole('button', { name: /^\s*Envoyer\s*$/ }).first(), { after: 300 });
+      await h.settle(2200);
+    },
+  },
+  {
+    // La facture échue avec acompte : le reste est encaissé
+    name: 'paiement',
+    format: 'desktop',
+    async prepare({ page, config, login, h, api }) {
+      await login(config.owner);
+      const { get, garageId } = await api(config.owner);
+      const invoices = await get(`garages/${garageId}/invoices?size=100`);
+      const inv = (invoices.content || invoices).find(i => i.status === 'PARTIALLY_PAID');
+      await page.goto(`${config.base}/invoices/${inv.id}`);
+      await h.settle(1200);
+    },
+    async play({ page, h }) {
+      await h.moveTo({ x: 470, y: 520 }, { duration: 700 });
+      await h.sleep(700);
+      await h.click(page.getByRole('button', { name: /Solder la facture/ }), { after: 800 });
+      const method = page.locator('select:visible').last();
+      if (await method.isVisible().catch(() => false)) {
+        await h.moveTo(method, { duration: 400 });
+        const opts = await method.locator('option').allTextContents();
+        const i = opts.findIndex(o => /Virement/i.test(o));
+        if (i >= 0) await method.selectOption({ index: i });
+        await h.sleep(500);
+      }
+      await h.click(page.getByRole('button', { name: 'Solder et marquer payée' }), { after: 400 });
+      await h.settle(2200);
     },
   },
 ];
