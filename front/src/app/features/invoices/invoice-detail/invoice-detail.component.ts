@@ -167,7 +167,9 @@ export class InvoiceDetailComponent implements OnInit {
     if (!this.invoice) return;
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
-    const remaining = this.invoice.totalTtc - (this.invoice.depositAmount || 0);
+    // Arrondi au centime : 808,20 - 400 donne 408,20000000000005 en JavaScript, que l'API refuse
+    // comme dépassant le reste à payer
+    const remaining = Math.round((this.invoice.totalTtc - (this.invoice.depositAmount || 0)) * 100) / 100;
     this.updatingStatus = true;
     this.invoiceService.applyDeposit(garageId, this.invoice.id, remaining, this.depositPaymentMethod).subscribe({
       next: (updated) => {

@@ -1,5 +1,5 @@
 // Les plans de la vidéo « atelier vélo », tournés sur l'Atelier Rayon Vert (VARIANT=velo).
-import { scenes as carScenes, readOtp, nextWorkingDay } from './scenes.mjs';
+import { scenes as carScenes, readOtp, nextWorkingDay, saveBookedEmail } from './scenes.mjs';
 
 const carScene = (name) => carScenes.find(s => s.name === name);
 
@@ -42,6 +42,7 @@ export const scenes = [
       await h.type('#firstName', 'Chloé', { delay: 40 });
       await h.type('#lastName', 'Bernard', { delay: 40 });
       const email = `chloe.bernard.${Date.now().toString(36)}@example.com`;
+      saveBookedEmail(config, email);
       await h.type('#email', email, { delay: 20 });
       await h.type('#phone', '06 12 34 56 78', { delay: 35 });
       await h.click('input[name=rgpdConsent]');
@@ -125,4 +126,10 @@ export const scenes = [
   carScene('devis-client'),
   carScene('facture'),
   carScene('portail'),
+  // Plans des vidéos courtes « réservation » et « devis et factures »
+  carScene('agenda'),
+  carScene('lien-reservation'),
+  carScene('email-confirmation'),
+  { ...carScene('devis'), client: 'Yanis Cherif' },
+  carScene('paiement'),
 ];

@@ -14,9 +14,7 @@ const { chromium } = require('playwright');
 const here = dirname(fileURLToPath(import.meta.url));
 const OUT = resolve(here, 'out');
 const GFX = resolve(OUT, 'gfx');
-const SEG = resolve(OUT, process.env.VARIANT === 'velo' ? 'segments-velo' : 'segments');
 mkdirSync(GFX, { recursive: true });
-mkdirSync(SEG, { recursive: true });
 const FPS = 30;
 const FADE = 0.5; // durée des fondus entre plans
 
@@ -63,7 +61,47 @@ const BIKE_FILM = [
   { card: 'outro', lines: ['Mon Petit <span>Atelier</span>', 'Pensé aussi pour les ateliers vélo', 'monpetitatelier.app'], duration: 4.5 },
 ];
 
-const FILM = bike ? BIKE_FILM : CAR_FILM;
+// Vidéos courtes par module (≈ 45 s) : FILM=reservation ou FILM=commercial, avec ou sans VARIANT=velo
+const BOOKING_FILM = (b) => [
+  { card: 'intro', lines: ['Mon Petit <span>Atelier</span>', 'La réservation en ligne', b ? 'Pour les ateliers vélo' : 'Pour les garages indépendants'], duration: 3.5 },
+  { clip: 'lien-reservation', format: 'desktop', cuts: [[0.3, 99, 1.95]],
+    kicker: 'Votre page de réservation', title: 'Un lien et une affiche, prêts à partager', sub: 'Sur votre site, vos réseaux, ou au comptoir avec le QR code.' },
+  { clip: 'reservation', format: 'mobile', cuts: b ? [[0.3, 12, 2.1], [12, 32, 3.6], [32, 42, 1.7]] : [[0.3, 12, 1.9], [12, 30, 3.4], [30, 43, 1.7]],
+    kicker: 'Côté client', title: 'Il réserve en deux minutes, 24&nbsp;h/24', sub: b ? 'Prestation, créneau, type de vélo, puis un code reçu par e-mail.' : 'Prestation, créneau, véhicule, puis un code reçu par e-mail.' },
+  { clip: 'tableau-de-bord', format: 'desktop', cuts: [[0.3, 99, 1.65]],
+    kicker: 'Côté atelier', title: 'La demande vous attend', sub: `La réservation ${b ? 'de Chloé' : 'de Léa'} arrive dans « À traiter ». Confirmée en un clic.` },
+  { clip: 'email-confirmation', format: 'mobile', cuts: [[0.3, 99, 1.1]],
+    kicker: 'Côté client', title: 'Le client est prévenu', sub: 'E-mail de confirmation, puis un rappel avant le rendez-vous.' },
+  { clip: 'agenda', format: 'desktop', cuts: [[0.3, 99, 1.4]],
+    kicker: 'Agenda', title: 'Toute la semaine d\'un coup d\'œil', sub: 'Rendez-vous en ligne et au comptoir, au même endroit.' },
+  { card: 'outro', lines: ['Mon Petit <span>Atelier</span>', 'Moins de coups de fil, plus de temps à l\'atelier', 'monpetitatelier.app'], duration: 4 },
+];
+
+const COMMERCIAL_FILM = (b) => [
+  { card: 'intro', lines: ['Mon Petit <span>Atelier</span>', 'Devis et factures', b ? 'Pour les ateliers vélo' : 'Pour les garages indépendants'], duration: 3.5 },
+  { clip: 'devis', format: 'desktop', cuts: [[0.3, 99, 1.75]],
+    kicker: 'Devis', title: 'Un devis en quelques clics', sub: b ? 'Le client, son vélo, les pièces du catalogue : prêt et envoyé.' : 'Le client, son véhicule, les pièces du catalogue : prêt et envoyé.' },
+  { clip: 'devis-client', format: 'mobile', cuts: [[0.3, 99, 1.2]],
+    kicker: 'Côté client', title: 'Accepté et signé du bout du doigt', sub: 'Le client signe depuis son téléphone. Vous êtes prévenu aussitôt.' },
+  { clip: 'facture', format: 'desktop', cuts: [[0.3, 99, 1.1]],
+    kicker: 'Facture', title: 'De l\'ordre de réparation à la facture', sub: 'Numérotée, avec les mentions légales, au format Factur-X.' },
+  { clip: 'paiement', format: 'desktop', cuts: [[0.3, 99, 1.25]],
+    kicker: 'Règlements', title: 'Acomptes et soldes suivis', sub: 'Chaque règlement daté, avec son mode de paiement. Le reste à payer toujours à jour.' },
+  { card: 'outro', lines: ['Mon Petit <span>Atelier</span>', 'Du devis au règlement, sans ressaisie', 'monpetitatelier.app'], duration: 4 },
+];
+
+const FILMS = {
+  presentation: bike ? BIKE_FILM : CAR_FILM,
+  reservation: BOOKING_FILM(bike),
+  commercial: COMMERCIAL_FILM(bike),
+};
+const filmName = process.env.FILM || 'presentation';
+const FILM = FILMS[filmName];
+if (!FILM) throw new Error(`FILM inconnu : ${filmName} (presentation, reservation ou commercial)`);
+// Préfixe des fichiers intermédiaires, pour que deux films ne s'écrasent pas
+const TAG = `${filmName === 'presentation' ? '' : filmName + '-'}${bike ? 'velo-' : ''}`;
+const SEG = resolve(OUT, TAG ? `segments-${TAG.replace(/-$/, '')}` : 'segments');
+mkdirSync(SEG, { recursive: true });
 
 const ff = (args) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...args], { stdio: 'inherit' });
 const probe = (f) => parseFloat(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString());
@@ -80,16 +118,16 @@ async function renderPng(html, file) {
 await renderPng(frameHtml('desktop'), resolve(GFX, 'frame-desktop.png'));
 await renderPng(frameHtml('mobile'), resolve(GFX, 'frame-mobile.png'));
 for (const [i, s] of FILM.entries()) {
-  if (s.clip) await renderPng(captionHtml(s.format, s), resolve(GFX, `caption-${bike ? 'velo-' : ''}${i}.png`));
+  if (s.clip) await renderPng(captionHtml(s.format, s), resolve(GFX, `caption-${TAG}${i}.png`));
 }
 // Cartons animés
 for (const [i, s] of FILM.entries()) {
   if (!s.card) continue;
   await page.setContent('<html><body style="background:#F4EFE7"></body></html>');
-  const stop = await startRecording(page, resolve(OUT, 'frames', `card-${i}`), { width: W, height: H });
+  const stop = await startRecording(page, resolve(OUT, 'frames', `card-${TAG}${i}`), { width: W, height: H });
   await page.setContent(cardHtml({ logoPath: resolve(here, '../front/src/assets/images/logo.png'), lines: s.lines, kind: s.card }), { waitUntil: 'networkidle' });
   await page.waitForTimeout(s.duration * 1000);
-  await stop(resolve(GFX, `card-${bike ? 'velo-' : ''}${i}.mp4`));
+  await stop(resolve(GFX, `card-${TAG}${i}.mp4`));
 }
 await browser.close();
 
@@ -98,7 +136,7 @@ const segments = [];
 for (const [i, s] of FILM.entries()) {
   const out = resolve(SEG, `${String(i).padStart(2, '0')}.mp4`);
   if (s.card) {
-    const src = resolve(GFX, `card-${bike ? 'velo-' : ''}${i}.mp4`);
+    const src = resolve(GFX, `card-${TAG}${i}.mp4`);
     const len = probe(src);
     ff(['-ss', String(Math.max(0, len - s.duration)), '-i', src, '-t', String(s.duration), '-vf', `fps=${FPS},format=yuv420p`, '-c:v', 'libx264', '-crf', '16', out]);
   } else {
@@ -113,7 +151,7 @@ for (const [i, s] of FILM.entries()) {
       `color=c=#F4EFE7:s=${W}x${H}:r=${FPS}[bg];[bg][v]overlay=${L.x}:${L.y}:shortest=1[a];` +
       `[a][1:v]overlay=0:0:shortest=1[b];` +
       `[2:v]format=rgba,fade=in:st=0.25:d=0.6:alpha=1[cap];[b][cap]overlay=shortest=1:x=0:y='if(lt(t,0.25),24,if(lt(t,0.85),24*(1-(t-0.25)/0.6),0))'[o];[o]format=yuv420p`;
-    ff(['-i', src, '-loop', '1', '-i', resolve(GFX, `frame-${s.format}.png`), '-loop', '1', '-i', resolve(GFX, `caption-${bike ? 'velo-' : ''}${i}.png`),
+    ff(['-i', src, '-loop', '1', '-i', resolve(GFX, `frame-${s.format}.png`), '-loop', '1', '-i', resolve(GFX, `caption-${TAG}${i}.png`),
       '-filter_complex', filter, '-shortest', '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-r', String(FPS), out]);
   }
   segments.push(out);
@@ -130,7 +168,10 @@ for (let k = 1; k < segments.length; k++) {
   last = label;
 }
 const total = durations.reduce((a, b) => a + b, 0) - FADE * (segments.length - 1);
-const final = resolve(OUT, bike ? 'mon-petit-atelier-velo.mp4' : 'mon-petit-atelier-presentation.mp4');
+const finalName = filmName === 'presentation'
+  ? (bike ? 'mon-petit-atelier-velo.mp4' : 'mon-petit-atelier-presentation.mp4')
+  : `mon-petit-atelier-${filmName}-${bike ? 'velo' : 'auto'}.mp4`;
+const final = resolve(OUT, finalName);
 const inputs = segments.flatMap(f => ['-i', f]);
 const music = process.env.MUSIC;
 if (music) {
