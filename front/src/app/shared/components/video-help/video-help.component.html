@@ -1,0 +1,13 @@
+<button type="button" class="video-help-btn" (click)="open = true">
+  <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><polygon points="7 4 20 12 7 20 7 4"/></svg>
+  {{ label }} · {{ duration }}
+</button>
+
+<app-modal [isOpen]="open" [title]="title" size="lg" (close)="open = false">
+  @if (open) {
+    <video class="video-help-player" [src]="src" [poster]="poster"
+      controls autoplay muted playsinline
+      [attr.aria-label]="'Vidéo : ' + title + ', ' + duration + ', sans son'"></video>
+    <p class="video-help-caption">Vidéo sans son, tournée sur un atelier de démonstration.</p>
+  }
+</app-modal>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr" data-v="auto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vidéos — Mon Petit Atelier</title>
+<meta name="description" content="Mon Petit Atelier en vidéo : une journée à l'atelier, la réservation en ligne, les devis et factures, l'espace client. Version garage auto ou atelier vélo.">
+<script>(function(){var v='auto';try{var q=new URLSearchParams(location.search).get('atelier');if(q==='velo'||location.hash==='#velo'){v='velo';}else if(q!=='auto'&&localStorage.getItem('mpa-guide-version')==='velo'){v='velo';}}catch(e){}document.documentElement.setAttribute('data-v',v);})();</script>
+<link rel="stylesheet" href="shared/atelier.css">
+<link rel="stylesheet" href="shared/guides.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="/"><span class="brand-mark">m</span><span class="brand-name">Mon Petit <span class="ital">Atelier</span></span></a>
+    <nav class="topbar-nav" aria-label="Guides">
+      <a href="presentation.html" data-keep-v>Présentation</a>
+      <a href="onboarding.html" data-keep-v>Démarrage</a>
+      <a href="guide.html" data-keep-v>Guide</a>
+      <a href="videos.html" data-keep-v aria-current="page">Vidéos</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <div class="content">
+
+    <section class="hero">
+      <h1>Mon Petit Atelier <em>en vidéo</em>.</h1>
+      <p class="lede">Une vidéo d'ensemble, puis une vidéo de moins d'une minute par partie de l'outil. Toutes sans son, tournées sur un <span data-only="auto">garage</span><span data-only="velo">atelier vélo</span> de démonstration.</p>
+      <div class="vswitch-row">
+        <div class="vswitch" role="group" aria-label="Type d'atelier">
+          <button type="button" data-set-v="auto">Garage auto</button>
+          <button type="button" data-set-v="velo">Atelier vélo</button>
+        </div>
+        <span class="hint">Atelier moto : suivez la version auto.</span>
+      </div>
+    </section>
+
+    <section class="chapter" id="journee">
+      <h2>Une journée à l'atelier</h2>
+      <p class="intro">Tout l'outil en <span data-only="auto">1 min 18</span><span data-only="velo">1 min 24</span> : la réservation, le planning, l'inspection, le devis signé, la facture.</p>
+      <div class="video">
+        <video controls preload="none" playsinline
+               src="/media/presentation.mp4" poster="/assets/video/presentation-poster.jpg"
+               data-src-auto="/media/presentation.mp4" data-poster-auto="/assets/video/presentation-poster.jpg"
+               data-src-velo="/media/presentation-velo.mp4" data-poster-velo="/assets/video/presentation-velo-poster.jpg"
+               aria-label="Vidéo de présentation, sans son"></video>
+      </div>
+    </section>
+
+    <section class="chapter" id="reservation">
+      <h2>La réservation en ligne</h2>
+      <p class="intro">Le client réserve seul sur son téléphone, reçoit sa confirmation, et le rendez-vous arrive dans votre planning. 48 s.</p>
+      <div class="video">
+        <video controls preload="none" playsinline
+               src="/media/reservation-auto.mp4" poster="/assets/video/reservation-auto-poster.jpg"
+               data-src-auto="/media/reservation-auto.mp4" data-poster-auto="/assets/video/reservation-auto-poster.jpg"
+               data-src-velo="/media/reservation-velo.mp4" data-poster-velo="/assets/video/reservation-velo-poster.jpg"
+               aria-label="Vidéo : la réservation en ligne, 48 secondes, sans son"></video>
+      </div>
+    </section>
+
+    <section class="chapter" id="devis-factures">
+      <h2>Devis et factures</h2>
+      <p class="intro">Un devis fait depuis le catalogue, envoyé, accepté par le client, puis la facture et son règlement. 46 s.</p>
+      <div class="video">
+        <video controls preload="none" playsinline
+               src="/media/commercial-auto.mp4" poster="/assets/video/commercial-auto-poster.jpg"
+               data-src-auto="/media/commercial-auto.mp4" data-poster-auto="/assets/video/commercial-auto-poster.jpg"
+               data-src-velo="/media/commercial-velo.mp4" data-poster-velo="/assets/video/commercial-velo-poster.jpg"
+               aria-label="Vidéo : devis et factures, 46 secondes, sans son"></video>
+      </div>
+    </section>
+
+    <section class="chapter" id="espace-client">
+      <h2>L'espace client</h2>
+      <p class="intro">Ce que voit votre client sur son téléphone : le suivi de la réparation, un message à l'atelier, le devis signé, ses factures, le carnet de santé <span data-only="auto">de sa voiture</span><span data-only="velo">de son vélo</span>. 48 s.</p>
+      <div class="video">
+        <video controls preload="none" playsinline
+               src="/media/client-auto.mp4" poster="/assets/video/client-auto-poster.jpg"
+               data-src-auto="/media/client-auto.mp4" data-poster-auto="/assets/video/client-auto-poster.jpg"
+               data-src-velo="/media/client-velo.mp4" data-poster-velo="/assets/video/client-velo-poster.jpg"
+               aria-label="Vidéo : l'espace client, 48 secondes, sans son"></video>
+      </div>
+    </section>
+
+    <section class="chapter" id="essayer">
+      <h2>Essayer</h2>
+      <p class="intro">Gratuit pendant la bêta, sans engagement.</p>
+      <div class="cta-row">
+        <a class="btn btn-copper" href="/inscription">Créer mon atelier</a>
+        <a class="btn btn-ghost" href="/">Essayer sans inscription</a>
+        <a class="btn btn-ghost" href="guide.html" data-keep-v>Lire le guide</a>
+      </div>
+    </section>
+
+    <footer class="page-foot">
+      <span>Mon Petit Atelier · vidéos · novembre 2026</span>
+      <a href="presentation.html" data-keep-v>Présentation</a>
+      <a href="guide.html" data-keep-v>Guide d'utilisation</a>
+      <a href="mailto:valentin.bertho@gmail.com">valentin.bertho@gmail.com</a>
+    </footer>
+  </div>
+</main>
+
+<script src="shared/guides.js"></script>
+</body>
+</html>

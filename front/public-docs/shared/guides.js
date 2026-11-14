@@ -38,5 +38,12 @@
     });
   });
 
+  // Une seule vidéo à la fois sur la page.
+  document.addEventListener('play', function (e) {
+    document.querySelectorAll('video').forEach(function (vid) {
+      if (vid !== e.target) vid.pause();
+    });
+  }, true);
+
   apply(root.getAttribute('data-v') === 'velo' ? 'velo' : 'auto');
 })();

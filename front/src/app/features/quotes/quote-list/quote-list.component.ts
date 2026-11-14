@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { QuoteService } from '../../../core/services/quote.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Quote } from '../../../core/models/quote.model';
-import { BadgeComponent, SpinnerComponent, CardComponent } from '../../../shared/components';
+import { BadgeComponent, SpinnerComponent, CardComponent, VideoHelpComponent } from '../../../shared/components';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 
 interface StatusTab {
@@ -16,7 +16,7 @@ interface StatusTab {
 @Component({
   selector: 'app-quote-list',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, BadgeComponent, SpinnerComponent, CardComponent],
+  imports: [CommonModule, RouterLink, FormsModule, BadgeComponent, SpinnerComponent, CardComponent, VideoHelpComponent],
   templateUrl: './quote-list.component.html',
   styleUrl: './quote-list.component.scss'
 })
@@ -25,6 +25,7 @@ export class QuoteListComponent implements OnInit, OnDestroy {
   private authService = inject(AuthService);
   /** Conversion en facture réservée au propriétaire. */
   readonly isOwner = this.authService.isGarageOwner();
+  readonly isBikeWorkshop = this.authService.isBikeWorkshop();
   private toastService = inject(ToastService);
   private router = inject(Router);
 

@@ -7,6 +7,7 @@ import { GarageService } from '../../../core/services/garage.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ModuleService } from '../../../core/services/module.service';
 import { ToastService } from '../../../shared/components/toast/toast.service';
+import { VideoHelpComponent } from '../../../shared/components/video-help/video-help.component';
 import { FileUploadService } from '../../../core/services/file-upload.service';
 import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 import { Garage, GarageServiceModel, WorkshopCatalogItem } from '../../../core/models/garage.model';
@@ -26,7 +27,7 @@ import { takeUntil } from 'rxjs/operators';
 @Component({
   selector: 'app-garage-settings',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, QRCodeComponent,
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, QRCodeComponent, VideoHelpComponent,
     MechanicSettingsComponent, AvailabilitySettingsComponent, ClosureDaysComponent,
     AutomationSettingsComponent, InspectionTemplateSettingsComponent, OrTemplateSettingsComponent,
     NotificationsLogComponent, MessageTemplatesSettingsComponent, ActivityLogComponent],
@@ -37,6 +38,8 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private garageService = inject(GarageService);
   private authService = inject(AuthService);
+
+  get isBikeWorkshop(): boolean { return this.authService.isBikeWorkshop(); }
   moduleService = inject(ModuleService);
   private toastService = inject(ToastService);
   private fileUploadService = inject(FileUploadService);

@@ -5,11 +5,12 @@ import { forkJoin } from 'rxjs';
 import { catchError, of } from 'rxjs';
 import { ClientPortalService } from '../../../core/services/client-portal.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { VideoHelpComponent } from '../../../shared/components/video-help/video-help.component';
 
 @Component({
   selector: 'app-portal-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, VideoHelpComponent],
   templateUrl: './portal-dashboard.component.html',
   styleUrl: './portal-dashboard.component.scss'
 })
@@ -25,6 +26,12 @@ export class PortalDashboardComponent implements OnInit {
   }
 
   dashboard: any = null;
+
+  /** Client suivi uniquement par des ateliers vélo : la vidéo de l'espace client en version vélo. */
+  get bikeOnly(): boolean {
+    const garages: any[] = this.dashboard?.garages || [];
+    return garages.length > 0 && garages.every(g => g.garageType === 'CYCLE');
+  }
   vehicles: any[] = [];
   loading = true;
 

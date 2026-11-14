@@ -168,6 +168,14 @@ table.simple th { font-size: 0.8rem; font-family: var(--font-mono); letter-spaci
 /* ── Vidéo ─────────────────────────────────────────────────────── */
 .video { margin-top: 24px; border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--rule); box-shadow: var(--shadow-3); background: var(--ink); }
 .video video { display: block; width: 100%; height: auto; }
+.video-block { margin-top: 20px; }
+.video-block .video { margin-top: 8px; }
+.video-label { font-size: 0.95rem; color: var(--ink-2); }
+.video-tag {
+  display: inline-block; margin-right: 6px; padding: 2px 8px; border-radius: 999px;
+  background: var(--copper); color: #fff; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.02em;
+}
+.video-grid { display: grid; grid-template-columns: 1fr; gap: 28px; margin-top: 8px; }
 
 /* ── Liste à cocher ────────────────────────────────────────────── */
 ul.checklist { list-style: none; margin-top: 12px; }
@@ -207,5 +215,6 @@ details.qa p { padding: 0 0 14px 1.4em; }
 @media (max-width: 520px) {
   .topbar .brand-name { display: none; }
   .topbar-inner { flex-wrap: nowrap; gap: 8px; }
-  .topbar-nav a { padding: 6px 10px; }
+  .topbar-nav { flex-wrap: nowrap; gap: 2px; }
+  .topbar-nav a { padding: 6px 8px; font-size: 0.8rem; white-space: nowrap; }
 }

@@ -6,7 +6,7 @@ import { InvoiceService } from '../../../core/services/invoice.service';
 import { GarageService } from '../../../core/services/garage.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Invoice } from '../../../core/models/invoice.model';
-import { BadgeComponent, SpinnerComponent, CardComponent } from '../../../shared/components';
+import { BadgeComponent, SpinnerComponent, CardComponent, VideoHelpComponent } from '../../../shared/components';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 
 interface StatusTab {
@@ -17,7 +17,7 @@ interface StatusTab {
 @Component({
   selector: 'app-invoice-list',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, BadgeComponent, SpinnerComponent, CardComponent],
+  imports: [CommonModule, RouterLink, FormsModule, BadgeComponent, SpinnerComponent, CardComponent, VideoHelpComponent],
   templateUrl: './invoice-list.component.html',
   styleUrl: './invoice-list.component.scss'
 })
@@ -25,6 +25,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy {
   private invoiceService = inject(InvoiceService);
   private garageService = inject(GarageService);
   private authService = inject(AuthService);
+  readonly isBikeWorkshop = this.authService.isBikeWorkshop();
   private toastService = inject(ToastService);
   private router = inject(Router);
 
