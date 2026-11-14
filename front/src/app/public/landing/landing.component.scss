@@ -303,6 +303,15 @@
   text-align: center;
 }
 
+.video-more {
+  margin: var(--sp-2) 0 0;
+  font-size: var(--text-sm);
+  text-align: center;
+
+  a { color: var(--orange, #E8531A); font-weight: 600; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+}
+
 // ── Trust band ─────────────────────────────────────────────────────────────────
 
 .trust-band {

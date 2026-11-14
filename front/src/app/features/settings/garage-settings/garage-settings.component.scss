@@ -247,8 +247,10 @@
 .qr-section__desc {
   font-size: 0.875rem;
   color: var(--text-secondary);
-  margin-bottom: var(--sp-5);
+  margin-bottom: var(--sp-3);
 }
+
+.qr-section__video { margin-bottom: var(--sp-5); }
 
 .qr-layout {
   display: grid;

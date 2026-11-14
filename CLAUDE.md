@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.90.1 / frontend 1.90.1)
+### État actuel (novembre 2026 — v0.91.0 / frontend 1.91.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 075, le 047 est volontairement absent)
@@ -198,6 +198,22 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Vidéos placées dans les guides, l'appli et l'espace client (v0.91.0 / frontend 1.91.0)** :
+  - FICHIERS : les six vidéos courtes sont servies sous `/media/` (`front/src/media/{reservation,commercial,client}-{auto,velo}.mp4`,
+    remuxées en faststart, 1080p, 4 à 4,7 Mo), affiches `assets/video/<nom>-poster.jpg` (premier carton, 25 Ko).
+    Toujours `preload="none"` : rien n'est téléchargé avant le clic
+  - GUIDES : nouvelle page `/docs/videos.html` (les quatre vidéos, sélecteur auto / vélo, ancres `#reservation`,
+    `#devis-factures`, `#espace-client`), lien « Vidéos » dans la barre des guides (tient sur une ligne sur téléphone).
+    Guide : réservation au chapitre « Les rendez-vous », devis et factures à « Le devis », espace client à « Le client
+    chez lui ». Démarrage : réservation à « Faire connaître son lien ». Présentation : lien vers la page. Les mémos
+    `demarrage*.html` pointent vers la page Vidéos. Une seule vidéo joue à la fois (`guides.js`). Ajoutée au sitemap
+  - APPLI : composant partagé `<app-video-help video="reservation|commercial|client" [bike]>` (bouton « Voir en vidéo ·
+    48 s », fenêtre avec la vidéo, la balise `<video>` n'existe que fenêtre ouverte). Placé à côté de l'affiche QR
+    (Paramètres), sur les listes de devis et de factures vides, et sur l'accueil de l'espace client (version vélo si
+    tous les ateliers du client sont `CYCLE`). Lien « Vidéos » à côté de « Prise en main » sur le tableau de bord
+  - LANDING : la grande vidéo reste seule ; un lien « Plus de vidéos » sous elle mène à la page Vidéos
+  - Aucune migration, aucune dépendance ajoutée
 
 - **Vidéos courtes de l'espace client, TVA d'une facture de l'espace client (v0.90.1 / frontend 1.90.1)** :
   - VIDÉOS : « L'espace client », vu par le client sur téléphone, en version garage auto (Camille
