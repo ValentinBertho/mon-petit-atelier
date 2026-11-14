@@ -51,3 +51,26 @@ dans le plan « tableau de bord ».
 Textes à l'écran, accélérations et durées des cartons : tableau `FILM` en tête de `build.mjs`.
 Comptes et adresses : variables `BASE_URL`, `API_URL`, `MAIL_CATCHER_URL`, `OWNER_EMAIL`,
 `CLIENT_EMAIL`, `GARAGE_SLUG`, `DEMO_PASSWORD`.
+
+## Vidéos courtes par module (≈ 45 s)
+
+Quatre vidéos plus courtes, une par module et par métier, pour les guides, les e-mails de
+prospection et les réseaux. `FILM=reservation` ou `FILM=commercial`, avec ou sans `VARIANT=velo` :
+
+| Fichier | Plans |
+|---|---|
+| `mon-petit-atelier-reservation-auto.mp4` / `-velo.mp4` | Lien et affiche QR code (`lien-reservation`), réservation sur téléphone, confirmation depuis « À traiter », e-mail de confirmation reçu par le client (`email-confirmation`), agenda |
+| `mon-petit-atelier-commercial-auto.mp4` / `-velo.mp4` | Devis créé depuis le catalogue et envoyé (`devis`), devis signé par le client, facture depuis l'OR, solde d'une facture avec acompte (`paiement`) |
+
+```bash
+node record.mjs reservation tableau-de-bord agenda devis-client facture lien-reservation email-confirmation devis paiement
+FILM=reservation node build.mjs     # → out/mon-petit-atelier-reservation-auto.mp4
+FILM=commercial node build.mjs      # → out/mon-petit-atelier-commercial-auto.mp4
+# Même chose avec VARIANT=velo devant chaque commande pour l'Atelier Rayon Vert
+```
+
+Textes à l'écran : `BOOKING_FILM` et `COMMERCIAL_FILM` dans `build.mjs`. Le plan
+`email-confirmation` lit l'e-mail dans le faux service d'e-mail : il se tourne après
+`reservation` et `tableau-de-bord` (l'adresse du client est gardée dans
+`out/reservation-<slug>.json`). Le plan `lien-reservation` affiche l'adresse de production
+(`www.monpetitatelier.app`) à la place de `localhost`, dans le texte et dans le QR code.
