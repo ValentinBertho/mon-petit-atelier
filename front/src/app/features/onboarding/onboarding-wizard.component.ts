@@ -2,13 +2,13 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { forkJoin } from 'rxjs';
+import { Observable, forkJoin } from 'rxjs';
 import { GarageService } from '../../core/services/garage.service';
 import { AuthService } from '../../core/services/auth.service';
 import { AvailabilityService } from '../../core/services/availability.service';
 import { ToastService } from '../../shared/components/toast/toast.service';
 import { Garage } from '../../core/models/garage.model';
-import { servicePresetsFor } from '../../core/models/service-presets';
+import { defaultLaborRateFor, servicePresetsFor } from '../../core/models/service-presets';
 
 interface ServicePreset {
   name: string;
@@ -25,6 +25,24 @@ interface DaySchedule {
   active: boolean;
   startTime: string;
   endTime: string;
+}
+
+interface TimeRange { startTime: string; endTime: string; }
+
+/**
+ * Plages d'ouverture d'un jour : la pause de midi coupe la journée en deux plages
+ * (8 h - 12 h et 14 h - 18 h). Une demi-journée qui ne la chevauche pas reste entière.
+ * Heures au format « HH:mm », comparées comme du texte.
+ */
+export function splitForLunchBreak(day: TimeRange, lunch: TimeRange | null): TimeRange[] {
+  const { startTime, endTime } = day;
+  if (!lunch || lunch.startTime >= endTime || lunch.endTime <= startTime) {
+    return [{ startTime, endTime }];
+  }
+  const ranges: TimeRange[] = [];
+  if (startTime < lunch.startTime) ranges.push({ startTime, endTime: lunch.startTime });
+  if (lunch.endTime < endTime) ranges.push({ startTime: lunch.endTime, endTime });
+  return ranges;
 }
 
 @Component({
@@ -47,12 +65,17 @@ export class OnboardingWizardComponent implements OnInit {
   garage: Garage | null = null;
 
   // Step 2 — Garage info
-  garageInfo = { name: '', garageType: 'AUTO', siret: '', legalForm: '', phone: '', email: '', addressLine1: '', zipCode: '', city: '' };
+  garageInfo = { name: '', garageType: 'AUTO', siret: '', legalForm: '', phone: '', email: '', addressLine1: '', zipCode: '', city: '', mediatorName: '', mediatorUrl: '' };
 
   // Step 3 — Services
   servicePresets: ServicePreset[] = this.presetsFor(null);
   customService = { name: '', durationMinutes: 60, estimatedPrice: 0 };
   showCustomService = false;
+  /** Taux horaire HT ajouté au catalogue (ligne « Main d'œuvre »). Vide = rien d'ajouté. */
+  laborRate: number | null = defaultLaborRateFor(null);
+  private laborRateSaved = false;
+  /** Prestations déjà créées : revenir à l'étape puis repartir ne les recrée pas. */
+  private savedServiceNames = new Set<string>();
 
   // Step 4 — Schedule
   schedule: DaySchedule[] = [
@@ -64,10 +87,12 @@ export class OnboardingWizardComponent implements OnInit {
     { dayOfWeek: 6, label: 'Samedi', active: false, startTime: '08:00', endTime: '12:00' },
     { dayOfWeek: 0, label: 'Dimanche', active: false, startTime: '08:00', endTime: '12:00' },
   ];
+  /** Pause de midi : aucun rendez-vous en ligne pendant ce temps. */
+  lunchBreak = { enabled: true, startTime: '12:00', endTime: '14:00' };
 
-  /** Un atelier vélo démarre avec des prestations de vélo, pas une vidange. */
+  /** Un atelier vélo démarre avec des prestations de vélo, pas une vidange. Les plus courantes sont cochées. */
   private presetsFor(garageType: string | null | undefined): ServicePreset[] {
-    return servicePresetsFor(garageType).map(p => ({ ...p, selected: false }));
+    return servicePresetsFor(garageType).map(p => ({ ...p, selected: !!p.preselected }));
   }
 
   get garageId(): string | null { return this.authService.getGarageId(); }
@@ -83,6 +108,7 @@ export class OnboardingWizardComponent implements OnInit {
         this.garage = g;
         if (g.onboardingCompleted) { this.router.navigate(['/dashboard']); return; }
         this.servicePresets = this.presetsFor(g.garageType);
+        this.laborRate = defaultLaborRateFor(g.garageType);
         this.garageInfo = {
           name: g.name || '',
           garageType: g.garageType || 'AUTO',
@@ -92,7 +118,9 @@ export class OnboardingWizardComponent implements OnInit {
           email: g.email || '',
           addressLine1: g.addressLine1 || '',
           zipCode: g.zipCode || '',
-          city: g.city || ''
+          city: g.city || '',
+          mediatorName: g.mediatorName || '',
+          mediatorUrl: g.mediatorUrl || ''
         };
       },
       error: () => this.router.navigate(['/dashboard'])
@@ -130,7 +158,13 @@ export class OnboardingWizardComponent implements OnInit {
 
   /** Étape 4 : au moins un jour d'ouverture, sinon aucun créneau réservable. */
   get step4Valid(): boolean {
-    return this.schedule.some(d => d.active && !!d.startTime && !!d.endTime);
+    const lunchOk = !this.lunchBreak.enabled
+      || (!!this.lunchBreak.startTime && !!this.lunchBreak.endTime && this.lunchBreak.startTime < this.lunchBreak.endTime);
+    return lunchOk && this.schedule.some(d => d.active && !!d.startTime && !!d.endTime);
+  }
+
+  openingRanges(day: DaySchedule): TimeRange[] {
+    return splitForLunchBreak(day, this.lunchBreak.enabled ? this.lunchBreak : null);
   }
 
   private saveGarageInfo(): void {
@@ -143,8 +177,11 @@ export class OnboardingWizardComponent implements OnInit {
       allowedTvaRates: this.garage.allowedTvaRates
     }).subscribe({
       next: (g) => {
+        if (g.garageType !== this.garage?.garageType) {
+          this.servicePresets = this.presetsFor(g.garageType);
+          this.laborRate = defaultLaborRateFor(g.garageType);
+        }
         this.garage = g;
-        this.servicePresets = this.presetsFor(g.garageType);
         this.authService.updateGarageType(g.garageType);
         this.saving = false;
         this.step++;
@@ -156,14 +193,31 @@ export class OnboardingWizardComponent implements OnInit {
   private saveServices(): void {
     const id = this.garageId;
     if (!id) return;
-    const toCreate = this.selectedServices;
-    if (toCreate.length === 0) { this.step++; return; }
-    this.saving = true;
-    const requests = toCreate.map(s =>
+    const toCreate = this.selectedServices.filter(s => !this.savedServiceNames.has(s.name));
+    const requests: Observable<unknown>[] = toCreate.map(s =>
       this.garageService.addService(id, { name: s.name, description: s.description, durationMinutes: s.durationMinutes, estimatedPrice: s.estimatedPrice, category: s.category, active: true })
     );
+    const addLabor = !this.laborRateSaved && !!this.laborRate && this.laborRate > 0;
+    if (addLabor) {
+      requests.push(this.garageService.addCatalogItem(id, {
+        name: 'Main d\'œuvre (heure)',
+        description: 'Taux horaire de main d\'œuvre',
+        defaultPriceHt: this.laborRate!,
+        tvaRate: this.garage?.defaultTvaRate ?? 20,
+        lineType: 'LABOR',
+        active: true
+      }));
+    }
+    if (requests.length === 0) { this.step++; return; }
+    this.saving = true;
     forkJoin(requests).subscribe({
-      next: () => { this.saving = false; this.step++; },
+      next: () => {
+        // Revenir à cette étape puis repartir ne doit pas ajouter une seconde ligne de main d'œuvre.
+        if (addLabor) this.laborRateSaved = true;
+        toCreate.forEach(s => this.savedServiceNames.add(s.name));
+        this.saving = false;
+        this.step++;
+      },
       error: () => { this.saving = false; this.toastService.error('Erreur lors de la création des prestations.'); }
     });
   }
@@ -174,7 +228,8 @@ export class OnboardingWizardComponent implements OnInit {
     this.saving = true;
     const availabilities = this.schedule
       .filter(d => d.active)
-      .map(d => ({ dayOfWeek: d.dayOfWeek, startTime: d.startTime, endTime: d.endTime, slotDurationMinutes: 30, active: true } as any));
+      .flatMap(d => this.openingRanges(d).map(r =>
+        ({ dayOfWeek: d.dayOfWeek, startTime: r.startTime, endTime: r.endTime, slotDurationMinutes: 30, active: true } as any)));
     this.availabilityService.saveAvailabilities(id, availabilities).subscribe({
       next: () => { this.saving = false; this.step++; },
       error: () => { this.saving = false; this.toastService.error('Erreur lors de la sauvegarde des horaires.'); }
