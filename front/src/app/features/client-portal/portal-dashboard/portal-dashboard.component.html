@@ -13,6 +13,9 @@
         @if (dashboard.garage) {
           <span class="cp-hello-garage">{{ dashboard.garage.name }}</span>
         }
+        <span class="cp-hello-video">
+          <app-video-help video="client" [bike]="bikeOnly" label="Découvrir votre espace" />
+        </span>
       </div>
     </div>
     @if (dashboard.garage?.slug) {
