@@ -29,7 +29,7 @@ const CAR_FILM = [
     kicker: 'Réservation en ligne', title: 'Vos clients réservent, 24&nbsp;h/24', sub: 'Prestation, créneau, véhicule : c\'est confirmé, sans un coup de fil.' },
   { clip: 'tableau-de-bord', format: 'desktop', cuts: [[0.3, 99, 1.15]],
     kicker: 'Tableau de bord', title: 'Chaque matin, l\'essentiel', sub: 'Tout ce qui attend une action. La réservation de Léa ? Confirmée en un clic.' },
-  { clip: 'agenda', format: 'desktop', cuts: [[0.3, 99, 1.3]],
+  { clip: 'agenda', format: 'desktop', cuts: [[0.3, 99, 1.45]],
     kicker: 'Agenda', title: 'Toute la semaine d\'un coup d\'œil', sub: 'Rendez-vous en ligne et au comptoir, au même endroit.' },
   { clip: 'inspection', format: 'mobile', cuts: [[0.3, 99, 2.2]],
     kicker: 'À l\'atelier', title: 'L\'inspection, point par point', sub: 'Vert, orange, rouge : saisi sur le téléphone, sous le capot.' },
@@ -90,14 +90,32 @@ const COMMERCIAL_FILM = (b) => [
   { card: 'outro', lines: ['Mon Petit <span>Atelier</span>', 'Du devis au règlement, sans ressaisie', 'monpetitatelier.app'], duration: 4 },
 ];
 
+const CLIENT_FILM = (b) => [
+  { card: 'intro', lines: ['Mon Petit <span>Atelier</span>', 'L\'espace client', b ? 'Ce que vivent les clients de votre atelier vélo' : 'Ce que vivent les clients de votre garage'], duration: 3.5 },
+  { clip: 'client-accueil', format: 'mobile', cuts: [[0.3, 99, 1.45]],
+    kicker: 'Espace client', title: 'Tout au même endroit, sans mot de passe', sub: 'Le client se connecte par un lien reçu par e-mail : rendez-vous, réparations, factures.' },
+  { clip: 'client-suivi', format: 'mobile', cuts: [[0.3, 99, 1.45]],
+    kicker: 'Suivi', title: 'Il suit la réparation en direct', sub: b ? 'Où en est son vélo, et le détail des travaux, sans appeler l\'atelier.' : 'Où en est sa voiture, et le détail des travaux, sans appeler le garage.' },
+  { clip: 'client-message', format: 'mobile', cuts: [[0.3, 99, 1.9]],
+    kicker: 'Messages', title: 'Une question ? Il vous écrit', sub: 'La discussion reste attachée au rendez-vous, vous êtes prévenu.' },
+  { clip: 'devis-client', format: 'mobile', cuts: [[0.3, 99, 1.4]],
+    kicker: 'Devis', title: 'Il accepte et signe du bout du doigt', sub: 'Plus besoin de passer à l\'atelier pour donner son accord.' },
+  { clip: 'client-factures', format: 'mobile', cuts: [[0.3, 99, 1.45]],
+    kicker: 'Documents', title: 'Ses factures, toujours à portée de main', sub: 'Devis, ordres de réparation et factures, à consulter ou télécharger en PDF.' },
+  { clip: 'portail', format: 'mobile', cuts: [[0.3, 99, 1]],
+    kicker: 'Carnet de santé', title: b ? 'Ce qu\'il faut surveiller sur son vélo' : 'Ce qu\'il faut surveiller sur sa voiture', sub: 'Les points relevés à l\'inspection. Une bonne raison de revenir chez vous.' },
+  { card: 'outro', lines: ['Mon Petit <span>Atelier</span>', 'Des clients mieux informés, moins de coups de fil', 'monpetitatelier.app'], duration: 4 },
+];
+
 const FILMS = {
   presentation: bike ? BIKE_FILM : CAR_FILM,
   reservation: BOOKING_FILM(bike),
   commercial: COMMERCIAL_FILM(bike),
+  client: CLIENT_FILM(bike),
 };
 const filmName = process.env.FILM || 'presentation';
 const FILM = FILMS[filmName];
-if (!FILM) throw new Error(`FILM inconnu : ${filmName} (presentation, reservation ou commercial)`);
+if (!FILM) throw new Error(`FILM inconnu : ${filmName} (presentation, reservation, commercial ou client)`);
 // Préfixe des fichiers intermédiaires, pour que deux films ne s'écrasent pas
 const TAG = `${filmName === 'presentation' ? '' : filmName + '-'}${bike ? 'velo-' : ''}`;
 const SEG = resolve(OUT, TAG ? `segments-${TAG.replace(/-$/, '')}` : 'segments');

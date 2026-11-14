@@ -558,6 +558,7 @@ public class ClientPortalController {
         map.put("issueDate", invoice.getIssueDate());
         map.put("dueDate", invoice.getDueDate());
         map.put("totalHt", invoice.getTotalHt());
+        map.put("totalTva", invoice.getTotalTva());
         map.put("totalTtc", invoice.getTotalTtc());
         map.put("notes", invoice.getNotes());
         map.put("createdAt", invoice.getCreatedAt());

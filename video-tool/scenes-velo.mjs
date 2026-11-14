@@ -132,4 +132,9 @@ export const scenes = [
   carScene('email-confirmation'),
   { ...carScene('devis'), client: 'Yanis Cherif' },
   carScene('paiement'),
+  // Plans de la vidéo « espace client »
+  carScene('client-accueil'),
+  carScene('client-suivi'),
+  { ...carScene('client-message'), message: 'Merci ! Je peux passer récupérer le vélo vers 18 h ?' },
+  carScene('client-factures'),
 ];
