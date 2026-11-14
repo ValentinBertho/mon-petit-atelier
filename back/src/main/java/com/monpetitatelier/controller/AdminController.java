@@ -12,6 +12,7 @@ import com.monpetitatelier.entity.enums.GarageModule;
 import com.monpetitatelier.entity.enums.GarageType;
 import com.monpetitatelier.entity.enums.UserRole;
 import com.monpetitatelier.service.GarageModuleService;
+import com.monpetitatelier.exception.ConflictException;
 import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.AppointmentMessageRepository;
 import com.monpetitatelier.repository.AppointmentRepository;
@@ -66,6 +67,8 @@ public class AdminController {
     private final AppointmentMessageRepository appointmentMessageRepository;
     private final ClientRepository clientRepository;
     private final AuthService authService;
+    private final com.monpetitatelier.service.VerificationTokenService verificationTokenService;
+    private final com.monpetitatelier.service.EmailService emailService;
     private final com.monpetitatelier.service.ClientService clientService;
     private final com.monpetitatelier.service.VehicleService vehicleService;
     private final com.monpetitatelier.repository.VehicleRepository vehicleRepository;
@@ -513,15 +516,27 @@ public class AdminController {
         boolean firstConnectionEmailSent = false;
 
         if (newStatus == WorkshopRequestStatus.APPROVED && previousStatus != WorkshopRequestStatus.APPROVED) {
+            // Un compte existant (gérant d'un autre atelier, client, admin) ne doit jamais être
+            // déplacé dans l'atelier demandé : n'importe qui peut remplir le formulaire avec son adresse.
+            if (workshopRequest.getEmail() != null
+                    && userRepository.existsByEmailIgnoreCase(workshopRequest.getEmail().trim())) {
+                throw new ConflictException("Un compte existe déjà avec l'adresse " + workshopRequest.getEmail()
+                        + ". Demandez à l'atelier une autre adresse, ou créez l'atelier à la main.");
+            }
             Garage createdGarage = createGarageFromWorkshopRequest(workshopRequest);
             garageModuleService.initializeModulesForGarage(createdGarage);
             createdGarageId = createdGarage.getId();
 
-            User ownerUser = createOrUpdateOwnerFromWorkshopRequest(workshopRequest, createdGarage);
+            User ownerUser = createOwnerFromWorkshopRequest(workshopRequest, createdGarage);
             createdUserId = ownerUser.getId();
 
+            // Jeton et e-mail dans la transaction de la validation : relu par adresse dans une
+            // transaction séparée, le compte tout juste créé serait introuvable et l'e-mail ne
+            // partirait pas. Un envoi en échec reste dans la file d'e-mails, qui le rejoue.
+            com.monpetitatelier.entity.VerificationToken token = verificationTokenService.createToken(
+                    ownerUser, com.monpetitatelier.entity.enums.TokenType.FIRST_CONNECTION, 24);
             try {
-                authService.sendFirstConnectionEmail(ownerUser.getEmail());
+                emailService.sendFirstConnectionEmail(ownerUser.getEmail(), ownerUser.getFirstName(), token.getToken());
                 firstConnectionEmailSent = true;
             } catch (Exception e) {
                 firstConnectionEmailSent = false;
@@ -570,21 +585,9 @@ public class AdminController {
         return garageRepository.save(garage);
     }
 
-    private User createOrUpdateOwnerFromWorkshopRequest(WorkshopCreationRequest workshopRequest, Garage garage) {
-        Optional<User> existingUser = userRepository.findByEmail(workshopRequest.getEmail());
-        if (existingUser.isPresent()) {
-            User user = existingUser.get();
-            user.setFirstName(workshopRequest.getContactFirstName());
-            user.setLastName(workshopRequest.getContactLastName());
-            user.setPhone(workshopRequest.getPhone());
-            user.setRole(UserRole.GARAGE_OWNER);
-            user.setGarage(garage);
-            user.setEnabled(true);
-            return userRepository.save(user);
-        }
-
+    private User createOwnerFromWorkshopRequest(WorkshopCreationRequest workshopRequest, Garage garage) {
         User owner = User.builder()
-                .email(workshopRequest.getEmail())
+                .email(workshopRequest.getEmail().trim())
                 .password(passwordEncoder.encode(UUID.randomUUID().toString()))
                 .firstName(workshopRequest.getContactFirstName())
                 .lastName(workshopRequest.getContactLastName())

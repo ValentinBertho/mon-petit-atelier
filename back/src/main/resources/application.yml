@@ -87,6 +87,8 @@ app:
     password: ${SEED_PASSWORD:}
   admin:
     db-reset-password: ${APP_ADMIN_DB_RESET_PASSWORD:}
+    # Adresse prévenue à chaque demande d'ouverture d'atelier (formulaire d'inscription public).
+    notification-email: ${ADMIN_NOTIFICATION_EMAIL:valentin.bertho@gmail.com}
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:4200}
   mail:

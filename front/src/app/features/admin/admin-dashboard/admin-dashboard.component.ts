@@ -6,6 +6,7 @@ import { RouterLink } from '@angular/router';
 import { AdminService } from '../../../core/services/admin.service';
 import { CardComponent, SpinnerComponent } from '../../../shared/components';
 import { WorkshopRequestService } from '../../../core/services/workshop-request.service';
+import { ToastService } from '../../../shared/components/toast/toast.service';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { environment } from '../../../../environments/environment';
@@ -28,6 +29,7 @@ interface DashboardStats {
 export class AdminDashboardComponent implements OnInit {
   private adminService = inject(AdminService);
   private workshopRequestService = inject(WorkshopRequestService);
+  private toast = inject(ToastService);
 
   workshopRequests: any[] = [];
 
@@ -111,8 +113,18 @@ export class AdminDashboardComponent implements OnInit {
 
   updateRequestStatus(id: string, status: 'APPROVED' | 'REJECTED'): void {
     this.workshopRequestService.updateStatus(id, status).subscribe({
-      next: () => {
+      next: (response) => {
         this.workshopRequests = this.workshopRequests.map(r => r.id === id ? { ...r, status } : r);
+        if (status === 'REJECTED') {
+          this.toast.success('Demande refusée.');
+        } else if (response?.firstConnectionEmailSent) {
+          this.toast.success('Atelier ouvert. Le gérant a reçu l\'e-mail pour choisir son mot de passe.');
+        } else {
+          this.toast.warning('Atelier ouvert, mais l\'e-mail de bienvenue n\'est pas parti. Le gérant peut passer par « Mot de passe oublié ».', 8000);
+        }
+      },
+      error: (err) => {
+        this.toast.error(err?.error?.message || 'La demande n\'a pas pu être mise à jour.', 8000);
       }
     });
   }
