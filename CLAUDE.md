@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.90.1 / frontend 1.90.1)
+### État actuel (novembre 2026 — v0.91.0 / frontend 1.91.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 075, le 047 est volontairement absent)
@@ -198,6 +198,24 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Assistant de démarrage : réglages de base préremplis (v0.91.0 / frontend 1.91.0)** :
+  - CONTEXTE : demande d'Anne du 14/11, « les choses de base, rien de plus ». Déjà en place avant :
+    TVA 20 % (taux 20 / 10 / 5,5 / 0), relances automatiques actives par défaut, modules Agenda et
+    Devis/Factures, type d'atelier, nom, ville, téléphone et e-mail repris de la demande, horaires
+    lun-ven 8 h-18 h proposés, modèle d'inspection et modèles de messages par défaut
+  - PRESTATIONS : les quatre plus courantes sont cochées d'avance (auto : vidange, révision,
+    freins, pneus ; vélo : révision, révision VAE, crevaison, freins). `preselected` dans
+    `service-presets.ts`. Revenir à l'étape puis repartir ne recrée plus les prestations déjà créées
+  - MAIN D'ŒUVRE : taux horaire proposé à l'étape Prestations (60 € HT auto/moto, 45 € vélo,
+    `defaultLaborRateFor`), ajouté au catalogue en ligne « Main d'œuvre (heure) » `LABOR` au taux
+    de TVA par défaut. Champ vidé = rien d'ajouté
+  - HORAIRES : « Fermé entre midi et deux » (12 h-14 h, activé par défaut) : chaque jour devient
+    deux plages (`splitForLunchBreak`), donc pas de RDV en ligne à midi
+  - MÉDIATEUR : champs facultatifs à l'étape Infos atelier. Sans médiateur, aucune facture ne peut
+    être émise ; l'atelier le découvrait au comptoir. Pas de valeur préremplie (dépend de l'adhésion)
+  - Front seulement. TESTS : `service-presets.spec.ts` (3), `split-lunch-break.spec.ts` (3).
+    37 → 43 tests front. Aucune migration, aucune dépendance ajoutée
 
 - **Vidéos courtes de l'espace client, TVA d'une facture de l'espace client (v0.90.1 / frontend 1.90.1)** :
   - VIDÉOS : « L'espace client », vu par le client sur téléphone, en version garage auto (Camille

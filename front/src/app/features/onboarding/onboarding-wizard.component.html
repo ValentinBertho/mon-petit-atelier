@@ -265,6 +265,18 @@
               </div>
             </div>
 
+            <div class="wiz-form-row">
+              <div class="wiz-form-group">
+                <label>Médiateur de la consommation</label>
+                <input type="text" class="wiz-input" [(ngModel)]="garageInfo.mediatorName" placeholder="Ex : CM2C" />
+                <small class="wiz-hint">Celui auquel vous avez adhéré. Il doit figurer sur vos factures : sans lui, une facture ne peut pas être émise. Vous pourrez l'ajouter plus tard dans les paramètres.</small>
+              </div>
+              <div class="wiz-form-group">
+                <label>Site du médiateur</label>
+                <input type="url" class="wiz-input" [(ngModel)]="garageInfo.mediatorUrl" placeholder="https://www.cm2c.net" />
+              </div>
+            </div>
+
             <div class="wiz-actions">
               <button class="wiz-btn wiz-btn--ghost" (click)="prev()">Retour</button>
               <button class="wiz-btn wiz-btn--primary" (click)="next()" [disabled]="saving || !step2Valid">
@@ -310,6 +322,14 @@
               }
             </div>
 
+            <div class="wiz-labor">
+              <div class="wiz-form-group">
+                <label for="wiz-labor-rate">Votre taux horaire de main d'œuvre (€ HT)</label>
+                <input id="wiz-labor-rate" type="number" min="0" step="1" class="wiz-input wiz-input--labor" [(ngModel)]="laborRate" />
+                <small class="wiz-hint">Ajouté à votre catalogue pour remplir vos devis en un clic. Corrigez-le si besoin, ou videz le champ pour ne rien ajouter.</small>
+              </div>
+            </div>
+
             @if (selectedServices.length > 0) {
               <div class="wiz-selection-badge">
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -323,7 +343,7 @@
               <button class="wiz-btn wiz-btn--ghost" (click)="prev()">Retour</button>
               <button class="wiz-btn wiz-btn--primary" (click)="next()" [disabled]="saving">
                 @if (saving) { <span class="spinner-sm"></span> }
-                {{ selectedServices.length === 0 ? 'Continuer sans prestation' : 'Ajouter et continuer' }}
+                {{ selectedServices.length === 0 && !laborRate ? 'Continuer sans prestation' : 'Ajouter et continuer' }}
               </button>
             </div>
           </div>
@@ -360,6 +380,24 @@
                 </div>
               }
             </div>
+
+            <div class="wiz-lunch">
+              <label class="wiz-toggle">
+                <input type="checkbox" [(ngModel)]="lunchBreak.enabled" class="wiz-toggle__input" />
+                <span class="wiz-toggle__track">
+                  <span class="wiz-toggle__thumb"></span>
+                </span>
+              </label>
+              <span class="wiz-lunch__label">Fermé entre midi et deux</span>
+              @if (lunchBreak.enabled) {
+                <div class="wiz-schedule-row__times">
+                  <input type="time" class="wiz-input wiz-input--time" [(ngModel)]="lunchBreak.startTime" aria-label="Début de la pause" />
+                  <span class="wiz-schedule-row__sep">–</span>
+                  <input type="time" class="wiz-input wiz-input--time" [(ngModel)]="lunchBreak.endTime" aria-label="Fin de la pause" />
+                </div>
+              }
+            </div>
+            <p class="wiz-hint">Aucun rendez-vous ne sera proposé en ligne pendant la pause.</p>
 
             @if (!step4Valid) {
               <p class="wiz-hint">Activez au moins un jour d'ouverture : sans horaires, votre lien de
