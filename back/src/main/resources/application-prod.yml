@@ -4,7 +4,9 @@ spring:
     username: ${PGUSER}
     password: ${PGPASSWORD}
     hikari:
-      maximum-pool-size: 20
+      # Chaque connexion coûte aussi de la mémoire côté PostgreSQL, facturée par Railway.
+      maximum-pool-size: ${DB_POOL_MAX:5}
+      minimum-idle: ${DB_POOL_MIN_IDLE:2}
 
   jpa:
     show-sql: false
