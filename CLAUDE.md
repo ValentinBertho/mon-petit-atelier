@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.92.0 / frontend 1.92.0)
+### État actuel (novembre 2026 — v0.92.1 / frontend 1.92.1)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 075, le 047 est volontairement absent)
@@ -198,6 +198,20 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Doc interne en MkDocs, lue en local (v0.92.1 / frontend 1.92.1)** :
+  - CONTEXTE : demande d'Anne du 23/11, une doc technique et de pilotage pour elle seule, distincte
+    des guides publics (`front/public-docs/`)
+  - SITE : `mkdocs.yml` à la racine (thème Material, en français), source = `docs/`. Lecture :
+    `pip install -r mkdocs-requirements.txt` puis `mkdocs serve`. `site/` ignoré par git.
+    **Déployé nulle part** : le dépôt est privé, et rien de `docs/` n'est servi par l'application
+  - PAGES NOUVELLES : `pilotage/roadmap.md`, `pilotage/decisions.md`, `pilotage/audits.md` (résumés
+    et liens des rapports), `technique/exploitation.md` (hébergement, variables, gestes ponctuels),
+    `technique/ecrire-la-doc.md`. Les documents existants de `docs/` sont rangés dans le menu
+  - RETOUCHES : brochure lisible par MkDocs (chemins d'images encodés, `markdown` sur le bloc
+    centré, image `or-form.png` inexistante retirée), lien vers le README en URL GitHub
+  - RÈGLE : `mkdocs build --strict` doit passer. Aucune dépendance de l'application ajoutée
+    (MkDocs 1.6.1 et mkdocs-material, outillage local seulement)
 
 - **Assistant de démarrage : réglages de base préremplis (v0.92.0 / frontend 1.92.0)** :
   - CONTEXTE : demande d'Anne du 14/11, « les choses de base, rien de plus ». Déjà en place avant :

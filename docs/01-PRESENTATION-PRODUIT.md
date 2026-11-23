@@ -77,7 +77,7 @@ Production : <https://www.monpetitatelier.app>
 - **Documents** : PDF générés par OpenHtmlToPDF, PDF/A-3 Factur-X pour les factures émises
 - **Déploiement** : front sur Vercel, API en conteneur Docker
 
-Le détail est dans [03-SPECIFICATIONS-TECHNIQUES.md](./03-SPECIFICATIONS-TECHNIQUES.md) et dans le [README](../README.md).
+Le détail est dans [03-SPECIFICATIONS-TECHNIQUES.md](./03-SPECIFICATIONS-TECHNIQUES.md) et dans le [README](https://github.com/ValentinBertho/mon-petit-atelier/blob/main/README.md).
 
 ## Modèle
 

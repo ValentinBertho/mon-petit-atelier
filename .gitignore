@@ -47,3 +47,8 @@ docker-compose.override.yml
 # Outil de captures Playwright
 captures-tool/node_modules/
 captures-tool/test-results/
+
+# ========================
+# Doc interne MkDocs (jamais commitée ni publiée)
+# ========================
+/site/

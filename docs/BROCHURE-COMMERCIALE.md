@@ -6,7 +6,7 @@ date: "Novembre 2026"
 lang: fr
 ---
 
-<div align="center">
+<div align="center" markdown>
 
 # MON PETIT ATELIER
 
@@ -20,7 +20,7 @@ lang: fr
 
 Mon Petit Atelier est un logiciel en ligne (SaaS) qui centralise toute la gestion de votre atelier : agenda, clients, véhicules, réparations, devis et facturation. **Accessible depuis n'importe quel navigateur, sans installation.**
 
-![Tableau de bord — vue d'ensemble de l'activité du jour](<CAPTURES PRODUIT/03-tableau-de-bord/dashboard-overview.png>)
+![Tableau de bord — vue d'ensemble de l'activité du jour](CAPTURES%20PRODUIT/03-tableau-de-bord/dashboard-overview.png)
 
 *Le tableau de bord vous donne en un coup d'œil : rendez-vous du jour, ordres de réparation en cours, chiffre d'affaires du mois.*
 
@@ -39,21 +39,21 @@ Vos clients réservent directement depuis votre page garage — de chez eux, le 
 - Réservation confirmée par un code envoyé par e-mail, rappels la veille et 2 h avant le RDV
 - Zéro double-réservation
 
-![Page vitrine du garage et parcours de réservation](<CAPTURES PRODUIT/10-reservation-publique/garage-page.png>)
+![Page vitrine du garage et parcours de réservation](CAPTURES%20PRODUIT/10-reservation-publique/garage-page.png)
 
 *Votre page vitrine publique : vos services, vos horaires, un bouton "Réserver" direct.*
 
 ---
 
-![Étape 1 — Choix de la prestation](<CAPTURES PRODUIT/10-reservation-publique/booking-step-service.png>)
+![Étape 1 — Choix de la prestation](CAPTURES%20PRODUIT/10-reservation-publique/booking-step-service.png)
 
 *Le client choisit sa prestation en quelques clics.*
 
-![Étape 2 — Sélection du créneau](<CAPTURES PRODUIT/10-reservation-publique/booking-step-slot.png>)
+![Étape 2 — Sélection du créneau](CAPTURES%20PRODUIT/10-reservation-publique/booking-step-slot.png)
 
 *Seuls les créneaux réellement disponibles s'affichent.*
 
-![Confirmation de réservation](<CAPTURES PRODUIT/10-reservation-publique/booking-step-confirmation.png>)
+![Confirmation de réservation](CAPTURES%20PRODUIT/10-reservation-publique/booking-step-confirmation.png)
 
 *Le client reçoit une confirmation par e-mail, et vous une notification.*
 
@@ -66,9 +66,9 @@ Tous vos RDV au même endroit. Vue liste ou vue planning. Filtres par statut (en
 - Messagerie intégrée par rendez-vous pour communiquer avec le client
 - Notifications automatiques à chaque changement de statut
 
-![Liste des rendez-vous avec badges de statut](<CAPTURES PRODUIT/04-rendez-vous/appointments-list.png>)
+![Liste des rendez-vous avec badges de statut](CAPTURES%20PRODUIT/04-rendez-vous/appointments-list.png)
 
-![Fiche détail d'un rendez-vous avec messagerie](<CAPTURES PRODUIT/04-rendez-vous/appointments-detail.png>)
+![Fiche détail d'un rendez-vous avec messagerie](CAPTURES%20PRODUIT/04-rendez-vous/appointments-detail.png)
 
 *Échangez directement avec votre client dans la fiche du rendez-vous.*
 
@@ -84,15 +84,15 @@ Une fiche client complète : coordonnées, historique complet, notes internes, p
 - Clients professionnels : SIREN et n° de TVA repris sur les factures
 - **Carnet de santé** : les points relevés à l'inspection restent suivis d'une visite à l'autre jusqu'à ce qu'ils soient traités, avec l'historique du kilométrage
 
-![Liste clients avec recherche](<CAPTURES PRODUIT/05-clients/clients-list.png>)
+![Liste clients avec recherche](CAPTURES%20PRODUIT/05-clients/clients-list.png)
 
-![Fiche client avec historique](<CAPTURES PRODUIT/05-clients/client-detail.png>)
+![Fiche client avec historique](CAPTURES%20PRODUIT/05-clients/client-detail.png)
 
 *L'historique complet d'un client en quelques secondes.*
 
 ---
 
-![Fiche véhicule avec timeline des interventions](<CAPTURES PRODUIT/06-vehicules/vehicule-detail.png>)
+![Fiche véhicule avec timeline des interventions](CAPTURES%20PRODUIT/06-vehicules/vehicule-detail.png)
 
 *Toutes les interventions d'un véhicule dans l'ordre chronologique : OR, RDV, factures.*
 
@@ -108,21 +108,19 @@ Créez un ordre de réparation depuis un RDV en un clic. Renseignez les lignes d
 - Photos jointes directement dans le rapport
 - Génération et envoi du PDF au client depuis la fiche OR
 
-![Liste des ordres de réparation](<CAPTURES PRODUIT/07-ordres-de-reparation/OR-list.png>)
-
-![Formulaire de création d'un OR](<CAPTURES PRODUIT/07-ordres-de-reparation/or-form.png>)
+![Liste des ordres de réparation](CAPTURES%20PRODUIT/07-ordres-de-reparation/OR-list.png)
 
 ---
 
-![Rapport d'inspection](<CAPTURES PRODUIT/07-ordres-de-reparation/or-rapport-inspection.png>)
+![Rapport d'inspection](CAPTURES%20PRODUIT/07-ordres-de-reparation/or-rapport-inspection.png)
 
 *Le rapport d'inspection classe chaque point de contrôle par état et peut être envoyé automatiquement par email au client.*
 
-![Mode flashcard — inspection item par item](<CAPTURES PRODUIT/07-ordres-de-reparation/or-flashcard.png>)
+![Mode flashcard — inspection item par item](CAPTURES%20PRODUIT/07-ordres-de-reparation/or-flashcard.png)
 
 *En atelier : mode "flashcard" plein écran pour inspecter point par point sans quitter l'application.*
 
-![Aperçu du PDF d'un ordre de réparation](<CAPTURES PRODUIT/07-ordres-de-reparation/or-pdf.png>)
+![Aperçu du PDF d'un ordre de réparation](CAPTURES%20PRODUIT/07-ordres-de-reparation/or-pdf.png)
 
 *PDF généré automatiquement avec votre logo, vos informations et toutes les lignes de l'intervention.*
 
@@ -139,19 +137,19 @@ Du devis à la facture en quelques clics. Le client reçoit son devis par email 
 - **Factur-X** : chaque facture émise est prête pour la facture électronique obligatoire de 2027
 - Export comptable FEC
 
-![Liste des devis](<CAPTURES PRODUIT/08-devis-facturation/quotes-list.png>)
+![Liste des devis](CAPTURES%20PRODUIT/08-devis-facturation/quotes-list.png)
 
-![Formulaire de création d'un devis](<CAPTURES PRODUIT/08-devis-facturation/quote-form.png>)
+![Formulaire de création d'un devis](CAPTURES%20PRODUIT/08-devis-facturation/quote-form.png)
 
 ---
 
-![Aperçu PDF d'un devis](<CAPTURES PRODUIT/08-devis-facturation/quote-pdf.png>)
+![Aperçu PDF d'un devis](CAPTURES%20PRODUIT/08-devis-facturation/quote-pdf.png)
 
 *Le devis généré avec votre logo — envoyé par email, signable en ligne par votre client.*
 
-![Liste des factures](<CAPTURES PRODUIT/08-devis-facturation/invoice-list.png>)
+![Liste des factures](CAPTURES%20PRODUIT/08-devis-facturation/invoice-list.png)
 
-![Aperçu PDF d'une facture](<CAPTURES PRODUIT/08-devis-facturation/invoice-pdf.png>)
+![Aperçu PDF d'une facture](CAPTURES%20PRODUIT/08-devis-facturation/invoice-pdf.png)
 
 *La facture se génère depuis l'OR terminé, en un clic, et part au client par e-mail.*
 
@@ -166,7 +164,7 @@ Chaque client a accès à son propre espace en ligne — **sans mot de passe à 
 - Téléchargement des factures PDF
 - Messagerie directe avec votre garage
 
-![Portail client — accueil](<CAPTURES PRODUIT/09-portail-client/client-portal-home.png>)
+![Portail client — accueil](CAPTURES%20PRODUIT/09-portail-client/client-portal-home.png)
 
 *Vos clients retrouvent toute leur historique et peuvent agir eux-mêmes.*
 
@@ -178,7 +176,7 @@ Commencez chaque journée avec une vision claire : rendez-vous planifiés, ordre
 
 La carte **« À traiter aujourd'hui »** liste ce qui ne doit pas attendre : pièce en retard, travaux terminés pas encore facturés, devis sans réponse, facture impayée, rendez-vous à confirmer. Le soir, le **récap caisse** totalise les encaissements du jour par mode de paiement.
 
-![Vue journée — planning du jour](<CAPTURES PRODUIT/12-vue-journee/day-overview.png>)
+![Vue journée — planning du jour](CAPTURES%20PRODUIT/12-vue-journee/day-overview.png)
 
 *Tous les RDV du jour et les OR en cours, sur une seule page.*
 
@@ -188,13 +186,13 @@ La carte **« À traiter aujourd'hui »** liste ce qui ne doit pas attendre : pi
 
 Paramétrez votre garage en autonomie totale : horaires d'ouverture, catalogue de prestations, jours de fermeture, équipe de mécaniciens, templates d'OR. Et activez les automatisations depuis un simple toggle.
 
-![Paramètres — informations du garage](<CAPTURES PRODUIT/11-parametres/settings-garage.png>)
+![Paramètres — informations du garage](CAPTURES%20PRODUIT/11-parametres/settings-garage.png)
 
-![Paramètres — horaires d'ouverture](<CAPTURES PRODUIT/11-parametres/settings-hours.png>)
+![Paramètres — horaires d'ouverture](CAPTURES%20PRODUIT/11-parametres/settings-hours.png)
 
-![Paramètres — catalogue de prestations](<CAPTURES PRODUIT/11-parametres/settings-services.png>)
+![Paramètres — catalogue de prestations](CAPTURES%20PRODUIT/11-parametres/settings-services.png)
 
-![Paramètres — automatisations](<CAPTURES PRODUIT/11-parametres/settings-automations.png>)
+![Paramètres — automatisations](CAPTURES%20PRODUIT/11-parametres/settings-automations.png)
 
 *Relances entretien, rappels de RDV, relances d'impayés : tout se configure en quelques clics.*
 
@@ -204,15 +202,15 @@ Paramétrez votre garage en autonomie totale : horaires d'ouverture, catalogue d
 
 Mon Petit Atelier fonctionne sur ordinateur, tablette et smartphone — aucune installation requise. Vos clients peuvent réserver depuis leur téléphone en moins de 2 minutes.
 
-![Dashboard sur mobile](<CAPTURES PRODUIT/13-mobile/mobile-dashboard.png>)
+![Dashboard sur mobile](CAPTURES%20PRODUIT/13-mobile/mobile-dashboard.png)
 
 *Le tableau de bord, optimisé pour mobile.*
 
 | Parcours de réservation sur smartphone                                |                                                                               |
 | --------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| ![Garage](<CAPTURES PRODUIT/13-mobile/booking-mobile-garage.png>)     | ![Créneau](<CAPTURES PRODUIT/13-mobile/booking-mobile-slot.png>)              |
+| ![Garage](CAPTURES%20PRODUIT/13-mobile/booking-mobile-garage.png)     | ![Créneau](CAPTURES%20PRODUIT/13-mobile/booking-mobile-slot.png)              |
 | *Page vitrine*                                                        | *Choix du créneau*                                                            |
-| ![Services](<CAPTURES PRODUIT/13-mobile/booking-mobile-services.png>) | ![Confirmation](<CAPTURES PRODUIT/13-mobile/booking-mobile-confirmation.png>) |
+| ![Services](CAPTURES%20PRODUIT/13-mobile/booking-mobile-services.png) | ![Confirmation](CAPTURES%20PRODUIT/13-mobile/booking-mobile-confirmation.png) |
 | *Sélection des prestations*                                           | *Confirmation immédiate*                                                      |
 
 ---

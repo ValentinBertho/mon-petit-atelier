@@ -1,0 +1,44 @@
+# Roadmap
+
+État au 23 novembre 2026 (v0.92.1). Établie à partir de `CLAUDE.md`, des audits du 10 et du
+14 novembre et des issues GitHub. À tenir à jour à chaque décision.
+
+## Fait
+
+- [x] Toutes les fonctionnalités cœur (RDV en ligne, OR, devis, factures PDF, espace client, FEC)
+- [x] Audit pré-production du 10/11 : lots 1 à 4 fusionnés (cloisonnement entre ateliers, fiche
+      client par atelier, exploitation, accessibilité)
+- [x] Journal d'audit 6 ans, 2FA des admins, carnet de santé, Factur-X, tests e2e (11/11)
+- [x] Sessions renouvelées, « À traiter aujourd'hui » (12/11)
+- [x] Landing avec vidéo, essai sans inscription (derrière `DEMO_SANDBOX_ENABLED`)
+- [x] Partie atelier vélo complète (lots 1 à 4, 13/11)
+- [x] Guides publics réécrits auto / vélo, six vidéos courtes placées (13-15/11)
+- [x] Inscription réparée, type d'atelier, anti-robot (14/11)
+- [x] Assistant de démarrage prérempli (v0.92.0)
+
+## Avant d'ouvrir la bêta au plus grand nombre
+
+- [ ] Régénérer la paire VAPID (clé publique aussi en dur dans `push-notification.service.ts`)
+- [ ] Associer la 2FA des deux comptes admin dès le déploiement
+- [ ] Mentions légales : forme juridique, SIRET, adresse de l'éditeur (attend l'immatriculation)
+- [ ] Support sur une adresse dédiée plutôt que la messagerie personnelle
+- [ ] Sonde de disponibilité à la minute (BetterStack sur `/api/actuator/health`) et alertes
+- [ ] Vérifier `ADMIN_NOTIFICATION_EMAIL` dans Railway
+- [ ] Fermer l'issue #96 « Sauvegarde en échec » si les sauvegardes passent bien
+- [ ] Décider de la règle de fin de gratuité (aucun paiement dans l'appli aujourd'hui)
+
+## Ensuite, à arbitrer
+
+| Sujet | Où en est-on |
+|---|---|
+| Prix après la bêta | Proposé : Solo 19 / Atelier 39 / Atelier+ 59 € HT, offre Fondateurs. **Non tranché** |
+| Page de prix et paiement d'abonnement | Dépend du prix |
+| Import CSV clients / véhicules | Manque relevé par l'analyse de marché |
+| Recherche par plaque (SIV) | Reportée : pas de source gratuite |
+| Transmission e-facture (plateforme agréée) | Obligatoire en émission pour les PME au 01/09/2027 ; le fichier Factur-X est prêt |
+| Annuaire public des ateliers (étape 3) | Seulement quand une zone compte une dizaine d'ateliers listés |
+| Vue journée (vague 2), multi-établissement (vague 3) | À traiter |
+| Captcha Turnstile | Seulement si du spam arrive (compte Cloudflare requis) |
+| Suivi de pièce attendue (rappel, message client) | Proposé, pas demandé |
+| Faire tester par de vrais ateliers vélo | Conseillé |
+| CSP stricte (`script-src`) sur le front | À éprouver sur une prévisualisation Vercel |
