@@ -741,6 +741,14 @@ et servis sous `/docs`. Ils sont donc **publiquement accessibles** : n'y mettre 
 | `captures-tool/README.md` | Régénération des captures des guides publiés |
 | `docs/BROCHURE-COMMERCIALE.md` | Brochure illustrée (source des captures : `docs/CAPTURES PRODUIT/`) |
 
+Ces documents forment aussi un site MkDocs privé, avec la roadmap, les décisions, les audits et la
+fiche d'exploitation (`docs/pilotage/`, `docs/technique/`). Lecture en local uniquement :
+
+```bash
+pip install -r mkdocs-requirements.txt
+mkdocs serve   # http://127.0.0.1:8000
+```
+
 ---
 
 ## Licence

@@ -1,0 +1,76 @@
+# Documentation interne de Mon Petit Atelier (réservée à Anne).
+# Lecture : pip install -r mkdocs-requirements.txt && mkdocs serve
+# Ne jamais publier ce site sans protection : il contient audits, roadmap et choix commerciaux.
+site_name: Mon Petit Atelier · doc interne
+site_description: Documentation technique et pilotage, usage interne
+docs_dir: docs
+site_dir: site
+use_directory_urls: false
+
+theme:
+  name: material
+  language: fr
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: deep orange
+      accent: indigo
+      toggle:
+        icon: material/weather-night
+        name: Mode sombre
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: deep orange
+      accent: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Mode clair
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - search.highlight
+    - content.code.copy
+    - toc.follow
+
+plugins:
+  - search:
+      lang: fr
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tasklist:
+      custom_checkbox: true
+
+not_in_nav: |
+  /CAPTURES PRODUIT/**
+
+nav:
+  - Accueil: index.md
+  - Pilotage:
+      - Roadmap: pilotage/roadmap.md
+      - Décisions: pilotage/decisions.md
+      - Audits et rapports: pilotage/audits.md
+  - Technique:
+      - Spécifications techniques: 03-SPECIFICATIONS-TECHNIQUES.md
+      - Exploitation et production: technique/exploitation.md
+      - Guide de débogage: 09-GUIDE-DEBUG.md
+      - Atelier de démonstration: 10-ATELIER-DE-DEMONSTRATION.md
+      - Audit produit / UX / métier (août 2026): 08-AUDIT-PRODUIT-UX-METIER.md
+  - Produit et commercial:
+      - Présentation produit: 01-PRESENTATION-PRODUIT.md
+      - Fiche fonctionnalités: 02-FICHE-FONCTIONNALITES.md
+      - Présentation commerciale: 05-PRESENTATION-COMMERCIALE.md
+      - Guide d'onboarding: 06-GUIDE-ONBOARDING.md
+      - Brochure commerciale: BROCHURE-COMMERCIALE.md
+  - Écrire dans cette doc: technique/ecrire-la-doc.md
