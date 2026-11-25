@@ -9,7 +9,7 @@
     <div class="crm-topbar__left">
       <h1 class="crm-title">Devis</h1>
       @if (!loading && totalElements > 0) {
-        <span class="crm-count label-eyebrow">{{ totalElements }} devis</span>
+        <span class="crm-count label-eyebrow">{{ headerCount }} devis</span>
       }
     </div>
     <div class="crm-topbar__right">
@@ -122,7 +122,7 @@
                 <div class="doc-card-actions">
                   <a [routerLink]="['/quotes', q.id]" class="btn btn-sm btn-ghost" (click)="$event.stopPropagation()">Voir</a>
                   @if (q.status === 'DRAFT') {
-                    <button class="btn btn-sm btn-primary" (click)="updateStatus(q.id, 'SENT'); $event.stopPropagation()">Envoyer</button>
+                    <button class="btn btn-sm btn-primary" [disabled]="sendingQuoteId === q.id" (click)="sendByEmail(q.id); $event.stopPropagation()">Envoyer</button>
                   }
                   <button class="btn btn-sm btn-secondary" (click)="duplicateQuote(q.id); $event.stopPropagation()">Dupliquer</button>
                 </div>
@@ -221,7 +221,7 @@
               </a>
             }
             @if (selectedQuote.status === 'DRAFT') {
-              <button class="btn btn-sm btn-ghost rail-cta-btn" (click)="updateStatus(selectedQuote.id, 'SENT')">
+              <button class="btn btn-sm btn-ghost rail-cta-btn" [disabled]="sendingQuoteId === selectedQuote.id" (click)="sendByEmail(selectedQuote.id)">
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
                   <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
                 </svg>
@@ -309,7 +309,7 @@
                   <div class="rail-line">
                     <span class="rail-line__desc">
                       @if (line.quantity !== 1) {
-                        <span class="rail-line__qty">{{ line.quantity }}×</span>
+                        <span class="rail-line__qty">{{ line.quantity | number:'1.0-2' }}×</span>
                       }
                       {{ line.description }}
                     </span>

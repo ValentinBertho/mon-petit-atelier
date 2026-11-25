@@ -124,6 +124,11 @@ export class RepairOrderListComponent implements OnInit, OnDestroy {
     this.activeFilter = status;
   }
 
+  /** Même périmètre que l'onglet « Tous » (annulés exclus) quand toute la liste tient sur une page. */
+  get headerCount(): number {
+    return this.totalPages <= 1 ? this.getFilterCount('ALL') : this.totalElements;
+  }
+
   getFilterCount(status: string): number {
     if (status === 'ALL') return this.repairOrders.filter(ro => ro.status !== 'CANCELLED').length;
     return this.repairOrders.filter(ro => ro.status === status).length;

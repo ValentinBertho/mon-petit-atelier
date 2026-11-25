@@ -106,7 +106,7 @@
             <div class="cp-line-item">
               <div class="cp-line-left">
                 <div class="cp-line-desc">{{ line.description }}</div>
-                <div class="cp-line-qty">{{ line.quantity }} × {{ line.unitPriceHt | currency:'EUR':'symbol':'1.2-2' }} HT</div>
+                <div class="cp-line-qty">{{ line.quantity | number:'1.0-2' }} × {{ line.unitPriceHt | currency:'EUR':'symbol':'1.2-2' }} HT</div>
               </div>
               <div class="cp-line-total">{{ line.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</div>
             </div>
@@ -130,7 +130,7 @@
                 @for (line of quote.lines; track line.id) {
                   <tr>
                     <td>{{ line.description }}</td>
-                    <td class="text-right">{{ line.quantity }}</td>
+                    <td class="text-right">{{ line.quantity | number:'1.0-2' }}</td>
                     <td class="text-right mono">{{ line.unitPriceHt | currency:'EUR':'symbol':'1.2-2' }}</td>
                     <td class="text-right text-muted">{{ line.vatRate }}%</td>
                     <td class="text-right font-semibold mono">{{ line.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</td>

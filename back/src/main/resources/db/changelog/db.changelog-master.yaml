@@ -194,3 +194,6 @@ databaseChangeLog:
 
   - include:
       file: db/changelog/changes/075-workshop-request-garage-type.yaml
+
+  - include:
+      file: db/changelog/changes/076-decimal-line-quantities.yaml

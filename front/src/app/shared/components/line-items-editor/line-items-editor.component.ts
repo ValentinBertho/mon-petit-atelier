@@ -42,7 +42,7 @@ export class LineItemsEditorComponent implements OnInit {
   addLine(): void {
     this.lines.push(this.fb.group({
       description: ['', Validators.required],
-      quantity: [1, [Validators.required, Validators.min(1)]],
+      quantity: [1, [Validators.required, Validators.min(0.01)]],
       [this.priceField]: [0, [Validators.required, Validators.min(0)]],
       tvaRate: [this.defaultTvaRate, Validators.required],
       lineType: ['PART', Validators.required]
@@ -52,7 +52,7 @@ export class LineItemsEditorComponent implements OnInit {
   addFromCatalog(item: WorkshopCatalogItem): void {
     this.lines.push(this.fb.group({
       description: [item.name, Validators.required],
-      quantity: [1, [Validators.required, Validators.min(1)]],
+      quantity: [1, [Validators.required, Validators.min(0.01)]],
       [this.priceField]: [item.defaultPriceHt, [Validators.required, Validators.min(0)]],
       tvaRate: [item.tvaRate ?? this.defaultTvaRate, Validators.required],
       lineType: [item.lineType || 'PART', Validators.required]
@@ -71,7 +71,7 @@ export class LineItemsEditorComponent implements OnInit {
     if (!tpl) return;
     tpl.lines.forEach(l => this.lines.push(this.fb.group({
       description: [l.description, Validators.required],
-      quantity: [l.quantity ?? 1, [Validators.required, Validators.min(1)]],
+      quantity: [l.quantity ?? 1, [Validators.required, Validators.min(0.01)]],
       [this.priceField]: [l.unitPrice ?? 0, [Validators.required, Validators.min(0)]],
       tvaRate: [l.tvaRate ?? this.defaultTvaRate, Validators.required],
       lineType: [l.lineType || 'PART', Validators.required]

@@ -193,14 +193,18 @@ public class InvoiceController {
                                                         @PathVariable UUID id,
                                                         @RequestParam InvoiceStatus status,
                                                         @RequestBody(required = false) InvoiceStatusUpdateRequest body) {
-        Invoice invoice = invoiceService.updateInvoiceStatus(id, garageId, status);
+        Invoice invoice;
         if (status == InvoiceStatus.PAID) {
             // Solder via le service : le reste à payer est enregistré comme un règlement daté, sinon
             // la facture n'apparaîtrait ni au récap caisse ni au journal de banque de l'export FEC.
+            // Pas de passage préalable par updateInvoiceStatus : la facture serait déjà PAID quand le
+            // règlement est enregistré, et celui-ci serait refusé.
             invoice = invoiceService.settleInvoice(
                     id, garageId,
                     body != null && body.getPaymentMethod() != null ? body.getPaymentMethod().name() : null,
                     body != null ? body.getPaymentDate() : null);
+        } else {
+            invoice = invoiceService.updateInvoiceStatus(id, garageId, status);
         }
         if (status == InvoiceStatus.PAID) {
             try {

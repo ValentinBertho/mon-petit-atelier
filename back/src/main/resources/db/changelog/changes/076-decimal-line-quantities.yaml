@@ -1,0 +1,25 @@
+databaseChangeLog:
+  - changeSet:
+      id: 076-decimal-line-quantities
+      author: claude
+      comment: >-
+        Quantités des lignes en décimal (deux chiffres après la virgule) : une demi-heure de
+        main-d'œuvre ou 4,3 L d'huile étaient tronqués à l'entier, donc facturés 0 € ou faux.
+        Les valeurs entières existantes sont reprises telles quelles.
+      changes:
+        - modifyDataType:
+            tableName: quote_lines
+            columnName: quantity
+            newDataType: NUMERIC(10,2)
+        - modifyDataType:
+            tableName: repair_order_lines
+            columnName: quantity
+            newDataType: NUMERIC(10,2)
+        - modifyDataType:
+            tableName: invoice_lines
+            columnName: quantity
+            newDataType: NUMERIC(10,2)
+        - modifyDataType:
+            tableName: repair_order_template_lines
+            columnName: quantity
+            newDataType: NUMERIC(10,2)
