@@ -15,6 +15,7 @@ public class AutomationSettingsResponse {
     private boolean appointmentReminderH2;
     private boolean appointmentCancellationNotifyGarage;
     private boolean appointmentCancellationSuggestSlots;
+    private boolean bookingAutoConfirm;
     // Devis
     private boolean quoteAutoSendOnCreation;
     private boolean quoteFollowupJ2;

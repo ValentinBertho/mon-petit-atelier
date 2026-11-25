@@ -35,8 +35,18 @@ export class PortalDashboardComponent implements OnInit {
   vehicles: any[] = [];
   loading = true;
 
+  /** L'API renvoie la liste des ateliers de la personne (une fiche par atelier). */
+  get garages(): any[] { return this.dashboard?.garages || []; }
+
+  /** L'atelier à mettre en avant : le seul, sinon aucun (le bouton mène alors à « Mes ateliers »). */
+  get singleGarage(): any | null { return this.garages.length === 1 ? this.garages[0] : null; }
+
+  get bookingLink(): any[] {
+    return this.singleGarage?.slug ? ['/garage', this.singleGarage.slug, 'book'] : ['/mon-espace/garages'];
+  }
+
   readonly statusLabels: Record<string, string> = {
-    PENDING: 'En attente', CONFIRMED: 'Confirmé', IN_PROGRESS: 'En cours',
+    PENDING: 'À confirmer', CONFIRMED: 'Confirmé', IN_PROGRESS: 'En cours',
     COMPLETED: 'Terminé', CANCELLED: 'Annulé',
     WAITING_PARTS: 'Attente pièces', INVOICED: 'Facturé',
     DRAFT: 'Brouillon', ISSUED: 'Émise', PAID: 'Payée',

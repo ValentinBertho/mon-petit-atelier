@@ -34,7 +34,7 @@ export class PortalQuoteDetailComponent implements OnInit {
 
   readonly statusLabels: Record<string, string> = {
     DRAFT: 'Brouillon',
-    SENT: 'Envoyé',
+    SENT: 'À valider',
     SIGNED: 'Signé',
     ACCEPTED: 'Accepté',
     REFUSED: 'Refusé',

@@ -1272,7 +1272,8 @@ public class ClientPortalController {
         Appointment appointment = Appointment.builder()
                 .startTime(request.getStartTime())
                 .endTime(endTime)
-                .status(AppointmentStatus.PENDING)
+                .status(automationSettingsService.getForGarageOrDefault(garage.getId()).isBookingAutoConfirm()
+                        ? AppointmentStatus.CONFIRMED : AppointmentStatus.PENDING)
                 .clientNotes(request.getClientNotes())
                 .garage(garage)
                 .client(client)
@@ -1285,11 +1286,7 @@ public class ClientPortalController {
         // Send confirmation email
         if (client.getEmail() != null && !client.getEmail().isBlank()) {
             try {
-                String formattedDate = saved.getStartTime()
-                        .format(DateTimeFormatter.ofPattern("dd/MM/yyyy à HH:mm"));
-                emailService.sendAppointmentConfirmationEmail(
-                        garage.getId(), client.getEmail(), client.getFirstName(),
-                        garage.getName(), formattedDate, garageService.getName());
+                emailService.sendBookingEmail(saved);
             } catch (Exception e) { log.warn("[PORTAIL] Email confirmation RDV en échec: {}", e.getMessage()); }
         }
 

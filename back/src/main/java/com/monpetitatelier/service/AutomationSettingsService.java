@@ -51,6 +51,7 @@ public class AutomationSettingsService {
         settings.setAppointmentReminderH2(patch.isAppointmentReminderH2());
         settings.setAppointmentCancellationNotifyGarage(patch.isAppointmentCancellationNotifyGarage());
         settings.setAppointmentCancellationSuggestSlots(patch.isAppointmentCancellationSuggestSlots());
+        settings.setBookingAutoConfirm(patch.isBookingAutoConfirm());
         settings.setQuoteAutoSendOnCreation(patch.isQuoteAutoSendOnCreation());
         settings.setQuoteFollowupJ2(patch.isQuoteFollowupJ2());
         settings.setInvoiceAutoSendOnCreation(patch.isInvoiceAutoSendOnCreation());

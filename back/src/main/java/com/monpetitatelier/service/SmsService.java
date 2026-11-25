@@ -55,6 +55,9 @@ public class SmsService {
     /** SMS de confirmation de RDV (prise en ligne ou confirmation par le garage). */
     public void sendAppointmentConfirmation(Appointment a) {
         if (a == null || a.getGarage() == null || a.getClient() == null || a.getGarage().isDemo()) return;
+        // Une réservation en ligne encore à confirmer ne reçoit pas « RDV confirmé » : le SMS part
+        // quand l'atelier confirme (et la clé d'idempotence n'est pas consommée avant).
+        if (a.getStatus() != com.monpetitatelier.entity.enums.AppointmentStatus.CONFIRMED) return;
         String phone = a.getClient().getPhone();
         if (phone == null || phone.isBlank()) return;
 

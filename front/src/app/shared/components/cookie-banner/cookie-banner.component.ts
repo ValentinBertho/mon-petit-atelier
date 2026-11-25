@@ -12,16 +12,13 @@ import { RouterLink } from '@angular/router';
         <div class="cookie-content">
           <div class="cookie-text">
             <p>
-              <strong>🍪 Cookies strictement nécessaires</strong><br>
-              Ce site utilise uniquement des cookies techniques indispensables à son fonctionnement
-              (maintien de votre session). Aucun cookie publicitaire ni traceur tiers n'est déposé,
-              et aucun consentement n'est donc requis.
+              Uniquement des cookies techniques (votre session), aucun traceur.
               <a routerLink="/legal/privacy-policy">En savoir plus</a>
             </p>
           </div>
           <div class="cookie-actions">
             <button class="btn btn-primary" (click)="dismiss()">
-              J'ai compris
+              OK
             </button>
           </div>
         </div>
@@ -53,16 +50,11 @@ import { RouterLink } from '@angular/router';
     .cookie-content {
       max-width: 1200px;
       margin: 0 auto;
-      padding: 20px 24px;
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 24px;
-
-      @media (max-width: 768px) {
-        flex-direction: column;
-        text-align: center;
-      }
+      gap: 12px;
     }
 
     .cookie-text {
@@ -71,7 +63,8 @@ import { RouterLink } from '@angular/router';
       p {
         margin: 0;
         color: var(--ink-2);
-        line-height: 1.6;
+        font-size: 13px;
+        line-height: 1.4;
       }
 
       strong {
@@ -92,7 +85,8 @@ import { RouterLink } from '@angular/router';
     }
 
     .btn {
-      padding: 10px 24px;
+      padding: 8px 18px;
+      white-space: nowrap;
       border-radius: 8px;
       font-weight: 600;
       cursor: pointer;

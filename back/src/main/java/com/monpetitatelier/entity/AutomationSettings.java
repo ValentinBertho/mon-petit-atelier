@@ -41,6 +41,14 @@ public class AutomationSettings extends BaseEntity {
      * Préavis minimal (en heures) pour qu'un client annule lui-même depuis le portail.
      * 0 = annulation possible jusqu'au dernier moment.
      */
+    /**
+     * Réservation en ligne confirmée d'office (RDV créé en CONFIRMED) au lieu d'attendre que
+     * l'atelier la valide. Désactivé par défaut : l'atelier garde la main sur son agenda.
+     */
+    @Column(name = "booking_auto_confirm", nullable = false)
+    @Builder.Default
+    private boolean bookingAutoConfirm = false;
+
     @Column(name = "client_cancellation_notice_hours", nullable = false)
     @Builder.Default
     private int clientCancellationNoticeHours = 24;

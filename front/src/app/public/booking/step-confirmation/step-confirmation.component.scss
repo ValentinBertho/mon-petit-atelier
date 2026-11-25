@@ -102,3 +102,47 @@
   font-style: italic;
   color: var(--ink-2);
 }
+
+// ── Demande à confirmer, liens, actions ──────────────────────────────────────
+
+.conf-pending-icon {
+  background: var(--warning-bg, #FEF3C7);
+  color: var(--warning, #B45309);
+}
+
+.conf-link {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  word-break: break-word;
+}
+
+.conf-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin-top: var(--sp-6);
+}
+
+.btn-secondary {
+  height: 48px;
+  width: 100%;
+  background: var(--paper-2);
+  color: var(--ink);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-base);
+  font-weight: 600;
+  font-family: var(--font-ui);
+  cursor: pointer;
+}
+
+.btn-ghost-link {
+  background: none;
+  border: none;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  cursor: pointer;
+  padding: var(--sp-2);
+}

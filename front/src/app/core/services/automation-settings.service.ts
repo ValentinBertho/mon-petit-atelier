@@ -10,6 +10,7 @@ export interface AutomationSettings {
   appointmentReminderH2: boolean;
   appointmentCancellationNotifyGarage: boolean;
   appointmentCancellationSuggestSlots: boolean;
+  bookingAutoConfirm: boolean;
   // Devis
   quoteAutoSendOnCreation: boolean;
   quoteFollowupJ2: boolean; // relance J+2 + rappels expiration J-7 et J-1

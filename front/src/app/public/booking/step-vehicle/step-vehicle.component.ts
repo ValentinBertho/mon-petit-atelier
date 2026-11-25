@@ -181,6 +181,8 @@ export class StepVehicleComponent implements OnInit {
       next: (res) => {
         this.bookingState.update({
           confirmed: true,
+          appointmentId: res.id || '',
+          appointmentStatus: res.status || '',
           vehicleId: this.selectedVehicleId || '',
           registrationNumber: res.registrationNumber || this.registrationNumber,
           serialNumber: this.serialNumber,

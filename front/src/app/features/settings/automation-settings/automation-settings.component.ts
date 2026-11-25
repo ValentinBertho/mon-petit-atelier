@@ -23,6 +23,7 @@ export class AutomationSettingsComponent implements OnInit {
     appointmentReminderH2: false,
     appointmentCancellationNotifyGarage: true,
     appointmentCancellationSuggestSlots: true,
+    bookingAutoConfirm: false,
     quoteAutoSendOnCreation: false,
     quoteFollowupJ2: true,
     invoiceAutoSendOnCreation: true,
