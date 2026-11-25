@@ -20,9 +20,13 @@ public final class MoneyMath {
     private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
 
     /** Total HT d'une ligne, arrondi à 2 décimales (HALF_UP). */
-    public static BigDecimal lineHt(BigDecimal unitPriceHt, Integer quantity) {
+    public static BigDecimal lineHt(BigDecimal unitPriceHt, BigDecimal quantity) {
         if (unitPriceHt == null || quantity == null) return BigDecimal.ZERO;
-        return unitPriceHt.multiply(BigDecimal.valueOf(quantity)).setScale(2, RoundingMode.HALF_UP);
+        return unitPriceHt.multiply(quantity).setScale(2, RoundingMode.HALF_UP);
+    }
+
+    public static BigDecimal lineHt(BigDecimal unitPriceHt, int quantity) {
+        return lineHt(unitPriceHt, BigDecimal.valueOf(quantity));
     }
 
     /** Montant de TVA d'une ligne (à partir du HT déjà calculé), arrondi à 2 décimales. */

@@ -152,7 +152,7 @@ public class PdfGeneratorService {
                     List<CreditNoteLineView> lineViews = invoice.getLines().stream()
                             .map(l -> new CreditNoteLineView(
                                     l.getDescription(),
-                                    Math.abs(l.getQuantity()),
+                                    l.getQuantity() != null ? l.getQuantity().abs() : java.math.BigDecimal.ONE,
                                     l.getUnitPriceHt() != null ? l.getUnitPriceHt().abs() : java.math.BigDecimal.ZERO,
                                     l.getTvaRate() != null ? l.getTvaRate() : java.math.BigDecimal.ZERO,
                                     l.getTotalHt() != null ? l.getTotalHt().abs() : java.math.BigDecimal.ZERO,
@@ -187,7 +187,7 @@ public class PdfGeneratorService {
     @Data @AllArgsConstructor
     public static class CreditNoteLineView {
         private String description;
-        private int quantity;
+        private java.math.BigDecimal quantity;
         private java.math.BigDecimal unitPriceHt;
         private java.math.BigDecimal tvaRate;
         private java.math.BigDecimal totalHt;

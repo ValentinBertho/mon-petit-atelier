@@ -251,7 +251,7 @@
               @for (line of quote.lines; track line.id) {
                 <tr>
                   <td class="qd-col-desc">{{ line.description }}</td>
-                  <td class="qd-col-qty mono">{{ line.quantity }}</td>
+                  <td class="qd-col-qty mono">{{ line.quantity | number:'1.0-2' }}</td>
                   <td class="qd-col-unit mono">{{ (line.unitPriceHt || 0) | currency:'EUR':'symbol':'1.2-2' }}</td>
                   <td class="qd-col-tva mono">{{ line.tvaRate }}%</td>
                   <td class="qd-col-ht mono">{{ (line.totalHt || 0) | currency:'EUR':'symbol':'1.2-2' }}</td>

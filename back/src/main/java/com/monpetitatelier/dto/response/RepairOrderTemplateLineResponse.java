@@ -11,7 +11,7 @@ import java.util.UUID;
 public class RepairOrderTemplateLineResponse {
     private UUID id;
     private String description;
-    private Integer quantity;
+    private BigDecimal quantity;
     private BigDecimal unitPrice;
     private BigDecimal tvaRate;
     private String lineType;

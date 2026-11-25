@@ -6,7 +6,7 @@ import { InvoiceService } from '../../../core/services/invoice.service';
 import { GarageService } from '../../../core/services/garage.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Invoice } from '../../../core/models/invoice.model';
-import { BadgeComponent, SpinnerComponent, CardComponent, VideoHelpComponent } from '../../../shared/components';
+import { BadgeComponent, SpinnerComponent, CardComponent, VideoHelpComponent, ModalComponent } from '../../../shared/components';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 
 interface StatusTab {
@@ -17,7 +17,7 @@ interface StatusTab {
 @Component({
   selector: 'app-invoice-list',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, BadgeComponent, SpinnerComponent, CardComponent, VideoHelpComponent],
+  imports: [CommonModule, RouterLink, FormsModule, BadgeComponent, SpinnerComponent, CardComponent, VideoHelpComponent, ModalComponent],
   templateUrl: './invoice-list.component.html',
   styleUrl: './invoice-list.component.scss'
 })
@@ -127,6 +127,11 @@ export class InvoiceListComponent implements OnInit, OnDestroy {
     this.activeFilter = status;
   }
 
+  /** Même périmètre que l'onglet « Tous » (annulés exclus) quand toute la liste tient sur une page. */
+  get headerCount(): number {
+    return this.totalPages <= 1 ? this.getFilterCount('ALL') : this.totalElements;
+  }
+
   getFilterCount(status: string): number {
     if (status === 'ALL') return this.invoices.filter(inv => inv.status !== 'CANCELLED').length;
     return this.invoices.filter(inv => inv.status === status).length;
@@ -205,13 +210,52 @@ export class InvoiceListComponent implements OnInit, OnDestroy {
     });
   }
 
+  payingInvoiceId: string | null = null;
+  savingPayment = false;
+  paymentMethod = 'CB';
+  paymentDate = '';
+  readonly paymentMethods = [
+    { value: 'CB', label: 'Carte bancaire' },
+    { value: 'VIREMENT', label: 'Virement' },
+    { value: 'ESPECES', label: 'Espèces' },
+    { value: 'CHEQUE', label: 'Chèque' },
+  ];
+
+  openPaymentModal(id: string): void {
+    this.payingInvoiceId = id;
+    this.paymentMethod = 'CB';
+    this.paymentDate = new Date().toISOString().split('T')[0];
+  }
+
+  closePaymentModal(): void { this.payingInvoiceId = null; }
+
+  confirmPayment(): void {
+    const garageId = this.authService.getGarageId();
+    if (!garageId || !this.payingInvoiceId) return;
+    this.savingPayment = true;
+    this.invoiceService.updateStatus(garageId, this.payingInvoiceId, 'PAID', {
+      paymentMethod: this.paymentMethod,
+      paymentDate: this.paymentDate
+    }).subscribe({
+      next: () => {
+        this.savingPayment = false;
+        this.closePaymentModal();
+        this.toastService.success('Paiement enregistré, facture soldée');
+        this.loadInvoices();
+      },
+      error: () => {
+        this.savingPayment = false;
+        this.toastService.error("Erreur lors de l'enregistrement du paiement");
+      }
+    });
+  }
+
   updateStatus(id: string, status: string): void {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
     const statusMessages: Record<string, string> = {
       'ISSUED': 'Facture émise 📄',
-      'PAID': 'Facture payée 💰',
       'CANCELLED': 'Facture annulée'
     };
 

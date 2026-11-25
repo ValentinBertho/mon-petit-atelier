@@ -109,7 +109,7 @@
             <div class="cp-line-item">
               <div class="cp-line-left">
                 <div class="cp-line-desc">{{ line.description }}</div>
-                <div class="cp-line-qty">{{ line.quantity }} × {{ line.unitPrice | currency:'EUR':'symbol':'1.2-2' }}</div>
+                <div class="cp-line-qty">{{ line.quantity | number:'1.0-2' }} × {{ line.unitPrice | currency:'EUR':'symbol':'1.2-2' }}</div>
               </div>
               <div class="cp-line-total">{{ line.totalPrice | currency:'EUR':'symbol':'1.2-2' }}</div>
             </div>
@@ -132,7 +132,7 @@
                 @for (line of order.lines; track line.id) {
                   <tr>
                     <td>{{ line.description }}</td>
-                    <td class="text-right">{{ line.quantity }}</td>
+                    <td class="text-right">{{ line.quantity | number:'1.0-2' }}</td>
                     <td class="text-right mono">{{ line.unitPrice | currency:'EUR':'symbol':'1.2-2' }}</td>
                     <td class="text-right font-semibold mono">{{ line.totalPrice | currency:'EUR':'symbol':'1.2-2' }}</td>
                   </tr>
