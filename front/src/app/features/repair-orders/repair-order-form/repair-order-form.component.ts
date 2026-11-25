@@ -1,3 +1,4 @@
+import { CatalogPickerComponent } from '../../../shared/components/catalog-picker/catalog-picker.component';
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, FormArray, Validators, FormsModule } from '@angular/forms';
@@ -22,7 +23,7 @@ import { BIKE_TYPES, bikeIdentificationValidator, newVehiclePayload, vehicleIden
 @Component({
   selector: 'app-repair-order-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterLink, SearchableSelectComponent, CarSideComponent],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterLink, SearchableSelectComponent, CatalogPickerComponent, CarSideComponent],
   templateUrl: './repair-order-form.component.html',
   styleUrl: './repair-order-form.component.scss'
 })
@@ -70,7 +71,6 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
   ];
   repairOrderId: string | null = null;
   isEditMode = false;
-  selectedCatalogItemId = "";
   hasDraft = false;
   private readonly DRAFT_KEY = 'draft_or';
   private readonly destroy$ = new Subject<void>();
@@ -100,7 +100,7 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.repairOrderId = this.route.snapshot.paramMap.get('id');
     this.isEditMode = !!this.repairOrderId;
-    this.form = this.fb.group({ clientId: [''], vehicleId: [''], description: [''], notes: [''], laborHours: [0], hourlyRate: [this.fallbackLaborRate], mechanicId: [''], mileageAtEntry: [null], nextMotDate: [null], nextServiceDate: [null], lines: this.fb.array([]) });
+    this.form = this.fb.group({ clientId: [''], vehicleId: [''], appointmentId: [null], description: [''], notes: [''], laborHours: [0], hourlyRate: [this.fallbackLaborRate], mechanicId: [''], mileageAtEntry: [null], nextMotDate: [null], nextServiceDate: [null], lines: this.fb.array([]) });
 
     this.newClientForm = this.fb.group({
       firstName: ['', [Validators.required, Validators.minLength(2)]],
@@ -148,6 +148,17 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
         const qp = this.route.snapshot.queryParamMap;
         const preClientId = qp.get('clientId');
         const preVehicleId = qp.get('vehicleId');
+        const prePlate = qp.get('plate');
+        if (qp.get('appointmentId')) {
+          this.form.patchValue({ appointmentId: qp.get('appointmentId'), description: qp.get('description') || '' });
+        }
+        // Accueil rapide, plaque inconnue : nouveau client et nouveau véhicule, plaque reprise.
+        if (!preClientId && prePlate) {
+          this.setClientMode('new');
+          this.setVehicleMode('new');
+          this.newVehicleForm.patchValue(this.isBike ? { serialNumber: prePlate } : { registrationNumber: prePlate });
+          this.hasDraft = false;
+        }
         if (preClientId) {
           this.clientMode = 'existing';
           this.form.patchValue({ clientId: preClientId });
@@ -161,6 +172,7 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
                 this.form.patchValue({ vehicleId: preVehicleId });
               } else {
                 this.vehicleMode = vehicles.length > 0 ? 'existing' : 'none';
+                if (vehicles.length === 1) this.form.patchValue({ vehicleId: vehicles[0].id });
               }
             }
           });
@@ -230,7 +242,9 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
       next: (vehicles) => {
         this.vehicles = vehicles;
         this.vehicleMode = vehicles.length > 0 ? 'existing' : 'none';
-        this.form.patchValue({ vehicleId: '' });
+        // Un seul véhicule : c'est forcément celui-là.
+        this.form.patchValue({ vehicleId: vehicles.length === 1 ? vehicles[0].id : '' });
+        if (vehicles.length === 1) this.onVehicleChange();
       }
     });
   }
@@ -249,7 +263,6 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
 
   addLine(): void { this.lines.push(this.fb.group({ description: ['', Validators.required], quantity: [1, [Validators.required, Validators.min(0.01)]], unitPrice: [0, [Validators.required, Validators.min(0)]], tvaRate: [this.defaultTvaRate, Validators.required], lineType: ['PART', Validators.required] })); }
   addFromCatalog(item: WorkshopCatalogItem): void { this.lines.push(this.fb.group({ description: [item.name, Validators.required], quantity: [1, [Validators.required, Validators.min(0.01)]], unitPrice: [item.defaultPriceHt, [Validators.required, Validators.min(0)]], tvaRate: [item.tvaRate ?? this.defaultTvaRate, Validators.required], lineType: [item.lineType || 'PART', Validators.required] })); }
-  addSelectedCatalog(): void { const item = this.catalogItems.find(x => x.id === this.selectedCatalogItemId); if (!item) return; this.addFromCatalog(item); this.selectedCatalogItemId = ""; }
   removeLine(index: number): void { this.lines.removeAt(index); }
 
   applyTemplate(): void {

@@ -42,6 +42,15 @@ public class ClientService {
 
     @Transactional
     public ClientCreationResult createClient(UUID garageId, Client client) {
+        return createClient(garageId, client, true);
+    }
+
+    /**
+     * @param sendWelcomeEmail faux pour la réservation en ligne : l'e-mail de réservation porte déjà
+     *                         le lien d'accès à l'espace client, un « Bienvenue » en plus ferait doublon.
+     */
+    @Transactional
+    public ClientCreationResult createClient(UUID garageId, Client client, boolean sendWelcomeEmail) {
 
         log.info("Client creation for {}", LogMask.email(client.getEmail()));
 
@@ -66,7 +75,7 @@ public class ClientService {
         Client saved = clientRepository.save(client);
         boolean joinedExistingAccount = false;
         if (email != null && !email.isBlank()) {
-            joinedExistingAccount = createUserAccountForClient(saved);
+            joinedExistingAccount = createUserAccountForClient(saved, sendWelcomeEmail);
         }
         auditLogService.logCurrentUser(garageId, AuditAction.CLIENT_CREATED, AuditAction.ENTITY_CLIENT,
                 saved.getId().toString(),
@@ -78,7 +87,7 @@ public class ClientService {
     }
 
     /** Relie la fiche au compte portail de cet e-mail, ou le crée. Renvoie vrai si le compte existait. */
-    private boolean createUserAccountForClient(Client client) {
+    private boolean createUserAccountForClient(Client client, boolean sendWelcomeEmail) {
         Optional<User> existingUser = userRepository.findByEmail(client.getEmail());
         if (existingUser.isPresent()) {
             client.setUser(existingUser.get());
@@ -99,6 +108,7 @@ public class ClientService {
         clientRepository.save(client);
 
         log.info("[CLIENT] Client created {}", LogMask.email(client.getEmail()));
+        if (!sendWelcomeEmail) return false;
 
         try {
             Garage garage = client.getGarages().stream().findFirst().orElse(null);

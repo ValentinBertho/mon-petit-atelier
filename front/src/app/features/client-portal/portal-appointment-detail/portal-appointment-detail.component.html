@@ -6,7 +6,12 @@
     </button>
     <h1>Détail du rendez-vous</h1>
     @if (appointment && canCancel()) {
-      <button class="btn btn-sm btn-danger" (click)="openCancelModal()" style="margin-left:auto;flex-shrink:0;">Annuler</button>
+      <div class="cp-header-actions">
+        @if (canMove()) {
+          <button class="btn btn-sm btn-secondary" (click)="openMoveModal()">Déplacer</button>
+        }
+        <button class="btn btn-sm btn-danger" (click)="openCancelModal()">Annuler</button>
+      </div>
     }
     @if (appointment && getCancellationBlockedReason()) {
       <span class="cp-cancel-blocked">{{ getCancellationBlockedReason() }}</span>
@@ -205,6 +210,50 @@
         <button class="btn btn-ghost" (click)="closeCancelModal()" [disabled]="cancelling">Conserver</button>
         <button class="btn btn-danger" (click)="confirmCancel()" [disabled]="cancelling">
           {{ cancelling ? 'Annulation...' : 'Confirmer l\'annulation' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Modal de déplacement -->
+@if (showMoveModal) {
+  <div class="cp-modal-overlay" (click)="closeMoveModal()">
+    <div class="cp-modal-dialog cp-move-dialog" (click)="$event.stopPropagation()">
+      <div class="cp-modal-head">
+        <h3>Déplacer le rendez-vous</h3>
+        <button class="cp-modal-close" (click)="closeMoveModal()" aria-label="Fermer">×</button>
+      </div>
+      <p class="cp-move-current">Actuellement : {{ appointment.startTime | date:'EEEE d MMMM à HH:mm':'':'fr' }}</p>
+      <div class="cp-move-days">
+        @for (d of moveDays; track d.date) {
+          <button type="button" class="cp-day-chip" [class.selected]="d.date === moveDate" (click)="selectMoveDay(d.date)">
+            <span class="wd">{{ d.weekday }}</span>
+            <span class="dn">{{ d.day }}</span>
+            <span class="mo">{{ d.month }}</span>
+          </button>
+        }
+      </div>
+      @if (moveSlotsLoading) {
+        <p class="text-muted">Recherche des créneaux…</p>
+      } @else if (moveSlots.length === 0) {
+        <p class="text-muted">Aucun créneau libre ce jour-là. Essayez un autre jour.</p>
+      } @else {
+        <div class="cp-move-slots">
+          @for (s of moveSlots; track s.startTime) {
+            <button type="button" class="cp-slot-chip" [class.selected]="moveSelected === s.startTime" (click)="moveSelected = s.startTime">
+              {{ slotTime(s.startTime) }}
+            </button>
+          }
+        </div>
+      }
+      @if (moveError) {
+        <div class="cp-cancel-error">{{ moveError }}</div>
+      }
+      <div class="cp-modal-actions">
+        <button class="btn btn-ghost" (click)="closeMoveModal()" [disabled]="moving">Garder ce créneau</button>
+        <button class="btn btn-primary" (click)="confirmMove()" [disabled]="!moveSelected || moving">
+          {{ moving ? 'Déplacement...' : 'Déplacer ici' }}
         </button>
       </div>
     </div>

@@ -218,6 +218,28 @@ $gutter: 48px;
   text-overflow: ellipsis;
 }
 
+// Téléphone : le titre (« Lundi 23 novembre ») passe au-dessus des boutons Jour / Sem. / Liste
+// au lieu d'être coupé.
+@media (max-width: 480px) {
+  .day-header-row { flex-wrap: wrap; row-gap: 8px; }
+  .day-header-left { flex: 1 1 100%; }
+  .day-title { white-space: normal; }
+}
+
+// Réservation à confirmer : bordure en pointillés, visible d'un coup d'œil.
+.timeline-appt.status-PENDING,
+.wk-appt.status-PENDING {
+  border-style: dashed;
+  border-color: var(--warning);
+  border-left-style: solid;
+}
+
+.tl-appt-client--strong,
+.wk-appt-client--strong {
+  font-weight: 700;
+  color: var(--ink);
+}
+
 // Timeline layout
 .timeline-wrapper {
   display: flex;

@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.94.0 / frontend 1.94.0)
+### État actuel (novembre 2026 — v0.96.0 / frontend 1.96.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 077, le 047 est volontairement absent)
@@ -198,6 +198,64 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Audit ergonomie du 25/11, lot 4 : comptoir et agenda plus rapides (v0.96.0 / frontend 1.96.0)** :
+  - CONTEXTE : lot 4 (dernier) de l'audit ergonomie et prise de RDV du 25/11
+  - FACTURER ET ENCAISSER : sur un OR terminé, le bouton principal ouvre une fenêtre avec le montant
+    TTC et quatre gros boutons (Carte, Espèces, Chèque, Virement) ou « Émettre, payé plus tard » :
+    facture créée, émise (numéro, e-mail au client) puis réglée en un geste. Une étape refusée
+    (mentions légales manquantes) laisse sur la facture créée avec le message de l'API. « Préparer la
+    facture sans l'émettre » garde l'ancien chemin. Règlement par `PATCH /invoices/{id}/deposit` du
+    total ; la fiche facture dit « Réglé » au lieu d'« Acompte versé » quand elle est payée
+  - « À TRAITER » : bouton « Confirmer » dans la ligne d'un RDV à confirmer, « Facturer » (gérant)
+    dans celle d'un OR à facturer, qui ouvre l'OR avec la fenêtre de facturation (`?facturer=1`)
+  - CATALOGUE : `<app-catalog-picker>` (recherche sans accents ni casse, Entrée ajoute le premier
+    résultat) remplace la liste déroulante + bouton « + » sans libellé sur les formulaires de devis,
+    de facture et d'OR
+  - DEVIS : après « Créer le devis », la fiche s'ouvre (« Envoyer le devis » en bouton principal).
+    Listes de devis, factures et OR triées du plus récent au plus ancien (`createdAt` desc, avant :
+    ordre de la base)
+  - VÉHICULE UNIQUE : un client qui n'a qu'un véhicule le voit présélectionné (devis, OR)
+  - ACCUEIL RAPIDE : plaque connue avec un RDV du jour → « RDV à 14:00 · Diagnostic : l'OR y sera
+    rattaché » (`RepairOrderRequest.appointmentId` désormais lu à la création, `vehicleId` ajouté au
+    RDV de la vue journée). Plaque inconnue → « Nouveau client, plaque reprise » (formulaire OR en
+    nouveau client et nouveau véhicule, plaque ou n° de série prérempli)
+  - AGENDA TÉLÉPHONE : l'onglet « Liste » n'affiche plus la grille au-dessus ; titre sur sa ligne au
+    lieu d'être coupé ; nom du client sur chaque bloc (avant : prestation seule sur les RDV courts) ;
+    RDV à confirmer en bordure pointillée orange et « · à confirmer »
+  - SIGNATURE (espace client) : « Signer et accepter le devis » en grand, « Effacer » sur la zone de
+    signature, « Accepter sans signer » en lien discret
+  - TESTS : `catalog-picker.component.spec.ts` (2). 43 → 45 tests front, 500 backend. Vérifié sur
+    PostgreSQL 16 : devis par la recherche catalogue puis fiche ouverte, « Facturer » depuis « À
+    traiter » → carte → facture émise et payée, « Confirmer » depuis « À traiter », OR de l'accueil
+    rapide rattaché au RDV de 14 h, plaque inconnue reprise, agenda téléphone. Aucune migration,
+    aucune dépendance ajoutée
+
+- **Audit ergonomie du 25/11, lot 3 : réserver vite, déplacer sans appeler (v0.95.0 / frontend 1.95.0)** :
+  - CONTEXTE : lot 3 de l'audit ergonomie et prise de RDV du 25/11 (lots 1 et 2 : v0.93.0, v0.94.0)
+  - CRÉNEAUX : l'étape « Créneau » de la réservation affiche d'entrée les six premiers créneaux libres
+    (`nearest-slots` à partir d'aujourd'hui) et une bande de 14 jours ; le champ date passe sous
+    « Une autre date ». Avant, il fallait choisir une date au hasard et réessayer
+  - LIEN D'ACCÈS : le bouton « Voir, déplacer ou annuler » des e-mails de réservation, de confirmation
+    et du rappel J-1 est un lien magique `VIEW_APPOINTMENT` (`MagicLinkService.createAppointmentAccessLink`,
+    valable jusqu'à 2 jours après le RDV, au moins 72 h) : il ouvre la fiche du RDV sans mot de passe.
+    Un lien déjà utilisé avec une session client ouverte mène à l'espace client
+  - « RECEVOIR UN LIEN » : page `/acces-client` (et état « Ce lien a déjà servi ou a expiré » de
+    `/magic-link`) : le client saisit son e-mail, `POST /public/client-access` envoie un lien `WELCOME`
+    de 24 h. Toujours 204 (la réponse ne dit pas si l'adresse est cliente), un lien au plus toutes les
+    2 minutes par fiche, 5 appels par minute et par IP. Lien « Client d'un atelier ? » sur la connexion
+  - DÉPLACER : bouton « Déplacer » sur la fiche RDV de l'espace client (RDV à confirmer ou confirmé,
+    même préavis que l'annulation). `POST /client-portal/appointments/{id}/reschedule` : 409 si le
+    créneau n'est plus proposé, le RDV redevient « à confirmer » (sauf confirmation d'office),
+    notification à l'atelier, e-mail « Rendez-vous déplacé » avec le .ics (même UID)
+  - MOINS D'E-MAILS : une réservation en ligne n'envoie plus que le code et l'e-mail de réservation
+    (plus de « Bienvenue sur votre espace client » : `ClientService.createClient(…, false)`)
+  - TESTS : 43 front, backend au vert. Vérifié sur PostgreSQL 16, téléphone 390 px : premiers
+    créneaux sans choisir de date, 2 e-mails à la réservation, lien de l'e-mail → fiche du RDV,
+    déplacement → toast et e-mail « déplacé », lien réutilisé → page « déjà servi » → nouveau lien
+    reçu → espace client. Aucune migration, aucune dépendance ajoutée
+  - À SAVOIR : le front vérifie le préavis à 24 h en dur (`canCancel`), le serveur applique le réglage
+    `clientCancellationNoticeHours` de l'atelier (antérieur, inchangé)
 
 - **Audit ergonomie du 25/11, lot 2 : une réservation qui dit vrai (v0.94.0 / frontend 1.94.0)** :
   - CONTEXTE : lot 2 de l'audit ergonomie et prise de RDV du 25/11 (lot 1 : v0.93.0, migration 076)

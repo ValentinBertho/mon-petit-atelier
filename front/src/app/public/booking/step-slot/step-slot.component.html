@@ -53,18 +53,51 @@
       {{ bookingState.state.serviceName }}
     </div>
 
-    <!-- Sélecteur de date -->
-    <div class="form-group">
-      <label class="form-label" for="date-input">Date souhaitée</label>
-      <input
-        id="date-input"
-        type="date"
-        class="form-input slot-date-input"
-        [(ngModel)]="selectedDate"
-        [min]="minDate"
-        (change)="onDateChange()"
-      />
+    <!-- Premiers créneaux libres -->
+    @if (firstLoading) {
+      <div class="booking-loading" style="padding: var(--sp-4)">
+        <div class="spinner"></div>
+        <p>Recherche des premiers créneaux…</p>
+      </div>
+    } @else if (firstSlots.length > 0) {
+      <p class="nearest-title">Premiers créneaux libres</p>
+      <div class="nearest-grid first-grid">
+        @for (n of firstSlots; track n.date + n.startTime) {
+          <button class="nearest-btn" [class.selected]="isFirstSelected(n)" (click)="pickFirstSlot(n)" type="button">
+            <span class="nearest-date">{{ formatNearestDate(n.date) }}</span>
+            <span class="nearest-time">{{ formatSlotTime(n.startTime) }}</span>
+          </button>
+        }
+      </div>
+    }
+
+    <!-- Bandeau des prochains jours -->
+    <p class="nearest-title">Ou choisissez un jour</p>
+    <div class="day-strip" role="listbox" aria-label="Jours">
+      @for (d of days; track d.date) {
+        <button class="day-chip" [class.selected]="d.date === selectedDate" (click)="selectDay(d.date)" type="button"
+                role="option" [attr.aria-selected]="d.date === selectedDate">
+          <span class="day-chip-wd">{{ d.weekday }}</span>
+          <span class="day-chip-day">{{ d.day }}</span>
+          <span class="day-chip-month">{{ d.month }}</span>
+        </button>
+      }
     </div>
+
+    <details class="other-date">
+      <summary>Une autre date</summary>
+      <div class="form-group">
+        <label class="form-label" for="date-input">Date souhaitée</label>
+        <input
+          id="date-input"
+          type="date"
+          class="form-input slot-date-input"
+          [(ngModel)]="selectedDate"
+          [min]="minDate"
+          (change)="onDateChange()"
+        />
+      </div>
+    </details>
 
     @if (selectedDate) {
       <p class="slot-selected-date">{{ formatSelectedDate() }}</p>

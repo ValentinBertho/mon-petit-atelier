@@ -820,11 +820,15 @@ public class ClientPortalController {
         if (appointment.getService() != null) {
             map.put("serviceName", appointment.getService().getName());
             map.put("servicePrice", appointment.getService().getEstimatedPrice());
+            map.put("serviceId", appointment.getService().getId());
         }
         if (appointment.getVehicle() != null) {
             map.put("vehicleInfo", appointment.getVehicle().getDisplayLabel());
         }
         map.put("garageName", appointment.getGarage() != null ? appointment.getGarage().getName() : null);
+        // Pour « Déplacer » : les créneaux libres se lisent sur la page publique de l'atelier.
+        map.put("garageSlug", appointment.getGarage() != null ? appointment.getGarage().getSlug() : null);
+        map.put("garagePhone", appointment.getGarage() != null ? appointment.getGarage().getPhone() : null);
 
         // Include linked repair order if exists
         Optional<RepairOrder> linkedRO = repairOrderRepository.findByAppointmentId(appointment.getId());
@@ -1011,6 +1015,76 @@ public class ClientPortalController {
         headers.setContentDispositionFormData("inline", "PV-reception.pdf");
         headers.setCacheControl("must-revalidate, post-check=0, pre-check=0");
         return ResponseEntity.ok().headers(headers).body(pdf);
+    }
+
+    // ========== APPOINTMENT RESCHEDULE ==========
+
+    /**
+     * POST /client-portal/appointments/{appointmentId}/reschedule  {"startTime": "2026-12-03T09:30:00"}
+     * Le client déplace lui-même son rendez-vous sur un créneau libre de la même prestation, avec le
+     * même préavis que l'annulation. Le RDV redevient « à confirmer », sauf confirmation d'office.
+     */
+    @PostMapping("/appointments/{appointmentId}/reschedule")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> rescheduleAppointment(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable UUID appointmentId,
+            @RequestBody Map<String, String> body) {
+        PortalClient me = getPortalClient(principal);
+        Appointment appointment = appointmentRepository.findById(appointmentId)
+                .filter(a -> me.owns(a.getClient()))
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", appointmentId));
+
+        if (appointment.getStatus() != AppointmentStatus.PENDING && appointment.getStatus() != AppointmentStatus.CONFIRMED) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Ce rendez-vous ne peut plus être déplacé."));
+        }
+        if (appointment.getService() == null) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "error", "Ce rendez-vous n'a pas de prestation : contactez l'atelier pour le déplacer."));
+        }
+        Garage garage = appointment.getGarage();
+        int noticeHours = automationSettingsService.getForGarageOrDefault(garage.getId()).getClientCancellationNoticeHours();
+        if (noticeHours > 0 && java.time.LocalDateTime.now().isAfter(appointment.getStartTime().minusHours(noticeHours))) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "error", "Le rendez-vous ne peut plus être déplacé en ligne moins de " + noticeHours + " h avant."
+                            + (garage.getPhone() != null ? " Contactez l'atelier au " + garage.getPhone() + "." : "")));
+        }
+
+        java.time.LocalDateTime newStart;
+        try {
+            newStart = java.time.LocalDateTime.parse(body != null ? body.get("startTime") : null);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Créneau invalide."));
+        }
+        boolean offered = appointmentService
+                .getAvailableSlots(garage.getId(), newStart.toLocalDate(), appointment.getService().getId())
+                .stream().anyMatch(slot -> slot.startTime().equals(newStart));
+        if (!offered || newStart.isBefore(java.time.LocalDateTime.now())) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("error", "Ce créneau n'est plus disponible, veuillez en choisir un autre."));
+        }
+
+        java.time.LocalDateTime previousStart = appointment.getStartTime();
+        appointment.setStartTime(newStart);
+        appointment.setEndTime(newStart.plusMinutes(appointment.getService().getDurationMinutes()));
+        appointment.setStatus(automationSettingsService.getForGarageOrDefault(garage.getId()).isBookingAutoConfirm()
+                ? AppointmentStatus.CONFIRMED : AppointmentStatus.PENDING);
+        Appointment saved = appointmentRepository.save(appointment);
+        log.info("[PORTAIL] RDV {} déplacé par le client : {} → {}", saved.getId(), previousStart, newStart);
+
+        try { notificationTriggerService.notifyGarageAppointmentRescheduledByClient(saved, previousStart); }
+        catch (Exception e) { log.warn("[PORTAIL] Notification garage (RDV déplacé) en échec: {}", e.getMessage()); }
+        if (saved.getClient() != null && saved.getClient().getEmail() != null) {
+            try { emailService.sendBookingEmail(saved, null, true); }
+            catch (Exception e) { log.warn("[PORTAIL] E-mail RDV déplacé en échec: {}", e.getMessage()); }
+        }
+
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("id", saved.getId());
+        response.put("startTime", saved.getStartTime());
+        response.put("endTime", saved.getEndTime());
+        response.put("status", saved.getStatus().name());
+        return ResponseEntity.ok(response);
     }
 
     // ========== APPOINTMENT CANCELLATION ==========

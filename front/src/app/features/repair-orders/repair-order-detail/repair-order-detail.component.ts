@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { catchError, of } from 'rxjs';
+import { catchError, of, switchMap } from 'rxjs';
 import { RepairOrderService } from '../../../core/services/repair-order.service';
 import { InvoiceService } from '../../../core/services/invoice.service';
 import { VehicleReceptionService } from '../../../core/services/vehicle-reception.service';
@@ -154,6 +154,11 @@ export class RepairOrderDetailComponent implements OnInit {
         next: (ro) => {
           this.repairOrder = ro;
           this.loading = false;
+          // Depuis « À traiter » > Facturer : la fenêtre de facturation s'ouvre directement.
+          if (this.route.snapshot.queryParamMap.get('facturer') && ro.status === 'COMPLETED'
+              && !ro.linkedInvoiceId && this.isOwner) {
+            this.showBillModal = true;
+          }
           this.inspectionService.getReport(garageId, id).pipe(
             catchError(() => of(null))
           ).subscribe(report => { this.inspectionReport = report; });
@@ -345,6 +350,53 @@ export class RepairOrderDetailComponent implements OnInit {
         this.toastService.success('Pièce attendue enregistrée.');
       },
       error: () => { this.savingAwaitedPart = false; this.toastService.error("Impossible d'enregistrer la pièce attendue."); }
+    });
+  }
+
+  // ── Facturer et encaisser ──
+  showBillModal = false;
+  readonly billMethods = [
+    { value: 'CB', label: 'Carte' },
+    { value: 'ESPECES', label: 'Espèces' },
+    { value: 'CHEQUE', label: 'Chèque' },
+    { value: 'VIREMENT', label: 'Virement' },
+  ];
+
+  openBillModal(): void { this.showBillModal = true; }
+  closeBillModal(): void { if (!this.creatingInvoice) this.showBillModal = false; }
+
+  /**
+   * OR terminé → facture émise → règlement du total, en un geste. Une étape refusée (mentions
+   * légales manquantes, par exemple) laisse sur la facture déjà créée, avec le message de l'API.
+   */
+  billAndCollect(paymentMethod: string | null): void {
+    if (!this.repairOrder) return;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.creatingInvoice = true;
+    let invoiceId: string | null = null;
+    this.invoiceService.createFromRepairOrder(garageId, this.repairOrder.id).pipe(
+      switchMap(draft => { invoiceId = draft.id; return this.invoiceService.issueInvoice(garageId, draft.id); }),
+      switchMap(issued => paymentMethod && issued.totalTtc > 0
+        ? this.invoiceService.applyDeposit(garageId, issued.id, issued.totalTtc, paymentMethod)
+        : of(issued))
+    ).subscribe({
+      next: (invoice) => {
+        this.showBillModal = false;
+        this.toastService.success(invoice.status === 'PAID'
+          ? `Facture ${invoice.invoiceNumber} émise et encaissée.`
+          : `Facture ${invoice.invoiceNumber} émise.`);
+        this.router.navigate(['/invoices', invoice.id]);
+      },
+      error: (err) => {
+        this.creatingInvoice = false;
+        this.showBillModal = false;
+        const message = err?.error?.message || err?.error?.error;
+        this.toastService.error(invoiceId
+          ? (message || 'La facture est créée mais n\'a pas pu être émise ou encaissée.')
+          : (message || 'Erreur lors de la création de la facture.'));
+        if (invoiceId) this.router.navigate(['/invoices', invoiceId]);
+      }
     });
   }
 
