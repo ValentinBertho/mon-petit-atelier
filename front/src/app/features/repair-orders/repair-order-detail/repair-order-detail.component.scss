@@ -761,3 +761,52 @@ details[open] .insp-collapsible-chevron {
 .ord-part-form { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
 .ord-part-form label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--ink-3); }
 .ord-part-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+// ── Facturer et encaisser ──
+.ord-draft-link {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 6px 0;
+  border: none;
+  background: none;
+  color: var(--ink-3);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.bill-amount {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0 0 6px;
+  span { font-size: 14px; font-weight: 500; color: var(--ink-3); }
+}
+
+.bill-hint {
+  font-size: 14px;
+  color: var(--ink-2);
+  margin: 0 0 16px;
+}
+
+.bill-methods {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.bill-method {
+  min-height: 56px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  &:hover:not(:disabled) { border-color: var(--primary); color: var(--primary-hover); }
+  &:disabled { opacity: 0.5; cursor: default; }
+}

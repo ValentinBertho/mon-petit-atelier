@@ -62,7 +62,7 @@ public class RepairOrderController {
     public ResponseEntity<Page<RepairOrderResponse>> listRepairOrders(@PathVariable UUID garageId,
                                                                       @RequestParam(defaultValue = "0") int page,
                                                                       @RequestParam(defaultValue = "20") int size) {
-        Page<RepairOrder> orders = repairOrderService.getRepairOrders(garageId, PageRequest.of(page, size));
+        Page<RepairOrder> orders = repairOrderService.getRepairOrders(garageId, PageRequest.of(page, size, org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "createdAt")));
         Page<RepairOrderResponse> responses = orders.map(this::mapToResponse);
         return ResponseEntity.ok(responses);
     }
@@ -94,6 +94,10 @@ public class RepairOrderController {
         }
         if (request.getVehicleId() != null) {
             order.setVehicle(vehicleService.getVehicleById(request.getVehicleId(), garageId));
+        }
+        // Accueil rapide : l'OR ouvert pour le RDV du jour lui est rattaché (vue journée, fiche RDV).
+        if (request.getAppointmentId() != null) {
+            order.setAppointment(appointmentService.getAppointmentById(request.getAppointmentId(), garageId));
         }
 
         if (request.getLines() != null) {

@@ -72,7 +72,7 @@ public class QuoteController {
     public ResponseEntity<Page<QuoteResponse>> listQuotes(@PathVariable UUID garageId,
                                                           @RequestParam(defaultValue = "0") int page,
                                                           @RequestParam(defaultValue = "20") int size) {
-        Page<Quote> quotes = quoteService.getQuotes(garageId, PageRequest.of(page, size));
+        Page<Quote> quotes = quoteService.getQuotes(garageId, PageRequest.of(page, size, org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "createdAt")));
         Page<QuoteResponse> responses = quotes.map(this::mapToResponse);
         return ResponseEntity.ok(responses);
     }

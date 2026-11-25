@@ -322,7 +322,7 @@
             </div>
             @if (invoice.depositAmount && invoice.depositAmount > 0) {
               <div class="ind-doc-totals-sub ind-doc-totals-deposit">
-                <span>Acompte versé</span>
+                <span>{{ invoice.status === 'PAID' ? 'Réglé' : 'Acompte versé' }}</span>
                 <span class="mono">−{{ formatAmount(invoice.depositAmount) }}</span>
               </div>
             }

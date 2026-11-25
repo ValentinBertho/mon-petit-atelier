@@ -692,6 +692,12 @@
     font-size: 0.8125rem;
     color: var(--ink-2);
   }
+
+  &__appt {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--success, #2D6A4F);
+  }
 }
 
 .quick-or-cta {
@@ -796,12 +802,34 @@
   &__title { font-size: 15px; font-weight: 700; margin: 0; color: var(--ink); }
   &__count { font-size: 12px; color: var(--ink-3); }
 
+  &__row {
+    display: flex;
+    align-items: center;
+    border-top: 1px solid var(--line);
+  }
+  &__action {
+    flex-shrink: 0;
+    margin-right: 14px;
+    padding: 7px 14px;
+    min-height: 36px;
+    border: 1.5px solid var(--primary);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--primary-hover);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    &:hover:not(:disabled) { background: var(--primary); color: #fff; }
+    &:disabled { opacity: 0.5; cursor: default; }
+  }
   &__item {
     display: flex;
     align-items: center;
+    flex: 1;
+    min-width: 0;
     gap: 12px;
     padding: 11px 18px;
-    border-top: 1px solid var(--line);
     color: var(--ink);
     text-decoration: none;
     &:hover { background: var(--paper); }
@@ -809,6 +837,7 @@
   }
   &__dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; background: var(--warning); }
   &__item--high &__dot { background: var(--danger); }
+  &__row.dash-attention__item--high .dash-attention__dot { background: var(--danger); }
   &__text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
   &__item-title { font-size: 14px; font-weight: 600; }
   &__detail { font-size: 12.5px; color: var(--ink-3); overflow-wrap: anywhere; }

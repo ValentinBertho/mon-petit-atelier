@@ -11,6 +11,7 @@ export interface DayOverviewAppointment {
   status: string;
   clientFullName: string;
   vehicleInfo: string;
+  vehicleId?: string;
   serviceName: string;
   mechanicFullName: string;
 }

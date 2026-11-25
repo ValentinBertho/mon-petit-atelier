@@ -76,7 +76,7 @@ public class InvoiceController {
     public ResponseEntity<Page<InvoiceResponse>> listInvoices(@PathVariable UUID garageId,
                                                               @RequestParam(defaultValue = "0") int page,
                                                               @RequestParam(defaultValue = "20") int size) {
-        Page<Invoice> invoices = invoiceService.getInvoices(garageId, PageRequest.of(page, size));
+        Page<Invoice> invoices = invoiceService.getInvoices(garageId, PageRequest.of(page, size, org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "createdAt")));
         Page<InvoiceResponse> responses = invoices.map(this::mapToResponse);
         return ResponseEntity.ok(responses);
     }

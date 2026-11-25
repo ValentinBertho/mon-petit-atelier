@@ -71,17 +71,19 @@
 
     <!-- Modal signature -->
     <app-modal [isOpen]="showSignatureModal" title="Accepter et signer le devis" (close)="closeSignatureModal()" [size]="'md'">
-      <p class="cp-signature-instructions">Signez ci-dessous pour confirmer votre accord sur ce devis.</p>
-      <canvas #signatureCanvas class="cp-signature-canvas"
-        (pointerdown)="startDrawing($event)"
-        (pointermove)="draw($event)"
-        (pointerup)="stopDrawing()"
-        (pointerleave)="stopDrawing()">
-      </canvas>
-      <div modal-footer>
-        <button class="btn btn-ghost" (click)="clearSignature()">Effacer</button>
-        <button class="btn btn-ghost" (click)="acceptWithoutSignature()">Accepter sans signer</button>
-        <button class="btn btn-success" (click)="confirmAcceptWithSignature()">Confirmer</button>
+      <p class="cp-signature-instructions">Signez ci-dessous avec le doigt pour confirmer votre accord.</p>
+      <div class="cp-signature-zone">
+        <canvas #signatureCanvas class="cp-signature-canvas"
+          (pointerdown)="startDrawing($event)"
+          (pointermove)="draw($event)"
+          (pointerup)="stopDrawing()"
+          (pointerleave)="stopDrawing()">
+        </canvas>
+        <button type="button" class="cp-signature-clear" (click)="clearSignature()">Effacer</button>
+      </div>
+      <div modal-footer class="cp-signature-actions">
+        <button class="btn btn-success cp-signature-confirm" (click)="confirmAcceptWithSignature()">Signer et accepter le devis</button>
+        <button type="button" class="cp-signature-skip" (click)="acceptWithoutSignature()">Accepter sans signer</button>
       </div>
     </app-modal>
 

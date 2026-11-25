@@ -1,3 +1,4 @@
+import { CatalogPickerComponent } from '../../../shared/components/catalog-picker/catalog-picker.component';
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, FormArray, Validators, FormsModule } from '@angular/forms';
@@ -17,7 +18,7 @@ import { SearchableSelectComponent, SelectOption } from '../../../shared/compone
 @Component({
   selector: 'app-invoice-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterLink, SearchableSelectComponent],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterLink, SearchableSelectComponent, CatalogPickerComponent],
   templateUrl: './invoice-form.component.html',
   styleUrl: './invoice-form.component.scss'
 })
@@ -38,7 +39,6 @@ export class InvoiceFormComponent implements OnInit, OnDestroy {
   catalogItems: WorkshopCatalogItem[] = [];
   templates: RepairOrderTemplate[] = [];
   selectedTemplateId = '';
-  selectedCatalogItemId = '';
   tvaOptions: number[] = [20, 10, 5.5, 0];
   defaultTvaRate = 20;
   saving = false;
@@ -161,13 +161,6 @@ export class InvoiceFormComponent implements OnInit, OnDestroy {
       tvaRate: [item.tvaRate ?? this.defaultTvaRate, Validators.required],
       lineType: [item.lineType || 'PART', Validators.required]
     }));
-  }
-
-  addSelectedCatalog(): void {
-    const item = this.catalogItems.find(x => x.id === this.selectedCatalogItemId);
-    if (!item) return;
-    this.addFromCatalog(item);
-    this.selectedCatalogItemId = '';
   }
 
   applyTemplate(): void {

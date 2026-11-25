@@ -154,19 +154,9 @@
       </div>
 
       <!-- Catalogue rapide -->
-      <div class="catalog-row" *ngIf="catalogItems.length > 0">
-        <div class="catalog-row-inner">
-          <select class="form-control catalog-select" [(ngModel)]="selectedCatalogItemId" [ngModelOptions]="{standalone: true}">
-            <option value="">Choisir dans le catalogue…</option>
-            <option *ngFor="let item of catalogItems; trackBy: trackById" [value]="item.id">
-              {{ item.name }} · {{ item.defaultPriceHt | number:'1.2-2' }} € HT
-            </option>
-          </select>
-          <button type="button" class="btn btn-secondary catalog-add-btn" (click)="addSelectedCatalog()" [disabled]="!selectedCatalogItemId">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          </button>
-        </div>
-      </div>
+      @if (catalogItems.length > 0) {
+        <app-catalog-picker [items]="catalogItems" (picked)="addFromCatalog($event)" />
+      }
 
       <!-- Liste des lignes — table desktop / cards mobile -->
       <div formArrayName="lines">

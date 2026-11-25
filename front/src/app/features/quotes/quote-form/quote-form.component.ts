@@ -1,3 +1,4 @@
+import { CatalogPickerComponent } from '../../../shared/components/catalog-picker/catalog-picker.component';
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, FormArray, Validators, FormsModule } from '@angular/forms';
@@ -21,7 +22,7 @@ import { BIKE_TYPES, bikeIdentificationValidator, newVehiclePayload, vehicleIden
 @Component({
   selector: 'app-quote-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterLink, SearchableSelectComponent, CarSideComponent],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterLink, SearchableSelectComponent, CatalogPickerComponent, CarSideComponent],
   templateUrl: './quote-form.component.html',
   styleUrl: './quote-form.component.scss'
 })
@@ -63,7 +64,6 @@ export class QuoteFormComponent implements OnInit, OnDestroy {
     { value: 'LABOR', label: 'M.O.' },
     { value: 'OTHER', label: 'Autre' },
   ];
-  selectedCatalogItemId = "";
   hasDraft = false;
   private readonly DRAFT_KEY = 'draft_quote';
   private destroy$ = new Subject<void>();
@@ -209,14 +209,14 @@ export class QuoteFormComponent implements OnInit, OnDestroy {
       next: (vehicles) => {
         this.vehicles = vehicles;
         this.vehicleMode = vehicles.length > 0 ? 'existing' : 'none';
-        this.form.patchValue({ vehicleId: '' });
+        // Un seul véhicule : c'est forcément celui-là.
+        this.form.patchValue({ vehicleId: vehicles.length === 1 ? vehicles[0].id : '' });
       }
     });
   }
 
   addLine(): void { this.lines.push(this.fb.group({ description: ['', Validators.required], quantity: [1, [Validators.required, Validators.min(1)]], unitPriceHt: [0, [Validators.required, Validators.min(0)]], tvaRate: [this.defaultTvaRate, Validators.required], lineType: ['PART', Validators.required] })); }
   addFromCatalog(item: WorkshopCatalogItem): void { this.lines.push(this.fb.group({ description: [item.name, Validators.required], quantity: [1, [Validators.required, Validators.min(1)]], unitPriceHt: [item.defaultPriceHt, [Validators.required, Validators.min(0)]], tvaRate: [item.tvaRate ?? this.defaultTvaRate, Validators.required], lineType: [item.lineType || 'PART', Validators.required] })); }
-  addSelectedCatalog(): void { const item = this.catalogItems.find(x => x.id === this.selectedCatalogItemId); if (!item) return; this.addFromCatalog(item); this.selectedCatalogItemId = ""; }
 
   applyTemplate(): void {
     const tpl = this.templates.find(t => t.id === this.selectedTemplateId);
@@ -276,6 +276,6 @@ export class QuoteFormComponent implements OnInit, OnDestroy {
     const obs = this.isEditMode && this.quoteId
       ? this.quoteService.updateQuote(garageId, this.quoteId, this.form.value)
       : this.quoteService.createQuote(garageId, this.form.value);
-    obs.subscribe({ next: (quote) => { localStorage.removeItem(this.DRAFT_KEY); this.toastService.success(this.isEditMode ? 'Devis mis à jour.' : 'Devis créé avec succès.'); this.router.navigate([this.isEditMode ? '/quotes/' + quote.id : '/quotes']); }, error: (err) => { this.saving = false; this.error = err.error?.message || 'Une erreur est survenue.'; this.toastService.error(err.error?.message || 'Une erreur est survenue.'); } });
+    obs.subscribe({ next: (quote) => { localStorage.removeItem(this.DRAFT_KEY); this.toastService.success(this.isEditMode ? 'Devis mis à jour.' : 'Devis créé avec succès.'); this.router.navigate(['/quotes', quote.id]); }, error: (err) => { this.saving = false; this.error = err.error?.message || 'Une erreur est survenue.'; this.toastService.error(err.error?.message || 'Une erreur est survenue.'); } });
   }
 }
