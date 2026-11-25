@@ -15,6 +15,7 @@ export const routes: Routes = [
   { path: 'login', loadComponent: () => import('./features/auth/login/login.component').then(m => m.LoginComponent) },
   { path: 'desinscription', loadComponent: () => import('./public/unsubscribe/unsubscribe.component').then(m => m.UnsubscribeComponent) },
   { path: 'magic-link', loadComponent: () => import('./features/auth/magic-link-handler/magic-link-handler.component').then(m => m.MagicLinkHandlerComponent) },
+  { path: 'acces-client', loadComponent: () => import('./features/auth/magic-link-handler/magic-link-handler.component').then(m => m.MagicLinkHandlerComponent), data: { request: true } },
   { path: 'register', loadComponent: () => import('./features/auth/register/register.component').then(m => m.RegisterComponent) },
   { path: 'register-mechanic', loadComponent: () => import('./features/auth/register-mechanic/register-mechanic.component').then(m => m.RegisterMechanicComponent) },
   {

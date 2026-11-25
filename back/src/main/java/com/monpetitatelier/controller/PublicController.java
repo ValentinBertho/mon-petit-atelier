@@ -422,6 +422,32 @@ public class PublicController {
     }
 
     /**
+     * « Recevoir un lien d'accès » : un client qui a perdu ou déjà utilisé son lien en redemande
+     * un par e-mail. Toujours 204, connue ou pas : la réponse ne dit pas si l'adresse est cliente.
+     */
+    @PostMapping("/client-access")
+    @Transactional
+    public ResponseEntity<Void> requestClientAccess(@RequestBody java.util.Map<String, String> body) {
+        String email = body != null && body.get("email") != null ? body.get("email").trim() : "";
+        if (email.isEmpty() || email.length() > 254 || !email.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
+            throw new com.monpetitatelier.exception.BadRequestException("Adresse e-mail invalide.");
+        }
+        clientRepository.findByEmailIgnoreCase(email).stream()
+                .filter(c -> c.getEmail() != null)
+                .findFirst()
+                .ifPresent(client -> {
+                    String link = magicLinkService.createPortalAccessLink(client);
+                    if (link == null) return;
+                    try {
+                        emailService.sendPortalAccessEmail(client.getEmail(), client.getFirstName(), link);
+                    } catch (Exception e) {
+                        log.warn("[ACCES-CLIENT] Envoi du lien en échec pour {}", LogMask.email(client.getEmail()));
+                    }
+                });
+        return ResponseEntity.noContent().build();
+    }
+
+    /**
      * Désinscription des e-mails automatiques. En POST : un GET serait déclenché par les antivirus et
      * les aperçus de messagerie qui visitent les liens, et désinscrirait le client à son insu. Le lien
      * de l'e-mail ouvre la page {@code /desinscription} du front, qui appelle cette route sur confirmation.
@@ -499,7 +525,7 @@ public class PublicController {
                 .email(reservation.getEmail())
                 .phone(reservation.getPhone())
                 .build();
-        return clientService.createClient(garage.getId(), newClient).client();
+        return clientService.createClient(garage.getId(), newClient, false).client();
     }
 
     private void handleClientAuthentication(Client client, Appointment appointment, Garage garage) {
@@ -517,7 +543,7 @@ public class PublicController {
             if (consentUpdated) clientRepository.save(client);
             // Send confirmation to existing client
             try {
-                emailService.sendBookingEmail(appointment);
+                emailService.sendBookingEmail(appointment, magicLinkService.createAppointmentAccessLink(appointment));
             } catch (Exception e) { log.warn("[PUBLIC] Action non-bloquante (notification/email) en échec: {}", e.getMessage()); }
             sendSmsConfirmationIfEnabled(client, appointment, garage);
             return;
@@ -529,7 +555,7 @@ public class PublicController {
             clientRepository.save(client);
             // Email de confirmation manquant dans ce cas — ajouté
             try {
-                emailService.sendBookingEmail(appointment);
+                emailService.sendBookingEmail(appointment, magicLinkService.createAppointmentAccessLink(appointment));
             } catch (Exception ex) {
                 log.warn("Failed to send confirmation email for {}", LogMask.email(client.getEmail()), ex);
             }
@@ -552,14 +578,11 @@ public class PublicController {
         client.setUser(savedUser);
         clientRepository.save(client);
 
-        try {
-            authService.sendFirstConnectionEmail(savedUser);
-        } catch (Exception ex) {
-            log.warn("Failed to send first-connection email for user {}", LogMask.email(savedUser.getEmail()), ex);
-        }
+        // Pas d'e-mail de bienvenue séparé : l'e-mail de réservation porte un lien qui ouvre l'espace
+        // client sans mot de passe. Un nouveau client recevait trois e-mails en trente secondes.
 
         try {
-            emailService.sendBookingEmail(appointment);
+            emailService.sendBookingEmail(appointment, magicLinkService.createAppointmentAccessLink(appointment));
         } catch (Exception ex) {
             log.warn("Failed to send appointment confirmation email for {}", LogMask.email(client.getEmail()), ex);
         }

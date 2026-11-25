@@ -26,6 +26,12 @@ export class StepSlotComponent implements OnInit {
   nearestSlots: NearestSlot[] = [];
   nearestLoading = false;
 
+  /** Premiers créneaux libres, montrés d'emblée : un client pressé n'a pas à chercher une date. */
+  firstSlots: NearestSlot[] = [];
+  firstLoading = false;
+  /** Bandeau des 14 prochains jours (le sélecteur de date reste là pour aller plus loin). */
+  days: { date: string; weekday: string; day: string; month: string }[] = [];
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,
@@ -46,10 +52,68 @@ export class StepSlotComponent implements OnInit {
       return;
     }
 
+    this.days = this.buildDays(14);
+
     if (this.bookingState.state.selectedDate) {
       this.selectedDate = this.bookingState.state.selectedDate;
       this.loadSlots();
     }
+    this.loadFirstSlots();
+  }
+
+  private buildDays(count: number): { date: string; weekday: string; day: string; month: string }[] {
+    const result = [];
+    const d = new Date();
+    for (let i = 0; i < count; i++) {
+      result.push({
+        date: this.toIsoDate(d),
+        weekday: i === 0 ? 'Auj.' : i === 1 ? 'Dem.' : d.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', ''),
+        day: String(d.getDate()),
+        month: d.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '')
+      });
+      d.setDate(d.getDate() + 1);
+    }
+    return result;
+  }
+
+  private toIsoDate(d: Date): string {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  /** L'API cherche après la date demandée : on lui donne hier pour partir d'aujourd'hui. */
+  private loadFirstSlots(): void {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    this.firstLoading = true;
+    this.appointmentService.getNearestPublicSlots(
+      this.slug, this.toIsoDate(yesterday), this.bookingState.state.serviceId, 6
+    ).subscribe({
+      next: (nearest) => {
+        this.firstSlots = nearest.filter(n => !this.isSlotInPast(n.startTime, n.date?.substring(0, 10)));
+        this.firstLoading = false;
+        if (!this.selectedDate && this.firstSlots.length > 0) {
+          this.selectedDate = this.firstSlots[0].date.substring(0, 10);
+          this.loadSlots();
+        }
+      },
+      error: () => { this.firstLoading = false; }
+    });
+  }
+
+  selectDay(date: string): void {
+    if (date === this.selectedDate) return;
+    this.selectedDate = date;
+    this.onDateChange();
+  }
+
+  isFirstSelected(n: NearestSlot): boolean {
+    return this.selectedDate === n.date?.substring(0, 10) && this.selectedSlot?.startTime === n.startTime;
+  }
+
+  pickFirstSlot(n: NearestSlot): void {
+    this.selectedDate = n.date.substring(0, 10);
+    this.selectedSlot = { startTime: n.startTime, endTime: n.endTime, available: true };
+    this.loadSlots();
   }
 
   onDateChange(): void {

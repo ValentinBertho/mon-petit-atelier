@@ -154,6 +154,10 @@ export class ClientPortalService {
     return this.http.post<any>(`${this.apiUrl}/appointments/${appointmentId}/cancel`, { reason });
   }
 
+  rescheduleAppointment(appointmentId: string, startTime: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/appointments/${appointmentId}/reschedule`, { startTime });
+  }
+
   getMyReceptions(): Observable<any[]> {
     return this.http.get<any[]>(`${this.apiUrl}/vehicle-receptions`);
   }

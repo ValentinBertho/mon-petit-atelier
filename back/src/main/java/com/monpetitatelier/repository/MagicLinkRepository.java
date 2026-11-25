@@ -14,4 +14,5 @@ public interface MagicLinkRepository extends JpaRepository<MagicLink, UUID> {
     Optional<MagicLink> findByToken(String token);
     List<MagicLink> findByLinkTypeAndTargetId(MagicLinkType linkType, UUID targetId);
     List<MagicLink> findByTargetId(UUID targetId);
+    boolean existsByClientIdAndLinkTypeAndCreatedAtAfter(UUID clientId, MagicLinkType linkType, java.time.LocalDateTime after);
 }

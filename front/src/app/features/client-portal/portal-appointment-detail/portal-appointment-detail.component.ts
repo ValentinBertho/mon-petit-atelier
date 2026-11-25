@@ -1,8 +1,11 @@
-import { Component, OnInit, HostListener } from '@angular/core';
+import { Component, OnInit, HostListener, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ClientPortalService } from '../../../core/services/client-portal.service';
+import { AppointmentService } from '../../../core/services/appointment.service';
+import { ToastService } from '../../../shared/components/toast/toast.service';
+import { TimeSlot } from '../../../core/models/appointment.model';
 
 interface WorkflowStep {
   label: string;
@@ -35,6 +38,19 @@ export class PortalAppointmentDetailComponent implements OnInit {
   suggestedSlots: string[] = [];
   bookingUrl: string | null = null;
 
+  // Déplacer le RDV
+  showMoveModal = false;
+  moveDays: { date: string; weekday: string; day: string; month: string }[] = [];
+  moveDate = '';
+  moveSlots: TimeSlot[] = [];
+  moveSlotsLoading = false;
+  moveSelected: string | null = null;
+  moving = false;
+  moveError = '';
+
+  private appointmentService = inject(AppointmentService);
+  private toast = inject(ToastService);
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,
@@ -44,6 +60,7 @@ export class PortalAppointmentDetailComponent implements OnInit {
   @HostListener('document:keydown.escape')
   onEscape(): void {
     if (this.showCancelModal) this.closeCancelModal();
+    if (this.showMoveModal) this.closeMoveModal();
   }
 
   ngOnInit(): void {
@@ -199,5 +216,87 @@ export class PortalAppointmentDetailComponent implements OnInit {
         this.cancelError = err?.error?.error || 'Une erreur est survenue lors de l\'annulation.';
       }
     });
+  }
+
+  canMove(): boolean {
+    return this.canCancel() && ['PENDING', 'CONFIRMED'].includes(this.appointment.status)
+      && !!this.appointment.serviceId && !!this.appointment.garageSlug;
+  }
+
+  openMoveModal(): void {
+    this.showMoveModal = true;
+    this.moveError = '';
+    this.moveSelected = null;
+    this.moveDays = this.buildDays(21);
+    this.selectMoveDay(this.moveDays[0].date);
+  }
+
+  closeMoveModal(): void {
+    this.showMoveModal = false;
+  }
+
+  selectMoveDay(date: string): void {
+    this.moveDate = date;
+    this.moveSelected = null;
+    this.moveSlots = [];
+    this.moveSlotsLoading = true;
+    this.appointmentService.getPublicSlots(this.appointment.garageSlug, date, this.appointment.serviceId).subscribe({
+      next: (slots) => {
+        const now = new Date();
+        const current = this.appointment.startTime?.substring(0, 16);
+        this.moveSlots = slots.filter(s => s.available !== false
+          && new Date(s.startTime) > now
+          && s.startTime.substring(0, 16) !== current);
+        this.moveSlotsLoading = false;
+      },
+      error: () => {
+        this.moveSlotsLoading = false;
+        this.moveError = 'Impossible de charger les créneaux. Réessayez dans un instant.';
+      }
+    });
+  }
+
+  slotTime(startTime: string): string {
+    return startTime.substring(11, 16).replace(':', 'h');
+  }
+
+  confirmMove(): void {
+    if (!this.moveSelected || !this.appointment) return;
+    this.moving = true;
+    this.moveError = '';
+    this.portalService.rescheduleAppointment(this.appointment.id, this.moveSelected).subscribe({
+      next: (res) => {
+        this.moving = false;
+        this.showMoveModal = false;
+        this.appointment.startTime = res.startTime;
+        this.appointment.endTime = res.endTime;
+        this.appointment.status = res.status;
+        this.toast.success(res.status === 'CONFIRMED'
+          ? 'Rendez-vous déplacé. Un e-mail de confirmation vous a été envoyé.'
+          : 'Rendez-vous déplacé. L\'atelier doit confirmer le nouveau créneau.');
+      },
+      error: (err) => {
+        this.moving = false;
+        this.moveError = err?.error?.error || 'Le rendez-vous n\'a pas pu être déplacé.';
+        this.toast.error(this.moveError);
+        if (err?.status === 409) this.selectMoveDay(this.moveDate);
+      }
+    });
+  }
+
+  private buildDays(count: number): { date: string; weekday: string; day: string; month: string }[] {
+    const result = [];
+    const d = new Date();
+    for (let i = 0; i < count; i++) {
+      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      result.push({
+        date: iso,
+        weekday: i === 0 ? 'Auj.' : i === 1 ? 'Dem.' : d.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', ''),
+        day: String(d.getDate()),
+        month: d.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '')
+      });
+      d.setDate(d.getDate() + 1);
+    }
+    return result;
   }
 }
