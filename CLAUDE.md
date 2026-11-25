@@ -292,6 +292,36 @@ mon-petit-atelier/
   - À SAVOIR : l'interrupteur « E-mail de confirmation » des automatisations n'est lu nulle part
     (antérieur, inchangé)
 
+- **Audit ergonomie du 25/11, lot 1 : argent et envois (v0.93.0 / frontend 1.93.0)** :
+  - CONTEXTE : audit ergonomie et prise de RDV demandé par Anne le 25/11 (rapport Claude Doc), quatre
+    lots validés, une PR par lot. Lot 1 = ce qui fait perdre de l'argent ou laisse croire à un envoi
+  - FIX : **une demi-heure de main d'œuvre était facturée 0 €.** `quantity` était un entier sur
+    `quote_lines`, `repair_order_lines`, `invoice_lines` et `repair_order_template_lines` : 0,5 h
+    enregistré 0. Migration 076 : `NUMERIC(10,2)`. Entités, DTO et `MoneyMath.lineHt` en
+    `BigDecimal`, deux décimales au plus (`@Digits`, 400 au-delà ; `@Valid` ajouté sur les lignes
+    des devis et des OR, qui n'étaient pas validées). PDF « 0,5 », Factur-X `BilledQuantity` 0.5.
+    Front : `min 0.01`, pas de 0,01, affichage `number:'1.0-2'`
+  - FIX : **« Envoyer » dans la liste des devis n'envoyait rien** : il passait le devis en `SENT`
+    sans e-mail. Il appelle maintenant `POST /quotes/{id}/send-email`, comme la fiche
+  - FIX : **« Marquer payée » était refusé** (liste et fiche facture) : le contrôleur passait la
+    facture en `PAID` avant d'enregistrer le règlement, que `applyDeposit` refusait alors (« Un
+    règlement ne peut être enregistré que sur une facture émise… »). `PATCH status=PAID` passe
+    désormais directement par `settleInvoice`, qui contrôle la transition
+  - LISTE DES FACTURES : « Marquer payée » demande le mode et la date d'encaissement (avant :
+    aucun mode, donc absent du récap caisse par mode)
+  - FORMULAIRE OR : bouton « Créer l'ordre de réparation » de la colonne de droite écrasé à 21 px
+    (`flex: 1` dans une colonne) ; récap de droite HT et TVA sans la main d'œuvre (HT 0, TTC 27) ;
+    taux horaire 45 € codé en dur, remplacé par l'article « Main d'œuvre » du catalogue (taux et
+    TVA), sinon `defaultLaborRateFor` (60 € auto, 45 € vélo). Sous-totaux du tableau renommés
+    « Pièces HT / TTC »
+  - COMPTEURS : l'en-tête des listes devis, factures et OR compte comme l'onglet « Tous » (annulés
+    exclus) quand la liste tient sur une page. Agenda : « OR actifs » compte aussi les brouillons,
+    comme la vue journée
+  - TESTS : `MoneyMathLineTest` (2). 498 → 500 tests backend, 43 front. Vérifié sur PostgreSQL 16 :
+    migration sur base peuplée, OR 0,5 h → 30 € HT, 0,555 refusé en 400, devis 1,5 h (PDF « 1,5 »),
+    facture 0,5 h émise (Factur-X 0.5) puis soldée en espèces à la date saisie, envoi du devis depuis
+    la liste reçu par le faux Resend. Aucune dépendance ajoutée
+
 - **Doc interne en MkDocs, lue en local (v0.92.1 / frontend 1.92.1)** :
   - CONTEXTE : demande d'Anne du 23/11, une doc technique et de pilotage pour elle seule, distincte
     des guides publics (`front/public-docs/`)

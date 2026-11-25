@@ -34,6 +34,6 @@ public class CreditNoteRequest {
         /** ID of the original invoice line to credit */
         private UUID originalLineId;
         /** Quantity to credit (defaults to original quantity if null) */
-        private Integer quantity;
+        private BigDecimal quantity;
     }
 }

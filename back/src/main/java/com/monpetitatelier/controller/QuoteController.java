@@ -115,8 +115,8 @@ public class QuoteController {
                         BigDecimal resolvedTvaRate = lineReq.getTvaRate() != null
                                 ? lineReq.getTvaRate()
                                 : garageManagementService.getGarageById(garageId).getDefaultTvaRate();
-                        BigDecimal totalHt = lineReq.getUnitPriceHt()
-                                .multiply(BigDecimal.valueOf(lineReq.getQuantity()));
+                        BigDecimal totalHt = com.monpetitatelier.util.MoneyMath.lineHt(
+                                lineReq.getUnitPriceHt(), lineReq.getQuantity());
                         BigDecimal tvaAmount = totalHt.multiply(resolvedTvaRate)
                                 .divide(BigDecimal.valueOf(100));
                         BigDecimal totalTtc = totalHt.add(tvaAmount);
@@ -156,8 +156,8 @@ public class QuoteController {
                         BigDecimal resolvedTvaRate = lineReq.getTvaRate() != null
                                 ? lineReq.getTvaRate()
                                 : garageManagementService.getGarageById(garageId).getDefaultTvaRate();
-                        BigDecimal totalHt = lineReq.getUnitPriceHt()
-                                .multiply(BigDecimal.valueOf(lineReq.getQuantity()));
+                        BigDecimal totalHt = com.monpetitatelier.util.MoneyMath.lineHt(
+                                lineReq.getUnitPriceHt(), lineReq.getQuantity());
                         BigDecimal tvaAmount = totalHt.multiply(resolvedTvaRate)
                                 .divide(BigDecimal.valueOf(100));
                         BigDecimal totalTtc = totalHt.add(tvaAmount);

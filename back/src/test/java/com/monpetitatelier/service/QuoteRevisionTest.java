@@ -49,7 +49,7 @@ class QuoteRevisionTest {
         original = Quote.builder().quoteNumber("DEV-20261101-0001").status(QuoteStatus.SENT)
                 .garage(garage).lines(new ArrayList<>()).build();
         original.setId(UUID.randomUUID());
-        original.getLines().add(QuoteLine.builder().quote(original).description("Disques avant").quantity(2)
+        original.getLines().add(QuoteLine.builder().quote(original).description("Disques avant").quantity(java.math.BigDecimal.valueOf(2))
                 .unitPriceHt(new BigDecimal("50.00")).tvaRate(new BigDecimal("20.00"))
                 .totalHt(new BigDecimal("100.00")).totalTtc(new BigDecimal("120.00")).lineType("PART").build());
         when(quoteRepository.findByIdAndGarageId(original.getId(), garageId)).thenReturn(Optional.of(original));

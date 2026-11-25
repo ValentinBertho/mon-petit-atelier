@@ -14,6 +14,7 @@ import { RepairOrderTemplateService, RepairOrderTemplate } from '../../../core/s
 import { Client } from '../../../core/models/client.model';
 import { Vehicle } from '../../../core/models/vehicle.model';
 import { WorkshopCatalogItem } from '../../../core/models/garage.model';
+import { defaultLaborRateFor } from '../../../core/models/service-presets';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { SearchableSelectComponent, SelectOption } from '../../../shared/components/searchable-select/searchable-select.component';
 import { CarSideComponent } from '../../../shared/illustrations/car-side.component';
@@ -35,6 +36,7 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
   private authService = inject(AuthService);
   /** Atelier vélo : le nouveau véhicule est un vélo (type, marque, n° de série), sans plaque. */
   readonly isBike = this.authService.isBikeWorkshop();
+  readonly fallbackLaborRate = defaultLaborRateFor(this.authService.getCurrentUser()?.garageType);
   readonly bikeTypes = BIKE_TYPES;
   readonly vehicleIdentifier = vehicleIdentifier;
 
@@ -98,7 +100,7 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.repairOrderId = this.route.snapshot.paramMap.get('id');
     this.isEditMode = !!this.repairOrderId;
-    this.form = this.fb.group({ clientId: [''], vehicleId: [''], appointmentId: [null], description: [''], notes: [''], laborHours: [0], hourlyRate: [45], mechanicId: [''], mileageAtEntry: [null], nextMotDate: [null], nextServiceDate: [null], lines: this.fb.array([]) });
+    this.form = this.fb.group({ clientId: [''], vehicleId: [''], appointmentId: [null], description: [''], notes: [''], laborHours: [0], hourlyRate: [this.fallbackLaborRate], mechanicId: [''], mileageAtEntry: [null], nextMotDate: [null], nextServiceDate: [null], lines: this.fb.array([]) });
 
     this.newClientForm = this.fb.group({
       firstName: ['', [Validators.required, Validators.minLength(2)]],
@@ -135,7 +137,7 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
     });
 
     this.garageService.getGarage(garageId).pipe(takeUntil(this.destroy$)).subscribe({ next: (garage) => { this.defaultTvaRate = garage.defaultTvaRate ?? 20; this.tvaOptions = garage.allowedTvaRates?.length ? garage.allowedTvaRates : this.tvaOptions; } });
-    this.garageService.getCatalogItems(garageId).pipe(takeUntil(this.destroy$)).subscribe({ next: (items) => this.catalogItems = items });
+    this.garageService.getCatalogItems(garageId).pipe(takeUntil(this.destroy$)).subscribe({ next: (items) => { this.catalogItems = items; this.applyCatalogLaborRate(); } });
     this.templateService.getTemplates(garageId).pipe(takeUntil(this.destroy$)).subscribe({ next: (t) => this.templates = t });
 
     this.clientService.getClients(garageId, 0, 1000).pipe(takeUntil(this.destroy$)).subscribe({ next: (data) => {
@@ -187,21 +189,21 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
   clearDraft(): void {
     localStorage.removeItem(this.DRAFT_KEY);
     this.hasDraft = false;
-    this.form.reset({ description: '', notes: '', laborHours: 0, hourlyRate: 45, mechanicId: '', mileageAtEntry: null, nextMotDate: null, nextServiceDate: null });
+    this.form.reset({ description: '', notes: '', laborHours: 0, hourlyRate: this.fallbackLaborRate, mechanicId: '', mileageAtEntry: null, nextMotDate: null, nextServiceDate: null });
     while (this.lines.length) this.lines.removeAt(0);
   }
 
   private loadRepairOrderData(garageId: string, repairOrderId: string): void {
     this.repairOrderService.getRepairOrder(garageId, repairOrderId).pipe(takeUntil(this.destroy$)).subscribe({
       next: (ro) => {
-        let laborHours = ro.laborHours || 0; let hourlyRate = ro.hourlyRate || 45; const nonLaborLines = [] as any[];
-        ro.lines?.forEach((line) => { if (line.lineType === 'LABOR') { laborHours = line.quantity || 0; hourlyRate = line.unitPrice || 45; this.laborTvaRate = line.tvaRate ?? this.defaultTvaRate; } else nonLaborLines.push(line); });
+        let laborHours = ro.laborHours || 0; let hourlyRate = ro.hourlyRate || this.fallbackLaborRate; const nonLaborLines = [] as any[];
+        ro.lines?.forEach((line) => { if (line.lineType === 'LABOR') { laborHours = line.quantity || 0; hourlyRate = line.unitPrice || this.fallbackLaborRate; this.laborTvaRate = line.tvaRate ?? this.defaultTvaRate; } else nonLaborLines.push(line); });
         this.form.patchValue({ clientId: ro.clientId, vehicleId: ro.vehicleId || '', description: ro.description || '', notes: ro.notes || '', laborHours, hourlyRate, mechanicId: ro.mechanicId || '', mileageAtEntry: ro.mileageAtEntry || null, nextMotDate: ro.nextMotDate || null, nextServiceDate: ro.nextServiceDate || null });
         if (ro.clientId) {
           this.clientMode = 'existing';
           this.vehicleService.getByClient(garageId, ro.clientId).pipe(takeUntil(this.destroy$)).subscribe({ next: (vehicles) => { this.vehicles = vehicles; if (ro.vehicleId) this.vehicleMode = 'existing'; } });
         }
-        nonLaborLines.forEach(line => this.lines.push(this.fb.group({ description: [line.description || '', Validators.required], quantity: [line.quantity || 1, [Validators.required, Validators.min(1)]], unitPrice: [line.unitPrice || 0, [Validators.required, Validators.min(0)]], tvaRate: [line.tvaRate ?? this.defaultTvaRate, Validators.required], lineType: [line.lineType || 'PART', Validators.required] })));
+        nonLaborLines.forEach(line => this.lines.push(this.fb.group({ description: [line.description || '', Validators.required], quantity: [line.quantity || 1, [Validators.required, Validators.min(0.01)]], unitPrice: [line.unitPrice || 0, [Validators.required, Validators.min(0)]], tvaRate: [line.tvaRate ?? this.defaultTvaRate, Validators.required], lineType: [line.lineType || 'PART', Validators.required] })));
       },
       error: () => this.error = 'Erreur lors du chargement de l\'ordre de réparation'
     });
@@ -259,8 +261,8 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
     }
   }
 
-  addLine(): void { this.lines.push(this.fb.group({ description: ['', Validators.required], quantity: [1, [Validators.required, Validators.min(1)]], unitPrice: [0, [Validators.required, Validators.min(0)]], tvaRate: [this.defaultTvaRate, Validators.required], lineType: ['PART', Validators.required] })); }
-  addFromCatalog(item: WorkshopCatalogItem): void { this.lines.push(this.fb.group({ description: [item.name, Validators.required], quantity: [1, [Validators.required, Validators.min(1)]], unitPrice: [item.defaultPriceHt, [Validators.required, Validators.min(0)]], tvaRate: [item.tvaRate ?? this.defaultTvaRate, Validators.required], lineType: [item.lineType || 'PART', Validators.required] })); }
+  addLine(): void { this.lines.push(this.fb.group({ description: ['', Validators.required], quantity: [1, [Validators.required, Validators.min(0.01)]], unitPrice: [0, [Validators.required, Validators.min(0)]], tvaRate: [this.defaultTvaRate, Validators.required], lineType: ['PART', Validators.required] })); }
+  addFromCatalog(item: WorkshopCatalogItem): void { this.lines.push(this.fb.group({ description: [item.name, Validators.required], quantity: [1, [Validators.required, Validators.min(0.01)]], unitPrice: [item.defaultPriceHt, [Validators.required, Validators.min(0)]], tvaRate: [item.tvaRate ?? this.defaultTvaRate, Validators.required], lineType: [item.lineType || 'PART', Validators.required] })); }
   removeLine(index: number): void { this.lines.removeAt(index); }
 
   applyTemplate(): void {
@@ -269,7 +271,7 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
     tpl.lines.forEach(l => {
       this.lines.push(this.fb.group({
         description: [l.description, Validators.required],
-        quantity: [l.quantity, [Validators.required, Validators.min(1)]],
+        quantity: [l.quantity, [Validators.required, Validators.min(0.01)]],
         unitPrice: [l.unitPrice, [Validators.required, Validators.min(0)]],
         tvaRate: [l.tvaRate ?? this.defaultTvaRate, Validators.required],
         lineType: [l.lineType || 'PART', Validators.required]
@@ -280,6 +282,19 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
   }
   getLineHt(index: number): number { const l = this.lines.at(index); return (l.get('quantity')?.value || 0) * (l.get('unitPrice')?.value || 0); }
   getLineTtc(index: number): number { const ht = this.getLineHt(index); const rate = this.lines.at(index).get('tvaRate')?.value || 0; return ht * (1 + rate / 100); }
+  /** Taux horaire de l'article « Main d'œuvre » du catalogue, sinon taux indicatif selon le type d'atelier. */
+  private applyCatalogLaborRate(): void {
+    if (this.isEditMode) return;
+    const rateControl = this.form.get('hourlyRate');
+    if (!rateControl || rateControl.dirty || rateControl.value !== this.fallbackLaborRate) return;
+    const labor = this.catalogItems.find(item => item.lineType === 'LABOR' && item.defaultPriceHt != null);
+    if (!labor) return;
+    rateControl.setValue(labor.defaultPriceHt);
+    this.laborTvaRate = labor.tvaRate ?? this.defaultTvaRate;
+  }
+
+  getTotalHt(): number { return this.getTotalLabor() + this.getTotalLinesHt(); }
+  getTotalTva(): number { return this.getGrandTotal() - this.getTotalHt(); }
   getTotalLabor(): number { return (this.form.get('laborHours')?.value || 0) * (this.form.get('hourlyRate')?.value || 0); }
   getTotalLinesHt(): number { return this.lines.controls.reduce((s,_,i)=>s+this.getLineHt(i),0); }
   getTotalLinesTtc(): number { return this.lines.controls.reduce((s,_,i)=>s+this.getLineTtc(i),0); }

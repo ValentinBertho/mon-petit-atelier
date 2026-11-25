@@ -182,7 +182,7 @@ export class AppointmentCalendarComponent implements OnInit, OnDestroy {
       next: (data) => {
         const items = data?.content || (Array.isArray(data) ? data : []);
         this.activeRepairOrders = items.filter((ro: any) =>
-          ro.status === 'IN_PROGRESS' || ro.status === 'WAITING_PARTS' || ro.status === 'OPEN'
+          ro.status === 'DRAFT' || ro.status === 'OPEN' || ro.status === 'IN_PROGRESS' || ro.status === 'WAITING_PARTS'
         );
         if (this.activeRepairOrders.length > 0) this.showActiveORs = true;
       },

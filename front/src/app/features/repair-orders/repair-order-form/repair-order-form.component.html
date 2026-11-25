@@ -345,7 +345,7 @@
                   placeholder="Description de la pièce ou prestation…" />
               </td>
               <td class="col-qty">
-                <input type="number" class="form-control" formControlName="quantity" min="1" />
+                <input type="number" class="form-control" formControlName="quantity" min="0.01" step="0.01" />
               </td>
               <td class="col-price">
                 <div class="input-addon">
@@ -376,7 +376,7 @@
         <!-- Table footer: subtotals -->
         <div class="rof-lines-table-footer" *ngIf="lines.length > 0">
           <div class="footer-item">
-            <span>Total HT</span>
+            <span>Pièces HT</span>
             <strong>{{ getTotalLinesHt() | number:'1.2-2' }} €</strong>
           </div>
           <div class="footer-item">
@@ -384,7 +384,7 @@
             <strong>{{ getTotalLinesTva() | number:'1.2-2' }} €</strong>
           </div>
           <div class="footer-item footer-ttc">
-            <span>Total TTC</span>
+            <span>Pièces TTC</span>
             <strong>{{ getTotalLinesTtc() | number:'1.2-2' }} €</strong>
           </div>
         </div>
@@ -422,7 +422,7 @@
             <div class="line-fields">
               <div class="form-group line-field-qty">
                 <label>Qté</label>
-                <input type="number" class="form-control" formControlName="quantity" min="1" />
+                <input type="number" class="form-control" formControlName="quantity" min="0.01" step="0.01" />
               </div>
               <div class="form-group line-field-price">
                 <label>Prix unitaire HT</label>
@@ -550,11 +550,11 @@
     <div class="rof-sidebar-card">
       <div class="rof-sidebar-totals-row">
         <span>Total HT</span>
-        <strong>{{ getTotalLinesHt() | number:'1.2-2' }} €</strong>
+        <strong>{{ getTotalHt() | number:'1.2-2' }} €</strong>
       </div>
       <div class="rof-sidebar-totals-row">
         <span>TVA</span>
-        <strong>{{ getTotalLinesTva() | number:'1.2-2' }} €</strong>
+        <strong>{{ getTotalTva() | number:'1.2-2' }} €</strong>
       </div>
       <div class="rof-sidebar-ttc">
         <div style="display:flex; justify-content:space-between; align-items:baseline;">

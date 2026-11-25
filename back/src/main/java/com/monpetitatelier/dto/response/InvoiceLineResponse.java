@@ -18,7 +18,7 @@ public class InvoiceLineResponse {
 
     private String description;
 
-    private Integer quantity;
+    private BigDecimal quantity;
 
     private BigDecimal unitPriceHt;
 
