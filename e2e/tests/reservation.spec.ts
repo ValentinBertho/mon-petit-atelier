@@ -15,20 +15,10 @@ test.describe('Client : réservation en ligne depuis la page publique', () => {
     await page.locator('.svc-card').first().click();
     await expect(page).toHaveURL(/\/book\/slot$/);
 
-    // Créneau : premier jour ouvré, dans les deux semaines, qui propose un créneau libre
-    const dateInput = page.locator('#date-input');
-    let found = false;
-    for (let offset = 2; offset < 16 && !found; offset++) {
-      const day = new Date();
-      day.setDate(day.getDate() + offset);
-      if (day.getDay() === 0) continue;
-      await dateInput.fill(day.toISOString().slice(0, 10));
-      await dateInput.dispatchEvent('change');
-      await expect(page.locator('.slots-grid, .no-slots').first()).toBeVisible();
-      found = (await page.locator('.slot-btn').count()) > 0;
-    }
-    expect(found, 'au moins un créneau libre sur deux semaines').toBeTruthy();
-    await page.locator('.slot-btn').last().click();
+    // Créneau : les premiers créneaux libres sont proposés d'entrée, sans choisir de date
+    const firstSlots = page.locator('.first-grid .nearest-btn');
+    await expect(firstSlots.first(), 'au moins un créneau libre proposé').toBeVisible();
+    await firstSlots.last().click();
     await page.getByRole('button', { name: /Continuer|Suivant/ }).click();
 
     // Véhicule
@@ -67,10 +57,10 @@ test.describe('Client : réservation en ligne depuis la page publique', () => {
     expect(list.some((a: any) => a.clientId === clients[0].id || a.clientName?.includes(`Resa${id}`))).toBeTruthy();
     await api.dispose();
 
-    // Espace client : le lien de bienvenue ouvre la session, sans mot de passe, et le RDV y figure
-    const welcome = await waitForEmail(email, /Bienvenue/);
-    const magicLink = welcome.match(/href="([^"]*\/magic-link\?token=[^"]+)"/)?.[1];
-    expect(magicLink, 'lien magique dans l\'e-mail de bienvenue').toBeTruthy();
+    // Espace client : le lien de l'e-mail de réservation ouvre la session, sans mot de passe, et le RDV y figure
+    const booking = await waitForEmail(email, /Demande de rendez-vous reçue/);
+    const magicLink = booking.match(/href="([^"]*\/magic-link\?token=[^"]+)"/)?.[1];
+    expect(magicLink, 'lien magique dans l\'e-mail de réservation').toBeTruthy();
     await page.goto(new URL(magicLink!).pathname + new URL(magicLink!).search);
     await expect(page).toHaveURL(/\/mon-espace/);
     await page.goto('/mon-espace/rendez-vous');
