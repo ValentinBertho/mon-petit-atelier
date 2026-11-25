@@ -38,5 +38,6 @@ public class RepairOrderRequest {
 
     private java.time.LocalDate nextServiceDate;
 
+    @jakarta.validation.Valid
     private List<RepairOrderLineRequest> lines;
 }

@@ -120,7 +120,7 @@ public class FacturXService {
             el(x, "ram:ChargeAmount", price(abs(line.getUnitPriceHt())));
             x.append("</ram:NetPriceProductTradePrice></ram:SpecifiedLineTradeAgreement>");
             x.append("<ram:SpecifiedLineTradeDelivery><ram:BilledQuantity unitCode=\"C62\">")
-             .append(line.getQuantity() != null ? Math.abs(line.getQuantity()) : 1)
+             .append(line.getQuantity() != null ? line.getQuantity().abs().stripTrailingZeros().toPlainString() : "1")
              .append("</ram:BilledQuantity></ram:SpecifiedLineTradeDelivery>");
             x.append("<ram:SpecifiedLineTradeSettlement>");
             tax(x, null, null, rate, exempt, false);

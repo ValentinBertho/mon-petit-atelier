@@ -260,6 +260,12 @@ public class InvoiceService {
     @Transactional
     public Invoice settleInvoice(UUID id, UUID garageId, String paymentMethod, LocalDate paymentDate) {
         Invoice invoice = getInvoiceById(id, garageId);
+        InvoiceStatus current = invoice.getStatus();
+        if (current != InvoiceStatus.PAID
+                && !ALLOWED_INVOICE_TRANSITIONS.getOrDefault(current, java.util.Set.of()).contains(InvoiceStatus.PAID)) {
+            throw new BadRequestException("Transition de statut interdite : " + current + " → PAID"
+                    + (current == InvoiceStatus.DRAFT ? " (utilisez « Finaliser la facture »)" : ""));
+        }
         BigDecimal remaining = (invoice.getTotalTtc() != null ? invoice.getTotalTtc() : BigDecimal.ZERO)
                 .subtract(getTotalPaid(invoice.getId()));
         if (remaining.compareTo(BigDecimal.ZERO) > 0) {
@@ -316,7 +322,7 @@ public class InvoiceService {
             BigDecimal ttc = ht.add(tvaAmount);
             creditLines = List.of(InvoiceLine.builder()
                     .description(req.getFreeDescription() != null ? req.getFreeDescription() : "Avoir")
-                    .quantity(-1)
+                    .quantity(BigDecimal.ONE.negate())
                     .unitPriceHt(req.getFreeAmountHt())
                     .tvaRate(tva)
                     .totalHt(ht)
@@ -334,14 +340,14 @@ public class InvoiceService {
                     .filter(lr -> lr.getOriginalLineId() != null && lineById.containsKey(lr.getOriginalLineId()))
                     .map(lr -> {
                         InvoiceLine orig = lineById.get(lr.getOriginalLineId());
-                        int qty = lr.getQuantity() != null ? Math.abs(lr.getQuantity()) : Math.abs(orig.getQuantity());
+                        BigDecimal qty = lr.getQuantity() != null ? lr.getQuantity().abs() : orig.getQuantity().abs();
                         BigDecimal unitHt = orig.getUnitPriceHt() != null ? orig.getUnitPriceHt() : BigDecimal.ZERO;
                         BigDecimal tva = orig.getTvaRate() != null ? orig.getTvaRate() : BigDecimal.ZERO;
-                        BigDecimal totalHt = unitHt.multiply(BigDecimal.valueOf(qty)).negate();
+                        BigDecimal totalHt = unitHt.multiply(qty).setScale(2, java.math.RoundingMode.HALF_UP).negate();
                         BigDecimal tvaAmt = totalHt.abs().multiply(tva).divide(BigDecimal.valueOf(100), 2, java.math.RoundingMode.HALF_UP).negate();
                         return InvoiceLine.builder()
                                 .description(orig.getDescription())
-                                .quantity(-qty)
+                                .quantity(qty.negate())
                                 .unitPriceHt(unitHt)
                                 .tvaRate(tva)
                                 .totalHt(totalHt)
@@ -361,7 +367,7 @@ public class InvoiceService {
             creditLines = original.getLines() != null ? original.getLines().stream()
                     .map(line -> InvoiceLine.builder()
                             .description(line.getDescription())
-                            .quantity(-Math.abs(line.getQuantity()))
+                            .quantity(line.getQuantity().abs().negate())
                             .unitPriceHt(line.getUnitPriceHt())
                             .tvaRate(line.getTvaRate())
                             .totalHt(line.getTotalHt() != null ? line.getTotalHt().negate() : BigDecimal.ZERO)

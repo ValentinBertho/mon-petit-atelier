@@ -113,6 +113,9 @@
     gap: 12px;
   }
 
+  // Dans la colonne, flex: 1 écrasait le bouton à la hauteur de son texte.
+  .rof-sidebar .rof-submit-btn { flex: none; min-height: 44px; }
+
   .rof-sidebar-card {
     background: var(--paper-2);
     border: 1.5px solid var(--line);

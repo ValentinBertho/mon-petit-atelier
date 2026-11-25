@@ -170,7 +170,7 @@ class FacturXServiceTest {
         BigDecimal ttc = ht.add(ht.multiply(new BigDecimal(rate)).divide(new BigDecimal("100")))
                 .setScale(2, java.math.RoundingMode.HALF_UP);
         return InvoiceLine.builder()
-                .description(description).quantity(quantity)
+                .description(description).quantity(BigDecimal.valueOf(quantity))
                 .unitPriceHt(new BigDecimal(unitPriceHt)).tvaRate(new BigDecimal(rate))
                 .totalHt(ht).totalTtc(ttc)
                 .build();

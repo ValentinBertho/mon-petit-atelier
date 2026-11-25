@@ -126,6 +126,11 @@ export class QuoteListComponent implements OnInit, OnDestroy {
     this.activeFilter = status;
   }
 
+  /** Même périmètre que l'onglet « Tous » (annulés exclus) quand toute la liste tient sur une page. */
+  get headerCount(): number {
+    return this.totalPages <= 1 ? this.getFilterCount('ALL') : this.totalElements;
+  }
+
   getFilterCount(status: string): number {
     if (status === 'ALL') return this.quotes.filter(q => q.status !== 'CANCELLED').length;
     return this.quotes.filter(q => q.status === status).length;
@@ -170,12 +175,30 @@ export class QuoteListComponent implements OnInit, OnDestroy {
     });
   }
 
+  sendingQuoteId: string | null = null;
+
+  sendByEmail(id: string): void {
+    const garageId = this.authService.getGarageId();
+    if (!garageId || this.sendingQuoteId) return;
+    this.sendingQuoteId = id;
+    this.quoteService.sendByEmail(garageId, id).subscribe({
+      next: () => {
+        this.sendingQuoteId = null;
+        this.toastService.success('Devis envoyé par email au client');
+        this.loadQuotes();
+      },
+      error: () => {
+        this.sendingQuoteId = null;
+        this.toastService.error("Erreur lors de l'envoi du devis");
+      }
+    });
+  }
+
   updateStatus(id: string, status: string): void {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
     const statusMessages: Record<string, string> = {
-      'SENT': 'Devis envoyé 📧',
       'ACCEPTED': 'Devis accepté 🎉',
       'REFUSED': 'Devis refusé',
       'EXPIRED': 'Devis expiré'

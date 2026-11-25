@@ -19,5 +19,6 @@ public class QuoteRequest {
 
     private String notes;
 
+    @jakarta.validation.Valid
     private List<QuoteLineRequest> lines;
 }
