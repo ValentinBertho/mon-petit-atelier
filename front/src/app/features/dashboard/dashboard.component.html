@@ -70,14 +70,21 @@
         </span>
       </div>
       @for (item of visibleAttentionItems; track item.type + item.targetId) {
-      <a class="dash-attention__item" [class.dash-attention__item--high]="item.severity === 'HIGH'" [routerLink]="attentionLink(item)">
-        <span class="dash-attention__dot" aria-hidden="true"></span>
-        <span class="dash-attention__text">
-          <span class="dash-attention__item-title">{{ item.title }}</span>
-          <span class="dash-attention__detail">{{ item.detail }}</span>
-        </span>
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
-      </a>
+      <div class="dash-attention__row" [class.dash-attention__item--high]="item.severity === 'HIGH'">
+        <a class="dash-attention__item" [routerLink]="attentionLink(item)">
+          <span class="dash-attention__dot" aria-hidden="true"></span>
+          <span class="dash-attention__text">
+            <span class="dash-attention__item-title">{{ item.title }}</span>
+            <span class="dash-attention__detail">{{ item.detail }}</span>
+          </span>
+          @if (!attentionAction(item)) {
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          }
+        </a>
+        @if (attentionAction(item); as action) {
+          <button type="button" class="dash-attention__action" [disabled]="attentionBusyId === item.targetId" (click)="runAttentionAction(item)">{{ action }}</button>
+        }
+      </div>
       }
       @if (attentionItems.length > attentionPreview) {
       <button type="button" class="dash-attention__more" (click)="attentionExpanded = !attentionExpanded">
@@ -296,6 +303,9 @@
             <div class="quick-result__info">
               <span class="quick-result__client">{{ quickResult.clientName }}</span>
               <span class="quick-result__vehicle mono">{{ quickResult.vehicleLabel }}</span>
+              @if (quickResult.appointment) {
+                <span class="quick-result__appt">RDV à {{ quickResult.appointment.startTime | date:'HH:mm' }}{{ quickResult.appointment.serviceName ? ' · ' + quickResult.appointment.serviceName : '' }} : l'OR y sera rattaché</span>
+              }
             </div>
           </div>
           <button class="btn btn-primary quick-or-cta" (click)="navigateToNewOR(quickResult.clientId, quickResult.vehicleId)">
@@ -308,7 +318,7 @@
           <div class="quick-not-found">
             <p>{{ isBikeWorkshop ? 'Aucun vélo trouvé.' : 'Aucun véhicule trouvé pour cette plaque.' }}</p>
             <button class="btn btn-secondary" (click)="navigateToNewOR()">
-              Créer un OR sans client existant
+              {{ isBikeWorkshop ? 'Nouveau client et nouveau vélo' : 'Nouveau client, plaque reprise' }}
             </button>
           </div>
         }

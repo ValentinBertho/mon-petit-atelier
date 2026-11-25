@@ -88,7 +88,8 @@
       </div>
     </div>
 
-    <!-- Timeline -->
+    <!-- Timeline (pas en mode Liste : un mode à la fois) -->
+    @if (viewMode !== 'liste') {
     <div class="timeline-wrapper">
       <!-- Hour gutter -->
       <div class="hour-gutter">
@@ -146,10 +147,10 @@
               }
             </div>
             @if (!isCompactAppt(appt)) {
-              <div class="tl-appt-service">{{ appt.serviceName }}</div>
-              <div class="tl-appt-client">{{ appt.clientFullName }}</div>
+              <div class="tl-appt-client tl-appt-client--strong">{{ appt.clientFullName }}</div>
+              <div class="tl-appt-service">{{ appt.serviceName }}{{ appt.status === 'PENDING' ? ' · à confirmer' : '' }}</div>
             } @else {
-              <div class="tl-appt-compact-label">{{ appt.serviceName }}</div>
+              <div class="tl-appt-compact-label">{{ appt.clientFullName }} · {{ appt.serviceName }}</div>
             }
           </div>
         }
@@ -165,6 +166,7 @@
         }
       </div>
     </div>
+    }
 
     <!-- ── Vue LISTE (mobile uniquement) ─────────────────────────────── -->
     @if (viewMode === 'liste') {
@@ -345,13 +347,14 @@
                 (dragend)="onDragEnd()"
                 (click)="selectAppointment(appt)"
                 [attr.aria-label]="appt.serviceName + ' · ' + appt.clientFullName"
+                [attr.title]="formatTime(appt.startTime) + ' · ' + appt.clientFullName + ' · ' + appt.serviceName"
               >
                 <span class="wk-appt-time mono">{{ formatTime(appt.startTime) }}</span>
                 @if (!isCompactAppt(appt)) {
-                  <span class="wk-appt-service">{{ appt.serviceName }}</span>
-                  <span class="wk-appt-client">{{ appt.clientFullName }}</span>
+                  <span class="wk-appt-client wk-appt-client--strong">{{ appt.clientFullName }}</span>
+                  <span class="wk-appt-service">{{ appt.serviceName }}{{ appt.status === 'PENDING' ? ' · à confirmer' : '' }}</span>
                 } @else {
-                  <span class="wk-appt-service">{{ appt.serviceName }}</span>
+                  <span class="wk-appt-client wk-appt-client--strong">{{ appt.clientFullName }}</span>
                 }
               </div>
             }

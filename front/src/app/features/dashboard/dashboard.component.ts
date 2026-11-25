@@ -14,6 +14,7 @@ import { SpinnerComponent, EmptyStateComponent, BadgeComponent } from '../../sha
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { vehicleIdentifier } from '../../core/models/bike-types';
+import { ToastService } from '../../shared/components/toast/toast.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -32,6 +33,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private appointmentService = inject(AppointmentService);
   private vehicleService = inject(VehicleService);
   private router = inject(Router);
+  private toastService = inject(ToastService);
 
   private readonly destroy$ = new Subject<void>();
 
@@ -48,7 +50,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   quickOROpen = false;
   quickPlate = '';
   quickSearching = false;
-  quickResult: { clientId: string; vehicleId: string; clientName: string; vehicleLabel: string } | null = null;
+  quickResult: { clientId: string; vehicleId: string; clientName: string; vehicleLabel: string; appointment?: DayOverviewAppointment } | null = null;
   quickNotFound = false;
 
   ngOnDestroy(): void {
@@ -121,6 +123,37 @@ export class DashboardComponent implements OnInit, OnDestroy {
     return this.attentionItems.filter(item => item.severity === 'HIGH').length;
   }
 
+  attentionBusyId: string | null = null;
+
+  /** Action directe dans la ligne, pour éviter d'ouvrir la fiche : confirmer un RDV, facturer un OR. */
+  attentionAction(item: AttentionItem): string | null {
+    if (item.type === 'APPOINTMENT_TO_CONFIRM') return 'Confirmer';
+    if (item.type === 'TO_INVOICE' && this.authService.isGarageOwner()) return 'Facturer';
+    return null;
+  }
+
+  runAttentionAction(item: AttentionItem): void {
+    if (item.type === 'TO_INVOICE') {
+      this.router.navigate(['/repair-orders', item.targetId], { queryParams: { facturer: 1 } });
+      return;
+    }
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.attentionBusyId = item.targetId;
+    this.appointmentService.confirmAppointment(garageId, item.targetId).pipe(takeUntil(this.destroy$)).subscribe({
+      next: () => {
+        this.attentionBusyId = null;
+        this.toastService.success('Rendez-vous confirmé. Le client est prévenu par e-mail.');
+        this.loadAttention();
+        this.loadDayOverview();
+      },
+      error: (err) => {
+        this.attentionBusyId = null;
+        this.toastService.error(err?.error?.message || 'Le rendez-vous n\'a pas pu être confirmé.');
+      }
+    });
+  }
+
   attentionLink(item: AttentionItem): string[] {
     const base = { REPAIR_ORDER: '/repair-orders', QUOTE: '/quotes', INVOICE: '/invoices', APPOINTMENT: '/appointments' }[item.targetType];
     return [base, item.targetId];
@@ -191,7 +224,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
             clientId: v.clientId,
             vehicleId: v.id,
             clientName: v.clientFullName ?? 'Client',
-            vehicleLabel: [vehicleIdentifier(v), v.brand, v.model].filter(Boolean).join(' — ')
+            vehicleLabel: [vehicleIdentifier(v), v.brand, v.model].filter(Boolean).join(' — '),
+            appointment: this.todayAppointmentFor(v.id)
           };
         } else {
           this.quickNotFound = true;
@@ -201,10 +235,23 @@ export class DashboardComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** RDV du jour encore ouvert pour ce véhicule : l'OR créé à l'accueil lui sera rattaché. */
+  private todayAppointmentFor(vehicleId: string): DayOverviewAppointment | undefined {
+    return this.dayOverview?.appointments?.find(a =>
+      a.vehicleId === vehicleId && ['PENDING', 'CONFIRMED', 'IN_PROGRESS'].includes(a.status));
+  }
+
   navigateToNewOR(clientId?: string, vehicleId?: string): void {
     const params: any = {};
     if (clientId) params['clientId'] = clientId;
     if (vehicleId) params['vehicleId'] = vehicleId;
+    const appointment = this.quickResult?.appointment;
+    if (clientId && appointment) {
+      params['appointmentId'] = appointment.id;
+      if (appointment.serviceName) params['description'] = appointment.serviceName;
+    }
+    // Plaque inconnue : on la reprend dans le formulaire, avec un nouveau client.
+    if (!clientId && this.quickPlate.trim()) params['plate'] = this.quickPlate.trim().toUpperCase();
     this.quickOROpen = false;
     this.router.navigate(['/repair-orders/new'], { queryParams: params });
   }

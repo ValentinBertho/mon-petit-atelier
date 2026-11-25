@@ -134,6 +134,7 @@ public class DashboardController {
                 .clientPhone(appointment.getClient() != null
                         ? appointment.getClient().getPhone()
                         : null)
+                .vehicleId(appointment.getVehicle() != null ? appointment.getVehicle().getId() : null)
                 .vehicleInfo(appointment.getVehicle() != null
                         ? appointment.getVehicle().getDisplayLabel()
                         : null)
