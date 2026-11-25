@@ -12,6 +12,7 @@ public class AutomationSettingsRequest {
     private boolean appointmentReminderH2 = false;
     private boolean appointmentCancellationNotifyGarage = true;
     private boolean appointmentCancellationSuggestSlots = true;
+    private boolean bookingAutoConfirm = false;
     // Devis
     private boolean quoteAutoSendOnCreation = false;
     private boolean quoteFollowupJ2 = true;

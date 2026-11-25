@@ -10,17 +10,20 @@
       <div class="cp-hello-text">
         <span class="cp-hello-label">Mon espace</span>
         <span class="cp-hello-name">Bonjour {{ currentUser?.firstName }} !</span>
-        @if (dashboard.garage) {
-          <span class="cp-hello-garage">{{ dashboard.garage.name }}</span>
+        @if (singleGarage) {
+          <span class="cp-hello-garage">{{ singleGarage.name }}</span>
         }
         <span class="cp-hello-video">
           <app-video-help video="client" [bike]="bikeOnly" label="Découvrir votre espace" />
         </span>
       </div>
     </div>
-    @if (dashboard.garage?.slug) {
+    @if (garages.length > 0) {
       <div class="cp-welcome-cta">
-        <a [routerLink]="['/garage', dashboard.garage.slug, 'book']" class="btn btn-primary btn-sm">
+        @if (singleGarage?.phone) {
+          <a [href]="'tel:' + singleGarage.phone" class="btn btn-ghost btn-sm">Appeler l'atelier</a>
+        }
+        <a [routerLink]="bookingLink" class="btn btn-primary btn-sm">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
           </svg>
@@ -107,9 +110,9 @@
       } @else {
         <div class="cp-empty-msg">Aucun rendez-vous à venir</div>
       }
-      @if (dashboard.garage?.slug) {
+      @if (garages.length > 0) {
         <div class="cp-book-cta">
-          <a [routerLink]="['/garage', dashboard.garage.slug, 'book']" class="btn btn-primary btn-sm">Prendre rendez-vous</a>
+          <a [routerLink]="bookingLink" class="btn btn-primary btn-sm">Prendre rendez-vous</a>
         </div>
       }
     </div>

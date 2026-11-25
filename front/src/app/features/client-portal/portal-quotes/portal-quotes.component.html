@@ -81,8 +81,7 @@
               <th>Statut</th>
               <th>Véhicule</th>
               <th>Valide jusqu'au</th>
-              <th class="text-right">Total HT</th>
-              <th class="text-right">Total TTC</th>
+              <th class="text-right">Montant TTC</th>
               <th>Date</th>
               <th>Actions</th>
             </tr>
@@ -94,7 +93,6 @@
                 <td><span class="badge badge-{{ q.status }}">{{ statusLabels[q.status] || q.status }}</span></td>
                 <td>{{ q.vehicleInfo || '—' }}</td>
                 <td class="text-muted">{{ q.validUntil | date:'dd/MM/yyyy' }}</td>
-                <td class="text-right mono">{{ q.totalHt | currency:'EUR':'symbol':'1.2-2' }}</td>
                 <td class="text-right font-semibold mono">{{ q.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</td>
                 <td class="text-muted">{{ q.createdAt | date:'dd/MM/yyyy' }}</td>
                 <td>

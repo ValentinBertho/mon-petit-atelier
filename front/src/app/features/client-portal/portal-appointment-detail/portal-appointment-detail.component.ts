@@ -121,7 +121,7 @@ export class PortalAppointmentDetailComponent implements OnInit {
   getStatusLabel(status: string): string {
     const statusLabels: { [key: string]: string } = {
       CONFIRMED: 'Planifié',
-      PENDING: 'À traiter',
+      PENDING: 'À confirmer par l\'atelier',
       CANCELLED: 'Annulé',
       COMPLETED: 'Terminé',
       IN_PROGRESS: 'En atelier'

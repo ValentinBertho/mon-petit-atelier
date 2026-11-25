@@ -64,8 +64,7 @@
               <th>Type / Statut</th>
               <th>Date émission</th>
               <th>Échéance</th>
-              <th class="text-right">Total HT</th>
-              <th class="text-right">Total TTC</th>
+              <th class="text-right">Montant TTC</th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -88,7 +87,6 @@
                 </td>
                 <td class="text-muted">{{ inv.issueDate | date:'dd/MM/yyyy' }}</td>
                 <td class="text-muted">{{ inv.dueDate | date:'dd/MM/yyyy' }}</td>
-                <td class="text-right mono">{{ inv.totalHt | currency:'EUR':'symbol':'1.2-2' }}</td>
                 <td class="text-right font-semibold mono">{{ inv.totalTtc | currency:'EUR':'symbol':'1.2-2' }}</td>
                 <td>
                   <a [routerLink]="['/mon-espace/factures', inv.id]" class="btn btn-sm btn-ghost">Voir</a>

@@ -111,8 +111,12 @@ export class StepOtpComponent implements OnInit, OnDestroy {
       sessionToken: state.sessionToken,
       otpCode: this.otpCode.trim()
     }).subscribe({
-      next: () => {
-        this.bookingState.update({ confirmed: true });
+      next: (appointment) => {
+        this.bookingState.update({
+          confirmed: true,
+          appointmentId: appointment?.id || '',
+          appointmentStatus: appointment?.status || ''
+        });
         this.router.navigate(['/garage', this.slug, 'book', 'confirmation']);
       },
       error: (err) => {

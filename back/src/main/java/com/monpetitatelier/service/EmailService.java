@@ -147,7 +147,8 @@ public class EmailService {
             helper.setSubject(subject);
             helper.setText(htmlContent, true);
             if (attachmentBytes != null && attachmentFilename != null) {
-                helper.addAttachment(attachmentFilename, new ByteArrayDataSource(attachmentBytes, "application/pdf"));
+                helper.addAttachment(attachmentFilename, new ByteArrayDataSource(attachmentBytes,
+                        attachmentFilename.endsWith(".ics") ? "text/calendar; charset=UTF-8" : "application/pdf"));
             }
             mailSender.send(message);
             markQueueEntryAsSent(queueEntry);
@@ -406,6 +407,83 @@ public class EmailService {
         String subject = "Confirmation de votre rendez-vous";
         String htmlContent = buildAppointmentConfirmationEmail(firstName, garageName, appointmentDate, serviceName);
         sendEmail(garageId, to, subject, htmlContent);
+    }
+
+    /**
+     * E-mail de réservation, avec le .ics en pièce jointe. Dit la vérité sur l'état du RDV :
+     * « demande reçue » tant que l'atelier ne l'a pas confirmée, « confirmé » ensuite. Porte ce
+     * dont le client a besoin le jour venu : adresse, téléphone de l'atelier, prix indicatif.
+     */
+    public void sendBookingEmail(com.monpetitatelier.entity.Appointment appointment) {
+        com.monpetitatelier.entity.Client client = appointment.getClient();
+        com.monpetitatelier.entity.Garage garage = appointment.getGarage();
+        if (client == null || garage == null || client.getEmail() == null || client.getEmail().isBlank()) return;
+
+        boolean confirmed = appointment.getStatus() == com.monpetitatelier.entity.enums.AppointmentStatus.CONFIRMED;
+        String serviceName = appointment.getService() != null ? appointment.getService().getName() : "Rendez-vous";
+        java.math.BigDecimal price = appointment.getService() != null ? appointment.getService().getEstimatedPrice() : null;
+        String date = appointment.getStartTime().format(java.time.format.DateTimeFormatter
+                .ofPattern("EEEE d MMMM yyyy 'à' HH'h'mm", java.util.Locale.FRANCE));
+        String address = garageAddress(garage);
+        String firstName = client.getFirstName() != null ? client.getFirstName() : "";
+
+        StringBuilder rows = new StringBuilder();
+        rows.append(infoRow("Atelier", esc(garage.getName())));
+        rows.append(infoRow("Date", esc(date)));
+        rows.append(infoRow("Prestation", esc(serviceName)));
+        if (price != null && price.signum() > 0) {
+            rows.append(infoRow("Prix indicatif", String.format(java.util.Locale.FRANCE, "%,.2f €", price)));
+        }
+        if (address != null) {
+            String maps = "https://www.google.com/maps/search/?api=1&query="
+                    + java.net.URLEncoder.encode(address, java.nio.charset.StandardCharsets.UTF_8);
+            rows.append(infoRow("Adresse", "<a href=\"" + maps + "\" target=\"_blank\">" + esc(address) + "</a>"));
+        }
+        if (garage.getPhone() != null && !garage.getPhone().isBlank()) {
+            rows.append(infoRow("Téléphone", "<a href=\"tel:" + esc(garage.getPhone().replace(" ", "")) + "\">"
+                    + esc(garage.getPhone()) + "</a>"));
+        }
+
+        String intro = confirmed
+                ? "<p>Votre rendez-vous est <strong>confirmé</strong>. L'atelier vous attend.</p>"
+                : "<p>Votre demande de rendez-vous est bien <strong>reçue</strong>. L'atelier doit encore la "
+                  + "confirmer : vous recevrez un e-mail dès que c'est fait. Le créneau vous est réservé en attendant.</p>";
+        String subject = confirmed
+                ? "Rendez-vous confirmé - " + garage.getName()
+                : "Demande de rendez-vous reçue - " + garage.getName();
+        String content = String.format("""
+                <p class="greeting">Bonjour %s,</p>
+                %s
+                <div class="%s">%s</div>
+                <p style="font-size:14px;color:#6B7280;">Le fichier joint ajoute le rendez-vous à votre agenda.
+                Un empêchement ? Annulez depuis votre espace client ou appelez l'atelier.</p>
+                <div class="btn-wrapper">
+                    <a href="%s/mon-espace/rendez-vous" class="btn" target="_blank">Voir mon rendez-vous</a>
+                </div>
+                """, esc(firstName), intro, confirmed ? "success-card" : "info-card", rows, appProperties.getUrl());
+        String html = getEmailTemplate()
+                .replace("{{title}}", confirmed ? "Rendez-vous confirmé" : "Demande de rendez-vous reçue")
+                .replace("{{preheader}}", confirmed ? "Votre rendez-vous est confirmé" : "L'atelier va confirmer votre rendez-vous")
+                .replace("{{content}}", content);
+
+        byte[] ics = com.monpetitatelier.util.CalendarInvite.build(appointment.getId(),
+                appointment.getStartTime(), appointment.getEndTime(),
+                serviceName + " - " + garage.getName(), address,
+                confirmed ? "Rendez-vous confirmé." : "Demande en attente de confirmation par l'atelier.");
+        sendEmailWithAttachment(garage.getId(), client.getEmail(), subject, html, ics, "rendez-vous.ics");
+    }
+
+    private static String infoRow(String label, String valueHtml) {
+        return "<div class=\"info-row\"><span class=\"label\">" + label + "</span><span class=\"value\">"
+                + valueHtml + "</span></div>";
+    }
+
+    private static String garageAddress(com.monpetitatelier.entity.Garage garage) {
+        String street = garage.getAddressLine1() != null ? garage.getAddressLine1().trim() : "";
+        String town = ((garage.getZipCode() != null ? garage.getZipCode().trim() : "") + " "
+                + (garage.getCity() != null ? garage.getCity().trim() : "")).trim();
+        String full = (street + (street.isEmpty() || town.isEmpty() ? "" : ", ") + town).trim();
+        return full.isEmpty() ? null : full;
     }
 
     /** Rappel de rendez-vous J-1. */
@@ -1072,6 +1150,11 @@ public class EmailService {
                             color: #111827;
                             font-weight: 600;
                             font-size: 15px;
+                        }
+                        /* Téléphone : libellé au-dessus de la valeur, sinon la valeur tient sur 3 cm. */
+                        @media (max-width: 480px) {
+                            .info-row { display: block !important; }
+                            .info-row .label { display: block; min-width: 0 !important; margin-bottom: 2px; }
                         }
                         /* ── Warning card (jaune/orange) ── */
                         .warning-card {

@@ -179,8 +179,7 @@ public class NotificationTriggerService {
                     emailService.sendAppointmentCancelledByGarageEmail(
                             apptGarageId, client.getEmail(), firstName, garageName, appointmentDate, serviceName);
                 } else {
-                    emailService.sendAppointmentConfirmationEmail(
-                            apptGarageId, client.getEmail(), firstName, garageName, appointmentDate, serviceName);
+                    emailService.sendBookingEmail(appointment);
                 }
             } catch (Exception e) {
                 log.warn("Email RDV non envoyé à {} : {}", LogMask.email(client.getEmail()), e.getMessage());

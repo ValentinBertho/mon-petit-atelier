@@ -186,10 +186,10 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.93.0 / frontend 1.93.0)
+### État actuel (novembre 2026 — v0.94.0 / frontend 1.94.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- Migrations Liquibase appliquées (001 → 076, le 047 est volontairement absent)
+- Migrations Liquibase appliquées (001 → 077, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 - **Préparation bêta ouverte** : vagues 0 et 1 livrées, plus les correctifs bloquants issus de
   l'audit produit (`docs/08-AUDIT-PRODUIT-UX-METIER.md`). Reste à traiter avant ouverture :
@@ -198,6 +198,41 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Audit ergonomie du 25/11, lot 2 : une réservation qui dit vrai (v0.94.0 / frontend 1.94.0)** :
+  - CONTEXTE : lot 2 de l'audit ergonomie et prise de RDV du 25/11 (lot 1 : v0.93.0, migration 076)
+  - FIX : **l'écran et l'e-mail de réservation disaient « confirmé » alors que le RDV restait « à
+    confirmer ».** L'écran de fin dit « Demande envoyée » (le créneau est réservé, l'atelier
+    confirme, un e-mail suivra) ou « Rendez-vous confirmé » selon le statut renvoyé par l'API.
+    E-mail `EmailService.sendBookingEmail(Appointment)` : « Demande de rendez-vous reçue » ou
+    « Rendez-vous confirmé », avec adresse (lien Maps), téléphone de l'atelier, prix indicatif et
+    le fichier `rendez-vous.ics` en pièce jointe (`util/CalendarInvite`, heure de Paris en UTC).
+    Même e-mail quand l'atelier confirme depuis l'agenda. Le SMS « RDV confirmé » ne part plus
+    pour un RDV à confirmer (il part à la confirmation, la clé d'idempotence n'est plus consommée
+    avant)
+  - CONFIRMATION D'OFFICE : `automation_settings.booking_auto_confirm` (migration 077, désactivé
+    par défaut), interrupteur « Confirmer d'office les réservations en ligne » dans Paramètres >
+    Automatisations. Activé, la réservation publique et celle de l'espace client créent le RDV en
+    `CONFIRMED` (`AppointmentService.createAppointment` ne force plus `PENDING` dans ce cas)
+  - ÉCRAN DE FIN : adresse, téléphone, prix indicatif, bouton « Ajouter à mon agenda » (.ics fait
+    dans le navigateur, `TZID=Europe/Paris`), « Voir mes rendez-vous » pour un client connecté
+  - FIX : **l'espace client n'affichait jamais « Prendre RDV »** : le front lisait
+    `dashboard.garage`, l'API renvoie `garages`. Un atelier : nom, « Prendre RDV » et « Appeler
+    l'atelier » ; plusieurs : le bouton mène à « Mes ateliers »
+  - ESPACE CLIENT, MOTS DU CLIENT : RDV `PENDING` « À confirmer » (« À confirmer par l'atelier »
+    sur la fiche, au lieu de « À traiter »), devis `SENT` « À valider » (au lieu de « Envoyé »),
+    colonnes « Total HT » retirées des listes de devis et de factures (montant TTC seul)
+  - E-MAILS : sur téléphone, les lignes des cartes d'information (libellé / valeur) passent l'une
+    sous l'autre ; la valeur tenait sur trois centimètres (tous les e-mails)
+  - BANDEAU COOKIES : une ligne et un bouton « OK », 8 % de la hauteur d'un téléphone au lieu
+    d'environ 40 %
+  - TESTS : `CalendarInviteTest` (2). 498 → 500 tests backend, 43 front. Vérifié sur PostgreSQL 16
+    sur téléphone (390 px) : réservation → « Demande envoyée », e-mail « reçue » avec .ics, RDV
+    `PENDING` ; confirmation depuis l'agenda → e-mail « confirmé » avec .ics ; confirmation
+    d'office → RDV `CONFIRMED` et écran « Rendez-vous confirmé » ; espace client de Camille :
+    « Prendre RDV » et « Appeler l'atelier ». Aucune dépendance ajoutée
+  - À SAVOIR : l'interrupteur « E-mail de confirmation » des automatisations n'est lu nulle part
+    (antérieur, inchangé)
 
 - **Audit ergonomie du 25/11, lot 1 : argent et envois (v0.93.0 / frontend 1.93.0)** :
   - CONTEXTE : audit ergonomie et prise de RDV demandé par Anne le 25/11 (rapport Claude Doc), quatre

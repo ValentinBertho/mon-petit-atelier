@@ -30,14 +30,14 @@ export class PortalQuotesComponent implements OnInit {
 
   statusTabs: StatusTab[] = [
     { label: 'Tous', value: 'ALL' },
-    { label: 'Envoyé', value: 'SENT' },
+    { label: 'À valider', value: 'SENT' },
     { label: 'Accepté', value: 'ACCEPTED' },
     { label: 'Refusé', value: 'REFUSED' },
     { label: 'Expiré', value: 'EXPIRED' }
   ];
 
   readonly statusLabels: Record<string, string> = {
-    DRAFT: 'Brouillon', SENT: 'Envoyé', ACCEPTED: 'Accepté', REFUSED: 'Refusé', EXPIRED: 'Expiré'
+    DRAFT: 'Brouillon', SENT: 'À valider', ACCEPTED: 'Accepté', REFUSED: 'Refusé', EXPIRED: 'Expiré'
   };
 
   ngOnInit(): void {

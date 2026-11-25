@@ -28,6 +28,9 @@ export interface BookingState {
   holdExpiresAt: string;
   maskedEmail: string;
   confirmed: boolean;
+  /** Rendu par l'API : PENDING tant que l'atelier n'a pas confirmé, CONFIRMED s'il confirme d'office. */
+  appointmentId: string;
+  appointmentStatus: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -55,7 +58,9 @@ export class BookingStateService {
     sessionToken: '',
     holdExpiresAt: '',
     maskedEmail: '',
-    confirmed: false
+    confirmed: false,
+    appointmentId: '',
+    appointmentStatus: ''
   };
 
   private stateSubject = new BehaviorSubject<BookingState>({ ...this.initialState });

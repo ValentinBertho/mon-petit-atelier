@@ -33,7 +33,7 @@ export class PortalAppointmentsComponent implements OnInit {
   ];
 
   readonly statusLabels: Record<string, string> = {
-    PENDING: 'En attente', CONFIRMED: 'Confirmé', IN_PROGRESS: 'En cours',
+    PENDING: 'À confirmer', CONFIRMED: 'Confirmé', IN_PROGRESS: 'En cours',
     COMPLETED: 'Terminé', CANCELLED: 'Annulé', NO_SHOW: 'Absent'
   };
 

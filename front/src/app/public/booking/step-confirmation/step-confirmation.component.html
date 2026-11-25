@@ -41,15 +41,26 @@
   <main class="booking-content">
     <div class="conf-card">
 
-      <div class="conf-success-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-          <polyline points="22 4 12 14.01 9 11.01"/>
-        </svg>
+      <div class="conf-success-icon" [class.conf-pending-icon]="!isConfirmed" aria-hidden="true">
+        @if (isConfirmed) {
+          <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <polyline points="22 4 12 14.01 9 11.01"/>
+          </svg>
+        } @else {
+          <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+        }
       </div>
 
-      <h2 class="conf-title">Rendez-vous confirmé !</h2>
-      <p class="conf-subtitle">Un e-mail de confirmation vous a été envoyé.</p>
+      @if (isConfirmed) {
+        <h2 class="conf-title">Rendez-vous confirmé</h2>
+        <p class="conf-subtitle">L'atelier vous attend. Le récapitulatif vous a été envoyé par e-mail.</p>
+      } @else {
+        <h2 class="conf-title">Demande envoyée</h2>
+        <p class="conf-subtitle">Le créneau vous est réservé. L'atelier doit confirmer votre rendez-vous : vous recevrez un e-mail dès que c'est fait.</p>
+      }
 
       <!-- Récapitulatif -->
       <div class="conf-summary">
@@ -105,6 +116,27 @@
           </div>
         }
 
+        @if (servicePrice) {
+          <div class="conf-row">
+            <span class="conf-label">Prix indicatif</span>
+            <span class="conf-value">{{ formatPrice(servicePrice) }}</span>
+          </div>
+        }
+
+        @if (garageAddress) {
+          <div class="conf-row">
+            <span class="conf-label">Adresse</span>
+            <a class="conf-value conf-link" [href]="mapsUrl" target="_blank" rel="noopener">{{ garageAddress }}</a>
+          </div>
+        }
+
+        @if (garage?.phone) {
+          <div class="conf-row">
+            <span class="conf-label">Téléphone</span>
+            <a class="conf-value conf-link" [href]="'tel:' + garage!.phone">{{ garage!.phone }}</a>
+          </div>
+        }
+
         @if (bookingState.state.clientNotes) {
           <div class="conf-row">
             <span class="conf-label">Notes</span>
@@ -114,9 +146,15 @@
 
       </div>
 
-      <button class="btn-primary btn-full" (click)="goToGarage()" type="button" style="margin-top: var(--sp-6)">
-        Retour à la page du garage
-      </button>
+      <div class="conf-actions">
+        <button class="btn-primary btn-full" (click)="downloadCalendarFile()" type="button">
+          Ajouter à mon agenda
+        </button>
+        @if (isLoggedIn) {
+          <button class="btn-secondary btn-full" (click)="goToPortal()" type="button">Voir mes rendez-vous</button>
+        }
+        <button class="btn-ghost-link" (click)="goToGarage()" type="button">Retour à la page de l'atelier</button>
+      </div>
     </div>
   </main>
 

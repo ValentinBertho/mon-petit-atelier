@@ -206,7 +206,10 @@ public class AppointmentService {
             throw new SlotNotAvailableException("Ce créneau n'est plus disponible.");
         }
 
-        appointment.setStatus(AppointmentStatus.PENDING);
+        // Une réservation en ligne est à confirmer, sauf si l'atelier confirme d'office.
+        if (appointment.getStatus() != AppointmentStatus.CONFIRMED) {
+            appointment.setStatus(AppointmentStatus.PENDING);
+        }
         Appointment saved = appointmentRepository.save(appointment);
         log.info("[RDV] Créé id={} garage={}", saved.getId(), garageId);
         return saved;

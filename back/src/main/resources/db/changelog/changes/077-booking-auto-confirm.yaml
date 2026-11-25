@@ -1,0 +1,22 @@
+databaseChangeLog:
+  - changeSet:
+      id: 077-booking-auto-confirm
+      author: claude
+      comment: >-
+        Réservation en ligne confirmée d'office. Jusqu'ici un RDV pris en ligne restait « à
+        confirmer » alors que l'écran et l'e-mail disaient au client qu'il était confirmé.
+        Désactivé par défaut : le RDV reste à confirmer et le client en est prévenu.
+      changes:
+        - addColumn:
+            tableName: automation_settings
+            columns:
+              - column:
+                  name: booking_auto_confirm
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+      rollback:
+        - dropColumn:
+            tableName: automation_settings
+            columnName: booking_auto_confirm

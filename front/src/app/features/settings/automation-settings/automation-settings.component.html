@@ -42,6 +42,17 @@
 
         <div class="toggle-row">
           <div class="toggle-label">
+            <strong>Confirmer d'office les réservations en ligne</strong>
+            <p>Un rendez-vous pris en ligne est confirmé tout de suite, sans validation de votre part. Désactivé : il reste « à confirmer » dans l'agenda, et le client sait qu'il attend votre confirmation.</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" [(ngModel)]="settings.bookingAutoConfirm">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-label">
             <strong>Rappel H-2</strong>
             <p>Rappel automatique 2 heures avant le rendez-vous. Désactivé par défaut — utile surtout pour les RDV matinaux où le J-1 est loin.</p>
           </div>

@@ -325,10 +325,12 @@ public class PublicController {
         // Create the appointment in its own SERIALIZABLE transaction, with retry on serialization
         // conflicts (concurrent bookings on the same slot). The builder runs fresh on each attempt.
         final Vehicle bookedVehicle = vehicle;
+        final AppointmentStatus initialStatus = automationSettingsService.getForGarageOrDefault(garage.getId())
+                .isBookingAutoConfirm() ? AppointmentStatus.CONFIRMED : AppointmentStatus.PENDING;
         Appointment saved = bookingRetryService.createWithRetry(garage.getId(), () -> Appointment.builder()
                 .startTime(reservation.getStartTime())
                 .endTime(reservation.getEndTime())
-                .status(AppointmentStatus.PENDING)
+                .status(initialStatus)
                 .clientNotes(reservation.getClientNotes())
                 .garage(garage)
                 .client(client)
@@ -515,11 +517,7 @@ public class PublicController {
             if (consentUpdated) clientRepository.save(client);
             // Send confirmation to existing client
             try {
-                String formattedDate = appointment.getStartTime()
-                        .format(DateTimeFormatter.ofPattern("dd/MM/yyyy à HH:mm"));
-                emailService.sendAppointmentConfirmationEmail(garage.getId(), client.getEmail(), client.getFirstName(),
-                        garage.getName(), formattedDate,
-                        appointment.getService() != null ? appointment.getService().getName() : "Service");
+                emailService.sendBookingEmail(appointment);
             } catch (Exception e) { log.warn("[PUBLIC] Action non-bloquante (notification/email) en échec: {}", e.getMessage()); }
             sendSmsConfirmationIfEnabled(client, appointment, garage);
             return;
@@ -531,11 +529,7 @@ public class PublicController {
             clientRepository.save(client);
             // Email de confirmation manquant dans ce cas — ajouté
             try {
-                String formattedDate = appointment.getStartTime()
-                        .format(DateTimeFormatter.ofPattern("dd/MM/yyyy à HH:mm"));
-                emailService.sendAppointmentConfirmationEmail(garage.getId(), client.getEmail(), client.getFirstName(),
-                        garage.getName(), formattedDate,
-                        appointment.getService() != null ? appointment.getService().getName() : "Service");
+                emailService.sendBookingEmail(appointment);
             } catch (Exception ex) {
                 log.warn("Failed to send confirmation email for {}", LogMask.email(client.getEmail()), ex);
             }
@@ -565,11 +559,7 @@ public class PublicController {
         }
 
         try {
-            String formattedDate = appointment.getStartTime()
-                    .format(DateTimeFormatter.ofPattern("dd/MM/yyyy à HH:mm"));
-            emailService.sendAppointmentConfirmationEmail(garage.getId(), client.getEmail(), client.getFirstName(),
-                    garage.getName(), formattedDate,
-                    appointment.getService() != null ? appointment.getService().getName() : "Service");
+            emailService.sendBookingEmail(appointment);
         } catch (Exception ex) {
             log.warn("Failed to send appointment confirmation email for {}", LogMask.email(client.getEmail()), ex);
         }
