@@ -1644,7 +1644,7 @@ public class DataSeeder implements CommandLineRunner {
 
         RepairOrderLine line = RepairOrderLine.builder()
                 .description(desc)
-                .quantity(qty)
+                .quantity(BigDecimal.valueOf(qty))
                 .unitPrice(up)
                 .tvaRate(tvaRate)
                 .totalHt(totalHt)
@@ -1664,7 +1664,7 @@ public class DataSeeder implements CommandLineRunner {
         BigDecimal totalTtc = totalHt.add(totalHt.multiply(tva).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP));
         String computedLineType = desc.toLowerCase().contains("main d'oeuvre") ? "LABOR" : "PART";
         QuoteLine line = QuoteLine.builder()
-                .description(desc).quantity(qty).unitPriceHt(ht).tvaRate(tva)
+                .description(desc).quantity(BigDecimal.valueOf(qty)).unitPriceHt(ht).tvaRate(tva)
                 .totalHt(totalHt).totalTtc(totalTtc).lineType(computedLineType).quote(quote).build();
         quote.getLines().add(line);
         quoteRepository.save(quote);
@@ -1676,7 +1676,7 @@ public class DataSeeder implements CommandLineRunner {
         BigDecimal totalHt = ht.multiply(BigDecimal.valueOf(qty));
         BigDecimal totalTtc = totalHt.add(totalHt.multiply(tva).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP));
         InvoiceLine line = InvoiceLine.builder()
-                .description(desc).quantity(qty).unitPriceHt(ht).tvaRate(tva)
+                .description(desc).quantity(BigDecimal.valueOf(qty)).unitPriceHt(ht).tvaRate(tva)
                 .totalHt(totalHt).totalTtc(totalTtc).invoice(invoice).build();
         invoice.getLines().add(line);
         invoiceRepository.save(invoice);

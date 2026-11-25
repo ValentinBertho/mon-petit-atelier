@@ -17,8 +17,8 @@ public class InvoiceLine extends BaseEntity {
     @Column(nullable = false)
     private String description;
 
-    @Column(nullable = false)
-    private Integer quantity;
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal quantity;
 
     @Column(name = "unit_price_ht", precision = 10, scale = 2, nullable = false)
     private BigDecimal unitPriceHt;

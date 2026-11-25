@@ -1020,7 +1020,7 @@ public class ShowcaseGarageSeeder {
             BigDecimal ht = MoneyMath.lineHt(new BigDecimal(l.unitPriceHt()), l.quantity());
             BigDecimal ttc = MoneyMath.lineTtc(ht, TVA);
             order.getLines().add(RepairOrderLine.builder()
-                    .description(l.description()).quantity(l.quantity())
+                    .description(l.description()).quantity(BigDecimal.valueOf(l.quantity()))
                     .unitPrice(new BigDecimal(l.unitPriceHt())).tvaRate(TVA)
                     .totalHt(ht).totalTtc(ttc).totalPrice(ttc).lineType(l.type())
                     .repairOrder(order).build());
@@ -1057,7 +1057,7 @@ public class ShowcaseGarageSeeder {
             BigDecimal ht = MoneyMath.lineHt(new BigDecimal(l.unitPriceHt()), l.quantity());
             BigDecimal ttc = MoneyMath.lineTtc(ht, TVA);
             quote.getLines().add(QuoteLine.builder()
-                    .description(l.description()).quantity(l.quantity())
+                    .description(l.description()).quantity(BigDecimal.valueOf(l.quantity()))
                     .unitPriceHt(new BigDecimal(l.unitPriceHt())).tvaRate(TVA)
                     .totalHt(ht).totalTtc(ttc).lineType(l.type()).quote(quote).build());
             totalHt = totalHt.add(ht);
@@ -1076,7 +1076,7 @@ public class ShowcaseGarageSeeder {
     /** Facture émise depuis un OR : mêmes lignes, en HT, comme le fait la génération depuis la fiche OR. */
     private Invoice invoiceFromOrder(RepairOrder order, LocalDate issuedOn) {
         List<Line> lines = order.getLines().stream()
-                .map(l -> new Line(l.getDescription(), l.getQuantity(), l.getUnitPrice().toPlainString(), l.getLineType()))
+                .map(l -> new Line(l.getDescription(), l.getQuantity().intValue(), l.getUnitPrice().toPlainString(), l.getLineType()))
                 .toList();
         return invoice(order.getClient(), order, null, issuedOn, issuedOn.plusDays(30),
                 OperationCategory.MIXED, null, lines.toArray(Line[]::new));
@@ -1096,7 +1096,7 @@ public class ShowcaseGarageSeeder {
             BigDecimal ht = MoneyMath.lineHt(new BigDecimal(l.unitPriceHt()), l.quantity());
             BigDecimal ttc = MoneyMath.lineTtc(ht, TVA);
             invoice.getLines().add(InvoiceLine.builder()
-                    .description(l.description()).quantity(l.quantity())
+                    .description(l.description()).quantity(BigDecimal.valueOf(l.quantity()))
                     .unitPriceHt(new BigDecimal(l.unitPriceHt())).tvaRate(TVA)
                     .totalHt(ht).totalTtc(ttc).invoice(invoice).build());
             totalHt = totalHt.add(ht);

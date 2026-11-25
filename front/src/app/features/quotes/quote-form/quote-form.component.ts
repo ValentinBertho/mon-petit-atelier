@@ -170,7 +170,7 @@ export class QuoteFormComponent implements OnInit, OnDestroy {
           this.clientMode = 'existing';
           this.vehicleService.getByClient(garageId, quote.clientId).pipe(takeUntil(this.destroy$)).subscribe({ next: (vehicles) => { this.vehicles = vehicles; if (quote.vehicleId) this.vehicleMode = 'existing'; } });
         }
-        if (quote.lines?.length) quote.lines.forEach(line => this.lines.push(this.fb.group({ description: [line.description || '', Validators.required], quantity: [line.quantity || 1, [Validators.required, Validators.min(1)]], unitPriceHt: [line.unitPriceHt || 0, [Validators.required, Validators.min(0)]], tvaRate: [line.tvaRate ?? this.defaultTvaRate, Validators.required], lineType: [line.lineType || 'PART', Validators.required] })));
+        if (quote.lines?.length) quote.lines.forEach(line => this.lines.push(this.fb.group({ description: [line.description || '', Validators.required], quantity: [line.quantity || 1, [Validators.required, Validators.min(0.01)]], unitPriceHt: [line.unitPriceHt || 0, [Validators.required, Validators.min(0)]], tvaRate: [line.tvaRate ?? this.defaultTvaRate, Validators.required], lineType: [line.lineType || 'PART', Validators.required] })));
       },
       error: () => this.error = 'Erreur lors du chargement du devis'
     });
@@ -214,8 +214,8 @@ export class QuoteFormComponent implements OnInit, OnDestroy {
     });
   }
 
-  addLine(): void { this.lines.push(this.fb.group({ description: ['', Validators.required], quantity: [1, [Validators.required, Validators.min(1)]], unitPriceHt: [0, [Validators.required, Validators.min(0)]], tvaRate: [this.defaultTvaRate, Validators.required], lineType: ['PART', Validators.required] })); }
-  addFromCatalog(item: WorkshopCatalogItem): void { this.lines.push(this.fb.group({ description: [item.name, Validators.required], quantity: [1, [Validators.required, Validators.min(1)]], unitPriceHt: [item.defaultPriceHt, [Validators.required, Validators.min(0)]], tvaRate: [item.tvaRate ?? this.defaultTvaRate, Validators.required], lineType: [item.lineType || 'PART', Validators.required] })); }
+  addLine(): void { this.lines.push(this.fb.group({ description: ['', Validators.required], quantity: [1, [Validators.required, Validators.min(0.01)]], unitPriceHt: [0, [Validators.required, Validators.min(0)]], tvaRate: [this.defaultTvaRate, Validators.required], lineType: ['PART', Validators.required] })); }
+  addFromCatalog(item: WorkshopCatalogItem): void { this.lines.push(this.fb.group({ description: [item.name, Validators.required], quantity: [1, [Validators.required, Validators.min(0.01)]], unitPriceHt: [item.defaultPriceHt, [Validators.required, Validators.min(0)]], tvaRate: [item.tvaRate ?? this.defaultTvaRate, Validators.required], lineType: [item.lineType || 'PART', Validators.required] })); }
   addSelectedCatalog(): void { const item = this.catalogItems.find(x => x.id === this.selectedCatalogItemId); if (!item) return; this.addFromCatalog(item); this.selectedCatalogItemId = ""; }
 
   applyTemplate(): void {
@@ -223,7 +223,7 @@ export class QuoteFormComponent implements OnInit, OnDestroy {
     if (!tpl) return;
     tpl.lines.forEach(l => this.lines.push(this.fb.group({
       description: [l.description, Validators.required],
-      quantity: [l.quantity ?? 1, [Validators.required, Validators.min(1)]],
+      quantity: [l.quantity ?? 1, [Validators.required, Validators.min(0.01)]],
       unitPriceHt: [l.unitPrice ?? 0, [Validators.required, Validators.min(0)]],
       tvaRate: [l.tvaRate ?? this.defaultTvaRate, Validators.required],
       lineType: [l.lineType || 'PART', Validators.required]

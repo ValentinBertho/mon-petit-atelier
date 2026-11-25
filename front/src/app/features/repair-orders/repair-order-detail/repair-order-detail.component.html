@@ -93,7 +93,7 @@
               @for (line of repairOrder.lines; track line.id) {
                 <tr>
                   <td class="rod-col-desc">{{ line.description }}</td>
-                  <td class="rod-col-qty mono">{{ line.quantity }}</td>
+                  <td class="rod-col-qty mono">{{ line.quantity | number:'1.0-2' }}</td>
                   <td class="rod-col-unit mono">{{ formatCurrency(line.unitPrice) }}</td>
                   <td class="rod-col-tva mono">{{ line.tvaRate }}%</td>
                   <td class="rod-col-ht mono">{{ formatCurrency(line.totalHt) }}</td>

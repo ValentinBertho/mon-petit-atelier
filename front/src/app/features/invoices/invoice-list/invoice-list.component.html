@@ -9,7 +9,7 @@
     <div class="crm-topbar__left">
       <h1 class="crm-title">Factures</h1>
       @if (!loading && totalElements > 0) {
-        <span class="crm-count label-eyebrow">{{ totalElements }} factures</span>
+        <span class="crm-count label-eyebrow">{{ headerCount }} factures</span>
       }
     </div>
     <div class="crm-topbar__right">
@@ -146,7 +146,7 @@
                 <div class="doc-card-actions">
                   <a [routerLink]="['/invoices', inv.id]" class="btn btn-sm btn-ghost" (click)="$event.stopPropagation()">Voir</a>
                   @if (inv.status === 'ISSUED' || inv.status === 'OVERDUE') {
-                    <button class="btn btn-sm btn-success" (click)="updateStatus(inv.id, 'PAID'); $event.stopPropagation()">Marquer payée</button>
+                    <button class="btn btn-sm btn-success" (click)="openPaymentModal(inv.id); $event.stopPropagation()">Marquer payée</button>
                   }
                 </div>
               </div>
@@ -261,7 +261,7 @@
               Voir la facture
             </a>
             @if (selectedInvoice.status === 'ISSUED' || selectedInvoice.status === 'OVERDUE' || selectedInvoice.status === 'PARTIALLY_PAID') {
-              <button class="btn btn-sm btn-success rail-cta-btn" (click)="updateStatus(selectedInvoice.id, 'PAID')">
+              <button class="btn btn-sm btn-success rail-cta-btn" (click)="openPaymentModal(selectedInvoice.id)">
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
                   <polyline points="20 6 9 17 4 12"/>
                 </svg>
@@ -375,5 +375,25 @@
     </div><!-- /crm-body -->
 
   }<!-- /!loading -->
+
+<app-modal [isOpen]="!!payingInvoiceId" title="Enregistrer le paiement" (close)="closePaymentModal()" [size]="'sm'">
+  <p class="pay-modal-hint">Le reste à payer est enregistré comme un règlement, avec ce mode et cette date (récap caisse et export comptable).</p>
+  <div class="form-group">
+    <label>Mode de paiement</label>
+    <select class="form-control" [(ngModel)]="paymentMethod">
+      @for (pm of paymentMethods; track pm.value) {
+        <option [value]="pm.value">{{ pm.label }}</option>
+      }
+    </select>
+  </div>
+  <div class="form-group">
+    <label>Date d'encaissement</label>
+    <input type="date" class="form-control" [(ngModel)]="paymentDate" />
+  </div>
+  <div modal-footer>
+    <button class="btn btn-ghost" (click)="closePaymentModal()">Annuler</button>
+    <button class="btn btn-primary" (click)="confirmPayment()" [disabled]="savingPayment || !paymentDate">Confirmer</button>
+  </div>
+</app-modal>
 
 </div><!-- /crm-root -->
