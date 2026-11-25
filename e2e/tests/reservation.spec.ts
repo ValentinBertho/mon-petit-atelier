@@ -55,7 +55,8 @@ test.describe('Client : réservation en ligne depuis la page publique', () => {
     await page.locator('#otpInput').fill(code!);
     await page.getByRole('button', { name: 'Confirmer le rendez-vous' }).click();
 
-    await expect(page.getByRole('heading', { name: 'Rendez-vous confirmé !' })).toBeVisible();
+    // L'atelier de démonstration confirme lui-même ses RDV : c'est une demande, pas encore un RDV confirmé
+    await expect(page.getByRole('heading', { name: 'Demande envoyée' })).toBeVisible();
 
     // Côté garage : le RDV existe, au nom de la cliente
     const { api, garageId } = await apiAs(OWNER);
@@ -75,6 +76,6 @@ test.describe('Client : réservation en ligne depuis la page publique', () => {
     await page.goto('/mon-espace/rendez-vous');
     const row = page.getByRole('row', { name: /Peugeot 208/ });
     await expect(row).toBeVisible();
-    await expect(row).toContainText('En attente');
+    await expect(row).toContainText('À confirmer');
   });
 });
