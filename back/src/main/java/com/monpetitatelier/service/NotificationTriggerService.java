@@ -27,6 +27,8 @@ import java.util.List;
 @Slf4j
 public class NotificationTriggerService {
 
+    private final MagicLinkService magicLinkService;
+
     private final NotificationService notificationService;
     private final EmailService emailService;
     private final UserRepository userRepository;
@@ -179,7 +181,7 @@ public class NotificationTriggerService {
                     emailService.sendAppointmentCancelledByGarageEmail(
                             apptGarageId, client.getEmail(), firstName, garageName, appointmentDate, serviceName);
                 } else {
-                    emailService.sendBookingEmail(appointment);
+                    emailService.sendBookingEmail(appointment, magicLinkService.createAppointmentAccessLink(appointment));
                 }
             } catch (Exception e) {
                 log.warn("Email RDV non envoyé à {} : {}", LogMask.email(client.getEmail()), e.getMessage());
@@ -229,7 +231,8 @@ public class NotificationTriggerService {
             try {
                 emailService.sendAppointmentReminderEmail(
                         appointment.getGarage() != null ? appointment.getGarage().getId() : null,
-                        client.getEmail(), firstName, garageName, appointmentDate, serviceName);
+                        client.getEmail(), firstName, garageName, appointmentDate, serviceName,
+                        magicLinkService.createAppointmentAccessLink(appointment));
             } catch (Exception e) {
                 log.warn("Email rappel RDV non envoyé à {} : {}", LogMask.email(client.getEmail()), e.getMessage());
             }
@@ -317,6 +320,19 @@ public class NotificationTriggerService {
         notifyGarageStaff(garage, NotificationType.APPOINTMENT_CANCELLED,
                 "Rendez-vous annulé",
                 String.format("%s a annulé son rendez-vous du %s.", clientName, date));
+    }
+
+    /** Le client a déplacé son rendez-vous depuis son espace. */
+    public void notifyGarageAppointmentRescheduledByClient(Appointment appointment, java.time.LocalDateTime previousStart) {
+        if (appointment.getGarage() == null) return;
+        String clientName = appointment.getClient() != null
+                ? appointment.getClient().getFirstName() + " " + appointment.getClient().getLastName()
+                : "Un client";
+        notifyGarageStaff(appointment.getGarage(), NotificationType.APPOINTMENT_STATUS_CHANGED,
+                "Rendez-vous déplacé",
+                String.format("%s a déplacé son rendez-vous du %s au %s.", clientName,
+                        previousStart != null ? previousStart.format(DATETIME_FMT) : "-",
+                        appointment.getStartTime().format(DATETIME_FMT)));
     }
 
     /**

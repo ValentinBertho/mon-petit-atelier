@@ -415,6 +415,23 @@ public class EmailService {
      * dont le client a besoin le jour venu : adresse, téléphone de l'atelier, prix indicatif.
      */
     public void sendBookingEmail(com.monpetitatelier.entity.Appointment appointment) {
+        sendBookingEmail(appointment, appProperties.getUrl() + "/mon-espace/rendez-vous/" + appointment.getId());
+    }
+
+    /**
+     * @param appointmentUrl lien du bouton « Voir mon rendez-vous » : lien magique quand le client
+     *                       n'est pas connecté (réservation publique, confirmation par l'atelier),
+     *                       sinon l'adresse de la fiche dans l'espace client.
+     */
+    public void sendBookingEmail(com.monpetitatelier.entity.Appointment appointment, String appointmentUrl) {
+        sendBookingEmail(appointment, appointmentUrl, false);
+    }
+
+    /** @param moved vrai quand le client vient de déplacer lui-même son rendez-vous. */
+    public void sendBookingEmail(com.monpetitatelier.entity.Appointment appointment, String appointmentUrl, boolean moved) {
+        if (appointmentUrl == null) {
+            appointmentUrl = appProperties.getUrl() + "/mon-espace/rendez-vous/" + appointment.getId();
+        }
         com.monpetitatelier.entity.Client client = appointment.getClient();
         com.monpetitatelier.entity.Garage garage = appointment.getGarage();
         if (client == null || garage == null || client.getEmail() == null || client.getEmail().isBlank()) return;
@@ -444,25 +461,35 @@ public class EmailService {
                     + esc(garage.getPhone()) + "</a>"));
         }
 
-        String intro = confirmed
-                ? "<p>Votre rendez-vous est <strong>confirmé</strong>. L'atelier vous attend.</p>"
-                : "<p>Votre demande de rendez-vous est bien <strong>reçue</strong>. L'atelier doit encore la "
-                  + "confirmer : vous recevrez un e-mail dès que c'est fait. Le créneau vous est réservé en attendant.</p>";
-        String subject = confirmed
-                ? "Rendez-vous confirmé - " + garage.getName()
-                : "Demande de rendez-vous reçue - " + garage.getName();
+        String intro;
+        String subject;
+        if (moved) {
+            intro = confirmed
+                    ? "<p>Votre rendez-vous est bien <strong>déplacé</strong> et confirmé. L'atelier vous attend au nouveau créneau.</p>"
+                    : "<p>Votre rendez-vous est bien <strong>déplacé</strong>. L'atelier doit confirmer le nouveau créneau : "
+                      + "vous recevrez un e-mail dès que c'est fait. Le créneau vous est réservé en attendant.</p>";
+            subject = "Rendez-vous déplacé - " + garage.getName();
+        } else {
+            intro = confirmed
+                    ? "<p>Votre rendez-vous est <strong>confirmé</strong>. L'atelier vous attend.</p>"
+                    : "<p>Votre demande de rendez-vous est bien <strong>reçue</strong>. L'atelier doit encore la "
+                      + "confirmer : vous recevrez un e-mail dès que c'est fait. Le créneau vous est réservé en attendant.</p>";
+            subject = confirmed
+                    ? "Rendez-vous confirmé - " + garage.getName()
+                    : "Demande de rendez-vous reçue - " + garage.getName();
+        }
         String content = String.format("""
                 <p class="greeting">Bonjour %s,</p>
                 %s
                 <div class="%s">%s</div>
                 <p style="font-size:14px;color:#6B7280;">Le fichier joint ajoute le rendez-vous à votre agenda.
-                Un empêchement ? Annulez depuis votre espace client ou appelez l'atelier.</p>
+                Un empêchement ? Déplacez ou annulez le rendez-vous depuis le bouton ci-dessous, sans mot de passe.</p>
                 <div class="btn-wrapper">
-                    <a href="%s/mon-espace/rendez-vous" class="btn" target="_blank">Voir mon rendez-vous</a>
+                    <a href="%s" class="btn" target="_blank">Voir, déplacer ou annuler</a>
                 </div>
-                """, esc(firstName), intro, confirmed ? "success-card" : "info-card", rows, appProperties.getUrl());
+                """, esc(firstName), intro, confirmed ? "success-card" : "info-card", rows, appointmentUrl);
         String html = getEmailTemplate()
-                .replace("{{title}}", confirmed ? "Rendez-vous confirmé" : "Demande de rendez-vous reçue")
+                .replace("{{title}}", moved ? "Rendez-vous déplacé" : confirmed ? "Rendez-vous confirmé" : "Demande de rendez-vous reçue")
                 .replace("{{preheader}}", confirmed ? "Votre rendez-vous est confirmé" : "L'atelier va confirmer votre rendez-vous")
                 .replace("{{content}}", content);
 
@@ -486,9 +513,32 @@ public class EmailService {
         return full.isEmpty() ? null : full;
     }
 
+    /** Lien d'accès à l'espace client, demandé par le client lui-même (page « Recevoir un lien »). */
+    public void sendPortalAccessEmail(String to, String firstName, String accessUrl) {
+        String html = getEmailTemplate()
+                .replace("{{title}}", "Votre lien d'accès")
+                .replace("{{preheader}}", "Ouvrez votre espace client en un clic")
+                .replace("{{content}}", String.format("""
+                        <p class="greeting">Bonjour %s,</p>
+                        <p>Voici votre lien pour ouvrir votre espace client : vos rendez-vous, devis et factures, sans mot de passe.</p>
+                        <div class="btn-wrapper">
+                            <a href="%s" class="btn" target="_blank">Ouvrir mon espace</a>
+                        </div>
+                        <p style="font-size:14px;color:#6B7280;">Ce lien sert une fois et reste valable 24 heures. Vous n'avez rien demandé ? Ignorez cet e-mail.</p>
+                        """, esc(firstName != null ? firstName : ""), accessUrl));
+        sendEmail(to, "Votre lien d'accès à votre espace client", html);
+    }
+
     /** Rappel de rendez-vous J-1. */
     public void sendAppointmentReminderEmail(UUID garageId, String to, String firstName, String garageName,
                                              String appointmentDate, String serviceName) {
+        sendAppointmentReminderEmail(garageId, to, firstName, garageName, appointmentDate, serviceName,
+                appProperties.getUrl() + "/mon-espace/rendez-vous");
+    }
+
+    /** Rappel J-1 : le bouton ouvre la fiche du RDV (lien magique), où le client le déplace ou l'annule. */
+    public void sendAppointmentReminderEmail(UUID garageId, String to, String firstName, String garageName,
+                                             String appointmentDate, String serviceName, String appointmentUrl) {
         String subject = "Rappel : votre rendez-vous demain - " + garageName;
         String htmlContent = getEmailTemplate()
                 .replace("{{title}}", "Rappel de rendez-vous")
@@ -500,12 +550,12 @@ public class EmailService {
                             <div class="info-row"><span class="label">Date</span><span class="value">%s</span></div>
                             <div class="info-row"><span class="label">Prestation</span><span class="value">%s</span></div>
                         </div>
-                        <p style="color:#6B7280;font-size:14px;">En cas d'empêchement, pensez à annuler votre rendez-vous depuis votre espace client.</p>
+                        <p style="color:#6B7280;font-size:14px;">Un empêchement ? Déplacez ou annulez votre rendez-vous en un clic, sans mot de passe : l'atelier pourra proposer ce créneau à un autre client.</p>
                         <div class="btn-wrapper">
-                            <a href="%s/mon-espace/rendez-vous" class="btn" target="_blank">Gérer mon rendez-vous</a>
+                            <a href="%s" class="btn" target="_blank">Déplacer ou annuler</a>
                         </div>
                         <p>À demain !</p>
-                        """, firstName, garageName, appointmentDate, serviceName, appProperties.getUrl()));
+                        """, esc(firstName), esc(garageName), appointmentDate, esc(serviceName), appointmentUrl));
         sendEmail(garageId, to, subject, htmlContent);
     }
 

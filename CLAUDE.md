@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.94.0 / frontend 1.94.0)
+### État actuel (novembre 2026 — v0.95.0 / frontend 1.95.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 077, le 047 est volontairement absent)
@@ -198,6 +198,32 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Audit ergonomie du 25/11, lot 3 : réserver vite, déplacer sans appeler (v0.95.0 / frontend 1.95.0)** :
+  - CONTEXTE : lot 3 de l'audit ergonomie et prise de RDV du 25/11 (lots 1 et 2 : v0.93.0, v0.94.0)
+  - CRÉNEAUX : l'étape « Créneau » de la réservation affiche d'entrée les six premiers créneaux libres
+    (`nearest-slots` à partir d'aujourd'hui) et une bande de 14 jours ; le champ date passe sous
+    « Une autre date ». Avant, il fallait choisir une date au hasard et réessayer
+  - LIEN D'ACCÈS : le bouton « Voir, déplacer ou annuler » des e-mails de réservation, de confirmation
+    et du rappel J-1 est un lien magique `VIEW_APPOINTMENT` (`MagicLinkService.createAppointmentAccessLink`,
+    valable jusqu'à 2 jours après le RDV, au moins 72 h) : il ouvre la fiche du RDV sans mot de passe.
+    Un lien déjà utilisé avec une session client ouverte mène à l'espace client
+  - « RECEVOIR UN LIEN » : page `/acces-client` (et état « Ce lien a déjà servi ou a expiré » de
+    `/magic-link`) : le client saisit son e-mail, `POST /public/client-access` envoie un lien `WELCOME`
+    de 24 h. Toujours 204 (la réponse ne dit pas si l'adresse est cliente), un lien au plus toutes les
+    2 minutes par fiche, 5 appels par minute et par IP. Lien « Client d'un atelier ? » sur la connexion
+  - DÉPLACER : bouton « Déplacer » sur la fiche RDV de l'espace client (RDV à confirmer ou confirmé,
+    même préavis que l'annulation). `POST /client-portal/appointments/{id}/reschedule` : 409 si le
+    créneau n'est plus proposé, le RDV redevient « à confirmer » (sauf confirmation d'office),
+    notification à l'atelier, e-mail « Rendez-vous déplacé » avec le .ics (même UID)
+  - MOINS D'E-MAILS : une réservation en ligne n'envoie plus que le code et l'e-mail de réservation
+    (plus de « Bienvenue sur votre espace client » : `ClientService.createClient(…, false)`)
+  - TESTS : 43 front, backend au vert. Vérifié sur PostgreSQL 16, téléphone 390 px : premiers
+    créneaux sans choisir de date, 2 e-mails à la réservation, lien de l'e-mail → fiche du RDV,
+    déplacement → toast et e-mail « déplacé », lien réutilisé → page « déjà servi » → nouveau lien
+    reçu → espace client. Aucune migration, aucune dépendance ajoutée
+  - À SAVOIR : le front vérifie le préavis à 24 h en dur (`canCancel`), le serveur applique le réglage
+    `clientCancellationNoticeHours` de l'atelier (antérieur, inchangé)
 
 - **Audit ergonomie du 25/11, lot 2 : une réservation qui dit vrai (v0.94.0 / frontend 1.94.0)** :
   - CONTEXTE : lot 2 de l'audit ergonomie et prise de RDV du 25/11 (lot 1 : v0.93.0, migration 076)

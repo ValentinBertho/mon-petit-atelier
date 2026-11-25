@@ -86,4 +86,7 @@ public interface ClientRepository extends JpaRepository<Client, UUID>, JpaSpecif
     /** RGPD: clients whose data retention period has expired. */
     @Query("SELECT c FROM Client c WHERE c.dataRetentionUntil IS NOT NULL AND c.dataRetentionUntil < :now AND c.anonymized = false")
     List<Client> findExpiredDataRetention(@Param("now") java.time.LocalDateTime now);
+
+    /** Toutes les fiches d'une personne (une par atelier), pour lui renvoyer un lien d'accès. */
+    List<Client> findByEmailIgnoreCase(String email);
 }

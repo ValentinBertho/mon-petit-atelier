@@ -168,3 +168,77 @@
   font-weight: 700;
   color: var(--primary);
 }
+
+// ── Premiers créneaux, bandeau des jours, autre date ─────────────────────────
+
+.first-grid {
+  justify-content: flex-start;
+  margin: var(--sp-2) 0 var(--sp-5);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+
+  .nearest-btn { min-width: 0; }
+}
+
+.nearest-btn.selected {
+  border-color: var(--primary);
+  background: var(--primary-light, #FDEBE2);
+}
+
+.day-strip {
+  display: flex;
+  gap: var(--sp-2);
+  overflow-x: auto;
+  padding: var(--sp-2) 0 var(--sp-3);
+  margin-bottom: var(--sp-2);
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+
+.day-chip {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 58px;
+  padding: var(--sp-2) 0;
+  background: var(--paper-2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-ui);
+  color: var(--ink);
+  cursor: pointer;
+
+  &.selected {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: #fff;
+
+    .day-chip-wd, .day-chip-month { color: rgba(255, 255, 255, 0.85); }
+  }
+}
+
+.day-chip-wd, .day-chip-month {
+  font-size: 11px;
+  color: var(--ink-3);
+  text-transform: capitalize;
+}
+
+.day-chip-day {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.other-date {
+  margin-bottom: var(--sp-4);
+
+  summary {
+    cursor: pointer;
+    font-size: var(--text-sm);
+    color: var(--ink-3);
+    text-decoration: underline;
+    margin-bottom: var(--sp-2);
+  }
+}
