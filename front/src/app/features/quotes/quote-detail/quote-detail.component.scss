@@ -552,3 +552,15 @@
   width: 100%;
   border: none;
 }
+
+.qd-info-alert {
+  background: var(--accent-light);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.qd-info-hint {
+  font-size: 12px;
+  color: var(--ink-3);
+  margin-top: 4px;
+}

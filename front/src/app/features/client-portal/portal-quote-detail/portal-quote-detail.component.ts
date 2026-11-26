@@ -1,5 +1,6 @@
 import { Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ClientPortalService } from '../../../core/services/client-portal.service';
@@ -10,7 +11,7 @@ import { ModalComponent } from '../../../shared/components/modal/modal.component
 @Component({
   selector: 'app-portal-quote-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, SpinnerComponent, ModalComponent],
+  imports: [CommonModule, FormsModule, RouterLink, SpinnerComponent, ModalComponent],
   templateUrl: './portal-quote-detail.component.html',
   styleUrl: './portal-quote-detail.component.scss'
 })
@@ -33,7 +34,7 @@ export class PortalQuoteDetailComponent implements OnInit {
   private rawPdfBlobUrl: string | null = null;
 
   readonly statusLabels: Record<string, string> = {
-    DRAFT: 'Brouillon',
+    DRAFT: 'Demande envoyée',
     SENT: 'À valider',
     SIGNED: 'Signé',
     ACCEPTED: 'Accepté',
@@ -119,14 +120,17 @@ export class PortalQuoteDetailComponent implements OnInit {
     this.submitStatus('ACCEPTED');
   }
 
+  /** Raison du refus, facultative : transmise à l'atelier. */
+  refusalReason = '';
+
   async refuseQuote(): Promise<void> {
     if (!await this.confirmService.confirm('Refuser ce devis ?')) return;
-    this.submitStatus('REFUSED');
+    this.submitStatus('REFUSED', undefined, this.refusalReason.trim() || undefined);
   }
 
-  private submitStatus(status: string, signature?: string): void {
+  private submitStatus(status: string, signature?: string, refusalReason?: string): void {
     this.updating = true;
-    this.portalService.updateQuoteStatus(this.quote.id, status, signature).subscribe({
+    this.portalService.updateQuoteStatus(this.quote.id, status, signature, refusalReason).subscribe({
       next: (data) => { this.quote = data; this.updating = false; },
       error: () => { this.updating = false; }
     });

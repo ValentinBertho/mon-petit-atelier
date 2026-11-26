@@ -1,6 +1,9 @@
 package com.monpetitatelier.service;
 
 import com.monpetitatelier.entity.Garage;
+import com.monpetitatelier.entity.Quote;
+import com.monpetitatelier.entity.QuoteLine;
+import com.monpetitatelier.entity.enums.QuoteStatus;
 import com.monpetitatelier.entity.RepairOrder;
 import com.monpetitatelier.entity.RepairOrderLine;
 import com.monpetitatelier.entity.Vehicle;
@@ -21,6 +24,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDateTime;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.UUID;
@@ -187,6 +192,60 @@ public class RepairOrderService {
 
     private static String blankToNull(String value) {
         return value == null || value.isBlank() ? null : value.strip();
+    }
+
+    /**
+     * Ajoute à l'OR les lignes d'un devis complémentaire que le client a accepté. Avant, ces
+     * travaux étaient faits mais la facture tirée de l'OR ne les contenait pas.
+     *
+     * <p>Sans effet pour un devis qui n'est pas complémentaire (fait à partir des lignes de l'OR),
+     * déjà ajouté, ou dont l'OR est facturé ou annulé : « À traiter » le signale alors.
+     *
+     * @return true si les lignes ont été ajoutées
+     */
+    @Transactional
+    public boolean addAcceptedQuoteLines(Quote quote) {
+        RepairOrder order = quote.getRepairOrder();
+        if (order == null || !quote.isComplementary() || quote.getStatus() != QuoteStatus.ACCEPTED
+                || quote.getLinesAddedToOrderAt() != null) {
+            return false;
+        }
+        if (order.getStatus() == RepairOrderStatus.INVOICED || order.getStatus() == RepairOrderStatus.CANCELLED) {
+            return false;
+        }
+        for (QuoteLine quoteLine : quote.getLines()) {
+            order.getLines().add(toOrderLine(quoteLine, order));
+        }
+        calculateTotals(order);
+        repairOrderRepository.save(order);
+        quote.setLinesAddedToOrderAt(LocalDateTime.now());
+        log.info("[OR] Lignes du devis {} ajoutées à l'OR {}", quote.getQuoteNumber(), order.getOrderNumber());
+        auditLogService.logCurrentUser(order.getGarage().getId(), AuditAction.REPAIR_ORDER_QUOTE_ADDED,
+                AuditAction.ENTITY_REPAIR_ORDER, order.getId().toString(),
+                String.format("Devis accepté %s ajouté à l'OR %s (%s € TTC) — garage=%s",
+                        quote.getQuoteNumber(), order.getOrderNumber(), quote.getTotalTtc(),
+                        order.getGarage().getId()));
+        return true;
+    }
+
+    /** Ligne d'OR reprise d'une ligne de devis, montants recalculés depuis le prix et la quantité. */
+    public static RepairOrderLine toOrderLine(QuoteLine quoteLine, RepairOrder order) {
+        BigDecimal unitPriceHt = quoteLine.getUnitPriceHt() != null ? quoteLine.getUnitPriceHt() : BigDecimal.ZERO;
+        BigDecimal tvaRate = quoteLine.getTvaRate() != null ? quoteLine.getTvaRate() : BigDecimal.ZERO;
+        BigDecimal qty = quoteLine.getQuantity() != null ? quoteLine.getQuantity() : BigDecimal.ONE;
+        BigDecimal lineHt = unitPriceHt.multiply(qty).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal lineTtc = lineHt.add(lineHt.multiply(tvaRate).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP));
+        return RepairOrderLine.builder()
+                .description(quoteLine.getDescription())
+                .quantity(qty)
+                .unitPrice(unitPriceHt)
+                .tvaRate(tvaRate)
+                .totalHt(lineHt)
+                .totalTtc(lineTtc)
+                .totalPrice(lineTtc)
+                .lineType(quoteLine.getLineType() != null ? quoteLine.getLineType() : "OTHER")
+                .repairOrder(order)
+                .build();
     }
 
     @Transactional

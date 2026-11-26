@@ -33,6 +33,12 @@ public interface QuoteRepository extends JpaRepository<Quote, UUID> {
     @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"client"})
     List<Quote> findByGarageIdAndStatus(UUID garageId, QuoteStatus status);
 
+    /** Demandes de devis faites depuis l'espace client, pas encore chiffrées. */
+    List<Quote> findByGarageIdAndStatusAndRequestedByClientTrue(UUID garageId, QuoteStatus status);
+
+    /** Devis complémentaires acceptés dont les lignes n'ont pas rejoint l'OR. */
+    List<Quote> findByGarageIdAndStatusAndComplementaryTrueAndLinesAddedToOrderAtIsNull(UUID garageId, QuoteStatus status);
+
     /**
      * Liste paginée de l'écran Devis. Seules les associations {@code @ManyToOne} entrent dans le
      * graphe : y ajouter la collection {@code lines} forcerait Hibernate à paginer en mémoire

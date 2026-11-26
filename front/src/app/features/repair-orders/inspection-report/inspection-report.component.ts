@@ -125,7 +125,7 @@ export class InspectionReportComponent implements OnInit {
           this.items = res.items.map((it, idx) => ({
             category: it.category as InspectionItemCategory,
             label: it.label,
-            status: 'GREEN' as InspectionItemStatus,
+            status: 'UNCHECKED' as InspectionItemStatus,
             notes: '',
             includeInQuote: false,
             catalogItems: [],
@@ -148,7 +148,7 @@ export class InspectionReportComponent implements OnInit {
     this.items = defaults.map((d, idx) => ({
       category: d.category,
       label: d.label,
-      status: 'GREEN' as InspectionItemStatus,
+      status: 'UNCHECKED' as InspectionItemStatus,
       notes: '',
       includeInQuote: false,
       catalogItems: [],
@@ -157,7 +157,7 @@ export class InspectionReportComponent implements OnInit {
   }
 
   addItem(category: InspectionItemCategory): void {
-    this.items.push({ category, label: '', status: 'GREEN', notes: '', includeInQuote: false, catalogItems: [], sortOrder: this.items.length });
+    this.items.push({ category, label: '', status: 'UNCHECKED', notes: '', includeInQuote: false, catalogItems: [], sortOrder: this.items.length });
   }
 
   removeItem(index: number): void {
@@ -220,7 +220,26 @@ export class InspectionReportComponent implements OnInit {
     });
   }
 
+  get uncheckedCount(): number {
+    return this.items.filter(i => i.status === 'UNCHECKED').length;
+  }
+
+  get checkedCount(): number {
+    return this.items.length - this.uncheckedCount;
+  }
+
+  /** Les points restants n'ont rien montré : on les passe en bon état d'un geste. */
+  markRemainingGreen(): void {
+    this.items.filter(i => i.status === 'UNCHECKED').forEach(i => i.status = 'GREEN');
+  }
+
   sendToClient(): void {
+    if (this.uncheckedCount > 0) {
+      this.toastService.error(this.uncheckedCount === 1
+        ? '1 point n\'est pas encore vérifié.'
+        : `${this.uncheckedCount} points ne sont pas encore vérifiés.`);
+      return;
+    }
     if (!this.report?.id) { this.saveReport(); return; }
     this.sendingEmail = true;
     this.inspectionService.sendToClient(this.garageId, this.repairOrderId, this.report.id).subscribe({
@@ -229,9 +248,9 @@ export class InspectionReportComponent implements OnInit {
         this.sendingEmail = false;
         this.toastService.success('Rapport envoyé au client avec le PDF en pièce jointe.');
       },
-      error: () => {
+      error: (err) => {
         this.sendingEmail = false;
-        this.toastService.error('Erreur lors de l\'envoi.');
+        this.toastService.error(err?.error?.message || 'Erreur lors de l\'envoi.');
       }
     });
   }

@@ -367,6 +367,11 @@ public class QuoteController {
                 .totalTva(quote.getTotalTva())
                 .totalTtc(quote.getTotalTtc())
                 .notes(quote.getNotes())
+                .complementary(quote.isComplementary())
+                .linesAddedToOrderAt(quote.getLinesAddedToOrderAt())
+                .requestedByClient(quote.isRequestedByClient())
+                .clientRequestMessage(quote.getClientRequestMessage())
+                .refusalReason(quote.getRefusalReason())
                 .clientSignatureUrl(quote.getClientSignatureUrl())
                 .clientId(quote.getClient() != null ? quote.getClient().getId() : null)
                 .clientFullName(quote.getClient() != null

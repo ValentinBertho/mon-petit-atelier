@@ -573,3 +573,19 @@
   border: none;
   width: 100%;
 }
+
+.inspection-progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.inspection-progress-count {
+  font-weight: 600;
+}
+
+.inspection-item.item-unchecked {
+  border-left: 3px dashed var(--line);
+}

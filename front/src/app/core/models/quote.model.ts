@@ -12,6 +12,11 @@ export interface Quote {
   signatureIp?: string;
   repairOrderNumber: string;
   repairOrderId: string;
+  complementary?: boolean;
+  linesAddedToOrderAt?: string;
+  requestedByClient?: boolean;
+  clientRequestMessage?: string;
+  refusalReason?: string;
   revisionOfId?: string;
   revisionOfNumber?: string;
   revisedById?: string;

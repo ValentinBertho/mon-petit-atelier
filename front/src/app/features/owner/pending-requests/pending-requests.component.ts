@@ -41,7 +41,7 @@ export class PendingRequestsComponent implements OnInit {
     this.quoteService.getQuotes(garageId, 0, 100).subscribe({
       next: (result) => {
         const quotes: Quote[] = result.content || [];
-        this.clientQuoteRequests = quotes.filter(q => q.status === 'DRAFT');
+        this.clientQuoteRequests = quotes.filter(q => q.status === 'DRAFT' && q.requestedByClient);
         this.loading = false;
       },
       error: () => {

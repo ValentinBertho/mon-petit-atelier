@@ -355,6 +355,7 @@ public class ShowcaseGarageSeeder {
                 Line.labor("Montage et équilibrage", 2, "15.00"),
                 Line.part("Balais d'essuie-glace (paire)", 1, "24.00"));
         camilleQuote.setRepairOrder(camilleNow);
+        camilleQuote.setComplementary(true);
         camilleQuote.setAppointment(camilleToday);
         quoteRepository.save(camilleQuote);
         message(camilleToday, MessageSender.CLIENT, null, earlierToday(8, 10),
@@ -750,6 +751,7 @@ public class ShowcaseGarageSeeder {
                 Line.part("Connecteur de feu arrière", 1, "8.00"),
                 Line.labor("Réparation du câblage du feu arrière", 1, "10.00"));
         leaQuote.setRepairOrder(leaNow);
+        leaQuote.setComplementary(true);
         leaQuote.setAppointment(leaToday);
         quoteRepository.save(leaQuote);
         message(leaToday, MessageSender.CLIENT, null, earlierToday(9, 5),

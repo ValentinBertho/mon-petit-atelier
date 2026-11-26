@@ -93,8 +93,8 @@ export class ClientPortalService {
     return this.http.get<any>(`${this.apiUrl}/repair-orders/${id}`);
   }
 
-  updateQuoteStatus(id: string, status: string, clientSignatureDataUrl?: string): Observable<any> {
-    const body = clientSignatureDataUrl ? { clientSignatureDataUrl } : null;
+  updateQuoteStatus(id: string, status: string, clientSignatureDataUrl?: string, refusalReason?: string): Observable<any> {
+    const body = clientSignatureDataUrl || refusalReason ? { clientSignatureDataUrl, refusalReason } : null;
     return this.http.patch<any>(`${this.apiUrl}/quotes/${id}/status`, body, {
       params: { status }
     });

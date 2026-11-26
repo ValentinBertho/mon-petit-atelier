@@ -56,6 +56,16 @@
     </button>
   </div>
 
+  <!-- Avancement : un point non vérifié n'est pas un point en bon état -->
+  <div class="card inspection-progress">
+    <span class="inspection-progress-count">{{ checkedCount }} / {{ items.length }} points vérifiés</span>
+    @if (uncheckedCount > 0) {
+      <button type="button" class="btn btn-ghost btn-sm" (click)="markRemainingGreen()">
+        Tout le reste en bon état
+      </button>
+    }
+  </div>
+
   <!-- Notes générales -->
   <div class="card">
     <h3>Notes générales</h3>
@@ -77,6 +87,7 @@
 
       @for (item of group.items; track $index) {
         <div class="inspection-item"
+             [class.item-unchecked]="item.status === 'UNCHECKED'"
              [class.item-orange]="item.status === 'ORANGE'"
              [class.item-red]="item.status === 'RED'">
 
@@ -119,7 +130,7 @@
           </div>
 
           <!-- Notes & devis (si problème détecté) -->
-          @if (item.status !== 'GREEN') {
+          @if (item.status === 'ORANGE' || item.status === 'RED') {
             <div class="item-notes">
               <input type="text" class="form-control form-control-sm"
                      [(ngModel)]="item.notes" placeholder="Précisez le problème…" />

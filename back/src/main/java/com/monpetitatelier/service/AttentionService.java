@@ -68,6 +68,14 @@ public class AttentionService {
             AttentionItemResponse item = forQuote(quote, today, includeFinance);
             if (item != null) items.add(item);
         }
+        for (Quote quote : quoteRepository.findByGarageIdAndStatusAndRequestedByClientTrue(garageId, QuoteStatus.DRAFT)) {
+            items.add(forQuoteRequest(quote, today));
+        }
+        for (Quote quote : quoteRepository.findByGarageIdAndStatusAndComplementaryTrueAndLinesAddedToOrderAtIsNull(
+                garageId, QuoteStatus.ACCEPTED)) {
+            if (quote.getRepairOrder() == null || invoiceRepository.findByQuoteId(quote.getId()).isPresent()) continue;
+            items.add(forAcceptedQuoteOutsideOrder(quote, today, includeFinance));
+        }
         if (includeFinance) {
             for (Invoice invoice : invoiceRepository.findByGarageIdAndStatusInAndDueDateBefore(garageId,
                     List.of(InvoiceStatus.ISSUED, InvoiceStatus.OVERDUE, InvoiceStatus.PARTIALLY_PAID), today)) {
@@ -143,6 +151,33 @@ public class AttentionService {
             }
         }
         return null;
+    }
+
+    static AttentionItemResponse forQuoteRequest(Quote quote, LocalDate today) {
+        LocalDate askedOn = quote.getCreatedAt() != null ? quote.getCreatedAt().toLocalDate() : today;
+        String message = quote.getClientRequestMessage() != null && !quote.getClientRequestMessage().isBlank()
+                ? " · « " + abbreviate(quote.getClientRequestMessage(), 80) + " »" : "";
+        return new AttentionItemResponse("QUOTE_REQUESTED",
+                ChronoUnit.DAYS.between(askedOn, today) >= 2 ? "HIGH" : "MEDIUM",
+                "Demande de devis d'un client : à chiffrer",
+                subject(quote.getClient(), quote.getVehicle() != null ? quote.getVehicle().getDisplayLabel() : null) + message,
+                "QUOTE", quote.getId(), askedOn);
+    }
+
+    /** Devis complémentaire accepté alors que l'OR était déjà facturé ou annulé. */
+    static AttentionItemResponse forAcceptedQuoteOutsideOrder(Quote quote, LocalDate today, boolean includeFinance) {
+        String amount = includeFinance && quote.getTotalTtc() != null
+                ? " · " + quote.getTotalTtc().setScale(2, java.math.RoundingMode.HALF_UP).toPlainString().replace('.', ',') + " € TTC" : "";
+        LocalDate acceptedOn = quote.getSignedAt() != null ? quote.getSignedAt().toLocalDate() : today;
+        return new AttentionItemResponse("QUOTE_ACCEPTED_OUTSIDE_ORDER", "HIGH",
+                "Devis accepté hors de l'OR : à facturer à part",
+                quote.getQuoteNumber() + " · " + subject(quote.getClient(), null) + amount,
+                "QUOTE", quote.getId(), acceptedOn);
+    }
+
+    private static String abbreviate(String text, int max) {
+        String flat = text.strip().replaceAll("\\s+", " ");
+        return flat.length() > max ? flat.substring(0, max - 1) + "…" : flat;
     }
 
     static AttentionItemResponse forOverdueInvoice(Invoice invoice, LocalDate today) {

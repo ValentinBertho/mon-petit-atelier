@@ -347,9 +347,33 @@ public class NotificationTriggerService {
         String totalTtc = quote.getTotalTtc() != null
                 ? String.format("%.2f", quote.getTotalTtc()) : "0.00";
 
-        notifyGarageStaff(garage, NotificationType.QUOTE_SENT,
-                "Devis accepté ✅",
-                String.format("%s a accepté le devis %s (%s €).", clientName, quote.getQuoteNumber(), totalTtc));
+        String orderNote = "";
+        if (quote.getRepairOrder() != null && quote.isComplementary()) {
+            orderNote = quote.getLinesAddedToOrderAt() != null
+                    ? " Les travaux ont été ajoutés à l'OR " + quote.getRepairOrder().getOrderNumber() + "."
+                    : " L'OR " + quote.getRepairOrder().getOrderNumber() + " est déjà clos : facturez ce devis à part.";
+        }
+        notifyGarageStaff(garage, NotificationType.QUOTE_ACCEPTED,
+                "Devis accepté",
+                String.format("%s a accepté le devis %s (%s €).%s", clientName, quote.getQuoteNumber(), totalTtc, orderNote));
+    }
+
+    /** Prévient l'atelier d'une demande de devis faite depuis l'espace client. */
+    public void notifyGarageQuoteRequested(Quote quote) {
+        if (quote.getGarage() == null) return;
+        String clientName = quote.getClient() != null
+                ? quote.getClient().getFirstName() + " " + quote.getClient().getLastName()
+                : "Un client";
+        String message = quote.getClientRequestMessage() != null && !quote.getClientRequestMessage().isBlank()
+                ? " : « " + abbreviate(quote.getClientRequestMessage(), 140) + " »" : ".";
+        notifyGarageStaff(quote.getGarage(), NotificationType.QUOTE_REQUESTED,
+                "Demande de devis",
+                String.format("%s demande un devis%s", clientName, message));
+    }
+
+    private static String abbreviate(String text, int max) {
+        String flat = text.strip().replaceAll("\\s+", " ");
+        return flat.length() > max ? flat.substring(0, max - 1) + "…" : flat;
     }
 
     /** Create in-app notification for all GARAGE_OWNER + MECHANIC users of a garage. */
@@ -438,9 +462,11 @@ public class NotificationTriggerService {
                 ? quote.getClient().getFirstName() + " " + quote.getClient().getLastName()
                 : "Un client";
 
+        String reason = quote.getRefusalReason() != null && !quote.getRefusalReason().isBlank()
+                ? " Raison : « " + quote.getRefusalReason() + " »." : "";
         notifyGarageStaff(garage, NotificationType.QUOTE_REFUSED,
                 "Devis refusé",
-                String.format("%s a refusé le devis %s.", clientName, quote.getQuoteNumber()));
+                String.format("%s a refusé le devis %s.%s", clientName, quote.getQuoteNumber(), reason));
     }
 
     // -----------------------------------------------------------------------

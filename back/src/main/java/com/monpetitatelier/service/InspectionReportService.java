@@ -92,6 +92,14 @@ public class InspectionReportService {
         if (ro.getClient() == null || ro.getClient().getEmail() == null) {
             throw new BadRequestException("Le client n'a pas d'adresse email");
         }
+        // Un point non vérifié serait lu « bon état » par le client : le rapport doit être complet.
+        long unchecked = report.getItems().stream()
+                .filter(item -> item.getStatus() == InspectionItemStatus.UNCHECKED).count();
+        if (unchecked > 0) {
+            throw new BadRequestException(unchecked == 1
+                    ? "1 point n'est pas encore vérifié"
+                    : unchecked + " points ne sont pas encore vérifiés");
+        }
 
         String vehicleInfo = ro.getVehicle() != null
                 ? ro.getVehicle().getDisplayLabel()
@@ -141,6 +149,7 @@ public class InspectionReportService {
                 .client(ro.getClient())
                 .vehicle(ro.getVehicle())
                 .repairOrder(ro)
+                .complementary(true)
                 .appointment(ro.getAppointment())
                 .status(QuoteStatus.DRAFT)
                 .build();

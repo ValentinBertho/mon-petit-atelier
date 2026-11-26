@@ -1,4 +1,5 @@
-export type InspectionItemStatus = 'GREEN' | 'ORANGE' | 'RED';
+/** UNCHECKED : point pas encore vérifié, le rapport ne part pas chez le client tant qu'il en reste. */
+export type InspectionItemStatus = 'UNCHECKED' | 'GREEN' | 'ORANGE' | 'RED';
 
 export type InspectionItemCategory =
   'TIRES' | 'BRAKES' | 'LIGHTING' | 'BODYWORK' | 'FLUIDS' | 'SUSPENSION' | 'WINDSHIELD' | 'BATTERY'

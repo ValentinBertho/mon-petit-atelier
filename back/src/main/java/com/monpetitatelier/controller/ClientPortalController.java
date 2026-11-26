@@ -369,6 +369,9 @@ public class ClientPortalController {
                     map.put("id", q.getId());
                     map.put("quoteNumber", q.getQuoteNumber());
                     map.put("status", q.getStatus().name());
+                    // Sa propre demande, pas encore chiffrée par l'atelier : « Demande envoyée ».
+                    map.put("requestPending", q.getStatus() == QuoteStatus.DRAFT && q.isRequestedByClient());
+                    map.put("clientRequestMessage", q.getClientRequestMessage());
                     map.put("validUntil", q.getValidUntil());
                     map.put("totalHt", q.getTotalHt());
                     map.put("totalTtc", q.getTotalTtc());
@@ -509,6 +512,8 @@ public class ClientPortalController {
         map.put("totalHt", quote.getTotalHt());
         map.put("totalTtc", quote.getTotalTtc());
         map.put("notes", quote.getNotes());
+        map.put("requestPending", quote.getStatus() == QuoteStatus.DRAFT && quote.isRequestedByClient());
+        map.put("clientRequestMessage", quote.getClientRequestMessage());
         map.put("createdAt", quote.getCreatedAt());
 
         if (quote.getVehicle() != null) {
@@ -738,8 +743,19 @@ public class ClientPortalController {
             quote.setSignedAt(java.time.LocalDateTime.now());
         }
 
+        if ("REFUSED".equals(status) && request != null && request.getRefusalReason() != null
+                && !request.getRefusalReason().isBlank()) {
+            String reason = request.getRefusalReason().strip();
+            quote.setRefusalReason(reason.length() > 500 ? reason.substring(0, 500) : reason);
+        }
+
         QuoteStatus previous = quote.getStatus();
         quote.setStatus(QuoteStatus.valueOf(status));
+        if ("ACCEPTED".equals(status)) {
+            // Devis complémentaire : ses lignes rejoignent l'OR en cours, sinon elles ne seraient
+            // jamais facturées.
+            quoteService.addAcceptedLinesToOrder(quote);
+        }
         quoteRepository.save(quote);
         // Ce chemin n'appelle pas QuoteService : l'entrée d'audit se pose ici, sinon une
         // acceptation depuis le portail — la plus fréquente — n'apparaîtrait pas au journal.
@@ -750,12 +766,15 @@ public class ClientPortalController {
                         quote.getQuoteNumber(), previous, quote.getStatus(), quote.getTotalTtc(),
                         quote.getGarage() != null ? quote.getGarage().getId() : null));
 
-        // Notify garage if quote was accepted
-        if ("ACCEPTED".equals(status)) {
-            try {
+        // L'atelier est prévenu de la réponse, acceptation comme refus (le refus n'était signalé à
+        // personne quand il venait de l'espace client).
+        try {
+            if ("ACCEPTED".equals(status)) {
                 notificationTriggerService.notifyGarageQuoteAccepted(quote);
-            } catch (Exception e) { log.warn("[PORTAIL] Notification garage (devis accepté) en échec: {}", e.getMessage()); }
-        }
+            } else {
+                notificationTriggerService.notifyQuoteRefused(quote);
+            }
+        } catch (Exception e) { log.warn("[PORTAIL] Notification garage (réponse au devis) en échec: {}", e.getMessage()); }
 
         return getQuote(principal, id);
     }
@@ -911,7 +930,7 @@ public class ClientPortalController {
                 .orElseThrow(() -> new ResourceNotFoundException("Quote", "id", id));
 
         // Verify this quote belongs to the client (un brouillon n'existe pas encore pour lui)
-        if (!me.owns(quote.getClient()) || !visibleToClient(quote)) {
+        if (!me.owns(quote.getClient()) || quote.getStatus() == QuoteStatus.DRAFT) {
             throw new ResourceNotFoundException("Quote", "id", id);
         }
 
@@ -1485,7 +1504,9 @@ public class ClientPortalController {
                 .client(client)
                 .vehicle(vehicle)
                 .validUntil(LocalDate.now().plusDays(30))
-                .notes("Demande client: " + request.getOrDefault("message", ""))
+                .requestedByClient(true)
+                .clientRequestMessage(request.get("message") != null && !request.get("message").isBlank()
+                        ? request.get("message").strip() : null)
                 .totalHt(BigDecimal.ZERO)
                 .totalTva(BigDecimal.ZERO)
                 .totalTtc(BigDecimal.ZERO)
@@ -1493,6 +1514,9 @@ public class ClientPortalController {
                 .build();
 
         Quote saved = quoteService.createQuote(garageId, quote);
+        try {
+            notificationTriggerService.notifyGarageQuoteRequested(saved);
+        } catch (Exception e) { log.warn("[PORTAIL] Notification garage (demande de devis) en échec: {}", e.getMessage()); }
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
                 "id", saved.getId(),
                 "quoteNumber", saved.getQuoteNumber(),
@@ -1503,7 +1527,7 @@ public class ClientPortalController {
 
     /** Un devis n'existe pour le client qu'une fois envoyé : un brouillon reste à l'atelier. */
     static boolean visibleToClient(Quote quote) {
-        return quote.getStatus() != QuoteStatus.DRAFT;
+        return quote.getStatus() != QuoteStatus.DRAFT || quote.isRequestedByClient();
     }
 
     /**

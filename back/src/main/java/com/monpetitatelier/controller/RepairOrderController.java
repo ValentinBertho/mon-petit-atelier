@@ -260,24 +260,7 @@ public class RepairOrderController {
             saved.getLines().clear();
 
             for (QuoteLine quoteLine : quote.getLines()) {
-                BigDecimal unitPriceHt = quoteLine.getUnitPriceHt() != null ? quoteLine.getUnitPriceHt() : BigDecimal.ZERO;
-                BigDecimal tvaRate = quoteLine.getTvaRate() != null ? quoteLine.getTvaRate() : BigDecimal.ZERO;
-                BigDecimal qty = quoteLine.getQuantity() != null ? quoteLine.getQuantity() : BigDecimal.ONE;
-                BigDecimal lineHt = unitPriceHt.multiply(qty).setScale(2, RoundingMode.HALF_UP);
-                BigDecimal lineTtc = lineHt.add(lineHt.multiply(tvaRate).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP));
-                RepairOrderLine line = RepairOrderLine.builder()
-                        .description(quoteLine.getDescription())
-                        .quantity(quoteLine.getQuantity())
-                        .unitPrice(unitPriceHt)
-                        .tvaRate(tvaRate)
-                        .totalHt(lineHt)
-                        .totalTtc(lineTtc)
-                        .totalPrice(lineTtc)
-                        .lineType(quoteLine.getLineType() != null ? quoteLine.getLineType() : "OTHER")
-                        .repairOrder(saved)
-                        .build();
-
-                saved.getLines().add(line);
+                saved.getLines().add(RepairOrderService.toOrderLine(quoteLine, saved));
             }
         }
 

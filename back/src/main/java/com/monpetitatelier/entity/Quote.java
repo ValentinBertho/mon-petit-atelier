@@ -58,6 +58,31 @@ public class Quote extends BaseEntity {
     @Column(name = "signed_at")
     private java.time.LocalDateTime signedAt;
 
+    /**
+     * Devis complémentaire d'un OR en cours (issu d'une inspection) : accepté, ses lignes
+     * s'ajoutent à l'OR. Un devis fait à partir des lignes de l'OR, lui, ne s'y ajoute pas.
+     */
+    @Column(name = "complementary", nullable = false)
+    @Builder.Default
+    private boolean complementary = false;
+
+    /** Moment où les lignes de ce devis complémentaire ont été ajoutées à l'OR. */
+    @Column(name = "lines_added_to_order_at")
+    private LocalDateTime linesAddedToOrderAt;
+
+    /** Demande faite par le client depuis son espace : un brouillon que l'atelier doit chiffrer. */
+    @Column(name = "requested_by_client", nullable = false)
+    @Builder.Default
+    private boolean requestedByClient = false;
+
+    /** Message du client à sa demande de devis (jamais imprimé sur le devis). */
+    @Column(name = "client_request_message", columnDefinition = "TEXT")
+    private String clientRequestMessage;
+
+    /** Raison donnée par le client à son refus, facultative. */
+    @Column(name = "refusal_reason", length = 500)
+    private String refusalReason;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "garage_id", nullable = false)
     private Garage garage;
