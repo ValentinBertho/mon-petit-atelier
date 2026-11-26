@@ -269,7 +269,6 @@ public class QuoteController {
 
         Quote quote = Quote.builder()
                 .validUntil(LocalDate.now().plusDays(30))
-                .notes("Devis cree a partir de l'OR " + order.getOrderNumber())
                 .status(QuoteStatus.DRAFT)
                 .client(order.getClient())
                 .vehicle(order.getVehicle())
@@ -336,7 +335,6 @@ public class QuoteController {
                 .vehicle(appointment.getVehicle())
                 .appointment(appointment)
                 .validUntil(LocalDate.now().plusDays(30))
-                .notes("Devis suite au rendez-vous du " + appointment.getStartTime().toLocalDate())
                 .build();
 
         Quote saved = quoteService.createQuote(garageId, quote);

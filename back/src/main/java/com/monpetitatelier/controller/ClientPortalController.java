@@ -215,7 +215,6 @@ public class ClientPortalController {
         if (request.containsKey("year") && request.get("year") != null) vehicle.setYear(((Number) request.get("year")).intValue());
         if (request.containsKey("fuelType")) vehicle.setFuelType((String) request.get("fuelType"));
         if (request.containsKey("mileage") && request.get("mileage") != null) vehicle.setMileage(((Number) request.get("mileage")).intValue());
-        if (request.containsKey("notes")) vehicle.setNotes((String) request.get("notes"));
         if (request.containsKey("vin")) vehicle.setVin((String) request.get("vin"));
         if (request.containsKey("vehicleType") && request.get("vehicleType") != null) {
             try { vehicle.setVehicleType(com.monpetitatelier.entity.enums.VehicleType.valueOf((String) request.get("vehicleType"))); } catch (IllegalArgumentException ignored) {}
@@ -262,7 +261,7 @@ public class ClientPortalController {
         map.put("year", v.getYear());
         map.put("fuelType", v.getFuelType());
         map.put("mileage", v.getMileage());
-        map.put("notes", v.getNotes());
+        // Les notes du véhicule sont celles de l'atelier : jamais montrées ni modifiées par le client.
         map.put("nextMotDate", v.getNextMotDate());
         map.put("nextServiceDate", v.getNextServiceDate());
         return map;
@@ -363,6 +362,7 @@ public class ClientPortalController {
         PortalClient me = getPortalClient(principal);
         List<Quote> quotes = quoteRepository.findByClientIdIn(me.ids());
         List<Map<String, Object>> result = quotes.stream()
+                .filter(ClientPortalController::visibleToClient)
                 .sorted(Comparator.comparing(Quote::getCreatedAt).reversed())
                 .map(q -> {
                     Map<String, Object> map = new LinkedHashMap<>();
@@ -496,8 +496,8 @@ public class ClientPortalController {
         Quote quote = quoteRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Quote", "id", id));
 
-        // Verify this quote belongs to the client
-        if (!me.owns(quote.getClient())) {
+        // Verify this quote belongs to the client (un brouillon n'existe pas encore pour lui)
+        if (!me.owns(quote.getClient()) || !visibleToClient(quote)) {
             throw new ResourceNotFoundException("Quote", "id", id);
         }
 
@@ -546,8 +546,8 @@ public class ClientPortalController {
         Invoice invoice = invoiceRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Invoice", "id", id));
 
-        // Verify this invoice belongs to the client
-        if (!me.owns(invoice.getClient())) {
+        // Verify this invoice belongs to the client (un brouillon n'est pas encore émis)
+        if (!me.owns(invoice.getClient()) || invoice.getStatus() == InvoiceStatus.DRAFT) {
             throw new ResourceNotFoundException("Invoice", "id", id);
         }
 
@@ -607,7 +607,7 @@ public class ClientPortalController {
             map.put("partExpectedDate", order.getPartExpectedDate());
         }
         map.put("description", order.getDescription());
-        map.put("notes", order.getNotes());
+        // order.getNotes() = notes internes de l'atelier, jamais envoyées au client.
         map.put("totalAmount", order.getTotalAmount());
         map.put("createdAt", order.getCreatedAt());
 
@@ -668,7 +668,8 @@ public class ClientPortalController {
                     map.put("items", items);
                     return ResponseEntity.ok(map);
                 })
-                .orElse(ResponseEntity.notFound().build());
+                // Pas de rapport envoyé : réponse vide plutôt qu'un 404 (cas normal, pas une erreur).
+                .orElse(ResponseEntity.noContent().build());
     }
 
     // GET /client-portal/repair-orders/{id}/inspection-report/pdf
@@ -705,8 +706,8 @@ public class ClientPortalController {
         Quote quote = quoteRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Quote", "id", id));
 
-        // Verify this quote belongs to the client
-        if (!me.owns(quote.getClient())) {
+        // Verify this quote belongs to the client (un brouillon n'existe pas encore pour lui)
+        if (!me.owns(quote.getClient()) || !visibleToClient(quote)) {
             throw new ResourceNotFoundException("Quote", "id", id);
         }
 
@@ -909,8 +910,8 @@ public class ClientPortalController {
         Quote quote = quoteRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Quote", "id", id));
 
-        // Verify this quote belongs to the client
-        if (!me.owns(quote.getClient())) {
+        // Verify this quote belongs to the client (un brouillon n'existe pas encore pour lui)
+        if (!me.owns(quote.getClient()) || !visibleToClient(quote)) {
             throw new ResourceNotFoundException("Quote", "id", id);
         }
 
@@ -933,8 +934,8 @@ public class ClientPortalController {
         Invoice invoice = invoiceRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Invoice", "id", id));
 
-        // Verify this invoice belongs to the client
-        if (!me.owns(invoice.getClient())) {
+        // Verify this invoice belongs to the client (un brouillon n'est pas encore émis)
+        if (!me.owns(invoice.getClient()) || invoice.getStatus() == InvoiceStatus.DRAFT) {
             throw new ResourceNotFoundException("Invoice", "id", id);
         }
 
@@ -1498,6 +1499,11 @@ public class ClientPortalController {
                 "status", saved.getStatus().name(),
                 "message", "Demande de devis envoyée au garage"
         ));
+    }
+
+    /** Un devis n'existe pour le client qu'une fois envoyé : un brouillon reste à l'atelier. */
+    static boolean visibleToClient(Quote quote) {
+        return quote.getStatus() != QuoteStatus.DRAFT;
     }
 
     /**

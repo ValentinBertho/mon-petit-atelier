@@ -143,7 +143,6 @@ public class InspectionReportService {
                 .repairOrder(ro)
                 .appointment(ro.getAppointment())
                 .status(QuoteStatus.DRAFT)
-                .notes("Devis généré depuis le rapport d'inspection OR " + ro.getOrderNumber())
                 .build();
 
         BigDecimal defaultTva = ro.getGarage().getDefaultTvaRate() != null

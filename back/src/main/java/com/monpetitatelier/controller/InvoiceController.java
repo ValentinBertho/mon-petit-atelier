@@ -302,7 +302,6 @@ public class InvoiceController {
 
         Invoice invoice = Invoice.builder()
                 .dueDate(LocalDate.now().plusDays(30))
-                .notes("Facture creee a partir de l'OR " + order.getOrderNumber())
                 .status(InvoiceStatus.DRAFT)
                 .client(order.getClient())
                 .repairOrder(order)
@@ -360,7 +359,6 @@ public class InvoiceController {
 
         Invoice invoice = Invoice.builder()
                 .dueDate(LocalDate.now().plusDays(30))
-                .notes("Facture creee a partir du devis " + quote.getQuoteNumber())
                 .status(InvoiceStatus.DRAFT)
                 .client(quote.getClient())
                 .quote(quote)

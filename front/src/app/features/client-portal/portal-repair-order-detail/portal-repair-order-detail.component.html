@@ -78,19 +78,13 @@
       }
     </div>
 
-    <!-- Description / Notes -->
-    @if (order.description || order.notes) {
+    <!-- Description des travaux (les notes de l'OR sont internes à l'atelier) -->
+    @if (order.description) {
       <div class="card cp-notes-card">
         @if (order.description) {
           <div class="cp-note-block">
             <span class="cp-note-label">Description des travaux</span>
             <p class="cp-note-text">{{ order.description }}</p>
-          </div>
-        }
-        @if (order.notes) {
-          <div class="cp-note-block">
-            <span class="cp-note-label">Notes</span>
-            <p class="cp-note-text">{{ order.notes }}</p>
           </div>
         }
       </div>

@@ -38,8 +38,7 @@ export class PortalVehiclesComponent implements OnInit {
     model: '',
     year: null,
     fuelType: '',
-    mileage: null,
-    notes: ''
+    mileage: null
   };
 
   @HostListener('document:keydown.escape')
@@ -84,8 +83,7 @@ export class PortalVehiclesComponent implements OnInit {
       model: vehicle.model || '',
       year: vehicle.year || null,
       fuelType: vehicle.fuelType || '',
-      mileage: vehicle.mileage || null,
-      notes: vehicle.notes || ''
+      mileage: vehicle.mileage || null
     };
     this.showModal = true;
   }
@@ -106,8 +104,7 @@ export class PortalVehiclesComponent implements OnInit {
       model: '',
       year: null,
       fuelType: '',
-      mileage: null,
-      notes: ''
+      mileage: null
     };
   }
 
