@@ -22,6 +22,25 @@
   </div>
 </div>
 
+<!-- Mes OR en cours, avant le planning : c'est ce que le mécanicien a sur les ponts -->
+@if (myOrders.length > 0) {
+  <div class="my-orders">
+    <h2 class="my-orders-title">Mes OR en cours <span class="day-count">{{ myOrders.length }}</span></h2>
+    @for (order of myOrders; track order.id) {
+      <a [routerLink]="['/repair-orders', order.id]" class="appt-card status-{{ order.status }}">
+        <div class="appt-content">
+          <div class="appt-time">{{ order.orderNumber }}</div>
+          <div class="appt-client">{{ order.vehicleInfo || order.clientFullName }}</div>
+          @if (order.description) {
+            <div class="appt-service">{{ order.description }}</div>
+          }
+          <app-badge [status]="order.status">{{ order.status | statusLabel }}</app-badge>
+        </div>
+      </a>
+    }
+  </div>
+}
+
 <!-- Loading -->
 @if (loading) {
   <app-spinner [center]="true" message="Chargement..."></app-spinner>
@@ -70,7 +89,7 @@
                     {{ appointment.vehicleInfo }}
                   </div>
                 }
-                <app-badge [status]="appointment.status">{{ getStatusLabel(appointment.status) }}</app-badge>
+                <app-badge [status]="appointment.status">{{ appointment.status | statusLabel }}</app-badge>
               </div>
             </a>
           }

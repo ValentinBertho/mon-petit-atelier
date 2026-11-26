@@ -215,7 +215,6 @@ public class ClientPortalController {
         if (request.containsKey("year") && request.get("year") != null) vehicle.setYear(((Number) request.get("year")).intValue());
         if (request.containsKey("fuelType")) vehicle.setFuelType((String) request.get("fuelType"));
         if (request.containsKey("mileage") && request.get("mileage") != null) vehicle.setMileage(((Number) request.get("mileage")).intValue());
-        if (request.containsKey("notes")) vehicle.setNotes((String) request.get("notes"));
         if (request.containsKey("vin")) vehicle.setVin((String) request.get("vin"));
         if (request.containsKey("vehicleType") && request.get("vehicleType") != null) {
             try { vehicle.setVehicleType(com.monpetitatelier.entity.enums.VehicleType.valueOf((String) request.get("vehicleType"))); } catch (IllegalArgumentException ignored) {}
@@ -262,7 +261,7 @@ public class ClientPortalController {
         map.put("year", v.getYear());
         map.put("fuelType", v.getFuelType());
         map.put("mileage", v.getMileage());
-        map.put("notes", v.getNotes());
+        // Les notes du véhicule sont celles de l'atelier : jamais montrées ni modifiées par le client.
         map.put("nextMotDate", v.getNextMotDate());
         map.put("nextServiceDate", v.getNextServiceDate());
         return map;
@@ -363,12 +362,16 @@ public class ClientPortalController {
         PortalClient me = getPortalClient(principal);
         List<Quote> quotes = quoteRepository.findByClientIdIn(me.ids());
         List<Map<String, Object>> result = quotes.stream()
+                .filter(ClientPortalController::visibleToClient)
                 .sorted(Comparator.comparing(Quote::getCreatedAt).reversed())
                 .map(q -> {
                     Map<String, Object> map = new LinkedHashMap<>();
                     map.put("id", q.getId());
                     map.put("quoteNumber", q.getQuoteNumber());
                     map.put("status", q.getStatus().name());
+                    // Sa propre demande, pas encore chiffrée par l'atelier : « Demande envoyée ».
+                    map.put("requestPending", q.getStatus() == QuoteStatus.DRAFT && q.isRequestedByClient());
+                    map.put("clientRequestMessage", q.getClientRequestMessage());
                     map.put("validUntil", q.getValidUntil());
                     map.put("totalHt", q.getTotalHt());
                     map.put("totalTtc", q.getTotalTtc());
@@ -496,8 +499,8 @@ public class ClientPortalController {
         Quote quote = quoteRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Quote", "id", id));
 
-        // Verify this quote belongs to the client
-        if (!me.owns(quote.getClient())) {
+        // Verify this quote belongs to the client (un brouillon n'existe pas encore pour lui)
+        if (!me.owns(quote.getClient()) || !visibleToClient(quote)) {
             throw new ResourceNotFoundException("Quote", "id", id);
         }
 
@@ -509,6 +512,8 @@ public class ClientPortalController {
         map.put("totalHt", quote.getTotalHt());
         map.put("totalTtc", quote.getTotalTtc());
         map.put("notes", quote.getNotes());
+        map.put("requestPending", quote.getStatus() == QuoteStatus.DRAFT && quote.isRequestedByClient());
+        map.put("clientRequestMessage", quote.getClientRequestMessage());
         map.put("createdAt", quote.getCreatedAt());
 
         if (quote.getVehicle() != null) {
@@ -546,8 +551,8 @@ public class ClientPortalController {
         Invoice invoice = invoiceRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Invoice", "id", id));
 
-        // Verify this invoice belongs to the client
-        if (!me.owns(invoice.getClient())) {
+        // Verify this invoice belongs to the client (un brouillon n'est pas encore émis)
+        if (!me.owns(invoice.getClient()) || invoice.getStatus() == InvoiceStatus.DRAFT) {
             throw new ResourceNotFoundException("Invoice", "id", id);
         }
 
@@ -607,7 +612,7 @@ public class ClientPortalController {
             map.put("partExpectedDate", order.getPartExpectedDate());
         }
         map.put("description", order.getDescription());
-        map.put("notes", order.getNotes());
+        // order.getNotes() = notes internes de l'atelier, jamais envoyées au client.
         map.put("totalAmount", order.getTotalAmount());
         map.put("createdAt", order.getCreatedAt());
 
@@ -668,7 +673,8 @@ public class ClientPortalController {
                     map.put("items", items);
                     return ResponseEntity.ok(map);
                 })
-                .orElse(ResponseEntity.notFound().build());
+                // Pas de rapport envoyé : réponse vide plutôt qu'un 404 (cas normal, pas une erreur).
+                .orElse(ResponseEntity.noContent().build());
     }
 
     // GET /client-portal/repair-orders/{id}/inspection-report/pdf
@@ -705,8 +711,8 @@ public class ClientPortalController {
         Quote quote = quoteRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Quote", "id", id));
 
-        // Verify this quote belongs to the client
-        if (!me.owns(quote.getClient())) {
+        // Verify this quote belongs to the client (un brouillon n'existe pas encore pour lui)
+        if (!me.owns(quote.getClient()) || !visibleToClient(quote)) {
             throw new ResourceNotFoundException("Quote", "id", id);
         }
 
@@ -737,8 +743,19 @@ public class ClientPortalController {
             quote.setSignedAt(java.time.LocalDateTime.now());
         }
 
+        if ("REFUSED".equals(status) && request != null && request.getRefusalReason() != null
+                && !request.getRefusalReason().isBlank()) {
+            String reason = request.getRefusalReason().strip();
+            quote.setRefusalReason(reason.length() > 500 ? reason.substring(0, 500) : reason);
+        }
+
         QuoteStatus previous = quote.getStatus();
         quote.setStatus(QuoteStatus.valueOf(status));
+        if ("ACCEPTED".equals(status)) {
+            // Devis complémentaire : ses lignes rejoignent l'OR en cours, sinon elles ne seraient
+            // jamais facturées.
+            quoteService.addAcceptedLinesToOrder(quote);
+        }
         quoteRepository.save(quote);
         // Ce chemin n'appelle pas QuoteService : l'entrée d'audit se pose ici, sinon une
         // acceptation depuis le portail — la plus fréquente — n'apparaîtrait pas au journal.
@@ -749,12 +766,15 @@ public class ClientPortalController {
                         quote.getQuoteNumber(), previous, quote.getStatus(), quote.getTotalTtc(),
                         quote.getGarage() != null ? quote.getGarage().getId() : null));
 
-        // Notify garage if quote was accepted
-        if ("ACCEPTED".equals(status)) {
-            try {
+        // L'atelier est prévenu de la réponse, acceptation comme refus (le refus n'était signalé à
+        // personne quand il venait de l'espace client).
+        try {
+            if ("ACCEPTED".equals(status)) {
                 notificationTriggerService.notifyGarageQuoteAccepted(quote);
-            } catch (Exception e) { log.warn("[PORTAIL] Notification garage (devis accepté) en échec: {}", e.getMessage()); }
-        }
+            } else {
+                notificationTriggerService.notifyQuoteRefused(quote);
+            }
+        } catch (Exception e) { log.warn("[PORTAIL] Notification garage (réponse au devis) en échec: {}", e.getMessage()); }
 
         return getQuote(principal, id);
     }
@@ -909,8 +929,8 @@ public class ClientPortalController {
         Quote quote = quoteRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Quote", "id", id));
 
-        // Verify this quote belongs to the client
-        if (!me.owns(quote.getClient())) {
+        // Verify this quote belongs to the client (un brouillon n'existe pas encore pour lui)
+        if (!me.owns(quote.getClient()) || quote.getStatus() == QuoteStatus.DRAFT) {
             throw new ResourceNotFoundException("Quote", "id", id);
         }
 
@@ -933,8 +953,8 @@ public class ClientPortalController {
         Invoice invoice = invoiceRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Invoice", "id", id));
 
-        // Verify this invoice belongs to the client
-        if (!me.owns(invoice.getClient())) {
+        // Verify this invoice belongs to the client (un brouillon n'est pas encore émis)
+        if (!me.owns(invoice.getClient()) || invoice.getStatus() == InvoiceStatus.DRAFT) {
             throw new ResourceNotFoundException("Invoice", "id", id);
         }
 
@@ -1150,46 +1170,23 @@ public class ClientPortalController {
         Client client = appointment.getClient();
         String clientName = client.getFirstName() + " " + client.getLastName();
 
-        // Notify garage staff via email + in-app notification
         try { notificationTriggerService.notifyGarageAppointmentCancelledByClient(appointment); }
         catch (Exception e) { log.warn("[PORTAIL] Notification garage (annulation RDV) en échec: {}", e.getMessage()); }
-        if (garage != null && garage.getEmail() != null) {
+        if (garage != null && garage.getEmail() != null
+                && automationSettingsService.getForGarageOrDefault(garage.getId()).isAppointmentCancellationNotifyGarage()) {
             try {
                 emailService.sendAppointmentCancelledByClientEmail(
                         garage.getEmail(), garage.getName(), clientName, appointmentDate, serviceName,
                         request != null ? request.getReason() : null);
             } catch (Exception e) {
-                // Non-blocking
+                log.warn("[PORTAIL] E-mail à l'atelier (annulation RDV) en échec: {}", e.getMessage());
             }
         }
 
-        // Suggest new slots to client (if enabled and client has email)
+        // Plus de « créneaux suggérés » : l'ancien e-mail proposait les heures des RDV déjà pris
+        // par d'autres clients. Le client reprend rendez-vous sur la page de réservation.
         List<String> suggestedSlots = List.of();
-        String bookingUrl = null;
-        if (garage != null && client.getEmail() != null) {
-            try {
-                java.time.LocalDateTime now = java.time.LocalDateTime.now();
-                var upcoming = appointmentRepository.findUpcomingByGarage(
-                        garage.getId(), now,
-                        org.springframework.data.domain.PageRequest.of(0, 5));
-
-                suggestedSlots = upcoming.stream()
-                        .filter(a -> a.getStatus() != AppointmentStatus.CANCELLED)
-                        .map(a -> a.getStartTime().format(DateTimeFormatter.ofPattern("dd/MM/yyyy 'à' HH:mm")))
-                        .collect(Collectors.toList());
-
-                bookingUrl = "/booking?garageSlug=" + garage.getSlug();
-
-                if (!suggestedSlots.isEmpty()) {
-                    emailService.sendSlotSuggestionsEmail(
-                            client.getEmail(),
-                            client.getFirstName() != null ? client.getFirstName() : "Client",
-                            garage.getName(), suggestedSlots, bookingUrl);
-                }
-            } catch (Exception e) {
-                // Non-blocking
-            }
-        }
+        String bookingUrl = garage != null && garage.getSlug() != null ? "/garage/" + garage.getSlug() + "/book" : null;
 
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("message", "Rendez-vous annulé avec succès");
@@ -1484,7 +1481,9 @@ public class ClientPortalController {
                 .client(client)
                 .vehicle(vehicle)
                 .validUntil(LocalDate.now().plusDays(30))
-                .notes("Demande client: " + request.getOrDefault("message", ""))
+                .requestedByClient(true)
+                .clientRequestMessage(request.get("message") != null && !request.get("message").isBlank()
+                        ? request.get("message").strip() : null)
                 .totalHt(BigDecimal.ZERO)
                 .totalTva(BigDecimal.ZERO)
                 .totalTtc(BigDecimal.ZERO)
@@ -1492,12 +1491,20 @@ public class ClientPortalController {
                 .build();
 
         Quote saved = quoteService.createQuote(garageId, quote);
+        try {
+            notificationTriggerService.notifyGarageQuoteRequested(saved);
+        } catch (Exception e) { log.warn("[PORTAIL] Notification garage (demande de devis) en échec: {}", e.getMessage()); }
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
                 "id", saved.getId(),
                 "quoteNumber", saved.getQuoteNumber(),
                 "status", saved.getStatus().name(),
                 "message", "Demande de devis envoyée au garage"
         ));
+    }
+
+    /** Un devis n'existe pour le client qu'une fois envoyé : un brouillon reste à l'atelier. */
+    static boolean visibleToClient(Quote quote) {
+        return quote.getStatus() != QuoteStatus.DRAFT || quote.isRequestedByClient();
     }
 
     /**

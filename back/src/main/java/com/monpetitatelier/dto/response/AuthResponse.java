@@ -18,6 +18,9 @@ public class AuthResponse {
 
     private String refreshToken;
 
+    /** Identifiant du compte : le planning d'un mécanicien filtre ses RDV et OR par cet id. */
+    private UUID userId;
+
     private String email;
 
     private String firstName;

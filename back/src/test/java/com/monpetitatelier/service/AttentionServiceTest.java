@@ -121,4 +121,30 @@ class AttentionServiceTest {
         assertThat(AttentionService.sort(List.of(oldMedium, recentHigh, oldHigh)))
                 .extracting(AttentionItemResponse::type).containsExactly("C", "A", "B");
     }
+
+    @Test
+    void aClientQuoteRequestBecomesUrgentAfterTwoDays() {
+        Quote request = Quote.builder().quoteNumber("DEV-2").status(QuoteStatus.DRAFT).client(CLIENT)
+                .requestedByClient(true).clientRequestMessage("Bruit au freinage à l'avant").build();
+        request.setId(UUID.randomUUID());
+        request.setCreatedAt(TODAY.minusDays(2).atTime(18, 0));
+
+        AttentionItemResponse item = AttentionService.forQuoteRequest(request, TODAY);
+
+        assertThat(item.type()).isEqualTo("QUOTE_REQUESTED");
+        assertThat(item.severity()).isEqualTo("HIGH");
+        assertThat(item.detail()).contains("Marie Durand", "Bruit au freinage");
+    }
+
+    @Test
+    void anAcceptedQuoteOutsideItsOrderShowsNoAmountToTheMechanic() {
+        Quote quote = Quote.builder().quoteNumber("DEV-3").status(QuoteStatus.ACCEPTED).client(CLIENT)
+                .complementary(true).totalTtc(new BigDecimal("541.20")).build();
+        quote.setId(UUID.randomUUID());
+
+        assertThat(AttentionService.forAcceptedQuoteOutsideOrder(quote, TODAY, true).detail()).contains("541,20");
+        AttentionItemResponse forMechanic = AttentionService.forAcceptedQuoteOutsideOrder(quote, TODAY, false);
+        assertThat(forMechanic.severity()).isEqualTo("HIGH");
+        assertThat(forMechanic.detail()).doesNotContain("€");
+    }
 }

@@ -21,6 +21,7 @@ public class DayOverviewResponse {
         private String clientFullName;
         private String vehicleInfo;
         private String mechanicFullName;
+        private String mechanicId;
         private java.time.LocalDateTime createdAt;
     }
 }

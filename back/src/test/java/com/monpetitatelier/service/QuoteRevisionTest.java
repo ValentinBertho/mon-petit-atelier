@@ -35,7 +35,8 @@ class QuoteRevisionTest {
     private final QuoteRepository quoteRepository = mock(QuoteRepository.class);
     private final GarageRepository garageRepository = mock(GarageRepository.class);
     private final QuoteService service =
-            new QuoteService(quoteRepository, garageRepository, mock(AuditLogService.class));
+            new QuoteService(quoteRepository, garageRepository, mock(AuditLogService.class),
+                    mock(RepairOrderService.class));
 
     private final UUID garageId = UUID.randomUUID();
     private Quote original;

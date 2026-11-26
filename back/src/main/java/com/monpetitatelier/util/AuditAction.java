@@ -42,6 +42,7 @@ public final class AuditAction {
     public static final String REPAIR_ORDER_INVOICED  = "REPAIR_ORDER:INVOICED";
     public static final String REPAIR_ORDER_CANCELLED = "REPAIR_ORDER:CANCELLED";
     public static final String REPAIR_ORDER_STATUS    = "REPAIR_ORDER:STATUS_CHANGED";
+    public static final String REPAIR_ORDER_QUOTE_ADDED = "REPAIR_ORDER:QUOTE_LINES_ADDED";
 
     // ── Clients ──────────────────────────────────────────────────────────────
     public static final String CLIENT_CREATED  = "CLIENT:CREATED";

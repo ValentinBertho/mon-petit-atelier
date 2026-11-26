@@ -12,7 +12,7 @@ import { PushNotificationService } from './core/services/push-notification.servi
 import { MechanicService } from './core/services/mechanic.service';
 import { ConnectivityService } from './core/services/connectivity.service';
 import { ToastService } from './shared/components/toast/toast.service';
-import { Notification } from './core/models/notification.model';
+import { Notification, notificationLink } from './core/models/notification.model';
 import { AuthResponse } from './core/models/user.model';
 import { ToastContainerComponent } from './shared/components/toast/toast.component';
 import { CookieBannerComponent } from './shared/components/cookie-banner/cookie-banner.component';
@@ -201,12 +201,19 @@ export class AppComponent implements OnInit, OnDestroy {
     this.notificationPanelOpen = false;
   }
 
-  markAsRead(notification: Notification): void {
-    if (notification.read) return;
-    this.notificationService.markAsRead(notification.id).subscribe(() => {
-      notification.read = true;
-      this.unreadCount = Math.max(0, this.unreadCount - 1);
-    });
+  /** Marque lue et ouvre la fiche concernée quand la notification en a une. */
+  openNotification(notification: Notification): void {
+    if (!notification.read) {
+      this.notificationService.markAsRead(notification.id).subscribe(() => {
+        notification.read = true;
+        this.unreadCount = Math.max(0, this.unreadCount - 1);
+      });
+    }
+    const link = notificationLink(notification);
+    if (link) {
+      this.notificationPanelOpen = false;
+      this.router.navigate(link);
+    }
   }
 
   markAllAsRead(): void {

@@ -200,3 +200,8 @@ databaseChangeLog:
 
   - include:
       file: db/changelog/changes/077-booking-auto-confirm.yaml
+
+  - include:
+      file: db/changelog/changes/078-quote-origin-and-refusal.yaml
+  - include:
+      file: db/changelog/changes/079-notification-link.yaml

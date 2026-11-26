@@ -108,6 +108,7 @@ public class DashboardController {
                         .vehicleInfo(ro.getVehicle() != null ? ro.getVehicle().getDisplayLabel() : null)
                         .mechanicFullName(ro.getMechanic() != null
                                 ? ro.getMechanic().getFirstName() + " " + ro.getMechanic().getLastName() : null)
+                        .mechanicId(ro.getMechanic() != null ? ro.getMechanic().getId().toString() : null)
                         .createdAt(ro.getCreatedAt())
                         .build())
                 .collect(Collectors.toList());

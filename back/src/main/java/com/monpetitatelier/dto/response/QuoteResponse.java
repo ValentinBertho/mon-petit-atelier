@@ -52,6 +52,16 @@ public class QuoteResponse {
 
     private UUID appointmentId;
 
+    private boolean complementary;
+
+    private java.time.LocalDateTime linesAddedToOrderAt;
+
+    private boolean requestedByClient;
+
+    private String clientRequestMessage;
+
+    private String refusalReason;
+
     /** Devis que celui-ci remplace. */
     private UUID revisionOfId;
 

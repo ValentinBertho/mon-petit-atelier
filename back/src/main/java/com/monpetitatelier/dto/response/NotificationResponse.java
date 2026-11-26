@@ -25,4 +25,8 @@ public class NotificationResponse {
     private boolean read;
 
     private LocalDateTime createdAt;
+
+    private String linkType;
+
+    private UUID linkId;
 }

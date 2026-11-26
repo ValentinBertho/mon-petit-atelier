@@ -58,6 +58,19 @@
             ✗ Refuser
           </button>
         </div>
+        <label class="cp-refusal-label" for="refusalReason">Vous refusez ? Dites-nous pourquoi (facultatif)</label>
+        <textarea id="refusalReason" class="form-control cp-refusal-input" rows="2" maxlength="500"
+          [(ngModel)]="refusalReason" placeholder="Trop cher, je le ferai plus tard, autre garage…"></textarea>
+      </div>
+    }
+
+    @if (quote.requestPending) {
+      <div class="card cp-action-card">
+        <div class="cp-action-title">Demande envoyée</div>
+        <p class="cp-action-desc">L'atelier prépare votre devis. Vous le recevrez ici et par e-mail.</p>
+        @if (quote.clientRequestMessage) {
+          <p class="cp-action-desc">Votre demande : « {{ quote.clientRequestMessage }} »</p>
+        }
       </div>
     }
 
@@ -151,32 +164,34 @@
       </div>
     }
 
-    <!-- Footer PDF (desktop) -->
-    <div class="cp-qd-footer">
-      <button class="btn btn-ghost" (click)="previewPdf()">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-        Aperçu PDF
-      </button>
-      <button class="btn btn-ghost" (click)="downloadPdf()">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Télécharger le PDF
-      </button>
-    </div>
-
-    <!-- Mobile FAB -->
-    <details class="cp-mobile-fab">
-      <summary class="cp-mobile-fab-trigger" aria-label="Actions">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      </summary>
-      <div class="cp-mobile-fab-panel">
-        @if (quote.status === 'SENT') {
-          <button class="btn btn-success" (click)="openSignatureModal()" [disabled]="updating">Accepter et signer</button>
-          <button class="btn btn-danger-ghost" (click)="refuseQuote()" [disabled]="updating">Refuser</button>
-        }
-        <button class="btn btn-ghost" (click)="previewPdf()">Aperçu PDF</button>
-        <button class="btn btn-ghost" (click)="downloadPdf()">Télécharger le PDF</button>
+    @if (!quote.requestPending) {
+      <!-- Footer PDF (desktop) -->
+      <div class="cp-qd-footer">
+        <button class="btn btn-ghost" (click)="previewPdf()">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          Aperçu PDF
+        </button>
+        <button class="btn btn-ghost" (click)="downloadPdf()">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Télécharger le PDF
+        </button>
       </div>
-    </details>
+
+      <!-- Mobile FAB -->
+      <details class="cp-mobile-fab">
+        <summary class="cp-mobile-fab-trigger" aria-label="Actions">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </summary>
+        <div class="cp-mobile-fab-panel">
+          @if (quote.status === 'SENT') {
+            <button class="btn btn-success" (click)="openSignatureModal()" [disabled]="updating">Accepter et signer</button>
+            <button class="btn btn-danger-ghost" (click)="refuseQuote()" [disabled]="updating">Refuser</button>
+          }
+          <button class="btn btn-ghost" (click)="previewPdf()">Aperçu PDF</button>
+          <button class="btn btn-ghost" (click)="downloadPdf()">Télécharger le PDF</button>
+        </div>
+      </details>
+    }
 
   </div><!-- /.cp-detail-page -->
 

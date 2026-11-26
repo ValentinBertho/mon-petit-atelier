@@ -2,7 +2,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 
 const STATUS_LABELS: Record<string, string> = {
   // Appointment
-  PENDING: 'En attente',
+  PENDING: 'À confirmer',
   CONFIRMED: 'Confirmé',
   IN_PROGRESS: 'En cours',
   COMPLETED: 'Terminé',

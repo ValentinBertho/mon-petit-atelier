@@ -1,0 +1,75 @@
+databaseChangeLog:
+  - changeSet:
+      id: 078-quote-origin-and-refusal
+      author: claude
+      comment: >-
+        Origine d'un devis et réponse du client. Un devis complémentaire (issu d'une inspection)
+        accepté par le client n'était jamais ajouté à l'OR ; une demande de devis faite depuis
+        l'espace client n'était qu'un brouillon à 0 € repérable par ses notes ; un refus ne
+        disait pas pourquoi.
+      changes:
+        - addColumn:
+            tableName: quotes
+            columns:
+              - column:
+                  name: complementary
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: lines_added_to_order_at
+                  type: TIMESTAMP
+              - column:
+                  name: requested_by_client
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: client_request_message
+                  type: TEXT
+              - column:
+                  name: refusal_reason
+                  type: VARCHAR(500)
+        - sql:
+            comment: Devis déjà générés depuis un rapport d'inspection
+            sql: >-
+              UPDATE quotes SET complementary = true
+              WHERE repair_order_id IS NOT NULL
+                AND notes LIKE 'Devis généré depuis le rapport d''inspection%'
+        - sql:
+            comment: Demandes de devis faites depuis l'espace client, message sorti des notes imprimées
+            sql: >-
+              UPDATE quotes SET requested_by_client = true,
+                     client_request_message = NULLIF(TRIM(SUBSTRING(notes FROM 16)), ''),
+                     notes = NULL
+              WHERE notes LIKE 'Demande client:%'
+        - sql:
+            comment: Notes automatiques sans accents, imprimées sur les documents
+            sql: >-
+              UPDATE quotes SET notes = NULL
+              WHERE notes LIKE 'Devis cree a partir de l''OR %'
+                 OR notes LIKE 'Devis suite au rendez-vous du %'
+                 OR notes LIKE 'Devis généré depuis le rapport d''inspection OR %'
+        - sql:
+            sql: >-
+              UPDATE invoices SET notes = NULL
+              WHERE notes LIKE 'Facture creee a partir de l''OR %'
+                 OR notes LIKE 'Facture creee a partir du devis %'
+      rollback:
+        - dropColumn:
+            tableName: quotes
+            columnName: complementary
+        - dropColumn:
+            tableName: quotes
+            columnName: lines_added_to_order_at
+        - dropColumn:
+            tableName: quotes
+            columnName: requested_by_client
+        - dropColumn:
+            tableName: quotes
+            columnName: client_request_message
+        - dropColumn:
+            tableName: quotes
+            columnName: refusal_reason

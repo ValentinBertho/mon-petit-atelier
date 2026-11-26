@@ -242,6 +242,15 @@
       </div>
 
       <div class="header-right">
+        <!-- Recherche : client, plaque, devis, facture… (aussi Ctrl+K) -->
+        @if (currentUser?.role === 'GARAGE_OWNER' || currentUser?.role === 'MECHANIC') {
+          <button class="notification-btn" type="button" (click)="commandPaletteOpen = true"
+                  title="Rechercher un client, une plaque, un document (Ctrl+K)" aria-label="Rechercher">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </button>
+        }
         <!-- Notification bell with dropdown -->
         <div class="notification-wrapper">
           <button class="notification-btn" (click)="toggleNotificationPanel()" [class.active]="notificationPanelOpen" title="Notifications">
@@ -274,7 +283,7 @@
                 class="notif-panel-item"
                 [class.unread]="!n.read"
                 *ngFor="let n of recentNotifications; trackBy: trackById"
-                (click)="markAsRead(n)" tabindex="0" role="button" (keydown.enter)="markAsRead(n)" (keydown.space)="$event.preventDefault(); markAsRead(n)">
+                (click)="openNotification(n)" tabindex="0" role="button" (keydown.enter)="openNotification(n)" (keydown.space)="$event.preventDefault(); openNotification(n)">
                 <span class="notif-item-icon">{{ getTypeIcon(n.type) }}</span>
                 <div class="notif-item-body">
                   <div class="notif-item-title">{{ n.title }}</div>
@@ -355,13 +364,22 @@
     </a>
     }
 
-    @if (moduleService.hasBooking) {
-    <a class="bn-item" routerLink="/jour" routerLinkActive="bn-active"
+    <!-- « Ma journée » doublait « Planning » : la 4e place va aux OR (ou aux clients) -->
+    @if (moduleService.hasCommercial) {
+    <a class="bn-item" routerLink="/repair-orders" routerLinkActive="bn-active"
        (click)="closeMobileSidebar()">
       <span class="bn-icon-wrap">
-        <svg class="bn-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="14" x2="8" y2="14" stroke-width="3" stroke-linecap="round"/><line x1="12" y1="14" x2="12" y2="14" stroke-width="3" stroke-linecap="round"/><line x1="16" y1="14" x2="16" y2="14" stroke-width="3" stroke-linecap="round"/></svg>
+        <svg class="bn-icon" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
       </span>
-      <span class="bn-label">Ma journée</span>
+      <span class="bn-label">OR</span>
+    </a>
+    } @else {
+    <a class="bn-item" routerLink="/clients" routerLinkActive="bn-active"
+       (click)="closeMobileSidebar()">
+      <span class="bn-icon-wrap">
+        <svg class="bn-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </span>
+      <span class="bn-label">Clients</span>
     </a>
     }
 

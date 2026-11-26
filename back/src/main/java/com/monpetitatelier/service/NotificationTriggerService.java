@@ -216,7 +216,9 @@ public class NotificationTriggerService {
             Notification notification = Notification.builder()
                     .type(NotificationType.APPOINTMENT_REMINDER)
                     .title("Rappel de rendez-vous")
-                    .message(String.format("Votre rendez-vous est demain le %s chez %s pour : %s.",
+                    .message(String.format(appointment.getStatus() == com.monpetitatelier.entity.enums.AppointmentStatus.PENDING
+                                    ? "Votre rendez-vous demandé pour demain le %s chez %s (%s) n'est pas encore confirmé par l'atelier."
+                                    : "Votre rendez-vous est demain le %s chez %s pour : %s.",
                             appointmentDate, garageName, serviceName))
                     .user(client.getUser())
                     .garage(appointment.getGarage())
@@ -232,7 +234,8 @@ public class NotificationTriggerService {
                 emailService.sendAppointmentReminderEmail(
                         appointment.getGarage() != null ? appointment.getGarage().getId() : null,
                         client.getEmail(), firstName, garageName, appointmentDate, serviceName,
-                        magicLinkService.createAppointmentAccessLink(appointment));
+                        magicLinkService.createAppointmentAccessLink(appointment),
+                        appointment.getStatus() == com.monpetitatelier.entity.enums.AppointmentStatus.PENDING);
             } catch (Exception e) {
                 log.warn("Email rappel RDV non envoyé à {} : {}", LogMask.email(client.getEmail()), e.getMessage());
             }
@@ -302,7 +305,8 @@ public class NotificationTriggerService {
 
         notifyGarageStaff(garage, NotificationType.APPOINTMENT_STATUS_CHANGED,
                 "Nouveau rendez-vous",
-                String.format("Nouveau RDV de %s le %s — %s.", clientName, date, service));
+                String.format("Nouveau RDV de %s le %s — %s.", clientName, date, service),
+                "APPOINTMENT", appointment.getId());
     }
 
     /**
@@ -319,7 +323,8 @@ public class NotificationTriggerService {
 
         notifyGarageStaff(garage, NotificationType.APPOINTMENT_CANCELLED,
                 "Rendez-vous annulé",
-                String.format("%s a annulé son rendez-vous du %s.", clientName, date));
+                String.format("%s a annulé son rendez-vous du %s.", clientName, date),
+                "APPOINTMENT", appointment.getId());
     }
 
     /** Le client a déplacé son rendez-vous depuis son espace. */
@@ -332,7 +337,8 @@ public class NotificationTriggerService {
                 "Rendez-vous déplacé",
                 String.format("%s a déplacé son rendez-vous du %s au %s.", clientName,
                         previousStart != null ? previousStart.format(DATETIME_FMT) : "-",
-                        appointment.getStartTime().format(DATETIME_FMT)));
+                        appointment.getStartTime().format(DATETIME_FMT)),
+                "APPOINTMENT", appointment.getId());
     }
 
     /**
@@ -347,13 +353,43 @@ public class NotificationTriggerService {
         String totalTtc = quote.getTotalTtc() != null
                 ? String.format("%.2f", quote.getTotalTtc()) : "0.00";
 
-        notifyGarageStaff(garage, NotificationType.QUOTE_SENT,
-                "Devis accepté ✅",
-                String.format("%s a accepté le devis %s (%s €).", clientName, quote.getQuoteNumber(), totalTtc));
+        String orderNote = "";
+        if (quote.getRepairOrder() != null && quote.isComplementary()) {
+            orderNote = quote.getLinesAddedToOrderAt() != null
+                    ? " Les travaux ont été ajoutés à l'OR " + quote.getRepairOrder().getOrderNumber() + "."
+                    : " L'OR " + quote.getRepairOrder().getOrderNumber() + " est déjà clos : facturez ce devis à part.";
+        }
+        notifyGarageStaff(garage, NotificationType.QUOTE_ACCEPTED,
+                "Devis accepté",
+                String.format("%s a accepté le devis %s (%s €).%s", clientName, quote.getQuoteNumber(), totalTtc, orderNote),
+                "QUOTE", quote.getId());
     }
 
-    /** Create in-app notification for all GARAGE_OWNER + MECHANIC users of a garage. */
-    private void notifyGarageStaff(Garage garage, NotificationType type, String title, String message) {
+    /** Prévient l'atelier d'une demande de devis faite depuis l'espace client. */
+    public void notifyGarageQuoteRequested(Quote quote) {
+        if (quote.getGarage() == null) return;
+        String clientName = quote.getClient() != null
+                ? quote.getClient().getFirstName() + " " + quote.getClient().getLastName()
+                : "Un client";
+        String message = quote.getClientRequestMessage() != null && !quote.getClientRequestMessage().isBlank()
+                ? " : « " + abbreviate(quote.getClientRequestMessage(), 140) + " »" : ".";
+        notifyGarageStaff(quote.getGarage(), NotificationType.QUOTE_REQUESTED,
+                "Demande de devis",
+                String.format("%s demande un devis%s", clientName, message),
+                "QUOTE", quote.getId());
+    }
+
+    private static String abbreviate(String text, int max) {
+        String flat = text.strip().replaceAll("\\s+", " ");
+        return flat.length() > max ? flat.substring(0, max - 1) + "…" : flat;
+    }
+
+    /**
+     * Create in-app notification for all GARAGE_OWNER + MECHANIC users of a garage.
+     * {@code linkType} / {@code linkId} : la fiche qu'ouvre un clic sur la notification.
+     */
+    private void notifyGarageStaff(Garage garage, NotificationType type, String title, String message,
+                                   String linkType, java.util.UUID linkId) {
         List<User> staff = userRepository.findByGarageId(garage.getId());
         for (User user : staff) {
             if (user.getRole() == UserRole.GARAGE_OWNER || user.getRole() == UserRole.MECHANIC) {
@@ -364,6 +400,8 @@ public class NotificationTriggerService {
                         .user(user)
                         .garage(garage)
                         .sentByEmail(false)
+                        .linkType(linkType)
+                        .linkId(linkId)
                         .build();
                 try {
                     notificationService.createNotification(notification);
@@ -438,9 +476,12 @@ public class NotificationTriggerService {
                 ? quote.getClient().getFirstName() + " " + quote.getClient().getLastName()
                 : "Un client";
 
+        String reason = quote.getRefusalReason() != null && !quote.getRefusalReason().isBlank()
+                ? " Raison : « " + quote.getRefusalReason() + " »." : "";
         notifyGarageStaff(garage, NotificationType.QUOTE_REFUSED,
                 "Devis refusé",
-                String.format("%s a refusé le devis %s.", clientName, quote.getQuoteNumber()));
+                String.format("%s a refusé le devis %s.%s", clientName, quote.getQuoteNumber(), reason),
+                "QUOTE", quote.getId());
     }
 
     // -----------------------------------------------------------------------
@@ -495,7 +536,8 @@ public class NotificationTriggerService {
 
         notifyGarageStaff(garage, NotificationType.INVOICE_PAID,
                 "Facture réglée",
-                String.format("%s a réglé la facture %s (%s €).", clientName, invoice.getInvoiceNumber(), totalTtc));
+                String.format("%s a réglé la facture %s (%s €).", clientName, invoice.getInvoiceNumber(), totalTtc),
+                "INVOICE", invoice.getId());
     }
 
     // -----------------------------------------------------------------------
@@ -535,7 +577,8 @@ public class NotificationTriggerService {
 
         notifyGarageStaff(appointment.getGarage(), NotificationType.NEW_MESSAGE,
                 "Nouveau message de " + clientName,
-                String.format("%s vous a envoyé un message.", clientName));
+                String.format("%s vous a envoyé un message.", clientName),
+                "APPOINTMENT", appointment.getId());
     }
 
     // -----------------------------------------------------------------------
@@ -547,7 +590,8 @@ public class NotificationTriggerService {
 
         notifyGarageStaff(quote.getGarage(), NotificationType.QUOTE_EXPIRED,
                 "Devis expiré : " + quote.getQuoteNumber(),
-                String.format("Le devis %s a expiré.", quote.getQuoteNumber()));
+                String.format("Le devis %s a expiré.", quote.getQuoteNumber()),
+                "QUOTE", quote.getId());
     }
 
     // -----------------------------------------------------------------------
@@ -561,7 +605,8 @@ public class NotificationTriggerService {
 
         notifyGarageStaff(garage, NotificationType.NEW_CLIENT,
                 "Nouveau client : " + clientName,
-                String.format("Un nouveau client vient de s'inscrire : %s.", clientName));
+                String.format("Un nouveau client vient de s'inscrire : %s.", clientName),
+                "CLIENT", client.getId());
     }
 
     // -----------------------------------------------------------------------

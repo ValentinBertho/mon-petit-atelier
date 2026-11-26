@@ -73,8 +73,10 @@ export class InvoiceService {
     return this.http.post<Invoice>(`${this.apiUrl}/garages/${garageId}/invoices/${invoiceId}/credit-note`, req || null);
   }
 
-  issueInvoice(garageId: string, id: string): Observable<Invoice> {
-    return this.http.post<Invoice>(`${this.apiUrl}/garages/${garageId}/invoices/${id}/issue`, null);
+  /** Sans `notify`, l'atelier décide (Paramètres > Automatisations > envoi de la facture à l'émission). */
+  issueInvoice(garageId: string, id: string, notify?: boolean): Observable<Invoice> {
+    const query = notify === undefined ? '' : `?notify=${notify}`;
+    return this.http.post<Invoice>(`${this.apiUrl}/garages/${garageId}/invoices/${id}/issue${query}`, null);
   }
 
   cancelInvoice(garageId: string, id: string): Observable<Invoice> {

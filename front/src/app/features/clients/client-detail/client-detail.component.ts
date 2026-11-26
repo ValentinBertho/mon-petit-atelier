@@ -8,6 +8,9 @@ import { VehicleService } from '../../../core/services/vehicle.service';
 import { RepairOrderService } from '../../../core/services/repair-order.service';
 import { QuoteService } from '../../../core/services/quote.service';
 import { InvoiceService } from '../../../core/services/invoice.service';
+import { AppointmentService } from '../../../core/services/appointment.service';
+import { ModuleService } from '../../../core/services/module.service';
+import { Appointment } from '../../../core/models/appointment.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { Client } from '../../../core/models/client.model';
 import { Vehicle } from '../../../core/models/vehicle.model';
@@ -21,6 +24,11 @@ import { SpinnerComponent } from '../../../shared/components/spinner/spinner.com
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 import { vehicleIdentifier } from '../../../core/models/bike-types';
+
+type ClientTab = 'vehicles' | 'appointments' | 'repair-orders' | 'quotes' | 'invoices';
+
+/** Factures émises qui attendent encore un règlement. */
+const UNPAID_STATUSES = ['ISSUED', 'PARTIALLY_PAID', 'OVERDUE'];
 
 @Component({
   selector: 'app-client-detail',
@@ -39,6 +47,8 @@ export class ClientDetailComponent implements OnInit {
   private repairOrderService = inject(RepairOrderService);
   private quoteService = inject(QuoteService);
   private invoiceService = inject(InvoiceService);
+  private appointmentService = inject(AppointmentService);
+  readonly moduleService = inject(ModuleService);
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
   private confirmService = inject(ConfirmDialogService);
@@ -54,13 +64,14 @@ export class ClientDetailComponent implements OnInit {
   repairOrders: RepairOrder[] = [];
   quotes: Quote[] = [];
   invoices: Invoice[] = [];
+  appointments: Appointment[] = [];
 
   loading = true;
   loadingVehicles = false;
   loadingHistory = false;
   error = '';
 
-  activeTab: 'vehicles' | 'repair-orders' | 'quotes' | 'invoices' = 'vehicles';
+  activeTab: ClientTab = 'vehicles';
 
   private garageId = '';
   readonly isOwner = this.authService.isGarageOwner();
@@ -110,8 +121,28 @@ export class ClientDetailComponent implements OnInit {
     });
   }
 
+  /** Rendez-vous où le client n'est pas venu sans prévenir. */
+  get noShowCount(): number {
+    return this.appointments.filter(a => a.status === 'NO_SHOW').length;
+  }
+
+  /** Reste à payer sur les factures émises (hors avoirs). */
+  get outstandingBalance(): number {
+    const total = this.invoices
+      .filter(inv => inv.type !== 'CREDIT_NOTE' && UNPAID_STATUSES.includes(inv.status))
+      .reduce((sum, inv) => sum + (inv.remainingAmount ?? (inv.totalTtc - (inv.depositAmount ?? 0))), 0);
+    return Math.round(total * 100) / 100;
+  }
+
   private loadHistory(): void {
     this.loadingHistory = true;
+
+    if (this.moduleService.hasBooking) {
+      this.appointmentService.getByClient(this.garageId, this.clientId).subscribe({
+        next: (appointments) => { this.appointments = appointments; },
+        error: () => { this.appointments = []; }
+      });
+    }
 
     this.repairOrderService.getByClient(this.garageId, this.clientId).subscribe({
       next: (repairOrders) => {
@@ -154,7 +185,7 @@ export class ClientDetailComponent implements OnInit {
     });
   }
 
-  setActiveTab(tab: 'vehicles' | 'repair-orders' | 'quotes' | 'invoices'): void {
+  setActiveTab(tab: ClientTab): void {
     this.activeTab = tab;
   }
 

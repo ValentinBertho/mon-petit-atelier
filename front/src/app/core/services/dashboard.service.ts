@@ -24,6 +24,7 @@ export interface DayOverviewRepairOrder {
   clientFullName: string;
   vehicleInfo: string;
   mechanicFullName: string;
+  mechanicId?: string;
   createdAt: string;
 }
 

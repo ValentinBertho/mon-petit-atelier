@@ -413,3 +413,22 @@
   svg { opacity: 0.6; }
   p { font-size: 0.9rem; margin: 0; color: var(--danger); }
 }
+
+.cli-hero-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+.cli-flag {
+  border: none;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &--due { background: var(--danger-light, #FDECEA); color: var(--danger); }
+  &--noshow { background: var(--warning-light, #FFF4E0); color: var(--warning, #B45309); }
+}

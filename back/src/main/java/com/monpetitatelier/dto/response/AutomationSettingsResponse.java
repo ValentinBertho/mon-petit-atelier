@@ -22,7 +22,9 @@ public class AutomationSettingsResponse {
     // Factures
     private boolean invoiceAutoSendOnCreation;
     private boolean invoiceUnpaidReminderJ3;
+    private boolean invoiceUnpaidReminderJ7;
     private boolean invoiceUnpaidReminderJ14;
+    private boolean invoiceUnpaidReminderJ30;
     // CT
     private boolean motReminderEnabled;
     private int motReminderDaysBefore;

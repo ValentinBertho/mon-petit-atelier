@@ -146,6 +146,12 @@ export class QuoteFormComponent implements OnInit, OnDestroy {
       next: (data) => {
         this.clients = data.content || [];
         if (this.isEditMode && this.quoteId) this.loadQuoteData(garageId, this.quoteId);
+        // Depuis la fiche client (« Nouveau devis ») : client déjà choisi
+        const presetClientId = this.route.snapshot.queryParamMap.get('clientId');
+        if (!this.isEditMode && presetClientId && this.clients.some(c => c.id === presetClientId)) {
+          this.clientMode = 'existing';
+          this.onClientSelected(presetClientId);
+        }
       }
     });
   }

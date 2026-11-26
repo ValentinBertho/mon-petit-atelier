@@ -49,11 +49,11 @@
                   </div>
                   <div class="request-info">
                     <span class="request-title">{{ quote.quoteNumber }}</span>
-                    <span class="request-sub">{{ quote.clientFullName }}</span>
+                    <span class="request-sub">{{ quote.clientFullName }}@if (quote.clientRequestMessage) { · « {{ quote.clientRequestMessage }} »}</span>
                   </div>
                 </div>
                 <div class="request-right">
-                  <app-badge status="draft">Brouillon</app-badge>
+                  <app-badge status="draft">À chiffrer</app-badge>
                   <span class="request-date">{{ quote.createdAt | date:'dd/MM/yy' }}</span>
                   <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <polyline points="9 18 15 12 9 6"/>

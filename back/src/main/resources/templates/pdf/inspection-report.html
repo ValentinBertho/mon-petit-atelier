@@ -300,6 +300,7 @@
                         <span class="bdg bdg-green"  th:if="${item.status == 'GREEN'}">✅ Bon état</span>
                         <span class="bdg bdg-orange" th:if="${item.status == 'ORANGE'}">⚠️ Surveiller</span>
                         <span class="bdg bdg-red"    th:if="${item.status == 'RED'}">🔴 Critique</span>
+                        <span class="bdg" th:if="${item.status == 'UNCHECKED'}">À vérifier</span>
                     </td>
                     <td>
                         <span th:if="${item.notes != null and !#strings.isEmpty(item.notes)}"

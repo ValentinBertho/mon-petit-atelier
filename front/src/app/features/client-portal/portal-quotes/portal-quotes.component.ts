@@ -37,7 +37,7 @@ export class PortalQuotesComponent implements OnInit {
   ];
 
   readonly statusLabels: Record<string, string> = {
-    DRAFT: 'Brouillon', SENT: 'À valider', ACCEPTED: 'Accepté', REFUSED: 'Refusé', EXPIRED: 'Expiré'
+    DRAFT: 'Demande envoyée', SENT: 'À valider', ACCEPTED: 'Accepté', REFUSED: 'Refusé', EXPIRED: 'Expiré'
   };
 
   ngOnInit(): void {

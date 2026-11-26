@@ -32,6 +32,7 @@ public class QuoteService {
     private final QuoteRepository quoteRepository;
     private final GarageRepository garageRepository;
     private final AuditLogService auditLogService;
+    private final RepairOrderService repairOrderService;
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -210,6 +211,12 @@ public class QuoteService {
         return saved;
     }
 
+    /** Voir {@link RepairOrderService#addAcceptedQuoteLines(Quote)}. */
+    @Transactional
+    public boolean addAcceptedLinesToOrder(Quote quote) {
+        return repairOrderService.addAcceptedQuoteLines(quote);
+    }
+
     @Transactional
     public Quote updateQuoteStatus(UUID id, UUID garageId, QuoteStatus status, String clientSignatureDataUrl,
                                     String signatureIp, String signatureUserAgent) {
@@ -225,6 +232,9 @@ public class QuoteService {
         }
         QuoteStatus previous = quote.getStatus();
         quote.setStatus(status);
+        if (status == QuoteStatus.ACCEPTED) {
+            repairOrderService.addAcceptedQuoteLines(quote);
+        }
         Quote saved = quoteRepository.save(quote);
         log.info("[DEVIS] Statut mis à jour {} → {} garage={}", saved.getQuoteNumber(), status, garageId);
         auditLogService.logCurrentUser(garageId, AuditAction.forQuoteStatus(status), AuditAction.ENTITY_QUOTE,

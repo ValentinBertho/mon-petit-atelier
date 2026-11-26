@@ -36,7 +36,7 @@ export class PortalDocumentsComponent implements OnInit {
   };
 
   readonly statusLabels: Record<string, string> = {
-    DRAFT: 'Brouillon', SENT: 'À valider', ACCEPTED: 'Accepté', REFUSED: 'Refusé', EXPIRED: 'Expiré',
+    DRAFT: 'Demande envoyée', SENT: 'À valider', ACCEPTED: 'Accepté', REFUSED: 'Refusé', EXPIRED: 'Expiré',
     IN_PROGRESS: 'En cours', WAITING_PARTS: 'Attente pièces', COMPLETED: 'Terminé', INVOICED: 'Facturé', CANCELLED: 'Annulé',
     ISSUED: 'Émise', PAID: 'Payée', PARTIALLY_PAID: 'Acompte versé', OVERDUE: 'En retard'
   };

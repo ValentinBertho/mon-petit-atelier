@@ -186,10 +186,10 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.96.0 / frontend 1.96.0)
+### État actuel (novembre 2026 — v0.97.0 / frontend 1.97.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- Migrations Liquibase appliquées (001 → 077, le 047 est volontairement absent)
+- Migrations Liquibase appliquées (001 → 079, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 - **Préparation bêta ouverte** : vagues 0 et 1 livrées, plus les correctifs bloquants issus de
   l'audit produit (`docs/08-AUDIT-PRODUIT-UX-METIER.md`). Reste à traiter avant ouverture :
@@ -198,6 +198,54 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Second audit approfondi du 26/11, lots A à D (v0.97.0 / frontend 1.97.0)** :
+  - CONTEXTE : audit approfondi demandé par Anne le 26/11 (rapport Claude Doc), quatre lots faits
+    d'un coup à sa demande, une PR, un commit par lot. Migrations 078 et 079
+  - LOT A, CE QUE LE CLIENT NE DOIT PAS VOIR : l'espace client n'affiche plus les notes internes
+    de l'OR ni celles du véhicule (et ne permet plus au client d'écrire dans ces dernières), le PDF
+    de l'OR non plus. Devis brouillon ou annulé et facture brouillon introuvables (404) depuis
+    l'espace client, PDF compris. Plus de note automatique (« Facture créée à partir de l'OR… »,
+    « Devis suite au rendez-vous… ») imprimée sur les documents. Rapport d'inspection absent : 204
+  - LOT B, L'ARGENT QUI S'ÉCHAPPE : **un devis complémentaire accepté n'entrait jamais dans l'OR**
+    (travaux faits, facture tirée de l'OR sans eux). `quotes.complementary` (devis issu d'une
+    inspection) : accepté, ses lignes rejoignent l'OR (`RepairOrderService.addAcceptedQuoteLines`,
+    une seule fois, `lines_added_to_order_at`, audit `REPAIR_ORDER:QUOTE_LINES_ADDED`) ; OR déjà
+    facturé ou annulé → « À traiter » : « Devis accepté hors de l'OR : à facturer à part ». Un devis
+    fait depuis les lignes de l'OR n'est pas rajouté. **Une demande de devis du client se perdait**
+    parmi les brouillons : `requested_by_client` + `client_request_message` (sortis des notes),
+    notification « Demande de devis », ligne « À traiter » (urgente à 2 jours), page « Demandes en
+    attente » filtrée sur elles, « Demande envoyée » côté client. Acceptation et refus depuis l'espace
+    client notifiés à l'atelier ; **raison du refus** facultative (`refusal_reason`, 500 car.),
+    affichée sur la fiche devis. Inspection : points « À vérifier » (`UNCHECKED`) par défaut au lieu
+    de verts, « x / N points vérifiés », bouton « Tout le reste en bon état », envoi au client
+    refusé tant qu'il en reste (400)
+  - LOT C, DES AUTOMATISATIONS QUI DISENT VRAI : les relances d'impayé J+7 et J+30 n'étaient jamais
+    enregistrées (absentes du DTO). « E-mail à l'atelier quand un client annule » lu. « Envoyer la
+    facture à l'émission » lu : `POST /invoices/{id}/issue` envoie l'e-mail selon le réglage,
+    `?notify=false` pour « Finaliser sans envoyer ». Rappel J-1 d'un RDV pas encore confirmé :
+    « vous avez demandé un rendez-vous… pas encore confirmé ». **L'e-mail de « créneaux
+    alternatifs » après annulation proposait les heures des RDV déjà pris par d'autres clients** :
+    supprimé, l'espace client propose « Reprendre rendez-vous » vers la page de réservation.
+    Interrupteurs sans effet retirés de l'écran (e-mail de confirmation, créneaux alternatifs, envoi
+    du devis à la création) ; plus de « DRAFT → SENT » ni de noms de variables Twilio à l'écran
+  - LOT D, NAVIGATION ET TÉLÉPHONE : une notification de l'atelier ouvre la fiche concernée
+    (`notifications.link_type` / `link_id`, migration 079 ; anciennes notifications sans lien).
+    Loupe de recherche dans l'en-tête (ouvre la palette, comme Ctrl+K). Fiche client : onglet RDV
+    (`GET /appointments?clientId=`), « Reste à payer » (gérant) et nombre de RDV manqués, bouton
+    « Nouveau devis » (client prérempli), téléphone et e-mail plus répétés. Création d'un client :
+    avertissement si le téléphone est déjà celui d'une fiche (formats confondus). Mécanicien :
+    « Mon planning » filtre par identifiant (`AuthResponse.userId`, repli sur le nom pour un profil
+    mémorisé avant) et commence par « Mes OR en cours » ; tableau de bord : « Mes OR en cours » d'abord.
+    Fiche OR sur téléphone : action principale collée en bas, lignes en cartes. Barre du bas : « OR »
+    (ou « Clients ») remplace « Ma journée », qui doublait « Planning ». Vue journée : récap caisse
+    en bas. Libellés par `StatusLabelPipe` (« DRAFT 50 % », statuts du véhicule, RDV `PENDING`
+    « À confirmer ») ; fiche RDV : « Confirmer le rendez-vous », étape « RDV à confirmer » / « RDV
+    confirmé » cochée seulement une fois confirmé
+  - TESTS : `AcceptedQuoteLinesTest` (4), `AttentionServiceTest` (+2), `notification.model.spec.ts`
+    (2). 500 → 508 tests backend, 45 → 47 front. Aucune dépendance ajoutée
+  - NON FAIT (finitions de l'audit) : « Confirmation immédiate » et prix TTC « à partir de » sur la
+    page publique, horaires qui répètent le nom du jour
 
 - **Audit ergonomie du 25/11, lot 4 : comptoir et agenda plus rapides (v0.96.0 / frontend 1.96.0)** :
   - CONTEXTE : lot 4 (dernier) de l'audit ergonomie et prise de RDV du 25/11

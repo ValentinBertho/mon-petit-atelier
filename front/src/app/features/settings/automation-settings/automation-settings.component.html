@@ -20,17 +20,6 @@
       <div class="card-body">
         <div class="toggle-row">
           <div class="toggle-label">
-            <strong>Email de confirmation</strong>
-            <p>Envoie un email au client dès qu'un RDV est confirmé, avec un lien magic pour annuler.</p>
-          </div>
-          <label class="toggle-switch">
-            <input type="checkbox" [(ngModel)]="settings.appointmentConfirmationEmail">
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <div class="toggle-row">
-          <div class="toggle-label">
             <strong>Rappel J-1</strong>
             <p>Rappel automatique la veille du rendez-vous à 8h00.</p>
           </div>
@@ -64,11 +53,11 @@
 
         <div class="toggle-row">
           <div class="toggle-label">
-            <strong>Créneaux alternatifs à l'annulation client</strong>
-            <p>Quand un client annule son RDV, lui envoyer des créneaux disponibles par email.</p>
+            <strong>E-mail à l'atelier quand un client annule</strong>
+            <p>En plus de la notification dans l'application, un e-mail part à l'adresse de l'atelier quand un client annule depuis son espace.</p>
           </div>
           <label class="toggle-switch">
-            <input type="checkbox" [(ngModel)]="settings.appointmentCancellationSuggestSlots">
+            <input type="checkbox" [(ngModel)]="settings.appointmentCancellationNotifyGarage">
             <span class="slider"></span>
           </label>
         </div>
@@ -83,19 +72,8 @@
       <div class="card-body">
         <div class="toggle-row">
           <div class="toggle-label">
-            <strong>Envoi automatique à la création</strong>
-            <p>Envoie le devis par email au client dès qu'il est créé (statut DRAFT → SENT automatiquement).</p>
-          </div>
-          <label class="toggle-switch">
-            <input type="checkbox" [(ngModel)]="settings.quoteAutoSendOnCreation">
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <div class="toggle-row">
-          <div class="toggle-label">
             <strong>Relance automatique</strong>
-            <p>Envoie une relance J+2 puis J+5 après l'envoi si le devis n'est pas encore accepté.</p>
+            <p>Envoie une relance deux jours après l'envoi si le client n'a pas encore répondu.</p>
           </div>
           <label class="toggle-switch">
             <input type="checkbox" [(ngModel)]="quoteFollowup">
@@ -113,8 +91,8 @@
       <div class="card-body">
         <div class="toggle-row">
           <div class="toggle-label">
-            <strong>Envoi automatique à la création</strong>
-            <p>Envoie la facture par email au client dès qu'elle est créée.</p>
+            <strong>Envoyer la facture à l'émission</strong>
+            <p>Quand une facture reçoit son numéro, elle part par e-mail au client avec le PDF. « Finaliser sans envoyer » sur la fiche facture reste possible.</p>
           </div>
           <label class="toggle-switch">
             <input type="checkbox" [(ngModel)]="settings.invoiceAutoSendOnCreation">
@@ -256,7 +234,7 @@
       </div>
     </div>
 
-    <!-- SMS (Twilio) -->
+    <!-- SMS -->
     <div class="card settings-card">
       <div class="card-header">
         <h2>SMS</h2>
@@ -266,7 +244,7 @@
         <div class="toggle-row">
           <div class="toggle-label">
             <strong>Activer les SMS</strong>
-            <p>Nécessite un compte Twilio configuré (variables TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM_NUMBER sur le serveur).</p>
+            <p>Les SMS doivent aussi être ouverts pour votre atelier par l'équipe Mon Petit Atelier. Écrivez-nous pour les activer.</p>
           </div>
           <label class="toggle-switch">
             <input type="checkbox" [(ngModel)]="settings.smsEnabled">

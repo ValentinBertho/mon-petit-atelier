@@ -56,7 +56,8 @@ public class PdfGeneratorService {
             context.setVariable("vehicle", repairOrder.getVehicle());
             context.setVariable("mechanic", repairOrder.getMechanic());
             context.setVariable("description", repairOrder.getDescription());
-            context.setVariable("notes", repairOrder.getNotes());
+            // Les notes de l'OR sont internes à l'atelier : le PDF peut être remis au client.
+            context.setVariable("notes", null);
             context.setVariable("lines", repairOrder.getLines());
             context.setVariable("laborHours", repairOrder.getLaborHours());
             context.setVariable("hourlyRate", repairOrder.getHourlyRate());

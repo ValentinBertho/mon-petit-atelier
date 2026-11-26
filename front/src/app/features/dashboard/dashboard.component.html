@@ -184,12 +184,12 @@
         }
 
         <!-- OR actifs section divider -->
-        @if ((dayOverview?.activeRepairOrders?.length ?? 0) > 0) {
+        @if (workshopOrders.length > 0) {
           <div class="dash-section-divider">
-            <span>OR en atelier</span>
+            <span>{{ workshopTitle }}</span>
           </div>
           <div class="workshop-list">
-            @for (or of (dayOverview?.activeRepairOrders ?? []).slice(0, 4); track or.id) {
+            @for (or of workshopOrders.slice(0, 4); track or.id) {
               <a [routerLink]="['/repair-orders', or.id]" class="workshop-card" [class.workshop-card--wait]="isWaiting(or.status)">
                 <div class="workshop-card__head">
                   <div class="workshop-card__info">

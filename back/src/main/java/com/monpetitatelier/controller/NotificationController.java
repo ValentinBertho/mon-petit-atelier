@@ -77,6 +77,8 @@ public class NotificationController {
                 .message(notification.getMessage())
                 .read(notification.isRead())
                 .createdAt(notification.getCreatedAt())
+                .linkType(notification.getLinkType())
+                .linkId(notification.getLinkId())
                 .build();
     }
 }

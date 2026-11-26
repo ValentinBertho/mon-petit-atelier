@@ -34,6 +34,20 @@
       <div class="cli-hero-info">
         <h1 class="cli-hero-name">{{ client.firstName }} {{ client.lastName }}</h1>
         <p class="cli-hero-since">Client depuis le {{ formatDate(client.createdAt) }}</p>
+        @if ((isOwner && outstandingBalance > 0) || noShowCount > 0) {
+          <div class="cli-hero-flags">
+            @if (isOwner && outstandingBalance > 0) {
+              <button type="button" class="cli-flag cli-flag--due" (click)="setActiveTab('invoices')">
+                Reste à payer : {{ outstandingBalance | number:'1.2-2' }} €
+              </button>
+            }
+            @if (noShowCount > 0) {
+              <button type="button" class="cli-flag cli-flag--noshow" (click)="setActiveTab('appointments')">
+                {{ noShowCount }} rendez-vous manqué{{ noShowCount > 1 ? 's' : '' }}
+              </button>
+            }
+          </div>
+        }
         <div class="cli-hero-contacts">
           @if (client.phone) {
             <a [href]="'tel:' + client.phone" class="cli-contact-chip">
@@ -78,6 +92,14 @@
         </svg>
         Nouvel OR
       </a>
+      @if (moduleService.hasCommercial) {
+        <a [routerLink]="['/quotes/new']" [queryParams]="{ clientId: client.id }" class="btn btn-secondary cli-qa-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+          </svg>
+          Nouveau devis
+        </a>
+      }
       @if (client.phone) {
         <a [href]="'tel:' + client.phone" class="btn btn-ghost cli-qa-btn">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -114,21 +136,9 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
           </svg>
-          <span>Coordonnées</span>
+          <span>Adresse et notes</span>
         </div>
         <div class="cli-info-rows">
-          @if (client.email) {
-            <div class="cli-info-row">
-              <span class="cli-info-label">Email</span>
-              <a [href]="'mailto:' + client.email" class="cli-info-value cli-info-link">{{ client.email }}</a>
-            </div>
-          }
-          @if (client.phone) {
-            <div class="cli-info-row">
-              <span class="cli-info-label">Téléphone</span>
-              <a [href]="'tel:' + client.phone" class="cli-info-value cli-info-link mono">{{ client.phone }}</a>
-            </div>
-          }
           @if (client.addressLine1) {
             <div class="cli-info-row">
               <span class="cli-info-label">Adresse</span>
@@ -147,8 +157,8 @@
               <span class="cli-info-value">{{ client.notes }}</span>
             </div>
           }
-          @if (!client.email && !client.phone && !client.addressLine1) {
-            <div class="cli-info-empty">Aucune coordonnée renseignée.</div>
+          @if (!client.addressLine1 && !client.city && !client.notes) {
+            <div class="cli-info-empty">Aucune adresse renseignée.</div>
           }
         </div>
       </div>
@@ -163,6 +173,15 @@
             Véhicules
             @if (vehicles.length > 0) { <span class="cli-tab-count">{{ vehicles.length }}</span> }
           </button>
+          @if (moduleService.hasBooking) {
+          <button class="cli-tab" [class.active]="activeTab === 'appointments'" (click)="setActiveTab('appointments')" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            RDV
+            @if (appointments.length > 0) { <span class="cli-tab-count">{{ appointments.length }}</span> }
+          </button>
+          }
           <button class="cli-tab" [class.active]="activeTab === 'repair-orders'" (click)="setActiveTab('repair-orders')" type="button">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
@@ -242,6 +261,30 @@
         }
 
         <!-- Onglet OR -->
+        @if (activeTab === 'appointments') {
+          <div class="cli-tab-body">
+            @if (appointments.length > 0) {
+              <div class="cli-history-list">
+                @for (apt of appointments; track apt.id) {
+                  <a [routerLink]="['/appointments', apt.id]" class="cli-history-item">
+                    <div class="cli-history-item__left">
+                      <span class="cli-history-item__ref">{{ apt.startTime | date:'dd/MM/yyyy HH:mm' }}</span>
+                      <span class="cli-history-item__sub">{{ apt.serviceName || 'Rendez-vous' }}</span>
+                    </div>
+                    <div class="cli-history-item__right">
+                      <span class="cli-status-pill cli-status-{{ apt.status }}">{{ getStatusLabel(apt.status) }}</span>
+                    </div>
+                  </a>
+                }
+              </div>
+            } @else {
+              <div class="cli-empty">
+                <p>Aucun rendez-vous.</p>
+              </div>
+            }
+          </div>
+        }
+
         @if (activeTab === 'repair-orders') {
           <div class="cli-tab-body">
             @if (loadingHistory) {

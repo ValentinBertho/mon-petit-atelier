@@ -223,3 +223,18 @@
     width: 100%;
   }
 }
+
+.my-orders {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-5);
+}
+
+.my-orders-title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: 16px;
+  margin: 0 0 var(--sp-1);
+}

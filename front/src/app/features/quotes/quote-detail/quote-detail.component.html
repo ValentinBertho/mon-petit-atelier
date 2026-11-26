@@ -67,6 +67,29 @@
               <div class="qd-info-value">{{ quote.vehicleInfo }}</div>
             </div>
           }
+          @if (quote.requestedByClient && quote.status === 'DRAFT') {
+            <div class="qd-info-section qd-info-alert">
+              <div class="qd-info-label">Demande du client</div>
+              <div class="qd-info-value">{{ quote.clientRequestMessage || 'Sans message' }}</div>
+              <div class="qd-info-hint">Ajoutez les lignes puis envoyez le devis : le client le verra dans son espace.</div>
+            </div>
+          }
+          @if (quote.complementary && quote.status === 'ACCEPTED') {
+            <div class="qd-info-section" [class.qd-info-alert]="!quote.linesAddedToOrderAt">
+              <div class="qd-info-label">Ordre de réparation</div>
+              @if (quote.linesAddedToOrderAt) {
+                <div class="qd-info-value">Travaux ajoutés à l'OR {{ quote.repairOrderNumber }} le {{ quote.linesAddedToOrderAt | date:'dd/MM à HH:mm' }}</div>
+              } @else {
+                <div class="qd-info-value">Accepté après la clôture de l'OR {{ quote.repairOrderNumber }} : à facturer à part</div>
+              }
+            </div>
+          }
+          @if (quote.status === 'REFUSED' && quote.refusalReason) {
+            <div class="qd-info-section">
+              <div class="qd-info-label">Raison du refus</div>
+              <div class="qd-info-value">« {{ quote.refusalReason }} »</div>
+            </div>
+          }
           @if (quote.validUntil) {
             <div class="qd-expiry">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">

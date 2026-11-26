@@ -16,6 +16,7 @@ import { avatarTone } from '../../../shared/utils/avatar-tone';
 import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 import { VehicleHealthComponent } from '../vehicle-health/vehicle-health.component';
 import { bikeTypeLabel } from '../../../core/models/bike-types';
+import { StatusLabelPipe } from '../../../shared/pipes/status-label.pipe';
 
 interface TimelineEvent {
   type: 'repair' | 'appointment' | 'invoice';
@@ -40,6 +41,7 @@ interface TimelineEvent {
   styleUrls: ['./vehicle-detail.component.scss']
 })
 export class VehicleDetailComponent implements OnInit {
+  private statusLabelPipe = new StatusLabelPipe();
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private vehicleService = inject(VehicleService);
@@ -223,17 +225,7 @@ export class VehicleDetailComponent implements OnInit {
   }
 
   getStatusLabel(status: string): string {
-    const map: Record<string, string> = {
-      DRAFT: 'Brouillon',
-      PENDING: 'En attente',
-      IN_PROGRESS: 'En cours',
-      WAITING_PARTS: 'Attente pièces',
-      COMPLETED: 'Terminé',
-      INVOICED: 'Facturé',
-      CANCELLED: 'Annulé',
-      CONFIRMED: 'Confirmé',
-    };
-    return map[status] || status;
+    return this.statusLabelPipe.transform(status);
   }
 
   get timeline(): TimelineEvent[] {
