@@ -77,6 +77,7 @@ public class AuthController {
                 .token(tokens.get("token"))
                 .refreshToken(tokens.get("refreshToken"))
                 .email(user.getEmail())
+                .userId(user.getId())
                 .firstName(user.getFirstName())
                 .lastName(user.getLastName())
                 .role(user.getRole().name())
@@ -195,6 +196,7 @@ public class AuthController {
                 .token(token)
                 .refreshToken(tokens.get("refreshToken"))
                 .email(user.getEmail())
+                .userId(user.getId())
                 .firstName(user.getFirstName())
                 .lastName(user.getLastName())
                 .role(user.getRole().name())
@@ -212,6 +214,7 @@ public class AuthController {
 
         AuthResponse response = AuthResponse.builder()
                 .email(user.getEmail())
+                .userId(user.getId())
                 .firstName(user.getFirstName())
                 .lastName(user.getLastName())
                 .role(user.getRole().name())
@@ -298,6 +301,7 @@ public class AuthController {
 
         AuthResponse response = AuthResponse.builder()
                 .email(user.getEmail())
+                .userId(user.getId())
                 .firstName(user.getFirstName())
                 .lastName(user.getLastName())
                 .role(user.getRole().name())

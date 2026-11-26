@@ -220,7 +220,11 @@ export class AppointmentDetailComponent implements OnInit, AfterViewChecked {
     const quoteOptional = !hasQuote && hasRO;
 
     return [
-      { label: 'RDV accepté', done: status !== 'PENDING' && status !== 'CANCELLED', active: status === 'PENDING' },
+      {
+        label: status === 'PENDING' ? 'RDV à confirmer' : 'RDV confirmé',
+        done: ['CONFIRMED', 'IN_PROGRESS', 'COMPLETED'].includes(status),
+        active: status === 'PENDING'
+      },
       { label: 'Devis', done: quoteDone, active: hasQuote && !hasRO, optional: quoteOptional },
       { label: 'OR', done: hasRO, active: hasRO && status === 'CONFIRMED' },
       { label: 'Intervention', done: status === 'COMPLETED', active: status === 'IN_PROGRESS' },
@@ -232,7 +236,7 @@ export class AppointmentDetailComponent implements OnInit, AfterViewChecked {
     if (!this.appointment) return { label: 'Aucune action', type: 'none' };
 
     if (this.appointment.status === 'PENDING') {
-      return { label: 'Accepter le rendez-vous', type: 'status', status: 'CONFIRMED' };
+      return { label: 'Confirmer le rendez-vous', type: 'status', status: 'CONFIRMED' };
     }
     if (this.appointment.status === 'CONFIRMED') {
       return { label: 'Démarrer l\'intervention', type: 'status', status: 'IN_PROGRESS' };

@@ -262,6 +262,7 @@ public class AuthService {
                 .token(token)
                 .refreshToken(refreshToken)
                 .email(user.getEmail())
+                .userId(user.getId())
                 .firstName(user.getFirstName())
                 .lastName(user.getLastName())
                 .role(user.getRole().name())

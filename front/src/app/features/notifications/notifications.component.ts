@@ -1,8 +1,8 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { NotificationService } from '../../core/services/notification.service';
-import { Notification } from '../../core/models/notification.model';
+import { Notification, notificationLink } from '../../core/models/notification.model';
 
 @Component({
   selector: 'app-notifications',
@@ -13,6 +13,7 @@ import { Notification } from '../../core/models/notification.model';
 })
 export class NotificationsComponent implements OnInit {
   private notificationService = inject(NotificationService);
+  private router = inject(Router);
 
   notifications: Notification[] = [];
   loading = true;
@@ -32,11 +33,15 @@ export class NotificationsComponent implements OnInit {
     });
   }
 
-  markAsRead(notification: Notification): void {
-    if (notification.read) return;
-    this.notificationService.markAsRead(notification.id).subscribe(() => {
-      notification.read = true;
-    });
+  /** Marque lue et ouvre la fiche concernée quand la notification en a une. */
+  openNotification(notification: Notification): void {
+    if (!notification.read) {
+      this.notificationService.markAsRead(notification.id).subscribe(() => {
+        notification.read = true;
+      });
+    }
+    const link = notificationLink(notification);
+    if (link) this.router.navigate(link);
   }
 
   markAllAsRead(): void {

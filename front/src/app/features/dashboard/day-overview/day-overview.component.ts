@@ -1,3 +1,4 @@
+import { StatusLabelPipe } from '../../../shared/pipes/status-label.pipe';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -10,7 +11,7 @@ import { SpinnerComponent } from '../../../shared/components/spinner/spinner.com
 @Component({
   selector: 'app-day-overview',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, BadgeComponent, SpinnerComponent],
+  imports: [CommonModule, FormsModule, RouterLink, BadgeComponent, SpinnerComponent, StatusLabelPipe],
   templateUrl: './day-overview.component.html',
   styleUrl: './day-overview.component.scss'
 })
@@ -22,16 +23,6 @@ export class DayOverviewComponent implements OnInit {
   cashClosing: CashClosing | null = null;
   loading = false;
   selectedDate: string = new Date().toISOString().slice(0, 10);
-
-  readonly aptStatusLabels: Record<string, string> = {
-    PENDING: 'En attente', CONFIRMED: 'Confirmé', IN_PROGRESS: 'En cours',
-    COMPLETED: 'Terminé', CANCELLED: 'Annulé'
-  };
-
-  readonly orStatusLabels: Record<string, string> = {
-    DRAFT: 'Brouillon', IN_PROGRESS: 'En cours', WAITING_PARTS: 'Attente pièces',
-    COMPLETED: 'Terminé', INVOICED: 'Facturé', CANCELLED: 'Annulé'
-  };
 
   ngOnInit(): void {
     this.load();

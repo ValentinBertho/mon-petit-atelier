@@ -77,9 +77,18 @@ public class AppointmentController {
     public ResponseEntity<?> listAppointments(
             @PathVariable UUID garageId,
             @RequestParam(required = false) LocalDate date,
+            @RequestParam(required = false) UUID clientId,
             @RequestParam(required = false, defaultValue = "false") boolean paginated,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "50") int size) {
+
+        // Fiche client : tous ses RDV dans cet atelier, passés compris, du plus récent au plus ancien
+        if (clientId != null) {
+            return ResponseEntity.ok(appointmentRepository
+                    .findByGarageIdAndClientIdOrderByStartTimeDesc(garageId, clientId).stream()
+                    .map(this::mapToResponse)
+                    .toList());
+        }
 
         // When a specific date is requested, return the full list (bounded by day)
         if (date != null) {

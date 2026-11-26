@@ -10,6 +10,7 @@ import { VehicleService } from '../../core/services/vehicle.service';
 import { AppointmentService } from '../../core/services/appointment.service';
 import { DashboardStats } from '../../core/models/dashboard.model';
 import { AuthResponse } from '../../core/models/user.model';
+import { StatusLabelPipe } from '../../shared/pipes/status-label.pipe';
 import { SpinnerComponent, EmptyStateComponent, BadgeComponent } from '../../shared/components';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -25,6 +26,7 @@ import { ToastService } from '../../shared/components/toast/toast.service';
 })
 export class DashboardComponent implements OnInit, OnDestroy {
   private dashboardService = inject(DashboardService);
+  private statusLabelPipe = new StatusLabelPipe();
   private authService = inject(AuthService);
   /** Atelier vélo : l'accueil rapide cherche par n° de série, marque ou nom du client. */
   readonly isBikeWorkshop = this.authService.isBikeWorkshop();
@@ -312,26 +314,34 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   getStatusLabel(status: string): string {
-    const labels: Record<string, string> = {
-      'PENDING': 'En attente', 'CONFIRMED': 'Confirmé', 'IN_PROGRESS': 'En cours',
-      'COMPLETED': 'Terminé', 'CANCELLED': 'Annulé'
-    };
-    return labels[status] || status;
+    return this.statusLabelPipe.transform(status);
   }
 
   getRepairStep(status: string): string {
-    const map: Record<string, string> = {
-      'OPEN': 'En attente', 'IN_PROGRESS': 'En cours', 'WAITING_PARTS': 'Pièces attendues',
-      'COMPLETED': 'Terminé', 'CANCELLED': 'Annulé',
-    };
-    return map[status] ?? status;
+    return this.statusLabelPipe.transform(status);
   }
 
   getRepairProgress(status: string): number {
     const map: Record<string, number> = {
-      'OPEN': 8, 'IN_PROGRESS': 62, 'WAITING_PARTS': 35, 'COMPLETED': 100, 'CANCELLED': 0,
+      'DRAFT': 0, 'OPEN': 8, 'IN_PROGRESS': 62, 'WAITING_PARTS': 35, 'COMPLETED': 100, 'CANCELLED': 0,
     };
-    return map[status] ?? 50;
+    return map[status] ?? 0;
+  }
+
+  /** Le mécanicien voit d'abord ses OR ; s'il n'en a aucun, ceux de l'atelier. */
+  private get myWorkshopOrders(): DayOverviewRepairOrder[] {
+    const userId = this.currentUser?.userId;
+    if (this.currentUser?.role !== 'MECHANIC' || !userId) return [];
+    return (this.dayOverview?.activeRepairOrders ?? []).filter(or => or.mechanicId === userId);
+  }
+
+  get workshopOrders(): DayOverviewRepairOrder[] {
+    const mine = this.myWorkshopOrders;
+    return mine.length > 0 ? mine : (this.dayOverview?.activeRepairOrders ?? []);
+  }
+
+  get workshopTitle(): string {
+    return this.myWorkshopOrders.length > 0 ? 'Mes OR en cours' : 'OR en atelier';
   }
 
   isWaiting(status: string): boolean { return status === 'WAITING_PARTS'; }

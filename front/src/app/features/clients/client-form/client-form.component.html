@@ -87,8 +87,16 @@
               formControlName="phone"
               placeholder="06 12 34 56 78"
               [class.is-invalid]="hasError('phone')"
+              (blur)="checkDuplicatePhone()"
             />
             <small class="field-hint">Formats acceptés : 06 12 34 56 78, 06.12.34.56.78, +33 6 12 34 56 78.</small>
+            @if (samePhoneClient) {
+              <div class="field-warning" role="status">
+                Ce numéro est déjà celui de
+                <a [routerLink]="['/clients', samePhoneClient.id]">{{ samePhoneClient.name }}</a>.
+                Même personne ? Ouvrez sa fiche plutôt que d'en créer une seconde.
+              </div>
+            }
             @if (hasError('phone')) {
               <div class="error-message">{{ getError('phone') }}</div>
             }

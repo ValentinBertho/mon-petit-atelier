@@ -39,4 +39,11 @@ public class Notification extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "garage_id")
     private Garage garage;
+
+    /** Fiche ouverte au clic : APPOINTMENT, QUOTE, INVOICE, REPAIR_ORDER ou CLIENT. */
+    @Column(name = "link_type", length = 30)
+    private String linkType;
+
+    @Column(name = "link_id")
+    private java.util.UUID linkId;
 }

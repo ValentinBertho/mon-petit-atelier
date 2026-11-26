@@ -15,29 +15,6 @@
   <app-spinner [center]="true" message="Chargement..."></app-spinner>
 }
 
-@if (!loading && cashClosing) {
-  <div class="cash-card">
-    <div class="cash-card__header">
-      <span class="cash-card__title">Récap caisse</span>
-      <span class="cash-card__total">{{ cashClosing.total | number:'1.2-2' }} €</span>
-    </div>
-    @if (cashClosing.count === 0) {
-      <div class="cash-card__empty">Aucun encaissement ce jour.</div>
-    } @else {
-      <div class="cash-card__sub">{{ cashClosing.count }} facture(s) payée(s)</div>
-      <div class="cash-card__methods">
-        @for (line of cashClosing.byMethod; track line.method) {
-          <div class="cash-method">
-            <span class="cash-method__label">{{ line.label }}</span>
-            <span class="cash-method__count">{{ line.count }}</span>
-            <span class="cash-method__amount">{{ line.amount | number:'1.2-2' }} €</span>
-          </div>
-        }
-      </div>
-    }
-  </div>
-}
-
 @if (!loading && overview) {
   <div class="day-grid">
 
@@ -66,7 +43,7 @@
             }
           </div>
           <div class="day-item__status">
-            <app-badge [status]="apt.status">{{ aptStatusLabels[apt.status] || apt.status }}</app-badge>
+            <app-badge [status]="apt.status">{{ apt.status | statusLabel }}</app-badge>
           </div>
         </a>
       }
@@ -97,11 +74,35 @@
             }
           </div>
           <div class="day-item__status">
-            <app-badge [status]="or.status">{{ orStatusLabels[or.status] || or.status }}</app-badge>
+            <app-badge [status]="or.status">{{ or.status | statusLabel }}</app-badge>
           </div>
         </a>
       }
     </div>
 
+  </div>
+}
+
+<!-- Récap caisse en bas : la journée se lit d'abord par ses RDV et ses OR, la caisse se fait le soir -->
+@if (!loading && cashClosing) {
+  <div class="cash-card">
+    <div class="cash-card__header">
+      <span class="cash-card__title">Récap caisse</span>
+      <span class="cash-card__total">{{ cashClosing.total | number:'1.2-2' }} €</span>
+    </div>
+    @if (cashClosing.count === 0) {
+      <div class="cash-card__empty">Aucun encaissement ce jour.</div>
+    } @else {
+      <div class="cash-card__sub">{{ cashClosing.count }} facture(s) payée(s)</div>
+      <div class="cash-card__methods">
+        @for (line of cashClosing.byMethod; track line.method) {
+          <div class="cash-method">
+            <span class="cash-method__label">{{ line.label }}</span>
+            <span class="cash-method__count">{{ line.count }}</span>
+            <span class="cash-method__amount">{{ line.amount | number:'1.2-2' }} €</span>
+          </div>
+        }
+      </div>
+    }
   </div>
 }

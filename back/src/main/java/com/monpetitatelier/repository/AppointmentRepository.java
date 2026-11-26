@@ -29,6 +29,8 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID> 
 
     List<Appointment> findByGarageIdAndVehicleIdOrderByStartTimeDesc(UUID garageId, UUID vehicleId);
 
+    List<Appointment> findByGarageIdAndClientIdOrderByStartTimeDesc(UUID garageId, UUID clientId);
+
     List<Appointment> findByGarageIdAndStatusAndStartTimeBetween(UUID garageId, AppointmentStatus status, LocalDateTime start, LocalDateTime end);
 
     List<Appointment> findByGarageIdAndStatusInAndStartTimeBetween(UUID garageId, List<AppointmentStatus> statuses, LocalDateTime start, LocalDateTime end);

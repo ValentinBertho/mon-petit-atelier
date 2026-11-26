@@ -23,6 +23,12 @@ export class AppointmentService {
     return this.http.get<Appointment[]>(`${this.apiUrl}/garages/${garageId}/appointments`, { params });
   }
 
+  /** Tous les RDV d'un client dans l'atelier, du plus récent au plus ancien. */
+  getByClient(garageId: string, clientId: string): Observable<Appointment[]> {
+    const params = new HttpParams().set('clientId', clientId);
+    return this.http.get<Appointment[]>(`${this.apiUrl}/garages/${garageId}/appointments`, { params });
+  }
+
   getWeekAppointments(garageId: string, weekStart: string): Observable<Appointment[]> {
     const params = new HttpParams().set('weekStart', weekStart);
     return this.http.get<Appointment[]>(`${this.apiUrl}/garages/${garageId}/appointments/week`, { params });

@@ -270,3 +270,14 @@
     margin-bottom: 8px;
   }
 }
+
+.field-warning {
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #FFF4E0;
+  color: #8A5300;
+  font-size: 13px;
+
+  a { color: inherit; font-weight: 600; text-decoration: underline; }
+}

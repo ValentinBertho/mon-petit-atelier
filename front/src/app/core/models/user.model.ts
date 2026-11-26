@@ -24,6 +24,8 @@ export interface RegisterRequest {
 export interface AuthResponse {
   token?: string;
   refreshToken?: string;
+  /** Identifiant du compte (absent d'un profil mémorisé avant la v0.97). */
+  userId?: string;
   email: string;
   firstName: string;
   lastName: string;

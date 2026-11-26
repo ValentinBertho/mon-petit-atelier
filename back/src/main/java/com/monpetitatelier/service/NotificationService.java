@@ -45,18 +45,26 @@ public class NotificationService {
                 try {
                     emitter.send(SseEmitter.event()
                             .name("notification")
-                            .data(java.util.Map.of(
-                                    "id", saved.getId().toString(),
-                                    "type", saved.getType().name(),
-                                    "title", saved.getTitle(),
-                                    "message", saved.getMessage()
-                            )));
+                            .data(ssePayload(saved)));
                 } catch (IOException e) {
                     emitters.remove(saved.getUser().getId());
                 }
             }
         }
         return saved;
+    }
+
+    private static java.util.Map<String, Object> ssePayload(Notification saved) {
+        java.util.Map<String, Object> data = new java.util.LinkedHashMap<>();
+        data.put("id", saved.getId().toString());
+        data.put("type", saved.getType().name());
+        data.put("title", saved.getTitle());
+        data.put("message", saved.getMessage());
+        if (saved.getLinkType() != null && saved.getLinkId() != null) {
+            data.put("linkType", saved.getLinkType());
+            data.put("linkId", saved.getLinkId().toString());
+        }
+        return data;
     }
 
     public List<Notification> getUserNotifications(UUID userId) {

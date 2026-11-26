@@ -37,6 +37,9 @@ export class ClientFormComponent implements OnInit {
   error = '';
   existingClientLoaded = false;
   addVehicle = false;
+  /** Fiche déjà enregistrée avec ce numéro (même personne saisie deux fois ?). */
+  samePhoneClient: { id: string; name: string } | null = null;
+  private knownPhones: { id: string; name: string; phone: string }[] | null = null;
 
   fuelTypes = ['ESSENCE', 'DIESEL', 'HYBRIDE', 'ELECTRIQUE', 'GPL', 'AUTRE'];
 
@@ -96,6 +99,33 @@ export class ClientFormComponent implements OnInit {
     if (!this.addVehicle) {
       this.vehicleForm.reset();
     }
+  }
+
+  /** 06 12 34 56 78, 06.12.34.56.78 et +33 6 12 34 56 78 sont le même numéro. */
+  private static normalizePhone(phone: string | null | undefined): string {
+    const digits = (phone || '').replace(/\D/g, '');
+    return digits.startsWith('33') && digits.length === 11 ? '0' + digits.slice(2) : digits;
+  }
+
+  checkDuplicatePhone(): void {
+    if (this.isEdit) return;
+    const phone = ClientFormComponent.normalizePhone(this.form.get('phone')?.value);
+    if (phone.length < 9) { this.samePhoneClient = null; return; }
+    const match = () => {
+      this.samePhoneClient = this.knownPhones?.find(c => c.phone === phone) ?? null;
+    };
+    if (this.knownPhones) { match(); return; }
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.clientService.getClients(garageId, 0, 1000).subscribe({
+      next: (data) => {
+        this.knownPhones = (data.content || [])
+          .filter((c: any) => c.phone)
+          .map((c: any) => ({ id: c.id, name: `${c.firstName} ${c.lastName}`, phone: ClientFormComponent.normalizePhone(c.phone) }));
+        match();
+      },
+      error: () => { this.knownPhones = []; }
+    });
   }
 
   onSubmit(): void {
