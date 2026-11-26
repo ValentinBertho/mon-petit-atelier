@@ -1170,46 +1170,23 @@ public class ClientPortalController {
         Client client = appointment.getClient();
         String clientName = client.getFirstName() + " " + client.getLastName();
 
-        // Notify garage staff via email + in-app notification
         try { notificationTriggerService.notifyGarageAppointmentCancelledByClient(appointment); }
         catch (Exception e) { log.warn("[PORTAIL] Notification garage (annulation RDV) en échec: {}", e.getMessage()); }
-        if (garage != null && garage.getEmail() != null) {
+        if (garage != null && garage.getEmail() != null
+                && automationSettingsService.getForGarageOrDefault(garage.getId()).isAppointmentCancellationNotifyGarage()) {
             try {
                 emailService.sendAppointmentCancelledByClientEmail(
                         garage.getEmail(), garage.getName(), clientName, appointmentDate, serviceName,
                         request != null ? request.getReason() : null);
             } catch (Exception e) {
-                // Non-blocking
+                log.warn("[PORTAIL] E-mail à l'atelier (annulation RDV) en échec: {}", e.getMessage());
             }
         }
 
-        // Suggest new slots to client (if enabled and client has email)
+        // Plus de « créneaux suggérés » : l'ancien e-mail proposait les heures des RDV déjà pris
+        // par d'autres clients. Le client reprend rendez-vous sur la page de réservation.
         List<String> suggestedSlots = List.of();
-        String bookingUrl = null;
-        if (garage != null && client.getEmail() != null) {
-            try {
-                java.time.LocalDateTime now = java.time.LocalDateTime.now();
-                var upcoming = appointmentRepository.findUpcomingByGarage(
-                        garage.getId(), now,
-                        org.springframework.data.domain.PageRequest.of(0, 5));
-
-                suggestedSlots = upcoming.stream()
-                        .filter(a -> a.getStatus() != AppointmentStatus.CANCELLED)
-                        .map(a -> a.getStartTime().format(DateTimeFormatter.ofPattern("dd/MM/yyyy 'à' HH:mm")))
-                        .collect(Collectors.toList());
-
-                bookingUrl = "/booking?garageSlug=" + garage.getSlug();
-
-                if (!suggestedSlots.isEmpty()) {
-                    emailService.sendSlotSuggestionsEmail(
-                            client.getEmail(),
-                            client.getFirstName() != null ? client.getFirstName() : "Client",
-                            garage.getName(), suggestedSlots, bookingUrl);
-                }
-            } catch (Exception e) {
-                // Non-blocking
-            }
-        }
+        String bookingUrl = garage != null && garage.getSlug() != null ? "/garage/" + garage.getSlug() + "/book" : null;
 
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("message", "Rendez-vous annulé avec succès");

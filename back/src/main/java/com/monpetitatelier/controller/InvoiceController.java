@@ -71,6 +71,7 @@ public class InvoiceController {
     private final QuoteRepository quoteRepository;
     private final NotificationTriggerService notificationTriggerService;
     private final EmailService emailService;
+    private final com.monpetitatelier.service.AutomationSettingsService automationSettingsService;
 
     @GetMapping
     public ResponseEntity<Page<InvoiceResponse>> listInvoices(@PathVariable UUID garageId,
@@ -236,8 +237,16 @@ public class InvoiceController {
     @PostMapping("/{id}/issue")
     @Transactional
     public ResponseEntity<InvoiceResponse> issueInvoice(@PathVariable UUID garageId,
-                                                         @PathVariable UUID id) {
+                                                         @PathVariable UUID id,
+                                                         @RequestParam(required = false) Boolean notify) {
         Invoice invoice = invoiceService.issueInvoice(id, garageId);
+        // Sans précision, l'interrupteur « Envoyer la facture à l'émission » de l'atelier décide.
+        // « Finaliser sans envoyer » passe notify=false.
+        boolean sendEmail = notify != null ? notify
+                : automationSettingsService.getForGarageOrDefault(garageId).isInvoiceAutoSendOnCreation();
+        if (sendEmail) {
+            notificationTriggerService.notifyInvoiceIssued(invoice);
+        }
         return ResponseEntity.ok(mapToResponse(invoice));
     }
 

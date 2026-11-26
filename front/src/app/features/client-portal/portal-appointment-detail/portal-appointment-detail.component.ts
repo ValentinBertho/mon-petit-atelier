@@ -35,7 +35,6 @@ export class PortalAppointmentDetailComponent implements OnInit {
   cancelling = false;
   cancelError = '';
   cancelSuccess = false;
-  suggestedSlots: string[] = [];
   bookingUrl: string | null = null;
 
   // Déplacer le RDV
@@ -206,10 +205,7 @@ export class PortalAppointmentDetailComponent implements OnInit {
         this.cancelSuccess = true;
         this.showCancelModal = false;
         this.appointment.status = 'CANCELLED';
-        if (res.suggestedSlots?.length) {
-          this.suggestedSlots = res.suggestedSlots;
-          this.bookingUrl = res.bookingUrl;
-        }
+        this.bookingUrl = res.bookingUrl ?? null;
       },
       error: (err) => {
         this.cancelling = false;

@@ -242,7 +242,7 @@ export class InvoiceDetailComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
     this.issuingInvoice = true;
-    this.invoiceService.issueInvoice(garageId, this.invoice.id).subscribe({
+    this.invoiceService.issueInvoice(garageId, this.invoice.id, false).subscribe({
       next: (updated) => {
         this.invoice = updated;
         this.issuingInvoice = false;

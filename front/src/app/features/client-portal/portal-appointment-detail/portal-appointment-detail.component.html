@@ -164,18 +164,11 @@
         <div class="card cp-cancel-success">
           <div class="alert alert-success">
             <strong>Rendez-vous annulé avec succès.</strong>
-            @if (suggestedSlots.length > 0) {
-              <p style="margin-top:var(--sp-2);">Des créneaux alternatifs ont été envoyés par email :</p>
-              <ul style="margin-top:var(--sp-1);padding-left:var(--sp-5);">
-                @for (slot of suggestedSlots; track slot) {
-                  <li>{{ slot }}</li>
-                }
-              </ul>
-              @if (bookingUrl) {
-                <a [href]="bookingUrl" class="btn btn-primary btn-sm" style="margin-top:var(--sp-3);display:inline-flex;">
-                  Reprendre rendez-vous
-                </a>
-              }
+            @if (bookingUrl) {
+              <p style="margin-top:var(--sp-2);">Un autre jour vous irait mieux ?</p>
+              <a [routerLink]="bookingUrl" class="btn btn-primary btn-sm" style="margin-top:var(--sp-3);display:inline-flex;">
+                Reprendre rendez-vous
+              </a>
             }
           </div>
         </div>

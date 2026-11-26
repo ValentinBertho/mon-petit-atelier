@@ -216,7 +216,9 @@ public class NotificationTriggerService {
             Notification notification = Notification.builder()
                     .type(NotificationType.APPOINTMENT_REMINDER)
                     .title("Rappel de rendez-vous")
-                    .message(String.format("Votre rendez-vous est demain le %s chez %s pour : %s.",
+                    .message(String.format(appointment.getStatus() == com.monpetitatelier.entity.enums.AppointmentStatus.PENDING
+                                    ? "Votre rendez-vous demandé pour demain le %s chez %s (%s) n'est pas encore confirmé par l'atelier."
+                                    : "Votre rendez-vous est demain le %s chez %s pour : %s.",
                             appointmentDate, garageName, serviceName))
                     .user(client.getUser())
                     .garage(appointment.getGarage())
@@ -232,7 +234,8 @@ public class NotificationTriggerService {
                 emailService.sendAppointmentReminderEmail(
                         appointment.getGarage() != null ? appointment.getGarage().getId() : null,
                         client.getEmail(), firstName, garageName, appointmentDate, serviceName,
-                        magicLinkService.createAppointmentAccessLink(appointment));
+                        magicLinkService.createAppointmentAccessLink(appointment),
+                        appointment.getStatus() == com.monpetitatelier.entity.enums.AppointmentStatus.PENDING);
             } catch (Exception e) {
                 log.warn("Email rappel RDV non envoyé à {} : {}", LogMask.email(client.getEmail()), e.getMessage());
             }

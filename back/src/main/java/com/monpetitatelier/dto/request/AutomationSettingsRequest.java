@@ -19,7 +19,9 @@ public class AutomationSettingsRequest {
     // Factures
     private boolean invoiceAutoSendOnCreation = true;
     private boolean invoiceUnpaidReminderJ3 = true;
+    private boolean invoiceUnpaidReminderJ7 = true;
     private boolean invoiceUnpaidReminderJ14 = true;
+    private boolean invoiceUnpaidReminderJ30 = true;
     // CT
     private boolean motReminderEnabled = true;
     private int motReminderDaysBefore = 30;

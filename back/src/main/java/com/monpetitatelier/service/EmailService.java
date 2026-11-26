@@ -533,19 +533,27 @@ public class EmailService {
     public void sendAppointmentReminderEmail(UUID garageId, String to, String firstName, String garageName,
                                              String appointmentDate, String serviceName) {
         sendAppointmentReminderEmail(garageId, to, firstName, garageName, appointmentDate, serviceName,
-                appProperties.getUrl() + "/mon-espace/rendez-vous");
+                appProperties.getUrl() + "/mon-espace/rendez-vous", false);
     }
 
-    /** Rappel J-1 : le bouton ouvre la fiche du RDV (lien magique), où le client le déplace ou l'annule. */
+    /**
+     * Rappel J-1 : le bouton ouvre la fiche du RDV (lien magique), où le client le déplace ou l'annule.
+     * Un RDV que l'atelier n'a pas encore confirmé est dit « demandé », pas « réservé ».
+     */
     public void sendAppointmentReminderEmail(UUID garageId, String to, String firstName, String garageName,
-                                             String appointmentDate, String serviceName, String appointmentUrl) {
+                                             String appointmentDate, String serviceName, String appointmentUrl,
+                                             boolean pending) {
+        String intro = pending
+                ? "Petit rappel : vous avez demandé un rendez-vous <strong>demain</strong> chez <strong>%s</strong>. "
+                        + "L'atelier ne l'a pas encore confirmé : en cas de doute, appelez-le."
+                : "Petit rappel : vous avez un rendez-vous <strong>demain</strong> chez <strong>%s</strong>.";
         String subject = "Rappel : votre rendez-vous demain - " + garageName;
         String htmlContent = getEmailTemplate()
                 .replace("{{title}}", "Rappel de rendez-vous")
                 .replace("{{preheader}}", "Votre rendez-vous est demain")
                 .replace("{{content}}", String.format("""
                         <p>Bonjour <strong>%s</strong>,</p>
-                        <p>Petit rappel : vous avez un rendez-vous <strong>demain</strong> chez <strong>%s</strong>.</p>
+                        <p>%s</p>
                         <div class="info-card">
                             <div class="info-row"><span class="label">Date</span><span class="value">%s</span></div>
                             <div class="info-row"><span class="label">Prestation</span><span class="value">%s</span></div>
@@ -555,7 +563,7 @@ public class EmailService {
                             <a href="%s" class="btn" target="_blank">Déplacer ou annuler</a>
                         </div>
                         <p>À demain !</p>
-                        """, esc(firstName), esc(garageName), appointmentDate, esc(serviceName), appointmentUrl));
+                        """, esc(firstName), String.format(intro, esc(garageName)), appointmentDate, esc(serviceName), appointmentUrl));
         sendEmail(garageId, to, subject, htmlContent);
     }
 
@@ -697,30 +705,6 @@ public class EmailService {
                             <a href="%s/admin/rendez-vous" class="btn" target="_blank">Voir l'agenda</a>
                         </div>
                         """, clientName, appointmentDate, serviceName, reasonBlock, appProperties.getUrl()));
-        sendEmail(to, subject, html);
-    }
-
-    /** Email suggérant de nouveaux créneaux après annulation. */
-    public void sendSlotSuggestionsEmail(String to, String firstName, String garageName,
-                                         java.util.List<String> slots, String bookingUrl) {
-        StringBuilder slotsHtml = new StringBuilder();
-        for (String slot : slots) {
-            slotsHtml.append("<div class='info-row'><span class='value'>")
-                     .append(slot)
-                     .append("</span></div>");
-        }
-        String subject = "Nouveaux créneaux disponibles - " + garageName;
-        String html = getEmailTemplate()
-                .replace("{{title}}", "Reprenez rendez-vous")
-                .replace("{{preheader}}", "Des créneaux sont disponibles pour vous")
-                .replace("{{content}}", String.format("""
-                        <p>Bonjour <strong>%s</strong>,</p>
-                        <p>Suite à l'annulation de votre rendez-vous chez <strong>%s</strong>, voici les prochains créneaux disponibles :</p>
-                        <div class="info-card">%s</div>
-                        <div class="btn-wrapper">
-                            <a href="%s" class="btn" target="_blank">Prendre rendez-vous</a>
-                        </div>
-                        """, firstName, garageName, slotsHtml, bookingUrl));
         sendEmail(to, subject, html);
     }
 
