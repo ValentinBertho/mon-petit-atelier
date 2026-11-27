@@ -1,5 +1,5 @@
 import { ApplicationConfig, LOCALE_ID, isDevMode, ErrorHandler } from '@angular/core';
-import { provideRouter, Router } from '@angular/router';
+import { PreloadAllModules, provideRouter, Router, withPreloading } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideServiceWorker } from '@angular/service-worker';
@@ -32,7 +32,7 @@ if (sentryEnabled) {
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideRouter(routes),
+    provideRouter(routes, withPreloading(PreloadAllModules)),
     provideHttpClient(withInterceptors([authInterceptor, errorInterceptor])),
     provideAnimations(),
     { provide: LOCALE_ID, useValue: 'fr-FR' },

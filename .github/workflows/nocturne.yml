@@ -63,6 +63,35 @@ env:
 jobs:
 
   # ═══════════════════════════════════════════════════════════════════════════
+  # 0. main a-t-il changé depuis la veille ?
+  #
+  # Les jobs longs (≈ 20 minutes GitHub Actions) ne disent rien de neuf sur un code
+  # inchangé : ils ne tournent que si main a reçu un commit dans les 26 dernières heures,
+  # ou sur lancement manuel. L'audit des CVE tourne chaque nuit quand même : une faille
+  # peut être publiée sans que le code bouge.
+  # ═══════════════════════════════════════════════════════════════════════════
+  changements:
+    name: main a changé ?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code_modifie: ${{ steps.verif.outputs.code_modifie }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 100
+      - name: Commits des dernières 26 heures
+        id: verif
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ -n "$(git log --since='26 hours ago' --format=%H -1)" ]; then
+            echo "code_modifie=true" >> "$GITHUB_OUTPUT"
+            echo "main a changé (ou lancement manuel) : suite complète."
+          else
+            echo "code_modifie=false" >> "$GITHUB_OUTPUT"
+            echo "Aucun commit sur main depuis 26 h : seul l'audit des CVE tourne." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  # ═══════════════════════════════════════════════════════════════════════════
   # 1. Suite backend rejouée sous ordre d'exécution aléatoire
   #
   # La suite (304 tests) passe en ~70 s et tourne déjà sur chaque PR, toujours dans
@@ -74,6 +103,8 @@ jobs:
   tests-backend-longs:
     name: Backend — suite rejouée en ordre aléatoire
     runs-on: ubuntu-latest
+    needs: changements
+    if: needs.changements.outputs.code_modifie == 'true'
     timeout-minutes: 40
 
     steps:
@@ -173,6 +204,8 @@ jobs:
   robustesse:
     name: Backend — robustesse, cloisonnement et invariants de perf
     runs-on: ubuntu-latest
+    needs: changements
+    if: needs.changements.outputs.code_modifie == 'true'
     timeout-minutes: 30
 
     steps:
@@ -272,6 +305,8 @@ jobs:
   migrations-postgres:
     name: Migrations — double démarrage sur PostgreSQL
     runs-on: ubuntu-latest
+    needs: changements
+    if: needs.changements.outputs.code_modifie == 'true'
     timeout-minutes: 30
 
     services:
@@ -400,6 +435,8 @@ jobs:
   benchmark-k6:
     name: Benchmark — charge et seuils de latence
     runs-on: ubuntu-latest
+    needs: changements
+    if: needs.changements.outputs.code_modifie == 'true'
     timeout-minutes: 45
 
     services:
@@ -569,6 +606,8 @@ jobs:
   frontend-longs:
     name: Frontend — suite rejouée + build de production
     runs-on: ubuntu-latest
+    needs: changements
+    if: needs.changements.outputs.code_modifie == 'true'
     timeout-minutes: 30
 
     steps:
@@ -831,6 +870,7 @@ jobs:
     timeout-minutes: 5
     if: always()
     needs:
+      - changements
       - tests-backend-longs
       - robustesse
       - migrations-postgres
@@ -841,6 +881,7 @@ jobs:
     steps:
       - name: Verdict
         env:
+          R_CHANGEMENTS: ${{ needs.changements.result }}
           R_TESTS: ${{ needs.tests-backend-longs.result }}
           R_ROBUSTESSE: ${{ needs.robustesse.result }}
           R_MIGRATIONS: ${{ needs.migrations-postgres.result }}
@@ -866,6 +907,7 @@ jobs:
             echo ""
             echo '| | Étape | Résultat |'
             echo '|---|---|---|'
+            afficher "main a changé ?"                       "$R_CHANGEMENTS"
             afficher "Suite backend (ordre aléatoire)"       "$R_TESTS"
             afficher "Robustesse et invariants de perf"      "$R_ROBUSTESSE"
             afficher "Migrations (double démarrage)"         "$R_MIGRATIONS"

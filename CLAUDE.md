@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.97.0 / frontend 1.97.0)
+### État actuel (novembre 2026 — v0.97.1 / frontend 1.97.1)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 079, le 047 est volontairement absent)
@@ -198,6 +198,26 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Minutes GitHub Actions divisées, écrans préchargés (v0.97.1 / frontend 1.97.1)** :
+  - CONTEXTE : le 27/11, GitHub prévient qu'il reste 10 % des 2 000 minutes Actions du mois (dépôt
+    privé, remise à zéro le 1er), et Anne trouve les changements d'écran lents
+  - CI EN DOUBLE : `ci.yml` se lançait sur le push d'une branche `claude/**` **et** sur sa PR :
+    chaque push d'une PR ouverte coûtait deux CI complètes (≈ 2 × 8 min facturées). Elle ne se
+    lance plus que sur les PR et sur `main` (que Railway attend avant de déployer). Un changement
+    limité à `docs/`, aux `.md`, à MkDocs, `video-tool/` ou `captures-tool/` ne la relance pas
+  - NOCTURNE : ≈ 23 min facturées chaque nuit, même sans aucun changement. Nouveau job
+    `changements` : les jobs longs ne tournent que si `main` a reçu un commit dans les 26 h (ou
+    lancement manuel) ; l'audit des CVE tourne toutes les nuits. Le bilan affiche ce job
+  - LENTEUR, CE QUI A ÉTÉ MESURÉ : l'API de production répond en 15 ms (médiane) et 50 à 200 ms
+    pour les écrans de la session d'Anne (journaux HTTP de Railway, 27/11 au matin) ; le flux SSE
+    compte pour les « 30 000 ms ». En local (build de prod, réseau à 150 ms, processeur ralenti
+    4×), la première visite d'un écran prenait 560 à 770 ms : surtout le téléchargement du code de
+    l'écran. `withPreloading(PreloadAllModules)` charge le code de tous les écrans en arrière-plan
+    après le démarrage : 170 à 380 ms (agenda : 840 ms, rendu de la grille)
+  - À SAVOIR : après plus d'une heure sans utilisation, le premier écran attend le renouvellement
+    de session (401, `/auth/refresh`, puis rejeu) : environ 1,5 s vu en production. Inchangé
+  - Aucune migration, aucune dépendance ajoutée. 47 tests front
 
 - **Second audit approfondi du 26/11, lots A à D (v0.97.0 / frontend 1.97.0)** :
   - CONTEXTE : audit approfondi demandé par Anne le 26/11 (rapport Claude Doc), quatre lots faits

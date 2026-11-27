@@ -1,11 +1,30 @@
 name: CI
 
-# Build + tests à chaque push et pull request sur les branches principales.
+# Build + tests sur chaque pull request, et sur main après fusion (Railway attend ce
+# résultat avant de déployer). Un push sur une branche de travail ne lance rien de plus :
+# sa PR le teste déjà. Avant, chaque push d'une branche ouverte en PR lançait la CI deux
+# fois (push + pull_request), soit le double des minutes GitHub Actions.
+# Un changement qui ne touche que la documentation ou les outils de vidéo et de captures
+# ne relance pas la CI.
 on:
   push:
-    branches: [main, master, "claude/**"]
+    branches: [main, master]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - 'mkdocs.yml'
+      - 'mkdocs-requirements.txt'
+      - 'video-tool/**'
+      - 'captures-tool/**'
   pull_request:
     branches: [main, master]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - 'mkdocs.yml'
+      - 'mkdocs-requirements.txt'
+      - 'video-tool/**'
+      - 'captures-tool/**'
 
 # Annule les exécutions précédentes encore en cours sur la même branche/PR.
 concurrency:
