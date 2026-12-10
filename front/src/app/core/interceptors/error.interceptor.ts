@@ -21,6 +21,22 @@ const SILENT_PATTERNS = [
   '/auth/sse-token',
 ];
 
+/**
+ * Cockpit et suivi des ateliers : chaque bloc dit lui-même « Bloc indisponible » et chaque action
+ * affiche son propre message. La session y est renouvelée comme ailleurs, mais sans toast en plus.
+ */
+const SELF_REPORTING_PATTERNS = [
+  '/admin/cockpit/',
+  '/admin/accounts/',
+  '/admin/feedback',
+  '/admin/tags',
+  '/admin/email-templates',
+];
+
+function reportsItself(url: string): boolean {
+  return SELF_REPORTING_PATTERNS.some(p => url.includes(p));
+}
+
 function isSilent(url: string): boolean {
   return SILENT_PATTERNS.some(p => url.includes(p));
 }
@@ -68,6 +84,10 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
           catchError((retryError: HttpErrorResponse) =>
             retryError.status === 401 ? closeSession() : throwError(() => retryError))
         );
+      }
+
+      if (reportsItself(req.url)) {
+        return throwError(() => error);
       }
 
       if (error.status === 403) {

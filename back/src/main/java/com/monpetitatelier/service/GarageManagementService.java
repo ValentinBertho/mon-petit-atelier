@@ -243,6 +243,9 @@ public class GarageManagementService {
     @Transactional
     public Garage markOnboardingComplete(UUID garageId) {
         Garage garage = getGarageById(garageId);
+        if (!garage.isOnboardingCompleted()) {
+            auditLogService.logCurrentUser(garageId, "GARAGE:ONBOARDING_COMPLETED", "Garage", garageId.toString(), null);
+        }
         garage.setOnboardingCompleted(true);
         return garageRepository.save(garage);
     }

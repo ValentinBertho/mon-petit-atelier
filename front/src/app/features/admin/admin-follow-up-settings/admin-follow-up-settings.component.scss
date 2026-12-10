@@ -1,0 +1,50 @@
+.fs-page { max-width: min(900px, 100% - 32px); margin: 0 auto; padding: 24px 0 48px; }
+.fs-header h1 { margin: 0 0 4px; font-size: 1.5rem; font-weight: 800; }
+.fs-sub { color: var(--ink-3); margin: 0 0 20px; font-size: 0.875rem; }
+
+.fs-block {
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  h2 { font-size: 1rem; font-weight: 700; margin: 0 0 8px; }
+}
+
+.fs-hint { color: var(--ink-3); font-size: 0.8125rem; margin: 0 0 12px;
+  code { background: var(--paper-sunk); border-radius: 4px; padding: 1px 5px; margin-right: 4px; } }
+.fs-muted { color: var(--ink-3); font-size: 0.875rem; }
+
+.fs-unavailable {
+  background: var(--warning-bg); color: var(--warning-text); border: 1px solid var(--warning-border);
+  border-radius: 8px; padding: 10px 12px; font-size: 0.875rem;
+}
+.fs-link { background: none; border: none; padding: 0; color: var(--primary-hover); font-weight: 600; text-decoration: underline; cursor: pointer; }
+.fs-skeleton { height: 60px; border-radius: 8px; background: var(--paper-sunk); }
+
+.fs-templates, .fs-tags { list-style: none; margin: 0; padding: 0; }
+.fs-templates > li { border-top: 1px solid var(--line); padding: 10px 0; }
+.fs-tpl-row { display: flex; align-items: center; gap: 12px; }
+.fs-tpl-text { flex: 1; min-width: 0; display: flex; flex-direction: column;
+  span { color: var(--ink-3); font-size: 0.8125rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+.fs-edit { display: flex; flex-direction: column; gap: 6px;
+  label { font-size: 0.75rem; font-weight: 600; color: var(--ink-3); }
+  textarea { resize: vertical; } }
+.fs-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+.fs-tags li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.fs-rename { flex: 1 1 160px; min-width: 0; }
+.fs-color { flex: 0 0 110px; }
+.fs-count { color: var(--ink-3); font-size: 0.8125rem; min-width: 80px; }
+.fs-icon-btn { background: none; border: none; font-size: 1.125rem; color: var(--ink-3); cursor: pointer; }
+.fs-new-tag { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; .form-control:first-child { flex: 1 1 180px; } }
+
+.fs-tag {
+  border-radius: 999px; padding: 3px 10px; font-size: 0.8125rem; font-weight: 600; min-width: 90px; text-align: center;
+  background: var(--paper-sunk); color: var(--ink-2);
+  &.c-orange { background: var(--orange-wash); color: var(--orange-ink); }
+  &.c-green { background: var(--success-bg); color: var(--success-text); }
+  &.c-blue { background: var(--info-bg); color: var(--info-text); }
+  &.c-red { background: var(--danger-bg); color: var(--danger-text); }
+  &.c-purple { background: #EFE9F7; color: #5B3F86; }
+}

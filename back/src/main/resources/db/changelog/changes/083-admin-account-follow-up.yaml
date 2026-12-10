@@ -1,0 +1,195 @@
+databaseChangeLog:
+  - changeSet:
+      id: 083-admin-account-follow-up
+      author: claude
+      comment: >-
+        Suivi des ateliers par l'équipe (lot 2 du hub admin). Notes, étiquettes et rappels sur
+        chaque atelier, effacés avec l'atelier (ON DELETE CASCADE). Modèles d'e-mails envoyés par
+        la messagerie. user_feedback : les retours envoyés par le bouton « Signaler un bug / Poser
+        une question » ; la page d'origine est gardée sous forme de modèle (/garages/{id}/quotes),
+        jamais l'adresse réelle. Retours traités purgés 2 ans après leur traitement.
+      changes:
+        - createTable:
+            tableName: admin_garage_notes
+            columns:
+              - column: { name: id, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { primaryKey: true, nullable: false } }
+              - column:
+                  name: garage_id
+                  type: uuid
+                  constraints: { nullable: false, foreignKeyName: fk_admin_note_garage, references: garages(id), deleteCascade: true }
+              - column: { name: body, type: text, constraints: { nullable: false } }
+              - column: { name: author_name, type: varchar(120) }
+              - column: { name: created_at, type: timestamp, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: updated_at, type: timestamp }
+        - createIndex:
+            tableName: admin_garage_notes
+            indexName: idx_admin_garage_notes_garage
+            columns:
+              - column: { name: garage_id }
+        - createTable:
+            tableName: admin_tags
+            columns:
+              - column: { name: id, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { primaryKey: true, nullable: false } }
+              - column: { name: name, type: varchar(40), constraints: { nullable: false, unique: true, uniqueConstraintName: uq_admin_tags_name } }
+              - column: { name: color, type: varchar(20), defaultValue: 'grey', constraints: { nullable: false } }
+              - column: { name: created_at, type: timestamp, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: updated_at, type: timestamp }
+        - createTable:
+            tableName: admin_garage_tags
+            columns:
+              - column:
+                  name: garage_id
+                  type: uuid
+                  constraints: { nullable: false, foreignKeyName: fk_admin_garage_tag_garage, references: garages(id), deleteCascade: true }
+              - column:
+                  name: tag_id
+                  type: uuid
+                  constraints: { nullable: false, foreignKeyName: fk_admin_garage_tag_tag, references: admin_tags(id), deleteCascade: true }
+        - addPrimaryKey:
+            tableName: admin_garage_tags
+            columnNames: garage_id, tag_id
+            constraintName: pk_admin_garage_tags
+        - createTable:
+            tableName: admin_garage_reminders
+            columns:
+              - column: { name: id, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { primaryKey: true, nullable: false } }
+              - column:
+                  name: garage_id
+                  type: uuid
+                  constraints: { nullable: false, foreignKeyName: fk_admin_reminder_garage, references: garages(id), deleteCascade: true }
+              - column: { name: due_date, type: date, constraints: { nullable: false } }
+              - column: { name: text, type: varchar(300), constraints: { nullable: false } }
+              - column: { name: done_at, type: timestamp }
+              - column: { name: created_by, type: varchar(120) }
+              - column: { name: created_at, type: timestamp, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: updated_at, type: timestamp }
+        - createIndex:
+            tableName: admin_garage_reminders
+            indexName: idx_admin_reminders_due
+            columns:
+              - column: { name: due_date }
+        - createTable:
+            tableName: admin_email_templates
+            columns:
+              - column: { name: id, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { primaryKey: true, nullable: false } }
+              - column: { name: template_key, type: varchar(40), constraints: { nullable: false, unique: true, uniqueConstraintName: uq_admin_email_templates_key } }
+              - column: { name: name, type: varchar(80), constraints: { nullable: false } }
+              - column: { name: subject, type: varchar(200), constraints: { nullable: false } }
+              - column: { name: body, type: text, constraints: { nullable: false } }
+              - column: { name: position, type: int, defaultValueNumeric: 0, constraints: { nullable: false } }
+              - column: { name: created_at, type: timestamp, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: updated_at, type: timestamp }
+        - createTable:
+            tableName: user_feedback
+            columns:
+              - column: { name: id, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { primaryKey: true, nullable: false } }
+              - column: { name: type, type: varchar(20), constraints: { nullable: false } }
+              - column: { name: subject, type: varchar(200), constraints: { nullable: false } }
+              - column: { name: message, type: text, constraints: { nullable: false } }
+              - column: { name: route, type: varchar(200) }
+              - column:
+                  name: user_id
+                  type: uuid
+                  constraints: { foreignKeyName: fk_user_feedback_user, references: users(id), deleteCascade: true }
+              - column:
+                  name: garage_id
+                  type: uuid
+                  constraints: { foreignKeyName: fk_user_feedback_garage, references: garages(id), deleteCascade: true }
+              - column: { name: status, type: varchar(20), defaultValue: NEW, constraints: { nullable: false } }
+              - column:
+                  name: conversation_id
+                  type: uuid
+                  constraints: { foreignKeyName: fk_user_feedback_conversation, references: admin_conversations(id), deleteSetNull: true }
+              - column: { name: handled_at, type: timestamp }
+              - column: { name: created_at, type: timestamp, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: updated_at, type: timestamp }
+        - createIndex:
+            tableName: user_feedback
+            indexName: idx_user_feedback_status
+            columns:
+              - column: { name: status }
+              - column: { name: created_at }
+        - insert:
+            tableName: admin_email_templates
+            columns:
+              - column: { name: template_key, value: welcome }
+              - column: { name: name, value: Bienvenue }
+              - column: { name: position, valueNumeric: 1 }
+              - column: { name: subject, value: "Bienvenue sur Mon Petit Atelier, {atelier}" }
+              - column:
+                  name: body
+                  value: |-
+                    Bonjour {prenom},
+
+                    Votre atelier {atelier} est ouvert sur Mon Petit Atelier. Vous pouvez vous connecter ici : {lien}
+
+                    Pour bien démarrer : renseignez vos horaires, ajoutez vos prestations, puis partagez votre lien de réservation avec vos clients.
+
+                    Une question ? Répondez simplement à cet e-mail, je vous réponds personnellement.
+        - insert:
+            tableName: admin_email_templates
+            columns:
+              - column: { name: template_key, value: onboarding_help }
+              - column: { name: name, value: Aide au démarrage }
+              - column: { name: position, valueNumeric: 2 }
+              - column: { name: subject, value: "Un coup de main pour démarrer ?" }
+              - column:
+                  name: body
+                  value: |-
+                    Bonjour {prenom},
+
+                    Je vois que la mise en route de {atelier} n'est pas encore terminée. Il reste quelques réglages (horaires, prestations, mentions légales) avant de pouvoir recevoir des réservations et émettre vos factures.
+
+                    Voulez-vous qu'on les fasse ensemble en 15 minutes au téléphone ? Répondez à cet e-mail avec un créneau qui vous arrange.
+
+                    Pour vous connecter : {lien}
+        - insert:
+            tableName: admin_email_templates
+            columns:
+              - column: { name: template_key, value: we_miss_you }
+              - column: { name: name, value: On ne vous voit plus }
+              - column: { name: position, valueNumeric: 3 }
+              - column: { name: subject, value: "Tout va bien chez {atelier} ?" }
+              - column:
+                  name: body
+                  value: |-
+                    Bonjour {prenom},
+
+                    Nous n'avons pas vu {atelier} sur Mon Petit Atelier depuis quelque temps. Quelque chose vous a gêné ou manqué ?
+
+                    Votre avis m'aide beaucoup : répondez simplement à cet e-mail, même en deux lignes.
+
+                    Pour revenir : {lien}
+        - insert:
+            tableName: admin_email_templates
+            columns:
+              - column: { name: template_key, value: review_request }
+              - column: { name: name, value: Demande d'avis }
+              - column: { name: position, valueNumeric: 4 }
+              - column: { name: subject, value: "Votre avis sur Mon Petit Atelier" }
+              - column:
+                  name: body
+                  value: |-
+                    Bonjour {prenom},
+
+                    Vous utilisez Mon Petit Atelier depuis quelques semaines chez {atelier}. Qu'est-ce qui vous fait gagner du temps, et qu'est-ce qui vous agace encore ?
+
+                    Répondez à cet e-mail : je lis chaque réponse et elles décident de ce que nous améliorons ensuite.
+        - insert:
+            tableName: admin_email_templates
+            columns:
+              - column: { name: template_key, value: news }
+              - column: { name: name, value: Nouveautés }
+              - column: { name: position, valueNumeric: 5 }
+              - column: { name: subject, value: "Du nouveau sur Mon Petit Atelier" }
+              - column:
+                  name: body
+                  value: |-
+                    Bonjour {prenom},
+
+                    Voici ce qui a changé ces dernières semaines sur Mon Petit Atelier :
+
+                    - (nouveauté 1)
+                    - (nouveauté 2)
+
+                    Tout est déjà disponible pour {atelier} : {lien}

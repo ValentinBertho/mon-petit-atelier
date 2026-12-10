@@ -27,7 +27,31 @@
   @if (searchQuery) {
     <button class="btn btn-ghost" (click)="searchQuery = ''; applyFilter()">Effacer</button>
   }
+  <label class="sort-select">
+    <span class="sr-only">Trier</span>
+    <select class="form-control" [(ngModel)]="sortBy" (change)="applyFilter()" aria-label="Trier les garages">
+      <option value="score-asc">Score : les plus fragiles d'abord</option>
+      <option value="score-desc">Score : les plus solides d'abord</option>
+      <option value="name">Nom</option>
+      <option value="recent">Plus récents</option>
+    </select>
+  </label>
 </div>
+
+@if (allTags.length) {
+  <div class="tag-filter" role="group" aria-label="Filtrer par étiquette">
+    <button type="button" class="tag-chip" [class.active]="!tagFilter" (click)="tagFilter = ''; applyFilter()">Toutes</button>
+    @for (t of allTags; track t.id) {
+      <button type="button" class="tag-chip" [class.active]="tagFilter === t.id" (click)="tagFilter = t.id; applyFilter()">
+        {{ t.name }} <span class="tag-count">{{ t.garageCount }}</span>
+      </button>
+    }
+  </div>
+}
+
+@if (scoresState === 'error') {
+  <div class="scores-unavailable">Scores indisponibles · <button type="button" class="link-btn" (click)="loadScores()">Réessayer</button></div>
+}
 
 <!-- Loading -->
 @if (loading) {
@@ -52,7 +76,19 @@
                 </div>
                 <p class="garage-siret">SIRET: {{ garage.siret }}</p>
               </div>
+              <a class="score-pill" [class]="'score-pill lvl-' + (scoresState === 'ok' ? scoreLevel(scoreOf(garage)) : 'none')"
+                 [routerLink]="['/admin/garages', garage.id]" [attr.title]="scoreHint(garage)"
+                 [attr.aria-label]="'Score de santé : ' + (scoreOf(garage) ?? 'inconnu')">
+                @if (scoresState === 'loading') { … } @else { {{ scoreOf(garage) ?? '–' }} }
+              </a>
             </div>
+            @if (tagsByGarage[garage.id]?.length) {
+              <div class="garage-tags">
+                @for (t of tagsByGarage[garage.id]; track t.id) {
+                  <span class="garage-tag" [class]="'garage-tag c-' + t.color">{{ t.name }}</span>
+                }
+              </div>
+            }
 
             <div class="garage-details">
               <div class="detail-item">

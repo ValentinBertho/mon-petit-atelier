@@ -1,0 +1,64 @@
+<div class="fb-page">
+  <header class="fb-header">
+    <h1>Retours des utilisateurs</h1>
+    <p class="fb-sub">Bugs, questions et suggestions envoyés par le bouton « Signaler un bug / Poser une question ». La réponse part par la messagerie.</p>
+  </header>
+
+  <div class="fb-filters" role="group" aria-label="Filtrer par statut">
+    @for (f of filters; track f.value) {
+      <button type="button" class="fb-chip" [class.active]="filter === f.value" (click)="setFilter(f.value)">{{ f.label }}</button>
+    }
+  </div>
+
+  @if (loading) {
+    <div class="fb-skeleton"></div>
+  } @else if (error) {
+    <div class="fb-unavailable">Bloc indisponible · <button type="button" class="fb-link" (click)="load()">Réessayer</button></div>
+  } @else {
+    <ul class="fb-list">
+      @for (item of items; track item.id) {
+        <li class="fb-item" [class.open]="openId === item.id">
+          <button type="button" class="fb-row" (click)="toggle(item)" [attr.aria-expanded]="openId === item.id">
+            <span class="fb-type" [class]="'fb-type t-' + item.type">{{ item.typeLabel }}</span>
+            <span class="fb-main">
+              <b>{{ item.subject }}</b>
+              <span class="fb-meta">
+                {{ item.userName || 'Compte supprimé' }}@if (item.userRole) { · {{ roleLabels[item.userRole] || item.userRole }} }@if (item.garageName) { · {{ item.garageName }} } · {{ item.createdAt | date:'d MMM, HH:mm' }}
+              </span>
+            </span>
+            <span class="fb-status" [class]="'fb-status s-' + item.status">{{ statusLabels[item.status] }}</span>
+          </button>
+          @if (openId === item.id) {
+            <div class="fb-detail">
+              <p class="fb-message">{{ item.message }}</p>
+              @if (item.route) { <p class="fb-route">Page : <code>{{ item.route }}</code></p> }
+              <div class="fb-links">
+                @if (item.garageId) { <a [routerLink]="['/admin/garages', item.garageId]" class="fb-link">Fiche de l'atelier</a> }
+                @if (item.conversationId) { <a [routerLink]="['/admin/messagerie', item.conversationId]" class="fb-link">Conversation</a> }
+              </div>
+              @if (item.userId) {
+                <label class="fb-label" [attr.for]="'reply-' + item.id">Répondre</label>
+                <textarea class="form-control" [id]="'reply-' + item.id" rows="4" [(ngModel)]="replyText"
+                          placeholder="Bonjour, merci pour votre retour…"></textarea>
+              }
+              <div class="fb-actions">
+                @if (item.status !== 'DONE') {
+                  <button type="button" class="btn btn-sm btn-secondary" (click)="setStatus(item, 'DONE')">Marquer traité</button>
+                } @else {
+                  <button type="button" class="btn btn-sm btn-secondary" (click)="setStatus(item, 'IN_PROGRESS')">Rouvrir</button>
+                }
+                @if (item.userId) {
+                  <button type="button" class="btn btn-sm btn-primary" (click)="reply(item)" [disabled]="replying || !replyText.trim()">
+                    {{ replying ? 'Envoi…' : 'Envoyer la réponse' }}
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        </li>
+      } @empty {
+        <li class="fb-empty">Aucun retour dans cette liste.</li>
+      }
+    </ul>
+  }
+</div>

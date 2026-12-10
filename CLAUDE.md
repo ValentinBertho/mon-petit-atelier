@@ -186,10 +186,10 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (décembre 2026 — v0.99.0 / frontend 1.99.0)
+### État actuel (décembre 2026 — v0.100.0 / frontend 1.100.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- Migrations Liquibase appliquées (001 → 082, le 047 est volontairement absent)
+- Migrations Liquibase appliquées (001 → 083, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 - **Préparation bêta ouverte** : vagues 0 et 1 livrées, plus les correctifs bloquants issus de
   l'audit produit (`docs/08-AUDIT-PRODUIT-UX-METIER.md`). Reste à traiter avant ouverture :
@@ -198,6 +198,41 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Suivi des ateliers dans l'admin, lot 2 (v0.100.0 / frontend 1.100.0)** :
+  - CONTEXTE : lot 2 (relation client) du plan « Admin hub de pilotage » d'Anne du 10/12, validé
+    après la fusion du lot 1 (PR #136). Lot 3 (croissance) reste à valider
+  - FICHE ATELIER : onglet « Suivi » (par défaut) sur `/admin/garages/{id}`, six blocs chargés et en
+    échec chacun à part : santé du compte, étiquettes, rappels, e-mail type, notes, vie du compte
+  - SCORE (`AccountHealthService`, calculé à la lecture, rien de stocké) sur 100 : activité 7 j
+    (20), documents 30 j (20), démarrage terminé (15), réservation en ligne prête (15), mentions
+    légales (10), aucun e-mail en échec 30 j (10), aucun retour ouvert (10). Une source illisible
+    est retirée et nommée, le score est ramené sur ce qui a pu être lu. Liste des ateliers triée par
+    score croissant (pastille, filtre par étiquette, autres tris)
+  - VIE DU COMPTE : ouverture, demande, première connexion, premier RDV / devis / OR / facture /
+    réservation en ligne, démarrage terminé (`GARAGE:ONBOARDING_COMPLETED`, nouveau), modules changés
+    (`ADMIN:GARAGE_MODULE_CHANGED`, nouveau, sans `garage_id` pour rester hors du journal du
+    gérant), notes, rappels faits, e-mails envoyés et reçus, retours
+  - E-MAILS TYPES : cinq modèles (bienvenue, aide au démarrage, « on ne vous voit plus », avis,
+    nouveautés), champs `{prenom}` `{atelier}` `{ville}` `{lien}`, modifiables dans « Modèles et
+    étiquettes » (`/admin/suivi`). Envoi par la messagerie (`AdminInboxService.start`) : tracé dans
+    la conversation, destinataire relu côté serveur (gérant, sinon e-mail de l'atelier)
+  - RETOURS : « Signaler un bug / Poser une question » est stocké (`user_feedback`, route en modèle
+    `RouteTemplate`), alerte à `ADMIN_NOTIFICATION_EMAIL`, page `/admin/retours` (Nouveaux, En
+    cours, Traités), réponse par la messagerie. Ancienne adresse Gmail en dur retirée
+  - SIGNAUX DU COCKPIT : rappel échu (urgent à 3 j de retard), retours à lire
+  - MODÈLE : migration 083 (`admin_garage_notes`, `admin_tags`, `admin_garage_tags`,
+    `admin_garage_reminders`, `admin_email_templates`, `user_feedback`), tout en `ON DELETE
+    CASCADE` sur l'atelier. Purge des retours traités à 2 ans dans `purgeOldLogs`. API
+    `/admin/accounts/**`, `/admin/tags`, `/admin/email-templates`, `/admin/feedback` (ADMIN).
+    Politique de confidentialité mise à jour
+  - FRONT : les blocs admin qui affichent leur propre erreur ne déclenchent plus de toast global
+    (`SELF_REPORTING_PATTERNS` de l'intercepteur, après le renouvellement de session)
+  - TESTS : `AccountHealthTest` (2, H2), `AccountScoreTest` (3), `AccountFollowUpServiceTest` (4),
+    `FeedbackServiceTest` (3), `AdminFollowUpGuardTest` (1), `account-follow-up.component.spec.ts`
+    (3), intercepteur (+1). Vérifié sur PostgreSQL 16 : migration sur base peuplée, gérant refusé,
+    e-mail type envoyé au gérant malgré un destinataire injecté, retour stocké avec sa route en
+    modèle puis répondu. Aucune dépendance ajoutée
 
 - **Cockpit de l'admin, lot 1 (v0.99.0 / frontend 1.99.0)** :
   - CONTEXTE : demande d'Anne du 10/12 : l'admin doit dire le matin si tout va bien, ce qui

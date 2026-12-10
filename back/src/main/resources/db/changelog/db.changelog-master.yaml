@@ -211,3 +211,5 @@ databaseChangeLog:
       file: db/changelog/changes/081-admin-cockpit-monitoring.yaml
   - include:
       file: db/changelog/changes/082-admin-kpi-targets.yaml
+  - include:
+      file: db/changelog/changes/083-admin-account-follow-up.yaml
