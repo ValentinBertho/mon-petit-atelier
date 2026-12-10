@@ -82,7 +82,7 @@ test.describe('Administrateur : le mot de passe ne suffit pas', () => {
     saveState({ secret, lastStep: firstStep });
     await submitCode(page, totp(secret, firstStep));
     await expect(page).toHaveURL(/\/admin\/dashboard/);
-    await expect(page.getByRole('heading', { name: 'Tableau de bord administrateur' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Cockpit', exact: true })).toBeVisible();
 
     await page.goto('/admin/garages');
     await expect(page.getByText('Garage Martin').first()).toBeVisible();
