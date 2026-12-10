@@ -1341,6 +1341,7 @@ public class ClientPortalController {
 
         // Create appointment
         Appointment appointment = Appointment.builder()
+                .bookedOnline(true)
                 .startTime(request.getStartTime())
                 .endTime(endTime)
                 .status(automationSettingsService.getForGarageOrDefault(garage.getId()).isBookingAutoConfirm()

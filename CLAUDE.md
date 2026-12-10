@@ -186,10 +186,10 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (décembre 2026 — v0.98.0 / frontend 1.98.0)
+### État actuel (décembre 2026 — v0.99.0 / frontend 1.99.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- Migrations Liquibase appliquées (001 → 080, le 047 est volontairement absent)
+- Migrations Liquibase appliquées (001 → 082, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 - **Préparation bêta ouverte** : vagues 0 et 1 livrées, plus les correctifs bloquants issus de
   l'audit produit (`docs/08-AUDIT-PRODUIT-UX-METIER.md`). Reste à traiter avant ouverture :
@@ -198,6 +198,42 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Cockpit de l'admin, lot 1 (v0.99.0 / frontend 1.99.0)** :
+  - CONTEXTE : demande d'Anne du 10/12 : l'admin doit dire le matin si tout va bien, ce qui
+    progresse et qui contacter. Audit et 3 lots (Claude Doc « Admin hub de pilotage »), validés un
+    par un ; lot 1 = cockpit. Lots 2 (relation client) et 3 (croissance) restent à valider
+  - ÉCRAN : `/admin/dashboard` (menu « Cockpit ») remplace l'ancien tableau de bord (totaux
+    cumulés). Quatre blocs, **un appel chacun** (`/admin/cockpit/health|kpis|signals|feed`) ; un bloc
+    en erreur affiche « Bloc indisponible · Réessayer », jamais un zéro (avant : `catchError(() =>
+    of([]))`). La zone de RAZ reste en bas
+  - SANTÉ : API et base, erreurs serveur 24 h, 18 tâches planifiées (dernier passage lu dans
+    `shedlock`, en retard au-delà de 15 min ; pas de retard si le serveur a démarré après l'heure,
+    `ScheduledTaskMonitor`), e-mails (échecs, bloqués, dernier envoi), réception des réponses,
+    géocodage. Une vérification impossible est « inconnue », pas verte
+  - INDICATEURS (7 jours glissants, écart, courbe 12 semaines, cible réglable
+    `admin_kpi_targets`) : ateliers actifs, demandes d'atelier, ateliers démarrés (premier
+    RDV/devis/OR/facture), RDV réservés en ligne, montant facturé TTC, erreurs serveur (cible = max).
+    **Ateliers d'essai (`demo`) et du seed (`DatabaseResetService.TEST_GARAGE_SLUGS`) exclus
+    partout** (`CockpitScope`). Chaque indicateur est calculé à part, hors transaction (sur
+    PostgreSQL une requête en échec ferait tomber les suivantes)
+  - SIGNAUX : demande en attente > 24 h (urgente > 72 h), atelier jamais connecté à 3 j, atelier
+    silencieux depuis 14 j, démarrage non terminé à 7 j, e-mails en échec, messages non lus, tâche en
+    retard, pic d'erreurs (≥ 10 en 1 h). Une source illisible est nommée (« Non vérifié : … »)
+  - FIL 48 H : journal d'audit en phrases regroupées par atelier (`FeedPhrasebook` : seule
+    l'action est lue, jamais le détail ni l'IP), demandes d'atelier, ateliers ouverts, erreurs par
+    route ; filtres par catégorie
+  - NOUVELLES DONNÉES : migration 081 `server_errors` (réponses 500 : code, méthode, route en
+    modèle `RouteTemplate`, type d'exception, corrélation ; ni message ni paramètre ; purge 90 j,
+    écrit par `GlobalExceptionHandler` via `ServerErrorRecorder`) et `staff_activity_days` (un jour
+    d'activité par gérant ou mécanicien, `StaffActivityInterceptor`, jamais en « voir en tant
+    que » ; purge 400 j). Migration 082 `admin_kpi_targets` et `appointments.booked_online`
+    (réservation publique et espace client ; les RDV antérieurs restent à false, la courbe affiche
+    « Suivi depuis le … »). Purges dans `purgeOldLogs`. Politique de confidentialité mise à jour
+  - TESTS : `CockpitKpiTest` (4, H2), `CockpitBlockIsolationTest` (2), `ScheduledTaskMonitorTest`
+    (5), `CockpitTextTest` (3), `cockpit-kpi.spec.ts` (3). 529 tests backend, 50 front. Vérifié sur
+    PostgreSQL 16 : erreur 500 réelle enregistrée avec sa route en modèle, jour d'activité inséré
+    une seule fois, captures bureau, téléphone et bloc en erreur. Aucune dépendance ajoutée
 
 - **Messagerie de l'équipe dans l'espace admin (v0.98.0 / frontend 1.98.0)** :
   - CONTEXTE : demande d'Anne du 10/12 (une demande d'atelier, PARINI MOTORS, avant toute

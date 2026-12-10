@@ -60,6 +60,8 @@ public class ReminderScheduler {
     private final com.monpetitatelier.repository.SlotReservationRepository slotReservationRepository;
     private final com.monpetitatelier.repository.ClientRepository clientRepository;
     private final com.monpetitatelier.service.GdprService gdprService;
+    private final com.monpetitatelier.repository.ServerErrorRepository serverErrorRepository;
+    private final com.monpetitatelier.repository.StaffActivityDayRepository staffActivityDayRepository;
 
     @org.springframework.beans.factory.annotation.Value("${app.audit.retention-years:6}")
     private int auditRetentionYears = 6;
@@ -68,6 +70,10 @@ public class ReminderScheduler {
     private int auditLoginRetentionDays = 365;
 
     private static final DateTimeFormatter DATETIME_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy 'à' HH:mm");
+    /** Erreurs serveur du cockpit : gardées 90 jours (tendance sur 12 semaines). */
+    private static final int SERVER_ERROR_RETENTION_DAYS = 90;
+    /** Jours d'activité des ateliers : un peu plus d'un an, pour comparer d'une année sur l'autre. */
+    private static final int STAFF_ACTIVITY_RETENTION_DAYS = 400;
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     // ── RDV J-1 (08:00) ─────────────────────────────────────────────────────
@@ -455,6 +461,11 @@ public class ReminderScheduler {
 
         LocalDateTime emailCutoff = now.minusDays(30);
         int emailDeleted = emailQueueRepository.deleteByStatusInAndCreatedAtBefore(emailCutoff);
+        int errorsDeleted = serverErrorRepository.deleteByCreatedAtBefore(now.minusDays(SERVER_ERROR_RETENTION_DAYS));
+        int activityDeleted = staffActivityDayRepository.deleteByActivityDayBefore(
+                now.toLocalDate().minusDays(STAFF_ACTIVITY_RETENTION_DAYS));
+        log.info("[PURGE] server_errors : {} lignes (>{} j) — staff_activity_days : {} lignes (>{} j)",
+                errorsDeleted, SERVER_ERROR_RETENTION_DAYS, activityDeleted, STAFF_ACTIVITY_RETENTION_DAYS);
 
         log.info("[PURGE] audit_log: {} connexions (>{} j) et {} autres entrées (>{} ans) supprimées — "
                         + "email_queue: {} lignes supprimées (>30j, SENT/FAILED)",

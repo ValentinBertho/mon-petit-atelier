@@ -42,6 +42,11 @@ public class Appointment extends BaseEntity {
     @Builder.Default
     private boolean cancelledByClient = false;
 
+    /** Réservé par le client lui-même (page publique ou espace client), pas saisi par l'atelier. */
+    @Column(name = "booked_online", nullable = false)
+    @Builder.Default
+    private boolean bookedOnline = false;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "garage_id", nullable = false)
     private Garage garage;

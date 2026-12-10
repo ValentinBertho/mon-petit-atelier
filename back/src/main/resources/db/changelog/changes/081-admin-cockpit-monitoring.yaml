@@ -1,0 +1,105 @@
+databaseChangeLog:
+  - changeSet:
+      id: 081-admin-cockpit-monitoring
+      author: claude
+      comment: >-
+        Cockpit de l'admin. server_errors : une ligne par réponse 500, pour compter les erreurs et
+        en suivre la tendance sans outil externe. Rien de la requête n'y entre : ni message, ni
+        paramètre, ni corps ; la route est gardée sous forme de modèle (/garages/{garageId}/quotes).
+        Purge à 90 jours. staff_activity_days : un jour d'activité par membre d'atelier (gérant,
+        mécanicien), pour savoir quels ateliers utilisent l'outil (la session dure 7 jours, les
+        connexions ne suffisent pas). Une ligne par personne et par jour au plus ; jamais pendant
+        un « voir en tant que ». Purge à 400 jours.
+      changes:
+        - createTable:
+            tableName: server_errors
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: status_code
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: http_method
+                  type: varchar(10)
+              - column:
+                  name: route
+                  type: varchar(200)
+              - column:
+                  name: exception_type
+                  type: varchar(120)
+              - column:
+                  name: correlation_id
+                  type: varchar(36)
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp
+        - createIndex:
+            tableName: server_errors
+            indexName: idx_server_errors_created_at
+            columns:
+              - column:
+                  name: created_at
+        - createTable:
+            tableName: staff_activity_days
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_staff_activity_user
+                    references: users(id)
+                    deleteCascade: true
+              - column:
+                  name: garage_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_staff_activity_garage
+                    references: garages(id)
+                    deleteCascade: true
+              - column:
+                  name: activity_day
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp
+        - addUniqueConstraint:
+            tableName: staff_activity_days
+            columnNames: user_id, activity_day
+            constraintName: uq_staff_activity_user_day
+        - createIndex:
+            tableName: staff_activity_days
+            indexName: idx_staff_activity_day
+            columns:
+              - column:
+                  name: activity_day

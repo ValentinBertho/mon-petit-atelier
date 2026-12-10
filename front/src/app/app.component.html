@@ -136,11 +136,11 @@
 
       @if (currentUser?.role === 'ADMIN') {
         <div class="nav-section-label">Administration</div>
-        <a class="nav-item" title="Dashboard" routerLink="/admin/dashboard" routerLinkActive="active" (click)="closeMobileSidebar()">
+        <a class="nav-item" title="Cockpit" routerLink="/admin/dashboard" routerLinkActive="active" (click)="closeMobileSidebar()">
           <span class="nav-icon">
             <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
           </span>
-          <span class="nav-label">Dashboard</span>
+          <span class="nav-label">Cockpit</span>
         </a>
         <a class="nav-item" title="Utilisateurs" routerLink="/admin/users" routerLinkActive="active" (click)="closeMobileSidebar()">
           <span class="nav-icon">

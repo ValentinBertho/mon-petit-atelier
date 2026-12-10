@@ -30,6 +30,14 @@ import java.util.UUID;
 @Slf4j
 public class GlobalExceptionHandler {
 
+    /** Compte les réponses 500 pour le cockpit de l'admin. Absent dans les tests unitaires. */
+    private com.monpetitatelier.service.admin.ServerErrorRecorder serverErrorRecorder;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setServerErrorRecorder(com.monpetitatelier.service.admin.ServerErrorRecorder recorder) {
+        this.serverErrorRecorder = recorder;
+    }
+
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<Map<String, Object>> handleResourceNotFoundException(
             ResourceNotFoundException ex, WebRequest request) {
@@ -175,6 +183,7 @@ public class GlobalExceptionHandler {
         Map<String, Object> body = buildErrorBody(HttpStatus.INTERNAL_SERVER_ERROR,
                 "Une erreur inattendue s'est produite.", request);
         body.put("correlationId", correlationId);
+        recordServerError(ex, request, correlationId);
         return new ResponseEntity<>(body, HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
@@ -194,5 +203,16 @@ public class GlobalExceptionHandler {
 
     private String extractPath(WebRequest request) {
         return request.getDescription(false).replace("uri=", "");
+    }
+
+    private void recordServerError(Exception ex, WebRequest request, String correlationId) {
+        if (serverErrorRecorder == null) return;
+        if (request instanceof org.springframework.web.context.request.ServletWebRequest servlet) {
+            jakarta.servlet.http.HttpServletRequest http = servlet.getRequest();
+            serverErrorRecorder.record(500, http.getMethod(),
+                    com.monpetitatelier.util.RouteTemplate.of(http), ex, correlationId);
+        } else {
+            serverErrorRecorder.record(500, null, null, ex, correlationId);
+        }
     }
 }

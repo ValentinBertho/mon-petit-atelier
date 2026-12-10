@@ -37,7 +37,7 @@ public class DatabaseResetService {
     private final ObjectProvider<DataSeeder> dataSeederProvider;
 
     /** Slugs des garages de démonstration créés par le DataSeeder. */
-    private static final List<String> TEST_GARAGE_SLUGS = List.of(
+    public static final List<String> TEST_GARAGE_SLUGS = List.of(
             "garage-martin-fils", "auto-service-dupont", "atelier-du-cycle",
             com.monpetitatelier.config.ShowcaseGarageSeeder.SLUG,
             com.monpetitatelier.config.ShowcaseGarageSeeder.BIKE_SLUG);
