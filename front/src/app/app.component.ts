@@ -1,3 +1,4 @@
+import { AdminInboxService } from './core/services/admin-inbox.service';
 import { StatusLabelPipe } from './shared/pipes/status-label.pipe';
 import { Component, HostListener, inject, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -38,6 +39,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   authService = inject(AuthService);
   moduleService = inject(ModuleService);
+  adminInbox = inject(AdminInboxService);
   private router = inject(Router);
   private http = inject(HttpClient);
   private swUpdate = inject(SwUpdate);
@@ -315,6 +317,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   private loadUnreadCount(): void {
+    if (this.currentUser?.role === 'ADMIN') this.adminInbox.refreshUnread();
     this.notificationService.getUnreadCount().subscribe({
       next: (count) => this.unreadCount = count,
       error: () => this.unreadCount = 0

@@ -119,6 +119,8 @@ public class RateLimitingFilter extends OncePerRequestFilter {
                 || path.equals("/public/client-access")) return 5;
         if (path.startsWith("/auth/")) return 20;
         if (path.contains("/hold") || path.contains("/confirm") || path.contains("/resend-otp")) return 10;
+        // Webhooks signés (Resend) : la signature fait foi, et un lot de réponses ne doit pas être refusé.
+        if (path.startsWith("/public/webhooks/")) return 0;
         if (path.startsWith("/public/")) return 30;
         if (path.equals("/upload") || path.startsWith("/upload/")) return 10;
         return 0; // no limit on other paths

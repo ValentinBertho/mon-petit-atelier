@@ -186,10 +186,10 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (novembre 2026 — v0.97.1 / frontend 1.97.1)
+### État actuel (décembre 2026 — v0.98.0 / frontend 1.98.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- Migrations Liquibase appliquées (001 → 079, le 047 est volontairement absent)
+- Migrations Liquibase appliquées (001 → 080, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 - **Préparation bêta ouverte** : vagues 0 et 1 livrées, plus les correctifs bloquants issus de
   l'audit produit (`docs/08-AUDIT-PRODUIT-UX-METIER.md`). Reste à traiter avant ouverture :
@@ -198,6 +198,36 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Messagerie de l'équipe dans l'espace admin (v0.98.0 / frontend 1.98.0)** :
+  - CONTEXTE : demande d'Anne du 10/12 (une demande d'atelier, PARINI MOTORS, avant toute
+    communication) : répondre aux demandes, ateliers et clients depuis l'adresse Mon Petit Atelier
+    plutôt que depuis sa boîte personnelle
+  - ÉCRAN : `/admin/messagerie` (menu « Messagerie », pastille des non lus). Liste des conversations
+    (boîte de réception, non lus, archivés, recherche) et fil à droite ; une colonne à la fois sur
+    téléphone. « Nouveau message » cherche une demande, un atelier, un compte, ou accepte une adresse
+    libre. Boutons « Écrire » sur les demandes d'atelier, la fiche d'un atelier (et ses clients) et la
+    liste des utilisateurs : ils reprennent la conversation en cours avec ce contact s'il y en a une.
+    Archiver, marquer non lu, supprimer (confirmation). L'e-mail « Nouvelle demande d'atelier » a un
+    bouton « Répondre depuis la messagerie »
+  - ENVOI : `EmailService.sendDirect` (synchrone, inscrit dans la file d'e-mails), depuis
+    `ADMIN_INBOX_FROM` (défaut `MAIL_FROM`), gabarit commun, signature « prénom · L'équipe Mon Petit
+    Atelier ». Destinataire relu depuis la fiche liée, jamais pris du formulaire. Un envoi refusé
+    reste dans le fil, marqué « non envoyé », texte récupérable
+  - RÉCEPTION : chaque conversation a son adresse de réponse `r-<jeton>@ADMIN_INBOX_REPLY_DOMAIN`.
+    Webhook Resend `email.received` sur `POST /public/webhooks/resend/inbound` (signature Svix
+    vérifiée à la main, `util/WebhookSignature`, ±5 min ; hors limiteur de débit), corps relu par
+    `GET /emails/receiving/{id}`, citation retirée, rangé une seule fois (`provider_message_id`
+    unique). Sinon rattaché à la dernière conversation de l'expéditeur, sinon nouvelle conversation
+    (liée à la demande ou au compte de cette adresse). Les e-mails venant de la plateforme sont
+    ignorés (pas de boucle). Alerte à `ADMIN_NOTIFICATION_EMAIL` à chaque réponse. Pièces jointes :
+    nom seulement. Mise en place (DNS, webhook) : `docs/technique/exploitation.md`
+  - MODÈLE : migration 080, `admin_conversations` / `admin_messages` (liens vers demande, atelier,
+    compte en `ON DELETE SET NULL`). API `/admin/inbox/**` (rôle ADMIN, fermée pendant un « voir en
+    tant que »), journal d'audit `ADMIN:INBOX_*`
+  - TESTS : `AdminInboxServiceTest` (5), `WebhookSignatureTest` (2). Vérifié sur PostgreSQL 16 avec
+    un faux Resend : envoi avec adresse de réponse, webhook non signé 401, réponse rangée et citation
+    retirée, rejeu ignoré, alerte envoyée, captures bureau et téléphone. Aucune dépendance ajoutée
 
 - **Minutes GitHub Actions divisées, écrans préchargés (v0.97.1 / frontend 1.97.1)** :
   - CONTEXTE : le 27/11, GitHub prévient qu'il reste 10 % des 2 000 minutes Actions du mois (dépôt

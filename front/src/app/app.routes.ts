@@ -134,6 +134,8 @@ export const routes: Routes = [
       { path: 'garages/:id', loadComponent: () => import('./features/admin/admin-garage-detail/admin-garage-detail.component').then(m => m.AdminGarageDetailComponent) },
       { path: 'workshop-requests', loadComponent: () => import('./features/admin/admin-workshop-requests/admin-workshop-requests.component').then(m => m.AdminWorkshopRequestsComponent) },
       { path: 'logs', loadComponent: () => import('./features/admin/admin-logs/admin-logs.component').then(m => m.AdminLogsComponent) },
+      { path: 'messagerie', loadComponent: () => import('./features/admin/admin-inbox/admin-inbox.component').then(m => m.AdminInboxComponent) },
+      { path: 'messagerie/:id', loadComponent: () => import('./features/admin/admin-inbox/admin-inbox.component').then(m => m.AdminInboxComponent) },
       { path: 'communications', loadComponent: () => import('./features/admin/admin-communications/admin-communications.component').then(m => m.AdminCommunicationsComponent) }
     ]
   },

@@ -358,9 +358,14 @@ public class EmailService {
     public void sendWorkshopRequestAdminNotification(String to, String workshopName, String activityLabel,
                                                      String contactName,
                                                      String contactEmail, String phone, String city,
-                                                     String message) {
+                                                     String message, UUID requestId, String contactFirstName) {
         String subject = "Nouvelle demande d'atelier : " + workshopName;
         String adminLink = appProperties.getUrl() + "/admin/workshop-requests";
+        // Répondre depuis la messagerie de l'espace admin, avec l'adresse Mon Petit Atelier.
+        String replyLink = requestId == null ? adminLink : appProperties.getUrl() + "/admin/messagerie?demande=" + requestId
+                + "&nom=" + java.net.URLEncoder.encode(workshopName == null ? "" : workshopName, StandardCharsets.UTF_8)
+                + "&prenom=" + java.net.URLEncoder.encode(contactFirstName == null ? "" : contactFirstName, StandardCharsets.UTF_8)
+                + "&email=" + java.net.URLEncoder.encode(contactEmail == null ? "" : contactEmail, StandardCharsets.UTF_8);
         String htmlContent = getEmailTemplate()
                 .replace("{{title}}", "Nouvelle demande d'atelier")
                 .replace("{{preheader}}", "Un atelier attend votre validation")
@@ -374,10 +379,11 @@ public class EmailService {
                         <strong>Ville :</strong> %s</p>
                         <p><strong>Message :</strong><br>%s</p>
                         <div class="btn-wrapper">
-                            <a href="%s" class="btn" target="_blank">Voir les demandes</a>
+                            <a href="%s" class="btn" target="_blank">Répondre depuis la messagerie</a>
                         </div>
+                        <p style="text-align:center;font-size:13px;"><a href="%s" target="_blank">Voir les demandes</a></p>
                         """, esc(workshopName), esc(activityLabel), esc(contactName), esc(contactEmail), esc(orDash(phone)),
-                        esc(orDash(city)), esc(orDash(message)), adminLink));
+                        esc(orDash(city)), esc(orDash(message)), esc(replyLink), adminLink));
         sendEmail(to, subject, htmlContent);
     }
 
@@ -1604,6 +1610,95 @@ public class EmailService {
             log.info("✅ Email sent successfully to: {} via SMTP (queue)", LogMask.email(to));
         } catch (Exception e) {
             throw new RuntimeException("Failed to send email", e);
+        }
+    }
+
+    /** Habille un contenu HTML du gabarit commun des e-mails Mon Petit Atelier. */
+    public String renderLayout(String title, String preheader, String contentHtml) {
+        return stripUnsubscribePlaceholder(getEmailTemplate()
+                .replace("{{title}}", esc(title))
+                .replace("{{preheader}}", esc(preheader))
+                .replace("{{content}}", contentHtml));
+    }
+
+    /**
+     * Envoi immédiat d'un e-mail écrit par l'équipe (messagerie admin), avec une adresse
+     * d'expédition et une adresse de réponse propres. Synchrone : l'écran dit tout de suite si
+     * l'envoi a échoué. Renvoie l'identifiant donné par Resend (null en SMTP ou hors envoi réel).
+     * L'envoi est inscrit dans la file d'e-mails, comme les autres.
+     */
+    public String sendDirect(String fromAddress, String fromName, String replyTo, String to,
+                             String subject, String htmlContent, Map<String, String> headers) {
+        log.info("[EMAIL →{}] \"{}\" (messagerie admin)", LogMask.email(to), subject);
+        EmailQueue queueEntry = createQueueEntry(null, to, subject, htmlContent);
+        String from = fromName == null || fromName.isBlank() ? fromAddress : fromName + " <" + fromAddress + ">";
+        try {
+            if (!mailProperties.isEnabled()) {
+                log.warn("[EMAIL] mail.enabled=false — email non envoyé (mode dev/test)");
+                logEmail(to, subject, htmlContent);
+                markQueueEntryAsSent(queueEntry);
+                return null;
+            }
+            String provider = mailProperties.getProvider() != null ? mailProperties.getProvider().toLowerCase() : "smtp";
+            if ("resend".equals(provider)) {
+                if (mailProperties.getResendApiKey() == null || mailProperties.getResendApiKey().isBlank()) {
+                    throw new EmailSendException(0, "RESEND_API_KEY manquant");
+                }
+                Map<String, Object> payload = new LinkedHashMap<>();
+                payload.put("from", from);
+                payload.put("to", List.of(to));
+                payload.put("subject", subject);
+                payload.put("html", htmlContent);
+                if (replyTo != null && !replyTo.isBlank()) {
+                    payload.put("reply_to", List.of(replyTo));
+                }
+                if (headers != null && !headers.isEmpty()) {
+                    payload.put("headers", headers);
+                }
+                HttpRequest request = HttpRequest.newBuilder()
+                        .uri(URI.create(mailProperties.getResendBaseUrl() + "/emails"))
+                        .header("Authorization", "Bearer " + mailProperties.getResendApiKey())
+                        .header("Content-Type", "application/json")
+                        .timeout(Duration.ofSeconds(10))
+                        .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(payload), StandardCharsets.UTF_8))
+                        .build();
+                HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+                if (response.statusCode() < 200 || response.statusCode() >= 300) {
+                    log.error("[EMAIL] ✗ Resend a refusé l'envoi (HTTP {}) → {}", response.statusCode(), response.body());
+                    throw new EmailSendException(response.statusCode(), "Resend a refusé l'envoi (HTTP " + response.statusCode() + ")");
+                }
+                markQueueEntryAsSent(queueEntry);
+                var node = objectMapper.readTree(response.body());
+                return node.hasNonNull("id") ? node.get("id").asText() : null;
+            }
+            if (mailSender == null) {
+                logEmail(to, subject, htmlContent);
+                markQueueEntryAsSent(queueEntry);
+                return null;
+            }
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+            helper.setFrom(fromAddress, fromName);
+            helper.setTo(to);
+            if (replyTo != null && !replyTo.isBlank()) {
+                helper.setReplyTo(replyTo);
+            }
+            helper.setSubject(subject);
+            helper.setText(htmlContent, true);
+            if (headers != null) {
+                for (Map.Entry<String, String> h : headers.entrySet()) {
+                    message.setHeader(h.getKey(), h.getValue());
+                }
+            }
+            mailSender.send(message);
+            markQueueEntryAsSent(queueEntry);
+            return null;
+        } catch (EmailSendException e) {
+            markQueueEntryAsFailed(queueEntry, e);
+            throw e;
+        } catch (Exception e) {
+            markQueueEntryAsFailed(queueEntry, e);
+            throw new EmailSendException(0, "Envoi impossible : " + e.getMessage());
         }
     }
 

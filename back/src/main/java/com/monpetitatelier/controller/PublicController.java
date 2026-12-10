@@ -189,7 +189,8 @@ public class PublicController {
             GarageType type = request.getGarageType() != null ? request.getGarageType() : GarageType.AUTO;
             emailService.sendWorkshopRequestAdminNotification(adminNotificationEmail.trim(), request.getWorkshopName(),
                     type.label(), request.getContactFirstName() + " " + request.getContactLastName(), request.getEmail(),
-                    request.getPhone(), request.getCity(), request.getMessage());
+                    request.getPhone(), request.getCity(), request.getMessage(), request.getId(),
+                    request.getContactFirstName());
         } catch (Exception e) {
             log.warn("[PUBLIC] Alerte de nouvelle demande d'atelier non envoyée : {}", e.getMessage());
         }

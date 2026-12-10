@@ -17,6 +17,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -55,8 +56,9 @@ class WorkshopRequestNotificationTest {
         assertThat(publicController.createWorkshopRequest(form).getStatusCode().value()).isEqualTo(201);
 
         verify(emailService).sendWorkshopRequestReceivedEmail("jeanne@example.com", "Jeanne", "Cycles du Port");
-        verify(emailService).sendWorkshopRequestAdminNotification("equipe@example.com", "Cycles du Port",
-                "Atelier automobile", "Jeanne Roue", "jeanne@example.com", "0612345678", "Lorient", "");
+        verify(emailService).sendWorkshopRequestAdminNotification(eq("equipe@example.com"), eq("Cycles du Port"),
+                eq("Atelier automobile"), eq("Jeanne Roue"), eq("jeanne@example.com"), eq("0612345678"), eq("Lorient"),
+                eq(""), any(UUID.class), eq("Jeanne"));
     }
 
     @Test
@@ -67,7 +69,7 @@ class WorkshopRequestNotificationTest {
 
         assertThat(publicController.createWorkshopRequest(form).getStatusCode().value()).isEqualTo(201);
         verify(emailService).sendWorkshopRequestAdminNotification(anyString(), anyString(), anyString(),
-                anyString(), anyString(), anyString(), anyString(), anyString());
+                anyString(), anyString(), anyString(), anyString(), anyString(), any(), any());
     }
 
     @Test
@@ -78,6 +80,6 @@ class WorkshopRequestNotificationTest {
 
         verify(emailService).sendWorkshopRequestReceivedEmail(anyString(), anyString(), anyString());
         verify(emailService, never()).sendWorkshopRequestAdminNotification(anyString(), anyString(), anyString(),
-                anyString(), anyString(), anyString(), anyString(), anyString());
+                anyString(), anyString(), anyString(), anyString(), anyString(), any(), any());
     }
 }

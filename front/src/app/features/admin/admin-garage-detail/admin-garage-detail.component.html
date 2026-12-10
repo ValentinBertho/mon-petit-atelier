@@ -1,7 +1,13 @@
 <div class="agd-page">
   <div class="agd-header">
     <a routerLink="/admin/garages" class="agd-back">← Garages</a>
-    <h1>{{ garage?.name || 'Garage' }}</h1>
+    <div class="agd-title-row">
+      <h1>{{ garage?.name || 'Garage' }}</h1>
+      @if (garage) {
+        <a class="btn btn-sm btn-secondary" [routerLink]="['/admin/messagerie']"
+           [queryParams]="{ atelier: garage.id, nom: garage.name, detail: garage.city || '' }">Écrire à l'atelier</a>
+      }
+    </div>
     @if (garage) {
       <p class="agd-sub">{{ garage.city || '' }}<span *ngIf="garage.email"> · {{ garage.email }}</span></p>
     }
@@ -41,6 +47,10 @@
                 <td>{{ c.phone || '—' }}</td>
                 <td>{{ c.city || '—' }}</td>
                 <td class="agd-actions">
+                  @if (c.email) {
+                    <a class="btn btn-sm btn-ghost" [routerLink]="['/admin/messagerie']"
+                       [queryParams]="{ type: 'CLIENT', email: c.email, nom: c.firstName + ' ' + c.lastName, prenom: c.firstName, detail: 'Client de ' + (garage?.name || 'l\'atelier') }">Écrire</a>
+                  }
                   <button class="btn btn-sm btn-ghost text-danger" (click)="deleteClient(c)">Supprimer</button>
                 </td>
               </tr>

@@ -89,6 +89,14 @@ app:
     db-reset-password: ${APP_ADMIN_DB_RESET_PASSWORD:}
     # Adresse prévenue à chaque demande d'ouverture d'atelier (formulaire d'inscription public).
     notification-email: ${ADMIN_NOTIFICATION_EMAIL:valentin.bertho@gmail.com}
+  admin-inbox:
+    # Messagerie de l'espace admin. Adresse d'expédition (vide : MAIL_FROM).
+    from: ${ADMIN_INBOX_FROM:}
+    from-name: ${ADMIN_INBOX_FROM_NAME:Mon Petit Atelier}
+    # Sous-domaine dont le MX pointe vers Resend : les réponses y arrivent (vide : pas de réception).
+    reply-domain: ${ADMIN_INBOX_REPLY_DOMAIN:}
+    # Secret du webhook Resend « email.received » (whsec_…). Vide : le webhook refuse tout.
+    webhook-secret: ${RESEND_WEBHOOK_SECRET:}
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:4200}
   mail:
