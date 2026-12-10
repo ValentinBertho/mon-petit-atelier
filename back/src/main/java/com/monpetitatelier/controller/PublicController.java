@@ -329,6 +329,7 @@ public class PublicController {
         final AppointmentStatus initialStatus = automationSettingsService.getForGarageOrDefault(garage.getId())
                 .isBookingAutoConfirm() ? AppointmentStatus.CONFIRMED : AppointmentStatus.PENDING;
         Appointment saved = bookingRetryService.createWithRetry(garage.getId(), () -> Appointment.builder()
+                .bookedOnline(true)
                 .startTime(reservation.getStartTime())
                 .endTime(reservation.getEndTime())
                 .status(initialStatus)

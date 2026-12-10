@@ -1,0 +1,53 @@
+databaseChangeLog:
+  - changeSet:
+      id: 082-admin-kpi-targets
+      author: claude
+      comment: >-
+        Cockpit de l'admin. admin_kpi_targets : la cible réglée pour chaque indicateur (une ligne
+        par indicateur). appointments.booked_online : vrai pour un RDV réservé par le client
+        (page publique ou espace client), pour compter les réservations en ligne. Les RDV
+        antérieurs restent à false : on ne sait pas d'où ils venaient.
+      changes:
+        - createTable:
+            tableName: admin_kpi_targets
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: kpi_key
+                  type: varchar(40)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_admin_kpi_targets_key
+              - column:
+                  name: target_value
+                  type: numeric(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_by
+                  type: varchar(255)
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp
+        - addColumn:
+            tableName: appointments
+            columns:
+              - column:
+                  name: booked_online
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false

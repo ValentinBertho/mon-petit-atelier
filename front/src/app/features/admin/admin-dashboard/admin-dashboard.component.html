@@ -1,302 +1,199 @@
-<div class="page-header">
+<div class="page-header cockpit-header">
   <div>
-    <h1>Tableau de bord administrateur</h1>
-    <p class="subtitle">Vue d'ensemble de la plateforme</p>
+    <h1>Cockpit</h1>
+    <p class="subtitle">{{ today | date:'EEEE d MMMM' }} · ateliers réels seulement (essais et démonstration exclus)</p>
   </div>
+  <button type="button" class="btn btn-ghost btn-sm" (click)="refreshAll()">Actualiser</button>
 </div>
 
-@if (loading) {
-  <app-spinner [center]="true" message="Chargement des statistiques..."></app-spinner>
-}
-
-@if (!loading) {
-  <!-- Platform Stats Cards -->
-  <div class="stats-grid">
-    <app-card class="stat-card">
-      <div class="stat-content">
-        <div class="stat-icon garage">🏭</div>
-        <div class="stat-details">
-          <div class="stat-value">{{ platformStats?.totalGarages ?? stats.totalGarages }}</div>
-          <div class="stat-label">Garages</div>
-          <div class="stat-sublabel">{{ platformStats?.activeGarages ?? stats.activeGarages }} actifs</div>
-        </div>
-      </div>
-    </app-card>
-
-    <app-card class="stat-card">
-      <div class="stat-content">
-        <div class="stat-icon users">👥</div>
-        <div class="stat-details">
-          <div class="stat-value">{{ platformStats?.totalUsers ?? stats.totalUsers }}</div>
-          <div class="stat-label">Utilisateurs</div>
-          <div class="stat-sublabel">{{ platformStats?.totalClients ?? 0 }} clients</div>
-        </div>
-      </div>
-    </app-card>
-
-
-    <app-card class="stat-card">
-      <div class="stat-content">
-        <div class="stat-icon action">🏷️</div>
-        <div class="stat-details">
-          <div class="stat-value">v{{ appVersion }}</div>
-          <div class="stat-label">Version application</div>
-          <div class="stat-sublabel">Version front affichée</div>
-        </div>
-      </div>
-    </app-card>
-
-    @if (platformStats) {
-      <app-card class="stat-card">
-        <div class="stat-content">
-          <div class="stat-icon orders">🔧</div>
-          <div class="stat-details">
-            <div class="stat-value">{{ platformStats.totalRepairOrders }}</div>
-            <div class="stat-label">Ordres de réparation</div>
-            <div class="stat-sublabel">{{ platformStats.totalQuotes }} devis</div>
-          </div>
-        </div>
-      </app-card>
-
-    
-
-
-      <app-card class="stat-card">
-        <div class="stat-content">
-          <div class="stat-icon invoices">🧾</div>
-          <div class="stat-details">
-            <div class="stat-value">{{ platformStats.totalInvoices }}</div>
-            <div class="stat-label">Factures</div>
-            <div class="stat-sublabel">{{ platformStats.totalAppointments }} rendez-vous</div>
-          </div>
-        </div>
-      </app-card>
-    } @else {
-      <app-card class="stat-card clickable" routerLink="/admin/garages">
-        <div class="stat-content">
-          <div class="stat-icon action">➕</div>
-          <div class="stat-details">
-            <div class="stat-label">Nouveau garage</div>
-            <div class="stat-sublabel">Créer un garage</div>
-          </div>
-        </div>
-      </app-card>
-
-      <app-card class="stat-card clickable" routerLink="/admin/users">
-        <div class="stat-content">
-          <div class="stat-icon action">👤</div>
-          <div class="stat-details">
-            <div class="stat-label">Nouvel utilisateur</div>
-            <div class="stat-sublabel">Créer un utilisateur</div>
-          </div>
-        </div>
-      </app-card>
+<!-- Ligne de santé -->
+<section class="cp-block" aria-labelledby="cp-health-title">
+  <div class="cp-block-head">
+    <h2 id="cp-health-title">Santé</h2>
+    @if (health.data) {
+      <span class="cp-badge" [class]="'cp-badge cp-' + healthOverall">{{ healthStatusLabel(healthOverall) }}</span>
     }
   </div>
-
-  <!-- System Health -->
-  <app-card class="health-card">
-    <div class="card-header">
-      <h3>Santé du système</h3>
-      @if (!healthLoading) {
-        <span [class]="'health-badge ' + getHealthStatusClass(healthStatus?.status)">
-          {{ healthStatus?.status ?? 'Inconnu' }}
-        </span>
+  @if (health.loading && !health.data) {
+    <div class="cp-skeleton-row">@for (i of [1,2,3,4,5,6]; track i) { <span class="cp-skeleton-pill"></span> }</div>
+  } @else if (health.error) {
+    <div class="cp-unavailable">Bloc indisponible · <button type="button" class="cp-link" (click)="loadHealth()">Réessayer</button></div>
+  } @else if (health.data) {
+    <div class="cp-health-row">
+      @for (item of health.data; track item.key) {
+        <button type="button" class="cp-health-pill" [class.open]="openHealthKey === item.key"
+                [attr.aria-expanded]="openHealthKey === item.key" (click)="toggleHealth(item.key)">
+          <span class="cp-dot" [class]="'cp-dot cp-' + item.status" [attr.aria-label]="healthStatusLabel(item.status)"></span>
+          <span class="cp-health-text">
+            <span class="cp-health-label">{{ item.label }}</span>
+            <span class="cp-health-summary">{{ item.summary }}</span>
+          </span>
+        </button>
       }
     </div>
-    <div class="health-content">
-      @if (healthLoading) {
-        <div class="health-loading">Chargement...</div>
-      } @else {
-        <div class="health-items">
-          <div class="health-item">
-            <span class="health-label">Application</span>
-            <span [class]="'health-dot ' + getHealthStatusClass(healthStatus?.status)"></span>
-            <span class="health-value">{{ healthStatus?.status ?? '-' }}</span>
-          </div>
-          <div class="health-item">
-            <span class="health-label">Base de données</span>
-            <span [class]="'health-dot ' + getHealthStatusClass(dbStatus)"></span>
-            <span class="health-value">{{ dbStatus }}</span>
-          </div>
-          <div class="health-item">
-            <span class="health-label">Espace disque</span>
-            <span [class]="'health-dot ' + getHealthStatusClass(diskStatus)"></span>
-            <span class="health-value">{{ diskStatus }}</span>
-          </div>
-          @if (systemInfo?.app) {
-            <div class="health-item">
-              <span class="health-label">Version</span>
-              <span class="health-value mono">{{ systemInfo.app.version ?? '-' }}</span>
-            </div>
-          }
-          @if (systemInfo?.java) {
-            <div class="health-item">
-              <span class="health-label">Java</span>
-              <span class="health-value mono">{{ systemInfo.java.version ?? '-' }}</span>
-            </div>
-          }
-        </div>
-        <div class="health-actions">
-          <a [href]="'/api/actuator/health'" target="_blank" class="btn btn-sm btn-ghost">/actuator/health</a>
-          <a [href]="'/api/actuator/metrics'" target="_blank" class="btn btn-sm btn-ghost">/actuator/metrics</a>
-          <a [href]="'/api/actuator/loggers'" target="_blank" class="btn btn-sm btn-ghost">/actuator/loggers</a>
-        </div>
-      }
-    </div>
-  </app-card>
-
-  <!-- Recent Activity -->
-  <div class="activity-grid">
-    <!-- Recent Garages -->
-    <app-card>
-      <div class="card-header">
-        <h3>Garages récents</h3>
-        <a routerLink="/admin/garages" class="btn btn-sm btn-ghost">Voir tout</a>
-      </div>
-      <div class="activity-list">
-        @if (stats.recentGarages.length > 0) {
-          @for (garage of stats.recentGarages; track garage.id) {
-            <div class="activity-item">
-              <div class="activity-icon">🏭</div>
-              <div class="activity-details">
-                <div class="activity-title">{{ garage.name }}</div>
-                <div class="activity-meta">
-                  <span class="activity-location">{{ garage.city }}</span>
-                  <span class="activity-dot">•</span>
-                  <span class="activity-date">{{ formatDate(garage.createdAt) }}</span>
-                </div>
-              </div>
-              <div class="activity-status">
-                <span [class]="'badge badge-' + (garage.active ? 'success' : 'danger')">
-                  {{ garage.active ? 'Actif' : 'Inactif' }}
+    @if (openHealthItem; as item) {
+      <div class="cp-health-details">
+        @if (item.details.length === 0) {
+          <p class="cp-muted">Rien à détailler.</p>
+        } @else {
+          <ul>
+            @for (d of item.details; track $index) {
+              <li>
+                <span class="cp-dot cp-dot-sm" [class]="'cp-dot cp-dot-sm cp-' + d.status"></span>
+                <span class="cp-detail-label">{{ d.label }}</span>
+                <span class="cp-detail-value">
+                  {{ d.value }}@if (d.value && d.at) { · }@if (d.at) {{{ d.at | date:'dd/MM HH:mm' }}}
                 </span>
-              </div>
-            </div>
-          }
-        } @else {
-          <div class="empty-state-small">
-            <p>Aucun garage enregistré</p>
-          </div>
-        }
-      </div>
-    </app-card>
-
-    <!-- Recent Users -->
-    <app-card>
-      <div class="card-header">
-        <h3>Utilisateurs récents</h3>
-        <a routerLink="/admin/users" class="btn btn-sm btn-ghost">Voir tout</a>
-      </div>
-      <div class="activity-list">
-        @if (stats.recentUsers.length > 0) {
-          @for (user of stats.recentUsers; track user.id) {
-            <div class="activity-item">
-              <div class="activity-icon user">{{ user.firstName?.charAt(0) }}{{ user.lastName?.charAt(0) }}</div>
-              <div class="activity-details">
-                <div class="activity-title">{{ user.firstName }} {{ user.lastName }}</div>
-                <div class="activity-meta">
-                  <span class="activity-role">{{ getRoleLabel(user.role) }}</span>
-                  <span class="activity-dot">•</span>
-                  <span class="activity-date">{{ formatDate(user.createdAt) }}</span>
-                </div>
-              </div>
-            </div>
-          }
-        } @else {
-          <div class="empty-state-small">
-            <p>Aucun utilisateur enregistré</p>
-          </div>
-        }
-      </div>
-    </app-card>
-  </div>
-
-  <!-- Recent Audit Logs -->
-  <app-card>
-    <div class="card-header">
-      <h3>Activité récente</h3>
-      <a routerLink="/admin/logs" class="btn btn-sm btn-ghost">Journal complet</a>
-    </div>
-    @if (recentLogs.length > 0) {
-      <div class="logs-mini-list">
-        @for (log of recentLogs; track log.id) {
-          <div class="log-mini-item">
-            <span [class]="'log-badge ' + getActionBadgeClass(log.action)">{{ log.action }}</span>
-            <span class="log-user">{{ log.userEmail ?? 'Anonyme' }}</span>
-            @if (log.detail) {
-              <span class="log-detail">{{ log.detail | slice:0:60 }}</span>
+              </li>
             }
-            <span class="log-time">{{ formatDateTime(log.createdAt) }}</span>
-          </div>
+          </ul>
         }
       </div>
-    } @else {
-      <p class="text-secondary empty-logs">Aucune activité récente.</p>
     }
-  </app-card>
+  }
+</section>
 
-  <!-- Workshop requests -->
-  <app-card>
-    <div class="card-header">
-      <h3>Demandes de création atelier</h3>
-      <a routerLink="/admin/workshop-requests" class="btn btn-sm btn-ghost">Voir tout</a>
-    </div>
-    @if (workshopRequests.length > 0) {
-      <div class="activity-list">
-        @for (req of workshopRequests; track req.id) {
-          <div class="activity-item">
-            <div class="activity-details">
-              <div class="activity-title">{{ req.workshopName }}</div>
-              <div class="activity-meta">
-                {{ req.contactFirstName }} {{ req.contactLastName }} · {{ req.email }} · {{ req.city || '-' }}
-              </div>
+<!-- Indicateurs -->
+<section class="cp-block" aria-labelledby="cp-kpi-title">
+  <div class="cp-block-head">
+    <h2 id="cp-kpi-title">7 derniers jours</h2>
+    <span class="cp-muted">écart avec les 7 jours d'avant · courbe sur 12 semaines</span>
+  </div>
+  @if (kpis.loading && !kpis.data) {
+    <div class="cp-kpi-grid">@for (i of [1,2,3,4,5,6]; track i) { <div class="cp-kpi cp-skeleton-card"></div> }</div>
+  } @else if (kpis.error) {
+    <div class="cp-unavailable">Bloc indisponible · <button type="button" class="cp-link" (click)="loadKpis()">Réessayer</button></div>
+  } @else if (kpis.data) {
+    <div class="cp-kpi-grid">
+      @for (kpi of kpis.data; track kpi.key) {
+        <div class="cp-kpi" [title]="kpi.help">
+          <div class="cp-kpi-label">{{ kpi.label }}</div>
+          @if (kpi.error) {
+            <div class="cp-kpi-error">Indicateur indisponible</div>
+            <button type="button" class="cp-link" (click)="loadKpis()">Réessayer</button>
+          } @else {
+            <div class="cp-kpi-main">
+              <span class="cp-kpi-value">{{ formatValue(kpi, kpi.value) }}</span>
+              <span class="cp-kpi-delta" [class.good]="trend(kpi).good === true" [class.bad]="trend(kpi).good === false">
+                {{ formatDelta(kpi) }}
+              </span>
             </div>
-            <div class="actions-cell">
-              <span [class]="'badge badge-' + (req.status === 'PENDING' ? 'warning' : (req.status === 'APPROVED' ? 'success' : 'danger'))">{{ req.status | statusLabel }}</span>
-              @if (req.status === 'PENDING') {
-                <button class="btn btn-sm btn-success" (click)="updateRequestStatus(req.id, 'APPROVED')">Valider</button>
-                <button class="btn btn-sm btn-danger" (click)="updateRequestStatus(req.id, 'REJECTED')">Refuser</button>
+            @if (kpi.secondary) { <div class="cp-kpi-secondary">{{ kpi.secondary }}</div> }
+            @if (spark(kpi); as s) {
+              <svg class="cp-spark" viewBox="0 0 120 32" preserveAspectRatio="none" role="img"
+                   [attr.aria-label]="'Évolution sur 12 semaines de ' + kpi.label">
+                @if (s.targetY !== null) {
+                  <line x1="0" x2="120" [attr.y1]="s.targetY" [attr.y2]="s.targetY" class="cp-spark-target" />
+                }
+                <polyline [attr.points]="s.points" class="cp-spark-line" />
+                <circle [attr.cx]="s.lastX" [attr.cy]="s.lastY" r="2.5" class="cp-spark-dot" />
+              </svg>
+            }
+            <div class="cp-kpi-foot">
+              @if (editingTargetKey === kpi.key) {
+                <form class="cp-target-form" (ngSubmit)="saveTarget(kpi)">
+                  <label class="sr-only" [attr.for]="'target-' + kpi.key">Cible par semaine</label>
+                  <input type="number" min="0" step="1" class="form-control" [id]="'target-' + kpi.key"
+                         [(ngModel)]="targetInput" name="target" placeholder="Cible / sem." />
+                  <button type="submit" class="btn btn-primary btn-sm" [disabled]="savingTarget">OK</button>
+                  @if (kpi.target !== null) {
+                    <button type="button" class="cp-link" (click)="saveTarget(kpi, true)" [disabled]="savingTarget">Retirer</button>
+                  }
+                  <button type="button" class="cp-link" (click)="cancelTarget()">Annuler</button>
+                </form>
+              } @else if (kpi.target !== null) {
+                <button type="button" class="cp-target" [class.met]="targetMet(kpi) === true" [class.missed]="targetMet(kpi) === false"
+                        (click)="editTarget(kpi)">
+                  {{ kpi.better === 'down' ? 'Maximum' : 'Cible' }} {{ formatValue(kpi, kpi.target) }} ·
+                  {{ targetMet(kpi) ? 'tenue' : 'manquée' }}
+                </button>
+              } @else {
+                <button type="button" class="cp-link" (click)="editTarget(kpi)">Fixer une cible</button>
+              }
+              @if (recentlyTracked(kpi)) {
+                <span class="cp-muted cp-since">Suivi depuis le {{ kpi.trackedSince | date:'dd/MM' }}</span>
               }
             </div>
-          </div>
-        }
-      </div>
-    } @else {
-      <p class="text-secondary">Aucune demande en attente.</p>
+          }
+        </div>
+      }
+    </div>
+  }
+</section>
+
+<div class="cp-columns">
+  <!-- Signaux -->
+  <section class="cp-block" aria-labelledby="cp-signals-title">
+    <div class="cp-block-head">
+      <h2 id="cp-signals-title">À traiter</h2>
+      @if (signals.data) { <span class="cp-count">{{ signals.data.signals.length }}</span> }
+    </div>
+    @if (signals.loading && !signals.data) {
+      <div class="cp-skeleton-lines"><span></span><span></span><span></span></div>
+    } @else if (signals.error) {
+      <div class="cp-unavailable">Bloc indisponible · <button type="button" class="cp-link" (click)="loadSignals()">Réessayer</button></div>
+    } @else if (signals.data) {
+      @if (signals.data.unavailable.length > 0) {
+        <div class="cp-partial">Non vérifié : {{ signals.data.unavailable.join(', ') }}.
+          <button type="button" class="cp-link" (click)="loadSignals()">Réessayer</button></div>
+      }
+      @if (signals.data.signals.length === 0) {
+        <p class="cp-empty">Rien à traiter. Tout est à jour.</p>
+      } @else {
+        <ul class="cp-signal-list">
+          @for (s of signals.data.signals; track $index) {
+            <li class="cp-signal" [class.urgent]="s.severity === 'urgent'">
+              <div class="cp-signal-text">
+                <span class="cp-signal-title">{{ s.title }}</span>
+                <span class="cp-signal-detail">{{ s.detail }}</span>
+              </div>
+              @if (s.link) {
+                <a class="btn btn-ghost btn-sm" [routerLink]="s.link">{{ s.linkLabel || 'Ouvrir' }}</a>
+              }
+            </li>
+          }
+        </ul>
+      }
     }
-  </app-card>
+  </section>
 
-  <!-- Quick Actions -->
-  <app-card>
-    <div class="card-header">
-      <h3>Actions rapides</h3>
+  <!-- Fil des dernières heures -->
+  <section class="cp-block" aria-labelledby="cp-feed-title">
+    <div class="cp-block-head">
+      <h2 id="cp-feed-title">Dernières {{ feedHours }} h</h2>
     </div>
-    <div class="quick-actions">
-      <a routerLink="/admin/garages" class="quick-action-btn">
-        <div class="quick-action-icon">🏭</div>
-        <div class="quick-action-label">Gérer les garages</div>
-      </a>
-      <a routerLink="/admin/users" class="quick-action-btn">
-        <div class="quick-action-icon">👥</div>
-        <div class="quick-action-label">Gérer les utilisateurs</div>
-      </a>
-      <a routerLink="/admin/workshop-requests" class="quick-action-btn">
-        <div class="quick-action-icon">📥</div>
-        <div class="quick-action-label">Demandes atelier</div>
-      </a>
-      <a routerLink="/admin/logs" class="quick-action-btn">
-        <div class="quick-action-icon">📋</div>
-        <div class="quick-action-label">Journal d'activité</div>
-      </a>
-      <a routerLink="/admin/communications" class="quick-action-btn">
-        <div class="quick-action-icon">📧</div>
-        <div class="quick-action-label">Communications</div>
-      </a>
+    <div class="cp-chips" role="group" aria-label="Filtrer le fil">
+      @for (c of feedCategories; track c.key) {
+        <button type="button" class="cp-chip" [class.active]="feedCategory === c.key"
+                [attr.aria-pressed]="feedCategory === c.key" (click)="setFeedCategory(c.key)">{{ c.label }}</button>
+      }
     </div>
-  </app-card>
+    @if (feed.loading && !feed.data) {
+      <div class="cp-skeleton-lines"><span></span><span></span><span></span></div>
+    } @else if (feed.error) {
+      <div class="cp-unavailable">Bloc indisponible · <button type="button" class="cp-link" (click)="loadFeed()">Réessayer</button></div>
+    } @else if (feed.data) {
+      @if (feed.data.length === 0) {
+        <p class="cp-empty">Rien dans les {{ feedHours }} dernières heures.</p>
+      } @else {
+        <ul class="cp-feed">
+          @for (item of feed.data; track $index) {
+            <li>
+              <span class="cp-feed-time" [title]="item.at | date:'dd/MM/yyyy HH:mm'">{{ ago(item.at) }}</span>
+              <span class="cp-feed-cat">{{ categoryLabel(item.category) }}</span>
+              @if (item.link) {
+                <a class="cp-feed-text" [routerLink]="item.link">{{ item.text }}</a>
+              } @else {
+                <span class="cp-feed-text">{{ item.text }}</span>
+              }
+            </li>
+          }
+        </ul>
+      }
+    }
+  </section>
+</div>
 
-  <!-- Zone danger : RAZ BDD -->
   <app-card class="danger-zone-card">
     <div class="card-header danger-header">
       <h3>Zone Danger</h3>
@@ -322,7 +219,6 @@
       Base de données réinitialisée avec succès. Les données de test ont été rechargées.
     </div>
   }
-}
 
 <!-- Modale de confirmation RAZ -->
 @if (showResetConfirm) {

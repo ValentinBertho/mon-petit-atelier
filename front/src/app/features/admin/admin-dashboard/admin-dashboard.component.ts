@@ -1,37 +1,62 @@
-import { StatusLabelPipe } from '../../../shared/pipes/status-label.pipe';
 import { Component, OnInit, inject, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { Observable } from 'rxjs';
 import { AdminService } from '../../../core/services/admin.service';
-import { CardComponent, SpinnerComponent } from '../../../shared/components';
-import { WorkshopRequestService } from '../../../core/services/workshop-request.service';
+import {
+  AdminCockpitService, CockpitKpi, CockpitSignals, FeedItem, HealthItem
+} from '../../../core/services/admin-cockpit.service';
+import { CardComponent } from '../../../shared/components';
 import { ToastService } from '../../../shared/components/toast/toast.service';
-import { forkJoin, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
-import { environment } from '../../../../environments/environment';
+import { kpiTargetMet, kpiTrend, sparkline, Sparkline } from './cockpit-kpi';
 
-interface DashboardStats {
-  totalGarages: number;
-  activeGarages: number;
-  totalUsers: number;
-  recentGarages: any[];
-  recentUsers: any[];
+/** Un bloc du cockpit : il se charge et échoue seul, et dit quand il est en erreur. */
+interface Block<T> {
+  loading: boolean;
+  error: boolean;
+  data: T | null;
+}
+
+function emptyBlock<T>(): Block<T> {
+  return { loading: true, error: false, data: null };
 }
 
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink, CardComponent, SpinnerComponent, FormsModule, StatusLabelPipe],
+  imports: [CommonModule, RouterLink, CardComponent, FormsModule],
   templateUrl: './admin-dashboard.component.html',
   styleUrl: './admin-dashboard.component.scss'
 })
 export class AdminDashboardComponent implements OnInit {
   private adminService = inject(AdminService);
-  private workshopRequestService = inject(WorkshopRequestService);
+  private cockpit = inject(AdminCockpitService);
   private toast = inject(ToastService);
 
-  workshopRequests: any[] = [];
+  health: Block<HealthItem[]> = emptyBlock();
+  kpis: Block<CockpitKpi[]> = emptyBlock();
+  signals: Block<CockpitSignals> = emptyBlock();
+  feed: Block<FeedItem[]> = emptyBlock();
+
+  openHealthKey: string | null = null;
+  editingTargetKey: string | null = null;
+  targetInput: number | null = null;
+  savingTarget = false;
+
+  feedHours = 48;
+  feedCategory = '';
+  readonly feedCategories = [
+    { key: '', label: 'Tout' },
+    { key: 'inscriptions', label: 'Inscriptions' },
+    { key: 'documents', label: 'Documents' },
+    { key: 'clients', label: 'Clients' },
+    { key: 'technique', label: 'Technique' },
+    { key: 'securite', label: 'Sécurité' },
+    { key: 'rgpd', label: 'RGPD' },
+    { key: 'admin', label: 'Admin' }
+  ];
+  readonly today = new Date();
 
   // RAZ
   showResetConfirm = false;
@@ -40,144 +65,137 @@ export class AdminDashboardComponent implements OnInit {
   resetError = '';
   resetPassword = '';
 
-  stats: DashboardStats = {
-    totalGarages: 0,
-    activeGarages: 0,
-    totalUsers: 0,
-    recentGarages: [],
-    recentUsers: []
-  };
-
-  platformStats: any = null;
-  healthStatus: any = null;
-  systemInfo: any = null;
-  recentLogs: any[] = [];
-  loading = true;
-  healthLoading = true;
-  readonly appVersion = environment.appVersion || 'dev';
-
   @HostListener('document:keydown.escape')
   onEscape(): void {
     if (this.showResetConfirm) this.cancelReset();
+    if (this.editingTargetKey) this.cancelTarget();
   }
 
   ngOnInit(): void {
-    this.loadDashboardData();
-    this.loadHealthData();
+    this.refreshAll();
   }
 
-  loadDashboardData(): void {
-    this.loading = true;
+  refreshAll(): void {
+    this.loadHealth();
+    this.loadKpis();
+    this.loadSignals();
+    this.loadFeed();
+  }
 
-    forkJoin({
-      garages: this.adminService.getGarages().pipe(catchError(() => of([]))),
-      users: this.adminService.getUsers().pipe(catchError(() => of([]))),
-      workshopRequests: this.workshopRequestService.list().pipe(catchError(() => of([]))),
-      platformStats: this.adminService.getPlatformStats().pipe(catchError(() => of(null)))
-    }).subscribe({
-      next: ({ garages, users, workshopRequests, platformStats }) => {
-        this.stats.totalGarages = garages.length;
-        this.stats.activeGarages = garages.filter((g: any) => g.active).length;
-        this.stats.recentGarages = [...garages]
-          .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-          .slice(0, 5);
+  loadHealth(): void { this.load(this.health, this.cockpit.health()); }
+  loadKpis(): void { this.load(this.kpis, this.cockpit.kpis()); }
+  loadSignals(): void { this.load(this.signals, this.cockpit.signals()); }
+  loadFeed(): void { this.load(this.feed, this.cockpit.feed(this.feedHours, this.feedCategory)); }
 
-        this.stats.totalUsers = users.length;
-        this.stats.recentUsers = [...users]
-          .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-          .slice(0, 5);
-
-        this.workshopRequests = workshopRequests.slice(0, 8);
-        this.platformStats = platformStats;
-        this.recentLogs = platformStats?.recentAuditLogs || [];
-        this.loading = false;
-      },
-      error: () => { this.loading = false; }
+  private load<T>(block: Block<T>, source: Observable<T>): void {
+    block.loading = true;
+    block.error = false;
+    source.subscribe({
+      next: data => { block.data = data; block.loading = false; },
+      error: () => { block.data = null; block.error = true; block.loading = false; }
     });
   }
 
-  loadHealthData(): void {
-    this.healthLoading = true;
-    forkJoin({
-      health: this.adminService.getHealth().pipe(catchError(() => of(null))),
-      info: this.adminService.getSystemInfo().pipe(catchError(() => of(null)))
-    }).subscribe({
-      next: ({ health, info }) => {
-        this.healthStatus = health;
-        this.systemInfo = info;
-        this.healthLoading = false;
-      },
-      error: () => { this.healthLoading = false; }
-    });
+  // ── Santé ──
+  toggleHealth(key: string): void {
+    this.openHealthKey = this.openHealthKey === key ? null : key;
   }
 
-  updateRequestStatus(id: string, status: 'APPROVED' | 'REJECTED'): void {
-    this.workshopRequestService.updateStatus(id, status).subscribe({
-      next: (response) => {
-        this.workshopRequests = this.workshopRequests.map(r => r.id === id ? { ...r, status } : r);
-        if (status === 'REJECTED') {
-          this.toast.success('Demande refusée.');
-        } else if (response?.firstConnectionEmailSent) {
-          this.toast.success('Atelier ouvert. Le gérant a reçu l\'e-mail pour choisir son mot de passe.');
-        } else {
-          this.toast.warning('Atelier ouvert, mais l\'e-mail de bienvenue n\'est pas parti. Le gérant peut passer par « Mot de passe oublié ».', 8000);
-        }
+  get openHealthItem(): HealthItem | null {
+    return this.health.data?.find(i => i.key === this.openHealthKey) ?? null;
+  }
+
+  get healthOverall(): 'ok' | 'warn' | 'error' | 'unknown' {
+    const items = this.health.data ?? [];
+    if (items.some(i => i.status === 'error')) return 'error';
+    if (items.some(i => i.status === 'warn')) return 'warn';
+    if (items.some(i => i.status === 'unknown')) return 'unknown';
+    return 'ok';
+  }
+
+  healthStatusLabel(status: string): string {
+    return { ok: 'OK', warn: 'À surveiller', error: 'Problème', unknown: 'Inconnu' }[status] ?? status;
+  }
+
+  // ── Indicateurs ──
+  trend(kpi: CockpitKpi) { return kpiTrend(kpi); }
+  targetMet(kpi: CockpitKpi) { return kpiTargetMet(kpi); }
+  spark(kpi: CockpitKpi): Sparkline { return sparkline(kpi.series ?? [], kpi.target); }
+
+  formatValue(kpi: CockpitKpi, value: number | null | undefined): string {
+    const v = value ?? 0;
+    if (kpi.unit === 'eur') {
+      return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(v);
+    }
+    return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(v);
+  }
+
+  formatDelta(kpi: CockpitKpi): string {
+    const t = kpiTrend(kpi);
+    if (t.delta === 0) return 'stable';
+    const sign = t.delta > 0 ? '+' : '−';
+    const abs = this.formatValue(kpi, Math.abs(t.delta));
+    return t.percent === null ? `${sign}${abs}` : `${sign}${abs} (${sign}${Math.abs(t.percent)} %)`;
+  }
+
+  /** Vrai si le suivi a commencé dans les 12 semaines : la courbe est à zéro avant. */
+  recentlyTracked(kpi: CockpitKpi): boolean {
+    if (!kpi.trackedSince) return false;
+    const since = new Date(kpi.trackedSince);
+    return (this.today.getTime() - since.getTime()) < 84 * 24 * 3600 * 1000;
+  }
+
+  editTarget(kpi: CockpitKpi): void {
+    this.editingTargetKey = kpi.key;
+    this.targetInput = kpi.target;
+  }
+
+  cancelTarget(): void {
+    this.editingTargetKey = null;
+    this.targetInput = null;
+  }
+
+  saveTarget(kpi: CockpitKpi, clear = false): void {
+    const value = clear || this.targetInput === null || (this.targetInput as unknown) === '' ? null : Number(this.targetInput);
+    if (value !== null && (isNaN(value) || value < 0)) {
+      this.toast.error('La cible doit être un nombre positif.');
+      return;
+    }
+    this.savingTarget = true;
+    this.cockpit.setTarget(kpi.key, value).subscribe({
+      next: () => {
+        kpi.target = value;
+        this.savingTarget = false;
+        this.cancelTarget();
+        this.toast.success(value === null ? 'Cible retirée' : 'Cible enregistrée');
       },
-      error: (err) => {
-        this.toast.error(err?.error?.message || 'La demande n\'a pas pu être mise à jour.', 8000);
+      error: () => {
+        this.savingTarget = false;
+        this.toast.error('La cible n\'a pas pu être enregistrée.');
       }
     });
   }
 
-  formatDate(dateStr: string): string {
-    if (!dateStr) return '-';
-    return new Date(dateStr).toLocaleDateString('fr-FR', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric'
-    });
+  // ── Fil ──
+  setFeedCategory(key: string): void {
+    this.feedCategory = key;
+    this.loadFeed();
   }
 
-  formatDateTime(dateStr: string): string {
-    if (!dateStr) return '-';
-    return new Date(dateStr).toLocaleString('fr-FR', {
-      day: '2-digit', month: '2-digit',
-      hour: '2-digit', minute: '2-digit'
-    });
+  categoryLabel(key: string): string {
+    return this.feedCategories.find(c => c.key === key)?.label ?? key;
   }
 
-  getRoleLabel(role: string): string {
-    const labels: Record<string, string> = {
-      'ADMIN': 'Administrateur',
-      'GARAGE_OWNER': 'Gérant',
-      'MECHANIC': 'Mécanicien',
-      'CLIENT': 'Client'
-    };
-    return labels[role] || role;
+  ago(iso: string | null): string {
+    if (!iso) return '';
+    const minutes = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+    if (minutes < 60) return `il y a ${minutes} min`;
+    const hours = Math.round(minutes / 60);
+    if (hours < 48) return `il y a ${hours} h`;
+    return `il y a ${Math.round(hours / 24)} j`;
   }
 
-  getHealthStatusClass(status: string): string {
-    if (!status) return 'health-unknown';
-    return status === 'UP' ? 'health-up' : 'health-down';
-  }
-
-  getActionBadgeClass(action: string): string {
-    if (!action) return 'badge-secondary';
-    const a = action.toUpperCase();
-    if (a.includes('FAILED') || a.includes('DELETE') || a.includes('ERROR')) return 'badge-danger';
-    if (a.includes('LOGIN') || a.includes('CREATE') || a.includes('REGISTER')) return 'badge-success';
-    if (a.includes('UPDATE') || a.includes('CHANGE')) return 'badge-warning';
-    return 'badge-secondary';
-  }
-
-  get dbStatus(): string {
-    return this.healthStatus?.components?.db?.status || this.healthStatus?.status || '?';
-  }
-
-  get diskStatus(): string {
-    return this.healthStatus?.components?.diskSpace?.status || '?';
-  }
-
+  // ── RAZ ──
   openResetConfirm(): void {
     this.showResetConfirm = true;
     this.resetSuccess = false;
@@ -203,10 +221,9 @@ export class AdminDashboardComponent implements OnInit {
         this.showResetConfirm = false;
         this.resetPassword = '';
         this.resetSuccess = true;
-        // Recharger les stats après quelques secondes
         setTimeout(() => {
           this.resetSuccess = false;
-          this.loadDashboardData();
+          this.refreshAll();
         }, 3000);
       },
       error: (err: any) => {
