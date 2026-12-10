@@ -83,3 +83,11 @@
   white-space: nowrap;
   .btn + .btn { margin-left: 4px; }
 }
+
+.agd-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}

@@ -57,6 +57,10 @@
                 </td>
                 <td class="actions-cell">
                   <a [routerLink]="['/admin/users', u.id, 'edit']" class="btn btn-sm btn-secondary">Modifier</a>
+                  @if (u.role !== 'ADMIN') {
+                    <a class="btn btn-sm btn-ghost" [routerLink]="['/admin/messagerie']"
+                       [queryParams]="{ utilisateur: u.id, type: u.role === 'CLIENT' ? 'CLIENT' : 'GARAGE', nom: u.firstName + ' ' + u.lastName, prenom: u.firstName, email: u.email, detail: u.garageName || '' }">Écrire</a>
+                  }
                   @if (u.role !== 'ADMIN' && u.enabled) {
                     <button class="btn btn-sm btn-ghost" (click)="impersonate(u)" [disabled]="impersonatingId === u.id"
                             title="Ouvrir l'application avec les yeux de cet utilisateur">

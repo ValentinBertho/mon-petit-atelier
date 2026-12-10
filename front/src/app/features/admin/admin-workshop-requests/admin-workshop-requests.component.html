@@ -47,6 +47,9 @@
                 </td>
                 <td>
                   <div class="actions-cell">
+                    <a class="btn btn-sm btn-secondary" title="Écrire depuis l'adresse Mon Petit Atelier"
+                       [routerLink]="['/admin/messagerie']"
+                       [queryParams]="{ demande: req.id, nom: req.workshopName, prenom: req.contactFirstName, email: req.email, detail: req.contactFirstName + ' ' + req.contactLastName }">Écrire</a>
                     @if (req.status === 'PENDING') {
                       <button class="btn btn-sm btn-success" (click)="updateStatus(req.id, 'APPROVED')">Valider</button>
                       <button class="btn btn-sm btn-danger" (click)="updateStatus(req.id, 'REJECTED')">Refuser</button>

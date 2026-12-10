@@ -1,0 +1,194 @@
+databaseChangeLog:
+  - changeSet:
+      id: 080-admin-inbox
+      author: claude
+      comment: >-
+        Messagerie de l'équipe Mon Petit Atelier (espace admin) : échanges par e-mail avec les
+        demandes d'ouverture d'atelier, les ateliers inscrits et les clients, envoyés depuis
+        l'adresse de la plateforme. Une conversation par sujet ; les réponses reçues par Resend
+        (webhook email.received) y sont rangées grâce à l'adresse de réponse propre à chaque
+        conversation. Les liens vers la demande, l'atelier ou le compte passent à NULL si la
+        fiche disparaît : l'historique des échanges reste.
+      changes:
+        - createTable:
+            tableName: admin_conversations
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: subject
+                  type: varchar(200)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: contact_email
+                  type: varchar(180)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: contact_name
+                  type: varchar(200)
+              - column:
+                  name: contact_type
+                  type: varchar(30)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: workshop_request_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_admin_conv_workshop_request
+                    references: workshop_creation_requests(id)
+                    deleteSetNull: true
+              - column:
+                  name: garage_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_admin_conv_garage
+                    references: garages(id)
+                    deleteSetNull: true
+              - column:
+                  name: user_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_admin_conv_user
+                    references: users(id)
+                    deleteSetNull: true
+              - column:
+                  name: reply_token
+                  type: varchar(40)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_admin_conversations_reply_token
+              - column:
+                  name: archived
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: unread_count
+                  type: int
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: last_message_at
+                  type: timestamp
+              - column:
+                  name: last_message_preview
+                  type: varchar(200)
+              - column:
+                  name: last_message_direction
+                  type: varchar(10)
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: now()
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp
+                  defaultValueComputed: now()
+        - createIndex:
+            tableName: admin_conversations
+            indexName: idx_admin_conv_last_message
+            columns:
+              - column:
+                  name: last_message_at
+        - createIndex:
+            tableName: admin_conversations
+            indexName: idx_admin_conv_contact_email
+            columns:
+              - column:
+                  name: contact_email
+        - createTable:
+            tableName: admin_messages
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: conversation_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_admin_messages_conversation
+                    references: admin_conversations(id)
+                    deleteCascade: true
+              - column:
+                  name: direction
+                  type: varchar(10)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(10)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: from_email
+                  type: varchar(180)
+              - column:
+                  name: from_name
+                  type: varchar(200)
+              - column:
+                  name: to_email
+                  type: varchar(180)
+              - column:
+                  name: subject
+                  type: varchar(200)
+              - column:
+                  name: body
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: attachment_names
+                  type: varchar(1000)
+              - column:
+                  name: provider_message_id
+                  type: varchar(100)
+                  constraints:
+                    unique: true
+                    uniqueConstraintName: uq_admin_messages_provider_id
+              - column:
+                  name: sent_by_name
+                  type: varchar(200)
+              - column:
+                  name: error_message
+                  type: varchar(500)
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: now()
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp
+                  defaultValueComputed: now()
+        - createIndex:
+            tableName: admin_messages
+            indexName: idx_admin_messages_conversation
+            columns:
+              - column:
+                  name: conversation_id
+              - column:
+                  name: created_at
+      rollback:
+        - dropTable:
+            tableName: admin_messages
+        - dropTable:
+            tableName: admin_conversations

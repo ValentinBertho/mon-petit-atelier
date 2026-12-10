@@ -154,6 +154,13 @@
           </span>
           <span class="nav-label">Garages</span>
         </a>
+        <a class="nav-item" title="Messagerie" routerLink="/admin/messagerie" routerLinkActive="active" (click)="closeMobileSidebar()">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </span>
+          <span class="nav-label">Messagerie</span>
+          @if (adminInbox.unread() > 0) { <span class="nav-badge">{{ adminInbox.unread() }}</span> }
+        </a>
         <a class="nav-item" title="Demandes" routerLink="/admin/workshop-requests" routerLinkActive="active" (click)="closeMobileSidebar()">
           <span class="nav-icon">
             <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><path d="M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9 9 4.03 9 9z"/></svg>

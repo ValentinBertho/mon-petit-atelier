@@ -15,13 +15,14 @@
 - [x] Guides publics réécrits auto / vélo, six vidéos courtes placées (13-15/11)
 - [x] Inscription réparée, type d'atelier, anti-robot (14/11)
 - [x] Assistant de démarrage prérempli (v0.92.0)
+- [x] Messagerie de l'équipe dans l'admin, depuis l'adresse Mon Petit Atelier (v0.98.0, 10/12)
 
 ## Avant d'ouvrir la bêta au plus grand nombre
 
 - [ ] Régénérer la paire VAPID (clé publique aussi en dur dans `push-notification.service.ts`)
 - [ ] Associer la 2FA des deux comptes admin dès le déploiement
 - [ ] Mentions légales : forme juridique, SIRET, adresse de l'éditeur (attend l'immatriculation)
-- [ ] Support sur une adresse dédiée plutôt que la messagerie personnelle
+- [ ] Support sur une adresse dédiée plutôt que la messagerie personnelle (messagerie admin livrée : reste le MX `reponses.` et le webhook Resend, voir Exploitation)
 - [ ] Sonde de disponibilité à la minute (BetterStack sur `/api/actuator/health`) et alertes
 - [ ] Vérifier `ADMIN_NOTIFICATION_EMAIL` dans Railway
 - [ ] Fermer l'issue #96 « Sauvegarde en échec » si les sauvegardes passent bien

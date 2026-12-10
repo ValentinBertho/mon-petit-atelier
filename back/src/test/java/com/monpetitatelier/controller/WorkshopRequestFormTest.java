@@ -68,7 +68,7 @@ class WorkshopRequestFormTest {
         verify(workshopCreationRequestRepository).save(saved.capture());
         assertThat(saved.getValue().getGarageType()).isEqualTo(GarageType.CYCLE);
         verify(emailService).sendWorkshopRequestAdminNotification(eq("equipe@example.com"), eq("Cycles du Port"),
-                eq("Atelier vélo"), anyString(), anyString(), any(), any(), any());
+                eq("Atelier vélo"), anyString(), anyString(), any(), any(), any(), any(), any());
     }
 
     @Test
