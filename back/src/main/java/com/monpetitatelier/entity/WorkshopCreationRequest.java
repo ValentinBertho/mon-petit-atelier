@@ -43,6 +43,21 @@ public class WorkshopCreationRequest extends BaseEntity {
     @Column(name = "garage_type", length = 20)
     private GarageType garageType;
 
+    /** Réponse à « Comment nous avez-vous connu ? » (clé de la liste) et précision si « autre ». */
+    @Column(length = 30)
+    private String referral;
+
+    @Column(name = "referral_other", length = 100)
+    private String referralOther;
+
+    /** Valeur du paramètre ?source= de la landing (jamais l'adresse de la page d'origine). */
+    @Column(length = 40)
+    private String campaign;
+
+    /** Jeton aléatoire d'un essai sans inscription fait depuis le même navigateur. */
+    @Column(name = "trial_token", length = 64)
+    private String trialToken;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private WorkshopRequestStatus status;

@@ -47,7 +47,8 @@ class DemoSandboxServiceTest {
 
     private DemoSandboxService service(boolean enabled, long maxActive) {
         return new DemoSandboxService(seeder, mock(DocumentSequenceSync.class), garageRepository, forceDelete,
-                passwordEncoder, jdbcTemplate, enabled, 24, 3, maxActive);
+                passwordEncoder, jdbcTemplate, mock(com.monpetitatelier.repository.DemoTrialRepository.class),
+                enabled, 24, 3, maxActive);
     }
 
     @Test

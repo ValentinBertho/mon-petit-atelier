@@ -50,6 +50,13 @@ public class User extends BaseEntity {
     @Column(name = "credentials_changed_at")
     private LocalDateTime credentialsChangedAt;
 
+    /** Dernière version de l'application vue pour ce compte (en-tête X-App-Version du front). */
+    @Column(name = "app_version", length = 20)
+    private String appVersion;
+
+    @Column(name = "app_version_seen_at")
+    private LocalDateTime appVersionSeenAt;
+
     /** Mots de passe faux consécutifs depuis la dernière connexion réussie ou le dernier verrouillage. */
     @Column(name = "failed_login_attempts", nullable = false)
     private int failedLoginAttempts;

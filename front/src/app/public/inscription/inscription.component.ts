@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { rememberedCampaign, rememberedTrial } from '../../core/signup-source';
 import { WorkshopRequestPayload, WorkshopRequestService } from '../../core/services/workshop-request.service';
 
 @Component({
@@ -25,8 +26,20 @@ export class InscriptionComponent {
     phone: '',
     city: '',
     message: '',
+    referral: '',
+    referralOther: '',
     website: ''
   };
+
+  readonly referralOptions = [
+    { value: 'search', label: 'Recherche sur internet' },
+    { value: 'social', label: 'Réseaux sociaux' },
+    { value: 'word_of_mouth', label: 'Bouche-à-oreille, un autre atelier' },
+    { value: 'supplier', label: 'Fournisseur ou distributeur' },
+    { value: 'event', label: 'Salon ou événement' },
+    { value: 'press', label: 'Article ou presse' },
+    { value: 'other', label: 'Autre' }
+  ];
 
   cgAccepted = false;
   dpaAccepted = false;
@@ -51,7 +64,13 @@ export class InscriptionComponent {
     this.loading = true;
     this.error = '';
 
-    this.workshopRequestService.create({ ...this.form, fillMs: String(Date.now() - this.openedAt) }).subscribe({
+    this.workshopRequestService.create({
+      ...this.form,
+      referralOther: this.form.referral === 'other' ? this.form.referralOther : '',
+      campaign: rememberedCampaign() ?? undefined,
+      trialToken: rememberedTrial() ?? undefined,
+      fillMs: String(Date.now() - this.openedAt)
+    }).subscribe({
       next: () => {
         this.loading = false;
         this.success = true;

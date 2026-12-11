@@ -21,6 +21,7 @@ import { PwaInstallBannerComponent } from './shared/components/pwa-install-banne
 import { ConfirmDialogComponent } from './shared/components/confirm-dialog/confirm-dialog.component';
 import { CommandPaletteComponent } from './shared/components/command-palette/command-palette.component';
 import { ImpersonationBannerComponent } from './shared/components/impersonation-banner/impersonation-banner.component';
+import { NpsPromptComponent } from './shared/components/nps-prompt/nps-prompt.component';
 import { DemoBannerComponent } from './shared/components/demo-banner/demo-banner.component';
 import { interval, Subscription } from 'rxjs';
 import { NavigationEnd } from '@angular/router';
@@ -30,7 +31,7 @@ import { environment } from '../environments/environment';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterOutlet, RouterLink, RouterLinkActive, ToastContainerComponent, CookieBannerComponent, PwaInstallBannerComponent, ConfirmDialogComponent, CommandPaletteComponent, ImpersonationBannerComponent, DemoBannerComponent, StatusLabelPipe],
+  imports: [CommonModule, FormsModule, RouterOutlet, RouterLink, RouterLinkActive, ToastContainerComponent, CookieBannerComponent, PwaInstallBannerComponent, ConfirmDialogComponent, CommandPaletteComponent, ImpersonationBannerComponent, DemoBannerComponent, NpsPromptComponent, StatusLabelPipe],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })

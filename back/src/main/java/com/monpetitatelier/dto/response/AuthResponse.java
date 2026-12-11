@@ -33,6 +33,9 @@ public class AuthResponse {
 
     private UUID clientId;
 
+    /** Atelier d'essai seulement : jeton que le navigateur garde pour relier une demande d'atelier. */
+    private String trialToken;
+
     /** Populated only for magic-link authentication — front-end redirect target. */
     private String redirectUrl;
 

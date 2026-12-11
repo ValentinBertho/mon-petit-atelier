@@ -1,0 +1,23 @@
+@if (visible) {
+  <aside class="nps-card" role="dialog" aria-labelledby="nps-title" aria-modal="false">
+    <button type="button" class="nps-close" (click)="later()" aria-label="Plus tard">×</button>
+    <h2 id="nps-title">Recommanderiez-vous Mon Petit Atelier à un autre atelier ?</h2>
+    <div class="nps-scale" role="radiogroup" aria-label="Note de 0 (pas du tout) à 10 (sans hésiter)">
+      @for (s of scores; track s) {
+        <button type="button" role="radio" [attr.aria-checked]="score === s" class="nps-score"
+                [class.selected]="score === s" (click)="select(s)">{{ s }}</button>
+      }
+    </div>
+    <div class="nps-ends"><span>Pas du tout</span><span>Sans hésiter</span></div>
+    @if (score !== null) {
+      <label for="nps-comment" class="nps-label">{{ commentPrompt }} <span>(facultatif)</span></label>
+      <textarea id="nps-comment" class="form-control" rows="3" maxlength="1000" [(ngModel)]="comment" name="comment"></textarea>
+    }
+    <div class="nps-actions">
+      <button type="button" class="btn btn-ghost btn-sm" (click)="later()">Plus tard</button>
+      <button type="button" class="btn btn-primary btn-sm" [disabled]="score === null || sending" (click)="send()">
+        {{ sending ? 'Envoi…' : 'Envoyer' }}
+      </button>
+    </div>
+  </aside>
+}

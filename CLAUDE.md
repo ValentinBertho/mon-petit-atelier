@@ -186,10 +186,10 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (décembre 2026 — v0.100.0 / frontend 1.100.0)
+### État actuel (décembre 2026 — v0.101.0 / frontend 1.101.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- Migrations Liquibase appliquées (001 → 083, le 047 est volontairement absent)
+- Migrations Liquibase appliquées (001 → 084, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 - **Préparation bêta ouverte** : vagues 0 et 1 livrées, plus les correctifs bloquants issus de
   l'audit produit (`docs/08-AUDIT-PRODUIT-UX-METIER.md`). Reste à traiter avant ouverture :
@@ -198,6 +198,54 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Croissance et robustesse dans l'admin, lot 3 (v0.101.0 / frontend 1.101.0)** :
+  - CONTEXTE : lot 3 (dernier) du plan « Admin hub de pilotage » d'Anne du 10/12, validé le 11/12
+    après la fusion du lot 2 (PR #137)
+  - PAGE `/admin/croissance` (menu « Croissance »), cinq blocs chargés et en échec chacun à part
+    (`/admin/growth/**`, ADMIN) : origine des inscriptions, essais, avis des gérants, versions,
+    historique hebdomadaire
+  - ORIGINE : question facultative « Comment nous avez-vous connus ? » sur `/inscription`
+    (`util/SignupSource`, clés fixes, précision si « Autre ») et `?source=` lu sur la landing
+    (valeur seule, gardée dans `localStorage` `mpa-source`, jamais le referrer). Tableau par origine
+    et par campagne : demandes, ateliers ouverts (gérant de même e-mail), actifs à 30 jours (activité
+    entre J+24 et J+30, sur les ateliers ouverts depuis 30 jours)
+  - ESSAIS : `demo_trials`, une ligne anonyme par essai gardée après l'effacement de l'atelier d'essai
+    (`used` = au moins une action métier journalisée dans l'atelier d'essai, hors `AUTH:*` ; les dates
+    des documents d'exemple sont relatives à la journée et ne disent rien). Jeton aléatoire renvoyé par
+    `POST /auth/demo` (`AuthResponse.trialToken`), gardé dans `mpa-trial`, renvoyé avec la demande
+    d'atelier (gardé seulement s'il existe). Entonnoir 90 jours : essais, utilisés, demandes, actifs
+  - AVIS (NPS) : carte `<app-nps-prompt>` pour le gérant (atelier de 30 jours, puis tous les 90 jours
+    après une réponse ou « Plus tard », jamais en essai ni en « voir en tant que », 20 s après
+    l'arrivée). `GET /nps/prompt`, `POST /nps`, `POST /nps/dismiss` (`NpsService`). Admin : score,
+    répartition 0-10, commentaires
+  - RELANCES AUTOMATIQUES (`FollowUpAutomationService`, 10 h 15) : jamais connecté à 3 j, démarrage
+    non terminé à 7 j, inactif depuis 14 j. **Coupées par défaut**, une case par règle sur
+    `/admin/suivi` (renommé « Réglages du suivi »), modèle du lot 2 au choix, envoi par la messagerie,
+    une seule fois par atelier et par règle (`admin_follow_up_sends`, unique, réservé avant l'envoi),
+    seulement les ateliers entrés dans la situation depuis moins de 30 jours. Journal sur la page
+  - HISTORIQUE : `admin_kpi_weekly`, les six indicateurs du cockpit figés chaque lundi 6 h 30
+    (`KpiHistoryService`, semaine lundi-dimanche, 12 semaines rattrapées au premier passage,
+    `CockpitKpiService.seriesAt`). Export CSV (point-virgule, décimales à la virgule)
+  - VERSIONS : en-tête `X-App-Version` (version de `package.json`, `core/app-version.ts`, ajouté par
+    `authInterceptor` sur les appels à l'API), relevé par `AppVersionInterceptor` (pas en « voir en
+    tant que », une écriture par compte et par jour) dans `users.app_version` /
+    `app_version_seen_at`. Répartition sur 90 jours, membres d'atelier restés sur une ancienne
+    version (vus en 30 jours) ; clients comptés seulement
+  - ALERTE D'INCIDENT (`ErrorAlertService`, toutes les 5 min) : e-mail à `ADMIN_NOTIFICATION_EMAIL`
+    quand les erreurs 500 sur 10 min atteignent le seuil (10 par défaut, réglable 1-1000) ou qu'une
+    tâche planifiée est en retard. Une par heure au plus. Routes en modèle seulement. Réglages dans
+    `admin_settings`
+  - TÂCHES : `runAutomaticFollowUps`, `freezeWeeklyKpis`, `sendErrorAlerts`
+    (`AdminGrowthScheduler`), ajoutées à la santé du cockpit (21 tâches suivies). Purge à 2 ans de
+    `nps_responses` et `demo_trials` dans `purgeOldLogs`
+  - MODÈLE : migration 084. Politique de confidentialité mise à jour (origine, essais, avis,
+    version, e-mails de suivi automatiques, historique agrégé)
+  - TESTS : `SignupSourceTest` (1), `GrowthCalculationsTest` (3), `GrowthServiceTest` (2, H2),
+    `NpsServiceTest` (3), `FollowUpAutomationTest` (3, H2), `KpiHistoryServiceTest` (2),
+    `ErrorAlertServiceTest` (3), `AdminFollowUpGuardTest` étendu ; front : `signup-source.spec.ts`
+    (2), `growth-calc.spec.ts` (3), `nps-prompt.component.spec.ts` (3). Aucune dépendance ajoutée
+    (`resolveJsonModule` activé dans `tsconfig.json`)
 
 - **Suivi des ateliers dans l'admin, lot 2 (v0.100.0 / frontend 1.100.0)** :
   - CONTEXTE : lot 2 (relation client) du plan « Admin hub de pilotage » d'Anne du 10/12, validé

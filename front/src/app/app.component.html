@@ -142,6 +142,12 @@
           </span>
           <span class="nav-label">Cockpit</span>
         </a>
+        <a class="nav-item" title="Croissance" routerLink="/admin/croissance" routerLinkActive="active" (click)="closeMobileSidebar()">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+          </span>
+          <span class="nav-label">Croissance</span>
+        </a>
         <a class="nav-item" title="Utilisateurs" routerLink="/admin/users" routerLinkActive="active" (click)="closeMobileSidebar()">
           <span class="nav-icon">
             <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -167,11 +173,11 @@
           </span>
           <span class="nav-label">Retours</span>
         </a>
-        <a class="nav-item" title="Modèles et étiquettes" routerLink="/admin/suivi" routerLinkActive="active" (click)="closeMobileSidebar()">
+        <a class="nav-item" title="Réglages du suivi" routerLink="/admin/suivi" routerLinkActive="active" (click)="closeMobileSidebar()">
           <span class="nav-icon">
             <svg viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
           </span>
-          <span class="nav-label">Modèles et étiquettes</span>
+          <span class="nav-label">Réglages du suivi</span>
         </a>
         <a class="nav-item" title="Demandes" routerLink="/admin/workshop-requests" routerLinkActive="active" (click)="closeMobileSidebar()">
           <span class="nav-icon">
@@ -485,6 +491,9 @@
 
 <!-- Cookie Banner -->
 <app-cookie-banner></app-cookie-banner>
+
+<!-- Avis du gérant (NPS) -->
+<app-nps-prompt></app-nps-prompt>
 
 <!-- PWA Install Banner -->
 <app-pwa-install-banner></app-pwa-install-banner>

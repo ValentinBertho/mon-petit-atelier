@@ -1,8 +1,92 @@
 <div class="fs-page">
   <header class="fs-header">
-    <h1>Modèles et étiquettes</h1>
-    <p class="fs-sub">Les e-mails types partent depuis la fiche d'un atelier, par la messagerie. Les étiquettes servent à trier la liste des garages.</p>
+    <h1>Réglages du suivi</h1>
+    <p class="fs-sub">Relances automatiques, alerte d'incident, e-mails types et étiquettes. Les e-mails partent par la messagerie et y restent tracés.</p>
   </header>
+
+  <section class="fs-block" aria-labelledby="fs-rules-title">
+    <h2 id="fs-rules-title">Relances automatiques</h2>
+    <p class="fs-hint">Coupées tant que vous ne les activez pas. Chaque relance part une seule fois par atelier, à 10 h 15, et seulement aux ateliers entrés dans la situation depuis moins de 30 jours.</p>
+    @if (rules.loading) {
+      <div class="fs-skeleton"></div>
+    } @else if (rules.error) {
+      <div class="fs-unavailable">Bloc indisponible · <button type="button" class="fs-link" (click)="loadRules()">Réessayer</button></div>
+    } @else {
+      <ul class="fs-rules">
+        @for (rule of rules.data; track rule.key) {
+          <li>
+            <label class="fs-switch">
+              <input type="checkbox" [checked]="rule.enabled" [disabled]="savingRule === rule.key"
+                     (change)="toggleRule(rule, $any($event.target).checked)" />
+              <span class="fs-switch-track" aria-hidden="true"></span>
+              <span class="fs-rule-label">{{ rule.label }}</span>
+            </label>
+            <select class="form-control fs-rule-template" [ngModel]="rule.templateKey" [disabled]="savingRule === rule.key || !templates.data"
+                    (ngModelChange)="setRuleTemplate(rule, $event)" [attr.aria-label]="'Modèle envoyé pour : ' + rule.label">
+              @for (t of templates.data ?? []; track t.key) { <option [value]="t.key">{{ t.name }}</option> }
+              @if (!templates.data) { <option [value]="rule.templateKey">{{ rule.templateKey }}</option> }
+            </select>
+            <span class="fs-count">{{ rule.sentCount }} envoyée(s)</span>
+          </li>
+        }
+      </ul>
+    }
+    <h3 class="fs-subtitle">Dernières relances</h3>
+    @if (sends.loading) {
+      <div class="fs-skeleton fs-skeleton-sm"></div>
+    } @else if (sends.error) {
+      <div class="fs-unavailable">Journal indisponible · <button type="button" class="fs-link" (click)="loadSends()">Réessayer</button></div>
+    } @else {
+      <ul class="fs-journal">
+        @for (s of sends.data; track $index) {
+          <li>
+            <span class="fs-state" [class.ok]="s.sent">{{ s.sent ? 'Envoyée' : 'Non envoyée' }}</span>
+            <span class="fs-journal-text">
+              @if (s.garageName) { <a [routerLink]="['/admin/garages', s.garageId]">{{ s.garageName }}</a> } @else { Atelier supprimé }
+              <span class="fs-muted"> · {{ s.ruleLabel }}</span>
+            </span>
+            <span class="fs-muted">{{ s.createdAt | date:'d MMM HH:mm' }}</span>
+            @if (s.conversationId) { <a class="fs-link" [routerLink]="['/admin/messagerie', s.conversationId]">Voir</a> }
+          </li>
+        } @empty {
+          <li class="fs-muted">Aucune relance automatique envoyée.</li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="fs-block" aria-labelledby="fs-alert-title">
+    <h2 id="fs-alert-title">Alerte d'incident</h2>
+    @if (alert.loading) {
+      <div class="fs-skeleton"></div>
+    } @else if (alert.error) {
+      <div class="fs-unavailable">Bloc indisponible · <button type="button" class="fs-link" (click)="loadAlert()">Réessayer</button></div>
+    } @else if (alert.data; as a) {
+      <p class="fs-hint">
+        Un e-mail à l'adresse de l'équipe quand les erreurs serveur dépassent le seuil en {{ a.windowMinutes }} minutes,
+        ou qu'une tâche planifiée n'est pas passée. Une alerte par heure au plus.
+      </p>
+      @if (!a.recipientConfigured) {
+        <div class="fs-unavailable">Aucune adresse d'équipe réglée sur le serveur (ADMIN_NOTIFICATION_EMAIL) : l'alerte ne peut pas partir.</div>
+      }
+      <form class="fs-alert" (ngSubmit)="saveAlert()">
+        <label class="fs-switch">
+          <input type="checkbox" name="alertEnabled" [(ngModel)]="alertEnabled" />
+          <span class="fs-switch-track" aria-hidden="true"></span>
+          <span class="fs-rule-label">Alerte activée</span>
+        </label>
+        <label class="fs-threshold" for="alert-threshold">
+          Seuil
+          <input id="alert-threshold" type="number" class="form-control" name="threshold" min="1" max="1000" [(ngModel)]="alertThreshold" required />
+          erreurs en {{ a.windowMinutes }} min
+        </label>
+        <button type="submit" class="btn btn-sm btn-primary" [disabled]="savingAlert || !alertChanged">Enregistrer</button>
+      </form>
+      <p class="fs-muted fs-last">
+        @if (a.lastSentAt) { Dernière alerte le {{ a.lastSentAt | date:'d MMMM à HH:mm' }}. } @else { Aucune alerte envoyée pour l'instant. }
+      </p>
+    }
+  </section>
 
   <section class="fs-block" aria-labelledby="fs-tpl-title">
     <h2 id="fs-tpl-title">E-mails types</h2>

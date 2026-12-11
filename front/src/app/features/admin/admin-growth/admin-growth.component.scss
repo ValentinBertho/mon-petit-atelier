@@ -1,0 +1,274 @@
+.gr-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.gr-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+
+  .gr-block { margin-bottom: 0; }
+  margin-bottom: 16px;
+}
+
+.gr-block {
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  min-width: 0;
+}
+
+.gr-block-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+
+  h2 { font-size: 1rem; font-weight: 700; margin: 0; }
+}
+
+.gr-push { margin-left: auto; }
+.gr-muted { color: var(--ink-3); font-size: 0.8125rem; }
+.gr-foot { color: var(--ink-3); font-size: 0.75rem; margin: 10px 0 0; line-height: 1.45; }
+.gr-settings-link { margin: 0 0 24px; font-size: 0.8125rem; }
+.gr-subtitle { font-size: 0.875rem; font-weight: 700; margin: 14px 0 6px; }
+
+.gr-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--primary-hover);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.gr-unavailable {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  border: 1px solid var(--warning-border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 0.875rem;
+}
+
+.gr-tabs {
+  display: inline-flex;
+  margin-left: auto;
+  background: var(--paper-sunk);
+  border-radius: 8px;
+  padding: 2px;
+
+  button {
+    border: none;
+    background: none;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink-3);
+    cursor: pointer;
+
+    &.active { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+  }
+}
+
+.gr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+
+  th, td { text-align: right; padding: 7px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th:first-child { text-align: left; white-space: normal; }
+  thead th { font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink-3); font-weight: 600; }
+  tbody th { font-weight: 600; font-size: 0.875rem; text-transform: none; letter-spacing: normal; background: transparent; color: var(--ink); }
+  tbody tr:last-child th, tbody tr:last-child td { border-bottom: none; }
+}
+
+.gr-table-compact { font-size: 0.8125rem; }
+.gr-rate { margin-left: 6px; font-size: 0.75rem; font-weight: 700; color: var(--success); }
+.gr-latest th { color: var(--success-text); }
+
+.gr-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--success-bg);
+  color: var(--success-text);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.gr-funnel {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+
+  li {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+
+.gr-funnel-value { font-size: 1.375rem; font-weight: 700; line-height: 1.1; }
+.gr-funnel-label { font-size: 0.75rem; color: var(--ink-3); }
+.gr-funnel .gr-rate { margin-left: 0; }
+
+.gr-nps {
+  display: flex;
+  gap: 24px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.gr-nps-score {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 180px;
+}
+
+.gr-nps-value {
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--success);
+
+  &.neg { color: var(--danger); }
+}
+
+.gr-nps-split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  .promoter { color: var(--success); }
+  .passive { color: var(--warning-text); }
+  .detractor { color: var(--danger); }
+}
+
+.gr-bars {
+  flex: 1;
+  min-width: 260px;
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  gap: 4px;
+  height: 120px;
+}
+
+.gr-bar {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
+}
+
+.gr-bar-count { font-size: 0.6875rem; color: var(--ink-3); min-height: 14px; }
+.gr-bar-label { font-size: 0.6875rem; color: var(--ink-3); }
+
+.gr-bar-fill {
+  width: 100%;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--line);
+  max-height: calc(100% - 32px);
+
+  &.promoter { background: var(--success); }
+  &.passive { background: var(--warning); }
+  &.detractor { background: var(--danger); }
+}
+
+.gr-comments {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+
+  li { display: flex; gap: 10px; align-items: flex-start; }
+  p { margin: 0 0 2px; font-size: 0.875rem; white-space: pre-line; }
+}
+
+.gr-score-pill {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  color: #fff;
+
+  &.promoter { background: var(--success); }
+  &.passive { background: var(--warning); }
+  &.detractor { background: var(--danger); }
+}
+
+.gr-outdated {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.8125rem;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  li:last-child { border-bottom: none; }
+}
+
+.gr-scroll { overflow-x: auto; }
+.gr-history th, .gr-history td { white-space: nowrap; }
+
+.gr-skeleton-lines span {
+  display: block;
+  height: 14px;
+  margin: 10px 0;
+  border-radius: 6px;
+  background: var(--paper-sunk);
+  animation: gr-shimmer 1.4s infinite;
+}
+
+@keyframes gr-shimmer {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@media (max-width: 900px) {
+  .gr-columns { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .gr-block { padding: 14px 12px; }
+  .gr-funnel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gr-tabs { margin-left: 0; }
+  .gr-table th, .gr-table td { padding: 6px 4px; }
+}

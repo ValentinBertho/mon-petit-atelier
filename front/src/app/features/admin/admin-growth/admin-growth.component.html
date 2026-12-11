@@ -1,0 +1,255 @@
+<div class="page-header gr-header">
+  <div>
+    <h1>Croissance</h1>
+    <p class="subtitle">D'où viennent les ateliers, ce qu'ils pensent de l'outil, et où en sont les versions</p>
+  </div>
+  <button type="button" class="btn btn-ghost btn-sm" (click)="refreshAll()">Actualiser</button>
+</div>
+
+<div class="gr-columns">
+  <!-- Origine des inscriptions -->
+  <section class="gr-block" aria-labelledby="gr-origins-title">
+    <div class="gr-block-head">
+      <h2 id="gr-origins-title">Origine des inscriptions</h2>
+      <div class="gr-tabs" role="tablist">
+        <button type="button" role="tab" [class.active]="originView === 'referrals'" [attr.aria-selected]="originView === 'referrals'"
+                (click)="originView = 'referrals'">Réponse</button>
+        <button type="button" role="tab" [class.active]="originView === 'campaigns'" [attr.aria-selected]="originView === 'campaigns'"
+                (click)="originView = 'campaigns'">Lien de campagne</button>
+      </div>
+    </div>
+    @if (origins.loading && !origins.data) {
+      <div class="gr-skeleton-lines"><span></span><span></span><span></span></div>
+    } @else if (origins.error) {
+      <div class="gr-unavailable">Bloc indisponible · <button type="button" class="gr-link" (click)="loadOrigins()">Réessayer</button></div>
+    } @else if (origins.data; as o) {
+      @if (originRows.length === 0) {
+        <p class="gr-muted">
+          @if (originView === 'campaigns') {
+            Aucune demande venue d'un lien <code>?source=</code> pour l'instant.
+          } @else {
+            Aucune demande d'atelier pour l'instant.
+          }
+        </p>
+      } @else {
+        <table class="gr-table">
+          <thead>
+            <tr><th scope="col">{{ originView === 'referrals' ? 'Origine' : 'Campagne' }}</th><th scope="col">Demandes</th><th scope="col">Ouverts</th><th scope="col">Actifs à 30 j</th></tr>
+          </thead>
+          <tbody>
+            @for (row of originRows; track row.key) {
+              <tr>
+                <th scope="row">{{ row.label }}</th>
+                <td>{{ row.requests }}</td>
+                <td>{{ row.opened }}</td>
+                <td>
+                  {{ row.activeAt30Days }}<span class="gr-muted"> / {{ row.eligible }}</span>
+                  <span class="gr-rate">{{ activeRate(row) }}</span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+      <p class="gr-foot">
+        {{ o.total }} demande{{ o.total > 1 ? 's' : '' }} au total.
+        « Actifs à 30 j » : utilisés dans la semaine du 30e jour, sur les ateliers ouverts depuis au moins 30 jours.
+        @if (o.trackedSince) { Question posée depuis le {{ o.trackedSince | date:'d MMMM y' }}. }
+      </p>
+    }
+  </section>
+
+  <!-- Conversion des essais -->
+  <section class="gr-block" aria-labelledby="gr-trials-title">
+    <div class="gr-block-head">
+      <h2 id="gr-trials-title">Essais sans inscription</h2>
+      <span class="gr-muted">90 derniers jours</span>
+    </div>
+    @if (trials.loading && !trials.data) {
+      <div class="gr-skeleton-lines"><span></span><span></span><span></span></div>
+    } @else if (trials.error) {
+      <div class="gr-unavailable">Bloc indisponible · <button type="button" class="gr-link" (click)="loadTrials()">Réessayer</button></div>
+    } @else if (trials.data; as t) {
+      <ol class="gr-funnel">
+        @for (step of funnelSteps(t.total); track step.label) {
+          <li>
+            <span class="gr-funnel-value">{{ step.value }}</span>
+            <span class="gr-funnel-label">{{ step.label }}</span>
+            @if (step.rate !== null) { <span class="gr-rate">{{ step.rate }} %</span> }
+          </li>
+        }
+      </ol>
+      <table class="gr-table gr-table-compact">
+        <thead><tr><th scope="col">Type</th><th scope="col">Essais</th><th scope="col">Utilisés</th><th scope="col">Demandes</th><th scope="col">Actifs</th></tr></thead>
+        <tbody>
+          @for (f of t.byType; track f.key) {
+            <tr><th scope="row">{{ f.label }}</th><td>{{ f.trials }}</td><td>{{ f.used }}</td><td>{{ f.requests }}</td><td>{{ f.activeGarages }}</td></tr>
+          }
+        </tbody>
+      </table>
+      <p class="gr-foot">
+        Utilisé : au moins un devis, OR, facture, client ou véhicule créé ou modifié pendant l'essai. Actif : connecté dans les 14 derniers jours.
+        Aucune donnée de l'essai n'est gardée, seulement ces compteurs.
+        @if (t.trackedSince) { Suivi depuis le {{ t.trackedSince | date:'d MMMM y' }}. }
+      </p>
+    }
+  </section>
+</div>
+
+<!-- Avis des gérants -->
+<section class="gr-block" aria-labelledby="gr-nps-title">
+  <div class="gr-block-head">
+    <h2 id="gr-nps-title">Avis des gérants</h2>
+    <div class="gr-tabs" role="tablist">
+      @for (p of npsPeriods; track p.days) {
+        <button type="button" role="tab" [class.active]="npsDays === p.days" [attr.aria-selected]="npsDays === p.days"
+                (click)="setNpsDays(p.days)">{{ p.label }}</button>
+      }
+    </div>
+  </div>
+  @if (nps.loading && !nps.data) {
+    <div class="gr-skeleton-lines"><span></span><span></span><span></span></div>
+  } @else if (nps.error) {
+    <div class="gr-unavailable">Bloc indisponible · <button type="button" class="gr-link" (click)="loadNps()">Réessayer</button></div>
+  } @else if (nps.data; as n) {
+    @if (n.responses === 0) {
+      <p class="gr-muted">
+        Aucune note sur la période. La question est posée au gérant après 30 jours d'utilisation, puis tous les 90 jours.
+        @if (n.dismissed > 0) { {{ n.dismissed }} gérant{{ n.dismissed > 1 ? 's ont' : ' a' }} répondu « Plus tard ». }
+      </p>
+    } @else {
+      <div class="gr-nps">
+        <div class="gr-nps-score">
+          <span class="gr-nps-value" [class.neg]="(n.score ?? 0) < 0">{{ (n.score ?? 0) > 0 ? '+' : '' }}{{ n.score }}</span>
+          <span class="gr-muted">score NPS · {{ n.responses }} note{{ n.responses > 1 ? 's' : '' }}</span>
+          <span class="gr-nps-split">
+            <span class="promoter">{{ n.promoters }} promoteur{{ n.promoters > 1 ? 's' : '' }}</span>
+            <span class="passive">{{ n.passives }} neutre{{ n.passives > 1 ? 's' : '' }}</span>
+            <span class="detractor">{{ n.detractors }} détracteur{{ n.detractors > 1 ? 's' : '' }}</span>
+          </span>
+          @if (n.dismissed > 0) { <span class="gr-muted">{{ n.dismissed }} « Plus tard »</span> }
+        </div>
+        <div class="gr-bars" aria-label="Répartition des notes de 0 à 10">
+          @for (h of bars(n.distribution); track $index) {
+            <div class="gr-bar">
+              <span class="gr-bar-count">{{ n.distribution[$index] || '' }}</span>
+              <span class="gr-bar-fill" [class]="'gr-bar-fill ' + group($index)" [style.height.%]="h"></span>
+              <span class="gr-bar-label">{{ $index }}</span>
+            </div>
+          }
+        </div>
+      </div>
+      @if (n.comments.length > 0) {
+        <ul class="gr-comments">
+          @for (c of n.comments; track $index) {
+            <li>
+              <span class="gr-score-pill" [class]="'gr-score-pill ' + group(c.score)">{{ c.score }}</span>
+              <div>
+                <p>{{ c.comment }}</p>
+                <span class="gr-muted">
+                  @if (c.garageName) { <a [routerLink]="['/admin/garages', c.garageId]">{{ c.garageName }}</a> · }
+                  {{ c.createdAt | date:'d MMM y' }}
+                </span>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    }
+  }
+</section>
+
+<div class="gr-columns">
+  <!-- Versions installées -->
+  <section class="gr-block" aria-labelledby="gr-versions-title">
+    <div class="gr-block-head">
+      <h2 id="gr-versions-title">Versions de l'application</h2>
+      <span class="gr-muted">comptes vus en 90 jours</span>
+    </div>
+    @if (versions.loading && !versions.data) {
+      <div class="gr-skeleton-lines"><span></span><span></span><span></span></div>
+    } @else if (versions.error) {
+      <div class="gr-unavailable">Bloc indisponible · <button type="button" class="gr-link" (click)="loadVersions()">Réessayer</button></div>
+    } @else if (versions.data; as v) {
+      @if (v.versions.length === 0) {
+        <p class="gr-muted">Aucune version relevée pour l'instant : elle l'est au prochain passage de chaque compte.</p>
+      } @else {
+        <table class="gr-table gr-table-compact">
+          <thead><tr><th scope="col">Version</th><th scope="col">Ateliers</th><th scope="col">Clients</th><th scope="col">Admin</th></tr></thead>
+          <tbody>
+            @for (row of v.versions; track row.version) {
+              <tr [class.gr-latest]="row.latest">
+                <th scope="row">{{ row.version }} @if (row.latest) { <span class="gr-tag">la plus récente</span> }</th>
+                <td>{{ row.staff }}</td><td>{{ row.clients }}</td><td>{{ row.admins }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        @if (v.outdated.length > 0) {
+          <h3 class="gr-subtitle">Restés sur une ancienne version (vus en 30 jours)</h3>
+          <ul class="gr-outdated">
+            @for (a of v.outdated; track a.userId) {
+              <li>
+                <span>
+                  <strong>{{ a.name || a.email }}</strong>
+                  <span class="gr-muted"> · {{ roleLabel(a.role) }}
+                    @if (a.garageName && a.garageId) { · <a [routerLink]="['/admin/garages', a.garageId]">{{ a.garageName }}</a> }
+                  </span>
+                </span>
+                <span class="gr-muted">{{ a.version }} · vu le {{ a.seenAt | date:'d MMM' }}</span>
+              </li>
+            }
+          </ul>
+          <p class="gr-foot">Souvent l'application installée sur l'écran d'accueil, pas rechargée : la fermer et la rouvrir suffit.</p>
+        } @else {
+          <p class="gr-foot">Tous les comptes d'atelier vus en 30 jours sont sur la dernière version.</p>
+        }
+      }
+    }
+  </section>
+
+  <!-- Historique hebdomadaire -->
+  <section class="gr-block" aria-labelledby="gr-history-title">
+    <div class="gr-block-head">
+      <h2 id="gr-history-title">Historique par semaine</h2>
+      @if (history.data && history.data.weeks.length > 0) {
+        <button type="button" class="btn btn-ghost btn-sm gr-push" [disabled]="downloading" (click)="downloadCsv()">
+          {{ downloading ? 'Téléchargement…' : 'Exporter en CSV' }}
+        </button>
+      }
+    </div>
+    @if (history.loading && !history.data) {
+      <div class="gr-skeleton-lines"><span></span><span></span><span></span></div>
+    } @else if (history.error) {
+      <div class="gr-unavailable">Bloc indisponible · <button type="button" class="gr-link" (click)="loadHistory()">Réessayer</button></div>
+    } @else if (history.data; as h) {
+      @if (h.weeks.length === 0) {
+        <p class="gr-muted">Aucune semaine figée pour l'instant.</p>
+      } @else {
+        <div class="gr-scroll">
+          <table class="gr-table gr-table-compact gr-history">
+            <thead>
+              <tr>
+                <th scope="col">Semaine du</th>
+                @for (c of h.columns; track c.key) { <th scope="col">{{ c.label }}</th> }
+              </tr>
+            </thead>
+            <tbody>
+              @for (w of historyRows; track w.weekStart) {
+                <tr>
+                  <th scope="row">{{ w.weekStart | date:'dd/MM/yy' }}</th>
+                  @for (c of h.columns; track c.key) { <td>{{ formatValue(c.key, w.values[c.key]) }}</td> }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="gr-foot">Les indicateurs du cockpit, du lundi au dimanche, figés chaque lundi matin. Une semaine figée ne change plus.</p>
+      }
+    }
+  </section>
+</div>
+
+<p class="gr-foot gr-settings-link">
+  Relances automatiques et alerte d'incident : <a routerLink="/admin/suivi">Réglages du suivi</a>.
+</p>

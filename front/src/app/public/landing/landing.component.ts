@@ -1,3 +1,4 @@
+import { rememberCampaign } from '../../core/signup-source';
 import { AfterViewInit, Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -70,6 +71,8 @@ export class LandingComponent implements OnInit, AfterViewInit {
 
   ngOnInit(): void {
     this.bikeVideo = this.route.snapshot.fragment === 'video-velo';
+    // Lien de campagne « monpetitatelier.app/?source=salon-rennes » : seule la valeur est gardée.
+    rememberCampaign(this.route.snapshot.queryParamMap.get('source'));
     this.authService.isDemoAvailable().subscribe({
       next: available => this.demoAvailable = available,
       error: () => this.demoAvailable = false

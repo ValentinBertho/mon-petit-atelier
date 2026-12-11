@@ -3,6 +3,8 @@ package com.monpetitatelier.service;
 import com.monpetitatelier.config.DocumentSequenceSync;
 import com.monpetitatelier.config.ShowcaseGarageSeeder;
 import com.monpetitatelier.entity.User;
+import com.monpetitatelier.repository.DemoTrialRepository;
+import com.monpetitatelier.entity.DemoTrial;
 import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.util.DemoSandbox;
 import lombok.Getter;
@@ -42,6 +44,7 @@ public class DemoSandboxService {
     private final GarageForceDeleteService garageForceDeleteService;
     private final PasswordEncoder passwordEncoder;
     private final JdbcTemplate jdbcTemplate;
+    private final DemoTrialRepository trialRepository;
 
     @Getter
     private final boolean enabled;
@@ -58,6 +61,7 @@ public class DemoSandboxService {
                               GarageForceDeleteService garageForceDeleteService,
                               PasswordEncoder passwordEncoder,
                               JdbcTemplate jdbcTemplate,
+                              DemoTrialRepository trialRepository,
                               @Value("${app.demo-sandbox.enabled:false}") boolean enabled,
                               @Value("${app.demo-sandbox.lifetime-hours:24}") int lifetimeHours,
                               @Value("${app.demo-sandbox.max-per-ip-per-day:3}") int maxPerIpPerDay,
@@ -68,6 +72,7 @@ public class DemoSandboxService {
         this.garageForceDeleteService = garageForceDeleteService;
         this.passwordEncoder = passwordEncoder;
         this.jdbcTemplate = jdbcTemplate;
+        this.trialRepository = trialRepository;
         this.enabled = enabled;
         this.lifetimeHours = lifetimeHours;
         this.maxPerIpPerDay = maxPerIpPerDay;
@@ -125,6 +130,12 @@ public class DemoSandboxService {
         documentSequenceSync.syncAll();
         log.info("[DEMO] Atelier d'essai {} créé, supprimé le {}", seeded.garage().getId(),
                 identity.demoExpiresAt());
+        // Ligne anonyme qui survit à l'effacement de l'atelier, pour mesurer la conversion des essais.
+        trialRepository.save(DemoTrial.builder()
+                .trialToken(UUID.randomUUID().toString().replace("-", "") + UUID.randomUUID().toString().replace("-", ""))
+                .garageType(bike ? "CYCLE" : "AUTO")
+                .garageId(seeded.garage().getId())
+                .build());
         return seeded.owner();
     }
 
@@ -178,6 +189,32 @@ public class DemoSandboxService {
         }
     }
 
+    /** Jeton de l'essai d'un atelier, que le navigateur garde pour relier une demande d'atelier. */
+    public String trialToken(UUID garageId) {
+        if (garageId == null) return null;
+        return trialRepository.findByGarageId(garageId).map(DemoTrial::getTrialToken).orElse(null);
+    }
+
+    /** L'essai a-t-il servi : au moins une action métier journalisée dans l'atelier d'essai. */
+    boolean wasUsed(UUID garageId, LocalDateTime openedAt) {
+        Long n = jdbcTemplate.queryForObject(com.monpetitatelier.service.admin.GrowthService.TRIAL_USED_SQL,
+                Long.class, garageId, java.sql.Timestamp.valueOf(openedAt));
+        return n != null && n > 0;
+    }
+
+    private void closeTrial(UUID garageId) {
+        try {
+            trialRepository.findByGarageId(garageId).ifPresent(trial -> {
+                trial.setUsed(wasUsed(garageId, trial.getCreatedAt()));
+                trial.setEndedAt(LocalDateTime.now());
+                trial.setGarageId(null);
+                trialRepository.save(trial);
+            });
+        } catch (RuntimeException e) {
+            log.warn("[DEMO] Bilan de l'essai {} non enregistré : {}", garageId, e.getClass().getSimpleName());
+        }
+    }
+
     /** Supprime les ateliers d'essai arrivés à échéance, avec tout ce qu'ils contiennent. */
     public int deleteExpired() {
         creationsByIp.entrySet().removeIf(e -> {
@@ -191,6 +228,7 @@ public class DemoSandboxService {
         int deleted = 0;
         for (UUID garageId : expired) {
             try {
+                closeTrial(garageId);
                 // Le journal d'activité d'un atelier d'essai n'a rien à conserver.
                 jdbcTemplate.update("DELETE FROM audit_logs WHERE garage_id = ? "
                         + "OR user_id IN (SELECT id FROM users WHERE garage_id = ?)", garageId, garageId);

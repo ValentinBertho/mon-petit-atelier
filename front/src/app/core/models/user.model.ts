@@ -42,6 +42,8 @@ export interface AuthResponse {
   impersonationExpiresAt?: number;
   /** Atelier d'essai en libre accès : date de suppression (ISO), absente pour un vrai compte. */
   demoExpiresAt?: string;
+  /** Jeton anonyme de l'essai, gardé à part pour relier une future demande d'atelier. */
+  trialToken?: string;
   /** Compte ADMIN : mot de passe correct, code de l'application d'authentification attendu. */
   mfaRequired?: boolean;
   /** Aucune application encore associée : afficher le QR code avant de demander le code. */

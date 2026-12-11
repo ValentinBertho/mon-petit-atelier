@@ -14,6 +14,7 @@ public class ModuleInterceptorConfig implements WebMvcConfigurer {
     private final ModuleAccessInterceptor moduleAccessInterceptor;
     private final ImpersonationGuardInterceptor impersonationGuardInterceptor;
     private final com.monpetitatelier.security.StaffActivityInterceptor staffActivityInterceptor;
+    private final com.monpetitatelier.security.AppVersionInterceptor appVersionInterceptor;
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
@@ -30,5 +31,9 @@ public class ModuleInterceptorConfig implements WebMvcConfigurer {
         registry.addInterceptor(staffActivityInterceptor)
                 .addPathPatterns("/**")
                 .order(2);
+
+        registry.addInterceptor(appVersionInterceptor)
+                .addPathPatterns("/**")
+                .order(3);
     }
 }

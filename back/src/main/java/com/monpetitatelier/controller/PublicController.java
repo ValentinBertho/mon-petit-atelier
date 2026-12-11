@@ -54,6 +54,7 @@ public class PublicController {
     private final SlotReservationService slotReservationService;
     private final SlotReservationRepository slotReservationRepository;
     private final WorkshopCreationRequestRepository workshopCreationRequestRepository;
+    private final com.monpetitatelier.repository.DemoTrialRepository demoTrialRepository;
     private final SmsService smsService;
     private final AutomationSettingsService automationSettingsService;
     private final NotificationTriggerService notificationTriggerService;
@@ -144,6 +145,7 @@ public class PublicController {
             return ResponseEntity.status(HttpStatus.CREATED).body(accepted);
         }
 
+        String referral = com.monpetitatelier.util.SignupSource.referral(request.get("referral"));
         WorkshopCreationRequest created = workshopCreationRequestRepository.save(WorkshopCreationRequest.builder()
                 .workshopName(workshopName)
                 .contactFirstName(firstName)
@@ -153,12 +155,27 @@ public class PublicController {
                 .city(trimToNull(request.get("city")))
                 .message(request.getOrDefault("message", ""))
                 .garageType(garageType)
+                .referral(referral)
+                .referralOther(com.monpetitatelier.util.SignupSource.referralOther(referral, request.get("referralOther")))
+                .campaign(com.monpetitatelier.util.SignupSource.campaign(request.get("campaign")))
+                .trialToken(knownTrialToken(request.get("trialToken")))
                 .status(WorkshopRequestStatus.PENDING)
                 .build());
 
         notifyWorkshopRequest(created);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(accepted);
+    }
+
+    /** Jeton d'un essai fait depuis ce navigateur, gardé seulement s'il correspond à un essai connu. */
+    private String knownTrialToken(String raw) {
+        String token = com.monpetitatelier.util.SignupSource.token(raw);
+        try {
+            return token != null && demoTrialRepository.existsByTrialToken(token) ? token : null;
+        } catch (Exception e) {
+            log.warn("[PUBLIC] Jeton d'essai non vérifié : {}", e.getClass().getSimpleName());
+            return null;
+        }
     }
 
     private static String trimToNull(String value) {
