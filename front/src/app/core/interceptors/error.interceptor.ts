@@ -31,6 +31,9 @@ const SELF_REPORTING_PATTERNS = [
   '/admin/feedback',
   '/admin/tags',
   '/admin/email-templates',
+  '/admin/growth/',
+  // Avis (NPS) : la carte affiche ses propres messages, et une question qui ne charge pas ne dit rien.
+  '/nps',
 ];
 
 function reportsItself(url: string): boolean {

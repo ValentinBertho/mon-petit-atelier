@@ -1,3 +1,4 @@
+import { rememberTrial } from '../signup-source';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, finalize, map, shareReplay, tap } from 'rxjs';
@@ -43,7 +44,10 @@ export class AuthService {
   /** Crée un atelier d'essai (garage auto, ou atelier vélo si `bike`) et y ouvre une session de gérant. */
   startDemo(bike = false): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.apiUrl}/auth/demo`, { garageType: bike ? 'CYCLE' : 'AUTO' }).pipe(
-      tap(response => this.storeAuth(response))
+      tap(response => {
+        rememberTrial(response.trialToken);
+        this.storeAuth({ ...response, trialToken: undefined });
+      })
     );
   }
 

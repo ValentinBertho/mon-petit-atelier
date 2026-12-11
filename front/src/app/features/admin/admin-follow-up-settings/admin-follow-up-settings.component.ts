@@ -1,28 +1,39 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
+import { AdminGrowthService, AlertSettings, FollowUpRule, FollowUpSend } from '../../../core/services/admin-growth.service';
 import { AccountTag, AdminAccountService, EmailTemplate, TAG_COLORS } from '../../../core/services/admin-account.service';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 
 interface Block<T> { loading: boolean; error: boolean; data: T | null; }
 
-/** Réglages du suivi : modèles d'e-mails et liste des étiquettes. */
+/** Réglages du suivi : relances automatiques, alerte d'incident, modèles d'e-mails et étiquettes. */
 @Component({
   selector: 'app-admin-follow-up-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './admin-follow-up-settings.component.html',
   styleUrl: './admin-follow-up-settings.component.scss'
 })
 export class AdminFollowUpSettingsComponent implements OnInit {
   private api = inject(AdminAccountService);
+  private growth = inject(AdminGrowthService);
   private toast = inject(ToastService);
   private confirm = inject(ConfirmDialogService);
 
   templates: Block<EmailTemplate[]> = { loading: true, error: false, data: null };
   tags: Block<AccountTag[]> = { loading: true, error: false, data: null };
+  rules: Block<FollowUpRule[]> = { loading: true, error: false, data: null };
+  sends: Block<FollowUpSend[]> = { loading: true, error: false, data: null };
+  alert: Block<AlertSettings> = { loading: true, error: false, data: null };
+
+  savingRule: string | null = null;
+  alertEnabled = true;
+  alertThreshold = 10;
+  savingAlert = false;
 
   editing: EmailTemplate | null = null;
   savingTemplate = false;
@@ -36,6 +47,9 @@ export class AdminFollowUpSettingsComponent implements OnInit {
   readonly fields = ['{prenom}', '{atelier}', '{ville}', '{lien}'];
 
   ngOnInit(): void {
+    this.loadRules();
+    this.loadSends();
+    this.loadAlert();
     this.loadTemplates();
     this.loadTags();
   }
@@ -51,6 +65,64 @@ export class AdminFollowUpSettingsComponent implements OnInit {
 
   loadTemplates(): void { this.load(this.templates, this.api.templates()); }
   loadTags(): void { this.load(this.tags, this.api.allTags()); }
+  loadRules(): void { this.load(this.rules, this.growth.followUpRules()); }
+  loadSends(): void { this.load(this.sends, this.growth.followUpSends()); }
+
+  loadAlert(): void {
+    this.alert.loading = true;
+    this.alert.error = false;
+    this.growth.alertSettings().subscribe({
+      next: a => { this.applyAlert(a); this.alert.loading = false; },
+      error: () => { this.alert.error = true; this.alert.loading = false; }
+    });
+  }
+
+  // ── Relances automatiques ──
+  toggleRule(rule: FollowUpRule, enabled: boolean): void {
+    this.updateRule(rule, { enabled }, enabled ? 'Relance activée' : 'Relance coupée');
+  }
+
+  setRuleTemplate(rule: FollowUpRule, templateKey: string): void {
+    if (templateKey === rule.templateKey) return;
+    this.updateRule(rule, { templateKey }, 'Modèle de la relance changé');
+  }
+
+  private updateRule(rule: FollowUpRule, change: { enabled?: boolean; templateKey?: string }, done: string): void {
+    this.savingRule = rule.key;
+    this.growth.updateFollowUpRule(rule.key, change).subscribe({
+      next: rules => { this.rules.data = rules; this.savingRule = null; this.toast.success(done); },
+      error: err => {
+        this.savingRule = null;
+        this.rules.data = [...(this.rules.data ?? [])];
+        this.toast.error(err?.error?.message || 'Relance non modifiée');
+      }
+    });
+  }
+
+  // ── Alerte d'incident ──
+  private applyAlert(a: AlertSettings): void {
+    this.alert.data = a;
+    this.alertEnabled = a.enabled;
+    this.alertThreshold = a.threshold;
+  }
+
+  get alertChanged(): boolean {
+    const a = this.alert.data;
+    return !!a && (a.enabled !== this.alertEnabled || a.threshold !== this.alertThreshold);
+  }
+
+  saveAlert(): void {
+    const threshold = Math.round(Number(this.alertThreshold));
+    if (!threshold || threshold < 1 || threshold > 1000) {
+      this.toast.error('Le seuil va de 1 à 1000 erreurs');
+      return;
+    }
+    this.savingAlert = true;
+    this.growth.updateAlertSettings({ enabled: this.alertEnabled, threshold }).subscribe({
+      next: a => { this.applyAlert(a); this.savingAlert = false; this.toast.success('Alerte enregistrée'); },
+      error: err => { this.savingAlert = false; this.toast.error(err?.error?.message || 'Alerte non enregistrée'); }
+    });
+  }
 
   edit(t: EmailTemplate): void {
     this.editing = { ...t };

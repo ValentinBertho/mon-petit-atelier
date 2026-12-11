@@ -61,7 +61,10 @@ public class CockpitHealthService {
                 ScheduledTaskMonitor.Task.cron("sendMotReminders", "Rappels de contrôle technique", "0 0 10 * * *"),
                 ScheduledTaskMonitor.Task.cron("sendMaintenanceReminders", "Rappels d'entretien", "0 30 10 * * *"),
                 ScheduledTaskMonitor.Task.cron("sendVehicleHealthReminders", "Relances du carnet de santé", "0 45 10 * * *"),
-                ScheduledTaskMonitor.Task.cron("sendWeeklyGarageHealthReports", "Bilan hebdomadaire des ateliers", "0 0 8 * * MON")
+                ScheduledTaskMonitor.Task.cron("sendWeeklyGarageHealthReports", "Bilan hebdomadaire des ateliers", "0 0 8 * * MON"),
+                ScheduledTaskMonitor.Task.cron("runAutomaticFollowUps", "Relances automatiques des ateliers", "0 15 10 * * *"),
+                ScheduledTaskMonitor.Task.cron("freezeWeeklyKpis", "Historique hebdomadaire", "0 30 6 * * MON"),
+                ScheduledTaskMonitor.Task.every("sendErrorAlerts", "Alertes d'incident", Duration.ofMinutes(5))
         );
     }
 

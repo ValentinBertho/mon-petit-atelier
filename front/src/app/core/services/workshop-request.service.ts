@@ -12,6 +12,13 @@ export interface WorkshopRequestPayload {
   city?: string;
   message?: string;
   garageType: 'AUTO' | 'MOTO' | 'CYCLE' | 'MULTI';
+  /** « Comment nous avez-vous connus ? » : clé connue, précision si « Autre ». */
+  referral?: string;
+  referralOther?: string;
+  /** Valeur de `?source=` lue sur la page d'accueil. */
+  campaign?: string;
+  /** Jeton anonyme d'un essai sans inscription fait depuis ce navigateur. */
+  trialToken?: string;
   /** Champ piège anti-robot, toujours vide pour un humain. */
   website?: string;
   /** Temps passé sur le formulaire, en millisecondes. */

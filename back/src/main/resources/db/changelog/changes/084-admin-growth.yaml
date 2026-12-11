@@ -1,0 +1,135 @@
+databaseChangeLog:
+  - changeSet:
+      id: 084-admin-growth
+      author: claude
+      comment: >-
+        Croissance et robustesse (lot 3 du hub admin). Origine d'une demande d'atelier (réponse à
+        « Comment nous avez-vous connu ? » et valeur du paramètre ?source= de la landing, jamais
+        l'adresse de la page d'origine). demo_trials : une ligne anonyme par essai sans
+        inscription, qui survit à l'effacement de l'atelier d'essai (purge 2 ans). nps_responses :
+        avis des gérants (purge 2 ans). Relances automatiques des ateliers, coupées par défaut, et
+        leur journal (une seule fois par règle et par atelier). Indicateurs figés chaque semaine
+        (chiffres agrégés). Dernière version de l'application vue par compte. Réglages de l'alerte
+        sur pic d'erreurs.
+      changes:
+        - addColumn:
+            tableName: workshop_creation_requests
+            columns:
+              - column: { name: referral, type: varchar(30) }
+              - column: { name: referral_other, type: varchar(100) }
+              - column: { name: campaign, type: varchar(40) }
+              - column: { name: trial_token, type: varchar(64) }
+        - createTable:
+            tableName: demo_trials
+            columns:
+              - column: { name: id, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { primaryKey: true, nullable: false } }
+              - column: { name: trial_token, type: varchar(64), constraints: { nullable: false, unique: true, uniqueConstraintName: uq_demo_trials_token } }
+              - column: { name: garage_type, type: varchar(20), constraints: { nullable: false } }
+              - column: { name: garage_id, type: uuid }
+              - column: { name: used, type: boolean, defaultValueBoolean: false, constraints: { nullable: false } }
+              - column: { name: ended_at, type: timestamp }
+              - column: { name: created_at, type: timestamp, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: updated_at, type: timestamp }
+        - createTable:
+            tableName: nps_responses
+            columns:
+              - column: { name: id, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { primaryKey: true, nullable: false } }
+              - column:
+                  name: user_id
+                  type: uuid
+                  constraints: { nullable: false, foreignKeyName: fk_nps_user, references: users(id), deleteCascade: true }
+              - column:
+                  name: garage_id
+                  type: uuid
+                  constraints: { nullable: false, foreignKeyName: fk_nps_garage, references: garages(id), deleteCascade: true }
+              - column: { name: score, type: int }
+              - column: { name: comment, type: varchar(1000) }
+              - column: { name: created_at, type: timestamp, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: updated_at, type: timestamp }
+        - createIndex:
+            tableName: nps_responses
+            indexName: idx_nps_responses_user
+            columns:
+              - column: { name: user_id }
+              - column: { name: created_at }
+        - createTable:
+            tableName: admin_follow_up_rules
+            columns:
+              - column: { name: id, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { primaryKey: true, nullable: false } }
+              - column: { name: rule_key, type: varchar(40), constraints: { nullable: false, unique: true, uniqueConstraintName: uq_admin_follow_up_rule } }
+              - column: { name: enabled, type: boolean, defaultValueBoolean: false, constraints: { nullable: false } }
+              - column: { name: template_key, type: varchar(40), constraints: { nullable: false } }
+              - column: { name: updated_by, type: varchar(180) }
+              - column: { name: created_at, type: timestamp, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: updated_at, type: timestamp }
+        - insert:
+            tableName: admin_follow_up_rules
+            columns:
+              - column: { name: rule_key, value: never_connected }
+              - column: { name: template_key, value: welcome }
+        - insert:
+            tableName: admin_follow_up_rules
+            columns:
+              - column: { name: rule_key, value: onboarding_pending }
+              - column: { name: template_key, value: onboarding_help }
+        - insert:
+            tableName: admin_follow_up_rules
+            columns:
+              - column: { name: rule_key, value: inactive }
+              - column: { name: template_key, value: we_miss_you }
+        - createTable:
+            tableName: admin_follow_up_sends
+            columns:
+              - column: { name: id, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { primaryKey: true, nullable: false } }
+              - column: { name: rule_key, type: varchar(40), constraints: { nullable: false } }
+              - column:
+                  name: garage_id
+                  type: uuid
+                  constraints: { nullable: false, foreignKeyName: fk_follow_up_send_garage, references: garages(id), deleteCascade: true }
+              - column:
+                  name: conversation_id
+                  type: uuid
+                  constraints: { foreignKeyName: fk_follow_up_send_conversation, references: admin_conversations(id), deleteSetNull: true }
+              - column: { name: sent, type: boolean, defaultValueBoolean: false, constraints: { nullable: false } }
+              - column: { name: created_at, type: timestamp, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: updated_at, type: timestamp }
+        - addUniqueConstraint:
+            tableName: admin_follow_up_sends
+            columnNames: rule_key, garage_id
+            constraintName: uq_follow_up_send_rule_garage
+        - createTable:
+            tableName: admin_kpi_weekly
+            columns:
+              - column: { name: id, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { primaryKey: true, nullable: false } }
+              - column: { name: week_start, type: date, constraints: { nullable: false } }
+              - column: { name: kpi_key, type: varchar(40), constraints: { nullable: false } }
+              - column: { name: kpi_value, type: "numeric(14, 2)", constraints: { nullable: false } }
+              - column: { name: created_at, type: timestamp, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: updated_at, type: timestamp }
+        - addUniqueConstraint:
+            tableName: admin_kpi_weekly
+            columnNames: week_start, kpi_key
+            constraintName: uq_admin_kpi_weekly
+        - addColumn:
+            tableName: users
+            columns:
+              - column: { name: app_version, type: varchar(20) }
+              - column: { name: app_version_seen_at, type: timestamp }
+        - createTable:
+            tableName: admin_settings
+            columns:
+              - column: { name: id, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { primaryKey: true, nullable: false } }
+              - column: { name: setting_key, type: varchar(60), constraints: { nullable: false, unique: true, uniqueConstraintName: uq_admin_settings_key } }
+              - column: { name: setting_value, type: varchar(255) }
+              - column: { name: created_at, type: timestamp, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: updated_at, type: timestamp }
+        - insert:
+            tableName: admin_settings
+            columns:
+              - column: { name: setting_key, value: error_alert_enabled }
+              - column: { name: setting_value, value: "true" }
+        - insert:
+            tableName: admin_settings
+            columns:
+              - column: { name: setting_key, value: error_alert_threshold }
+              - column: { name: setting_value, value: "10" }

@@ -63,6 +63,8 @@ public class ReminderScheduler {
     private final com.monpetitatelier.repository.ServerErrorRepository serverErrorRepository;
     private final com.monpetitatelier.repository.StaffActivityDayRepository staffActivityDayRepository;
     private final com.monpetitatelier.repository.UserFeedbackRepository userFeedbackRepository;
+    private final com.monpetitatelier.repository.NpsResponseRepository npsResponseRepository;
+    private final com.monpetitatelier.repository.DemoTrialRepository demoTrialRepository;
 
     @org.springframework.beans.factory.annotation.Value("${app.audit.retention-years:6}")
     private int auditRetentionYears = 6;
@@ -77,6 +79,8 @@ public class ReminderScheduler {
     private static final int STAFF_ACTIVITY_RETENTION_DAYS = 400;
     /** Retours des utilisateurs : gardés 2 ans après leur traitement. */
     private static final int FEEDBACK_RETENTION_YEARS = 2;
+    /** Avis (NPS) et essais anonymes : 2 ans. */
+    static final int GROWTH_RETENTION_YEARS = 2;
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     // ── RDV J-1 (08:00) ─────────────────────────────────────────────────────
@@ -468,6 +472,10 @@ public class ReminderScheduler {
         int activityDeleted = staffActivityDayRepository.deleteByActivityDayBefore(
                 now.toLocalDate().minusDays(STAFF_ACTIVITY_RETENTION_DAYS));
         int feedbackDeleted = userFeedbackRepository.purgeHandledBefore(now.minusYears(FEEDBACK_RETENTION_YEARS));
+        int npsDeleted = npsResponseRepository.deleteByCreatedAtBefore(now.minusYears(GROWTH_RETENTION_YEARS));
+        int trialsDeleted = demoTrialRepository.deleteByCreatedAtBefore(now.minusYears(GROWTH_RETENTION_YEARS));
+        log.info("[PURGE] nps_responses : {} lignes, demo_trials : {} lignes (>{} ans)",
+                npsDeleted, trialsDeleted, GROWTH_RETENTION_YEARS);
         log.info("[PURGE] server_errors : {} lignes (>{} j) — staff_activity_days : {} lignes (>{} j) — "
                         + "user_feedback traités : {} lignes (>{} ans)",
                 errorsDeleted, SERVER_ERROR_RETENTION_DAYS, activityDeleted, STAFF_ACTIVITY_RETENTION_DAYS,

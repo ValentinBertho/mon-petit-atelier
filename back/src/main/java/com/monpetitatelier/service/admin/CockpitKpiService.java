@@ -74,6 +74,43 @@ public class CockpitKpiService {
         return result;
     }
 
+    /**
+     * Séries de 12 semaines arrêtées au jour {@code anchor} (inclus), pour figer l'historique
+     * hebdomadaire. Un indicateur qui échoue est absent de la réponse.
+     */
+    public Map<String, double[]> seriesAt(LocalDate anchor) {
+        LocalDateTime from = WeeklySeries.firstDay(anchor).atStartOfDay();
+        Set<UUID> excluded = scope.excludedGarageIds();
+        Map<String, Supplier<Values>> computations = new LinkedHashMap<>();
+        computations.put("active_garages", () -> activeGarages(anchor, from, excluded));
+        computations.put("workshop_requests", () -> workshopRequests(anchor, from));
+        computations.put("started_garages", () -> startedGarages(anchor, from, excluded));
+        computations.put("online_bookings", () -> onlineBookings(anchor, from, excluded));
+        computations.put("invoices_issued", () -> invoices(anchor, excluded));
+        computations.put("server_errors", () -> serverErrors(anchor, from));
+        Map<String, double[]> result = new LinkedHashMap<>();
+        computations.forEach((key, compute) -> {
+            try {
+                result.put(key, compute.get().series());
+            } catch (Exception e) {
+                log.warn("[COCKPIT] Historique de {} non calculé : {}", key, e.getMessage());
+            }
+        });
+        return result;
+    }
+
+    public static String label(String key) {
+        return switch (key) {
+            case "active_garages" -> "Ateliers actifs";
+            case "workshop_requests" -> "Demandes d'atelier";
+            case "started_garages" -> "Ateliers démarrés";
+            case "online_bookings" -> "RDV réservés en ligne";
+            case "invoices_issued" -> "Montant facturé (€ TTC)";
+            case "server_errors" -> "Erreurs serveur";
+            default -> key;
+        };
+    }
+
     @Transactional
     public void setTarget(String key, BigDecimal value, String adminEmail) {
         if (!KEYS.contains(key)) throw new BadRequestException("Indicateur inconnu");

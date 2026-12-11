@@ -2,6 +2,7 @@ package com.monpetitatelier.security;
 
 import com.monpetitatelier.controller.AdminAccountController;
 import com.monpetitatelier.controller.AdminCockpitController;
+import com.monpetitatelier.controller.AdminGrowthController;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -18,9 +19,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 class AdminFollowUpGuardTest {
 
     @Test
-    @DisplayName("Toutes les routes du suivi et du cockpit sont réservées au rôle ADMIN")
+    @DisplayName("Toutes les routes du suivi, du cockpit et de la croissance sont réservées au rôle ADMIN")
     void adminOnly() {
-        for (Class<?> controller : new Class<?>[]{AdminAccountController.class, AdminCockpitController.class}) {
+        for (Class<?> controller : new Class<?>[]{AdminAccountController.class, AdminCockpitController.class, AdminGrowthController.class}) {
             PreAuthorize classRule = controller.getAnnotation(PreAuthorize.class);
             assertThat(classRule).as(controller.getSimpleName()).isNotNull();
             assertThat(classRule.value()).isEqualTo("hasRole('ADMIN')");

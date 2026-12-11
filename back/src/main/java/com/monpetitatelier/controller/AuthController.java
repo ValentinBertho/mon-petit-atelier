@@ -115,7 +115,9 @@ public class AuthController {
         auditLogService.log(owner.getGarage().getId(), owner.getId(), owner.getEmail(),
                 "AUTH:DEMO_SANDBOX_STARTED", "Garage", owner.getGarage().getId().toString(),
                 bike ? "Atelier vélo d'essai ouvert depuis la landing" : "Atelier d'essai ouvert depuis la landing");
-        return ResponseEntity.ok(openSession(owner, tokens, httpResponse));
+        AuthResponse response = openSession(owner, tokens, httpResponse);
+        response.setTrialToken(demoSandboxService.trialToken(owner.getGarage().getId()));
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping("/login")

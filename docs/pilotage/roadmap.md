@@ -17,7 +17,8 @@
 - [x] Assistant de démarrage prérempli (v0.92.0)
 - [x] Messagerie de l'équipe dans l'admin, depuis l'adresse Mon Petit Atelier (v0.98.0, 10/12)
 - [x] Admin, lot 1 « Cockpit » : santé, six indicateurs avec tendance et cible, signaux à traiter, fil des 48 h (v0.99.0, 10/12)
-- [x] Admin, lot 2 « Suivi des ateliers » : score de santé, notes, étiquettes, rappels, e-mails types depuis la fiche, vie du compte, retours des utilisateurs (v0.100.0, 10/12). Lot 3 (croissance et robustesse) à valider
+- [x] Admin, lot 2 « Suivi des ateliers » : score de santé, notes, étiquettes, rappels, e-mails types depuis la fiche, vie du compte, retours des utilisateurs (v0.100.0, 10/12)
+- [x] Admin, lot 3 « Croissance et robustesse » : origine des inscriptions, conversion des essais, avis des gérants (NPS), relances automatiques coupées par défaut, historique hebdomadaire et export CSV, versions installées, alerte d'incident par e-mail (v0.101.0, 11/12, PR en attente d'accord)
 
 ## Avant d'ouvrir la bêta au plus grand nombre
 
