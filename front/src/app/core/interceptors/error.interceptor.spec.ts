@@ -51,6 +51,20 @@ describe('errorInterceptor — renouvellement de la session', () => {
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
+  it('un bloc du suivi en erreur ne déclenche pas de toast, mais sa session se renouvelle', () => {
+    const url = `${api}/admin/accounts/g1/score`;
+    let failed = false;
+    http.get(url).subscribe({ error: () => (failed = true) });
+    backend.expectOne(url).flush(null, { status: 500, statusText: 'Server Error' });
+    expect(failed).toBeTrue();
+    expect(toast.error).not.toHaveBeenCalled();
+
+    http.get(url).subscribe();
+    backend.expectOne(url).flush(null, unauthorized);
+    backend.expectOne(refreshUrl).flush({});
+    backend.expectOne(url).flush({});
+  });
+
   it('ne renouvelle qu\'une fois quand plusieurs appels échouent ensemble', () => {
     http.get(`${api}/clients`).subscribe();
     http.get(`${api}/quotes`).subscribe();

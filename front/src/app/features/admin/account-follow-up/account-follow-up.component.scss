@@ -1,0 +1,293 @@
+.af-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.af-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+.af-block {
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+
+.af-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+
+  h2 { font-size: 1rem; font-weight: 700; margin: 0; color: var(--ink); }
+}
+
+.af-head-link { font-size: 0.8125rem; }
+
+.af-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--primary-hover);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.af-muted { color: var(--ink-3); font-size: 0.875rem; }
+.af-hint { color: var(--ink-3); font-size: 0.8125rem; margin: 8px 0 0; }
+
+.af-unavailable,
+.af-partial {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  border: 1px solid var(--warning-border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 0.875rem;
+}
+.af-partial { margin: 10px 0 0; }
+
+.af-skeleton {
+  height: 48px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--paper-sunk) 25%, var(--paper) 50%, var(--paper-sunk) 75%);
+  background-size: 200% 100%;
+  animation: af-shimmer 1.4s infinite;
+}
+.af-skeleton-tall { height: 140px; }
+@keyframes af-shimmer { to { background-position: -200% 0; } }
+
+// ── Score ──────────────────────────────────────────────────────────────
+.af-score { display: flex; gap: 18px; align-items: flex-start; }
+
+.af-score-value {
+  flex: 0 0 auto;
+  font-family: var(--font-display, inherit);
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1;
+  padding: 12px 14px;
+  border-radius: 12px;
+  min-width: 96px;
+  text-align: center;
+
+  small { font-size: 0.875rem; font-weight: 600; opacity: 0.75; }
+
+  &.lvl-good { background: var(--success-bg); color: var(--success-text); }
+  &.lvl-mid { background: var(--warning-bg); color: var(--warning-text); }
+  &.lvl-low { background: var(--danger-bg); color: var(--danger-text); }
+  &.lvl-none { background: var(--paper-sunk); color: var(--ink-3); }
+}
+
+.af-reasons {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  min-width: 0;
+
+  li {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.8125rem;
+    &:last-child { border-bottom: none; }
+  }
+}
+
+.af-reason-mark {
+  flex: 0 0 18px;
+  font-weight: 800;
+  color: var(--danger-text);
+  .ok & { color: var(--success-text); }
+}
+
+.af-reason-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  b { font-weight: 600; color: var(--ink); }
+  span { color: var(--ink-3); }
+}
+
+.af-reason-pts { color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+// ── Étiquettes ─────────────────────────────────────────────────────────
+.af-tags, .af-suggest { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.af-suggest { margin: 8px 0 0; }
+
+.af-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  background: var(--paper-sunk);
+  color: var(--ink-2);
+
+  button {
+    background: none;
+    border: none;
+    padding: 0 0 0 2px;
+    cursor: pointer;
+    color: inherit;
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  &.c-orange { background: var(--orange-wash); color: var(--orange-ink); }
+  &.c-green { background: var(--success-bg); color: var(--success-text); }
+  &.c-blue { background: var(--info-bg); color: var(--info-text); }
+  &.c-red { background: var(--danger-bg); color: var(--danger-text); }
+  &.c-purple { background: #EFE9F7; color: #5B3F86; }
+}
+
+.af-tag-btn { cursor: pointer; border-style: dashed; border-color: var(--line-strong); }
+
+.af-inline-form, .af-reminder-form {
+  display: flex;
+  gap: 8px;
+  .form-control { flex: 1; min-width: 0; }
+}
+
+.af-reminder-form {
+  margin-top: 10px;
+  input[type='date'] { flex: 0 0 150px; }
+}
+
+// ── Listes ─────────────────────────────────────────────────────────────
+.af-list { list-style: none; margin: 0; padding: 0; }
+
+.af-reminder {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  input[type='checkbox'] { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--primary); }
+
+  &.due .af-reminder-date { color: var(--danger-text); font-weight: 700; }
+}
+
+.af-reminder-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 0.875rem;
+}
+
+.af-reminder-date { font-size: 0.75rem; color: var(--ink-3); }
+.af-done { opacity: 0.7; margin-top: 6px; }
+
+.af-icon-btn {
+  background: none;
+  border: none;
+  color: var(--ink-3);
+  font-size: 1.125rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+  &:hover { color: var(--danger-text); background: var(--danger-bg); }
+}
+
+// ── E-mail type ────────────────────────────────────────────────────────
+.af-template-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.af-chip {
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+  &.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+}
+
+.af-draft { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.af-draft-to { margin: 0 0 4px; font-size: 0.875rem; overflow-wrap: anywhere; }
+.af-label { font-size: 0.75rem; font-weight: 600; color: var(--ink-3); margin-top: 4px; }
+.af-draft-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+
+// ── Notes ──────────────────────────────────────────────────────────────
+.af-note-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  margin-bottom: 12px;
+  textarea { width: 100%; resize: vertical; }
+}
+
+.af-notes li { padding: 10px 0; border-top: 1px solid var(--line); }
+
+.af-note-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}
+
+.af-note-body { margin: 4px 0 0; font-size: 0.875rem; white-space: pre-line; overflow-wrap: anywhere; }
+
+// ── Frise ──────────────────────────────────────────────────────────────
+.af-timeline {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0 0 0 14px;
+  border-left: 2px solid var(--line);
+
+  li {
+    position: relative;
+    padding: 0 0 12px 10px;
+    font-size: 0.875rem;
+    display: flex;
+    flex-direction: column;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: -21px;
+      top: 4px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--ink-4);
+      border: 2px solid var(--paper-2);
+    }
+    &[class*='k-first'], &.k-opened, &.k-request, &.k-milestone { &::before { background: var(--primary); } }
+    &.k-email_in, &.k-feedback { &::before { background: var(--info); } }
+    &.k-note, &.k-reminder { &::before { background: var(--success); } }
+  }
+
+  time { font-size: 0.75rem; color: var(--ink-3); }
+}
+
+@media (max-width: 900px) {
+  .af-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 520px) {
+  .af-block { padding: 14px 12px; }
+  .af-score { flex-direction: column; }
+  .af-score-value { align-self: flex-start; }
+  .af-reminder-form {
+    flex-wrap: wrap;
+    input[type='date'] { flex: 1 1 100%; }
+  }
+}

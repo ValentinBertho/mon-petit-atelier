@@ -828,6 +828,9 @@ public class AdminController {
         GarageModule garageModule = GarageModule.valueOf(module.toUpperCase());
         boolean enabled = body.getOrDefault("enabled", true);
         garageModuleService.toggleModule(garageId, garageModule, enabled);
+        // Sans garage_id : le journal d'activité de l'atelier ne montre pas les gestes de l'équipe.
+        auditLogService.logCurrentUser("ADMIN:GARAGE_MODULE_CHANGED", "Garage", garageId.toString(),
+                (garageModule == GarageModule.BOOKING ? "Agenda" : "Devis et factures") + (enabled ? " activé" : " coupé"));
         return ResponseEntity.ok(Map.of("module", garageModule.name(), "enabled", enabled));
     }
 

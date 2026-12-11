@@ -6,11 +6,12 @@ import { AdminService } from '../../../core/services/admin.service';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
+import { AccountFollowUpComponent } from '../account-follow-up/account-follow-up.component';
 
 @Component({
   selector: 'app-admin-garage-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, SpinnerComponent],
+  imports: [CommonModule, FormsModule, RouterLink, SpinnerComponent, AccountFollowUpComponent],
   templateUrl: './admin-garage-detail.component.html',
   styleUrl: './admin-garage-detail.component.scss'
 })
@@ -23,7 +24,7 @@ export class AdminGarageDetailComponent implements OnInit {
   garageId = '';
   garage: any = null;
 
-  tab: 'clients' | 'vehicles' = 'clients';
+  tab: 'suivi' | 'clients' | 'vehicles' = 'suivi';
 
   loadingClients = false;
   loadingVehicles = false;
@@ -47,7 +48,7 @@ export class AdminGarageDetailComponent implements OnInit {
     this.loadVehicles();
   }
 
-  setTab(tab: 'clients' | 'vehicles'): void {
+  setTab(tab: 'suivi' | 'clients' | 'vehicles'): void {
     this.tab = tab;
   }
 

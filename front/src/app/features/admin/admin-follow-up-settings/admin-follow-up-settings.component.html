@@ -1,0 +1,78 @@
+<div class="fs-page">
+  <header class="fs-header">
+    <h1>Modèles et étiquettes</h1>
+    <p class="fs-sub">Les e-mails types partent depuis la fiche d'un atelier, par la messagerie. Les étiquettes servent à trier la liste des garages.</p>
+  </header>
+
+  <section class="fs-block" aria-labelledby="fs-tpl-title">
+    <h2 id="fs-tpl-title">E-mails types</h2>
+    <p class="fs-hint">Champs remplis à l'envoi : @for (f of fields; track f) { <code>{{ f }}</code> }</p>
+    @if (templates.loading) {
+      <div class="fs-skeleton"></div>
+    } @else if (templates.error) {
+      <div class="fs-unavailable">Bloc indisponible · <button type="button" class="fs-link" (click)="loadTemplates()">Réessayer</button></div>
+    } @else {
+      <ul class="fs-templates">
+        @for (t of templates.data; track t.id) {
+          <li>
+            @if (editing?.id === t.id && editing) {
+              <form class="fs-edit" (ngSubmit)="saveTemplate()">
+                <label for="tpl-name">Nom</label>
+                <input id="tpl-name" class="form-control" name="name" [(ngModel)]="editing.name" maxlength="80" required />
+                <label for="tpl-subject">Objet</label>
+                <input id="tpl-subject" class="form-control" name="subject" [(ngModel)]="editing.subject" maxlength="200" required />
+                <label for="tpl-body">Message</label>
+                <textarea id="tpl-body" class="form-control" name="body" rows="10" [(ngModel)]="editing.body" required></textarea>
+                <div class="fs-actions">
+                  <button type="button" class="btn btn-sm btn-secondary" (click)="editing = null">Annuler</button>
+                  <button type="submit" class="btn btn-sm btn-primary" [disabled]="savingTemplate">Enregistrer</button>
+                </div>
+              </form>
+            } @else {
+              <div class="fs-tpl-row">
+                <div class="fs-tpl-text">
+                  <b>{{ t.name }}</b>
+                  <span>{{ t.subject }}</span>
+                </div>
+                <button type="button" class="btn btn-sm btn-secondary" (click)="edit(t)">Modifier</button>
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="fs-block" aria-labelledby="fs-tags-title">
+    <h2 id="fs-tags-title">Étiquettes</h2>
+    @if (tags.loading) {
+      <div class="fs-skeleton"></div>
+    } @else if (tags.error) {
+      <div class="fs-unavailable">Bloc indisponible · <button type="button" class="fs-link" (click)="loadTags()">Réessayer</button></div>
+    } @else {
+      <ul class="fs-tags">
+        @for (tag of tags.data; track tag.id) {
+          <li>
+            <span class="fs-tag" [class]="'fs-tag c-' + tag.color">{{ tag.name }}</span>
+            <input class="form-control fs-rename" [ngModel]="tag.name" #nameInput (blur)="rename(tag, nameInput.value)"
+                   (keydown.enter)="nameInput.blur()" maxlength="40" [attr.aria-label]="'Renommer ' + tag.name" />
+            <select class="form-control fs-color" [ngModel]="tag.color" (ngModelChange)="setColor(tag, $event)" [attr.aria-label]="'Couleur de ' + tag.name">
+              @for (c of colors; track c) { <option [value]="c">{{ colorLabels[c] }}</option> }
+            </select>
+            <span class="fs-count">{{ tag.garageCount || 0 }} atelier(s)</span>
+            <button type="button" class="fs-icon-btn" (click)="deleteTag(tag)" [attr.aria-label]="'Supprimer ' + tag.name">×</button>
+          </li>
+        } @empty {
+          <li class="fs-muted">Aucune étiquette. Créez-en une ici ou depuis la fiche d'un atelier.</li>
+        }
+      </ul>
+      <form class="fs-new-tag" (ngSubmit)="createTag()">
+        <input class="form-control" name="newTagName" [(ngModel)]="newTagName" maxlength="40" placeholder="Nouvelle étiquette" aria-label="Nouvelle étiquette" />
+        <select class="form-control fs-color" name="newTagColor" [(ngModel)]="newTagColor" aria-label="Couleur">
+          @for (c of colors; track c) { <option [value]="c">{{ colorLabels[c] }}</option> }
+        </select>
+        <button type="submit" class="btn btn-sm btn-primary" [disabled]="!newTagName.trim()">Créer</button>
+      </form>
+    }
+  </section>
+</div>

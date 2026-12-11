@@ -293,25 +293,18 @@ export class AppComponent implements OnInit, OnDestroy {
   sendSupport(): void {
     if (!this.supportForm.subject || !this.supportForm.message) return;
     this.supportSending = true;
-    const user = this.currentUser;
-    const typeLabels: Record<string, string> = { bug: 'Bug', question: 'Question', feature: 'Suggestion', other: 'Autre' };
+    // Seuls le type, le sujet, le message et la page (gardée en modèle par le serveur) sont envoyés.
     const body = {
-      to: 'valentin.bertho@gmail.com',
-      subject: `[Support][${typeLabels[this.supportForm.type] || this.supportForm.type}] ${this.supportForm.subject}`,
-      html: `<p><b>De :</b> ${user?.firstName || ''} ${user?.lastName || ''} (${user?.email || ''})</p>
-             <p><b>Type :</b> ${typeLabels[this.supportForm.type] || this.supportForm.type}</p>
-             <p><b>Sujet :</b> ${this.supportForm.subject}</p>
-             <p><b>Message :</b></p><p>${this.supportForm.message.replace(/\n/g, '<br>')}</p>`
+      type: this.supportForm.type,
+      subject: this.supportForm.subject,
+      message: this.supportForm.message,
+      page: this.router.url
     };
     this.http.post(`${environment.apiUrl}/support/contact`, body).subscribe({
       next: () => { this.supportSending = false; this.supportSent = true; },
       error: () => {
         this.supportSending = false;
-        // Fallback: open mailto
-        const subject = encodeURIComponent(body.subject);
-        const bodyText = encodeURIComponent(`${this.supportForm.message}\n\n-- ${user?.firstName} ${user?.lastName} (${user?.email})`);
-        window.open(`mailto:valentin.bertho@gmail.com?subject=${subject}&body=${bodyText}`);
-        this.supportSent = true;
+        this.toastService.error("Message non envoyé. Réessayez dans un instant.");
       }
     });
   }

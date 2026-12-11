@@ -6,6 +6,7 @@ import { AdminService } from '../../../core/services/admin.service';
 import { BadgeComponent, SpinnerComponent, CardComponent } from '../../../shared/components';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { Garage } from '../../../core/models/garage.model';
+import { AccountScore, AccountTag, AdminAccountService, scoreLevel } from '../../../core/services/admin-account.service';
 
 @Component({
   selector: 'app-admin-garages',
@@ -18,12 +19,22 @@ export class AdminGaragesComponent implements OnInit {
   private adminService = inject(AdminService);
   private toastService = inject(ToastService);
   private router = inject(Router);
+  private accounts = inject(AdminAccountService);
 
   garages: Garage[] = [];
   filteredGarages: Garage[] = [];
   loading = true;
   searchQuery = '';
   editingGarage: Garage | null = null;
+
+  // Suivi : score et étiquettes, chargés à part (un échec ne vide pas la liste)
+  scores: Record<string, AccountScore> = {};
+  scoresState: 'loading' | 'error' | 'ok' = 'loading';
+  tagsByGarage: Record<string, AccountTag[]> = {};
+  allTags: AccountTag[] = [];
+  tagFilter = '';
+  sortBy: 'score-asc' | 'score-desc' | 'name' | 'recent' = 'score-asc';
+  readonly scoreLevel = scoreLevel;
   showForm = false;
 
   garageForm = {
@@ -74,6 +85,35 @@ export class AdminGaragesComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadGarages();
+    this.loadScores();
+    this.loadTags();
+  }
+
+  loadScores(): void {
+    this.scoresState = 'loading';
+    this.accounts.scores().subscribe({
+      next: list => {
+        this.scores = Object.fromEntries(list.map(s => [s.garageId, s]));
+        this.scoresState = 'ok';
+        this.applyFilter();
+      },
+      error: () => { this.scoresState = 'error'; this.applyFilter(); }
+    });
+  }
+
+  loadTags(): void {
+    this.accounts.tagsByGarage().subscribe({ next: t => { this.tagsByGarage = t; this.applyFilter(); }, error: () => {} });
+    this.accounts.allTags().subscribe({ next: t => this.allTags = t.filter(tag => (tag.garageCount || 0) > 0), error: () => {} });
+  }
+
+  scoreOf(garage: Garage): number | null {
+    return this.scores[garage.id]?.score ?? null;
+  }
+
+  scoreHint(garage: Garage): string {
+    const s = this.scores[garage.id];
+    if (!s) return '';
+    return s.reasons.filter(r => !r.ok).map(r => r.detail).join(' · ') || 'Tout est en place';
   }
 
   loadGarages(): void {
@@ -92,18 +132,36 @@ export class AdminGaragesComponent implements OnInit {
   }
 
   applyFilter(): void {
-    if (!this.searchQuery.trim()) {
-      this.filteredGarages = [...this.garages];
-      return;
-    }
-
     const query = this.searchQuery.toLowerCase().trim();
-    this.filteredGarages = this.garages.filter(g =>
+    let list = !query ? [...this.garages] : this.garages.filter(g =>
       g.name?.toLowerCase().includes(query) ||
       g.siret?.toLowerCase().includes(query) ||
       g.city?.toLowerCase().includes(query) ||
       g.email?.toLowerCase().includes(query)
     );
+    if (this.tagFilter) {
+      list = list.filter(g => (this.tagsByGarage[g.id] || []).some(t => t.id === this.tagFilter));
+    }
+    this.filteredGarages = this.sortGarages(list);
+  }
+
+  private sortGarages(list: Garage[]): Garage[] {
+    const byName = (a: Garage, b: Garage) => (a.name || '').localeCompare(b.name || '', 'fr');
+    switch (this.sortBy) {
+      case 'name': return list.sort(byName);
+      case 'recent': return list.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+      default: {
+        // Sans score (bloc en erreur) : ordre alphabétique, jamais un zéro inventé.
+        const dir = this.sortBy === 'score-asc' ? 1 : -1;
+        return list.sort((a, b) => {
+          const sa = this.scoreOf(a), sb = this.scoreOf(b);
+          if (sa === null && sb === null) return byName(a, b);
+          if (sa === null) return 1;
+          if (sb === null) return -1;
+          return (sa - sb) * dir || byName(a, b);
+        });
+      }
+    }
   }
 
   openForm(garage?: Garage): void {

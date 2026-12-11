@@ -53,6 +53,7 @@ public final class FeedPhrasebook {
             Map.entry("VEHICLE:DELETED", new Phrase(CLIENTS, "véhicule supprimé", "véhicules supprimés")),
             Map.entry("VEHICLE:HEALTH_FINDING_RESOLVED",
                     new Phrase(CLIENTS, "point du carnet de santé traité", "points du carnet de santé traités")),
+            Map.entry("GARAGE:ONBOARDING_COMPLETED", new Phrase(SIGNUPS, "démarrage terminé", "démarrages terminés")),
             Map.entry("GARAGE:DIRECTORY_LISTED", new Phrase(SIGNUPS, "inscription à l'annuaire", "inscriptions à l'annuaire")),
             Map.entry("GARAGE:DIRECTORY_UNLISTED", new Phrase(SIGNUPS, "retrait de l'annuaire", "retraits de l'annuaire")),
             Map.entry("AUTH:DEMO_SANDBOX_STARTED", new Phrase(SIGNUPS, "essai sans inscription démarré", "essais sans inscription démarrés")),

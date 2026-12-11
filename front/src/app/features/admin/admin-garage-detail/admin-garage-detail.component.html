@@ -14,6 +14,7 @@
   </div>
 
   <div class="agd-tabs">
+    <button class="agd-tab" [class.active]="tab === 'suivi'" (click)="setTab('suivi')">Suivi</button>
     <button class="agd-tab" [class.active]="tab === 'clients'" (click)="setTab('clients')">
       Clients <span class="agd-count">{{ activeClients.length }}</span>
     </button>
@@ -21,6 +22,10 @@
       Véhicules <span class="agd-count">{{ activeVehicles.length }}</span>
     </button>
   </div>
+
+  @if (tab === 'suivi' && garageId) {
+    <app-account-follow-up [garageId]="garageId"></app-account-follow-up>
+  }
 
   <!-- ───────────── CLIENTS ───────────── -->
   @if (tab === 'clients') {

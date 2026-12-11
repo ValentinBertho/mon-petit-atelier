@@ -136,6 +136,8 @@ export const routes: Routes = [
       { path: 'logs', loadComponent: () => import('./features/admin/admin-logs/admin-logs.component').then(m => m.AdminLogsComponent) },
       { path: 'messagerie', loadComponent: () => import('./features/admin/admin-inbox/admin-inbox.component').then(m => m.AdminInboxComponent) },
       { path: 'messagerie/:id', loadComponent: () => import('./features/admin/admin-inbox/admin-inbox.component').then(m => m.AdminInboxComponent) },
+      { path: 'suivi', loadComponent: () => import('./features/admin/admin-follow-up-settings/admin-follow-up-settings.component').then(m => m.AdminFollowUpSettingsComponent) },
+      { path: 'retours', loadComponent: () => import('./features/admin/admin-feedback/admin-feedback.component').then(m => m.AdminFeedbackComponent) },
       { path: 'communications', loadComponent: () => import('./features/admin/admin-communications/admin-communications.component').then(m => m.AdminCommunicationsComponent) }
     ]
   },

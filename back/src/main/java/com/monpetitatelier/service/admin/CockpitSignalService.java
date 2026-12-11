@@ -51,6 +51,8 @@ public class CockpitSignalService {
         collect("Messagerie", unavailable, () -> unreadMessages(signals));
         collect("Tâches planifiées", unavailable, () -> lateTasks(signals));
         collect("Erreurs serveur", unavailable, () -> errorSpike(now, signals));
+        collect("Rappels de suivi", unavailable, () -> dueReminders(now.toLocalDate(), signals));
+        collect("Retours des utilisateurs", unavailable, () -> newFeedback(signals));
 
         signals.sort(Comparator
                 .comparing((Map<String, Object> s) -> "urgent".equals(s.get("severity")) ? 0 : 1)
@@ -270,6 +272,32 @@ public class CockpitSignalService {
     }
 
     // ── Outils ──────────────────────────────────────────────────────────────
+
+    private void dueReminders(LocalDate today, List<Map<String, Object>> out) {
+        Map<UUID, String> names = scope.garageNames();
+        jdbc.query("SELECT id, garage_id, due_date, text FROM admin_garage_reminders WHERE done_at IS NULL AND due_date <= ? ORDER BY due_date",
+                rs -> {
+                    LocalDate due = rs.getDate(3).toLocalDate();
+                    long late = ChronoUnit.DAYS.between(due, today);
+                    UUID garageId = rs.getObject(2, UUID.class);
+                    out.add(signal(late >= 3 ? "urgent" : "normal", "reminder",
+                            "Rappel : " + AccountHealthService.excerpt(rs.getString(4)),
+                            names.getOrDefault(garageId, "Un atelier")
+                                    + (late == 0 ? " · pour aujourd'hui" : " · prévu il y a " + late + (late > 1 ? " jours" : " jour")),
+                            due.atStartOfDay(), "/admin/garages/" + garageId, "Ouvrir la fiche"));
+                }, Date.valueOf(today));
+    }
+
+    private void newFeedback(List<Map<String, Object>> out) {
+        jdbc.query("SELECT COUNT(*), MIN(created_at) FROM user_feedback WHERE status = 'NEW'", rs -> {
+            long n = rs.getLong(1);
+            if (n == 0) return;
+            out.add(signal("normal", "feedback",
+                    n + (n > 1 ? " retours d'utilisateurs à lire" : " retour d'utilisateur à lire"),
+                    "Bugs, questions et suggestions envoyés depuis l'application",
+                    rs.getTimestamp(2).toLocalDateTime(), "/admin/retours", "Lire les retours"));
+        });
+    }
 
     private void collect(String source, List<String> unavailable, Runnable run) {
         try {

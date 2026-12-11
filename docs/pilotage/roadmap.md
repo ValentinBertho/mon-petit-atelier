@@ -16,7 +16,8 @@
 - [x] Inscription réparée, type d'atelier, anti-robot (14/11)
 - [x] Assistant de démarrage prérempli (v0.92.0)
 - [x] Messagerie de l'équipe dans l'admin, depuis l'adresse Mon Petit Atelier (v0.98.0, 10/12)
-- [x] Admin, lot 1 « Cockpit » : santé, six indicateurs avec tendance et cible, signaux à traiter, fil des 48 h (v0.99.0, 10/12). Lots 2 (relation client) et 3 (croissance et robustesse) à valider
+- [x] Admin, lot 1 « Cockpit » : santé, six indicateurs avec tendance et cible, signaux à traiter, fil des 48 h (v0.99.0, 10/12)
+- [x] Admin, lot 2 « Suivi des ateliers » : score de santé, notes, étiquettes, rappels, e-mails types depuis la fiche, vie du compte, retours des utilisateurs (v0.100.0, 10/12). Lot 3 (croissance et robustesse) à valider
 
 ## Avant d'ouvrir la bêta au plus grand nombre
 

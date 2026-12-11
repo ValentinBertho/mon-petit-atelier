@@ -1,0 +1,221 @@
+<div class="af-grid">
+  <div class="af-col">
+
+    <!-- Score de santé -->
+    <section class="af-block" aria-labelledby="af-score-title">
+      <div class="af-head"><h2 id="af-score-title">Santé du compte</h2></div>
+      @if (score.loading) {
+        <div class="af-skeleton af-skeleton-tall"></div>
+      } @else if (score.error) {
+        <div class="af-unavailable">Bloc indisponible · <button type="button" class="af-link" (click)="loadScore()">Réessayer</button></div>
+      } @else if (score.data) {
+        <div class="af-score">
+          <div class="af-score-value" [class]="'af-score-value lvl-' + scoreLevel(score.data.score)">
+            @if (score.data.score !== null) { {{ score.data.score }}<small>/100</small> } @else { – }
+          </div>
+          <ul class="af-reasons">
+            @for (r of score.data.reasons; track r.key) {
+              <li [class.ok]="r.ok">
+                <span class="af-reason-mark" aria-hidden="true">{{ r.ok ? '✓' : r.points > 0 ? '~' : '✕' }}</span>
+                <span class="af-reason-text"><b>{{ r.label }}</b><span>{{ r.detail }}</span></span>
+                <span class="af-reason-pts">{{ r.points }}/{{ r.max }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+        @if (score.data.unavailable.length) {
+          <p class="af-partial">Non vérifié : {{ score.data.unavailable.join(', ') }}. Le score est calculé sur le reste.</p>
+        }
+      }
+    </section>
+
+    <!-- Étiquettes -->
+    <section class="af-block" aria-labelledby="af-tags-title">
+      <div class="af-head">
+        <h2 id="af-tags-title">Étiquettes</h2>
+        <a routerLink="/admin/suivi" class="af-link af-head-link">Gérer la liste</a>
+      </div>
+      @if (tags.loading) {
+        <div class="af-skeleton"></div>
+      } @else if (tags.error) {
+        <div class="af-unavailable">Bloc indisponible · <button type="button" class="af-link" (click)="loadTags()">Réessayer</button></div>
+      } @else {
+        <div class="af-tags">
+          @for (t of tags.data; track t.id) {
+            <span class="af-tag" [class]="'af-tag c-' + t.color">
+              {{ t.name }}
+              <button type="button" (click)="removeTag(t)" [attr.aria-label]="'Retirer ' + t.name">×</button>
+            </span>
+          } @empty {
+            <span class="af-muted">Aucune étiquette.</span>
+          }
+        </div>
+        <form class="af-inline-form" (ngSubmit)="addTag()">
+          <input class="form-control" name="tagInput" [(ngModel)]="tagInput" placeholder="Ajouter : pilote, vélo, à risque…"
+                 maxlength="40" autocomplete="off" aria-label="Ajouter une étiquette" />
+          <button class="btn btn-sm btn-secondary" type="submit" [disabled]="addingTag || !tagInput.trim()">Ajouter</button>
+        </form>
+        @if (tagSuggestions.length) {
+          <div class="af-suggest">
+            @for (t of tagSuggestions; track t.id) {
+              <button type="button" class="af-tag af-tag-btn" [class]="'af-tag af-tag-btn c-' + t.color" (click)="addTag(t)">+ {{ t.name }}</button>
+            }
+          </div>
+        }
+      }
+    </section>
+
+    <!-- Rappels -->
+    <section class="af-block" aria-labelledby="af-rem-title">
+      <div class="af-head"><h2 id="af-rem-title">Rappels</h2></div>
+      @if (reminders.loading) {
+        <div class="af-skeleton"></div>
+      } @else if (reminders.error) {
+        <div class="af-unavailable">Bloc indisponible · <button type="button" class="af-link" (click)="loadReminders()">Réessayer</button></div>
+      } @else {
+        <ul class="af-list">
+          @for (r of openReminders; track r.id) {
+            <li class="af-reminder" [class.due]="isDue(r)">
+              <input type="checkbox" [checked]="false" (change)="toggleReminder(r)" [attr.aria-label]="'Marquer fait : ' + r.text" />
+              <div class="af-reminder-body">
+                <span class="af-reminder-date">{{ r.dueDate | date:'EEE d MMM' }}@if (isDue(r)) { · à faire }</span>
+                <span>{{ r.text }}</span>
+              </div>
+              <button type="button" class="af-icon-btn" (click)="deleteReminder(r)" aria-label="Supprimer le rappel">×</button>
+            </li>
+          } @empty {
+            <li class="af-muted">Aucun rappel en cours.</li>
+          }
+        </ul>
+        <form class="af-reminder-form" (ngSubmit)="addReminder()">
+          <input class="form-control" type="date" name="reminderDate" [(ngModel)]="reminderDate" aria-label="Date du rappel" required />
+          <input class="form-control" name="reminderText" [(ngModel)]="reminderText" maxlength="300"
+                 placeholder="Rappeler pour la mise en route…" aria-label="Ce qu'il faut faire" required />
+          <button class="btn btn-sm btn-secondary" type="submit" [disabled]="savingReminder || !reminderText.trim() || !reminderDate">Ajouter</button>
+        </form>
+        <p class="af-hint">Le jour venu, le rappel remonte dans « À traiter » du cockpit.</p>
+        @if (doneReminders.length) {
+          <button type="button" class="af-link" (click)="showDoneReminders = !showDoneReminders">
+            {{ showDoneReminders ? 'Masquer' : 'Afficher' }} les {{ doneReminders.length }} rappels faits
+          </button>
+          @if (showDoneReminders) {
+            <ul class="af-list af-done">
+              @for (r of doneReminders; track r.id) {
+                <li class="af-reminder">
+                  <input type="checkbox" [checked]="true" (change)="toggleReminder(r)" [attr.aria-label]="'Rouvrir : ' + r.text" />
+                  <div class="af-reminder-body">
+                    <span class="af-reminder-date">Fait le {{ r.doneAt | date:'d MMM' }}</span>
+                    <span>{{ r.text }}</span>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        }
+      }
+    </section>
+
+    <!-- E-mail type -->
+    <section class="af-block" aria-labelledby="af-mail-title">
+      <div class="af-head">
+        <h2 id="af-mail-title">E-mail type</h2>
+        <a routerLink="/admin/suivi" class="af-link af-head-link">Modifier les modèles</a>
+      </div>
+      @if (templates.loading) {
+        <div class="af-skeleton"></div>
+      } @else if (templates.error) {
+        <div class="af-unavailable">Bloc indisponible · <button type="button" class="af-link" (click)="loadTemplates()">Réessayer</button></div>
+      } @else {
+        <div class="af-template-chips">
+          @for (t of templates.data; track t.id) {
+            <button type="button" class="af-chip" [class.active]="selectedTemplate === t.key" (click)="chooseTemplate(t.key)">{{ t.name }}</button>
+          }
+        </div>
+        @if (loadingDraft) {
+          <div class="af-skeleton af-skeleton-tall"></div>
+        } @else if (draftError) {
+          <div class="af-unavailable">{{ draftError }}</div>
+        } @else if (draft) {
+          <div class="af-draft">
+            <p class="af-draft-to">À : <b>{{ draft.toName }}</b> &lt;{{ draft.to }}&gt; <span class="af-muted">(gérant de l'atelier)</span></p>
+            <label class="af-label" for="af-draft-subject">Objet</label>
+            <input id="af-draft-subject" class="form-control" [(ngModel)]="draft.subject" maxlength="200" />
+            <label class="af-label" for="af-draft-body">Message</label>
+            <textarea id="af-draft-body" class="form-control" rows="9" [(ngModel)]="draft.body"></textarea>
+            <div class="af-draft-actions">
+              <button type="button" class="btn btn-sm btn-secondary" (click)="chooseTemplate('')">Annuler</button>
+              <button type="button" class="btn btn-sm btn-primary" (click)="sendDraft()"
+                      [disabled]="sending || !draft.subject.trim() || !draft.body.trim()">
+                {{ sending ? 'Envoi…' : 'Envoyer depuis la messagerie' }}
+              </button>
+            </div>
+          </div>
+        } @else if (lastSentConversation) {
+          <p class="af-hint">Envoyé. <a [routerLink]="['/admin/messagerie', lastSentConversation]" class="af-link">Ouvrir la conversation</a></p>
+        } @else {
+          <p class="af-hint">Choisissez un modèle : il est rempli pour cet atelier, vous le relisez, puis il part depuis l'adresse de l'équipe. Les réponses arrivent dans la messagerie.</p>
+        }
+      }
+    </section>
+  </div>
+
+  <div class="af-col">
+    <!-- Notes -->
+    <section class="af-block" aria-labelledby="af-notes-title">
+      <div class="af-head"><h2 id="af-notes-title">Notes</h2></div>
+      <form class="af-note-form" (ngSubmit)="addNote()">
+        <textarea class="form-control" name="noteText" rows="3" [(ngModel)]="noteText" maxlength="5000"
+                  placeholder="Appel du jour, besoin exprimé, prochaine étape…" aria-label="Nouvelle note"></textarea>
+        <button class="btn btn-sm btn-primary" type="submit" [disabled]="savingNote || !noteText.trim()">Enregistrer la note</button>
+      </form>
+      @if (notes.loading) {
+        <div class="af-skeleton"></div>
+      } @else if (notes.error) {
+        <div class="af-unavailable">Bloc indisponible · <button type="button" class="af-link" (click)="loadNotes()">Réessayer</button></div>
+      } @else {
+        <ul class="af-list af-notes">
+          @for (n of notes.data; track n.id) {
+            <li>
+              <div class="af-note-meta">
+                <span>{{ n.authorName || 'Équipe' }} · {{ n.createdAt | date:'d MMM y, HH:mm' }}</span>
+                <button type="button" class="af-icon-btn" (click)="deleteNote(n)" aria-label="Supprimer la note">×</button>
+              </div>
+              <p class="af-note-body">{{ n.body }}</p>
+            </li>
+          } @empty {
+            <li class="af-muted">Aucune note pour l'instant.</li>
+          }
+        </ul>
+      }
+    </section>
+
+    <!-- Frise -->
+    <section class="af-block" aria-labelledby="af-tl-title">
+      <div class="af-head"><h2 id="af-tl-title">Vie du compte</h2></div>
+      @if (timeline.loading) {
+        <div class="af-skeleton af-skeleton-tall"></div>
+      } @else if (timeline.error) {
+        <div class="af-unavailable">Bloc indisponible · <button type="button" class="af-link" (click)="loadTimeline()">Réessayer</button></div>
+      } @else if (timeline.data) {
+        @if (timeline.data.unavailable.length) {
+          <p class="af-partial">Non vérifié : {{ timeline.data.unavailable.join(', ') }}</p>
+        }
+        <ol class="af-timeline">
+          @for (e of visibleEvents; track $index) {
+            <li [class]="'k-' + e.kind">
+              <time [attr.datetime]="e.at">{{ e.at | date:'d MMM y' }}</time>
+              <span>{{ e.text }}</span>
+            </li>
+          } @empty {
+            <li class="af-muted">Rien pour l'instant.</li>
+          }
+        </ol>
+        @if (timeline.data.events.length > timelineLimit) {
+          <button type="button" class="af-link" (click)="timelineLimit = timeline.data.events.length">
+            Afficher les {{ timeline.data.events.length }} événements
+          </button>
+        }
+      }
+    </section>
+  </div>
+</div>
