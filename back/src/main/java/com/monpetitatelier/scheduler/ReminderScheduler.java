@@ -65,6 +65,7 @@ public class ReminderScheduler {
     private final com.monpetitatelier.repository.UserFeedbackRepository userFeedbackRepository;
     private final com.monpetitatelier.repository.NpsResponseRepository npsResponseRepository;
     private final com.monpetitatelier.repository.DemoTrialRepository demoTrialRepository;
+    private final com.monpetitatelier.service.cash.CashJournalPurge cashJournalPurge;
 
     @org.springframework.beans.factory.annotation.Value("${app.audit.retention-years:6}")
     private int auditRetentionYears = 6;
@@ -474,6 +475,8 @@ public class ReminderScheduler {
         int feedbackDeleted = userFeedbackRepository.purgeHandledBefore(now.minusYears(FEEDBACK_RETENTION_YEARS));
         int npsDeleted = npsResponseRepository.deleteByCreatedAtBefore(now.minusYears(GROWTH_RETENTION_YEARS));
         int trialsDeleted = demoTrialRepository.deleteByCreatedAtBefore(now.minusYears(GROWTH_RETENTION_YEARS));
+        int cashDeleted = cashJournalPurge.purgeDeletedGarages(now.toLocalDate());
+        if (cashDeleted > 0) log.info("[PURGE] cash_records d'ateliers supprimés : {} lignes", cashDeleted);
         log.info("[PURGE] nps_responses : {} lignes, demo_trials : {} lignes (>{} ans)",
                 npsDeleted, trialsDeleted, GROWTH_RETENTION_YEARS);
         log.info("[PURGE] server_errors : {} lignes (>{} j) — staff_activity_days : {} lignes (>{} j) — "

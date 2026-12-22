@@ -8,7 +8,7 @@ import { QRCodeComponent } from 'angularx-qrcode';
 import { InvoiceService } from '../../../core/services/invoice.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { GarageService } from '../../../core/services/garage.service';
-import { Invoice, CreditNoteRequest } from '../../../core/models/invoice.model';
+import { Invoice, InvoicePayment, CreditNoteRequest } from '../../../core/models/invoice.model';
 import { Garage } from '../../../core/models/garage.model';
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
 import { ModalComponent } from '../../../shared/components/modal/modal.component';
@@ -85,6 +85,8 @@ export class InvoiceDetailComponent implements OnInit {
   paymentMethod = 'CB';
   paymentDate = new Date().toISOString().split('T')[0];
   depositAmount: number | null = null;
+  paymentToCancel: InvoicePayment | null = null;
+  cancelReason = '';
   depositPaymentMethod = 'CB';
   depositPaymentDate: string | null = null;
   paymentMethods = [
@@ -160,6 +162,26 @@ export class InvoiceDetailComponent implements OnInit {
 
   openDepositModal(): void { this.depositAmount = null; this.depositPaymentMethod = 'CB'; this.depositPaymentDate = null; this.showDepositModal = true; }
   closeDepositModal(): void { this.showDepositModal = false; }
+
+  openCancelPayment(payment: InvoicePayment): void { this.cancelReason = ''; this.paymentToCancel = payment; }
+
+  confirmCancelPayment(): void {
+    const garageId = this.authService.getGarageId();
+    if (!garageId || !this.invoice || !this.paymentToCancel || !this.cancelReason.trim()) return;
+    this.updatingStatus = true;
+    this.invoiceService.cancelPayment(garageId, this.invoice.id, this.paymentToCancel.id, this.cancelReason.trim()).subscribe({
+      next: (updated) => {
+        this.invoice = updated;
+        this.updatingStatus = false;
+        this.paymentToCancel = null;
+        this.toastService.success('Règlement annulé. Enregistrez maintenant le bon règlement.');
+      },
+      error: (err) => {
+        this.updatingStatus = false;
+        this.toastService.error(err?.error?.message || 'Le règlement n\'a pas pu être annulé.');
+      }
+    });
+  }
 
   openSettleModal(): void { this.depositPaymentMethod = 'CB'; this.depositPaymentDate = null; this.showSettleModal = true; }
   closeSettleModal(): void { this.showSettleModal = false; }

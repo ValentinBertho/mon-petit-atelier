@@ -86,6 +86,13 @@
     <div class="settings-nav-group">
       <span class="settings-nav-label">Conformité</span>
 
+      <button class="settings-nav-item" [class.active]="activeTab === 'cash'" (click)="setTab('cash')" type="button">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>
+        </svg>
+        Encaissements
+      </button>
+
       <button class="settings-nav-item" [class.active]="activeTab === 'rgpd'" (click)="setTab('rgpd')" type="button">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
@@ -459,6 +466,11 @@
       <!-- ── Disponibilités ── -->
       <div *ngIf="activeTab === 'availabilities'" class="embedded-settings">
         <app-availability-settings></app-availability-settings>
+      </div>
+
+      <!-- ── Encaissements ── -->
+      <div *ngIf="activeTab === 'cash'" class="embedded-settings">
+        <app-cash-journal></app-cash-journal>
       </div>
 
       <!-- ── Journal d'activité ── -->

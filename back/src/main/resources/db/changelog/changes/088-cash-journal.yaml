@@ -1,0 +1,170 @@
+databaseChangeLog:
+  - changeSet:
+      id: 088-cash-journal
+      author: claude
+      comment: >-
+        Journal des encaissements (art. 286, I-3° bis du CGI) : chaque facture émise, règlement et
+        correction y est ajouté une fois, scellé par une empreinte qui dépend de la précédente.
+        Sans clé étrangère vers l'atelier : le journal survit à sa suppression, le temps légal.
+      changes:
+        - createTable:
+            tableName: cash_journals
+            columns:
+              - column:
+                  name: garage_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: last_sequence
+                  type: bigint
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: last_hash
+                  type: varchar(64)
+                  constraints:
+                    nullable: false
+        - createTable:
+            tableName: cash_records
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: garage_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sequence_no
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: record_type
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: operation_date
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: source_id
+                  type: uuid
+              - column:
+                  name: content
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: previous_hash
+                  type: varchar(64)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: hash
+                  type: varchar(64)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: now()
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp
+        - addUniqueConstraint:
+            tableName: cash_records
+            columnNames: garage_id, sequence_no
+            constraintName: uq_cash_records_sequence
+        - createIndex:
+            tableName: cash_records
+            indexName: idx_cash_records_operation_date
+            columns:
+              - column:
+                  name: garage_id
+              - column:
+                  name: operation_date
+      rollback:
+        - dropTable:
+            tableName: cash_records
+        - dropTable:
+            tableName: cash_journals
+
+  - changeSet:
+      id: 088-payment-reversal
+      author: claude
+      comment: >-
+        Un règlement saisi par erreur ne s'efface pas : il est annulé par un règlement inverse,
+        relié à l'original et une seule fois.
+      changes:
+        - addColumn:
+            tableName: invoice_payments
+            columns:
+              - column:
+                  name: reversal_of_id
+                  type: uuid
+        - addForeignKeyConstraint:
+            constraintName: fk_invoice_payments_reversal
+            baseTableName: invoice_payments
+            baseColumnNames: reversal_of_id
+            referencedTableName: invoice_payments
+            referencedColumnNames: id
+        - addUniqueConstraint:
+            tableName: invoice_payments
+            columnNames: reversal_of_id
+            constraintName: uq_invoice_payments_reversal
+      rollback:
+        - dropUniqueConstraint:
+            tableName: invoice_payments
+            constraintName: uq_invoice_payments_reversal
+        - dropForeignKeyConstraint:
+            baseTableName: invoice_payments
+            constraintName: fk_invoice_payments_reversal
+        - dropColumn:
+            tableName: invoice_payments
+            columnName: reversal_of_id
+
+  - changeSet:
+      id: 088-append-only-triggers
+      author: claude
+      comment: >-
+        La base refuse elle-même toute modification du journal et des règlements. Seules la
+        suppression d'un atelier et la purge légale lèvent le verrou, le temps de leur transaction
+        (paramètre mpa.journal_purge).
+      changes:
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE FUNCTION refuse_cash_change() RETURNS trigger AS $$
+              BEGIN
+                IF TG_OP = 'DELETE' AND current_setting('mpa.journal_purge', true) = 'on' THEN
+                  RETURN OLD;
+                END IF;
+                RAISE EXCEPTION 'Encaissement enregistré : % interdit sur %', TG_OP, TG_TABLE_NAME;
+              END;
+              $$ LANGUAGE plpgsql;
+              CREATE TRIGGER cash_records_append_only
+                BEFORE UPDATE OR DELETE ON cash_records
+                FOR EACH ROW EXECUTE FUNCTION refuse_cash_change();
+              CREATE TRIGGER invoice_payments_append_only
+                BEFORE UPDATE OR DELETE ON invoice_payments
+                FOR EACH ROW EXECUTE FUNCTION refuse_cash_change();
+      rollback:
+        - sql:
+            splitStatements: false
+            sql: |
+              DROP TRIGGER cash_records_append_only ON cash_records;
+              DROP TRIGGER invoice_payments_append_only ON invoice_payments;
+              DROP FUNCTION refuse_cash_change();

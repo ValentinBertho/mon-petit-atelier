@@ -154,7 +154,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   attentionLink(item: AttentionItem): string[] {
-    if (item.targetType === 'SETTINGS') return ['/settings/garage'];
+    if (item.targetType === 'SETTINGS' || item.targetType === 'CASH_ARCHIVE') return ['/settings/garage'];
     const base = { REPAIR_ORDER: '/repair-orders', QUOTE: '/quotes', INVOICE: '/invoices', APPOINTMENT: '/appointments' }[item.targetType];
     return [base, item.targetId];
   }

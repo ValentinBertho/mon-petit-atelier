@@ -32,6 +32,8 @@ public final class AuditAction {
     public static final String INVOICE_ISSUED      = "INVOICE:ISSUED";
     public static final String INVOICE_CANCELLED   = "INVOICE:CANCELLED";
     public static final String INVOICE_PAYMENT     = "INVOICE:PAYMENT";
+    public static final String INVOICE_PAYMENT_CANCELLED = "INVOICE:PAYMENT_CANCELLED";
+    public static final String INVOICE_CASH_ARCHIVE = "INVOICE:CASH_ARCHIVE";
     public static final String INVOICE_STATUS      = "INVOICE:STATUS_CHANGED";
     public static final String CREDIT_NOTE_CREATED = "CREDIT_NOTE:CREATED";
 

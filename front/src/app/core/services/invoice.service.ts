@@ -63,6 +63,11 @@ export class InvoiceService {
       { depositAmount, paymentMethod, paymentDate: paymentDate || null });
   }
 
+  /** Règlement saisi par erreur : il reste enregistré, une ligne inverse le compense. */
+  cancelPayment(garageId: string, id: string, paymentId: string, reason: string): Observable<Invoice> {
+    return this.http.post<Invoice>(`${this.apiUrl}/garages/${garageId}/invoices/${id}/payments/${paymentId}/cancel`, { reason });
+  }
+
   downloadPdf(garageId: string, id: string): Observable<Blob> {
     return this.http.get(`${this.apiUrl}/garages/${garageId}/invoices/${id}/pdf`, {
       responseType: 'blob'

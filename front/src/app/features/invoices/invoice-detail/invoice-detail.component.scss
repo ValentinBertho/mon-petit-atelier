@@ -203,7 +203,10 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
+  gap: 8px;
   padding: 5px 0;
+
+  .mono { white-space: nowrap; }
 }
 
 .ind-payment-sub {
@@ -223,6 +226,26 @@
   color: var(--success, #166534);
   font-weight: 500;
   font-size: 13px;
+}
+
+.ind-payment-cancelled {
+  color: var(--ink-3);
+
+  &:not(.ind-payment-reversal) > span { text-decoration: line-through; }
+  small { display: block; }
+}
+
+.ind-modal-actions { display: flex; gap: 8px; }
+
+.ind-payment-fix {
+  display: block;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .ind-payment-grand {

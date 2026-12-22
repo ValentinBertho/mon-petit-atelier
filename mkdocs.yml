@@ -64,6 +64,7 @@ nav:
   - Technique:
       - Spécifications techniques: 03-SPECIFICATIONS-TECHNIQUES.md
       - Exploitation et production: technique/exploitation.md
+      - Encaissements: technique/encaissements.md
       - Guide de débogage: 09-GUIDE-DEBUG.md
       - Atelier de démonstration: 10-ATELIER-DE-DEMONSTRATION.md
       - Audit produit / UX / métier (août 2026): 08-AUDIT-PRODUIT-UX-METIER.md

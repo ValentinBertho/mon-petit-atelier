@@ -28,6 +28,7 @@ import java.util.UUID;
 public class DatabaseResetService {
 
     private final JdbcTemplate jdbcTemplate;
+    private final com.monpetitatelier.service.cash.CashJournalPurge cashJournalPurge;
 
     /**
      * Optionnel : le {@link DataSeeder} est annoté {@code @Profile("!prod")} et n'existe donc pas
@@ -95,6 +96,7 @@ public class DatabaseResetService {
 
         Object[] ids = garageIds.toArray();
         String in = placeholders(garageIds.size());
+        garageIds.forEach(cashJournalPurge::deleteFictitiousJournal);
 
         // ── 1. Tables dépendantes scopées par garage ──────────────────────────
         deleteByGarage("notifications", ids, in);

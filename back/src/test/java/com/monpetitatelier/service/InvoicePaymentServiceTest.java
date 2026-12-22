@@ -51,6 +51,7 @@ class InvoicePaymentServiceTest {
     @Mock private GarageRepository garageRepository;
 
     @Mock private AuditLogService auditLogService;
+    @Mock private com.monpetitatelier.service.cash.CashJournalService cashJournalService;
 
     @InjectMocks private InvoiceService invoiceService;
 

@@ -86,5 +86,8 @@ export interface InvoicePayment {
   amount: number;
   paymentDate: string;
   paymentMethod?: string;
+  /** Motif, sur la ligne qui annule un règlement. */
   note?: string;
+  reversal?: boolean;
+  cancelled?: boolean;
 }

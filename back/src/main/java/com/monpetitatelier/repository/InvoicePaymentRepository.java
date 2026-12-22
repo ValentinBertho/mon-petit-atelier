@@ -27,6 +27,17 @@ public interface InvoicePaymentRepository extends JpaRepository<InvoicePayment, 
     List<InvoicePayment> findCashInByGarageAndDate(@Param("garageId") UUID garageId,
                                                    @Param("date") LocalDate date);
 
+    boolean existsByReversalOfId(UUID paymentId);
+
+    /** Tous les règlements d'un atelier, annulations comprises — journal des encaissements. */
+    @Query("""
+            SELECT p FROM InvoicePayment p
+            JOIN FETCH p.invoice i
+            WHERE i.garage.id = :garageId
+            ORDER BY p.paymentDate ASC, p.createdAt ASC, p.id ASC
+            """)
+    List<InvoicePayment> findAllByGarage(@Param("garageId") UUID garageId);
+
     /** Règlements d'une période, tous types de facture confondus — utilisé par l'export FEC. */
     @Query("""
             SELECT p FROM InvoicePayment p

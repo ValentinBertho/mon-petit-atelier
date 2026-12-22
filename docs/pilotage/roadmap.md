@@ -24,12 +24,14 @@
 - [x] Audit produit du 22/12, chantier 3 : accueil au comptoir en quatre champs, client connu reconnu, rendez-vous sans heures passées ni fiche en double (v0.104.0)
 - [x] Audit produit du 22/12, chantier 2 (seconde partie) : une seule liste de prix, prix du rendez-vous repris au devis, à l'OR et à la facture (v0.105.0)
 - [x] Audit produit du 22/12, chantier 5 : import du fichier clients et véhicules, démarrage en trois champs, essai proposé après l'inscription (v0.106.0)
+- [x] Audit produit du 22/12, chantier 4 (première partie) : encaissements infalsifiables, correction d'un règlement, archive annuelle (v0.107.0)
 
 ## Avant d'ouvrir la bêta au plus grand nombre
 
 - [ ] Régénérer la paire VAPID (clé publique aussi en dur dans `push-notification.service.ts`)
 - [ ] Associer la 2FA des deux comptes admin dès le déploiement
 - [ ] Mentions légales : forme juridique, SIRET, adresse de l'éditeur (attend l'immatriculation)
+- [ ] Attestation d'encaissement à signer et remettre à chaque atelier (attend l'immatriculation, voir [Encaissements](../technique/encaissements.md))
 - [ ] Support sur une adresse dédiée plutôt que la messagerie personnelle (messagerie admin livrée : reste le MX `reponses.` et le webhook Resend, voir Exploitation)
 - [ ] Sonde de disponibilité à la minute (BetterStack sur `/api/actuator/health`) et alertes
 - [ ] Vérifier `ADMIN_NOTIFICATION_EMAIL` dans Railway
@@ -40,7 +42,7 @@
 
 | Sujet | Où en est-on |
 |---|---|
-| Audit produit du 22/12, photos de l'inspection plein écran et chantier 4 (être en règle) | Proposés, voir [Audits](audits.md) |
+| Audit produit du 22/12, photos de l'inspection plein écran | Proposées, voir [Audits](audits.md) |
 | Prix après la bêta | Proposé : Solo 19 / Atelier 39 / Atelier+ 59 € HT, offre Fondateurs. **Non tranché** |
 | Page de prix et paiement d'abonnement | Dépend du prix |
 | Recherche par plaque (SIV) | Reportée : pas de source gratuite |

@@ -144,11 +144,15 @@ public class DashboardService {
             String method = p.getPaymentMethod() != null ? p.getPaymentMethod().name() : "AUTRE";
             BigDecimal amount = p.getAmount() != null ? p.getAmount() : BigDecimal.ZERO;
             amountByMethod.merge(method, amount, BigDecimal::add);
-            countByMethod.merge(method, 1, Integer::sum);
+            // Un règlement annulé le jour même ne compte plus ; une annulation d'un autre jour ne
+            // fait que réduire la somme.
+            int count = p.getReversalOf() == null ? 1 : p.getReversalOf().getPaymentDate().equals(date) ? -1 : 0;
+            countByMethod.merge(method, count, Integer::sum);
             total = total.add(amount);
         }
 
         List<com.monpetitatelier.dto.response.CashClosingResponse.Line> lines = amountByMethod.entrySet().stream()
+                .filter(e -> e.getValue().signum() != 0 || countByMethod.get(e.getKey()) != 0)
                 .map(e -> com.monpetitatelier.dto.response.CashClosingResponse.Line.builder()
                         .method(e.getKey())
                         .label(PAYMENT_LABELS.getOrDefault(e.getKey(), e.getKey()))
@@ -161,7 +165,7 @@ public class DashboardService {
         return com.monpetitatelier.dto.response.CashClosingResponse.builder()
                 .date(date)
                 .total(total)
-                .count(payments.size())
+                .count(countByMethod.values().stream().mapToInt(Integer::intValue).sum())
                 .byMethod(lines)
                 .build();
     }

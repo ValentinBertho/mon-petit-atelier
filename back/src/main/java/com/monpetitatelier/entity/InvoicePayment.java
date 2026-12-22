@@ -39,6 +39,15 @@ public class InvoicePayment extends BaseEntity {
     @Column(name = "payment_method", length = 20)
     private PaymentMethod paymentMethod;
 
+    /** Motif de l'annulation, pour un règlement inverse. */
     @Column(name = "note", length = 255)
     private String note;
+
+    /**
+     * Règlement annulé par celui-ci, dont le montant est l'opposé. Un règlement ne se modifie et ne
+     * s'efface jamais : la base elle-même le refuse (migration 088).
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reversal_of_id")
+    private InvoicePayment reversalOf;
 }

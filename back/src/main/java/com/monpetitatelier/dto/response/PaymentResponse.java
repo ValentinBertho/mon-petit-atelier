@@ -17,4 +17,8 @@ public class PaymentResponse {
     private LocalDate paymentDate;
     private String paymentMethod;
     private String note;
+    /** Vrai pour la ligne qui annule un règlement ; {@code note} porte alors le motif. */
+    private boolean reversal;
+    /** Vrai pour un règlement annulé. */
+    private boolean cancelled;
 }

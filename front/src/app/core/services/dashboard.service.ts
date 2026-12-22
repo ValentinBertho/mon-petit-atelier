@@ -52,7 +52,7 @@ export interface AttentionItem {
   severity: 'HIGH' | 'MEDIUM';
   title: string;
   detail: string;
-  targetType: 'REPAIR_ORDER' | 'QUOTE' | 'INVOICE' | 'APPOINTMENT' | 'SETTINGS';
+  targetType: 'REPAIR_ORDER' | 'QUOTE' | 'INVOICE' | 'APPOINTMENT' | 'SETTINGS' | 'CASH_ARCHIVE';
   targetId: string;
   since: string | null;
   clientPhone?: string | null;
