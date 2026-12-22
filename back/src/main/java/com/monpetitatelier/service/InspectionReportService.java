@@ -135,13 +135,13 @@ public class InspectionReportService {
         RepairOrder ro = report.getRepairOrder();
 
         List<InspectionReportItem> itemsForQuote = report.getItems().stream()
-                .filter(item -> item.isIncludeInQuote() ||
-                        item.getStatus() == InspectionItemStatus.ORANGE ||
-                        item.getStatus() == InspectionItemStatus.RED)
+                .filter(item -> item.isIncludeInQuote()
+                        && (item.getStatus() == InspectionItemStatus.ORANGE
+                        || item.getStatus() == InspectionItemStatus.RED))
                 .collect(Collectors.toList());
 
         if (itemsForQuote.isEmpty()) {
-            throw new BadRequestException("Aucun point orange ou rouge à convertir en devis");
+            throw new BadRequestException("Aucun point à mettre au devis : cochez « Inclure dans le devis » sur un point orange ou rouge");
         }
 
         Quote quote = Quote.builder()

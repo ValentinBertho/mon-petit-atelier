@@ -455,7 +455,7 @@
   // Espace réservé pour éviter que le dernier contenu passe sous la barre
   .sticky-spacer {
     display: block;
-    height: 88px; // hauteur approximative de la sticky-bar
+    height: 144px; // hauteur approximative de la sticky-bar, sur deux rangées
   }
 
   .sticky-actions {
@@ -466,7 +466,8 @@
     z-index: 90;
 
     flex-direction: row;
-    flex-wrap: nowrap;
+    // Cinq boutons : sur une seule rangée, « Devis en un clic » sortait de l'écran.
+    flex-wrap: wrap;
     gap: 8px;
     padding: 10px 16px;
     margin-top: 0;

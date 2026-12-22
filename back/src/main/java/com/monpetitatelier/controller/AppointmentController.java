@@ -354,8 +354,8 @@ public class AppointmentController {
         // Look up linked repair order
         Optional<RepairOrder> linkedRepairOrder = repairOrderRepository.findForAppointment(appointment.getId());
         Optional<Quote> linkedQuote = quoteRepository.findFirstByAppointmentIdOrderByCreatedAtDesc(appointment.getId());
-        Optional<Invoice> linkedInvoice = linkedRepairOrder.flatMap(ro -> invoiceRepository.findByRepairOrderId(ro.getId()))
-                .or(() -> linkedQuote.flatMap(q -> invoiceRepository.findByQuoteId(q.getId())))
+        Optional<Invoice> linkedInvoice = linkedRepairOrder.flatMap(ro -> invoiceRepository.findForRepairOrder(ro.getId()))
+                .or(() -> linkedQuote.flatMap(q -> invoiceRepository.findForQuote(q.getId())))
                 .filter(invoice -> invoice.getStatus() != InvoiceStatus.CANCELLED)
                 .or(() -> invoiceRepository.findFirstByAppointmentIdAndStatusNotOrderByCreatedAtDesc(
                         appointment.getId(), InvoiceStatus.CANCELLED));

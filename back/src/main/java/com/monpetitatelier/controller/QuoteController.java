@@ -362,7 +362,7 @@ public class QuoteController {
                 : Collections.emptyList();
 
         // Look up linked invoice
-        Optional<Invoice> linkedInvoice = invoiceRepository.findByQuoteId(quote.getId());
+        Optional<Invoice> linkedInvoice = invoiceRepository.findForQuote(quote.getId());
 
         Optional<Quote> revisedBy = quote.getStatus() == QuoteStatus.CANCELLED
                 ? quoteService.findRevision(quote.getId()) : Optional.empty();

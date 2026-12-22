@@ -48,9 +48,24 @@ public interface InvoiceRepository extends JpaRepository<Invoice, UUID> {
 
     List<Invoice> findByClientIdAndGarageIdOrderByIssueDateDesc(UUID clientId, UUID garageId);
 
-    Optional<Invoice> findByRepairOrderId(UUID repairOrderId);
+    Optional<Invoice> findFirstByRepairOrderIdAndStatusNotOrderByCreatedAtDesc(UUID repairOrderId, InvoiceStatus status);
 
-    Optional<Invoice> findByQuoteId(UUID quoteId);
+    Optional<Invoice> findFirstByRepairOrderIdOrderByCreatedAtDesc(UUID repairOrderId);
+
+    Optional<Invoice> findFirstByQuoteIdAndStatusNotOrderByCreatedAtDesc(UUID quoteId, InvoiceStatus status);
+
+    Optional<Invoice> findFirstByQuoteIdOrderByCreatedAtDesc(UUID quoteId);
+
+    /** Une facture annulée peut avoir été refaite : la plus récente non annulée. */
+    default Optional<Invoice> findForRepairOrder(UUID repairOrderId) {
+        return findFirstByRepairOrderIdAndStatusNotOrderByCreatedAtDesc(repairOrderId, InvoiceStatus.CANCELLED)
+                .or(() -> findFirstByRepairOrderIdOrderByCreatedAtDesc(repairOrderId));
+    }
+
+    default Optional<Invoice> findForQuote(UUID quoteId) {
+        return findFirstByQuoteIdAndStatusNotOrderByCreatedAtDesc(quoteId, InvoiceStatus.CANCELLED)
+                .or(() -> findFirstByQuoteIdOrderByCreatedAtDesc(quoteId));
+    }
 
     Optional<Invoice> findFirstByAppointmentIdAndStatusNotOrderByCreatedAtDesc(UUID appointmentId, InvoiceStatus status);
 

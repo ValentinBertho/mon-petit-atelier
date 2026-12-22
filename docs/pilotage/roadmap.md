@@ -26,6 +26,7 @@
 - [x] Audit produit du 22/12, chantier 5 : import du fichier clients et véhicules, démarrage en trois champs, essai proposé après l'inscription (v0.106.0)
 - [x] Audit produit du 22/12, chantier 4 (première partie) : encaissements infalsifiables, correction d'un règlement, archive annuelle (v0.107.0)
 - [x] Audit produit du 22/12, reste du chantier 2 : photos pendant l'inspection plein écran, saisie interrompue gardée (v0.108.0)
+- [x] Devis d'inspection : un point décoché n'est plus repris dans le devis (v0.108.1)
 
 ## Avant d'ouvrir la bêta au plus grand nombre
 

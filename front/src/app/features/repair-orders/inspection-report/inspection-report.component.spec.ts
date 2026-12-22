@@ -170,6 +170,24 @@ describe('InspectionReportComponent', () => {
     expect(component.items[0].includeInQuote).toBeFalse();
   });
 
+  it('garde un point écarté du devis quand il passe d\'orange à rouge', () => {
+    const component = open();
+    component.setStatus(component.items[0], 'ORANGE');
+    expect(component.items[0].includeInQuote).toBeTrue();
+    component.items[0].includeInQuote = false;
+    component.setStatus(component.items[0], 'RED');
+    expect(component.items[0].includeInQuote).toBeFalse();
+  });
+
+  it('ne crée pas de devis quand tous les points sont écartés', () => {
+    const component = open();
+    component.setStatus(component.items[0], 'RED');
+    component.items[0].includeInQuote = false;
+    component.generateQuote();
+    expect(service.saveReport).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith('Cochez « Inclure dans le devis » sur au moins un point.');
+  });
+
   it('ne garde rien sur l\'appareil d\'un admin en « voir en tant que »', () => {
     impersonating = true;
     open().items[0].status = 'RED';
