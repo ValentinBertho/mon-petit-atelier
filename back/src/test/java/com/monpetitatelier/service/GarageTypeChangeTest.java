@@ -60,4 +60,13 @@ class GarageTypeChangeTest {
         service.updateGarage(id, Garage.builder().name("Cycles Durand & fils").build());
         assertThat(garage.getGarageType()).isEqualTo(GarageType.CYCLE);
     }
+
+    @Test
+    @DisplayName("SIRET laissé vide : enregistré comme absent, sinon le deuxième atelier dans ce cas est refusé")
+    void blankSiretIsStoredAsAbsent() {
+        service.updateGarage(id, Garage.builder().siret(" ").build());
+        assertThat(garage.getSiret()).isNull();
+        service.updateGarage(id, Garage.builder().siret(" 12345678900012 ").build());
+        assertThat(garage.getSiret()).isEqualTo("12345678900012");
+    }
 }

@@ -29,16 +29,27 @@ Un atelier moto suit la version auto.
 2. La demande est vérifiée par l'équipe Mon Petit Atelier. Une fois validée, vous recevez un e-mail pour **choisir votre mot de passe**
 3. Connectez-vous sur [www.monpetitatelier.app/login](https://www.monpetitatelier.app/login)
 
-## ✅ Étape 2 : L'assistant de démarrage (10 minutes)
+## ✅ Étape 2 : L'assistant de démarrage (2 minutes)
 
-À la première connexion, un assistant en quatre étapes s'ouvre :
+À la première connexion, trois champs suffisent :
 
-1. **Infos atelier** : nom, **type d'atelier** (garage, moto, vélo, auto et vélo), **SIRET** (obligatoire), forme juridique, téléphone, e-mail, adresse
-2. **Prestations** : cochez vos prestations courantes, avec durée et prix indicatif. Un atelier vélo se voit proposer des prestations vélo (révision, crevaison, freins, chaîne…)
-3. **Horaires** : jours d'ouverture, une ou deux plages par jour
-4. **Lien public** : votre adresse de réservation et son QR code
+1. **Nom de l'atelier**
+2. **Type d'atelier** : garage, moto, vélo, auto et vélo
+3. **SIRET** : facultatif à cette étape, mais aucune facture ne peut être émise sans lui
 
-Sans SIRET, aucune facture ne peut être émise ; sans horaires, votre page de réservation n'affiche aucun créneau.
+Le reste est préparé pour vous et affiché avant de valider : prestations courantes avec leur prix, taux horaire, horaires du lundi au vendredi avec la pause de midi. Vos clients voient ces prix en réservant : corrigez-les dans **Paramètres → Tarifs**. **Régler les détails d'abord** ouvre les mêmes réglages écran par écran.
+
+Vous obtenez ensuite votre lien de réservation.
+
+### Reprendre vos clients
+
+**Clients → Importer** (proposé aussi à la fin de l'assistant) :
+
+1. Choisissez votre fichier Excel (.xlsx) ou CSV. Dans un ancien logiciel, cherchez « Exporter » dans la liste des clients
+2. Relisez : nombre de fiches, premiers clients, contenu de chaque colonne, lignes à vérifier
+3. Cliquez **Importer**
+
+Aucun message ne part au moment de l'import et les clients déjà connus ne changent pas. Une erreur ? **Annuler cet import** retire les fiches ajoutées, sauf celles déjà utilisées.
 
 ## ✅ Étape 3 : Compléter les Paramètres (10 minutes)
 

@@ -219,3 +219,5 @@ databaseChangeLog:
       file: db/changelog/changes/085-appointment-billing.yaml
   - include:
       file: db/changelog/changes/086-single-price-list.yaml
+  - include:
+      file: db/changelog/changes/087-client-imports.yaml

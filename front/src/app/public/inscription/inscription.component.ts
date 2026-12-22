@@ -1,8 +1,10 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { rememberedCampaign, rememberedTrial } from '../../core/signup-source';
+import { AuthService } from '../../core/services/auth.service';
+import { ToastService } from '../../shared/components/toast/toast.service';
 import { WorkshopRequestPayload, WorkshopRequestService } from '../../core/services/workshop-request.service';
 
 @Component({
@@ -12,7 +14,10 @@ import { WorkshopRequestPayload, WorkshopRequestService } from '../../core/servi
   templateUrl: './inscription.component.html',
   styleUrl: './inscription.component.scss'
 })
-export class InscriptionComponent {
+export class InscriptionComponent implements OnInit {
+  private authService = inject(AuthService);
+  private toast = inject(ToastService);
+  private router = inject(Router);
   private workshopRequestService = inject(WorkshopRequestService);
 
   private readonly openedAt = Date.now();
@@ -46,6 +51,28 @@ export class InscriptionComponent {
   loading = false;
   success = false;
   error = '';
+  demoAvailable = false;
+  demoLoading = false;
+
+  ngOnInit(): void {
+    this.authService.isDemoAvailable().subscribe({
+      next: available => this.demoAvailable = available,
+      error: () => this.demoAvailable = false
+    });
+  }
+
+  /** La demande est relue à la main : l'atelier d'essai permet de découvrir l'outil sans attendre. */
+  startDemo(): void {
+    if (this.demoLoading) return;
+    this.demoLoading = true;
+    this.authService.startDemo(this.form.garageType === 'CYCLE').subscribe({
+      next: () => this.router.navigate(['/dashboard']),
+      error: err => {
+        this.demoLoading = false;
+        this.toast.error(err?.error?.message || 'Impossible d\'ouvrir l\'atelier d\'essai. Réessayez dans un instant.');
+      }
+    });
+  }
 
   submit(): void {
     if (!this.form.workshopName || !this.form.contactFirstName || !this.form.contactLastName || !this.form.email) {

@@ -42,8 +42,14 @@
             Notre équipe l'examinera et vous enverra un email à <strong>{{ form.email }}</strong>
             sous 24 à 48 heures ouvrées avec vos accès.
           </p>
+          @if (demoAvailable) {
+            <p>Sans attendre, essayez l'outil dans un atelier d'exemple déjà rempli. Rien n'y est envoyé à de vrais clients.</p>
+            <button type="button" class="btn btn-primary" [disabled]="demoLoading" (click)="startDemo()">
+              {{ demoLoading ? 'Préparation de l\'atelier…' : 'Essayer tout de suite' }}
+            </button>
+          }
           <p class="success-card__sub">
-            En attendant, n'hésitez pas à nous écrire à
+            Une question ? N'hésitez pas à nous écrire à
             <a href="mailto:valentin.bertho@gmail.com">valentin.bertho&#64;gmail.com</a>
           </p>
           <a routerLink="/" class="btn btn-secondary">Retour à l'accueil</a>

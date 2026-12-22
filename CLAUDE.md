@@ -186,10 +186,10 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (décembre 2026 — v0.105.0 / frontend 1.105.0)
+### État actuel (décembre 2026 — v0.106.0 / frontend 1.106.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- Migrations Liquibase appliquées (001 → 086, le 047 est volontairement absent)
+- Migrations Liquibase appliquées (001 → 087, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 - **Préparation bêta ouverte** : vagues 0 et 1 livrées, plus les correctifs bloquants issus de
   l'audit produit (`docs/08-AUDIT-PRODUIT-UX-METIER.md`). Reste à traiter avant ouverture :
@@ -198,6 +198,34 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Arriver avec ses clients (v0.106.0 / frontend 1.106.0)** :
+  - CONTEXTE : chantier 5 de l'audit du 22/12, choisi par Anne le 22/12. Un atelier devait ressaisir
+    ses clients un par un, et l'assistant demandait quatre écrans avant de commencer
+  - IMPORT (`features/clients/client-import/`, `/clients/import`, gérant) : fichier .xlsx ou CSV
+    (5 Mo, 5 000 lignes), relu avant d'enregistrer : comptes, premiers clients, contenu de chaque
+    colonne modifiable, lignes à vérifier. Rien n'est écrit avant le dernier bouton, tout ou rien
+  - API : `/garages/{id}/client-imports` (GET, POST, `/preview`, `/{id}/cancel`), `OWNER_OF_GARAGE`.
+    `service/clientimport/` : `ImportTable` (feuille, ligne de titres, colonnes), `RowReader` (une
+    ligne → client et véhicule), `ImportPlan` (doublons), `util/SpreadsheetReader` (zip + StAX, sans
+    dépendance, taille décompressée bornée, .xls refusé). Le même plan sert à la relecture et à l'import
+  - RÈGLES : un client connu n'est jamais modifié, seul son nouveau véhicule est ajouté. Aucun e-mail,
+    aucun compte d'espace client ouvert. Les rappels de contrôle technique à venir sont annoncés.
+    « Contrôle technique » seul n'est pas reconnu (dernier ou prochain ?). Annuler retire les fiches
+    jamais utilisées. Le fichier n'est pas conservé
+  - MODÈLE : migration 087, `client_imports`, `clients.import_id`, `vehicles.import_id`
+  - DÉMARRAGE : nom, type, SIRET (facultatif, réclamé ensuite par « À traiter »), et le reste est
+    préparé et affiché. Les anciens écrans restent sous « Régler les détails d'abord ». Réessayer ou
+    recharger ne crée rien en double, des horaires déjà saisis sont gardés
+  - ESSAI : proposé sur l'écran « Demande envoyée » si `DEMO_SANDBOX_ENABLED` (coupé par défaut)
+  - FIX : **l'assistant décalait les jours d'ouverture d'un jour** (lundi enregistré mardi) : il envoyait
+    un nombre, lu par l'API comme un rang à partir de lundi = 0. Toujours envoyer le nom du jour. Les
+    ateliers déjà ouverts ne sont pas corrigés (un mardi-samedi peut être voulu) : horaires à vérifier
+  - FIX : un SIRET laissé vide était enregistré `''` sous une contrainte unique : le second atelier dans
+    ce cas ne pouvait plus enregistrer sa fiche (409). Vide = `null`
+  - TESTS : `ClientImportTest` (10, H2), `GarageTypeChangeTest` (+1), gardes du gérant (+4),
+    `client-import.model.spec.ts` (3), `client-import.component.spec.ts` (3),
+    `onboarding-wizard.component.spec.ts` (4). Aucune dépendance ajoutée
 
 - **Une seule liste de prix (v0.105.0 / frontend 1.105.0)** :
   - CONTEXTE : reste du chantier 2 de l'audit du 22/12, choisi par Anne le 22/12. Prestations des

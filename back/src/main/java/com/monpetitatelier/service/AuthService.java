@@ -238,6 +238,12 @@ public class AuthService {
         if (client.getUser() != null) {
             return client.getUser();
         }
+        // Fiche importée d'un fichier, ou e-mail ajouté après coup : la personne a peut-être déjà un
+        // compte, ouvert par un autre atelier.
+        java.util.Optional<User> existing = userRepository.findByEmail(client.getEmail());
+        if (existing.isPresent()) {
+            return existing.get();
+        }
         User user = User.builder()
                 .email(client.getEmail())
                 .password(passwordEncoder.encode(UUID.randomUUID().toString()))

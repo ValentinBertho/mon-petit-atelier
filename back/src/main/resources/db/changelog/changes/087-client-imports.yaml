@@ -1,0 +1,62 @@
+databaseChangeLog:
+  - changeSet:
+      id: 087-client-imports
+      author: monpetitatelier
+      comment: >
+        Import d'un fichier de clients et véhicules. Chaque fiche créée garde le numéro de son import,
+        ce qui permet de l'annuler ; le fichier lui-même n'est pas conservé.
+      changes:
+        - createTable:
+            tableName: client_imports
+            columns:
+              - column: { name: id, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { primaryKey: true, nullable: false } }
+              - column: { name: garage_id, type: uuid, constraints: { nullable: false } }
+              - column: { name: clients_created, type: int, constraints: { nullable: false } }
+              - column: { name: vehicles_created, type: int, constraints: { nullable: false } }
+              - column: { name: cancelled_at, type: timestamp }
+              - column: { name: created_at, type: timestamp, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: updated_at, type: timestamp }
+        - addForeignKeyConstraint:
+            constraintName: fk_client_imports_garage
+            baseTableName: client_imports
+            baseColumnNames: garage_id
+            referencedTableName: garages
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - createIndex:
+            indexName: idx_client_imports_garage
+            tableName: client_imports
+            columns:
+              - column: { name: garage_id }
+        - addColumn:
+            tableName: clients
+            columns:
+              - column: { name: import_id, type: uuid }
+        - addForeignKeyConstraint:
+            constraintName: fk_clients_import
+            baseTableName: clients
+            baseColumnNames: import_id
+            referencedTableName: client_imports
+            referencedColumnNames: id
+            onDelete: SET NULL
+        - createIndex:
+            indexName: idx_clients_import
+            tableName: clients
+            columns:
+              - column: { name: import_id }
+        - addColumn:
+            tableName: vehicles
+            columns:
+              - column: { name: import_id, type: uuid }
+        - addForeignKeyConstraint:
+            constraintName: fk_vehicles_import
+            baseTableName: vehicles
+            baseColumnNames: import_id
+            referencedTableName: client_imports
+            referencedColumnNames: id
+            onDelete: SET NULL
+        - createIndex:
+            indexName: idx_vehicles_import
+            tableName: vehicles
+            columns:
+              - column: { name: import_id }

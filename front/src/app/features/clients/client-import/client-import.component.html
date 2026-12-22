@@ -1,0 +1,164 @@
+<div class="ci-page">
+  <div class="ci-header">
+    <a routerLink="/clients" class="ci-back" aria-label="Retour aux clients">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </a>
+    <h1>Importer mes clients</h1>
+  </div>
+
+  @if (error) {
+    <p class="ci-error" role="alert">{{ error }}</p>
+  }
+
+  <!-- Import terminé -->
+  @if (done; as result) {
+    <section class="ci-card ci-done">
+      <h2>{{ count(result.clientsCreated, result.vehiclesCreated) }} : c'est fait</h2>
+      <p>Aucun message n'est parti à vos clients.</p>
+      <div class="ci-actions">
+        <button type="button" class="btn btn-ghost" [disabled]="cancelling" (click)="cancel(result)">Annuler cet import</button>
+        <a routerLink="/clients" class="btn btn-primary">Voir mes clients</a>
+      </div>
+    </section>
+  }
+
+  <!-- Choix du fichier -->
+  @if (!preview && !done) {
+    <section class="ci-card">
+      <label class="ci-drop" [class.ci-drop--over]="dragging" [class.ci-drop--busy]="reading"
+             (dragover)="$event.preventDefault(); dragging = true" (dragleave)="dragging = false" (drop)="onDrop($event)">
+        <input type="file" class="ci-file" accept=".xlsx,.csv,.txt" [disabled]="reading" (change)="onFileInput($event)" />
+        <span class="btn btn-primary">{{ reading ? 'Lecture du fichier…' : 'Choisir mon fichier' }}</span>
+        <span class="ci-drop__hint">Excel (.xlsx) ou CSV, 5 000 lignes au plus</span>
+      </label>
+      <ul class="ci-points">
+        <li>Une ligne par {{ bike ? 'vélo' : 'véhicule' }} ou par client, avec des titres de colonnes si possible.</li>
+        <li>Dans votre ancien logiciel, cherchez « Exporter » dans la liste des clients.</li>
+        <li>Vous relisez tout avant d'enregistrer. Aucun message ne part à vos clients.</li>
+      </ul>
+      <button type="button" class="ci-link" (click)="downloadTemplate()">Pas de fichier ? Télécharger un modèle à remplir</button>
+    </section>
+
+    @if (history.length) {
+      <section class="ci-card">
+        <h2>Imports précédents</h2>
+        <ul class="ci-history">
+          @for (item of history; track item.id) {
+            <li>
+              <span>
+                <strong>{{ item.createdAt | date:'d MMMM y' }}</strong>
+                {{ count(item.clientsCreated, item.vehiclesCreated) }}
+              </span>
+              @if (item.cancelledAt) {
+                <span class="ci-muted">Annulé</span>
+              } @else {
+                <button type="button" class="btn btn-sm btn-ghost" [disabled]="cancelling" (click)="cancel(item)">Annuler</button>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  }
+
+  <!-- Relecture -->
+  @if (preview; as p) {
+    <section class="ci-card" [class.ci-busy]="reading">
+      <p class="ci-filename">
+        {{ file?.name }}{{ p.sheetName ? ', feuille « ' + p.sheetName + ' »' : '' }}
+        <button type="button" class="ci-link" [disabled]="importing" (click)="reset()">Changer de fichier</button>
+      </p>
+      @if (!p.ready) {
+        <h2>Où est le nom du client ?</h2>
+        <p>Choisissez « Nom », « Nom et prénom » ou « Société » pour la bonne colonne ci-dessous.</p>
+      } @else if (nothingToImport) {
+        <h2>Rien à ajouter</h2>
+        <p>{{ p.knownClients ? 'Ces clients sont déjà dans votre atelier.' : 'Aucune ligne n\'a pu être reprise. Vérifiez les colonnes ci-dessous.' }}</p>
+      } @else {
+        <h2>{{ count(p.newClients, p.newVehicles) }} à ajouter</h2>
+        <ul class="ci-points">
+          @if (p.knownClients) {
+            <li>{{ p.knownClients | number:'1.0-0':'fr' }} client{{ p.knownClients > 1 ? 's' : '' }} déjà dans votre atelier : {{ p.knownClients > 1 ? 'leurs fiches ne changent' : 'sa fiche ne change' }} pas.</li>
+          }
+          @if (p.skippedRows) {
+            <li>{{ p.skippedRows | number:'1.0-0':'fr' }} ligne{{ p.skippedRows > 1 ? 's' : '' }} non reprise{{ p.skippedRows > 1 ? 's' : '' }}, détail plus bas.</li>
+          }
+          <li>Aucun message ne part au moment de l'import.</li>
+          @if (p.motReminders) {
+            <li>
+              Dans les prochains jours, {{ p.motReminders }} rappel{{ p.motReminders > 1 ? 's' : '' }} de contrôle technique
+              partir{{ p.motReminders > 1 ? 'ont' : 'a' }} par e-mail.
+              <a routerLink="/settings/automations">Régler les rappels</a>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    @if (p.examples.length) {
+      <section class="ci-card" [class.ci-busy]="reading">
+        <h2>Vos premiers clients, tels qu'ils seront créés</h2>
+        <ul class="ci-examples">
+          @for (example of p.examples; track $index) {
+            <li>
+              <strong>{{ example.name }}</strong>
+              <span>{{ example.phone || 'Pas de téléphone' }}{{ example.email ? ' · ' + example.email : '' }}</span>
+              @if (example.address) { <span>{{ example.address }}</span> }
+              @for (vehicle of example.vehicles; track $index) { <span>{{ vehicle }}</span> }
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    <section class="ci-card" [class.ci-busy]="reading">
+      <h2>Ce que contient chaque colonne</h2>
+      <ul class="ci-columns">
+        @for (column of p.columns; track trackColumn($index, column)) {
+          <li>
+            <span class="ci-column">
+              <strong>{{ column.title }}</strong>
+              <span class="ci-muted">{{ column.example ? 'Ex. ' + column.example : 'Vide' }}</span>
+            </span>
+            <select class="form-control" [class.ci-ignored]="!column.field" [attr.aria-label]="'Contenu de la colonne ' + column.title"
+                    [(ngModel)]="column.field" (ngModelChange)="onColumnChange()" [disabled]="importing">
+              <option [ngValue]="null">Ne pas reprendre</option>
+              @for (group of fieldGroups; track group.label) {
+                <optgroup [label]="group.label">
+                  @for (field of group.fields; track field.value) {
+                    <option [ngValue]="field.value">{{ field.label }}</option>
+                  }
+                </optgroup>
+              }
+            </select>
+          </li>
+        }
+      </ul>
+    </section>
+
+    @if (p.notices.length) {
+      <section class="ci-card" [class.ci-busy]="reading">
+        <h2>À vérifier dans votre fichier</h2>
+        <ul class="ci-notices">
+          @for (notice of visibleNotices; track $index) {
+            <li [class.ci-skipped]="notice.skipped">
+              <span class="ci-line">Ligne {{ notice.line }}</span>
+              <span>{{ notice.name ? notice.name + ' : ' : '' }}{{ notice.message }}</span>
+            </li>
+          }
+        </ul>
+        @if (!showAllNotices && p.notices.length > 5) {
+          <button type="button" class="ci-link" (click)="showAllNotices = true">Voir les {{ p.skippedRows + p.warnings }} points</button>
+        } @else if (showAllNotices && p.skippedRows + p.warnings > p.notices.length) {
+          <p class="ci-muted">Seuls les {{ p.notices.length }} premiers points sont affichés.</p>
+        }
+      </section>
+    }
+
+    <div class="ci-footer">
+      <button type="button" class="btn btn-primary" [disabled]="!canImport" (click)="run()">
+        {{ importing ? 'Import en cours…' : reading ? 'Relecture…' : 'Importer ' + count(p.newClients, p.newVehicles).toLowerCase() }}
+      </button>
+    </div>
+  }
+</div>

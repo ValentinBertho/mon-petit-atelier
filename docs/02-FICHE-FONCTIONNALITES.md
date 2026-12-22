@@ -57,6 +57,7 @@
 ## 2. Clients
 
 - Fiche : coordonnées, adresse, notes internes, consentements, désinscription des e-mails
+- **Import** (gérant) : fichier Excel (.xlsx) ou CSV, 5 Mo et 5 000 lignes au plus. Colonnes reconnues d'après leur titre et modifiables, relecture avant d'enregistrer, clients connus jamais modifiés, aucun message envoyé, import annulable (les fiches déjà utilisées sont gardées)
 - **Client professionnel** : raison sociale, SIREN (9 chiffres), n° de TVA intracommunautaire
 - Onglets : véhicules, OR, devis, factures (factures masquées au mécanicien)
 - Actions rapides : nouveau RDV, nouvel OR, pré-remplis
@@ -212,7 +213,7 @@ Dans l'application et en notification push : nouveau RDV, annulation par le clie
 | RGPD | Registre des traitements (PDF) |
 | Journal d'activité | Voir § 7 |
 
-À la première connexion, un **assistant de démarrage** guide le gérant : infos atelier (SIRET), prestations, horaires, lien public.
+À la première connexion, un **assistant de démarrage** demande trois champs (nom, type d'atelier, SIRET facultatif) et prépare le reste : prestations courantes, taux horaire, horaires du lundi au vendredi. « Régler les détails d'abord » ouvre les écrans un par un.
 
 ---
 

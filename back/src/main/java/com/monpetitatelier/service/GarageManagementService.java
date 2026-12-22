@@ -67,7 +67,8 @@ public class GarageManagementService {
             garage.setName(updates.getName());
         }
         if (updates.getSiret() != null) {
-            garage.setSiret(updates.getSiret());
+            // Le SIRET est unique : deux ateliers qui le laissent vide ne doivent pas se gêner.
+            garage.setSiret(updates.getSiret().isBlank() ? null : updates.getSiret().strip());
         }
         if (updates.getAddressLine1() != null) {
             garage.setAddressLine1(updates.getAddressLine1());

@@ -9,7 +9,7 @@ interrompu, adopterait-il l'outil sans formation ? Verdict : le chemin du rendez
 payée est bien pensé, mais pas sans aide aujourd'hui. Cinq chantiers : 1 réparer la confiance
 (validé, v0.102.0), 2 ne plus perdre ni retaper un travail, 3 refaire le comptoir et le
 rendez-vous, 4 être en règle, 5 arriver avec ses clients. Du chantier 2,
-la facturation des rendez-vous et les devis signés sont faits (v0.103.0). La liste de prix unique aussi (v0.105.0). Le chantier 3 est fait (v0.104.0). **Le reste n'est pas arbitré.**
+la facturation des rendez-vous et les devis signés sont faits (v0.103.0). La liste de prix unique aussi (v0.105.0). Le chantier 3 est fait (v0.104.0), le chantier 5 aussi (v0.106.0). **Le reste n'est pas arbitré.**
 
 ## Audit pré-production · 10/11/2026 (v0.65.0)
 

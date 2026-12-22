@@ -20,6 +20,9 @@
         </svg>
         {{ showArchived ? 'Masquer archives' : 'Archives' }}
       </button>
+      @if (canImport) {
+        <a routerLink="/clients/import" class="btn btn-sm btn-ghost">Importer</a>
+      }
       <a routerLink="/clients/new" class="btn btn-sm btn-primary hide-mobile">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
@@ -214,8 +217,14 @@
               <div class="empty-icon"><span>👥</span></div>
               @if (!isSearchMode && activeFilter === 'all') {
                 <h3>Aucun client enregistré</h3>
-                <p>Commencez par ajouter votre premier client.</p>
-                <a routerLink="/clients/new" class="btn btn-primary">Nouveau client</a>
+                @if (canImport) {
+                  <p>Reprenez votre fichier Excel, ou ajoutez un client à la main.</p>
+                  <a routerLink="/clients/import" class="btn btn-primary">Importer mes clients</a>
+                  <a routerLink="/clients/new" class="btn btn-ghost">Nouveau client</a>
+                } @else {
+                  <p>Commencez par ajouter votre premier client.</p>
+                  <a routerLink="/clients/new" class="btn btn-primary">Nouveau client</a>
+                }
               } @else if (isSearchMode) {
                 <h3>Aucun résultat</h3>
                 <p>Aucun client ne correspond à "{{ searchQuery }}".</p>

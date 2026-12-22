@@ -50,6 +50,8 @@ const ACTION_LABELS: Record<string, string> = {
   'CLIENT:UPDATED': 'Fiche client modifiée',
   'CLIENT:ARCHIVED': 'Client archivé',
   'CLIENT:RESTORED': 'Client désarchivé',
+  'CLIENT:IMPORTED': 'Fichier de clients importé',
+  'CLIENT:IMPORT_CANCELLED': 'Import de clients annulé',
   'VEHICLE:CREATED': 'Véhicule créé',
   'VEHICLE:UPDATED': 'Véhicule modifié',
   'VEHICLE:ARCHIVED': 'Véhicule archivé',
