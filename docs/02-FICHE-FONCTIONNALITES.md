@@ -117,7 +117,7 @@
 *Réservée au gérant.*
 
 - Création depuis un OR terminé, un devis accepté ou à la volée ; brouillon modifiable, puis **émission** (numéro définitif `FA-AAAAMM-NNNN`, avoirs `AV-…`)
-- Émission exigée avec SIRET et médiateur de la consommation renseignés
+- Émission refusée sans SIRET ; médiateur de la consommation manquant signalé, sans bloquer
 - Nature de l'opération (biens, services, les deux) ; échéance à J+30 par défaut
 - Statuts : `DRAFT → ISSUED → PARTIALLY_PAID → PAID`, `OVERDUE`, `CANCELLED` ; facture émise non modifiable ni supprimable
 - **Règlements** : plusieurs versements par facture, chacun avec montant, mode (espèces, CB, chèque, virement) et date d'encaissement ; « Marquer payée », acompte, solde ; échéancier sur la fiche

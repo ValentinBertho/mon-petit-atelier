@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { QRCodeComponent } from 'angularx-qrcode';
+import { ActivatedRoute } from '@angular/router';
 import { GarageService } from '../../../core/services/garage.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ModuleService } from '../../../core/services/module.service';
@@ -36,6 +37,7 @@ import { takeUntil } from 'rxjs/operators';
 })
 export class GarageSettingsComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
+  private route = inject(ActivatedRoute);
   private garageService = inject(GarageService);
   private authService = inject(AuthService);
 
@@ -177,11 +179,24 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
         });
 
         this.loading = false;
+        if (this.route.snapshot.queryParamMap.has('champ')) {
+          this.focusMissingLegalField(garage);
+        }
       },
       error: () => {
         this.error = 'Impossible de charger les informations du garage.';
         this.loading = false;
       }
+    });
+  }
+
+  /** Depuis « À traiter » ou la facturation : amène directement au champ à remplir. */
+  private focusMissingLegalField(garage: Garage): void {
+    const field = !garage.siret ? 'siret' : 'mediatorName';
+    setTimeout(() => {
+      const input = document.querySelector<HTMLInputElement>(`[formControlName="${field}"]`);
+      input?.scrollIntoView({ block: 'center' });
+      input?.focus({ preventScroll: true });
     });
   }
 

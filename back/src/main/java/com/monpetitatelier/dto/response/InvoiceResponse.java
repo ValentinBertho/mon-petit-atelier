@@ -69,6 +69,9 @@ public class InvoiceResponse {
 
     private LocalDateTime createdAt;
 
+    /** Rempli seulement en réponse à un envoi. */
+    private EmailDelivery emailDelivery;
+
     private String type;
 
     private UUID creditNoteForInvoiceId;

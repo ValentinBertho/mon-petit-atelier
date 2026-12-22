@@ -167,6 +167,9 @@ public class AppointmentController {
         var client = vehicle != null ? vehicle.getClient()
                 : (request.getClientId() != null ? clientService.getClientById(request.getClientId(), garageId) : null);
 
+        var mechanic = request.getMechanicId() != null
+                ? resolveMechanicForGarage(request.getMechanicId(), garageId) : null;
+
         Appointment saved = bookingRetryService.createWithRetry(garageId, () -> Appointment.builder()
                 .startTime(request.getStartTime())
                 .endTime(request.getStartTime().plusMinutes(service.getDurationMinutes()))
@@ -176,6 +179,7 @@ public class AppointmentController {
                 .service(service)
                 .vehicle(vehicle)
                 .client(client)
+                .mechanic(mechanic)
                 .build());
         // Notify garage staff of new appointment
         try { notificationTriggerService.notifyGarageNewAppointment(saved); }

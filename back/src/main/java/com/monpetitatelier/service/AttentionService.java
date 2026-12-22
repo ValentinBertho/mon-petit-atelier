@@ -3,15 +3,18 @@ package com.monpetitatelier.service;
 import com.monpetitatelier.dto.response.AttentionItemResponse;
 import com.monpetitatelier.entity.Appointment;
 import com.monpetitatelier.entity.Client;
+import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.Invoice;
 import com.monpetitatelier.entity.Quote;
 import com.monpetitatelier.entity.RepairOrder;
 import com.monpetitatelier.entity.enums.AppointmentStatus;
+import com.monpetitatelier.entity.enums.GarageModule;
 import com.monpetitatelier.entity.enums.InvoiceStatus;
 import com.monpetitatelier.entity.enums.InvoiceType;
 import com.monpetitatelier.entity.enums.QuoteStatus;
 import com.monpetitatelier.entity.enums.RepairOrderStatus;
 import com.monpetitatelier.repository.AppointmentRepository;
+import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.repository.InvoiceRepository;
 import com.monpetitatelier.repository.QuoteRepository;
 import com.monpetitatelier.repository.RepairOrderRepository;
@@ -49,6 +52,8 @@ public class AttentionService {
     private final QuoteRepository quoteRepository;
     private final InvoiceRepository invoiceRepository;
     private final AppointmentRepository appointmentRepository;
+    private final GarageRepository garageRepository;
+    private final GarageModuleService garageModuleService;
 
     /**
      * @param includeFinance faux pour le mécanicien : ni « à facturer » ni impayés, et aucun montant
@@ -77,6 +82,10 @@ public class AttentionService {
             items.add(forAcceptedQuoteOutsideOrder(quote, today, includeFinance));
         }
         if (includeFinance) {
+            if (garageModuleService.isModuleEnabled(garageId, GarageModule.COMMERCIAL)) {
+                garageRepository.findById(garageId).map(AttentionService::forMissingLegalInfo)
+                        .ifPresent(items::add);
+            }
             for (Invoice invoice : invoiceRepository.findByGarageIdAndStatusInAndDueDateBefore(garageId,
                     List.of(InvoiceStatus.ISSUED, InvoiceStatus.OVERDUE, InvoiceStatus.PARTIALLY_PAID), today)) {
                 if (invoice.getType() == InvoiceType.INVOICE) items.add(forOverdueInvoice(invoice, today));
@@ -89,12 +98,31 @@ public class AttentionService {
         return sort(items);
     }
 
-    /** Les plus urgents d'abord, puis ce qui traîne depuis le plus longtemps. */
+    /** Les plus urgents d'abord, puis les mentions légales (sans date), puis ce qui traîne depuis le plus longtemps. */
     static List<AttentionItemResponse> sort(List<AttentionItemResponse> items) {
         List<AttentionItemResponse> sorted = new ArrayList<>(items);
         sorted.sort(Comparator.comparing((AttentionItemResponse i) -> "HIGH".equals(i.severity()) ? 0 : 1)
-                .thenComparing(AttentionItemResponse::since, Comparator.nullsLast(Comparator.naturalOrder())));
+                .thenComparing(AttentionItemResponse::since, Comparator.nullsFirst(Comparator.naturalOrder())));
         return sorted;
+    }
+
+    /** Mentions à compléter avant la première facture, pour ne pas le découvrir devant le client. */
+    static AttentionItemResponse forMissingLegalInfo(Garage garage) {
+        if (isBlank(garage.getSiret())) {
+            return new AttentionItemResponse("LEGAL_INFO_MISSING", "HIGH",
+                    "SIRET à renseigner : sans lui, aucune facture ne peut être émise",
+                    "Paramètres > Informations", "SETTINGS", garage.getId(), null);
+        }
+        if (isBlank(garage.getMediatorName())) {
+            return new AttentionItemResponse("LEGAL_INFO_MISSING", "MEDIUM",
+                    "Médiateur de la consommation à renseigner",
+                    "Repris sur vos devis et factures · Paramètres > Informations", "SETTINGS", garage.getId(), null);
+        }
+        return null;
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
 
     static AttentionItemResponse forRepairOrder(RepairOrder order, LocalDate today, boolean includeFinance) {
@@ -126,7 +154,7 @@ public class AttentionService {
             return new AttentionItemResponse("TO_INVOICE", days >= TO_INVOICE_URGENT_DAYS ? "HIGH" : "MEDIUM",
                     "Travaux terminés, pas encore facturés",
                     order.getOrderNumber() + " · " + who + " · terminé le " + doneOn.format(DAY),
-                    "REPAIR_ORDER", order.getId(), doneOn);
+                    "REPAIR_ORDER", order.getId(), doneOn).withPhoneOf(order.getClient());
         }
         return null;
     }
@@ -140,14 +168,14 @@ public class AttentionService {
                 && ChronoUnit.DAYS.between(today, validUntil) <= QUOTE_EXPIRING_DAYS) {
             return new AttentionItemResponse("QUOTE_EXPIRING", "HIGH",
                     "Devis sans réponse, expire le " + validUntil.format(DAY) + " : appeler le client",
-                    quote.getQuoteNumber() + " · " + who + amount, "QUOTE", quote.getId(), validUntil);
+                    quote.getQuoteNumber() + " · " + who + amount, "QUOTE", quote.getId(), validUntil).withPhoneOf(quote.getClient());
         }
         if (quote.getSentAt() != null) {
             LocalDate sentOn = quote.getSentAt().toLocalDate();
             if (ChronoUnit.DAYS.between(sentOn, today) >= QUOTE_SLEEPING_DAYS) {
                 return new AttentionItemResponse("QUOTE_SLEEPING", "MEDIUM",
                         "Devis sans réponse depuis le " + sentOn.format(DAY),
-                        quote.getQuoteNumber() + " · " + who + amount, "QUOTE", quote.getId(), sentOn);
+                        quote.getQuoteNumber() + " · " + who + amount, "QUOTE", quote.getId(), sentOn).withPhoneOf(quote.getClient());
             }
         }
         return null;
@@ -161,7 +189,7 @@ public class AttentionService {
                 ChronoUnit.DAYS.between(askedOn, today) >= 2 ? "HIGH" : "MEDIUM",
                 "Demande de devis d'un client : à chiffrer",
                 subject(quote.getClient(), quote.getVehicle() != null ? quote.getVehicle().getDisplayLabel() : null) + message,
-                "QUOTE", quote.getId(), askedOn);
+                "QUOTE", quote.getId(), askedOn).withPhoneOf(quote.getClient());
     }
 
     /** Devis complémentaire accepté alors que l'OR était déjà facturé ou annulé. */
@@ -172,7 +200,7 @@ public class AttentionService {
         return new AttentionItemResponse("QUOTE_ACCEPTED_OUTSIDE_ORDER", "HIGH",
                 "Devis accepté hors de l'OR : à facturer à part",
                 quote.getQuoteNumber() + " · " + subject(quote.getClient(), null) + amount,
-                "QUOTE", quote.getId(), acceptedOn);
+                "QUOTE", quote.getId(), acceptedOn).withPhoneOf(quote.getClient());
     }
 
     private static String abbreviate(String text, int max) {
@@ -188,7 +216,7 @@ public class AttentionService {
                 "Facture impayée, échue depuis " + days + " jour" + (days > 1 ? "s" : ""),
                 invoice.getInvoiceNumber() + " · " + subject(invoice.getClient(), null) + " · reste "
                         + remaining.setScale(2, java.math.RoundingMode.HALF_UP).toPlainString().replace('.', ',') + " €",
-                "INVOICE", invoice.getId(), invoice.getDueDate());
+                "INVOICE", invoice.getId(), invoice.getDueDate()).withPhoneOf(invoice.getClient());
     }
 
     static AttentionItemResponse forPendingAppointment(Appointment appointment, LocalDateTime now) {
@@ -197,7 +225,7 @@ public class AttentionService {
         return new AttentionItemResponse("APPOINTMENT_TO_CONFIRM", soon ? "HIGH" : "MEDIUM",
                 "Rendez-vous à confirmer, le " + appointment.getStartTime().format(DAY_TIME),
                 subject(appointment.getClient(), vehicle),
-                "APPOINTMENT", appointment.getId(), appointment.getStartTime().toLocalDate());
+                "APPOINTMENT", appointment.getId(), appointment.getStartTime().toLocalDate()).withPhoneOf(appointment.getClient());
     }
 
     private static String subject(Client client, String vehicleLabel) {

@@ -94,9 +94,9 @@
     white-space: nowrap;
 
     &.col-desc    { width: auto; }
-    &.col-qty     { width: 80px; }
-    &.col-price   { width: 110px; }
-    &.col-tva     { width: 80px; }
+    &.col-qty     { width: 88px; }
+    &.col-price   { width: 148px; }
+    &.col-tva     { width: 104px; }
     &.col-total   { width: 110px; text-align: right; }
     &.col-action  { width: 48px; text-align: center; }
   }
@@ -117,6 +117,15 @@
 
     &.col-total { text-align: right; font-weight: 600; font-size: var(--text-sm); white-space: nowrap; }
     &.col-action { text-align: center; }
+
+    // Un prix à quatre chiffres et ses centimes doivent se lire en entier
+    &.col-price .form-control {
+      padding-left: 8px;
+      padding-right: 8px;
+      appearance: textfield;
+      &::-webkit-inner-spin-button { appearance: none; margin: 0; }
+    }
+    &.col-price .input-addon-text { padding: 0 9px; }
   }
 }
 
@@ -222,6 +231,8 @@
   }
 
   .qf-actions--mobile { display: none; }
+  // Colonne : « flex: 1 » écraserait le bouton à la hauteur de son texte
+  .qf-sidebar .qf-submit-btn { flex: none; }
   .qf-sidebar .qf-grand-total { display: none; }
 }
 
@@ -488,13 +499,6 @@
   flex-shrink: 0;
 
   svg { width: 18px; height: 18px; }
-}
-
-// ── Lines list ────────────────────────────────────────────────────────────────
-.lines-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
 }
 
 // ── Line card ─────────────────────────────────────────────────────────────────

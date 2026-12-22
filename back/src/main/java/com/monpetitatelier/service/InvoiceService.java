@@ -74,14 +74,7 @@ public class InvoiceService {
         if (garage.getSiret() == null || garage.getSiret().isBlank()) {
             throw new BadRequestException("Votre numéro SIRET doit être renseigné dans les Paramètres du garage avant de finaliser une facture.");
         }
-        // Mention obligatoire en B2C (art. L616-1 du Code de la consommation). Le bloc du PDF est
-        // conditionnel : sans ce contrôle, une facture partait simplement sans la mention, sans
-        // que le garage soit averti qu'elle était non conforme.
-        if (garage.getMediatorName() == null || garage.getMediatorName().isBlank()) {
-            throw new BadRequestException("Le médiateur de la consommation doit être renseigné dans "
-                    + "Paramètres > Médiateur avant de finaliser une facture (mention obligatoire, "
-                    + "art. L616-1 du Code de la consommation).");
-        }
+        // Le médiateur manquant ne bloque pas l'émission : l'atelier est prévenu dans « À traiter ».
         String number = invoice.getType() == InvoiceType.CREDIT_NOTE
                 ? generateCreditNoteNumber(garageId)
                 : generateInvoiceNumber(garageId);

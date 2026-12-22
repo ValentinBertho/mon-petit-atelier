@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (décembre 2026 — v0.101.0 / frontend 1.101.0)
+### État actuel (décembre 2026 — v0.102.0 / frontend 1.102.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 084, le 047 est volontairement absent)
@@ -198,6 +198,33 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Audit produit du 22/12, chantier 1 : réparer la confiance (v0.102.0 / frontend 1.102.0)** :
+  - CONTEXTE : audit produit demandé par Anne le 22/12 (un gérant seul, souvent interrompu, doit
+    adopter l'outil sans formation). Cinq chantiers proposés, le premier validé le 22/12
+  - MÉDIATEUR : il **ne bloque plus l'émission** d'une facture (seul le SIRET la bloque encore ;
+    remplace la règle de la v0.49). « À traiter » affiche « SIRET à renseigner » (urgent) ou
+    « Médiateur de la consommation à renseigner » (`LEGAL_INFO_MISSING`, gérant et module COMMERCIAL
+    seulement), lien `/settings/garage?champ=legal` qui place le curseur dans le champ. La fenêtre
+    « Facturer et encaisser » le dit avant de créer la facture ; sans SIRET elle ne propose plus de
+    régler
+  - FIX : **chaque ligne s'affichait deux fois sur ordinateur** (tableau et carte) dans les
+    formulaires de devis, facture et OR : une règle `.lines-list { display: flex }` redéclarée plus
+    bas annulait le `display: none`. Prix unitaire lisible en entier (1258.50), y compris sur
+    téléphone dans l'OR ; bouton « Créer la facture » de la colonne de droite plus écrasé
+  - FIX : **« Devis envoyé » s'affichait même sans adresse e-mail.** `POST /quotes/{id}/send-email` et
+    l'émission ou l'envoi d'une facture renvoient `emailDelivery` (`SENT`, `NO_ADDRESS`, `FAILED`,
+    enum `EmailDelivery`), et le toast dit ce qui s'est passé (`core/models/email-delivery.model.ts`).
+    Client sans adresse : « Marquer comme remis au client ». « Renvoyer par e-mail » dans « Plus »
+  - FIX : **le mécanicien choisi à la création d'un RDV n'était pas enregistré** (seule la
+    modification le lisait). 404 s'il est d'un autre atelier
+  - TÉLÉPHONE : numéro du client cliquable sur les lignes « À traiter » et la fiche devis
+    (`AttentionItemResponse.clientPhone`, `QuoteResponse.clientPhone`)
+  - PWA : la pop-up d'installation ne s'ouvre plus que sur les accueils (`isInstallPromptPage` :
+    `/dashboard`, `/jour`, `/mechanic/mon-planning`, `/mon-espace`), jamais devant un devis à signer
+  - TESTS : `AppointmentMechanicTest` (2), `QuoteEmailDeliveryTest` (3), `AttentionServiceTest` (+2),
+    `email-delivery.model.spec.ts`, spec de la pop-up étendue. Aucune migration, aucune dépendance
+    ajoutée
 
 - **Croissance et robustesse dans l'admin, lot 3 (v0.101.0 / frontend 1.101.0)** :
   - CONTEXTE : lot 3 (dernier) du plan « Admin hub de pilotage » d'Anne du 10/12, validé le 11/12
@@ -2162,4 +2189,4 @@ _(à compléter au fil des sessions)_
 
 ---
 
-*Dernière mise à jour : novembre 2026*
+*Dernière mise à jour : décembre 2026*

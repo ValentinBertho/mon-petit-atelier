@@ -39,9 +39,9 @@
     white-space: nowrap;
 
     &.col-desc    { width: auto; }
-    &.col-qty     { width: 80px; }
-    &.col-price   { width: 110px; }
-    &.col-tva     { width: 80px; }
+    &.col-qty     { width: 88px; }
+    &.col-price   { width: 148px; }
+    &.col-tva     { width: 104px; }
     &.col-total   { width: 110px; text-align: right; }
     &.col-action  { width: 48px; text-align: center; }
   }
@@ -62,6 +62,15 @@
 
     &.col-total { text-align: right; font-weight: 600; font-size: var(--text-sm); white-space: nowrap; }
     &.col-action { text-align: center; }
+
+    // Un prix à quatre chiffres et ses centimes doivent se lire en entier
+    &.col-price .form-control {
+      padding-left: 8px;
+      padding-right: 8px;
+      appearance: textfield;
+      &::-webkit-inner-spin-button { appearance: none; margin: 0; }
+    }
+    &.col-price .input-addon-text { padding: 0 9px; }
 
     .form-control {
       margin-bottom: 0;
@@ -459,13 +468,6 @@
   align-items: center;
   gap: 8px;
   margin-bottom: 4px;
-}
-
-// ── Lines list ────────────────────────────────────────────────────────────────
-.lines-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
 }
 
 // ── Line card ─────────────────────────────────────────────────────────────────
@@ -932,6 +934,14 @@
 
   .line-amount-tva {
     flex: 0 0 78px !important;
+  }
+
+  // Le prix prend toute la largeur : à côté de la quantité et de la TVA il était illisible
+  .line-fields {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "qty tva" "price price";
+    gap: 0 10px;
+    padding: 4px 10px 8px;
   }
 
   .line-card .form-group {

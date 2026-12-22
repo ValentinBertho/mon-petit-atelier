@@ -52,9 +52,10 @@ export interface AttentionItem {
   severity: 'HIGH' | 'MEDIUM';
   title: string;
   detail: string;
-  targetType: 'REPAIR_ORDER' | 'QUOTE' | 'INVOICE' | 'APPOINTMENT';
+  targetType: 'REPAIR_ORDER' | 'QUOTE' | 'INVOICE' | 'APPOINTMENT' | 'SETTINGS';
   targetId: string;
   since: string | null;
+  clientPhone?: string | null;
 }
 
 @Injectable({ providedIn: 'root' })

@@ -60,6 +60,9 @@
           <div class="qd-info-section">
             <div class="qd-info-label">Client</div>
             <div class="qd-info-value">{{ quote.clientFullName }}</div>
+            @if (quote.clientPhone) {
+              <a class="qd-info-phone" [href]="'tel:' + quote.clientPhone">{{ quote.clientPhone }}</a>
+            }
           </div>
           @if (quote.vehicleInfo) {
             <div class="qd-info-section">
@@ -131,8 +134,11 @@
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
               </svg>
-              {{ sendingEmail ? 'Envoi...' : 'Envoyer le devis' }}
+              {{ sendingEmail ? 'Envoi...' : (quote.clientEmail ? 'Envoyer le devis' : 'Marquer comme remis au client') }}
             </button>
+            @if (!quote.clientEmail) {
+              <p class="qd-send-hint">Ce client n'a pas d'adresse e-mail : donnez-lui le devis imprimé, ou ajoutez son adresse sur sa fiche.</p>
+            }
           }
           @if (quote.status === 'SENT') {
             <button class="btn btn-primary ord-primary-btn" (click)="openSignatureModal()" [disabled]="updatingStatus" type="button">
@@ -184,6 +190,14 @@
               </button>
               @if (showMoreActions) {
                 <div class="ord-more-dropdown">
+                  @if (quote.status === 'SENT' && quote.clientEmail) {
+                    <button class="ord-more-item" (click)="sendByEmail(); showMoreActions = false" [disabled]="sendingEmail" type="button">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
+                      </svg>
+                      Renvoyer par e-mail
+                    </button>
+                  }
                   @if (quote.status === 'SENT') {
                     <button class="ord-more-item" (click)="updateStatus('REFUSED'); showMoreActions = false" [disabled]="updatingStatus" type="button">
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">

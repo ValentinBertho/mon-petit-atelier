@@ -60,7 +60,8 @@ export async function waitForEmail(to: string, subject: RegExp, timeoutMs = 20_0
 }
 
 /**
- * Un atelier ne peut émettre de facture sans médiateur de la consommation (art. L616-1).
+ * Le médiateur de la consommation doit figurer sur les factures (art. L616-1) ; son absence ne
+ * bloque pas l'émission.
  * Le seed en renseigne un ; sur une base où il manquerait, on le saisit comme le ferait le gérant
  * dans Paramètres > Médiateur.
  */

@@ -564,3 +564,17 @@
   color: var(--ink-3);
   margin-top: 4px;
 }
+
+.qd-send-hint {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.qd-info-phone {
+  display: inline-block;
+  padding: 6px 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--primary-hover);
+}

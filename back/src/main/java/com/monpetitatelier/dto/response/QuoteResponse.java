@@ -40,6 +40,13 @@ public class QuoteResponse {
 
     private String clientFullName;
 
+    private String clientPhone;
+
+    private String clientEmail;
+
+    /** Rempli seulement en réponse à un envoi. */
+    private EmailDelivery emailDelivery;
+
     private UUID vehicleId;
 
     private String vehicleInfo;

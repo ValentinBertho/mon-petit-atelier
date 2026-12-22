@@ -791,6 +791,22 @@ details[open] .insp-collapsible-chevron {
   margin: 0 0 16px;
 }
 
+.bill-warning,
+.bill-note {
+  font-size: 14px;
+  color: var(--ink-2);
+  a { font-weight: 600; color: var(--primary-hover); text-decoration: underline; }
+}
+
+.bill-warning {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--danger);
+  border-radius: 12px;
+}
+
+.bill-note { margin: 14px 0 0; font-size: 13px; }
+
 .bill-methods {
   display: grid;
   grid-template-columns: 1fr 1fr;

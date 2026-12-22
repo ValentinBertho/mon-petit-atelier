@@ -7,6 +7,7 @@ import { catchError, of, switchMap } from 'rxjs';
 import { RepairOrderService } from '../../../core/services/repair-order.service';
 import { InvoiceService } from '../../../core/services/invoice.service';
 import { VehicleReceptionService } from '../../../core/services/vehicle-reception.service';
+import { GarageService } from '../../../core/services/garage.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { InspectionReportService } from '../../../core/services/inspection-report.service';
 import { RepairOrder } from '../../../core/models/repair-order.model';
@@ -39,6 +40,7 @@ export class RepairOrderDetailComponent implements OnInit {
   private sanitizer = inject(DomSanitizer);
   private repairOrderService = inject(RepairOrderService);
   private invoiceService = inject(InvoiceService);
+  private garageService = inject(GarageService);
   private authService = inject(AuthService);
   /** Facturation réservée au propriétaire : l'API refuse le mécanicien. */
   readonly isOwner = this.authService.isGarageOwner();
@@ -157,7 +159,7 @@ export class RepairOrderDetailComponent implements OnInit {
           // Depuis « À traiter » > Facturer : la fenêtre de facturation s'ouvre directement.
           if (this.route.snapshot.queryParamMap.get('facturer') && ro.status === 'COMPLETED'
               && !ro.linkedInvoiceId && this.isOwner) {
-            this.showBillModal = true;
+            this.openBillModal();
           }
           this.inspectionService.getReport(garageId, id).pipe(
             catchError(() => of(null))
@@ -362,7 +364,23 @@ export class RepairOrderDetailComponent implements OnInit {
     { value: 'VIREMENT', label: 'Virement' },
   ];
 
-  openBillModal(): void { this.showBillModal = true; }
+  /** SIRET absent : l'émission serait refusée, on le dit avant de créer la facture. */
+  siretMissing = false;
+  mediatorMissing = false;
+
+  openBillModal(): void {
+    this.showBillModal = true;
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.garageService.getGarage(garageId).subscribe({
+      next: (garage) => {
+        this.siretMissing = !garage.siret;
+        this.mediatorMissing = !garage.mediatorName;
+      },
+      // Sans la fiche atelier, on laisse facturer : l'API contrôle de son côté.
+      error: () => { this.siretMissing = false; this.mediatorMissing = false; }
+    });
+  }
   closeBillModal(): void { if (!this.creatingInvoice) this.showBillModal = false; }
 
   /**

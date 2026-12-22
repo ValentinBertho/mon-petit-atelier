@@ -5,6 +5,7 @@ import com.monpetitatelier.dto.request.QuoteRequest;
 import com.monpetitatelier.dto.request.StatusUpdateRequest;
 import com.monpetitatelier.service.NotificationTriggerService;
 import jakarta.servlet.http.HttpServletRequest;
+import com.monpetitatelier.dto.response.EmailDelivery;
 import com.monpetitatelier.dto.response.QuoteLineResponse;
 import com.monpetitatelier.dto.response.QuoteResponse;
 import com.monpetitatelier.entity.Appointment;
@@ -217,7 +218,8 @@ public class QuoteController {
     public ResponseEntity<QuoteResponse> sendQuoteByEmail(@PathVariable UUID garageId,
                                                            @PathVariable UUID id) {
         Quote quote = quoteService.markAsSent(id, garageId);
-        if (quote.getClient() != null && quote.getClient().getEmail() != null) {
+        EmailDelivery delivery = EmailDelivery.NO_ADDRESS;
+        if (hasEmail(quote)) {
             try {
                 byte[] pdf = pdfGeneratorService.generateQuotePdf(quote);
                 String signLink = magicLinkService.createMagicLink(
@@ -234,11 +236,20 @@ public class QuoteController {
                         quote.getGarage().getName(),
                         quote.getQuoteNumber(), totalTtc, validUntil,
                         signLink, viewLink, pdf);
+                delivery = EmailDelivery.SENT;
             } catch (Exception e) {
+                delivery = EmailDelivery.FAILED;
                 log.warn("Could not send quote email for quote={}: {}", quote.getId(), e.getMessage());
             }
         }
-        return ResponseEntity.ok(mapToResponse(quote));
+        QuoteResponse response = mapToResponse(quote);
+        response.setEmailDelivery(delivery);
+        return ResponseEntity.ok(response);
+    }
+
+    private static boolean hasEmail(Quote quote) {
+        return quote.getClient() != null && quote.getClient().getEmail() != null
+                && !quote.getClient().getEmail().isBlank();
     }
 
     @PostMapping("/{id}/message")
@@ -377,6 +388,8 @@ public class QuoteController {
                 .clientFullName(quote.getClient() != null
                         ? quote.getClient().getFirstName() + " " + quote.getClient().getLastName()
                         : null)
+                .clientPhone(quote.getClient() != null ? quote.getClient().getPhone() : null)
+                .clientEmail(quote.getClient() != null ? quote.getClient().getEmail() : null)
                 .vehicleId(quote.getVehicle() != null ? quote.getVehicle().getId() : null)
                 .vehicleInfo(quote.getVehicle() != null
                         ? quote.getVehicle().getDisplayLabel()
