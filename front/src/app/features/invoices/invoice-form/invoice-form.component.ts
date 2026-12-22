@@ -135,20 +135,20 @@ export class InvoiceFormComponent implements OnInit, OnDestroy {
   private startFromAppointment(garageId: string, appointmentId: string): void {
     forkJoin({
       appointment: this.appointmentService.getAppointment(garageId, appointmentId),
-      services: this.garageService.getServices(garageId),
+      prices: this.garageService.getCatalogItems(garageId, true),
       garage: this.garageService.getGarage(garageId)
     }).pipe(takeUntil(this.destroy$)).subscribe({
-      next: ({ appointment, services, garage }) => {
+      next: ({ appointment, prices, garage }) => {
         this.appointment = appointment;
         this.form.patchValue({ clientId: appointment.clientId });
-        const tvaRate = garage.vatExempt ? 0 : (garage.defaultTvaRate ?? 20);
-        const price = services.find(s => s.id === appointment.serviceId)?.estimatedPrice ?? 0;
+        const item = prices.find(p => p.id === appointment.serviceId);
+        const tvaRate = garage.vatExempt ? 0 : (item?.tvaRate ?? garage.defaultTvaRate ?? 20);
         this.lines.push(this.fb.group({
           description: [appointmentLineDescription(appointment), Validators.required],
           quantity: [1, [Validators.required, Validators.min(0.01)]],
-          unitPriceHt: [unitPriceHtFromTtc(price, tvaRate), [Validators.required, Validators.min(0)]],
+          unitPriceHt: [unitPriceHtFromTtc(item?.priceTtc ?? 0, tvaRate), [Validators.required, Validators.min(0)]],
           tvaRate: [tvaRate, Validators.required],
-          lineType: ['LABOR', Validators.required]
+          lineType: [item?.lineType ?? 'OTHER', Validators.required]
         }));
       },
       error: () => this.toastService.error('Le rendez-vous n\'a pas pu être repris. Vous pouvez saisir la facture à la main.')
@@ -192,7 +192,7 @@ export class InvoiceFormComponent implements OnInit, OnDestroy {
     this.lines.push(this.fb.group({
       description: [item.name, Validators.required],
       quantity: [1, [Validators.required, Validators.min(0.01)]],
-      unitPriceHt: [item.defaultPriceHt, [Validators.required, Validators.min(0)]],
+      unitPriceHt: [item.defaultPriceHt ?? 0, [Validators.required, Validators.min(0)]],
       tvaRate: [item.tvaRate ?? this.defaultTvaRate, Validators.required],
       lineType: [item.lineType || 'PART', Validators.required]
     }));

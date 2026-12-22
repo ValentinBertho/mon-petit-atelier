@@ -11,7 +11,11 @@ import java.util.UUID;
 @Repository
 public interface GarageServiceRepository extends JpaRepository<GarageService, UUID> {
 
-    List<GarageService> findByGarageIdAndActiveTrue(UUID garageId);
+    List<GarageService> findByGarageIdAndActiveTrueAndBookableTrueOrderByNameAsc(UUID garageId);
+
+    List<GarageService> findByGarageIdAndActiveTrueOrderByNameAsc(UUID garageId);
+
+    List<GarageService> findByGarageIdOrderByNameAsc(UUID garageId);
 
     List<GarageService> findByGarageId(UUID garageId);
 

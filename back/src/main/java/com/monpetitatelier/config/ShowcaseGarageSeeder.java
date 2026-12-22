@@ -98,7 +98,6 @@ public class ShowcaseGarageSeeder {
     private final VehicleReceptionRepository vehicleReceptionRepository;
     private final NotificationRepository notificationRepository;
     private final InternalNoteRepository internalNoteRepository;
-    private final WorkshopCatalogItemRepository workshopCatalogItemRepository;
     private final GarageModuleService garageModuleService;
     private final JdbcTemplate jdbcTemplate;
     private final EntityManager entityManager;
@@ -929,17 +928,19 @@ public class ShowcaseGarageSeeder {
 
     private GarageService service(String name, ServiceCategory category, String description,
                                   int minutes, String price) {
-        return garageServiceRepository.save(GarageService.builder()
+        GarageService service = GarageService.builder()
                 .name(name).category(category).description(description)
-                .durationMinutes(minutes).estimatedPrice(new BigDecimal(price))
-                .active(true).garage(garage).build());
+                .durationMinutes(minutes).active(true).garage(garage).build();
+        service.priceFromTtc(new BigDecimal(price), TVA);
+        return garageServiceRepository.save(service);
     }
 
     private void catalog(String name, String description, String priceHt, String lineType) {
-        workshopCatalogItemRepository.save(WorkshopCatalogItem.builder()
+        GarageService item = GarageService.builder()
                 .garage(garage).name(name).description(description)
-                .defaultPriceHt(new BigDecimal(priceHt)).tvaRate(TVA)
-                .lineType(lineType).active(true).build());
+                .lineType(lineType).bookable(false).active(true).build();
+        item.priceFromHt(new BigDecimal(priceHt), TVA);
+        garageServiceRepository.save(item);
     }
 
     private void availability(DayOfWeekFlag day, String start, String end, int maxConcurrent) {

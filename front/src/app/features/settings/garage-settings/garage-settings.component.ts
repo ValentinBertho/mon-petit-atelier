@@ -11,8 +11,8 @@ import { ToastService } from '../../../shared/components/toast/toast.service';
 import { VideoHelpComponent } from '../../../shared/components/video-help/video-help.component';
 import { FileUploadService } from '../../../core/services/file-upload.service';
 import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
-import { Garage, GarageServiceModel, WorkshopCatalogItem } from '../../../core/models/garage.model';
-import { serviceCategoriesFor, serviceCategoryLabel } from '../../../core/models/service-categories';
+import { Garage } from '../../../core/models/garage.model';
+import { PriceListComponent } from '../price-list/price-list.component';
 import { MechanicSettingsComponent } from '../mechanic-settings/mechanic-settings.component';
 import { AvailabilitySettingsComponent } from '../availability-settings/availability-settings.component';
 import { ClosureDaysComponent } from '../closure-days/closure-days.component';
@@ -31,7 +31,7 @@ import { takeUntil } from 'rxjs/operators';
   imports: [CommonModule, ReactiveFormsModule, RouterLink, QRCodeComponent, VideoHelpComponent,
     MechanicSettingsComponent, AvailabilitySettingsComponent, ClosureDaysComponent,
     AutomationSettingsComponent, InspectionTemplateSettingsComponent, OrTemplateSettingsComponent,
-    NotificationsLogComponent, MessageTemplatesSettingsComponent, ActivityLogComponent],
+    NotificationsLogComponent, MessageTemplatesSettingsComponent, ActivityLogComponent, PriceListComponent],
   templateUrl: './garage-settings.component.html',
   styleUrl: './garage-settings.component.scss'
 })
@@ -50,32 +50,20 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
   private readonly destroy$ = new Subject<void>();
 
   form!: FormGroup;
-  serviceForm!: FormGroup;
-  catalogForm!: FormGroup;
 
   garage: Garage | null = null;
-  services: GarageServiceModel[] = [];
-  catalogItems: WorkshopCatalogItem[] = [];
+  priceCount = 0;
 
   loading = true;
   saving = false;
-  savingService = false;
-  savingCatalog = false;
 
   error = '';
   success = '';
 
   uploadingLogo = false;
 
-  editingServiceId: string | null = null;
-  showServiceForm = false;
-
-  editingCatalogId: string | null = null;
-  showCatalogForm = false;
-
-  activeTab: 'info' | 'services' | 'catalog' | 'mechanics' | 'msg-templates' | 'availabilities' | 'closures' | 'automations' | 'inspection-template' | 'or-templates' | 'notifications-log' | 'rgpd' | 'activity' = 'info';
+  activeTab: 'info' | 'prices' | 'mechanics' | 'msg-templates' | 'availabilities' | 'closures' | 'automations' | 'inspection-template' | 'or-templates' | 'notifications-log' | 'rgpd' | 'activity' = 'info';
   downloadingRgpd = false;
-  lineTypes = ['PART', 'LABOR', 'OTHER'];
 
   ngOnDestroy(): void {
     this.destroy$.next();
@@ -116,36 +104,7 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
       directoryListed: [false]
     });
 
-    this.serviceForm = this.fb.group({
-      name: ['', Validators.required],
-      description: [''],
-      durationMinutes: [60, [Validators.required, Validators.min(15)]],
-      estimatedPrice: [0, Validators.min(0)],
-      category: [null as string | null],
-      active: [true]
-    });
-
-    this.catalogForm = this.fb.group({
-      name: ['', Validators.required],
-      description: [''],
-      defaultPriceHt: [0, [Validators.required, Validators.min(0)]],
-      tvaRate: [20, [Validators.required, Validators.min(0)]],
-      lineType: ['PART', Validators.required],
-      active: [true]
-    });
-
     this.loadGarage();
-    this.loadServices();
-    this.loadCatalog();
-  }
-
-  /** Catégories proposées selon le type d'activité choisi dans la fiche atelier. */
-  get serviceCategories() {
-    return serviceCategoriesFor(this.form.get('garageType')?.value);
-  }
-
-  categoryLabel(code: string | null | undefined): string {
-    return serviceCategoryLabel(code);
   }
 
   get locationStatus(): 'located' | 'not-found' | 'pending' {
@@ -174,11 +133,8 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
           allowedTvaRatesInput: (garage.allowedTvaRates || []).join(',')
         });
 
-        this.catalogForm.patchValue({
-          tvaRate: garage.defaultTvaRate ?? 20
-        });
-
         this.loading = false;
+        if (this.route.snapshot.queryParamMap.get('onglet') === 'tarifs') this.activeTab = 'prices';
         if (this.route.snapshot.queryParamMap.has('champ')) {
           this.focusMissingLegalField(garage);
         }
@@ -197,24 +153,6 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
       const input = document.querySelector<HTMLInputElement>(`[formControlName="${field}"]`);
       input?.scrollIntoView({ block: 'center' });
       input?.focus({ preventScroll: true });
-    });
-  }
-
-  private loadServices(): void {
-    const garageId = this.authService.getGarageId();
-    if (!garageId) return;
-
-    this.garageService.getServices(garageId).pipe(takeUntil(this.destroy$)).subscribe({
-      next: (services) => (this.services = services)
-    });
-  }
-
-  private loadCatalog(): void {
-    const garageId = this.authService.getGarageId();
-    if (!garageId) return;
-
-    this.garageService.getCatalogItems(garageId, true).pipe(takeUntil(this.destroy$)).subscribe({
-      next: (items) => (this.catalogItems = items)
     });
   }
 
@@ -316,7 +254,7 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
     });
   }
 
-  setTab(tab: 'info' | 'services' | 'catalog' | 'mechanics' | 'msg-templates' | 'availabilities' | 'closures' | 'automations' | 'inspection-template' | 'or-templates' | 'notifications-log' | 'rgpd' | 'activity'): void {
+  setTab(tab: 'info' | 'prices' | 'mechanics' | 'msg-templates' | 'availabilities' | 'closures' | 'automations' | 'inspection-template' | 'or-templates' | 'notifications-log' | 'rgpd' | 'activity'): void {
     this.activeTab = tab;
   }
 
@@ -335,176 +273,6 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
       },
       error: () => { this.downloadingRgpd = false; this.toastService.error('Erreur lors de la génération du registre.'); }
     });
-  }
-
-  addService(): void {
-    this.editingServiceId = null;
-    this.serviceForm.reset({
-      name: '',
-      description: '',
-      durationMinutes: 60,
-      estimatedPrice: 0,
-      category: null,
-      active: true
-    });
-    this.showServiceForm = true;
-  }
-
-  editService(service: GarageServiceModel): void {
-    this.editingServiceId = service.id;
-    this.serviceForm.patchValue({ ...service, category: service.category ?? null });
-    this.showServiceForm = true;
-  }
-
-  cancelServiceEdit(): void {
-    this.showServiceForm = false;
-    this.editingServiceId = null;
-  }
-
-  saveService(): void {
-    if (this.serviceForm.invalid) {
-      this.serviceForm.markAllAsTouched();
-      return;
-    }
-
-    const garageId = this.authService.getGarageId();
-    if (!garageId) return;
-
-    this.savingService = true;
-    const data = this.serviceForm.value;
-
-    const onDone = () => {
-      this.showServiceForm = false;
-      this.savingService = false;
-      this.toastService.success(this.editingServiceId ? 'Service mis à jour.' : 'Service créé.');
-      this.loadServices();
-    };
-
-    if (this.editingServiceId) {
-      this.garageService.updateService(garageId, this.editingServiceId, data).pipe(takeUntil(this.destroy$)).subscribe({
-        next: onDone,
-        error: () => { this.savingService = false; this.toastService.error('Erreur lors de la mise à jour du service.'); }
-      });
-      return;
-    }
-
-    this.garageService.addService(garageId, data).pipe(takeUntil(this.destroy$)).subscribe({
-      next: onDone,
-      error: () => { this.savingService = false; this.toastService.error('Erreur lors de la création du service.'); }
-    });
-  }
-
-  async deleteService(id: string): Promise<void> {
-    if (!await this.confirmService.confirm('Supprimer ce service ?')) return;
-
-    const garageId = this.authService.getGarageId();
-    if (!garageId) return;
-
-    this.garageService.deleteService(garageId, id).pipe(takeUntil(this.destroy$)).subscribe({
-      next: () => { this.toastService.success('Service supprimé.'); this.loadServices(); },
-      error: () => this.toastService.error('Erreur lors de la suppression du service.')
-    });
-  }
-
-  toggleServiceActive(service: GarageServiceModel): void {
-    const garageId = this.authService.getGarageId();
-    if (!garageId) return;
-
-    this.garageService
-      .updateService(garageId, service.id, {
-        ...service,
-        active: !service.active
-      })
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: () => { this.toastService.success('Statut du service mis à jour.'); this.loadServices(); },
-        error: () => this.toastService.error('Erreur lors de la mise à jour du service.')
-      });
-  }
-
-  addCatalogItem(): void {
-    this.editingCatalogId = null;
-    this.catalogForm.reset({
-      name: '',
-      description: '',
-      defaultPriceHt: 0,
-      tvaRate: this.form.get('defaultTvaRate')?.value || 20,
-      lineType: 'PART',
-      active: true
-    });
-    this.showCatalogForm = true;
-  }
-
-  editCatalogItem(item: WorkshopCatalogItem): void {
-    this.editingCatalogId = item.id;
-    this.catalogForm.patchValue(item);
-    this.showCatalogForm = true;
-  }
-
-  cancelCatalogEdit(): void {
-    this.showCatalogForm = false;
-    this.editingCatalogId = null;
-  }
-
-  saveCatalogItem(): void {
-    if (this.catalogForm.invalid) {
-      this.catalogForm.markAllAsTouched();
-      return;
-    }
-
-    const garageId = this.authService.getGarageId();
-    if (!garageId) return;
-
-    this.savingCatalog = true;
-    const data = this.catalogForm.value;
-
-    const onDone = () => {
-      this.showCatalogForm = false;
-      this.savingCatalog = false;
-      this.toastService.success(this.editingCatalogId ? 'Article mis à jour.' : 'Article créé.');
-      this.loadCatalog();
-    };
-
-    if (this.editingCatalogId) {
-      this.garageService.updateCatalogItem(garageId, this.editingCatalogId, data).pipe(takeUntil(this.destroy$)).subscribe({
-        next: onDone,
-        error: () => { this.savingCatalog = false; this.toastService.error('Erreur lors de la mise à jour de l\'article.'); }
-      });
-      return;
-    }
-
-    this.garageService.addCatalogItem(garageId, data).pipe(takeUntil(this.destroy$)).subscribe({
-      next: onDone,
-      error: () => { this.savingCatalog = false; this.toastService.error('Erreur lors de la création de l\'article.'); }
-    });
-  }
-
-  async deleteCatalogItem(id: string): Promise<void> {
-    if (!await this.confirmService.confirm('Supprimer cet article du catalogue ?')) return;
-
-    const garageId = this.authService.getGarageId();
-    if (!garageId) return;
-
-    this.garageService.deleteCatalogItem(garageId, id).pipe(takeUntil(this.destroy$)).subscribe({
-      next: () => { this.toastService.success('Article supprimé.'); this.loadCatalog(); },
-      error: () => this.toastService.error('Erreur lors de la suppression de l\'article.')
-    });
-  }
-
-  toggleCatalogItemActive(item: WorkshopCatalogItem): void {
-    const garageId = this.authService.getGarageId();
-    if (!garageId) return;
-
-    this.garageService
-      .updateCatalogItem(garageId, item.id, {
-        ...item,
-        active: !item.active
-      })
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: () => { this.toastService.success('Statut de l\'article mis à jour.'); this.loadCatalog(); },
-        error: () => this.toastService.error('Erreur lors de la mise à jour de l\'article.')
-      });
   }
 
   get publicUrl(): string {

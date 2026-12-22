@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -193,14 +194,16 @@ public class GarageManagementService {
         return garage.getAddressLine1() + "|" + garage.getZipCode() + "|" + garage.getCity();
     }
 
+    /** Lignes de la liste de prix qui se réservent (agenda, réservation en ligne). */
     public List<GarageService> getGarageServices(UUID garageId) {
-        return garageServiceRepository.findByGarageIdAndActiveTrue(garageId);
+        return garageServiceRepository.findByGarageIdAndActiveTrueAndBookableTrueOrderByNameAsc(garageId);
     }
 
     @Transactional
     public GarageService addService(UUID garageId, GarageService service) {
         Garage garage = getGarageById(garageId);
         service.setGarage(garage);
+        service.priceFromTtc(service.getEstimatedPrice(), defaultRate(garage));
         return garageServiceRepository.save(service);
     }
 
@@ -219,7 +222,7 @@ public class GarageManagementService {
             service.setDurationMinutes(updates.getDurationMinutes());
         }
         if (updates.getEstimatedPrice() != null) {
-            service.setEstimatedPrice(updates.getEstimatedPrice());
+            service.priceFromTtc(updates.getEstimatedPrice(), service.getTvaRate());
         }
         // Facultative : une valeur absente retire la catégorie (le formulaire envoie toujours le champ).
         service.setCategory(updates.getCategory());
@@ -232,6 +235,19 @@ public class GarageManagementService {
         GarageService service = garageServiceRepository.findByIdAndGarageId(serviceId, garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("GarageService", "id", serviceId));
         garageServiceRepository.delete(service);
+    }
+
+    /** Taux des prix de l'atelier : 0 en franchise de TVA. */
+    public static BigDecimal defaultRate(Garage garage) {
+        if (Boolean.TRUE.equals(garage.getVatExempt())) return BigDecimal.ZERO;
+        return garage.getDefaultTvaRate() != null ? garage.getDefaultTvaRate() : new BigDecimal("20");
+    }
+
+    /** Prestation réservable de cet atelier : une pièce ou une ligne retirée répond 404. */
+    public GarageService getBookableService(UUID serviceId, UUID garageId) {
+        return garageServiceRepository.findByIdAndGarageId(serviceId, garageId)
+                .filter(s -> s.isActive() && s.isBookable() && s.getDurationMinutes() != null)
+                .orElseThrow(() -> new ResourceNotFoundException("GarageService", "id", serviceId));
     }
 
     /** Prestation de cet atelier uniquement : un identifiant d'un autre atelier répond 404. */

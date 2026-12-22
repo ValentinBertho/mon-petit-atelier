@@ -145,7 +145,6 @@ public class DatabaseResetService {
         deleteByGarage("availabilities", ids, in);
 
         // ── 8. Catalogue / services ────────────────────────────────────────────
-        deleteByGarage("workshop_catalog_items", ids, in);
         deleteByGarage("garage_services", ids, in);
 
         // ── 9. Véhicules ───────────────────────────────────────────────────────

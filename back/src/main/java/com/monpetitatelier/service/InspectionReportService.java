@@ -10,10 +10,10 @@ import com.monpetitatelier.entity.enums.InspectionItemStatus;
 import com.monpetitatelier.entity.enums.QuoteStatus;
 import com.monpetitatelier.exception.BadRequestException;
 import com.monpetitatelier.exception.ResourceNotFoundException;
-import com.monpetitatelier.entity.WorkshopCatalogItem;
+import com.monpetitatelier.entity.GarageService;
 import com.monpetitatelier.repository.InspectionReportRepository;
 import com.monpetitatelier.repository.RepairOrderRepository;
-import com.monpetitatelier.repository.WorkshopCatalogItemRepository;
+import com.monpetitatelier.repository.GarageServiceRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,7 +31,7 @@ public class InspectionReportService {
 
     private final InspectionReportRepository inspectionReportRepository;
     private final RepairOrderRepository repairOrderRepository;
-    private final WorkshopCatalogItemRepository catalogItemRepository;
+    private final GarageServiceRepository catalogItemRepository;
     private final QuoteService quoteService;
     private final EmailService emailService;
     private final PdfGeneratorService pdfGeneratorService;
@@ -173,13 +173,13 @@ public class InspectionReportService {
                 for (UUID catId : item.getCatalogItemIds()) {
                     // Seuls les articles du catalogue de cet atelier : un id d'un autre atelier n'apporte ni
                     // prix ni libellé au devis.
-                    WorkshopCatalogItem catalogItem = catalogItemRepository.findByIdAndGarageId(catId, garageId).orElse(null);
+                    GarageService catalogItem = catalogItemRepository.findByIdAndGarageId(catId, garageId).orElse(null);
                     BigDecimal unitPrice = BigDecimal.ZERO;
                     BigDecimal tva = defaultTva;
                     String lineType = "OTHER";
                     String description = baseDescription;
                     if (catalogItem != null) {
-                        unitPrice = catalogItem.getDefaultPriceHt();
+                        unitPrice = catalogItem.getPriceHt() != null ? catalogItem.getPriceHt() : BigDecimal.ZERO;
                         tva = catalogItem.getTvaRate();
                         lineType = catalogItem.getLineType();
                         description = baseDescription + " [" + catalogItem.getName() + "]";
@@ -271,7 +271,7 @@ public class InspectionReportService {
         UUID garageId = item.getReport().getRepairOrder().getGarage().getId();
         List<CatalogItemRef> catalogItems = item.getCatalogItemIds().stream()
                 .map(id -> {
-                    WorkshopCatalogItem cat = catalogItemRepository.findByIdAndGarageId(id, garageId).orElse(null);
+                    GarageService cat = catalogItemRepository.findByIdAndGarageId(id, garageId).orElse(null);
                     return CatalogItemRef.builder()
                             .id(id)
                             .name(cat != null ? cat.getName() : "Article supprimé")

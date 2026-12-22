@@ -71,7 +71,7 @@ export class OnboardingWizardComponent implements OnInit {
   servicePresets: ServicePreset[] = this.presetsFor(null);
   customService = { name: '', durationMinutes: 60, estimatedPrice: 0 };
   showCustomService = false;
-  /** Taux horaire HT ajouté au catalogue (ligne « Main d'œuvre »). Vide = rien d'ajouté. */
+  /** Taux horaire HT ajouté aux tarifs (ligne « Main d'œuvre »). Vide = rien d'ajouté. */
   laborRate: number | null = defaultLaborRateFor(null);
   private laborRateSaved = false;
   /** Prestations déjà créées : revenir à l'étape puis repartir ne les recrée pas. */

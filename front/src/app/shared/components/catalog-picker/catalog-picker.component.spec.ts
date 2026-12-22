@@ -2,7 +2,7 @@ import { CatalogPickerComponent } from './catalog-picker.component';
 import { WorkshopCatalogItem } from '../../../core/models/garage.model';
 
 const item = (id: string, name: string, active = true): WorkshopCatalogItem =>
-  ({ id, name, defaultPriceHt: 10, tvaRate: 20, lineType: 'PART', active, createdAt: '' });
+  ({ id, name, defaultPriceHt: 10, tvaRate: 20, priceTtc: 12, lineType: 'PART', bookable: false, active, createdAt: '' });
 
 describe('CatalogPickerComponent', () => {
   let picker: CatalogPickerComponent;

@@ -36,7 +36,7 @@ const BIKE_PRESETS: ServicePresetDefinition[] = [
 ];
 
 /**
- * Taux horaire de main d'œuvre proposé à l'assistant (HT), ajouté au catalogue pour les devis.
+ * Taux horaire de main d'œuvre proposé à l'assistant (HT), ajouté aux tarifs pour les devis.
  * Indicatif : l'atelier le corrige avant de valider.
  */
 export function defaultLaborRateFor(garageType: string | null | undefined): number {

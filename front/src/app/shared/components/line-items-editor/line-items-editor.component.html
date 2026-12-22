@@ -2,7 +2,7 @@
 <div class="lie-catalog-row" *ngIf="catalogItems.length > 0">
   <div class="lie-catalog-inner">
     <select class="form-control lie-catalog-select" [(ngModel)]="selectedCatalogItemId" name="catalogItem">
-      <option value="">Ajouter depuis le catalogue…</option>
+      <option value="">Ajouter depuis vos tarifs…</option>
       <option *ngFor="let item of catalogItems; trackBy: trackByIndex" [value]="item.id">{{ item.name }} — {{ item.defaultPriceHt | number:'1.2-2' }} € HT</option>
     </select>
     <button type="button" class="btn btn-primary lie-catalog-btn" (click)="addSelectedCatalog()" [disabled]="!selectedCatalogItemId">

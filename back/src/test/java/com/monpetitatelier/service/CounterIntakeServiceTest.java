@@ -47,6 +47,7 @@ class CounterIntakeServiceTest {
     @Mock private RepairOrderService repairOrderService;
     @Mock private RepairOrderRepository repairOrderRepository;
     @Mock private QuoteService quoteService;
+    @Mock private AppointmentPriceService appointmentPriceService;
 
     @InjectMocks private CounterIntakeService service;
 
@@ -59,7 +60,7 @@ class CounterIntakeServiceTest {
         lenient().when(garageManagementService.getGarageById(garageId)).thenReturn(new Garage());
         lenient().when(clientService.getClientById(julie.getId(), garageId)).thenReturn(julie);
         lenient().when(vehicleService.getVehicleById(car.getId(), garageId)).thenReturn(car);
-        lenient().when(repairOrderService.createRepairOrder(eq(garageId), any())).thenAnswer(inv -> {
+        lenient().when(appointmentPriceService.openRepairOrder(eq(garageId), any(), any())).thenAnswer(inv -> {
             RepairOrder order = inv.getArgument(1);
             order.setId(UUID.randomUUID());
             return order;
@@ -81,7 +82,7 @@ class CounterIntakeServiceTest {
         CounterIntakeResponse response = service.open(garageId, request);
 
         ArgumentCaptor<RepairOrder> order = ArgumentCaptor.forClass(RepairOrder.class);
-        verify(repairOrderService).createRepairOrder(eq(garageId), order.capture());
+        verify(appointmentPriceService).openRepairOrder(eq(garageId), order.capture(), any());
         assertThat(order.getValue().getDescription()).isEqualTo("Bruit au freinage");
         assertThat(order.getValue().getVehicle()).isSameAs(car);
         verify(repairOrderService).updateStatus(response.documentId(), garageId, RepairOrderStatus.IN_PROGRESS, null);

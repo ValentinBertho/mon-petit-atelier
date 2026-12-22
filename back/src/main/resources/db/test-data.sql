@@ -28,7 +28,6 @@ TRUNCATE TABLE
     closure_days,
     availabilities,
     garage_services,
-    workshop_catalog_items,
     vehicles,
     client_garages,
     clients,
@@ -433,8 +432,8 @@ INSERT INTO closure_days (id, closure_date, reason, garage_id, created_at, updat
 -- 9. CATALOGUE ATELIER
 -- =============================================================================
 
-INSERT INTO workshop_catalog_items (
-    id, name, description, default_price_ht, tva_rate,
+INSERT INTO garage_services (
+    id, name, description, price_ht, tva_rate,
     line_type, active, garage_id, created_at, updated_at
 ) VALUES
 ('22222222-0008-0008-0008-000000000001', 'Huile moteur 5W40 (5L)',  'Huile synthétique Castrol EDGE',     25.00, 20.00, 'PART',  TRUE, 'aaaaaaaa-0001-0001-0001-000000000001', NOW(), NOW()),
@@ -446,6 +445,13 @@ INSERT INTO workshop_catalog_items (
 ('22222222-0008-0008-0008-000000000007', 'Plaquettes frein vélo',   'Plaquettes compatibles Shimano',       8.00, 20.00, 'PART',  TRUE, 'aaaaaaaa-0001-0001-0001-000000000002', NOW(), NOW()),
 ('22222222-0008-0008-0008-000000000008', 'Câble de frein',          NULL,                                   5.50, 20.00, 'PART',  TRUE, 'aaaaaaaa-0001-0001-0001-000000000002', NOW(), NOW()),
 ('22222222-0008-0008-0008-000000000009', 'Main d''œuvre cycle',     'Taux horaire atelier cycle',          45.00, 20.00, 'LABOR', TRUE, 'aaaaaaaa-0001-0001-0001-000000000002', NOW(), NOW());
+
+-- Une seule liste de prix (migration 086) : pièces et main d'œuvre ne se réservent pas, et chaque
+-- ligne porte son prix HT et son prix TTC.
+UPDATE garage_services SET bookable = FALSE, estimated_price = price_ht + ROUND(price_ht * tva_rate / 100, 2)
+WHERE duration_minutes IS NULL;
+UPDATE garage_services SET price_ht = ROUND(estimated_price / (1 + tva_rate / 100), 2)
+WHERE price_ht IS NULL;
 
 
 -- =============================================================================
@@ -1103,7 +1109,6 @@ SELECT 'vehicles',                                COUNT(*)        FROM vehicles 
 SELECT 'garage_services',                         COUNT(*)        FROM garage_services            UNION ALL
 SELECT 'availabilities',                          COUNT(*)        FROM availabilities             UNION ALL
 SELECT 'closure_days',                            COUNT(*)        FROM closure_days               UNION ALL
-SELECT 'workshop_catalog_items',                  COUNT(*)        FROM workshop_catalog_items     UNION ALL
 SELECT 'appointments',                            COUNT(*)        FROM appointments               UNION ALL
 SELECT 'appointment_messages',                    COUNT(*)        FROM appointment_messages       UNION ALL
 SELECT 'quotes',                                  COUNT(*)        FROM quotes                     UNION ALL

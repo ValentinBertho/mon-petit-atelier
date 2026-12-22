@@ -37,7 +37,7 @@
             <select id="serviceId" class="form-control" formControlName="serviceId" (change)="onServiceOrDateChange()">
               <option value="">Sélectionner un service…</option>
               <option *ngFor="let s of services; trackBy: trackById" [value]="s.id">
-                {{ s.name }} — {{ s.durationMinutes }} min · {{ s.estimatedPrice }} €
+                {{ s.name }} — {{ s.durationMinutes }} min · {{ s.estimatedPrice == null ? 'Sur devis' : s.estimatedPrice + ' €' }}
               </option>
             </select>
           </div>

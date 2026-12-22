@@ -117,7 +117,7 @@
       <div class="catalog-row">
         <div class="catalog-row-inner">
           <select class="form-control catalog-select" [(ngModel)]="selectedCatalogItemId">
-            <option value="">Piocher dans le catalogue atelier…</option>
+            <option value="">Ajouter depuis vos tarifs…</option>
             @for (item of catalogItems; track item.id) {
               <option [value]="item.id">{{ item.name }} · {{ item.defaultPriceHt | number:'1.2-2' }} € HT</option>
             }

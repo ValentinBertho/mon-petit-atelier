@@ -22,6 +22,7 @@
 - [x] Audit produit du 22/12, chantier 1 « Réparer la confiance » : médiateur qui ne bloque plus la facture, lignes en double, devis « envoyé » sans e-mail, mécanicien du RDV, numéro du client, pop-up d'installation (v0.102.0)
 - [x] Audit produit du 22/12, chantier 2 (première partie) : facturer un rendez-vous terminé sans OR, devis signés sur l'accueil (v0.103.0)
 - [x] Audit produit du 22/12, chantier 3 : accueil au comptoir en quatre champs, client connu reconnu, rendez-vous sans heures passées ni fiche en double (v0.104.0)
+- [x] Audit produit du 22/12, chantier 2 (seconde partie) : une seule liste de prix, prix du rendez-vous repris au devis, à l'OR et à la facture (v0.105.0)
 
 ## Avant d'ouvrir la bêta au plus grand nombre
 

@@ -11,6 +11,7 @@ import com.monpetitatelier.controller.GarageActivityController;
 import com.monpetitatelier.controller.InvoiceController;
 import com.monpetitatelier.controller.MechanicController;
 import com.monpetitatelier.controller.RepairOrderTemplateController;
+import com.monpetitatelier.controller.WorkshopCatalogController;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -54,6 +55,9 @@ class OwnerOnlyEndpointGuardTest {
                 Arguments.of(RepairOrderTemplateController.class, "create"),
                 Arguments.of(RepairOrderTemplateController.class, "update"),
                 Arguments.of(RepairOrderTemplateController.class, "delete"),
+                Arguments.of(WorkshopCatalogController.class, "create"),
+                Arguments.of(WorkshopCatalogController.class, "update"),
+                Arguments.of(WorkshopCatalogController.class, "delete"),
                 Arguments.of(DashboardController.class, "getCashClosing"),
                 Arguments.of(ClientController.class, "getClientInvoices"),
                 Arguments.of(AppointmentController.class, "setBillingWaived"),

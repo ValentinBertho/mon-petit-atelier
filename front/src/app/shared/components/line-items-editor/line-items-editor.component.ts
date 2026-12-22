@@ -53,7 +53,7 @@ export class LineItemsEditorComponent implements OnInit {
     this.lines.push(this.fb.group({
       description: [item.name, Validators.required],
       quantity: [1, [Validators.required, Validators.min(0.01)]],
-      [this.priceField]: [item.defaultPriceHt, [Validators.required, Validators.min(0)]],
+      [this.priceField]: [item.defaultPriceHt ?? 0, [Validators.required, Validators.min(0)]],
       tvaRate: [item.tvaRate ?? this.defaultTvaRate, Validators.required],
       lineType: [item.lineType || 'PART', Validators.required]
     }));

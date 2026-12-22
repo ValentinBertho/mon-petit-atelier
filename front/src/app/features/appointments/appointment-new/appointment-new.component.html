@@ -251,7 +251,7 @@
                   <span class="an-service-name">{{ s.name }}</span>
                   <span class="an-service-meta">{{ s.durationMinutes }} min</span>
                 </div>
-                <span class="an-service-price mono tnum">{{ s.estimatedPrice | number:'1.0-0' }} €</span>
+                <span class="an-service-price mono tnum">{{ s.estimatedPrice == null ? 'Sur devis' : (s.estimatedPrice | number:'1.0-2':'fr') + ' €' }}</span>
                 @if (selectedService?.id === s.id) {
                   <div class="an-service-check">
                     <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -437,7 +437,7 @@
           <div class="an-summary-divider"></div>
           <div class="an-summary-row an-summary-row--total">
             <span class="an-summary-lbl">Forfait estimé</span>
-            <span class="an-summary-total mono tnum">{{ selectedService.estimatedPrice | number:'1.0-0' }} €</span>
+            <span class="an-summary-total mono tnum">{{ selectedService.estimatedPrice == null ? 'Sur devis' : (selectedService.estimatedPrice | number:'1.0-2':'fr') + ' €' }}</span>
           </div>
         </div>
       }

@@ -353,7 +353,7 @@ await login(owner, EMAILS.owner);
 
   // Paramètres : services, annuaire, journal d'activité
   await safe('11-settings-services', async () => {
-    const page = await openSettingsTab(owner, 'Services');
+    const page = await openSettingsTab(owner, 'Tarifs');
     await shot(page, '11-settings-services.png');
     await page.close();
   });
@@ -560,7 +560,7 @@ console.log('• Atelier vélo de démonstration');
   await safe('velo-planning', () => captureRoute(ctx, route('velo-planning.png', '/appointments')));
   await safe('velo-formulaire', () => captureRoute(ctx, route('velo-formulaire.png', '/vehicles/new')));
   await safe('velo-prestations', async () => {
-    const page = await openSettingsTab(ctx, 'Services');
+    const page = await openSettingsTab(ctx, 'Tarifs');
     await shot(page, 'velo-prestations.png');
     await page.close();
   });

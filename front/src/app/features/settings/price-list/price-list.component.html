@@ -1,0 +1,141 @@
+<div class="card">
+  <div class="card-header">
+    <h3>Tarifs</h3>
+    @if (!showForm) {
+      <button class="btn btn-sm btn-primary" type="button" (click)="add()">Ajouter un tarif</button>
+    }
+  </div>
+
+  @if (showForm) {
+    <form class="pl-form" [formGroup]="form" (ngSubmit)="save()">
+      <div class="form-group">
+        <label for="pl-name">Nom</label>
+        <input id="pl-name" class="form-control" formControlName="name" placeholder="Vidange, plaquettes avant, main d'œuvre…" />
+      </div>
+
+      <div class="form-group">
+        <span class="pl-label" id="pl-type">Type</span>
+        <div class="pl-types" role="group" aria-labelledby="pl-type">
+          @for (t of lineTypes; track t.value) {
+            <button type="button" [class.active]="form.value.lineType === t.value"
+                    [attr.aria-pressed]="form.value.lineType === t.value" (click)="chooseType(t.value)">{{ t.label }}</button>
+          }
+        </div>
+        @if (form.value.lineType === 'LABOR') {
+          <small class="pl-hint">Indiquez le prix d'une heure : il sert de taux horaire dans vos réparations.</small>
+        }
+      </div>
+
+      <div class="pl-prices">
+        <div class="form-group">
+          <label for="pl-ttc">{{ vatExempt ? 'Prix (€)' : 'Prix TTC (€)' }}</label>
+          <input id="pl-ttc" type="number" inputmode="decimal" step="0.01" min="0" class="form-control" formControlName="priceTtc" (input)="onTtcTyped()" />
+        </div>
+        @if (!vatExempt) {
+          <div class="form-group">
+            <label for="pl-ht">Prix HT (€)</label>
+            <input id="pl-ht" type="number" inputmode="decimal" step="0.01" min="0" class="form-control" formControlName="priceHt" (input)="onHtTyped()" />
+          </div>
+          <div class="form-group">
+            <label for="pl-vat">TVA</label>
+            <select id="pl-vat" class="form-control" formControlName="tvaRate" (change)="syncPrices()">
+              @for (rate of rates; track rate) { <option [ngValue]="rate">{{ rate | number:'1.0-2':'fr' }} %</option> }
+            </select>
+          </div>
+        }
+      </div>
+      @if (form.value.bookable) {
+        <small class="pl-hint">Sans prix, le client lit « Sur devis ».</small>
+      }
+
+      @if (moduleService.hasBooking) {
+        <label class="pl-check">
+          <input type="checkbox" formControlName="bookable" />
+          <span>Proposer en rendez-vous (agenda et réservation en ligne)</span>
+        </label>
+        @if (form.value.bookable) {
+          <div class="pl-booking">
+            <div class="form-group">
+              <label for="pl-duration">Durée (minutes)</label>
+              <input id="pl-duration" type="number" inputmode="numeric" min="5" step="5" class="form-control" formControlName="durationMinutes" />
+            </div>
+            <div class="form-group">
+              <label for="pl-category">Catégorie (facultatif)</label>
+              <select id="pl-category" class="form-control" formControlName="category">
+                <option [ngValue]="null">Aucune</option>
+                @for (c of categories; track c.code) { <option [ngValue]="c.code">{{ c.label }}</option> }
+              </select>
+            </div>
+          </div>
+        }
+      }
+
+      <div class="form-group">
+        <label for="pl-description">Description (facultatif)</label>
+        <input id="pl-description" class="form-control" formControlName="description" />
+      </div>
+
+      <div class="pl-form-footer">
+        @if (editing; as item) {
+          <div class="pl-form-more">
+            <button type="button" class="btn btn-ghost" [disabled]="saving" (click)="toggleActive(item)">{{ item.active ? 'Désactiver' : 'Réactiver' }}</button>
+            <button type="button" class="btn btn-ghost pl-danger" [disabled]="saving" (click)="remove(item)">Supprimer</button>
+          </div>
+        }
+        <button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving">{{ editing ? 'Enregistrer' : 'Ajouter' }}</button>
+      </div>
+    </form>
+  } @else if (loading) {
+    <p class="pl-empty">Chargement…</p>
+  } @else if (loadFailed) {
+    <p class="pl-empty">Vos tarifs n'ont pas pu être chargés. <button type="button" class="btn btn-sm btn-secondary" (click)="load()">Réessayer</button></p>
+  } @else if (items.length === 0) {
+    <p class="pl-empty">Aucun tarif pour l'instant. Ajoutez vos prestations, vos pièces courantes et votre heure de main d'œuvre.</p>
+  } @else {
+    <p class="pl-intro">Un prix saisi ici sert partout : rendez-vous, devis, réparations et factures. Les documents déjà créés ne changent pas.</p>
+
+    @if (duplicates.length) {
+      <p class="pl-warning" role="status">
+        {{ duplicates.length === 1 ? 'Ce nom figure deux fois' : 'Ces noms figurent deux fois' }} : {{ duplicates.join(', ') }}.
+        Gardez le bon prix et désactivez l'autre.
+      </p>
+    }
+
+    @if (items.length > 8) {
+      <input type="search" class="form-control pl-search" [(ngModel)]="query" placeholder="Rechercher un tarif" aria-label="Rechercher un tarif" />
+    }
+
+    @for (group of groups; track group.title) {
+      <h4 class="pl-group">{{ group.title }}</h4>
+      <ul class="pl-list">
+        @for (item of group.items; track item.id) {
+          <li>
+            <button type="button" class="pl-row" [class.pl-row--off]="!item.active" (click)="edit(item)" [attr.aria-label]="'Modifier ' + item.name">
+              <span class="pl-main">
+                <span class="pl-name">{{ item.name }}</span>
+                <span class="pl-meta">
+                  {{ lineTypeLabel(item.lineType) }}
+                  @if (item.bookable) { · {{ item.durationMinutes }} min }
+                  @if (item.category) { · {{ categoryLabel(item.category) }} }
+                  @if (!item.active) { · <b>Désactivé</b> }
+                </span>
+              </span>
+              <span class="pl-price">
+                @if (item.priceTtc == null) {
+                  <span class="pl-ttc">Sur devis</span>
+                } @else {
+                  <span class="pl-ttc">{{ item.priceTtc | number:'1.2-2':'fr' }} €{{ vatExempt ? '' : ' TTC' }}</span>
+                  @if (!vatExempt) { <span class="pl-meta">{{ item.defaultPriceHt | number:'1.2-2':'fr' }} € HT</span> }
+                }
+              </span>
+              <span class="pl-edit" aria-hidden="true">Modifier</span>
+            </button>
+          </li>
+        }
+      </ul>
+    } @empty {
+      <p class="pl-empty">Aucun tarif ne correspond à « {{ query }} ».</p>
+    }
+  }
+</div>

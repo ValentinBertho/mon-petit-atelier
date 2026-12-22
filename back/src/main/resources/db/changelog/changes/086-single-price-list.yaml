@@ -1,0 +1,112 @@
+databaseChangeLog:
+  - changeSet:
+      id: 086-single-price-list
+      author: claude
+      comment: >-
+        Une seule liste de prix. Les prestations des rendez-vous (garage_services, prix TTC) et le
+        catalogue des devis et factures (workshop_catalog_items, prix HT) sont réunis dans
+        garage_services, identifiants conservés. Un article du même nom et du même prix qu'une
+        prestation est fondu avec elle ; si les prix diffèrent, les deux lignes restent. L'ancienne
+        table est gardée telle quelle sous le nom workshop_catalog_items_before_086.
+      changes:
+        - addColumn:
+            tableName: garage_services
+            columns:
+              - column:
+                  name: price_ht
+                  type: DECIMAL(10,2)
+              - column:
+                  name: tva_rate
+                  type: DECIMAL(5,2)
+                  defaultValueNumeric: 20.00
+                  constraints:
+                    nullable: false
+              - column:
+                  name: line_type
+                  type: VARCHAR(20)
+                  defaultValue: OTHER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: bookable
+                  type: BOOLEAN
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+        - dropNotNullConstraint:
+            tableName: garage_services
+            columnName: duration_minutes
+            columnDataType: INTEGER
+        - sql:
+            comment: Prestations existantes, le prix TTC affiché au client ne change pas
+            sql: >-
+              UPDATE garage_services s
+              SET tva_rate = r.rate,
+                  price_ht = ROUND(s.estimated_price / (1 + r.rate / 100), 2)
+              FROM (SELECT id, CASE WHEN COALESCE(vat_exempt, FALSE) THEN 0
+                                    ELSE COALESCE(default_tva_rate, 20) END AS rate
+                    FROM garages) r
+              WHERE r.id = s.garage_id
+        - sql:
+            comment: Articles déjà présents parmi les prestations, au même prix TTC
+            sql: >-
+              CREATE TEMPORARY TABLE price_list_twins AS
+              SELECT DISTINCT ON (c.id) c.id AS item_id, s.id AS service_id
+              FROM workshop_catalog_items c
+              JOIN garage_services s
+                ON s.garage_id = c.garage_id
+               AND LOWER(TRIM(s.name)) = LOWER(TRIM(c.name))
+               AND s.active = c.active
+               AND s.estimated_price = c.default_price_ht + ROUND(c.default_price_ht * c.tva_rate / 100, 2)
+              ORDER BY c.id, s.created_at, s.id
+        - sql:
+            comment: La ligne fondue garde le prix HT, la TVA et le type saisis au catalogue
+            sql: >-
+              UPDATE garage_services s
+              SET price_ht = c.default_price_ht, tva_rate = c.tva_rate, line_type = c.line_type,
+                  description = COALESCE(NULLIF(TRIM(s.description), ''), c.description)
+              FROM (SELECT DISTINCT ON (t.service_id) t.service_id, i.default_price_ht, i.tva_rate,
+                           i.line_type, i.description
+                    FROM price_list_twins t
+                    JOIN workshop_catalog_items i ON i.id = t.item_id
+                    ORDER BY t.service_id, i.created_at, i.id) c
+              WHERE c.service_id = s.id
+        - sql:
+            comment: Les points d'inspection suivent la ligne fondue
+            sql: >-
+              INSERT INTO inspection_item_catalog_links (inspection_item_id, catalog_item_id)
+              SELECT DISTINCT l.inspection_item_id, t.service_id
+              FROM inspection_item_catalog_links l
+              JOIN price_list_twins t ON t.item_id = l.catalog_item_id
+              ON CONFLICT DO NOTHING
+        - sql:
+            sql: >-
+              DELETE FROM inspection_item_catalog_links
+              WHERE catalog_item_id IN (SELECT item_id FROM price_list_twins)
+        - sql:
+            comment: Tous les autres articles, avec leur identifiant
+            sql: >-
+              INSERT INTO garage_services (id, name, description, duration_minutes, estimated_price,
+                                           price_ht, tva_rate, line_type, bookable, active, garage_id,
+                                           created_at, updated_at)
+              SELECT c.id, c.name, c.description, NULL,
+                     c.default_price_ht + ROUND(c.default_price_ht * c.tva_rate / 100, 2),
+                     c.default_price_ht, c.tva_rate, c.line_type, FALSE, c.active, c.garage_id,
+                     c.created_at, c.updated_at
+              FROM workshop_catalog_items c
+              WHERE c.id NOT IN (SELECT item_id FROM price_list_twins)
+        - sql:
+            sql: DROP TABLE price_list_twins
+        - renameTable:
+            oldTableName: workshop_catalog_items
+            newTableName: workshop_catalog_items_before_086
+        - dropForeignKeyConstraint:
+            baseTableName: workshop_catalog_items_before_086
+            constraintName: fk_workshop_catalog_items_garage
+        - addForeignKeyConstraint:
+            constraintName: fk_workshop_catalog_items_garage
+            baseTableName: workshop_catalog_items_before_086
+            baseColumnNames: garage_id
+            referencedTableName: garages
+            referencedColumnNames: id
+            onDelete: CASCADE

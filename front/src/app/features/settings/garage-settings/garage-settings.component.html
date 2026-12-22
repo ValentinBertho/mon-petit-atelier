@@ -13,25 +13,13 @@
         Informations
       </button>
 
-      @if (moduleService.hasBooking) {
-      <button class="settings-nav-item" [class.active]="activeTab === 'services'" (click)="setTab('services')" type="button">
+      <button class="settings-nav-item" [class.active]="activeTab === 'prices'" (click)="setTab('prices')" type="button">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/>
+          <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>
         </svg>
-        Services
-        <span class="nav-count" *ngIf="services.length > 0">{{ services.length }}</span>
+        Tarifs
+        <span class="nav-count" *ngIf="priceCount > 0">{{ priceCount }}</span>
       </button>
-      }
-
-      @if (moduleService.hasCommercial) {
-      <button class="settings-nav-item" [class.active]="activeTab === 'catalog'" (click)="setTab('catalog')" type="button">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>
-        </svg>
-        Catalogue
-        <span class="nav-count" *ngIf="catalogItems.length > 0">{{ catalogItems.length }}</span>
-      </button>
-      }
 
       <button class="settings-nav-item" [class.active]="activeTab === 'mechanics'" (click)="setTab('mechanics')" type="button">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -455,111 +443,8 @@
         </form>
       </div>
 
-      <!-- ── Services ── -->
-      <div *ngIf="activeTab === 'services'" class="card">
-        <div class="card-header">
-          <h3>Services proposés</h3>
-          <button class="btn btn-sm btn-primary" (click)="addService()" type="button">+ Ajouter un service</button>
-        </div>
-
-        <div class="service-form-panel" *ngIf="showServiceForm">
-          <form [formGroup]="serviceForm" (ngSubmit)="saveService()">
-            <div class="form-row">
-              <div class="form-group"><label>Nom *</label><input class="form-control" formControlName="name" /></div>
-              <div class="form-group"><label>Description</label><input class="form-control" formControlName="description" /></div>
-            </div>
-            <div class="form-row">
-              <div class="form-group"><label>Durée</label><input type="number" class="form-control" formControlName="durationMinutes" /></div>
-              <div class="form-group"><label>Prix estimé</label><input type="number" class="form-control" formControlName="estimatedPrice" /></div>
-            </div>
-            <div class="form-group">
-              <label>Catégorie (facultatif)</label>
-              <select class="form-control" formControlName="category">
-                <option [ngValue]="null">Aucune</option>
-                @for (c of serviceCategories; track c.code) {
-                  <option [ngValue]="c.code">{{ c.label }}</option>
-                }
-              </select>
-              <small class="text-secondary">Servira à trouver votre atelier par type de prestation. Le nom reste libre.</small>
-            </div>
-            <div class="service-form-footer">
-              <button type="button" class="btn btn-secondary" (click)="cancelServiceEdit()">Annuler</button>
-              <button type="submit" class="btn btn-primary" [disabled]="savingService">{{ editingServiceId ? 'Modifier' : 'Ajouter' }}</button>
-            </div>
-          </form>
-        </div>
-
-        <div class="services-list" *ngIf="services.length > 0 && !showServiceForm">
-          <div class="service-item" *ngFor="let s of services; trackBy: trackById">
-            <div>
-              {{ s.name }} - {{ s.estimatedPrice | number:'1.2-2' }} EUR
-              @if (s.category) { <span class="service-category">{{ categoryLabel(s.category) }}</span> }
-            </div>
-            <div class="service-item-actions">
-              <button class="btn btn-sm btn-ghost" (click)="toggleServiceActive(s)" type="button">{{ s.active ? 'Désactiver' : 'Activer' }}</button>
-              <button class="btn btn-sm btn-secondary" (click)="editService(s)" type="button">Modifier</button>
-              <button class="btn btn-sm btn-danger" (click)="deleteService(s.id)" type="button">Supprimer</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ── Catalogue ── -->
-      <div *ngIf="activeTab === 'catalog'" class="card">
-        <div class="card-header">
-          <h3>Catalogue atelier</h3>
-          <button class="btn btn-sm btn-primary" type="button" (click)="addCatalogItem()">+ Ajouter un article</button>
-        </div>
-
-        <div class="service-form-panel" *ngIf="showCatalogForm">
-          <form [formGroup]="catalogForm" (ngSubmit)="saveCatalogItem()">
-            <div class="form-row">
-              <div class="form-group"><label>Nom *</label><input class="form-control" formControlName="name" /></div>
-              <div class="form-group"><label>Description</label><input class="form-control" formControlName="description" /></div>
-            </div>
-            <div class="form-row">
-              <div class="form-group"><label>Prix HT</label><input type="number" step="0.01" class="form-control" formControlName="defaultPriceHt" /></div>
-              <div class="form-group">
-                <label>TVA (%)</label>
-                <select class="form-control" formControlName="tvaRate">
-                  <option *ngFor="let rate of allowedTvaRates; trackBy: trackByValue" [value]="rate">{{ rate }}%</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label>Type</label>
-                <select class="form-control" formControlName="lineType">
-                  <option *ngFor="let lt of lineTypes; trackBy: trackByValue" [value]="lt">{{ lt }}</option>
-                </select>
-              </div>
-            </div>
-            <div class="service-form-footer">
-              <button class="btn btn-secondary" type="button" (click)="cancelCatalogEdit()">Annuler</button>
-              <button class="btn btn-primary" type="submit" [disabled]="savingCatalog">{{ editingCatalogId ? 'Modifier' : 'Ajouter' }}</button>
-            </div>
-          </form>
-        </div>
-
-        <div class="services-list" *ngIf="catalogItems.length > 0 && !showCatalogForm">
-          <div class="service-item" *ngFor="let item of catalogItems; trackBy: trackById">
-            <div>
-              {{ item.name }} · {{ item.lineType }} · {{ item.defaultPriceHt | number:'1.2-2' }} EUR HT · TVA {{ item.tvaRate }}%
-              <span class="badge" [class.badge-COMPLETED]="item.active" [class.badge-CANCELLED]="!item.active">
-                {{ item.active ? 'Actif' : 'Inactif' }}
-              </span>
-            </div>
-            <div class="service-item-actions">
-              <button class="btn btn-sm btn-ghost" type="button" (click)="toggleCatalogItemActive(item)">{{ item.active ? 'Désactiver' : 'Activer' }}</button>
-              <button class="btn btn-sm btn-secondary" type="button" (click)="editCatalogItem(item)">Modifier</button>
-              <button class="btn btn-sm btn-danger" type="button" (click)="deleteCatalogItem(item.id)">Supprimer</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="empty-state" *ngIf="catalogItems.length === 0 && !showCatalogForm">
-          <p>Aucun article dans le catalogue atelier.</p>
-          <button class="btn btn-primary" type="button" (click)="addCatalogItem()">Ajouter un article</button>
-        </div>
-      </div>
+      <!-- ── Tarifs ── -->
+      <app-price-list [hidden]="activeTab !== 'prices'" [garage]="garage" (countChange)="priceCount = $event"></app-price-list>
 
       <!-- ── Mécaniciens ── -->
       <div *ngIf="activeTab === 'mechanics'" class="embedded-settings">

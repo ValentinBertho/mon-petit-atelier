@@ -29,6 +29,13 @@ public final class MoneyMath {
         return lineHt(unitPriceHt, BigDecimal.valueOf(quantity));
     }
 
+    /** Prix unitaire HT d'un prix saisi TTC, arrondi à 2 décimales. */
+    public static BigDecimal htFromTtc(BigDecimal ttc, BigDecimal tvaRate) {
+        if (ttc == null) return null;
+        BigDecimal rate = tvaRate == null ? BigDecimal.ZERO : tvaRate;
+        return ttc.multiply(HUNDRED).divide(HUNDRED.add(rate), 2, RoundingMode.HALF_UP);
+    }
+
     /** Montant de TVA d'une ligne (à partir du HT déjà calculé), arrondi à 2 décimales. */
     public static BigDecimal lineTva(BigDecimal lineHt, BigDecimal tvaRate) {
         if (lineHt == null || tvaRate == null) return BigDecimal.ZERO;

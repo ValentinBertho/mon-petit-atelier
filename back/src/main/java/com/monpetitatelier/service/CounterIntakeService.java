@@ -39,6 +39,7 @@ public class CounterIntakeService {
     private final RepairOrderService repairOrderService;
     private final RepairOrderRepository repairOrderRepository;
     private final QuoteService quoteService;
+    private final AppointmentPriceService appointmentPriceService;
 
     @Transactional
     public CounterIntakeResponse open(UUID garageId, CounterIntakeRequest request) {
@@ -48,13 +49,15 @@ public class CounterIntakeService {
         String demand = blankToNull(request.getDemand());
 
         if (request.getTarget() == Target.QUOTE) {
-            Quote quote = quoteService.createQuote(garageId, Quote.builder()
+            Quote draft = Quote.builder()
                     .client(client)
                     .vehicle(vehicle)
                     .appointment(appointment)
                     .clientRequestMessage(demand)
                     .validUntil(LocalDate.now().plusDays(30))
-                    .build());
+                    .build();
+            appointmentPriceService.addServiceLine(draft, appointment);
+            Quote quote = quoteService.createQuote(garageId, draft);
             return new CounterIntakeResponse("QUOTE", quote.getId(), false);
         }
 
@@ -68,13 +71,13 @@ public class CounterIntakeService {
                 return new CounterIntakeResponse("REPAIR_ORDER", current.get().getId(), true);
             }
         }
-        RepairOrder order = repairOrderService.createRepairOrder(garageId, RepairOrder.builder()
+        RepairOrder order = appointmentPriceService.openRepairOrder(garageId, RepairOrder.builder()
                 .client(client)
                 .vehicle(vehicle)
                 .appointment(appointment)
                 .mechanic(appointment != null ? appointment.getMechanic() : null)
                 .description(demand)
-                .build());
+                .build(), appointment);
         // Le client est devant le comptoir : pas d'e-mail « travaux commencés ».
         repairOrderService.updateStatus(order.getId(), garageId, RepairOrderStatus.IN_PROGRESS, null);
         startAppointment(garageId, appointment, vehicle);

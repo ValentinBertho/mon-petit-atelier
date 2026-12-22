@@ -58,6 +58,7 @@ import java.util.stream.Collectors;
 public class QuoteController {
 
     private final QuoteService quoteService;
+    private final com.monpetitatelier.service.AppointmentPriceService appointmentPriceService;
     private final PdfGeneratorService pdfGeneratorService;
     private final ClientService clientService;
     private final VehicleService vehicleService;
@@ -347,6 +348,7 @@ public class QuoteController {
                 .appointment(appointment)
                 .validUntil(LocalDate.now().plusDays(30))
                 .build();
+        appointmentPriceService.addServiceLine(quote, appointment);
 
         Quote saved = quoteService.createQuote(garageId, quote);
         return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(saved));

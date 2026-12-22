@@ -48,6 +48,7 @@ import java.util.stream.Collectors;
 public class RepairOrderController {
 
     private final RepairOrderService repairOrderService;
+    private final com.monpetitatelier.service.AppointmentPriceService appointmentPriceService;
     private final PdfGeneratorService pdfGeneratorService;
     private final ClientService clientService;
     private final VehicleService vehicleService;
@@ -215,7 +216,7 @@ public class RepairOrderController {
                 .appointment(appointment)
                 .build();
 
-        RepairOrder saved = repairOrderService.createRepairOrder(garageId, order);
+        RepairOrder saved = appointmentPriceService.openRepairOrder(garageId, order, appointment);
         return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(saved));
     }
 
