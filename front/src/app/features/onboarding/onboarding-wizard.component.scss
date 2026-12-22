@@ -238,59 +238,46 @@
   strong { color: rgba(255, 247, 235, 0.9); }
 }
 
-// Step preview rows
-.wiz-welcome__steps {
-  width: 100%;
-  background: rgba(255, 247, 235, 0.04);
-  border: 1px solid rgba(255, 247, 235, 0.08);
-  border-radius: 16px;
-  padding: 6px 4px;
-  margin-bottom: 28px;
-}
-
-.wiz-preview-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 16px;
-
-  &__icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-
-    &--orange { background: rgba(232, 83, 26, 0.18); color: #E8531A; }
-    &--amber  { background: rgba(201, 122, 15, 0.18); color: #F4C07C; }
-    &--blue   { background: rgba(47, 93, 134, 0.25); color: #7BAFD4; }
-    &--green  { background: rgba(45, 106, 79, 0.25); color: #6FCF97; }
-  }
-
-  &__text {
-    strong {
-      display: block;
-      font-size: 13.5px;
-      font-weight: 600;
-      color: rgba(255, 247, 235, 0.9);
-      margin-bottom: 2px;
-    }
-    span {
-      font-size: 12px;
-      color: rgba(255, 247, 235, 0.4);
-    }
-  }
-}
-
-// Welcome actions
-.wiz-welcome__actions {
+// Démarrage en trois champs
+.wiz-quick {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.wiz-recap {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper-2);
+  font-size: 14px;
+
+  ul { margin: 8px 0; padding: 0; list-style: none; }
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 0;
+    color: var(--ink-2);
+
+    span + span { text-align: right; white-space: nowrap; font-weight: 600; }
+  }
+}
+
+.wiz-import {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-bottom: 24px;
+  padding: 14px 16px;
+  border: 1px solid var(--primary);
+  border-radius: 12px;
+  background: var(--primary-wash);
+  font-size: 14px;
+
+  .wiz-btn { margin-top: 6px; min-height: 44px; }
 }
 
 // ── Form content area ─────────────────────────────────────────────────────────

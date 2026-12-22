@@ -4,6 +4,7 @@ import com.monpetitatelier.controller.AppointmentController;
 import com.monpetitatelier.controller.AutomationSettingsController;
 import com.monpetitatelier.controller.AvailabilityController;
 import com.monpetitatelier.controller.ClientController;
+import com.monpetitatelier.controller.ClientImportController;
 import com.monpetitatelier.controller.ClosureDayController;
 import com.monpetitatelier.controller.DashboardController;
 import com.monpetitatelier.controller.GarageController;
@@ -55,6 +56,10 @@ class OwnerOnlyEndpointGuardTest {
                 Arguments.of(RepairOrderTemplateController.class, "create"),
                 Arguments.of(RepairOrderTemplateController.class, "update"),
                 Arguments.of(RepairOrderTemplateController.class, "delete"),
+                Arguments.of(ClientImportController.class, "list"),
+                Arguments.of(ClientImportController.class, "preview"),
+                Arguments.of(ClientImportController.class, "run"),
+                Arguments.of(ClientImportController.class, "cancel"),
                 Arguments.of(WorkshopCatalogController.class, "create"),
                 Arguments.of(WorkshopCatalogController.class, "update"),
                 Arguments.of(WorkshopCatalogController.class, "delete"),

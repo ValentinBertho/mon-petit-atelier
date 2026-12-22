@@ -339,6 +339,8 @@ textarea.form-control { resize: vertical; }
 
 // ── Success card ───────────────────────────────────────────────────────────
 .success-card {
+  .btn-primary { margin-bottom: 20px; }
+
   background: $white;
   border: 1px solid $border;
   border-radius: 14px;

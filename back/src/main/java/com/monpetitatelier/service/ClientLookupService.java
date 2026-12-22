@@ -159,24 +159,24 @@ public class ClientLookupService {
     }
 
     /** Minuscules, sans accents, mots séparés par une espace. */
-    private static String fold(String value) {
+    public static String fold(String value) {
         if (value == null) return "";
         return Normalizer.normalize(value, Normalizer.Form.NFD).replaceAll("\\p{M}", "")
                 .toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim();
     }
 
     /** « Robin Julie » et « Julie Robin » désignent la même personne. */
-    private static String sortedWords(String value) {
+    public static String sortedWords(String value) {
         return Arrays.stream(fold(value).split(" ")).filter(w -> !w.isEmpty()).sorted()
                 .collect(Collectors.joining(" "));
     }
 
-    private static String alphanumeric(String value) {
+    public static String alphanumeric(String value) {
         return value == null ? "" : value.toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9]", "");
     }
 
     /** 06 12 34 56 78, 06.12.34.56.78 et +33 6 12 34 56 78 sont le même numéro. */
-    static String normalizePhone(String phone) {
+    public static String normalizePhone(String phone) {
         if (phone == null) return "";
         String digits = phone.replaceAll("\\D", "");
         if (digits.startsWith("0033")) digits = digits.substring(2);

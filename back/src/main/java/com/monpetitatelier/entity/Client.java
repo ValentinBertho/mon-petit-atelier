@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Fiche client d'un atelier.
@@ -174,6 +175,10 @@ public class Client extends BaseEntity {
     )
     @Builder.Default
     private Set<Garage> archivedByGarages = new HashSet<>();
+
+    /** Import qui a créé cette fiche, pour pouvoir l'annuler. */
+    @Column(name = "import_id")
+    private UUID importId;
 
     /** Compte portail, partagé par les fiches de la même personne dans plusieurs ateliers. */
     @ManyToOne(fetch = FetchType.LAZY)

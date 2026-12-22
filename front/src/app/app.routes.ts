@@ -47,6 +47,7 @@ export const routes: Routes = [
     children: [
       { path: '', loadComponent: () => import('./features/clients/client-list/client-list.component').then(m => m.ClientListComponent) },
       { path: 'new', loadComponent: () => import('./features/clients/client-form/client-form.component').then(m => m.ClientFormComponent) },
+      { path: 'import', loadComponent: () => import('./features/clients/client-import/client-import.component').then(m => m.ClientImportComponent), canActivate: [garageOwnerGuard] },
       { path: ':id', loadComponent: () => import('./features/clients/client-detail/client-detail.component').then(m => m.ClientDetailComponent) },
       { path: ':id/edit', loadComponent: () => import('./features/clients/client-form/client-form.component').then(m => m.ClientFormComponent) }
     ]

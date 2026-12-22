@@ -50,6 +50,8 @@ public final class AuditAction {
     public static final String CLIENT_UPDATED  = "CLIENT:UPDATED";
     public static final String CLIENT_ARCHIVED = "CLIENT:ARCHIVED";
     public static final String CLIENT_RESTORED = "CLIENT:RESTORED";
+    public static final String CLIENT_IMPORTED = "CLIENT:IMPORTED";
+    public static final String CLIENT_IMPORT_CANCELLED = "CLIENT:IMPORT_CANCELLED";
 
     // ── Véhicules ────────────────────────────────────────────────────────────
     public static final String VEHICLE_CREATED  = "VEHICLE:CREATED";

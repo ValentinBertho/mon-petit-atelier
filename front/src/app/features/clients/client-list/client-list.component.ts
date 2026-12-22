@@ -38,6 +38,8 @@ export class ClientListComponent implements OnInit, OnDestroy {
   private confirmService = inject(ConfirmDialogService);
   private router         = inject(Router);
 
+  readonly canImport = this.authService.isGarageOwner();
+
   // ── List state ────────────────────────────────────────────────────────────
   clients: Client[] = [];
   archivedClients: Client[] = [];

@@ -107,76 +107,55 @@
           </div>
 
           <h1 class="wiz-welcome__title">Bienvenue&nbsp;👋</h1>
-          <p class="wiz-welcome__sub">
-            Votre compte est activé. Prenons <strong>5&nbsp;minutes</strong> pour configurer
-            votre atelier et le rendre opérationnel dès aujourd'hui.
-          </p>
+          <p class="wiz-welcome__sub">Trois champs, et votre atelier est prêt.</p>
         </div>
 
-        <div class="wiz-welcome__steps">
-          <div class="wiz-preview-row">
-            <div class="wiz-preview-row__icon wiz-preview-row__icon--orange">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                <polyline points="9 22 9 12 15 12 15 22"/>
-              </svg>
-            </div>
-            <div class="wiz-preview-row__text">
-              <strong>Vos informations</strong>
-              <span>Adresse, téléphone, email public</span>
-            </div>
+        <form class="wiz-card wiz-quick" (ngSubmit)="quickStart()">
+          <div class="wiz-form-group">
+            <label for="wiz-name">Nom de l'atelier</label>
+            <input id="wiz-name" name="name" type="text" class="wiz-input" [(ngModel)]="garageInfo.name" placeholder="Garage Dupont" />
+          </div>
+          <div class="wiz-form-group">
+            <label for="wiz-type">Type d'atelier</label>
+            <select id="wiz-type" name="garageType" class="wiz-input wiz-input--select" [(ngModel)]="garageInfo.garageType" (ngModelChange)="onGarageTypeChange()">
+              <option value="AUTO">Garage automobile</option>
+              <option value="MOTO">Atelier moto</option>
+              <option value="CYCLE">Atelier vélo</option>
+              <option value="MULTI">Auto et vélo (multi-activité)</option>
+            </select>
+          </div>
+          <div class="wiz-form-group">
+            <label for="wiz-siret">SIRET</label>
+            <input id="wiz-siret" name="siret" type="text" inputmode="numeric" class="wiz-input" [(ngModel)]="garageInfo.siret" placeholder="123 456 789 00012" maxlength="17" />
+            <small class="wiz-hint">Pas sous la main ? Vous l'ajouterez avant votre première facture.</small>
           </div>
 
-          <div class="wiz-preview-row">
-            <div class="wiz-preview-row__icon wiz-preview-row__icon--amber">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
-              </svg>
-            </div>
-            <div class="wiz-preview-row__text">
-              <strong>Vos prestations</strong>
-              <span>Sélectionnez les services proposés</span>
-            </div>
+          <div class="wiz-recap">
+            <strong>Nous préparons pour vous</strong>
+            <ul>
+              @for (s of selectedServices; track s.name) {
+                <li><span>{{ s.name }}</span><span>{{ s.estimatedPrice }}&nbsp;€ TTC</span></li>
+              }
+              @if (laborRate) {
+                <li><span>Main d'œuvre, l'heure</span><span>{{ laborRate }}&nbsp;€ HT</span></li>
+              }
+              @if (hoursAlreadySet) {
+                <li><span>Vos horaires déjà saisis sont gardés</span></li>
+              } @else {
+                <li><span>Ouvert du lundi au vendredi</span><span>8&nbsp;h à 12&nbsp;h, 14&nbsp;h à 18&nbsp;h</span></li>
+              }
+            </ul>
+            <small class="wiz-hint">Vos clients verront ces prix en réservant. Vous les changez quand vous voulez dans Paramètres.</small>
           </div>
 
-          <div class="wiz-preview-row">
-            <div class="wiz-preview-row__icon wiz-preview-row__icon--blue">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="18" rx="2"/>
-                <line x1="16" y1="2" x2="16" y2="6"/>
-                <line x1="8" y1="2" x2="8" y2="6"/>
-                <line x1="3" y1="10" x2="21" y2="10"/>
-              </svg>
-            </div>
-            <div class="wiz-preview-row__text">
-              <strong>Vos horaires</strong>
-              <span>Jours et créneaux de disponibilité</span>
-            </div>
-          </div>
-
-          <div class="wiz-preview-row">
-            <div class="wiz-preview-row__icon wiz-preview-row__icon--green">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-              </svg>
-            </div>
-            <div class="wiz-preview-row__text">
-              <strong>Votre lien de réservation</strong>
-              <span>Partagez votre page en ligne 24h/24</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="wiz-welcome__actions">
-          <button class="wiz-btn wiz-btn--primary wiz-btn--lg" (click)="next()">
-            Commencer&nbsp;→
+          <button type="submit" class="wiz-btn wiz-btn--primary wiz-btn--lg" [disabled]="saving || !garage || !infoValid">
+            @if (saving) { <span class="spinner-sm"></span> }
+            C'est bon, préparer mon atelier
           </button>
-          <button class="wiz-btn wiz-btn--ghost-dark" (click)="finish()">
-            Ignorer la configuration
-          </button>
-        </div>
+          <button type="button" class="wiz-btn wiz-btn--ghost" [disabled]="saving || !garage" (click)="openDetails()">Régler les détails d'abord</button>
+        </form>
 
+        <button type="button" class="wiz-btn wiz-btn--ghost-dark" [disabled]="saving" (click)="finish()">Ignorer la configuration</button>
       </div>
     }
 
@@ -205,7 +184,7 @@
             <div class="wiz-form-row">
               <div class="wiz-form-group wiz-form-group--full">
                 <label>Type d'atelier</label>
-                <select class="wiz-input wiz-input--select" [(ngModel)]="garageInfo.garageType">
+                <select class="wiz-input wiz-input--select" [(ngModel)]="garageInfo.garageType" (ngModelChange)="onGarageTypeChange()">
                   <option value="AUTO">Garage automobile</option>
                   <option value="MOTO">Atelier moto</option>
                   <option value="CYCLE">Atelier vélo</option>
@@ -217,9 +196,9 @@
 
             <div class="wiz-form-row">
               <div class="wiz-form-group">
-                <label>SIRET <span class="wiz-req">*</span></label>
+                <label>SIRET</label>
                 <input type="text" class="wiz-input" [(ngModel)]="garageInfo.siret" placeholder="123 456 789 00012" maxlength="17" />
-                <small class="wiz-hint">Obligatoire pour l'émission de factures.</small>
+                <small class="wiz-hint">Nécessaire pour émettre votre première facture.</small>
               </div>
               <div class="wiz-form-group">
                 <label>Forme juridique</label>
@@ -279,7 +258,7 @@
 
             <div class="wiz-actions">
               <button class="wiz-btn wiz-btn--ghost" (click)="prev()">Retour</button>
-              <button class="wiz-btn wiz-btn--primary" (click)="next()" [disabled]="saving || !step2Valid">
+              <button class="wiz-btn wiz-btn--primary" (click)="next()" [disabled]="saving || !infoValid">
                 @if (saving) { <span class="spinner-sm"></span> }
                 Enregistrer et continuer
               </button>
@@ -431,6 +410,12 @@
                 </svg>
                 Copier
               </button>
+            </div>
+
+            <div class="wiz-import">
+              <strong>Vous avez déjà un fichier de clients&nbsp;?</strong>
+              <span>Reprenez-le depuis Excel ou votre ancien logiciel. Vous relisez avant d'enregistrer.</span>
+              <button type="button" class="wiz-btn wiz-btn--copy" (click)="finish('/clients/import')" [disabled]="saving">Importer mes clients</button>
             </div>
 
             <p class="wiz-share-title">Comment partager ce lien ?</p>

@@ -8,6 +8,7 @@ import lombok.*;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "vehicles")
@@ -69,6 +70,10 @@ public class Vehicle extends BaseEntity {
 
     @Column(name = "archived_at")
     private LocalDateTime archivedAt;
+
+    /** Import qui a créé cette fiche, pour pouvoir l'annuler. */
+    @Column(name = "import_id")
+    private UUID importId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "client_id", nullable = false)

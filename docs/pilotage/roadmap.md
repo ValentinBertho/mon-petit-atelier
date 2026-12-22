@@ -23,6 +23,7 @@
 - [x] Audit produit du 22/12, chantier 2 (première partie) : facturer un rendez-vous terminé sans OR, devis signés sur l'accueil (v0.103.0)
 - [x] Audit produit du 22/12, chantier 3 : accueil au comptoir en quatre champs, client connu reconnu, rendez-vous sans heures passées ni fiche en double (v0.104.0)
 - [x] Audit produit du 22/12, chantier 2 (seconde partie) : une seule liste de prix, prix du rendez-vous repris au devis, à l'OR et à la facture (v0.105.0)
+- [x] Audit produit du 22/12, chantier 5 : import du fichier clients et véhicules, démarrage en trois champs, essai proposé après l'inscription (v0.106.0)
 
 ## Avant d'ouvrir la bêta au plus grand nombre
 
@@ -39,10 +40,9 @@
 
 | Sujet | Où en est-on |
 |---|---|
-| Audit produit du 22/12, reste du chantier 2 et chantiers 4 et 5 | Proposés, voir [Audits](audits.md) |
+| Audit produit du 22/12, photos de l'inspection plein écran et chantier 4 (être en règle) | Proposés, voir [Audits](audits.md) |
 | Prix après la bêta | Proposé : Solo 19 / Atelier 39 / Atelier+ 59 € HT, offre Fondateurs. **Non tranché** |
 | Page de prix et paiement d'abonnement | Dépend du prix |
-| Import CSV clients / véhicules | Manque relevé par l'analyse de marché |
 | Recherche par plaque (SIV) | Reportée : pas de source gratuite |
 | Transmission e-facture (plateforme agréée) | Obligatoire en émission pour les PME au 01/09/2027 ; le fichier Factur-X est prêt |
 | Annuaire public des ateliers (étape 3) | Seulement quand une zone compte une dizaine d'ateliers listés |
