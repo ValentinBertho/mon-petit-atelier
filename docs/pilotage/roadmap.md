@@ -25,6 +25,7 @@
 - [x] Audit produit du 22/12, chantier 2 (seconde partie) : une seule liste de prix, prix du rendez-vous repris au devis, à l'OR et à la facture (v0.105.0)
 - [x] Audit produit du 22/12, chantier 5 : import du fichier clients et véhicules, démarrage en trois champs, essai proposé après l'inscription (v0.106.0)
 - [x] Audit produit du 22/12, chantier 4 (première partie) : encaissements infalsifiables, correction d'un règlement, archive annuelle (v0.107.0)
+- [x] Audit produit du 22/12, reste du chantier 2 : photos pendant l'inspection plein écran, saisie interrompue gardée (v0.108.0)
 
 ## Avant d'ouvrir la bêta au plus grand nombre
 
@@ -42,7 +43,6 @@
 
 | Sujet | Où en est-on |
 |---|---|
-| Audit produit du 22/12, photos de l'inspection plein écran | Proposées, voir [Audits](audits.md) |
 | Prix après la bêta | Proposé : Solo 19 / Atelier 39 / Atelier+ 59 € HT, offre Fondateurs. **Non tranché** |
 | Page de prix et paiement d'abonnement | Dépend du prix |
 | Recherche par plaque (SIV) | Reportée : pas de source gratuite |

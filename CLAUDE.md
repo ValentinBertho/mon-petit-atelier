@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (décembre 2026 — v0.107.0 / frontend 1.107.0)
+### État actuel (décembre 2026 — v0.108.0 / frontend 1.108.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 088, le 047 est volontairement absent)
@@ -198,6 +198,28 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Photos pendant l'inspection, saisie gardée (v0.108.0 / frontend 1.108.0)** :
+  - CONTEXTE : reste du chantier 2 de l'audit du 22/12, choisi par Anne le 22/12. En plein écran, on ne
+    pouvait pas photographier, et une page rechargée perdait toute l'inspection
+  - PHOTO (`inspection-report.component`, zone commune liste / plein écran) : envoi en arrière-plan, on
+    passe au point suivant ; envoi refusé = « Renvoyer » sans reprendre la photo. L'enregistrement
+    attend les photos en cours. `FileUploadService.uploadPhoto` réduit à 1 600 px en JPEG avant l'envoi
+    (`core/photo-shrink.ts`, aussi pour le PV de réception) : plus de refus au-delà de 5 Mo, plus de
+    position GPS. Le logo passe toujours par `upload`. Quota `/upload` : 10 → 30 par minute et par IP
+  - SAISIE GARDÉE (`InspectionDraftService`, `localStorage` `mpa-inspection:<compte>:<OR>`) : à chaque
+    changement, 7 jours, effacée à l'enregistrement, rien en « voir en tant que ». Rouvre le plein
+    écran au même point dans les 30 minutes. Rapport enregistré ailleurs entre-temps (identifiants des
+    points changés) : l'utilisateur choisit
+  - FIX : « Terminer » enregistre (il disait « Inspection terminée ! » sans rien enregistrer) ; l'envoi au
+    client, le devis et le PDF partent de ce qui est à l'écran ; un rapport qui ne charge pas affiche
+    « Réessayer » au lieu d'une grille vide qui écrasait l'existant ; un point orange corrigé en
+    vert n'est plus ajouté au devis
+  - LIMITES : une photo en cours d'envoi quand la page se ferme est perdue ; la saisie n'est visible que
+    sur l'appareil. CONNU, NON CORRIGÉ : décocher « Inclure dans le devis » sur un point orange ou rouge
+    est sans effet, `generateQuoteFromReport` les reprend tous
+  - TESTS : `inspection-report.component.spec.ts` (10), `photo-shrink.spec.ts` (3),
+    `RateLimitingFilterTest` (+1). Aucune migration, aucune dépendance ajoutée
 
 - **Encaissements en règle (v0.107.0 / frontend 1.107.0)** :
   - CONTEXTE : première partie du chantier 4 de l'audit du 22/12, choisi par Anne le 22/12 (« Se mettre en

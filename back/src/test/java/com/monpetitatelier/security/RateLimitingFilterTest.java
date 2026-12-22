@@ -50,6 +50,18 @@ class RateLimitingFilterTest {
     }
 
     @Test
+    @DisplayName("Actif : une inspection complète envoie ses photos sans être refusée")
+    void photosDuneInspection() throws Exception {
+        FilterChain chaine = mock(FilterChain.class);
+
+        for (int i = 0; i < 30; i++) {
+            assertThat(appeler("/api/upload", chaine)).isEqualTo(200);
+        }
+
+        assertThat(appeler("/api/upload", chaine)).isEqualTo(429);
+    }
+
+    @Test
     @DisplayName("Inactif : le quota de connexion ne s'applique plus")
     void quotaLeveQuandDesactive() throws Exception {
         activer(false);

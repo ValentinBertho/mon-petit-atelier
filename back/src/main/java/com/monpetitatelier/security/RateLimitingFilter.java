@@ -122,7 +122,8 @@ public class RateLimitingFilter extends OncePerRequestFilter {
         // Webhooks signés (Resend) : la signature fait foi, et un lot de réponses ne doit pas être refusé.
         if (path.startsWith("/public/webhooks/")) return 0;
         if (path.startsWith("/public/")) return 30;
-        if (path.equals("/upload") || path.startsWith("/upload/")) return 10;
+        // Une inspection compte une quinzaine de points : une photo par point ne doit pas être refusée.
+        if (path.equals("/upload") || path.startsWith("/upload/")) return 30;
         return 0; // no limit on other paths
     }
 
