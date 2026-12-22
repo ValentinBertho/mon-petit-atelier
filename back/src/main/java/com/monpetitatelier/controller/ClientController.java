@@ -2,6 +2,7 @@ package com.monpetitatelier.controller;
 
 import com.monpetitatelier.security.GarageAccessValidator;
 import com.monpetitatelier.dto.request.ClientRequest;
+import com.monpetitatelier.dto.response.ClientMatchResponse;
 import com.monpetitatelier.dto.response.ClientResponse;
 import com.monpetitatelier.dto.response.RepairOrderResponse;
 import com.monpetitatelier.dto.response.QuoteResponse;
@@ -13,6 +14,7 @@ import com.monpetitatelier.entity.Invoice;
 import com.monpetitatelier.repository.RepairOrderRepository;
 import com.monpetitatelier.repository.QuoteRepository;
 import com.monpetitatelier.repository.InvoiceRepository;
+import com.monpetitatelier.service.ClientLookupService;
 import com.monpetitatelier.service.ClientService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -39,6 +41,7 @@ public class ClientController {
     private final RepairOrderRepository repairOrderRepository;
     private final QuoteRepository quoteRepository;
     private final InvoiceRepository invoiceRepository;
+    private final ClientLookupService clientLookupService;
 
     @GetMapping
     public ResponseEntity<Page<ClientResponse>> listClients(@PathVariable UUID garageId,
@@ -57,6 +60,22 @@ public class ClientController {
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(responses);
+    }
+
+    /** Au comptoir : fiches qui ressemblent à ce qui est tapé (nom, téléphone, plaque, marque). */
+    @GetMapping("/lookup")
+    public ResponseEntity<List<ClientMatchResponse>> lookupClients(@PathVariable UUID garageId,
+                                                                   @RequestParam String q) {
+        return ResponseEntity.ok(clientLookupService.lookup(garageId, q));
+    }
+
+    /** Avant de créer une fiche : même plaque, même téléphone ou même nom déjà connus de l'atelier. */
+    @GetMapping("/known")
+    public ResponseEntity<List<ClientMatchResponse>> knownClients(@PathVariable UUID garageId,
+                                                                  @RequestParam(required = false) String name,
+                                                                  @RequestParam(required = false) String phone,
+                                                                  @RequestParam(required = false) String plate) {
+        return ResponseEntity.ok(clientLookupService.findKnown(garageId, name, phone, plate));
     }
 
     @GetMapping("/{id}")

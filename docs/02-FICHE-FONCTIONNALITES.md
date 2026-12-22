@@ -101,7 +101,7 @@
 
 ## 5. Ordres de réparation
 
-- Création depuis un RDV, un devis accepté, l'accueil rapide (plaque → client → OR) ou à la volée
+- Création depuis un RDV, un devis accepté, l'accueil rapide (nom, téléphone, véhicule, demande, puis « Commencer » ou « Devis ») ou à la volée
 - Lignes main-d'œuvre et pièces, modèles de prestations, duplication
 - Statuts : `DRAFT → IN_PROGRESS → WAITING_PARTS → COMPLETED → INVOICED`, `CANCELLED`
 - **Pièce attendue** : pièce, fournisseur, date prévue ; date dépassée en rouge ; date visible du client (pas la référence ni le fournisseur)

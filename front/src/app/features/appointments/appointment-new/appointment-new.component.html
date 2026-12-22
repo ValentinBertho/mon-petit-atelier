@@ -20,14 +20,14 @@
     </nav>
 
     <div class="an-header-actions">
-      <button type="button" class="btn btn-sm btn-ghost" (click)="cancel()">Annuler</button>
+      <button type="button" class="btn btn-sm btn-ghost an-cancel" (click)="cancel()">Annuler</button>
       <button type="button" class="btn btn-sm btn-ghost an-draft-link"
         [disabled]="saving || confirming"
         (click)="onSubmit(false)">
-        Enregistrer en brouillon
+        Sans confirmer
       </button>
       <button type="button" class="btn btn-sm btn-primary"
-        [disabled]="!formValid || saving || confirming"
+        [disabled]="saving || confirming || knownClients.checking"
         (click)="onSubmit(true)">
         @if (confirming) { <span class="spinner spinner-sm"></span> }
         <svg *ngIf="!confirming" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -37,6 +37,9 @@
       </button>
     </div>
   </header>
+
+  @if (error) { <div class="alert alert-danger an-error" role="alert">{{ error }}</div> }
+  <app-known-clients class="an-known" (use)="useKnownClient($event)"></app-known-clients>
 
   <!-- ── Body: split ────────────────────────────────────────────────────────── -->
   <div class="an-body">
@@ -258,14 +261,6 @@
                 }
               </button>
             }
-
-            <!-- Dashed "Ajouter une prestation" — multi-service à venir -->
-            <button type="button" class="an-service-card an-service-card--add" disabled>
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-              </svg>
-              Ajouter une prestation
-            </button>
           </div>
         }
       </section>
@@ -310,14 +305,6 @@
           <textarea class="form-control an-notes" [formControl]="$any(form.controls['clientNotes'])"
             rows="3" placeholder="Instructions particulières, demandes spéciales…">
           </textarea>
-
-          <!-- Confirmation SMS -->
-          <div class="an-sms-check" style="margin-top: 16px;">
-            <label class="an-sms-label">
-              <input type="checkbox" [(ngModel)]="sendSmsConfirmation" class="an-sms-input"/>
-              <span class="an-sms-text">Envoyer une confirmation SMS au client</span>
-            </label>
-          </div>
         </section>
       }
 

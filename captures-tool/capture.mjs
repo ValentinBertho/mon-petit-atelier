@@ -391,7 +391,7 @@ await login(owner, EMAILS.owner);
   });
 
   // ── Captures autrefois faites à la main ──
-  // Modale « Accueil rapide » : plaque d'un véhicule connu → client et véhicule retrouvés
+  // « Accueil rapide » : la plaque d'un véhicule connu fait apparaître la fiche du client
   await safe('03-accueil-rapide', async () => {
     const plate = (await apiItems(owner, garageId, 'vehicles')).find((v) => v.registrationNumber)?.registrationNumber;
     if (!plate) throw new Error('aucune plaque');
@@ -399,10 +399,10 @@ await login(owner, EMAILS.owner);
     await page.goto(`${BASE}/dashboard`, { waitUntil: 'domcontentloaded' });
     await settle(page);
     await page.locator('button', { hasText: 'Accueil rapide' }).first().click();
-    await page.fill('#quick-plate', plate);
-    await page.locator('.quick-or-panel button.btn-primary').first().click();
+    await page.fill('#ci-vehicle', plate);
+    await page.locator('.ci-match').first().click();
     await settle(page);
-    await shotElement(page.locator('.quick-or-panel').first(), '03-accueil-rapide.png');
+    await shotElement(page.locator('.ci-panel').first(), '03-accueil-rapide.png');
     await page.close();
   });
 
@@ -569,10 +569,10 @@ console.log('• Atelier vélo de démonstration');
     await page.goto(`${BASE}/dashboard`, { waitUntil: 'domcontentloaded' });
     await settle(page);
     await page.locator('button', { hasText: 'Accueil rapide' }).first().click();
-    await page.fill('#quick-plate', lea.brand);
-    await page.locator('.quick-or-panel button.btn-primary').first().click();
+    await page.fill('#ci-vehicle', lea.brand);
+    await page.locator('.ci-match').first().click();
     await settle(page);
-    await shotElement(page.locator('.quick-or-panel').first(), 'velo-accueil-rapide.png');
+    await shotElement(page.locator('.ci-panel').first(), 'velo-accueil-rapide.png');
     await page.close();
   });
   await safe('velo-facture-pdf', async () => {

@@ -222,7 +222,7 @@ public class VehicleController {
 
     @GetMapping("/client/{clientId}")
     public ResponseEntity<List<VehicleResponse>> getVehiclesByClient(@PathVariable UUID garageId, @PathVariable UUID clientId) {
-        List<Vehicle> vehicles = vehicleService.getVehiclesByClient(clientId);
+        List<Vehicle> vehicles = vehicleService.getVehiclesByClient(clientId, garageId);
         List<VehicleResponse> responses = vehicles.stream().map(this::mapToResponse).collect(Collectors.toList());
         return ResponseEntity.ok(responses);
     }

@@ -1,5 +1,5 @@
 import { CatalogPickerComponent } from '../../../shared/components/catalog-picker/catalog-picker.component';
-import { Component, OnInit, OnDestroy, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, FormArray, Validators, FormsModule } from '@angular/forms';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
@@ -14,6 +14,8 @@ import { RepairOrderTemplateService, RepairOrderTemplate } from '../../../core/s
 import { Client } from '../../../core/models/client.model';
 import { Vehicle } from '../../../core/models/vehicle.model';
 import { WorkshopCatalogItem } from '../../../core/models/garage.model';
+import { ClientMatch } from '../../../core/models/counter-intake.model';
+import { KnownClientsComponent } from '../../../shared/components/known-clients/known-clients.component';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { SearchableSelectComponent, SelectOption } from '../../../shared/components/searchable-select/searchable-select.component';
 import { CarSideComponent } from '../../../shared/illustrations/car-side.component';
@@ -22,7 +24,7 @@ import { BIKE_TYPES, bikeIdentificationValidator, newVehiclePayload, vehicleIden
 @Component({
   selector: 'app-quote-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterLink, SearchableSelectComponent, CatalogPickerComponent, CarSideComponent],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterLink, SearchableSelectComponent, KnownClientsComponent, CatalogPickerComponent, CarSideComponent],
   templateUrl: './quote-form.component.html',
   styleUrl: './quote-form.component.scss'
 })
@@ -42,6 +44,8 @@ export class QuoteFormComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private toastService = inject(ToastService);
 
+  @ViewChild(KnownClientsComponent, { static: true }) knownClients!: KnownClientsComponent;
+
   form!: FormGroup;
   newClientForm!: FormGroup;
   newVehicleForm!: FormGroup;
@@ -58,6 +62,8 @@ export class QuoteFormComponent implements OnInit, OnDestroy {
   error = '';
   quoteId: string | null = null;
   isEditMode = false;
+  /** Demande du client, notée au comptoir ou envoyée depuis son espace : utile pour choisir les lignes. */
+  clientRequest = '';
   lineTypes = ['PART', 'LABOR', 'OTHER'];
   lineTypeLabels = [
     { value: 'PART',  label: 'Pièce' },
@@ -171,6 +177,7 @@ export class QuoteFormComponent implements OnInit, OnDestroy {
   private loadQuoteData(garageId: string, quoteId: string): void {
     this.quoteService.getQuote(garageId, quoteId).pipe(takeUntil(this.destroy$)).subscribe({
       next: (quote) => {
+        this.clientRequest = quote.clientRequestMessage || '';
         this.form.patchValue({ clientId: quote.clientId, vehicleId: quote.vehicleId || '', validUntil: quote.validUntil?.split('T')[0] || '', notes: quote.notes || '' });
         if (quote.clientId) {
           this.clientMode = 'existing';
@@ -244,6 +251,38 @@ export class QuoteFormComponent implements OnInit, OnDestroy {
   getTotalTtc(): number { return this.lines.controls.reduce((sum, _, i) => sum + this.getLineTtc(i), 0); }
   getTotalTva(): number { return this.getTotalTtc() - this.getTotalHt(); }
 
+  /** Le client était déjà connu : on reprend sa fiche, et le véhicule saisi s'il est nouveau. */
+  useKnownClient(match: ClientMatch): void {
+    const keepTypedVehicle = this.vehicleMode === 'new' && !match.matchedVehicleId;
+    if (!this.clients.some(c => c.id === match.clientId)) {
+      this.clients = [...this.clients, { id: match.clientId, firstName: match.firstName, lastName: match.lastName, phone: match.phone } as Client];
+    }
+    this.clientMode = 'existing';
+    this.form.patchValue({ clientId: match.clientId, vehicleId: '' });
+    const garageId = this.authService.getGarageId();
+    if (!garageId) return;
+    this.vehicleService.getByClient(garageId, match.clientId).subscribe(vehicles => {
+      this.vehicles = vehicles;
+      if (keepTypedVehicle) return;
+      const vehicleId = match.matchedVehicleId ?? (vehicles.length === 1 ? vehicles[0].id : '');
+      this.vehicleMode = vehicles.length > 0 ? 'existing' : 'none';
+      this.form.patchValue({ vehicleId });
+    });
+  }
+
+  /** Fiches créées même si la suite échoue : on les garde, sinon recommencer en créerait d'autres. */
+  private keepCreatedClient(client: Client): void {
+    if (this.clientMode !== 'new') return;
+    this.clients = [...this.clients.filter(c => c.id !== client.id), client];
+    this.clientMode = 'existing';
+  }
+
+  private keepCreatedVehicle(vehicle: Vehicle): void {
+    this.form.patchValue({ vehicleId: vehicle.id });
+    this.vehicles = [...this.vehicles.filter(v => v.id !== vehicle.id), vehicle];
+    this.vehicleMode = 'existing';
+  }
+
   onSubmit(): void {
     if (this.clientMode === 'new' && this.newClientForm.invalid) { this.newClientForm.markAllAsTouched(); return; }
     if (this.clientMode === 'existing' && !this.form.value.clientId) { this.error = 'Veuillez sélectionner un client.'; return; }
@@ -251,7 +290,19 @@ export class QuoteFormComponent implements OnInit, OnDestroy {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
 
     const garageId = this.authService.getGarageId(); if (!garageId) return;
-    this.saving = true; this.error = '';
+    this.error = '';
+    const plate = this.vehicleMode === 'new' ? this.newVehicleForm.value.registrationNumber : '';
+    const newClient = this.newClientForm.value;
+    this.knownClients.verify(
+      this.clientMode === 'new' ? { name: `${newClient.firstName} ${newClient.lastName}`, phone: newClient.phone, plate } : { plate },
+      this.form.value.clientId || null,
+      () => this.createMissingRecords(garageId));
+  }
+
+  /** Crée le client et le véhicule saisis en ligne, puis enregistre le document. */
+  private createMissingRecords(garageId: string): void {
+    if (this.saving) return;
+    this.saving = true;
 
     const clientId$ = this.clientMode === 'new'
       ? this.clientService.createClient(garageId, this.newClientForm.value)
@@ -260,10 +311,11 @@ export class QuoteFormComponent implements OnInit, OnDestroy {
     clientId$.pipe(
       switchMap((client) => {
         this.form.patchValue({ clientId: client.id });
+        this.keepCreatedClient(client);
         if (this.vehicleMode === 'new') {
           const vehicleData = newVehiclePayload({ ...this.newVehicleForm.value, clientId: client.id }, this.isBike);
           return this.vehicleService.createVehicle(garageId, vehicleData).pipe(
-            switchMap((vehicle) => { this.form.patchValue({ vehicleId: vehicle.id }); return of(null); })
+            switchMap((vehicle) => { this.keepCreatedVehicle(vehicle); return of(null); })
           );
         }
         return of(null);

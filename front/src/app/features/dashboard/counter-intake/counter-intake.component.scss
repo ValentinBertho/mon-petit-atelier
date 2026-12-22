@@ -1,0 +1,192 @@
+.ci-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(20, 17, 14, 0.55);
+}
+
+.ci-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100dvh - 48px);
+  overflow: hidden;
+  background: var(--paper-2);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+}
+
+.ci-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px 12px;
+}
+
+.ci-title {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.ci-sub { margin: 0; font-size: 0.8125rem; color: var(--ink-3); }
+
+.ci-close {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+
+.ci-body {
+  overflow-y: auto;
+  padding: 4px 24px 0;
+
+  .form-group { margin-bottom: 14px; }
+  textarea { resize: vertical; }
+}
+
+.ci-label-row { display: flex; align-items: center; justify-content: space-between; }
+
+.ci-kind {
+  display: inline-flex;
+  margin-bottom: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  overflow: hidden;
+
+  button {
+    padding: 6px 14px;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 0.8125rem;
+    color: var(--ink-2);
+    cursor: pointer;
+
+    &.on { background: var(--ink); color: var(--paper-2); }
+  }
+}
+
+.ci-client {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--canvas);
+
+  &__name { display: block; font-weight: 600; color: var(--ink); }
+  &__phone { font-size: 0.875rem; color: var(--ink-2); }
+}
+
+.ci-vehicles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+}
+
+.ci-chip {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--paper-2);
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+
+  &--on { background: var(--ink); border-color: var(--ink); color: var(--paper-2); }
+}
+
+.ci-matches {
+  margin-top: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.ci-match {
+  display: block;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper-2);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:last-child { border-bottom: 0; }
+  &:hover, &:focus-visible { background: var(--canvas); }
+
+  &__name { display: block; font-weight: 600; color: var(--ink); }
+  &__meta { display: block; font-size: 0.8125rem; color: var(--ink-2); }
+}
+
+.ci-link {
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--orange-deep);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.ci-hint { margin: 6px 0 0; font-size: 0.8125rem; color: var(--ink-2); }
+.ci-error { margin: 6px 0 0; font-size: 0.8125rem; font-weight: 600; color: var(--danger); }
+.ci-appt { margin: 0 0 14px; font-size: 0.875rem; font-weight: 600; color: var(--success); }
+
+.ci-actions {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0 -24px;
+  padding: 12px 24px 20px;
+  background: var(--paper-2);
+
+  .btn { justify-content: center; min-height: 48px; }
+}
+
+@media (max-width: 640px) {
+  .ci-overlay { align-items: flex-end; padding: 0; }
+
+  .ci-panel {
+    max-width: none;
+    max-height: 94dvh;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
+  .ci-head { padding: 16px 16px 10px; }
+  .ci-body { padding: 4px 16px 0; }
+  .ci-actions { margin: 0 -16px; padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); }
+}

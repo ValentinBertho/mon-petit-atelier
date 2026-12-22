@@ -22,7 +22,7 @@
       </div>
       <div class="dash-page-head__actions">
         @if (moduleService.hasCommercial) {
-        <button class="btn btn-walkin" (click)="openQuickOR()">
+        <button class="btn btn-walkin" (click)="counterOpen = true">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/>
           </svg>
@@ -263,69 +263,6 @@
   </div>
 }
 
-<!-- ── Accueil rapide modal ─────────────────────────────────────────────── -->
-@if (quickOROpen) {
-  <div class="quick-or-overlay" (click)="closeQuickOR()" role="dialog" aria-modal="true" aria-labelledby="quick-or-title">
-    <div class="quick-or-panel" (click)="$event.stopPropagation()">
-      <div class="quick-or-panel__head">
-        <div>
-          <h2 class="quick-or-panel__title" id="quick-or-title">Accueil rapide</h2>
-          <p class="quick-or-panel__sub">{{ isBikeWorkshop ? 'Entrez le numéro de série, la marque ou le nom du client pour retrouver le vélo.' : 'Entrez la plaque pour retrouver automatiquement le client et le véhicule.' }}</p>
-        </div>
-        <button class="quick-or-close" (click)="closeQuickOR()" aria-label="Fermer">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
-
-      <div class="quick-or-body">
-        <div class="form-group">
-          <label class="form-label" for="quick-plate">{{ isBikeWorkshop ? 'Vélo ou client' : 'Plaque d\'immatriculation' }}</label>
-          <div class="quick-plate-row">
-            <input id="quick-plate" type="text" class="form-control quick-plate-input"
-                   [(ngModel)]="quickPlate"
-                   [placeholder]="isBikeWorkshop ? 'N° de série, marque, client…' : 'AB-123-CD'"
-                   (keyup.enter)="searchByPlate()"
-                   autocomplete="off"
-                   autocapitalize="characters"
-                   spellcheck="false" />
-            <button class="btn btn-primary" (click)="searchByPlate()" [disabled]="!quickPlate.trim() || quickSearching">
-              @if (quickSearching) {
-                <span class="btn-spinner"></span>
-              } @else {
-                Rechercher
-              }
-            </button>
-          </div>
-        </div>
-
-        @if (quickResult) {
-          <div class="quick-result">
-            <div class="quick-result__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            </div>
-            <div class="quick-result__info">
-              <span class="quick-result__client">{{ quickResult.clientName }}</span>
-              <span class="quick-result__vehicle mono">{{ quickResult.vehicleLabel }}</span>
-              @if (quickResult.appointment) {
-                <span class="quick-result__appt">RDV à {{ quickResult.appointment.startTime | date:'HH:mm' }}{{ quickResult.appointment.serviceName ? ' · ' + quickResult.appointment.serviceName : '' }} : l'OR y sera rattaché</span>
-              }
-            </div>
-          </div>
-          <button class="btn btn-primary quick-or-cta" (click)="navigateToNewOR(quickResult.clientId, quickResult.vehicleId)">
-            Créer un ordre de réparation
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-          </button>
-        }
-
-        @if (quickNotFound) {
-          <div class="quick-not-found">
-            <p>{{ isBikeWorkshop ? 'Aucun vélo trouvé.' : 'Aucun véhicule trouvé pour cette plaque.' }}</p>
-            <button class="btn btn-secondary" (click)="navigateToNewOR()">
-              {{ isBikeWorkshop ? 'Nouveau client et nouveau vélo' : 'Nouveau client, plaque reprise' }}
-            </button>
-          </div>
-        }
-      </div>
-    </div>
-  </div>
+@if (counterOpen) {
+  <app-counter-intake (closed)="counterOpen = false"></app-counter-intake>
 }

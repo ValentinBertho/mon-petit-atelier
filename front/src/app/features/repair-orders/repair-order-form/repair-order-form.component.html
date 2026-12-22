@@ -15,6 +15,7 @@
 
   <!-- Error alert -->
   <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+  <app-known-clients (use)="useKnownClient($event)"></app-known-clients>
 
   <form [formGroup]="form" (ngSubmit)="onSubmit()">
   @if (hasDraft) {

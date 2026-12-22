@@ -84,7 +84,7 @@ class BikeVehicleTest {
         Vehicle known = bike("Giant", "GNT-2023-001");
         known.setId(UUID.randomUUID());
         when(garageRepository.findById(g.getId())).thenReturn(Optional.of(g));
-        when(clientRepository.findById(client.getId())).thenReturn(Optional.of(client));
+        when(clientRepository.findByIdAndGarageId(any(), any())).thenReturn(Optional.of(client));
         when(vehicleRepository.findByGarageId(g.getId())).thenReturn(List.of(known));
 
         VehicleService.VehicleCreationResult result = service.createVehicle(g.getId(), bike("Giant", "gnt 2023 001"), client.getId());
@@ -100,7 +100,7 @@ class BikeVehicleTest {
         Client client = new Client();
         client.setId(UUID.randomUUID());
         when(garageRepository.findById(g.getId())).thenReturn(Optional.of(g));
-        when(clientRepository.findById(client.getId())).thenReturn(Optional.of(client));
+        when(clientRepository.findByIdAndGarageId(any(), any())).thenReturn(Optional.of(client));
         when(vehicleRepository.findByGarageId(g.getId())).thenReturn(List.of(bike("Giant", null)));
         when(vehicleRepository.save(any())).thenAnswer(inv -> {
             Vehicle v = inv.getArgument(0);

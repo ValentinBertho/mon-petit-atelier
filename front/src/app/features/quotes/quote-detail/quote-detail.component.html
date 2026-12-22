@@ -77,6 +77,12 @@
               <div class="qd-info-hint">Ajoutez les lignes puis envoyez le devis : le client le verra dans son espace.</div>
             </div>
           }
+          @if (!quote.requestedByClient && quote.clientRequestMessage) {
+            <div class="qd-info-section">
+              <div class="qd-info-label">Demande du client</div>
+              <div class="qd-info-value">{{ quote.clientRequestMessage }}</div>
+            </div>
+          }
           @if (quote.complementary && quote.status === 'ACCEPTED') {
             <div class="qd-info-section" [class.qd-info-alert]="!quote.linesAddedToOrderAt">
               <div class="qd-info-label">Ordre de réparation</div>

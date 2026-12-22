@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Client, ClientRequest } from '../models/client.model';
+import { ClientMatch, CounterIntakeRequest, CounterIntakeResponse } from '../models/counter-intake.model';
 import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
@@ -44,5 +45,23 @@ export class ClientService {
 
   getArchivedClients(garageId: string): Observable<Client[]> {
     return this.http.get<Client[]>(`${this.apiUrl}/garages/${garageId}/clients/archived`);
+  }
+
+  /** Fiches qui ressemblent à la saisie : nom, téléphone, plaque, n° de série, marque. */
+  lookupClients(garageId: string, query: string): Observable<ClientMatch[]> {
+    const params = new HttpParams().set('q', query);
+    return this.http.get<ClientMatch[]>(`${this.apiUrl}/garages/${garageId}/clients/lookup`, { params });
+  }
+
+  /** À appeler avant de créer une fiche : même plaque, même téléphone ou même nom déjà connus. */
+  findKnownClients(garageId: string, criteria: { name?: string; phone?: string; plate?: string }): Observable<ClientMatch[]> {
+    let params = new HttpParams();
+    Object.entries(criteria).forEach(([key, value]) => { if (value?.trim()) params = params.set(key, value.trim()); });
+    return this.http.get<ClientMatch[]>(`${this.apiUrl}/garages/${garageId}/clients/known`, { params });
+  }
+
+  /** Accueil au comptoir : client, véhicule et devis ou réparation, enregistrés ensemble ou pas du tout. */
+  openCounterIntake(garageId: string, request: CounterIntakeRequest): Observable<CounterIntakeResponse> {
+    return this.http.post<CounterIntakeResponse>(`${this.apiUrl}/garages/${garageId}/counter-intakes`, request);
   }
 }

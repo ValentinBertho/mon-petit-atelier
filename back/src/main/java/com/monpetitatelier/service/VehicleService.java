@@ -33,7 +33,7 @@ public class VehicleService {
     public VehicleCreationResult createVehicle(UUID garageId, Vehicle vehicle, UUID clientId) {
         Garage garage = garageRepository.findById(garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Garage", "id", garageId));
-        Client client = clientRepository.findById(clientId)
+        Client client = clientRepository.findByIdAndGarageId(clientId, garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Client", "id", clientId));
 
         java.util.Optional<Vehicle> existing = findExisting(garageId, vehicle);
@@ -53,8 +53,10 @@ public class VehicleService {
                 .orElseThrow(() -> new ResourceNotFoundException("Vehicle", "id", id));
     }
 
-    public List<Vehicle> getVehiclesByClient(UUID clientId) {
-        return vehicleRepository.findByClientId(clientId);
+    public List<Vehicle> getVehiclesByClient(UUID clientId, UUID garageId) {
+        return vehicleRepository.findByClientId(clientId).stream()
+                .filter(v -> v.getGarage().getId().equals(garageId))
+                .collect(java.util.stream.Collectors.toList());
     }
 
     public List<Vehicle> getVehiclesByGarage(UUID garageId) {

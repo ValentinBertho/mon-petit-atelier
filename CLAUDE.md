@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (décembre 2026 — v0.103.0 / frontend 1.103.0)
+### État actuel (décembre 2026 — v0.104.0 / frontend 1.104.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 085, le 047 est volontairement absent)
@@ -198,6 +198,33 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Accueillir un client plus vite (v0.104.0 / frontend 1.104.0)** :
+  - CONTEXTE : chantier 3 de l'audit du 22/12, choisi par Anne le 22/12. Créer un client, son véhicule
+    et un document demandait 13 à 18 champs, et une saisie recommencée créait un second client
+  - ACCUEIL RAPIDE (`features/dashboard/counter-intake/`) : nom, téléphone, véhicule, demande, puis
+    « Devis » ou « Commencer » (OR en cours, sans e-mail au client). Client connu proposé pendant la
+    frappe, avec ses véhicules et son rendez-vous du jour, rattaché et démarré ; OR déjà ouvert pour
+    ce rendez-vous : on y va. Véhicule en texte libre (`parseVehicleText` : « AB-123-CD Peugeot
+    208 ») ; plaque exigée pour une auto, marque pour un vélo, choix Auto / Vélo chez un `MULTI`
+  - API : `POST /garages/{id}/counter-intakes` (`CounterIntakeService`, module COMMERCIAL), une seule
+    transaction : un refus ne laisse ni client ni véhicule. `GET /clients/lookup?q=` et
+    `GET /clients/known?name=&phone=&plate=` (`ClientLookupService`, en Java : plaques chiffrées)
+  - PAS DE DOUBLON : `<app-known-clients>` avant toute création de client en ligne (accueil, RDV,
+    devis, OR) : même plaque, sinon même téléphone, sinon même nom. Plaque d'un autre client : fiche
+    existante obligatoire. Client et véhicule créés sont gardés si la suite échoue
+  - NOUVEAU RDV : heures passées plus proposées (réservation en ligne comprise), à l'heure de Paris
+    (`util/WorkshopClock`, le serveur est en UTC). « Confirmer » toujours actif, dit ce qui manque ;
+    entier sur téléphone. Créneaux rechargés après un refus. Seul véhicule du client présélectionné.
+    Case « confirmation SMS » (sans effet) et bouton « Ajouter une prestation » (inactif) retirés
+  - DEMANDE : `quotes.client_request_message` aussi pour l'accueil (affichée sur la fiche et le
+    formulaire, pas sur le PDF) ; « Travaux demandés » (`description`) enfin affiché sur la fiche OR
+  - FIX : `POST /vehicles` acceptait le client d'un autre atelier et `GET /vehicles/client/{id}`
+    renvoyait ses véhicules. FIX : un atelier ouvert jusqu'à 23 h 30 ou plus faisait boucler sans fin
+    le calcul des créneaux (`LocalTime` repasse à 00:00)
+  - TESTS : `ClientLookupTest` (4, H2), `CounterIntakeServiceTest` (5), `PastSlotTest` (1) ; front :
+    `counter-intake.model.spec.ts` (6), `counter-intake.component.spec.ts` (7),
+    `appointment-new.component.spec.ts` (3). Aucune migration, aucune dépendance ajoutée
 
 - **Ne plus oublier de facturer (v0.103.0 / frontend 1.103.0)** :
   - CONTEXTE : première partie du chantier 2 de l'audit du 22/12, choisie par Anne le 22/12. Un
