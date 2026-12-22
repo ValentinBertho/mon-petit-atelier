@@ -15,6 +15,7 @@
 
   <!-- Error alert -->
   <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+  <app-known-clients (use)="useKnownClient($event)"></app-known-clients>
 
   <form [formGroup]="form" (ngSubmit)="onSubmit()">
   @if (hasDraft) {
@@ -23,6 +24,9 @@
       Brouillon restauré
       <button type="button" class="draft-clear" (click)="clearDraft()">Effacer</button>
     </div>
+  }
+  @if (clientRequest) {
+    <div class="alert alert-info">Demande du client : {{ clientRequest }}</div>
   }
   <div class="qf-layout">
   <div class="qf-main">

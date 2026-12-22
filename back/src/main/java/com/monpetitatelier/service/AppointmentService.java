@@ -14,6 +14,7 @@ import com.monpetitatelier.repository.ClosureDayRepository;
 import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.repository.GarageServiceRepository;
 import com.monpetitatelier.repository.SlotReservationRepository;
+import com.monpetitatelier.util.WorkshopClock;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -73,16 +74,17 @@ public class AppointmentService {
         LocalDateTime now = LocalDateTime.now();
 
         for (Availability availability : availabilities) {
-            LocalTime slotStart = availability.getStartTime();
-            LocalTime slotEnd = availability.getEndTime();
+            // En date et heure : une LocalTime repasse à 00:00 après minuit, et la boucle ne finirait jamais
+            // pour un atelier ouvert jusqu'à 23:30.
+            LocalDateTime start = LocalDateTime.of(date, availability.getStartTime());
+            LocalDateTime closing = LocalDateTime.of(date, availability.getEndTime());
             int maxConcurrent = availability.getMaxConcurrentAppointments();
 
-            while (!slotStart.plusMinutes(durationMinutes).isAfter(slotEnd)) {
-                LocalDateTime start = LocalDateTime.of(date, slotStart);
+            while (!start.plusMinutes(durationMinutes).isAfter(closing)) {
                 LocalDateTime end = start.plusMinutes(durationMinutes);
 
-                // Skip past slots and already-seen start times
-                if (end.isAfter(now) && !slotMap.containsKey(start)) {
+                // Un créneau déjà commencé ne peut plus être réservé (createAppointment le refuse)
+                if (start.isAfter(WorkshopClock.now()) && !slotMap.containsKey(start)) {
                     long confirmed = appointmentRepository.countOverlapping(garageId, start, end);
                     long held = slotReservationRepository.countActiveHolds(garageId, start, end, now);
                     if ((confirmed + held) < maxConcurrent) {
@@ -90,7 +92,7 @@ public class AppointmentService {
                     }
                 }
 
-                slotStart = slotStart.plusMinutes(durationMinutes);
+                start = start.plusMinutes(durationMinutes);
             }
         }
 
@@ -197,7 +199,7 @@ public class AppointmentService {
 
     @Transactional(isolation = Isolation.SERIALIZABLE)
     public Appointment createAppointment(UUID garageId, Appointment appointment) {
-        if (appointment.getStartTime().isBefore(LocalDateTime.now())) {
+        if (appointment.getStartTime().isBefore(WorkshopClock.now())) {
             throw new IllegalArgumentException("Impossible de créer un rendez-vous dans le passé.");
         }
 
@@ -284,7 +286,7 @@ public class AppointmentService {
                     "Seul un rendez-vous en attente ou confirmé peut être marqué « non présenté » (statut actuel : "
                     + appointment.getStatus() + ").");
         }
-        if (appointment.getStartTime() != null && appointment.getStartTime().isAfter(java.time.LocalDateTime.now())) {
+        if (appointment.getStartTime() != null && appointment.getStartTime().isAfter(WorkshopClock.now())) {
             throw new BadRequestException("Ce rendez-vous n'a pas encore commencé.");
         }
         appointment.setStatus(AppointmentStatus.NO_SHOW);
@@ -330,7 +332,7 @@ public class AppointmentService {
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", id));
 
         if (updates.getStartTime() != null) {
-            if (updates.getStartTime().isBefore(LocalDateTime.now())) {
+            if (updates.getStartTime().isBefore(WorkshopClock.now())) {
                 throw new IllegalArgumentException("Impossible de déplacer un rendez-vous dans le passé.");
             }
             appointment.setStartTime(updates.getStartTime());

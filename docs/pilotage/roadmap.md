@@ -21,6 +21,7 @@
 - [x] Admin, lot 3 « Croissance et robustesse » : origine des inscriptions, conversion des essais, avis des gérants (NPS), relances automatiques coupées par défaut, historique hebdomadaire et export CSV, versions installées, alerte d'incident par e-mail (v0.101.0, 11/12)
 - [x] Audit produit du 22/12, chantier 1 « Réparer la confiance » : médiateur qui ne bloque plus la facture, lignes en double, devis « envoyé » sans e-mail, mécanicien du RDV, numéro du client, pop-up d'installation (v0.102.0)
 - [x] Audit produit du 22/12, chantier 2 (première partie) : facturer un rendez-vous terminé sans OR, devis signés sur l'accueil (v0.103.0)
+- [x] Audit produit du 22/12, chantier 3 : accueil au comptoir en quatre champs, client connu reconnu, rendez-vous sans heures passées ni fiche en double (v0.104.0)
 
 ## Avant d'ouvrir la bêta au plus grand nombre
 
@@ -37,7 +38,7 @@
 
 | Sujet | Où en est-on |
 |---|---|
-| Audit produit du 22/12, reste du chantier 2 et chantiers 3 à 5 | Proposés, voir [Audits](audits.md) |
+| Audit produit du 22/12, reste du chantier 2 et chantiers 4 et 5 | Proposés, voir [Audits](audits.md) |
 | Prix après la bêta | Proposé : Solo 19 / Atelier 39 / Atelier+ 59 € HT, offre Fondateurs. **Non tranché** |
 | Page de prix et paiement d'abonnement | Dépend du prix |
 | Import CSV clients / véhicules | Manque relevé par l'analyse de marché |

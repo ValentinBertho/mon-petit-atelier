@@ -1,0 +1,39 @@
+.kc {
+  margin: 0 0 14px;
+  padding: 14px;
+  border: 1px solid var(--orange);
+  border-radius: var(--radius-sm);
+  background: var(--canvas);
+
+  &__title { margin: 0 0 10px; font-weight: 600; color: var(--ink); }
+
+  &__match {
+    display: block;
+    width: 100%;
+    margin-bottom: 8px;
+    padding: 10px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--paper-2);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  &__name { display: block; font-weight: 600; color: var(--ink); }
+  &__meta { display: block; margin: 0; font-size: 0.8125rem; color: var(--ink-2); }
+  &__use { display: block; margin-top: 4px; font-size: 0.875rem; font-weight: 600; color: var(--orange-deep); }
+
+  &__other {
+    min-height: 40px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--orange-deep);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+}

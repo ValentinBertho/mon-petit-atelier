@@ -76,6 +76,13 @@
           }
         </div>
 
+        @if (repairOrder.description) {
+          <div class="card rod-request">
+            <span class="rod-reception-title">Travaux demandés</span>
+            <p>{{ repairOrder.description }}</p>
+          </div>
+        }
+
         <!-- ═══ Lignes OR + totaux ═══ -->
         <div class="totals-card card">
           <table class="rod-lines-table">

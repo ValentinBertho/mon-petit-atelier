@@ -1,0 +1,101 @@
+<div class="ci-overlay" (click)="dismiss()" role="dialog" aria-modal="true" aria-labelledby="ci-title">
+  <div class="ci-panel" (click)="$event.stopPropagation()">
+    <header class="ci-head">
+      <div>
+        <h2 class="ci-title" id="ci-title">Accueil rapide</h2>
+        <p class="ci-sub">{{ bike ? 'Tapez un nom, un téléphone ou une marque' : 'Tapez un nom, un téléphone ou une plaque' }} : un client connu est proposé.</p>
+      </div>
+      <button type="button" class="ci-close" (click)="closed.emit()" aria-label="Fermer">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </header>
+
+    <form class="ci-body" (ngSubmit)="submit('REPAIR_ORDER')" autocomplete="off" novalidate>
+      @if (selected) {
+        <div class="ci-client">
+          <div>
+            <span class="ci-client__name">{{ selected.firstName }} {{ selected.lastName }}</span>
+            <span class="ci-client__phone">{{ selected.phone || 'Pas de téléphone' }}</span>
+          </div>
+          <button type="button" class="ci-link" (click)="unselect()">Changer</button>
+        </div>
+
+        @if (selected.vehicles.length > 0) {
+          <fieldset class="ci-vehicles">
+            <legend class="form-label">{{ bike ? 'Vélo' : 'Véhicule' }}</legend>
+            @for (v of selected.vehicles; track v.id) {
+              <button type="button" class="ci-chip" [class.ci-chip--on]="vehicleId === v.id" [attr.aria-pressed]="vehicleId === v.id" (click)="vehicleId = v.id">{{ v.label }}</button>
+            }
+            <button type="button" class="ci-chip" [class.ci-chip--on]="!vehicleId" [attr.aria-pressed]="!vehicleId" (click)="vehicleId = null">Autre {{ vehicleWord }}</button>
+          </fieldset>
+        }
+      } @else {
+        <div class="form-group">
+          <label class="form-label" for="ci-name">Nom du client</label>
+          <input #nameInput id="ci-name" name="name" type="text" class="form-control" placeholder="Julie Robin" autocapitalize="words" spellcheck="false"
+                 [(ngModel)]="name" (ngModelChange)="onTyped('name', $event)" [class.is-invalid]="nameError"/>
+          @if (nameError) { <p class="ci-error">{{ nameError }}</p> }
+          @if (activeField === 'name') { <ng-container *ngTemplateOutlet="matches"></ng-container> }
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ci-phone">Téléphone</label>
+          <input id="ci-phone" name="phone" type="tel" class="form-control" placeholder="06 12 34 56 78" maxlength="30"
+                 [(ngModel)]="phone" (ngModelChange)="onTyped('phone', $event)"/>
+          @if (activeField === 'phone') { <ng-container *ngTemplateOutlet="matches"></ng-container> }
+        </div>
+      }
+
+      @if (!vehicleId) {
+        <div class="form-group">
+          <div class="ci-label-row">
+            <label class="form-label" for="ci-vehicle">{{ bike ? 'Vélo' : 'Véhicule' }}</label>
+            @if (asksVehicleKind) {
+              <div class="ci-kind" role="group" aria-label="Type de véhicule">
+                <button type="button" [class.on]="!bike" [attr.aria-pressed]="!bike" (click)="bike = false">Auto</button>
+                <button type="button" [class.on]="bike" [attr.aria-pressed]="bike" (click)="bike = true">Vélo</button>
+              </div>
+            }
+          </div>
+          <input id="ci-vehicle" name="vehicle" type="text" class="form-control" spellcheck="false" maxlength="120"
+                 [placeholder]="bike ? 'Marque et modèle' : 'AB-123-CD Peugeot 208'"
+                 [(ngModel)]="vehicleText" (ngModelChange)="onTyped('vehicle', $event)" [class.is-invalid]="vehicleError"/>
+          @if (vehicleError) { <p class="ci-error">{{ vehicleError }}</p> }
+          @else if (!bike && newVehicle.registrationNumber) { <p class="ci-hint">{{ vehiclePreview }}</p> }
+          @if (activeField === 'vehicle') { <ng-container *ngTemplateOutlet="matches"></ng-container> }
+        </div>
+      }
+
+      <div class="form-group">
+        <label class="form-label" for="ci-demand">Demande</label>
+        <textarea id="ci-demand" name="demand" class="form-control" rows="2" maxlength="1000" placeholder="Ce que le client demande" [(ngModel)]="demand"></textarea>
+        <p class="ci-hint">Le client peut la lire dans son espace.</p>
+      </div>
+
+      @if (appointment; as appt) {
+        <p class="ci-appt">Rendez-vous à {{ appt.startTime | date:'HH:mm' }}{{ appt.serviceName ? ' · ' + appt.serviceName : '' }}, rattaché automatiquement.</p>
+      }
+
+      <app-known-clients (use)="select($event)"></app-known-clients>
+
+      @if (error) { <p class="ci-error" role="alert">{{ error }}</p> }
+
+      <div class="ci-actions">
+        <button type="button" class="btn btn-secondary" [disabled]="!!saving || knownClients.checking" (click)="submit('QUOTE')">{{ saving === 'QUOTE' ? 'Création…' : 'Devis' }}</button>
+        <button type="submit" class="btn btn-primary" [disabled]="!!saving || knownClients.checking">{{ saving === 'REPAIR_ORDER' ? 'Création…' : 'Commencer' }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<ng-template #matches>
+  @if (suggestions.length > 0) {
+    <div class="ci-matches" aria-label="Clients connus">
+      @for (m of suggestions; track m.clientId) {
+        <button type="button" class="ci-match" (click)="select(m)">
+          <span class="ci-match__name">{{ m.firstName }} {{ m.lastName }}</span>
+          <span class="ci-match__meta">{{ describe(m) }}</span>
+        </button>
+      }
+    </div>
+  }
+</ng-template>

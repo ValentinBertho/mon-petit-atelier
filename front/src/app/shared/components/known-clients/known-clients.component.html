@@ -1,0 +1,23 @@
+@if (matches.length > 0) {
+  <div class="kc" role="alert">
+    <p class="kc__title">
+      @switch (matches[0].reason) {
+        @case ('PLATE') { Cette plaque est déjà dans vos fiches. }
+        @case ('PHONE') { Ce téléphone est déjà dans vos fiches. }
+        @default { Ce nom est déjà dans vos fiches. }
+      }
+    </p>
+    @for (m of matches; track m.clientId) {
+      <button type="button" class="kc__match" (click)="choose(m)">
+        <span class="kc__name">{{ m.firstName }} {{ m.lastName }}</span>
+        <span class="kc__meta">{{ describe(m) }}</span>
+        <span class="kc__use">Utiliser cette fiche</span>
+      </button>
+    }
+    @if (matches[0].reason === 'PLATE') {
+      <p class="kc__meta">Changement de propriétaire ? Archivez d'abord l'ancien véhicule dans Véhicules.</p>
+    } @else {
+      <button type="button" class="kc__other" (click)="createAnyway()">C'est une autre personne, créer sa fiche</button>
+    }
+  </div>
+}
