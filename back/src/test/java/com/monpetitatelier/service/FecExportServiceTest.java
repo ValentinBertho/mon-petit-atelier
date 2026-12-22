@@ -92,6 +92,26 @@ class FecExportServiceTest {
     }
 
     @Test
+    @DisplayName("L'annulation d'un règlement ressort de la banque, elle ne s'y ajoute pas")
+    void cancelledPaymentLeavesTheBank() {
+        UUID garageId = UUID.randomUUID();
+        LocalDate day = LocalDate.of(2026, 1, 12);
+        Invoice invoice = issuedInvoice("FA-202601-0003", "200.00", day, InvoiceStatus.ISSUED);
+        InvoicePayment wrong = InvoicePayment.builder().invoice(invoice).amount(new BigDecimal("200.00"))
+                .paymentDate(day).paymentMethod(PaymentMethod.CB).build();
+        when(invoiceRepository.findByGarageId(garageId)).thenReturn(List.of(invoice));
+        when(invoicePaymentRepository.findByGarageAndPeriod(garageId, day, day)).thenReturn(List.of(wrong,
+                InvoicePayment.builder().invoice(invoice).amount(new BigDecimal("-200.00"))
+                        .paymentDate(day).paymentMethod(PaymentMethod.CB).reversalOf(wrong).build()));
+
+        List<String> bank = bankLines(fecExportService.generateFec(garageId, day, day));
+
+        assertThat(bank).filteredOn(l -> l.contains("|512000|"))
+                .satisfiesExactly(l -> assertThat(l).contains("|200,00|0,00|"),
+                        l -> assertThat(l).contains("Annulation reglement FA-202601-0003", "|0,00|200,00|"));
+    }
+
+    @Test
     @DisplayName("Une facture partiellement payée a bien sa contrepartie bancaire")
     void partiallyPaidInvoiceStillHasBankEntry() {
         UUID garageId = UUID.randomUUID();

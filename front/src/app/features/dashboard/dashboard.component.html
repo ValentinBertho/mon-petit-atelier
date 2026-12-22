@@ -71,7 +71,7 @@
       </div>
       @for (item of visibleAttentionItems; track item.type + item.targetId) {
       <div class="dash-attention__row" [class.dash-attention__item--high]="item.severity === 'HIGH'">
-        <a class="dash-attention__item" [routerLink]="attentionLink(item)" [queryParams]="item.targetType === 'SETTINGS' ? { champ: 'legal' } : null">
+        <a class="dash-attention__item" [routerLink]="attentionLink(item)" [queryParams]="item.targetType === 'SETTINGS' ? { champ: 'legal' } : item.targetType === 'CASH_ARCHIVE' ? { onglet: 'encaissements' } : null">
           <span class="dash-attention__dot" aria-hidden="true"></span>
           <span class="dash-attention__text">
             <span class="dash-attention__item-title">{{ item.title }}</span>

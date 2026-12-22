@@ -4,6 +4,7 @@ Les choix structurants, avec leur raison. Une ligne par décision ; ajouter en h
 
 | Date | Décision | Pourquoi |
 |---|---|---|
+| 22/12/2026 | Encaissements : attestation individuelle de l'éditeur plutôt qu'une certification par un organisme | La loi du 19/02/2026 l'autorise de nouveau ; une certification est payante et chaque année |
 | 23/11/2026 | Doc interne en MkDocs, lue en local, jamais publiée sans protection | Contient audits, roadmap et choix commerciaux |
 | 14/11/2026 | Validation des nouveaux ateliers à la main par Anne | Bêta accompagnée, pas de libre-service |
 | 14/11/2026 | Anti-robot maison (champ piège, temps mini, 1 demande par adresse et par 24 h), pas de captcha | Pas de service tiers ni de compte Cloudflare |

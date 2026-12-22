@@ -27,6 +27,8 @@ import java.util.UUID;
 public class GarageForceDeleteService {
 
     private final JdbcTemplate jdbcTemplate;
+    private final com.monpetitatelier.service.cash.CashJournalService cashJournalService;
+    private final com.monpetitatelier.service.cash.CashJournalPurge cashJournalPurge;
 
     /** Compte les principales données rattachées à un garage (aperçu avant suppression). */
     @Transactional(readOnly = true)
@@ -50,6 +52,15 @@ public class GarageForceDeleteService {
     public Map<String, Object> forceDeleteGarage(UUID garageId) {
         Map<String, Object> summary = countAssociatedData(garageId);
         Object[] g = { garageId };
+
+        // Le journal des encaissements d'un vrai atelier lui survit 6 ans (obligation fiscale) ;
+        // celui d'un atelier d'essai ou de démonstration part avec lui.
+        if (isFictitious(garageId)) {
+            cashJournalPurge.deleteFictitiousJournal(garageId);
+        } else {
+            cashJournalService.prepare(garageId);
+            cashJournalPurge.allowDeletion();
+        }
 
         // ── Tables dépendantes scopées par garage ──
         jdbcTemplate.update("DELETE FROM notifications WHERE garage_id = ?", g);
@@ -119,6 +130,12 @@ public class GarageForceDeleteService {
 
         log.warn("[GARAGE] Suppression forcée terminée pour {} → {}", garageId, summary);
         return summary;
+    }
+
+    private boolean isFictitious(UUID garageId) {
+        return jdbcTemplate.query("SELECT demo, slug FROM garages WHERE id = ?",
+                (rs, i) -> rs.getBoolean("demo") || DatabaseResetService.TEST_GARAGE_SLUGS.contains(rs.getString("slug")),
+                garageId).stream().anyMatch(Boolean::booleanValue);
     }
 
     private void deleteOrphanClient(UUID clientId) {

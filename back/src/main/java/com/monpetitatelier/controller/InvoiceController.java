@@ -4,6 +4,7 @@ import com.monpetitatelier.security.GarageAccessValidator;
 import com.monpetitatelier.dto.request.DepositRequest;
 import com.monpetitatelier.dto.request.InvoiceRequest;
 import com.monpetitatelier.dto.request.InvoiceStatusUpdateRequest;
+import com.monpetitatelier.dto.request.PaymentCancelRequest;
 import com.monpetitatelier.dto.response.InvoiceLineResponse;
 import com.monpetitatelier.dto.response.InvoiceResponse;
 import com.monpetitatelier.entity.Invoice;
@@ -239,6 +240,16 @@ public class InvoiceController {
         return ResponseEntity.ok(mapToResponse(invoice));
     }
 
+    /** Annule un règlement saisi par erreur : l'original reste, une ligne inverse le compense. */
+    @PostMapping("/{id}/payments/{paymentId}/cancel")
+    @Transactional
+    public ResponseEntity<InvoiceResponse> cancelPayment(@PathVariable UUID garageId,
+                                                         @PathVariable UUID id,
+                                                         @PathVariable UUID paymentId,
+                                                         @Valid @RequestBody PaymentCancelRequest request) {
+        return ResponseEntity.ok(mapToResponse(invoiceService.cancelPayment(id, paymentId, garageId, request.getReason())));
+    }
+
     @PostMapping("/{id}/issue")
     @Transactional
     public ResponseEntity<InvoiceResponse> issueInvoice(@PathVariable UUID garageId,
@@ -419,14 +430,20 @@ public class InvoiceController {
                 ? invoice.getInvoiceNumber()
                 : (invoice.getType() == InvoiceType.CREDIT_NOTE ? "Avoir brouillon" : "Brouillon");
 
-        List<com.monpetitatelier.dto.response.PaymentResponse> paymentResponses =
-                invoiceService.getPayments(invoice.getId()).stream()
+        List<com.monpetitatelier.entity.InvoicePayment> payments = invoiceService.getPayments(invoice.getId());
+        java.util.Set<UUID> cancelledPayments = payments.stream()
+                .filter(p -> p.getReversalOf() != null)
+                .map(p -> p.getReversalOf().getId())
+                .collect(Collectors.toSet());
+        List<com.monpetitatelier.dto.response.PaymentResponse> paymentResponses = payments.stream()
                         .map(p -> com.monpetitatelier.dto.response.PaymentResponse.builder()
                                 .id(p.getId())
                                 .amount(p.getAmount())
                                 .paymentDate(p.getPaymentDate())
                                 .paymentMethod(p.getPaymentMethod() != null ? p.getPaymentMethod().name() : null)
                                 .note(p.getNote())
+                                .reversal(p.getReversalOf() != null)
+                                .cancelled(cancelledPayments.contains(p.getId()))
                                 .build())
                         .collect(Collectors.toList());
 

@@ -20,6 +20,7 @@ import { AutomationSettingsComponent } from '../automation-settings/automation-s
 import { InspectionTemplateSettingsComponent } from '../inspection-template-settings/inspection-template-settings.component';
 import { OrTemplateSettingsComponent } from '../or-template-settings/or-template-settings.component';
 import { NotificationsLogComponent } from '../notifications-log/notifications-log.component';
+import { CashJournalComponent } from '../cash-journal/cash-journal.component';
 import { ActivityLogComponent } from '../activity-log/activity-log.component';
 import { MessageTemplatesSettingsComponent } from '../message-templates-settings/message-templates-settings.component';
 import { Subject } from 'rxjs';
@@ -31,7 +32,7 @@ import { takeUntil } from 'rxjs/operators';
   imports: [CommonModule, ReactiveFormsModule, RouterLink, QRCodeComponent, VideoHelpComponent,
     MechanicSettingsComponent, AvailabilitySettingsComponent, ClosureDaysComponent,
     AutomationSettingsComponent, InspectionTemplateSettingsComponent, OrTemplateSettingsComponent,
-    NotificationsLogComponent, MessageTemplatesSettingsComponent, ActivityLogComponent, PriceListComponent],
+    NotificationsLogComponent, MessageTemplatesSettingsComponent, ActivityLogComponent, PriceListComponent, CashJournalComponent],
   templateUrl: './garage-settings.component.html',
   styleUrl: './garage-settings.component.scss'
 })
@@ -62,7 +63,7 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
 
   uploadingLogo = false;
 
-  activeTab: 'info' | 'prices' | 'mechanics' | 'msg-templates' | 'availabilities' | 'closures' | 'automations' | 'inspection-template' | 'or-templates' | 'notifications-log' | 'rgpd' | 'activity' = 'info';
+  activeTab: 'info' | 'prices' | 'mechanics' | 'msg-templates' | 'availabilities' | 'closures' | 'automations' | 'inspection-template' | 'or-templates' | 'notifications-log' | 'rgpd' | 'activity' | 'cash' = 'info';
   downloadingRgpd = false;
 
   ngOnDestroy(): void {
@@ -135,6 +136,7 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
 
         this.loading = false;
         if (this.route.snapshot.queryParamMap.get('onglet') === 'tarifs') this.activeTab = 'prices';
+        if (this.route.snapshot.queryParamMap.get('onglet') === 'encaissements') this.activeTab = 'cash';
         if (this.route.snapshot.queryParamMap.has('champ')) {
           this.focusMissingLegalField(garage);
         }
@@ -254,7 +256,7 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
     });
   }
 
-  setTab(tab: 'info' | 'prices' | 'mechanics' | 'msg-templates' | 'availabilities' | 'closures' | 'automations' | 'inspection-template' | 'or-templates' | 'notifications-log' | 'rgpd' | 'activity'): void {
+  setTab(tab: 'info' | 'prices' | 'mechanics' | 'msg-templates' | 'availabilities' | 'closures' | 'automations' | 'inspection-template' | 'or-templates' | 'notifications-log' | 'rgpd' | 'activity' | 'cash'): void {
     this.activeTab = tab;
   }
 

@@ -135,7 +135,7 @@ public class FecExportService {
             String bqNum = "BQ-" + String.format("%04d", bqSeq.incrementAndGet());
             String payDate = payment.getPaymentDate().format(FEC_DATE_FMT);
             String pieceRef = inv.getInvoiceNumber() != null ? inv.getInvoiceNumber() : "";
-            String payLabel = "Reglement " + pieceRef;
+            String payLabel = (payment.getReversalOf() != null ? "Annulation reglement " : "Reglement ") + pieceRef;
             BigDecimal amount = payment.getAmount() != null ? payment.getAmount().abs() : BigDecimal.ZERO;
 
             String clientName = "";
@@ -146,9 +146,11 @@ public class FecExportService {
                 clientRef = "C" + inv.getClient().getId().toString().substring(0, 8).toUpperCase();
             }
 
-            // Encaissement : banque au débit, client au crédit. Le remboursement d'un avoir inverse.
-            BigDecimal bankDebit = isCreditNote ? BigDecimal.ZERO : amount;
-            BigDecimal bankCredit = isCreditNote ? amount : BigDecimal.ZERO;
+            // Encaissement : banque au débit, client au crédit. Le remboursement d'un avoir inverse,
+            // de même que l'annulation d'un règlement saisi par erreur (montant négatif).
+            boolean outgoing = isCreditNote || (payment.getAmount() != null && payment.getAmount().signum() < 0);
+            BigDecimal bankDebit = outgoing ? BigDecimal.ZERO : amount;
+            BigDecimal bankCredit = outgoing ? amount : BigDecimal.ZERO;
 
             sb.append(fecLine("BQ", "Journal de banque", bqNum, payDate,
                     "512000", "Banque", "", "",

@@ -18,6 +18,7 @@ import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.repository.InvoicePaymentRepository;
 import com.monpetitatelier.repository.InvoiceRepository;
 import com.monpetitatelier.repository.RepairOrderRepository;
+import com.monpetitatelier.service.cash.CashJournalService;
 import com.monpetitatelier.util.AuditAction;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -46,6 +47,7 @@ public class InvoiceService {
     private final AuditLogService auditLogService;
     private final AppointmentRepository appointmentRepository;
     private final RepairOrderRepository repairOrderRepository;
+    private final CashJournalService cashJournalService;
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -101,6 +103,7 @@ public class InvoiceService {
 
     @Transactional
     public Invoice issueInvoice(UUID id, UUID garageId) {
+        cashJournalService.prepare(garageId);
         Invoice invoice = getInvoiceById(id, garageId);
         if (invoice.getStatus() != InvoiceStatus.DRAFT) {
             throw new BadRequestException("Seul un brouillon peut être finalisé (statut actuel : " + invoice.getStatus() + ").");
@@ -121,6 +124,7 @@ public class InvoiceService {
         }
         invoice.setStatus(InvoiceStatus.ISSUED);
         Invoice saved = invoiceRepository.save(invoice);
+        cashJournalService.recordInvoice(saved);
         log.info("[FACTURE] Émise {} garage={}", saved.getInvoiceNumber(), garageId);
         auditLogService.logCurrentUser(garageId, AuditAction.INVOICE_ISSUED, AuditAction.ENTITY_INVOICE,
                 saved.getId().toString(),
@@ -165,13 +169,15 @@ public class InvoiceService {
      * Issuing (DRAFT → ISSUED) goes through {@link #issueInvoice} (assigns the legal number);
      * cancelling a draft goes through {@link #cancelDraftInvoice}; an issued invoice can only be
      * reversed by a credit note — never by reverting its status to DRAFT or CANCELLED here.
+     * Un règlement change le statut, jamais l'inverse : PAID et PARTIALLY_PAID ne s'atteignent et ne
+     * se quittent que par {@link #applyDeposit} ou {@link #cancelPayment}.
      */
     private static final java.util.Map<InvoiceStatus, java.util.Set<InvoiceStatus>> ALLOWED_INVOICE_TRANSITIONS = java.util.Map.of(
             InvoiceStatus.DRAFT, java.util.Set.of(),
-            InvoiceStatus.ISSUED, java.util.Set.of(InvoiceStatus.PAID, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.OVERDUE),
-            InvoiceStatus.OVERDUE, java.util.Set.of(InvoiceStatus.PAID, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.ISSUED),
-            InvoiceStatus.PARTIALLY_PAID, java.util.Set.of(InvoiceStatus.PAID, InvoiceStatus.OVERDUE, InvoiceStatus.ISSUED),
-            InvoiceStatus.PAID, java.util.Set.of(InvoiceStatus.ISSUED, InvoiceStatus.OVERDUE, InvoiceStatus.PARTIALLY_PAID),
+            InvoiceStatus.ISSUED, java.util.Set.of(InvoiceStatus.OVERDUE),
+            InvoiceStatus.OVERDUE, java.util.Set.of(InvoiceStatus.ISSUED),
+            InvoiceStatus.PARTIALLY_PAID, java.util.Set.of(InvoiceStatus.OVERDUE),
+            InvoiceStatus.PAID, java.util.Set.of(),
             InvoiceStatus.CANCELLED, java.util.Set.of()
     );
 
@@ -182,7 +188,9 @@ public class InvoiceService {
         if (current != status && !ALLOWED_INVOICE_TRANSITIONS.getOrDefault(current, java.util.Set.of()).contains(status)) {
             throw new BadRequestException("Transition de statut interdite : " + current + " → " + status
                     + (current == InvoiceStatus.DRAFT ? " (utilisez « Finaliser la facture »)" : "")
-                    + (current == InvoiceStatus.ISSUED && status == InvoiceStatus.CANCELLED ? " (émettez un avoir pour annuler une facture émise)" : ""));
+                    + (current == InvoiceStatus.ISSUED && status == InvoiceStatus.CANCELLED ? " (émettez un avoir pour annuler une facture émise)" : "")
+                    + (current == InvoiceStatus.PAID || status == InvoiceStatus.PAID || status == InvoiceStatus.PARTIALLY_PAID
+                            ? " (enregistrez ou annulez un règlement)" : ""));
         }
         invoice.setStatus(status);
         Invoice saved = invoiceRepository.save(invoice);
@@ -223,9 +231,16 @@ public class InvoiceService {
     @Transactional
     public Invoice applyDeposit(UUID id, UUID garageId, BigDecimal depositAmount,
                                 String paymentMethod, LocalDate paymentDate) {
+        cashJournalService.prepare(garageId);
         Invoice invoice = getInvoiceById(id, garageId);
         if (depositAmount == null || depositAmount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new BadRequestException("Le montant du règlement doit être supérieur à 0.");
+        }
+        if (depositAmount.stripTrailingZeros().scale() > 2) {
+            throw new BadRequestException("Le montant du règlement a deux décimales au plus.");
+        }
+        if (paymentMethod == null || paymentMethod.isBlank()) {
+            throw new BadRequestException("Choisissez le mode de règlement.");
         }
         if (invoice.getStatus() != InvoiceStatus.ISSUED
                 && invoice.getStatus() != InvoiceStatus.OVERDUE
@@ -245,7 +260,7 @@ public class InvoiceService {
             throw new BadRequestException("Le montant dépasse le reste à payer (" + remaining + " €).");
         }
 
-        PaymentMethod method = paymentMethod != null ? PaymentMethod.valueOf(paymentMethod) : null;
+        PaymentMethod method = PaymentMethod.valueOf(paymentMethod);
         recordPayment(invoice, depositAmount, effectiveDate, method);
 
         invoice.setDepositAmount(newTotal);
@@ -270,12 +285,70 @@ public class InvoiceService {
     }
 
     private void recordPayment(Invoice invoice, BigDecimal amount, LocalDate date, PaymentMethod method) {
-        invoicePaymentRepository.save(InvoicePayment.builder()
+        cashJournalService.recordPayment(invoicePaymentRepository.save(InvoicePayment.builder()
                 .invoice(invoice)
                 .amount(amount)
                 .paymentDate(date)
                 .paymentMethod(method)
-                .build());
+                .build()));
+    }
+
+    /**
+     * Annule un règlement saisi par erreur (mauvais montant, mauvais mode, mauvaise facture). Il reste
+     * enregistré : un règlement inverse, daté du jour, le compense et porte le motif. Ce n'est pas un
+     * remboursement au client, qui passe par un avoir.
+     */
+    @Transactional
+    public Invoice cancelPayment(UUID id, UUID paymentId, UUID garageId, String reason) {
+        if (reason == null || reason.isBlank()) {
+            throw new BadRequestException("Indiquez pourquoi ce règlement est annulé.");
+        }
+        cashJournalService.prepare(garageId);
+        Invoice invoice = getInvoiceById(id, garageId);
+        InvoicePayment original = invoicePaymentRepository.findById(paymentId)
+                .filter(p -> p.getInvoice().getId().equals(invoice.getId()))
+                .orElseThrow(() -> new ResourceNotFoundException("InvoicePayment", "id", paymentId));
+        if (original.getReversalOf() != null) {
+            throw new BadRequestException("Cette ligne est déjà une annulation : enregistrez un nouveau règlement.");
+        }
+        if (invoicePaymentRepository.existsByReversalOfId(paymentId)) {
+            throw new ConflictException("Ce règlement est déjà annulé.");
+        }
+        String trimmed = reason.strip();
+        LocalDate today = LocalDate.now();
+        cashJournalService.recordPayment(invoicePaymentRepository.save(InvoicePayment.builder()
+                .invoice(invoice)
+                .amount(original.getAmount().negate())
+                .paymentDate(today)
+                .paymentMethod(original.getPaymentMethod())
+                .note(trimmed.length() > 255 ? trimmed.substring(0, 255) : trimmed)
+                .reversalOf(original)
+                .build()));
+
+        List<InvoicePayment> ledger = getPayments(invoice.getId());
+        java.util.Set<UUID> cancelled = ledger.stream().filter(p -> p.getReversalOf() != null)
+                .map(p -> p.getReversalOf().getId()).collect(Collectors.toSet());
+        InvoicePayment last = ledger.stream()
+                .filter(p -> p.getReversalOf() == null && !cancelled.contains(p.getId()))
+                .reduce((first, second) -> second).orElse(null);
+        BigDecimal paid = getTotalPaid(invoice.getId());
+        invoice.setDepositAmount(last != null ? paid : null);
+        invoice.setPaymentDate(last != null ? last.getPaymentDate() : null);
+        invoice.setPaymentMethod(last != null ? last.getPaymentMethod() : null);
+        if (last != null) {
+            invoice.setStatus(InvoiceStatus.PARTIALLY_PAID);
+        } else {
+            boolean overdue = invoice.getDueDate() != null && invoice.getDueDate().isBefore(today);
+            invoice.setStatus(overdue ? InvoiceStatus.OVERDUE : InvoiceStatus.ISSUED);
+        }
+        Invoice saved = invoiceRepository.save(invoice);
+        log.info("[FACTURE] Règlement {} annulé sur {} garage={}", paymentId, saved.getInvoiceNumber(), garageId);
+        auditLogService.logCurrentUser(garageId, AuditAction.INVOICE_PAYMENT_CANCELLED, AuditAction.ENTITY_INVOICE,
+                saved.getId().toString(),
+                String.format("Règlement de %s € (%s) du %s annulé sur la facture %s : %s — garage=%s",
+                        original.getAmount(), original.getPaymentMethod(), original.getPaymentDate(),
+                        saved.getInvoiceNumber(), trimmed, garageId));
+        return saved;
     }
 
     /**
@@ -289,8 +362,7 @@ public class InvoiceService {
     public Invoice settleInvoice(UUID id, UUID garageId, String paymentMethod, LocalDate paymentDate) {
         Invoice invoice = getInvoiceById(id, garageId);
         InvoiceStatus current = invoice.getStatus();
-        if (current != InvoiceStatus.PAID
-                && !ALLOWED_INVOICE_TRANSITIONS.getOrDefault(current, java.util.Set.of()).contains(InvoiceStatus.PAID)) {
+        if (current == InvoiceStatus.DRAFT || current == InvoiceStatus.CANCELLED) {
             throw new BadRequestException("Transition de statut interdite : " + current + " → PAID"
                     + (current == InvoiceStatus.DRAFT ? " (utilisez « Finaliser la facture »)" : ""));
         }

@@ -221,3 +221,5 @@ databaseChangeLog:
       file: db/changelog/changes/086-single-price-list.yaml
   - include:
       file: db/changelog/changes/087-client-imports.yaml
+  - include:
+      file: db/changelog/changes/088-cash-journal.yaml

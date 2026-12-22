@@ -66,17 +66,18 @@ class DocumentStatusTransitionTest {
      *   <li>Une facture émise ne redescend jamais en {@code DRAFT} ni en {@code CANCELLED} :
      *       seul un avoir l'annule (art. L123-22 du Code de commerce).</li>
      *   <li>{@code CANCELLED} est terminal.</li>
-     *   <li>Entre {@code ISSUED}, {@code PARTIALLY_PAID}, {@code OVERDUE} et {@code PAID}, tout est
-     *       permis : un règlement peut être corrigé, une facture repayée après remboursement.</li>
+     *   <li>{@code PAID} et {@code PARTIALLY_PAID} découlent des règlements : on n'y entre et on n'en
+     *       sort qu'en enregistrant ou en annulant un règlement, jamais en changeant le statut
+     *       (art. 286, I-3° bis du CGI).</li>
      * </ul>
      */
     private static final Map<InvoiceStatus, Set<InvoiceStatus>> LEGAL_INVOICE_TRANSITIONS =
             new EnumMap<>(Map.of(
                     InvoiceStatus.DRAFT, EnumSet.noneOf(InvoiceStatus.class),
-                    InvoiceStatus.ISSUED, EnumSet.of(InvoiceStatus.PAID, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.OVERDUE),
-                    InvoiceStatus.OVERDUE, EnumSet.of(InvoiceStatus.PAID, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.ISSUED),
-                    InvoiceStatus.PARTIALLY_PAID, EnumSet.of(InvoiceStatus.PAID, InvoiceStatus.OVERDUE, InvoiceStatus.ISSUED),
-                    InvoiceStatus.PAID, EnumSet.of(InvoiceStatus.ISSUED, InvoiceStatus.OVERDUE, InvoiceStatus.PARTIALLY_PAID),
+                    InvoiceStatus.ISSUED, EnumSet.of(InvoiceStatus.OVERDUE),
+                    InvoiceStatus.OVERDUE, EnumSet.of(InvoiceStatus.ISSUED),
+                    InvoiceStatus.PARTIALLY_PAID, EnumSet.of(InvoiceStatus.OVERDUE),
+                    InvoiceStatus.PAID, EnumSet.noneOf(InvoiceStatus.class),
                     InvoiceStatus.CANCELLED, EnumSet.noneOf(InvoiceStatus.class)));
 
     /**
@@ -102,6 +103,7 @@ class DocumentStatusTransitionTest {
     @Mock private VehicleRepository vehicleRepository;
 
     @Mock private AuditLogService auditLogService;
+    @Mock private com.monpetitatelier.service.cash.CashJournalService cashJournalService;
 
     @InjectMocks private InvoiceService invoiceService;
     @InjectMocks private RepairOrderService repairOrderService;

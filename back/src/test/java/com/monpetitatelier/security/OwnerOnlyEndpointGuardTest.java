@@ -3,6 +3,7 @@ package com.monpetitatelier.security;
 import com.monpetitatelier.controller.AppointmentController;
 import com.monpetitatelier.controller.AutomationSettingsController;
 import com.monpetitatelier.controller.AvailabilityController;
+import com.monpetitatelier.controller.CashJournalController;
 import com.monpetitatelier.controller.ClientController;
 import com.monpetitatelier.controller.ClientImportController;
 import com.monpetitatelier.controller.ClosureDayController;
@@ -72,6 +73,8 @@ class OwnerOnlyEndpointGuardTest {
                 Arguments.of(GarageController.class, "deleteService"),
                 Arguments.of(GarageController.class, "completeOnboarding"),
                 Arguments.of(GarageController.class, "saveInspectionTemplate"),
+                Arguments.of(CashJournalController.class, "overview"),
+                Arguments.of(CashJournalController.class, "archive"),
                 Arguments.of(GarageActivityController.class, "getActivity"));
     }
 

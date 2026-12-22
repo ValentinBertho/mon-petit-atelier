@@ -186,10 +186,10 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (décembre 2026 — v0.106.0 / frontend 1.106.0)
+### État actuel (décembre 2026 — v0.107.0 / frontend 1.107.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- Migrations Liquibase appliquées (001 → 087, le 047 est volontairement absent)
+- Migrations Liquibase appliquées (001 → 088, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 - **Préparation bêta ouverte** : vagues 0 et 1 livrées, plus les correctifs bloquants issus de
   l'audit produit (`docs/08-AUDIT-PRODUIT-UX-METIER.md`). Reste à traiter avant ouverture :
@@ -198,6 +198,32 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Encaissements en règle (v0.107.0 / frontend 1.107.0)** :
+  - CONTEXTE : première partie du chantier 4 de l'audit du 22/12, choisi par Anne le 22/12 (« Se mettre en
+    règle »). Un logiciel qui enregistre des règlements de particuliers doit les rendre inaltérables
+    (art. 286, I-3° bis du CGI). Détail et sources : `docs/technique/encaissements.md`
+  - JOURNAL (`service/cash/`, migration 088) : `cash_records`, une ligne par facture émise, avoir,
+    règlement, annulation et archive, scellée par un SHA-256 qui dépend de la précédente, sans nom de
+    client. `CashJournalService.prepare` **avant** toute modification, puis `recordInvoice` /
+    `recordPayment` dans la même transaction. L'existant est repris à la première écriture ou lecture
+  - BASE : un déclencheur PostgreSQL refuse UPDATE et DELETE sur `cash_records` et `invoice_payments`.
+    Seul `CashJournalPurge.allowDeletion` (transaction en cours, suppression seulement) l'ouvre :
+    suppression d'atelier, RAZ, essais échus, purge à 6 ans
+  - RÈGLEMENT : le mode est obligatoire, deux décimales au plus. Une erreur s'annule avec un motif par une
+    ligne inverse (`POST /invoices/{id}/payments/{paymentId}/cancel`, gérant), une seule fois.
+    `PAID` et `PARTIALLY_PAID` ne s'atteignent et ne se quittent que par des règlements
+  - ÉCRAN : Paramètres > « Encaissements » (`settings/cash-journal/`, lien `?onglet=encaissements`) :
+    totaux, contrôle, archive zip. API `/garages/{id}/cash-journal` et `/archives`, `OWNER_OF_GARAGE`.
+    « À traiter » : `CASH_ARCHIVE_DUE` tant que l'année passée n'est pas archivée (pas en franchise)
+  - SUPPRIMER UN ATELIER réel garde son journal 6 ans ; atelier d'essai ou de démonstration : effacé
+  - `CashJournalService.MODULE_VERSION` : à augmenter seulement si une règle ou le contenu scellé
+    change, une nouvelle attestation est alors due. **Aucune attestation n'est signée** : elle attend la
+    société de l'éditeur
+  - LIMITES : un remboursement après avoir n'est pas un règlement enregistré ; la chaîne peut être
+    recalculée par qui a tous les droits sur la base, l'archive gardée par l'atelier est la preuve
+  - TESTS : `CashJournalTest` (12, H2), `FecExportServiceTest` (+1), gardes du gérant (+2), transitions
+    de facture réécrites, `cash-journal.component.spec.ts` (4). Aucune dépendance ajoutée
 
 - **Arriver avec ses clients (v0.106.0 / frontend 1.106.0)** :
   - CONTEXTE : chantier 5 de l'audit du 22/12, choisi par Anne le 22/12. Un atelier devait ressaisir

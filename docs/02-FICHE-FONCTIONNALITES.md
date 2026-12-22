@@ -121,7 +121,8 @@
 - Émission refusée sans SIRET ; médiateur de la consommation manquant signalé, sans bloquer
 - Nature de l'opération (biens, services, les deux) ; échéance à J+30 par défaut
 - Statuts : `DRAFT → ISSUED → PARTIALLY_PAID → PAID`, `OVERDUE`, `CANCELLED` ; facture émise non modifiable ni supprimable
-- **Règlements** : plusieurs versements par facture, chacun avec montant, mode (espèces, CB, chèque, virement) et date d'encaissement ; « Marquer payée », acompte, solde ; échéancier sur la fiche
+- **Règlements** : plusieurs versements par facture, chacun avec montant, mode (espèces, CB, chèque, virement) et date d'encaissement ; « Marquer payée », acompte, solde ; échéancier sur la fiche ; un règlement saisi par erreur s'annule avec un motif, sans disparaître
+- **Journal des encaissements** (Paramètres > Encaissements) : totaux d'une période, contrôle, archive annuelle. Voir [Encaissements](technique/encaissements.md)
 - **Avoirs** total ou partiel, liés à la facture d'origine
 - **Factur-X** : toute facture ou tout avoir émis est un PDF/A-3B qui embarque le XML EN 16931, construit sur les montants enregistrés
   - client professionnel : SIREN et n° de TVA

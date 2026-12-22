@@ -62,6 +62,7 @@ public class AttentionService {
     private final AppointmentRepository appointmentRepository;
     private final GarageRepository garageRepository;
     private final GarageModuleService garageModuleService;
+    private final com.monpetitatelier.service.cash.CashJournalService cashJournalService;
 
     /**
      * @param includeFinance faux pour le mécanicien : ni « à facturer » ni impayés, et aucun montant
@@ -101,8 +102,15 @@ public class AttentionService {
         if (includeFinance) {
             if (commercial && booking) items.addAll(unbilledAppointments(garageId, now));
             if (commercial) {
-                garageRepository.findById(garageId).map(AttentionService::forMissingLegalInfo)
-                        .ifPresent(items::add);
+                garageRepository.findById(garageId).ifPresent(garage -> {
+                    AttentionItemResponse legalInfo = forMissingLegalInfo(garage);
+                    if (legalInfo != null) items.add(legalInfo);
+                    // En franchise de TVA, l'obligation d'archiver les encaissements ne s'applique pas.
+                    int lastYear = today.getYear() - 1;
+                    if (!Boolean.TRUE.equals(garage.getVatExempt()) && cashJournalService.needsArchive(garageId, lastYear)) {
+                        items.add(forMissingArchive(garage, lastYear));
+                    }
+                });
             }
             for (Invoice invoice : invoiceRepository.findByGarageIdAndStatusInAndDueDateBefore(garageId,
                     List.of(InvoiceStatus.ISSUED, InvoiceStatus.OVERDUE, InvoiceStatus.PARTIALLY_PAID), today)) {
@@ -196,6 +204,12 @@ public class AttentionService {
                     "Repris sur vos devis et factures · Paramètres > Informations", "SETTINGS", garage.getId(), null);
         }
         return null;
+    }
+
+    static AttentionItemResponse forMissingArchive(Garage garage, int year) {
+        return new AttentionItemResponse("CASH_ARCHIVE_DUE", "MEDIUM",
+                "Archive des encaissements " + year + " à télécharger",
+                "À garder 6 ans en cas de contrôle · Paramètres > Encaissements", "CASH_ARCHIVE", garage.getId(), null);
     }
 
     private static boolean isBlank(String value) {

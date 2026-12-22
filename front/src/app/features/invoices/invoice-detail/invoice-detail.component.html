@@ -109,9 +109,15 @@
             <span class="mono">{{ formatAmount(computedTotalTtc) }} €</span>
           </div>
           @for (p of invoice.payments; track p.id) {
-            <div class="ind-payment-row ind-payment-deposit">
-              <span>Règlement du {{ p.paymentDate | date:'dd/MM/yyyy' }} · {{ paymentMethodLabel(p.paymentMethod) }}</span>
-              <span class="mono">−{{ formatAmount(p.amount) }} €</span>
+            <div class="ind-payment-row ind-payment-deposit" [class.ind-payment-cancelled]="p.cancelled || p.reversal" [class.ind-payment-reversal]="p.reversal">
+              <span>
+                {{ p.reversal ? 'Annulation du' : 'Règlement du' }} {{ p.paymentDate | date:'dd/MM/yyyy' }} · {{ paymentMethodLabel(p.paymentMethod) }}
+                @if (p.reversal && p.note) { <small>« {{ p.note }} »</small> }
+                @if (!p.cancelled && !p.reversal) {
+                  <button type="button" class="ind-payment-fix" (click)="openCancelPayment(p)">Erreur de saisie ?</button>
+                }
+              </span>
+              <span class="mono">{{ p.amount < 0 ? '+' : '−' }}{{ formatAmount(p.amount < 0 ? -p.amount : p.amount) }} €</span>
             </div>
           }
           @if (!invoice.payments?.length && invoice.depositAmount && invoice.depositAmount > 0) {
@@ -408,6 +414,24 @@
     <div modal-footer>
       <button class="btn btn-ghost" (click)="closePaymentModal()">Annuler</button>
       <button class="btn btn-primary" (click)="confirmPayment()" [disabled]="updatingStatus">Confirmer</button>
+    </div>
+  </app-modal>
+
+  <app-modal [isOpen]="!!paymentToCancel" title="Annuler ce règlement" (close)="paymentToCancel = null" [size]="'sm'">
+    @if (paymentToCancel) {
+      <p class="modal-hint">
+        {{ formatAmount(paymentToCancel.amount) }} € · {{ paymentMethodLabel(paymentToCancel.paymentMethod) }}, du {{ paymentToCancel.paymentDate | date:'dd/MM/yyyy' }}.
+        La loi interdit d'effacer un règlement : il reste visible, barré, et le montant redevient à payer. Enregistrez ensuite le bon règlement.
+      </p>
+    }
+    <div class="form-group">
+      <label for="cancelReason">Que s'est-il passé ? *</label>
+      <input id="cancelReason" type="text" class="form-control" [(ngModel)]="cancelReason" maxlength="255" placeholder="Ex : payé en espèces, pas par carte" />
+      <small class="form-hint">Argent rendu au client ? Faites plutôt un avoir.</small>
+    </div>
+    <div modal-footer class="ind-modal-actions">
+      <button class="btn btn-ghost" (click)="paymentToCancel = null">Fermer</button>
+      <button class="btn btn-primary" (click)="confirmCancelPayment()" [disabled]="updatingStatus || !cancelReason.trim()">Annuler le règlement</button>
     </div>
   </app-modal>
 

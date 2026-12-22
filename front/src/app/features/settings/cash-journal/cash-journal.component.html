@@ -1,0 +1,79 @@
+<h2 class="cash-title">Encaissements</h2>
+<p class="cash-intro">
+  Chaque facture émise et chaque règlement est inscrit une fois pour toutes. En cas de contrôle fiscal,
+  vous trouvez ici les totaux et l'archive à remettre.
+</p>
+
+<div class="cash-period">
+  <div class="cash-years">
+    <button type="button" class="btn btn-sm" [class.btn-primary]="isYear(thisYear)" [class.btn-ghost]="!isYear(thisYear)" (click)="selectYear(thisYear)">{{ thisYear }}</button>
+    <button type="button" class="btn btn-sm" [class.btn-primary]="isYear(thisYear - 1)" [class.btn-ghost]="!isYear(thisYear - 1)" (click)="selectYear(thisYear - 1)">{{ thisYear - 1 }}</button>
+  </div>
+  <label class="cash-date">Du <input type="date" class="form-control" [(ngModel)]="from" (change)="load()" /></label>
+  <label class="cash-date">au <input type="date" class="form-control" [(ngModel)]="to" (change)="load()" /></label>
+</div>
+@if (!validPeriod) {
+  <p class="cash-error">La date de début doit précéder la date de fin.</p>
+}
+
+@if (loading && !journal) {
+  <app-spinner [center]="true" message="Contrôle des encaissements..."></app-spinner>
+} @else if (journal) {
+  @if (journal.issues.length) {
+    <div class="alert alert-danger cash-check">
+      <strong>Des enregistrements ne concordent plus.</strong>
+      <ul>
+        @for (issue of journal.issues; track issue) { <li>{{ issue }}</li> }
+      </ul>
+      Prévenez-nous par « Signaler un bug » : vous n'avez rien à corriger vous-même.
+    </div>
+  } @else {
+    <p class="cash-check cash-check--ok">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+      Contrôlé à l'instant : aucun enregistrement manquant ni modifié
+    </p>
+  }
+
+  <div class="cash-cards" [class.cash-cards--loading]="loading">
+    <div class="card cash-card">
+      <h3>Facturé</h3>
+      <p class="cash-amount">{{ journal.period.salesTtc | number:'1.2-2' }} € <small>TTC</small></p>
+      <dl>
+        <div><dt>Hors taxes</dt><dd>{{ journal.period.salesHt | number:'1.2-2' }} €</dd></div>
+        <div><dt>TVA</dt><dd>{{ journal.period.salesTva | number:'1.2-2' }} €</dd></div>
+        <div><dt>Factures</dt><dd>{{ journal.period.invoices }}</dd></div>
+        @if (journal.period.creditNotes) { <div><dt>Avoirs déduits</dt><dd>{{ journal.period.creditNotes }}</dd></div> }
+      </dl>
+    </div>
+    <div class="card cash-card">
+      <h3>Encaissé</h3>
+      <p class="cash-amount">{{ journal.period.collected | number:'1.2-2' }} €</p>
+      <dl>
+        @for (m of methods; track m.label) {
+          <div><dt>{{ m.label }}</dt><dd>{{ m.amount | number:'1.2-2' }} €</dd></div>
+        }
+        @if (journal.period.reversals) { <div><dt>Règlements annulés</dt><dd>{{ journal.period.reversals }}</dd></div> }
+      </dl>
+    </div>
+  </div>
+
+  <div class="card cash-archive">
+    <div>
+      <h3>Archive de la période</h3>
+      <p>À télécharger au moins une fois par an et à garder 6 ans avec votre comptabilité.</p>
+    </div>
+    <button type="button" class="btn btn-primary" (click)="downloadArchive()" [disabled]="archiving || loading || !validPeriod">
+      {{ archiving ? 'Préparation...' : 'Télécharger l\'archive' }}
+    </button>
+    @if (journal.archives.length) {
+      <ul class="cash-archives">
+        @for (a of journal.archives; track a.sha256) {
+          <li>
+            Du {{ a.from | date:'dd/MM/yyyy' }} au {{ a.to | date:'dd/MM/yyyy' }}
+            <small>créée le {{ a.createdAt | date:'dd/MM/yyyy à HH:mm' }}</small>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+}

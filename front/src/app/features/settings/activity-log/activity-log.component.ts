@@ -37,6 +37,8 @@ const ACTION_LABELS: Record<string, string> = {
   'INVOICE:ISSUED': 'Facture émise',
   'INVOICE:CANCELLED': 'Facture annulée',
   'INVOICE:PAYMENT': 'Règlement encaissé',
+  'INVOICE:PAYMENT_CANCELLED': 'Règlement annulé',
+  'INVOICE:CASH_ARCHIVE': 'Archive des encaissements',
   'INVOICE:STATUS_CHANGED': 'Statut de la facture modifié',
   'CREDIT_NOTE:CREATED': 'Avoir créé',
   'REPAIR_ORDER:CREATED': 'OR créé',
