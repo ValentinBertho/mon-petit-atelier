@@ -67,7 +67,7 @@ export class OrTemplateSettingsComponent implements OnInit {
     this.formLines.push({
       description: item.name,
       quantity: 1,
-      unitPrice: item.defaultPriceHt,
+      unitPrice: item.defaultPriceHt ?? 0,
       tvaRate: item.tvaRate,
       lineType: item.lineType
     });

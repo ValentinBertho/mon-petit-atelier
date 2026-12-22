@@ -65,6 +65,7 @@ public class AppointmentService {
 
         // 3. Get the service to know duration
         GarageService service = garageServiceRepository.findById(serviceId)
+                .filter(s -> s.getDurationMinutes() != null)
                 .orElseThrow(() -> new ResourceNotFoundException("GarageService", "id", serviceId));
         int durationMinutes = service.getDurationMinutes();
 

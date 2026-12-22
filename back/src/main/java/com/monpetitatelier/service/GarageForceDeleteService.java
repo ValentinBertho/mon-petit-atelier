@@ -87,7 +87,6 @@ public class GarageForceDeleteService {
         jdbcTemplate.update("DELETE FROM slot_reservations WHERE garage_id = ?", g);
         jdbcTemplate.update("DELETE FROM closure_days WHERE garage_id = ?", g);
         jdbcTemplate.update("DELETE FROM availabilities WHERE garage_id = ?", g);
-        jdbcTemplate.update("DELETE FROM workshop_catalog_items WHERE garage_id = ?", g);
         jdbcTemplate.update("DELETE FROM garage_services WHERE garage_id = ?", g);
         jdbcTemplate.update("DELETE FROM vehicles WHERE garage_id = ?", g);
         jdbcTemplate.update("DELETE FROM repair_order_templates WHERE garage_id = ?", g);

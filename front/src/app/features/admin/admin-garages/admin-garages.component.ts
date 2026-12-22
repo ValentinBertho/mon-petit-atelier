@@ -361,7 +361,7 @@ export class AdminGaragesComponent implements OnInit {
   getModuleDescription(module: string): string {
     const descriptions: Record<string, string> = {
       'BOOKING': 'Agenda, rendez-vous en ligne, vue journée, rappels automatiques',
-      'COMMERCIAL': 'Devis, ordres de réparation, factures, avoirs, catalogue pièces'
+      'COMMERCIAL': 'Devis, ordres de réparation, factures, avoirs'
     };
     return descriptions[module] || '';
   }

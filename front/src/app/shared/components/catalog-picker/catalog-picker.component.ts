@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { WorkshopCatalogItem } from '../../../core/models/garage.model';
 
 /**
- * Ajout d'une ligne depuis le catalogue : on tape quelques lettres, on touche l'article, il est
+ * Ajout d'une ligne depuis les tarifs de l'atelier : on tape quelques lettres, on touche l'article, il est
  * ajouté. Remplace la liste déroulante sans recherche suivie d'un bouton « + » sans libellé.
  */
 @Component({
@@ -18,7 +18,7 @@ import { WorkshopCatalogItem } from '../../../core/models/garage.model';
         <input type="search" [(ngModel)]="query" [ngModelOptions]="{standalone: true}"
                (focus)="open = true" (keydown.enter)="$event.preventDefault(); pickFirst()"
                (keydown.escape)="open = false"
-               placeholder="Ajouter depuis le catalogue : vidange, plaquettes…" aria-label="Rechercher dans le catalogue" />
+               placeholder="Ajouter depuis vos tarifs : vidange, plaquettes…" aria-label="Rechercher dans vos tarifs" />
       </div>
       @if (open) {
         <ul class="cp-results" role="listbox">
@@ -26,7 +26,11 @@ import { WorkshopCatalogItem } from '../../../core/models/garage.model';
             <li>
               <button type="button" (click)="pick(item)">
                 <span class="cp-name">{{ item.name }}</span>
-                <span class="cp-price">{{ item.defaultPriceHt | number:'1.2-2':'fr' }} € HT</span>
+                <span class="cp-price">
+                  @if (item.defaultPriceHt == null) { Sur devis } @else {
+                    {{ item.defaultPriceHt | number:'1.2-2':'fr' }} € HT<small>{{ item.priceTtc | number:'1.2-2':'fr' }} € TTC</small>
+                  }
+                </span>
                 <span class="cp-add">Ajouter</span>
               </button>
             </li>
@@ -35,7 +39,7 @@ import { WorkshopCatalogItem } from '../../../core/models/garage.model';
           }
         </ul>
         @if (!query) {
-          <button type="button" class="cp-close" (click)="open = false">Fermer le catalogue</button>
+          <button type="button" class="cp-close" (click)="open = false">Fermer la liste</button>
         }
       }
     </div>
@@ -62,7 +66,7 @@ import { WorkshopCatalogItem } from '../../../core/models/garage.model';
       }
     }
     .cp-name { flex: 1; min-width: 0; font-weight: 500; }
-    .cp-price { color: var(--ink-3); font-size: 13px; white-space: nowrap; }
+    .cp-price { color: var(--ink-3); font-size: 13px; white-space: nowrap; text-align: right; small { display: block; font-size: 12px; } }
     .cp-add { color: var(--primary-hover); font-weight: 600; font-size: 13px; }
     .cp-empty { padding: 10px 8px; color: var(--ink-3); font-size: 13px; }
     .cp-close { margin-top: 4px; border: none; background: none; color: var(--ink-3); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }

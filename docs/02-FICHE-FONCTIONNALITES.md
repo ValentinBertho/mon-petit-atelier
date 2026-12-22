@@ -88,7 +88,7 @@
 *Module « Commercial » (`COMMERCIAL`).*
 
 - Création à la volée, depuis un RDV, un OR ou un rapport d'inspection
-- Lignes main-d'œuvre et pièces, catalogue de l'atelier, modèles réutilisables, TVA par ligne
+- Lignes main-d'œuvre et pièces, tarifs de l'atelier, modèles réutilisables, TVA par ligne
 - PDF à l'en-tête de l'atelier, mentions légales (garantie de conformité, médiateur, rétractation), QR code
 - Envoi par e-mail ; acceptation ou refus en ligne par le client avec **signature électronique** (date, IP, navigateur)
 - Statuts : `DRAFT → SENT → ACCEPTED / REFUSED / EXPIRED`, `CANCELLED` ; modifiable seulement en brouillon ; seul un devis envoyé peut être accepté
@@ -105,7 +105,7 @@
 - Lignes main-d'œuvre et pièces, modèles de prestations, duplication
 - Statuts : `DRAFT → IN_PROGRESS → WAITING_PARTS → COMPLETED → INVOICED`, `CANCELLED`
 - **Pièce attendue** : pièce, fournisseur, date prévue ; date dépassée en rouge ; date visible du client (pas la référence ni le fournisseur)
-- **Rapport d'inspection** : mode flashcard plein écran, vert / orange / rouge / non applicable, photo par point, articles du catalogue liés, devis généré depuis le rapport, PDF envoyé au client
+- **Rapport d'inspection** : mode flashcard plein écran, vert / orange / rouge / non applicable, photo par point, tarifs liés, devis généré depuis le rapport, PDF envoyé au client
 - Clôture : kilométrage de sortie, prochaine révision, e-mail « Véhicule prêt » (et SMS si activé)
 - PDF, aperçu intégré
 - Numérotation `OR-AAAAMMJJ-NNNN`, propre à chaque atelier
@@ -201,8 +201,7 @@ Dans l'application et en notification push : nouveau RDV, annulation par le clie
 | Section | Contenu |
 |---|---|
 | Informations | Identité, adresse (position calculée, « Adresse localisée sur la carte »), type d'activité, logo, mentions légales (SIRET, forme juridique, TVA, franchise, TVA sur les débits), **annuaire** (accord, décoché par défaut), médiateur, IBAN / BIC, certifications |
-| Services | Prestations : nom, description, durée, prix, catégorie facultative, actif / inactif |
-| Catalogue | Pièces et forfaits avec prix |
+| Tarifs | Une seule liste de prix : forfaits, pièces, main d'œuvre. Prix saisi TTC ou HT, TVA, actif / inactif ; « Proposer en rendez-vous » avec durée et catégorie facultative. Le prix du rendez-vous arrive au devis, à l'OR et à la facture |
 | Mécaniciens | Ajout (e-mail pour choisir le mot de passe), désactivation, suppression |
 | Messages | Messages types pour la messagerie |
 | Templates OR / Devis | Modèles de lignes réutilisables |

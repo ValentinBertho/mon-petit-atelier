@@ -220,7 +220,7 @@ public class PublicController {
                 && garageModuleService.isModuleEnabled(garage.getId(), GarageModule.BOOKING);
 
         List<GarageServiceResponse> services = garage.getServices().stream()
-                .filter(GarageService::isActive)
+                .filter(s -> s.isActive() && s.isBookable())
                 .map(this::mapToServiceResponse)
                 .collect(Collectors.toList());
 
@@ -338,7 +338,7 @@ public class PublicController {
                 : findOrCreateCar(reservation, garage, client);
 
         // Get service
-        GarageService garageService = garageManagementService.getServiceById(reservation.getServiceId(), garage.getId());
+        GarageService garageService = garageManagementService.getBookableService(reservation.getServiceId(), garage.getId());
 
         // Create the appointment in its own SERIALIZABLE transaction, with retry on serialization
         // conflicts (concurrent bookings on the same slot). The builder runs fresh on each attempt.

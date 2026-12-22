@@ -66,29 +66,40 @@ export interface GarageServiceModel {
   name: string;
   description: string;
   durationMinutes: number;
-  estimatedPrice: number;
+  /** Prix TTC. Absent : « Sur devis ». */
+  estimatedPrice: number | null;
   active: boolean;
   /** Catégorie commune (SERVICE_CATEGORIES), facultative. */
   category?: string | null;
 }
 
-
+/** Ligne de la liste de prix de l'atelier (Paramètres > Tarifs). */
 export interface WorkshopCatalogItem {
   id: string;
   name: string;
   description?: string;
-  defaultPriceHt: number;
+  defaultPriceHt: number | null;
+  priceTtc: number | null;
   tvaRate: number;
   lineType: "PART" | "LABOR" | "OTHER";
   active: boolean;
+  /** Proposée à l'agenda et à la réservation en ligne. */
+  bookable: boolean;
+  durationMinutes?: number | null;
+  category?: string | null;
   createdAt: string;
 }
 
 export interface WorkshopCatalogItemRequest {
   name: string;
   description?: string;
-  defaultPriceHt: number;
+  /** Un seul des deux prix est envoyé, l'API calcule l'autre. */
+  defaultPriceHt?: number | null;
+  priceTtc?: number | null;
   tvaRate: number;
   lineType: "PART" | "LABOR" | "OTHER";
   active?: boolean;
+  bookable?: boolean;
+  durationMinutes?: number | null;
+  category?: string | null;
 }

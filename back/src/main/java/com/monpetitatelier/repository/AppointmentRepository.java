@@ -102,4 +102,6 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID> 
     @Modifying
     @Query("UPDATE Appointment a SET a.vehicle = null WHERE a.vehicle.id IN :vehicleIds")
     void clearVehicleReferences(@Param("vehicleIds") List<UUID> vehicleIds);
+
+    boolean existsByServiceId(UUID serviceId);
 }

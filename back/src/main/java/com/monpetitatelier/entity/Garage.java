@@ -167,10 +167,6 @@ public class Garage extends BaseEntity {
     @Builder.Default
     private List<ClosureDay> closureDays = new ArrayList<>();
 
-    @OneToMany(mappedBy = "garage", cascade = CascadeType.ALL, orphanRemoval = true)
-    @Builder.Default
-    private List<WorkshopCatalogItem> workshopCatalogItems = new ArrayList<>();
-
     @ManyToMany(mappedBy = "garages", fetch = FetchType.LAZY)
     @Builder.Default
     private Set<Client> clients = new HashSet<>();

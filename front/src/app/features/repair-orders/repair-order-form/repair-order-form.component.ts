@@ -190,7 +190,10 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
     this.repairOrderService.getRepairOrder(garageId, repairOrderId).pipe(takeUntil(this.destroy$)).subscribe({
       next: (ro) => {
         let laborHours = ro.laborHours || 0; let hourlyRate = ro.hourlyRate || this.fallbackLaborRate; const nonLaborLines = [] as any[];
-        ro.lines?.forEach((line) => { if (line.lineType === 'LABOR') { laborHours = line.quantity || 0; hourlyRate = line.unitPrice || this.fallbackLaborRate; this.laborTvaRate = line.tvaRate ?? this.defaultTvaRate; } else nonLaborLines.push(line); });
+        // Seule la ligne « Main d'œuvre » du formulaire redevient heures × taux : une autre ligne de main
+        // d'œuvre (prestation, article des tarifs) garde son nom et son prix.
+        const hourly = ro.lines?.find(line => line.lineType === 'LABOR' && /^main d.(œ|oe)uvre/i.test(line.description || ''));
+        ro.lines?.forEach((line) => { if (line === hourly) { laborHours = line.quantity || 0; hourlyRate = line.unitPrice || this.fallbackLaborRate; this.laborTvaRate = line.tvaRate ?? this.defaultTvaRate; } else nonLaborLines.push(line); });
         this.form.patchValue({ clientId: ro.clientId, vehicleId: ro.vehicleId || '', description: ro.description || '', notes: ro.notes || '', laborHours, hourlyRate, mechanicId: ro.mechanicId || '', mileageAtEntry: ro.mileageAtEntry || null, nextMotDate: ro.nextMotDate || null, nextServiceDate: ro.nextServiceDate || null });
         if (ro.clientId) {
           this.clientMode = 'existing';
@@ -255,7 +258,7 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
   }
 
   addLine(): void { this.lines.push(this.fb.group({ description: ['', Validators.required], quantity: [1, [Validators.required, Validators.min(0.01)]], unitPrice: [0, [Validators.required, Validators.min(0)]], tvaRate: [this.defaultTvaRate, Validators.required], lineType: ['PART', Validators.required] })); }
-  addFromCatalog(item: WorkshopCatalogItem): void { this.lines.push(this.fb.group({ description: [item.name, Validators.required], quantity: [1, [Validators.required, Validators.min(0.01)]], unitPrice: [item.defaultPriceHt, [Validators.required, Validators.min(0)]], tvaRate: [item.tvaRate ?? this.defaultTvaRate, Validators.required], lineType: [item.lineType || 'PART', Validators.required] })); }
+  addFromCatalog(item: WorkshopCatalogItem): void { this.lines.push(this.fb.group({ description: [item.name, Validators.required], quantity: [1, [Validators.required, Validators.min(0.01)]], unitPrice: [item.defaultPriceHt ?? 0, [Validators.required, Validators.min(0)]], tvaRate: [item.tvaRate ?? this.defaultTvaRate, Validators.required], lineType: [item.lineType || 'PART', Validators.required] })); }
   removeLine(index: number): void { this.lines.removeAt(index); }
 
   applyTemplate(): void {
@@ -275,12 +278,14 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
   }
   getLineHt(index: number): number { const l = this.lines.at(index); return (l.get('quantity')?.value || 0) * (l.get('unitPrice')?.value || 0); }
   getLineTtc(index: number): number { const ht = this.getLineHt(index); const rate = this.lines.at(index).get('tvaRate')?.value || 0; return ht * (1 + rate / 100); }
-  /** Taux horaire de l'article « Main d'œuvre » du catalogue, sinon taux indicatif selon le type d'atelier. */
+  /** Taux horaire de la ligne « Main d'œuvre » des tarifs, sinon taux indicatif selon le type d'atelier. */
   private applyCatalogLaborRate(): void {
     if (this.isEditMode) return;
     const rateControl = this.form.get('hourlyRate');
     if (!rateControl || rateControl.dirty || rateControl.value !== this.fallbackLaborRate) return;
-    const labor = this.catalogItems.find(item => item.lineType === 'LABOR' && item.defaultPriceHt != null);
+    const rates = this.catalogItems.filter(item => item.lineType === 'LABOR' && item.defaultPriceHt != null);
+    // Une prestation réservable a un prix au forfait, pas à l'heure.
+    const labor = rates.find(item => !item.bookable) ?? rates[0];
     if (!labor) return;
     rateControl.setValue(labor.defaultPriceHt);
     this.laborTvaRate = labor.tvaRate ?? this.defaultTvaRate;

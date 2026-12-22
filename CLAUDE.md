@@ -186,10 +186,10 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (décembre 2026 — v0.104.0 / frontend 1.104.0)
+### État actuel (décembre 2026 — v0.105.0 / frontend 1.105.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- Migrations Liquibase appliquées (001 → 085, le 047 est volontairement absent)
+- Migrations Liquibase appliquées (001 → 086, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 - **Préparation bêta ouverte** : vagues 0 et 1 livrées, plus les correctifs bloquants issus de
   l'audit produit (`docs/08-AUDIT-PRODUIT-UX-METIER.md`). Reste à traiter avant ouverture :
@@ -198,6 +198,30 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Une seule liste de prix (v0.105.0 / frontend 1.105.0)** :
+  - CONTEXTE : reste du chantier 2 de l'audit du 22/12, choisi par Anne le 22/12. Prestations des
+    rendez-vous (TTC) et catalogue des documents (HT) étaient deux listes, et une prestation à 65 €
+    arrivait à 0 € dans l'OR
+  - MODÈLE : tout est dans `garage_services` (entité `GarageService`) : `estimated_price` (TTC),
+    `price_ht`, `tva_rate`, `line_type` (`OTHER` = forfait), `bookable` ; `duration_minutes`
+    facultatif. Toujours poser le prix par `priceFromTtc` / `priceFromHt` : l'autre en découle.
+    `WorkshopCatalogItem` n'existe plus
+  - MIGRATION 086 : identifiants conservés, prix TTC des prestations inchangés. Même nom et même prix
+    TTC : fondus (liens d'inspection suivis) ; prix différents : les deux lignes restent, l'écran les
+    signale. Ancienne table gardée sous `workshop_catalog_items_before_086` (à supprimer plus tard)
+  - API : `/garages/{id}/catalog-items` est la liste complète, sans module exigé, écriture réservée au
+    gérant (le mécanicien pouvait écrire). `priceTtc` prime sur `defaultPriceHt`. `/services` ne rend
+    que les lignes réservables. Une ligne utilisée par un rendez-vous ne se supprime pas (409)
+  - PRIX REPRIS (`AppointmentPriceService`) : devis et OR créés depuis un rendez-vous, accueil rapide
+    compris. Un devis signé pour ce rendez-vous l'emporte et est rattaché à l'OR. Prestation sans prix :
+    aucune ligne, « Sur devis » affiché au client
+  - ÉCRAN : Paramètres > « Tarifs » (`settings/price-list/`, lien `?onglet=tarifs`) remplace « Services »
+    et « Catalogue » ; prix saisi TTC ou HT
+  - FIX : « Désactiver » un service n'avait aucun effet. FIX : modifier un OR transformait toute ligne
+    de main d'œuvre en « Main d'œuvre » et n'en gardait qu'une (les autres étaient perdues)
+  - TESTS : `AppointmentPriceServiceTest` (5), `WorkshopCatalogServiceTest` (4), gardes du gérant (+3),
+    `price-list.spec.ts` (2), `price-list.component.spec.ts` (3). Aucune dépendance ajoutée
 
 - **Accueillir un client plus vite (v0.104.0 / frontend 1.104.0)** :
   - CONTEXTE : chantier 3 de l'audit du 22/12, choisi par Anne le 22/12. Créer un client, son véhicule

@@ -195,7 +195,8 @@ export class GaragePageComponent implements OnInit, OnDestroy {
     return m > 0 ? `${h}h${m.toString().padStart(2, '0')}` : `${h}h`;
   }
 
-  formatPrice(price: number): string {
+  formatPrice(price: number | null): string {
+    if (price == null) return 'Sur devis';
     return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(price);
   }
 

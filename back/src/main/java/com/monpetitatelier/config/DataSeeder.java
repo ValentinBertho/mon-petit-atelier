@@ -1,5 +1,6 @@
 package com.monpetitatelier.config;
 
+import com.monpetitatelier.service.GarageManagementService;
 import com.monpetitatelier.entity.*;
 import com.monpetitatelier.entity.enums.*;
 import com.monpetitatelier.repository.*;
@@ -85,7 +86,6 @@ public class DataSeeder implements CommandLineRunner {
     private final QuoteRepository quoteRepository;
     private final InvoiceRepository invoiceRepository;
     private final NotificationRepository notificationRepository;
-    private final WorkshopCatalogItemRepository workshopCatalogItemRepository;
     private final GarageModuleService garageModuleService;
     private final ShowcaseGarageSeeder showcaseGarageSeeder;
     private final DocumentSequenceSync documentSequenceSync;
@@ -408,25 +408,8 @@ public class DataSeeder implements CommandLineRunner {
         GarageService sSusp2 = saveService(garage2, "Amortisseurs (paire)", "Remplacement amortisseurs avant ou arrière", 120, "249.00");
 
         // ── Services Cycle Shop ────────────────────────────────
-        GarageService cycleRepair = GarageService.builder()
-                .name("Reparation crevaison")
-                .description("Reparation ou remplacement de chambre a air")
-                .durationMinutes(30)
-                .estimatedPrice(BigDecimal.valueOf(15))
-                .active(true)
-                .garage(cycleGarage)
-                .build();
-        garageServiceRepository.save(cycleRepair);
-
-        GarageService cycleRevision = GarageService.builder()
-                .name("Revision complete velo")
-                .description("Verification freins, derailleurs, pneus, cables")
-                .durationMinutes(60)
-                .estimatedPrice(BigDecimal.valueOf(45))
-                .active(true)
-                .garage(cycleGarage)
-                .build();
-        garageServiceRepository.save(cycleRevision);
+        GarageService cycleRepair = saveService(cycleGarage, "Reparation crevaison", "Reparation ou remplacement de chambre a air", 30, "15");
+        GarageService cycleRevision = saveService(cycleGarage, "Revision complete velo", "Verification freins, derailleurs, pneus, cables", 60, "45");
 
         log.info("  Services créés : {} pour garage 1, {} pour garage 2, {} pour cycle shop", 8, 5, 2);
 
@@ -1587,23 +1570,26 @@ public class DataSeeder implements CommandLineRunner {
     }
 
     private GarageService saveService(Garage garage, String name, String description, int durationMinutes, String price) {
-        return garageServiceRepository.save(GarageService.builder()
+        GarageService service = GarageService.builder()
                 .name(name).description(description)
-                .durationMinutes(durationMinutes).estimatedPrice(new BigDecimal(price))
-                .active(true).garage(garage).build());
+                .durationMinutes(durationMinutes)
+                .active(true).garage(garage).build();
+        service.priceFromTtc(new BigDecimal(price), GarageManagementService.defaultRate(garage));
+        return garageServiceRepository.save(service);
     }
 
     private void saveCatalogItem(Garage garage, String name, String description, String priceHt,
                                  String tvaRate, String lineType, boolean active) {
-        workshopCatalogItemRepository.save(WorkshopCatalogItem.builder()
+        GarageService item = GarageService.builder()
                 .garage(garage)
                 .name(name)
                 .description(description)
-                .defaultPriceHt(new BigDecimal(priceHt))
-                .tvaRate(new BigDecimal(tvaRate))
                 .lineType(lineType)
+                .bookable(false)
                 .active(active)
-                .build());
+                .build();
+        item.priceFromHt(new BigDecimal(priceHt), new BigDecimal(tvaRate));
+        garageServiceRepository.save(item);
     }
 
     private void saveAvailability(Garage garage, DayOfWeekFlag day, String start, String end,

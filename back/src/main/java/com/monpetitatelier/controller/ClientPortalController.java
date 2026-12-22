@@ -1327,7 +1327,7 @@ public class ClientPortalController {
         Client client = clientForGarage(me, garage);
 
         // Resolve service and compute end time
-        GarageService garageService = garageManagementService.getServiceById(request.getServiceId(), garage.getId());
+        GarageService garageService = garageManagementService.getBookableService(request.getServiceId(), garage.getId());
         LocalDateTime endTime = request.getStartTime().plusMinutes(garageService.getDurationMinutes());
 
         // Check slot availability

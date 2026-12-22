@@ -1,5 +1,6 @@
 package com.monpetitatelier.dto.response;
 
+import com.monpetitatelier.entity.enums.ServiceCategory;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -19,8 +20,12 @@ public class WorkshopCatalogItemResponse {
     private String name;
     private String description;
     private BigDecimal defaultPriceHt;
+    private BigDecimal priceTtc;
     private BigDecimal tvaRate;
     private String lineType;
     private boolean active;
+    private boolean bookable;
+    private Integer durationMinutes;
+    private ServiceCategory category;
     private LocalDateTime createdAt;
 }

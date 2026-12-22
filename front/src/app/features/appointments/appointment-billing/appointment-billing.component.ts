@@ -62,18 +62,19 @@ export class AppointmentBillingComponent implements OnInit {
     // Une information manquante n'empêche pas de facturer : le montant se saisit, l'API contrôle le reste.
     forkJoin({
       garage: this.garageService.getGarage(garageId).pipe(catchError(() => of(null as Garage | null))),
-      services: this.garageService.getServices(garageId).pipe(catchError(() => of([]))),
+      prices: this.garageService.getCatalogItems(garageId, true).pipe(catchError(() => of([]))),
       quote: quoteId
         ? this.quoteService.getQuote(garageId, quoteId).pipe(catchError(() => of(null as Quote | null)))
         : of(null as Quote | null)
-    }).subscribe(({ garage, services, quote }) => {
+    }).subscribe(({ garage, prices, quote }) => {
+      const item = prices.find(p => p.id === this.appointment.serviceId);
       if (garage) {
         this.siretMissing = !garage.siret;
         this.mediatorMissing = !garage.mediatorName;
-        this.tvaRate = garage.vatExempt ? 0 : (garage.defaultTvaRate ?? 20);
+        this.tvaRate = garage.vatExempt ? 0 : (item?.tvaRate ?? garage.defaultTvaRate ?? 20);
       }
       this.quote = quoteToBill(quote, this.appointment);
-      this.amountTtc = services.find(s => s.id === this.appointment.serviceId)?.estimatedPrice || null;
+      this.amountTtc = item?.priceTtc || null;
       this.loading = false;
     });
   }
