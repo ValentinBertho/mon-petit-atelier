@@ -18,6 +18,7 @@ import { ToastService } from '../../../shared/components/toast/toast.service';
 import { MessageTemplateService } from '../../../core/services/message-template.service';
 import { PerfEdgeComponent } from '../../../shared/illustrations/perf-edge.component';
 import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
+import { invoiceDeliveryMessage } from '../../../core/models/email-delivery.model';
 
 @Component({
   selector: 'app-invoice-detail',
@@ -278,7 +279,8 @@ export class InvoiceDetailComponent implements OnInit {
       next: (updated) => {
         this.invoice = updated;
         this.sendingEmail = false;
-        this.toastService.success('Facture envoyée par email.');
+        const message = invoiceDeliveryMessage(updated.emailDelivery);
+        this.toastService[message.level](message.text);
       },
       error: () => {
         this.sendingEmail = false;

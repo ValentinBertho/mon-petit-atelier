@@ -1,3 +1,5 @@
+import { EmailDelivery } from './email-delivery.model';
+
 export interface Quote {
   id: string;
   quoteNumber: string;
@@ -25,6 +27,10 @@ export interface Quote {
   linkedInvoiceId: string;
   appointmentId?: string;
   clientFullName: string;
+  clientPhone?: string;
+  clientEmail?: string;
+  /** Présent seulement en réponse à un envoi. */
+  emailDelivery?: EmailDelivery;
   clientId: string;
   vehicleInfo: string;
   vehicleId?: string;

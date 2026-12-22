@@ -1,5 +1,6 @@
 package com.monpetitatelier.service;
 
+import com.monpetitatelier.dto.response.EmailDelivery;
 import com.monpetitatelier.util.LogMask;
 import com.monpetitatelier.config.AppProperties;
 import com.monpetitatelier.entity.*;
@@ -46,8 +47,8 @@ public class NotificationTriggerService {
     // Invoice issued
     // -----------------------------------------------------------------------
     @Transactional(readOnly = true)
-    public void notifyInvoiceIssued(Invoice invoice) {
-        if (invoice.getClient() == null) return;
+    public EmailDelivery notifyInvoiceIssued(Invoice invoice) {
+        if (invoice.getClient() == null) return EmailDelivery.NO_ADDRESS;
         Client client = invoice.getClient();
         log.info("[NOTIF] notifyInvoiceIssued → client={} invoice={}", LogMask.email(client.getEmail()), invoice.getInvoiceNumber());
         String garageName = invoice.getGarage() != null ? invoice.getGarage().getName() : "Le garage";
@@ -81,10 +82,13 @@ public class NotificationTriggerService {
                         invoice.getGarage() != null ? invoice.getGarage().getId() : null,
                         client.getEmail(), firstName, garageName,
                         invoiceNumber, totalTtc, dueDate, viewLink, pdfBytes);
+                return EmailDelivery.SENT;
             } catch (Exception e) {
                 log.warn("Email invoice non envoyé à {} : {}", LogMask.email(client.getEmail()), e.getMessage());
+                return EmailDelivery.FAILED;
             }
         }
+        return EmailDelivery.NO_ADDRESS;
     }
 
     // -----------------------------------------------------------------------

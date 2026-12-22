@@ -445,18 +445,31 @@
 @if (repairOrder) {
   <app-modal [isOpen]="showBillModal" title="Facturer et encaisser" (close)="closeBillModal()" [size]="'md'">
     <p class="bill-amount">{{ formatCurrency(repairOrder.totalAmount) }} <span>TTC</span></p>
-    <p class="bill-hint">
-      La facture est émise : elle reçoit son numéro définitif et part au client par e-mail
-      si sa fiche a une adresse. Comment le client règle-t-il ?
-    </p>
-    <div class="bill-methods">
-      @for (m of billMethods; track m.value) {
-        <button type="button" class="bill-method" [disabled]="creatingInvoice" (click)="billAndCollect(m.value)">{{ m.label }}</button>
+    @if (siretMissing) {
+      <p class="bill-warning">
+        <strong>Il manque votre SIRET.</strong> Sans lui, la facture ne peut pas être émise.
+        <a routerLink="/settings/garage" [queryParams]="{ champ: 'legal' }">Le renseigner</a>
+      </p>
+    } @else {
+      <p class="bill-hint">
+        La facture est émise : elle reçoit son numéro définitif et part au client par e-mail
+        si sa fiche a une adresse. Comment le client règle-t-il ?
+      </p>
+      <div class="bill-methods">
+        @for (m of billMethods; track m.value) {
+          <button type="button" class="bill-method" [disabled]="creatingInvoice" (click)="billAndCollect(m.value)">{{ m.label }}</button>
+        }
+      </div>
+      @if (mediatorMissing) {
+        <p class="bill-note">
+          Le médiateur de la consommation n'est pas renseigné : la facture partira sans cette mention.
+          <a routerLink="/settings/garage" [queryParams]="{ champ: 'legal' }">L'ajouter</a>
+        </p>
       }
-    </div>
+    }
     <div modal-footer>
       <button class="btn btn-ghost" (click)="closeBillModal()" [disabled]="creatingInvoice" type="button">Annuler</button>
-      <button class="btn btn-secondary" (click)="billAndCollect(null)" [disabled]="creatingInvoice" type="button">Émettre, payé plus tard</button>
+      <button class="btn btn-secondary" (click)="billAndCollect(null)" [disabled]="creatingInvoice || siretMissing" type="button">Émettre, payé plus tard</button>
     </div>
   </app-modal>
 }

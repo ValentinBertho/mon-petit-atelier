@@ -266,8 +266,10 @@ public class InvoiceController {
         if (invoice.getStatus() == InvoiceStatus.DRAFT) {
             invoice = invoiceService.issueInvoice(id, garageId);
         }
-        notificationTriggerService.notifyInvoiceIssued(invoice);
-        return ResponseEntity.ok(mapToResponse(invoice));
+        var delivery = notificationTriggerService.notifyInvoiceIssued(invoice);
+        InvoiceResponse response = mapToResponse(invoice);
+        response.setEmailDelivery(delivery);
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping("/{id}/message")

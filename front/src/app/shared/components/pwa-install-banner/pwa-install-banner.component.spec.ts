@@ -1,4 +1,4 @@
-import { detectMobilePlatform } from './pwa-install-banner.component';
+import { detectMobilePlatform, isInstallPromptPage } from './pwa-install-banner.component';
 
 describe('detectMobilePlatform', () => {
   it('reconnaît un iPhone', () => {
@@ -24,5 +24,16 @@ describe('detectMobilePlatform', () => {
   it('ignore un PC Windows', () => {
     const ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Safari/537.36';
     expect(detectMobilePlatform(ua, 'Win32', 0)).toBeNull();
+  });
+});
+
+describe('isInstallPromptPage', () => {
+  it('accepte les écrans d\'accueil', () => {
+    ['/dashboard', '/mon-espace', '/mechanic/mon-planning?jour=1'].forEach(url => expect(isInstallPromptPage(url)).withContext(url).toBeTrue());
+  });
+
+  it('refuse les pages où un bouton attend l\'utilisateur', () => {
+    ['/mon-espace/devis/12', '/magic-link?token=x', '/register-mechanic?token=x', '/garage/tilleuls/reserver', '/'].forEach(url =>
+      expect(isInstallPromptPage(url)).withContext(url).toBeFalse());
   });
 });

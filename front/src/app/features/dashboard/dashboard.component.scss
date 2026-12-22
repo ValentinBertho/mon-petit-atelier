@@ -823,6 +823,24 @@
     &:hover:not(:disabled) { background: var(--primary); color: #fff; }
     &:disabled { opacity: 0.5; cursor: default; }
   }
+  &__phone {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    margin-right: 14px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--primary-hover);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 768px) {
+    // Le numéro passe sous le texte : il reste entier et facile à toucher.
+    &__row { flex-wrap: wrap; }
+    &__item { flex-basis: 60%; }
+    &__phone { order: 3; flex-basis: 100%; min-height: 44px; margin: -6px 0 0; padding-left: 39px; }
+  }
   &__item {
     display: flex;
     align-items: center;

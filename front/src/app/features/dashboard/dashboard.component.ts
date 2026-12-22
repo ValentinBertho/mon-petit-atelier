@@ -145,7 +145,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.appointmentService.confirmAppointment(garageId, item.targetId).pipe(takeUntil(this.destroy$)).subscribe({
       next: () => {
         this.attentionBusyId = null;
-        this.toastService.success('Rendez-vous confirmé. Le client est prévenu par e-mail.');
+        this.toastService.success('Rendez-vous confirmé. Le client est prévenu s\'il a une adresse e-mail.');
         this.loadAttention();
         this.loadDayOverview();
       },
@@ -157,6 +157,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   attentionLink(item: AttentionItem): string[] {
+    if (item.targetType === 'SETTINGS') return ['/settings/garage'];
     const base = { REPAIR_ORDER: '/repair-orders', QUOTE: '/quotes', INVOICE: '/invoices', APPOINTMENT: '/appointments' }[item.targetType];
     return [base, item.targetId];
   }

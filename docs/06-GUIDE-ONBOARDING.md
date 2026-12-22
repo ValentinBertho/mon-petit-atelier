@@ -44,7 +44,7 @@ Sans SIRET, aucune facture ne peut être émise ; sans horaires, votre page de r
 
 Dans **Paramètres** (en bas du menu) :
 
-- **Informations** : logo (image de 5 Mo maximum, imprimée sur tous les PDF), n° de TVA ou franchise en base de TVA, option TVA sur les débits, **médiateur de la consommation** (obligatoire pour émettre une facture), IBAN et BIC si vous voulez qu'ils figurent sur vos factures
+- **Informations** : logo (image de 5 Mo maximum, imprimée sur tous les PDF), n° de TVA ou franchise en base de TVA, option TVA sur les débits, **médiateur de la consommation** (repris sur les devis et factures), IBAN et BIC si vous voulez qu'ils figurent sur vos factures
 - **Annuaire** (même page, facultatif) : la case « Apparaître dans l'annuaire Mon Petit Atelier » est décochée par défaut. Cochée, elle permet aux clients qui ont déjà un espace de vous trouver et de réserver chez vous
 - **Services** : complétez la description et, si vous le souhaitez, la catégorie de chaque prestation
 - **Horaires** : le champ **Simultanés** indique combien de rendez-vous vous acceptez à la même heure (ponts, mécaniciens)
@@ -253,7 +253,7 @@ Prochaines étapes recommandées :
 
 ### 📄 Je ne peux pas émettre une facture
 
-Renseignez le **SIRET** et le **médiateur de la consommation** dans **Paramètres → Informations**.
+Renseignez le **SIRET** dans **Paramètres → Informations**.
 
 ### 💳 Le client dit ne pas avoir reçu l'e-mail
 

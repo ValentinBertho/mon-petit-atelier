@@ -103,7 +103,7 @@ Le détail est dans [03-SPECIFICATIONS-TECHNIQUES.md](./03-SPECIFICATIONS-TECHNI
 ## Conformité et sécurité
 
 - **RGPD** : consentements par canal, désinscription des e-mails, export et effacement des données, registre des traitements
-- **Facturation** : numérotation continue par atelier, médiateur de la consommation exigé, factures émises non modifiables (correction par avoir), FEC
+- **Facturation** : numérotation continue par atelier, médiateur de la consommation repris sur la facture, factures émises non modifiables (correction par avoir), FEC
 - **Comptes** : mot de passe haché, verrouillage après 5 essais, sessions fermées au changement de mot de passe, double authentification des administrateurs
 - **Données** : plaques, VIN, IBAN et BIC chiffrés en base ; sauvegarde chiffrée chaque nuit avec test de restauration mensuel
 - **Traçabilité** : journal d'activité des actions métier conservé 6 ans

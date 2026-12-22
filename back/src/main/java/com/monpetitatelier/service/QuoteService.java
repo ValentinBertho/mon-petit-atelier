@@ -206,8 +206,12 @@ public class QuoteService {
         log.info("[DEVIS] Envoyé {} garage={}", saved.getQuoteNumber(), garageId);
         auditLogService.logCurrentUser(garageId, AuditAction.QUOTE_SENT, AuditAction.ENTITY_QUOTE,
                 saved.getId().toString(),
-                String.format("Devis %s envoyé au client (%s € TTC) — garage=%s",
-                        saved.getQuoteNumber(), saved.getTotalTtc(), garageId));
+                String.format("Devis %s %s (%s € TTC) — garage=%s",
+                        saved.getQuoteNumber(),
+                        saved.getClient() != null && saved.getClient().getEmail() != null
+                                && !saved.getClient().getEmail().isBlank()
+                                ? "envoyé au client" : "remis au client, sans e-mail",
+                        saved.getTotalTtc(), garageId));
         return saved;
     }
 

@@ -12,6 +12,7 @@ interface StatusTab {
   label: string;
   value: string;
 }
+import { quoteDeliveryMessage } from '../../../core/models/email-delivery.model';
 
 @Component({
   selector: 'app-quote-list',
@@ -182,9 +183,10 @@ export class QuoteListComponent implements OnInit, OnDestroy {
     if (!garageId || this.sendingQuoteId) return;
     this.sendingQuoteId = id;
     this.quoteService.sendByEmail(garageId, id).subscribe({
-      next: () => {
+      next: (updated) => {
         this.sendingQuoteId = null;
-        this.toastService.success('Devis envoyé par email au client');
+        const message = quoteDeliveryMessage(updated.emailDelivery);
+        this.toastService[message.level](message.text);
         this.loadQuotes();
       },
       error: () => {

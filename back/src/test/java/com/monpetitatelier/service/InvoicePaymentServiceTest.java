@@ -9,6 +9,8 @@ import com.monpetitatelier.exception.BadRequestException;
 import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.repository.InvoicePaymentRepository;
 import com.monpetitatelier.repository.InvoiceRepository;
+import jakarta.persistence.EntityManager;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -26,6 +28,11 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
@@ -197,13 +204,16 @@ class InvoicePaymentServiceTest {
     }
 
     @Test
-    @DisplayName("Sans médiateur de la consommation, la facture ne peut pas être finalisée")
-    void mediatorIsRequiredToIssue() {
+    @DisplayName("Sans médiateur de la consommation, la facture est quand même émise")
+    void aMissingMediatorDoesNotBlockIssuing() {
         invoice.setStatus(InvoiceStatus.DRAFT);
         invoice.getGarage().setMediatorName("  ");
 
-        assertThatThrownBy(() -> invoiceService.issueInvoice(invoiceId, garageId))
-                .isInstanceOf(BadRequestException.class)
-                .hasMessageContaining("médiateur");
+        EntityManager entityManager = mock(EntityManager.class, RETURNS_DEEP_STUBS);
+        when(entityManager.createNativeQuery(anyString()).setParameter(anyInt(), any())
+                .setParameter(anyInt(), any()).setParameter(anyInt(), any()).getSingleResult()).thenReturn(1);
+        ReflectionTestUtils.setField(invoiceService, "entityManager", entityManager);
+
+        assertThat(invoiceService.issueInvoice(invoiceId, garageId).getStatus()).isEqualTo(InvoiceStatus.ISSUED);
     }
 }

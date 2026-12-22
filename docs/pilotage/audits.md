@@ -2,6 +2,14 @@
 
 Les rapports complets sont des documents Claude (accès avec le compte d'Anne). Résumé ici.
 
+## Audit produit · 22/12/2026 (v0.101.0)
+
+[Rapport](https://claude.ai/artifact/FPa91yZ4xcd351NpKSBd9f). Question : un gérant seul, souvent
+interrompu, adopterait-il l'outil sans formation ? Verdict : le chemin du rendez-vous à la facture
+payée est bien pensé, mais pas sans aide aujourd'hui. Cinq chantiers : 1 réparer la confiance
+(validé, v0.102.0), 2 ne plus perdre ni retaper un travail, 3 refaire le comptoir et le
+rendez-vous, 4 être en règle, 5 arriver avec ses clients. **Chantiers 2 à 5 non arbitrés.**
+
 ## Audit pré-production · 10/11/2026 (v0.65.0)
 
 [Rapport](https://claude.ai/artifact/ALMfPCX7aX3Thpkxd8ackx). Verdict : pas prêt pour plusieurs

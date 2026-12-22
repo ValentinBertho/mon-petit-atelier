@@ -2,6 +2,7 @@ package com.monpetitatelier.service;
 
 import com.monpetitatelier.dto.response.AttentionItemResponse;
 import com.monpetitatelier.entity.Client;
+import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.Invoice;
 import com.monpetitatelier.entity.Quote;
 import com.monpetitatelier.entity.RepairOrder;
@@ -146,5 +147,29 @@ class AttentionServiceTest {
         AttentionItemResponse forMechanic = AttentionService.forAcceptedQuoteOutsideOrder(quote, TODAY, false);
         assertThat(forMechanic.severity()).isEqualTo("HIGH");
         assertThat(forMechanic.detail()).doesNotContain("€");
+    }
+
+    @Test
+    void missingLegalInfoIsAnnouncedBeforeTheFirstInvoice() {
+        Garage garage = Garage.builder().build();
+        assertThat(AttentionService.forMissingLegalInfo(garage).severity()).isEqualTo("HIGH");
+        assertThat(AttentionService.forMissingLegalInfo(garage).title()).contains("SIRET");
+
+        garage.setSiret("12345678901234");
+        AttentionItemResponse mediator = AttentionService.forMissingLegalInfo(garage);
+        assertThat(mediator.severity()).isEqualTo("MEDIUM");
+        assertThat(mediator.title()).contains("Médiateur");
+
+        garage.setMediatorName("CM2C");
+        assertThat(AttentionService.forMissingLegalInfo(garage)).isNull();
+    }
+
+    @Test
+    void aQuoteToChaseCarriesTheClientPhone() {
+        Quote quote = sentQuote(TODAY.minusDays(6), TODAY.plusDays(2));
+        assertThat(AttentionService.forQuote(quote, TODAY, true).clientPhone()).isNull();
+
+        quote.setClient(Client.builder().firstName("Marie").phone("06 39 98 00 11").build());
+        assertThat(AttentionService.forQuote(quote, TODAY, true).clientPhone()).isEqualTo("06 39 98 00 11");
     }
 }

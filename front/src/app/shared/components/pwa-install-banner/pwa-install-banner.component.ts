@@ -1,5 +1,7 @@
 import { Component, OnInit, OnDestroy, HostListener, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { NavigationEnd, Router } from '@angular/router';
+import { Subscription, filter } from 'rxjs';
 import { PwaService } from '../../../core/services/pwa.service';
 
 export type MobilePlatform = 'ios' | 'android';
@@ -23,6 +25,8 @@ export class PwaInstallBannerComponent implements OnInit, OnDestroy {
   canPromptInstall = false;
 
   private pwaService = inject(PwaService);
+  private router = inject(Router);
+  private navigation: Subscription | null = null;
 
   private deferredPrompt: any = null;
   private showTimer: ReturnType<typeof setTimeout> | null = null;
@@ -35,12 +39,23 @@ export class PwaInstallBannerComponent implements OnInit, OnDestroy {
     if (this.pwaService.isStandalone) return;
 
     this.platform = detectMobilePlatform(navigator.userAgent, navigator.platform, navigator.maxTouchPoints);
-    if (!this.platform || this.isRecentlyDismissed()) return;
+    if (!this.platform) return;
 
+    this.scheduleFor(this.router.url);
+    this.navigation = this.router.events
+      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+      .subscribe(event => this.scheduleFor(event.urlAfterRedirects));
+  }
+
+  /** Change de page : la pop-up se ferme, et ne se rouvre que sur un écran d'accueil. */
+  private scheduleFor(url: string): void {
+    this.close();
+    if (!isInstallPromptPage(url) || this.isRecentlyDismissed()) return;
     this.showTimer = setTimeout(() => this.showBanner = true, this.SHOW_DELAY_MS);
   }
 
   ngOnDestroy(): void {
+    this.navigation?.unsubscribe();
     if (this.showTimer) clearTimeout(this.showTimer);
     this.deferredPrompt = null;
   }
@@ -96,6 +111,16 @@ export class PwaInstallBannerComponent implements OnInit, OnDestroy {
     if (!dismissed) return false;
     return Date.now() - parseInt(dismissed, 10) < this.DISMISS_DURATION_MS;
   }
+}
+
+const INSTALL_PROMPT_PAGES = ['/dashboard', '/jour', '/mechanic/mon-planning', '/mon-espace'];
+
+/**
+ * La pop-up couvre le bas de l'écran, là où sont les boutons : elle ne s'ouvre que sur un écran
+ * d'accueil, jamais sur un devis à signer, une réservation ou une activation de compte.
+ */
+export function isInstallPromptPage(url: string): boolean {
+  return INSTALL_PROMPT_PAGES.includes(url.split(/[?#]/)[0]);
 }
 
 /** Plateforme mobile du visiteur, `null` sur desktop. */

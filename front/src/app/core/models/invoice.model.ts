@@ -1,3 +1,5 @@
+import { EmailDelivery } from './email-delivery.model';
+
 export interface Invoice {
   id: string;
   invoiceNumber: string;
@@ -25,6 +27,8 @@ export interface Invoice {
   remainingAmount?: number;
   lines: InvoiceLine[];
   createdAt: string;
+  /** Présent seulement en réponse à un envoi. */
+  emailDelivery?: EmailDelivery;
   type?: string;
   creditNoteForInvoiceId?: string;
   creditNoteForInvoiceNumber?: string;

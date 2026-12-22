@@ -14,6 +14,7 @@ import { InternalNotesComponent } from '../../../shared/components/internal-note
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { MessageTemplateService } from '../../../core/services/message-template.service';
 import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
+import { quoteDeliveryMessage } from '../../../core/models/email-delivery.model';
 
 @Component({
   selector: 'app-quote-detail',
@@ -192,7 +193,7 @@ export class QuoteDetailComponent implements OnInit {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
     this.sendingEmail = true;
-    this.quoteService.sendByEmail(garageId, this.quote.id).subscribe({ next: (updated) => { this.quote = updated; this.sendingEmail = false; this.toastService.success('Devis envoyé par email.'); }, error: () => { this.sendingEmail = false; this.toastService.error('Erreur lors de l\'envoi.'); } });
+    this.quoteService.sendByEmail(garageId, this.quote.id).subscribe({ next: (updated) => { this.quote = updated; this.sendingEmail = false; const message = quoteDeliveryMessage(updated.emailDelivery); this.toastService[message.level](message.text); }, error: () => { this.sendingEmail = false; this.toastService.error('Erreur lors de l\'envoi.'); } });
   }
 
   createRepairOrder(): void {
