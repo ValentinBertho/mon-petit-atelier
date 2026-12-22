@@ -23,6 +23,8 @@ import com.monpetitatelier.entity.enums.MessageSender;
 import com.monpetitatelier.repository.AppointmentMessageRepository;
 import com.monpetitatelier.security.UserPrincipal;
 import com.monpetitatelier.entity.enums.GarageModule;
+import com.monpetitatelier.security.GarageAccessValidator;
+import com.monpetitatelier.entity.enums.InvoiceStatus;
 import com.monpetitatelier.security.RequiresModule;
 import com.monpetitatelier.service.AppointmentMessageService;
 import com.monpetitatelier.service.AppointmentService;
@@ -266,6 +268,16 @@ public class AppointmentController {
         return ResponseEntity.ok(mapToResponse(appointment));
     }
 
+    /** « Rien à facturer » sur un rendez-vous terminé, ou retour en arrière. */
+    @PatchMapping("/{id}/billing-waived")
+    @Transactional
+    @PreAuthorize(GarageAccessValidator.OWNER_OF_GARAGE)
+    public ResponseEntity<AppointmentResponse> setBillingWaived(@PathVariable UUID garageId,
+                                                                @PathVariable UUID id,
+                                                                @RequestParam boolean waived) {
+        return ResponseEntity.ok(mapToResponse(appointmentService.setBillingWaived(id, garageId, waived)));
+    }
+
     @PatchMapping("/{id}/assign-mechanic")
     @Transactional
     public ResponseEntity<AppointmentResponse> assignMechanic(@PathVariable UUID garageId,
@@ -340,10 +352,13 @@ public class AppointmentController {
 
     private AppointmentResponse mapToResponse(Appointment appointment) {
         // Look up linked repair order
-        Optional<RepairOrder> linkedRepairOrder = repairOrderRepository.findByAppointmentId(appointment.getId());
-        Optional<Quote> linkedQuote = quoteRepository.findByAppointmentId(appointment.getId());
+        Optional<RepairOrder> linkedRepairOrder = repairOrderRepository.findForAppointment(appointment.getId());
+        Optional<Quote> linkedQuote = quoteRepository.findFirstByAppointmentIdOrderByCreatedAtDesc(appointment.getId());
         Optional<Invoice> linkedInvoice = linkedRepairOrder.flatMap(ro -> invoiceRepository.findByRepairOrderId(ro.getId()))
-                .or(() -> linkedQuote.flatMap(q -> invoiceRepository.findByQuoteId(q.getId())));
+                .or(() -> linkedQuote.flatMap(q -> invoiceRepository.findByQuoteId(q.getId())))
+                .filter(invoice -> invoice.getStatus() != InvoiceStatus.CANCELLED)
+                .or(() -> invoiceRepository.findFirstByAppointmentIdAndStatusNotOrderByCreatedAtDesc(
+                        appointment.getId(), InvoiceStatus.CANCELLED));
 
         return AppointmentResponse.builder()
                 .id(appointment.getId())
@@ -378,6 +393,8 @@ public class AppointmentController {
                 .linkedQuoteNumber(linkedQuote.map(Quote::getQuoteNumber).orElse(null))
                 .linkedRepairOrderId(linkedRepairOrder.map(RepairOrder::getId).orElse(null))
                 .linkedRepairOrderNumber(linkedRepairOrder.map(RepairOrder::getOrderNumber).orElse(null))
+                .linkedRepairOrderStatus(linkedRepairOrder.map(ro -> ro.getStatus().name()).orElse(null))
+                .billingWaived(appointment.getBillingWaivedAt() != null)
                 .linkedInvoiceId(linkedInvoice.map(Invoice::getId).orElse(null))
                 .linkedInvoiceNumber(linkedInvoice.map(Invoice::getInvoiceNumber).orElse(null))
                 .createdAt(appointment.getCreatedAt())

@@ -47,6 +47,10 @@ public class Appointment extends BaseEntity {
     @Builder.Default
     private boolean bookedOnline = false;
 
+    /** L'atelier a indiqué qu'il n'y a rien à facturer (devis gratuit, geste commercial). */
+    @Column(name = "billing_waived_at")
+    private LocalDateTime billingWaivedAt;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "garage_id", nullable = false)
     private Garage garage;

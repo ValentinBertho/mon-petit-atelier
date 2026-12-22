@@ -851,7 +851,7 @@ public class ClientPortalController {
         map.put("garagePhone", appointment.getGarage() != null ? appointment.getGarage().getPhone() : null);
 
         // Include linked repair order if exists
-        Optional<RepairOrder> linkedRO = repairOrderRepository.findByAppointmentId(appointment.getId());
+        Optional<RepairOrder> linkedRO = repairOrderRepository.findForAppointment(appointment.getId());
         linkedRO.ifPresent(ro -> {
             map.put("linkedRepairOrderId", ro.getId());
             map.put("linkedRepairOrderNumber", ro.getOrderNumber());

@@ -1,0 +1,55 @@
+<app-modal [isOpen]="true" title="Facturer et encaisser" (close)="close()" [size]="'md'">
+  @if (loading) {
+    <p class="bill-hint">Préparation de la facture…</p>
+  } @else if (siretMissing) {
+    <p class="bill-warning">
+      <strong>Il manque votre SIRET.</strong> Sans lui, la facture ne peut pas être émise.
+      <a routerLink="/settings/garage" [queryParams]="{ champ: 'legal' }">Le renseigner</a>
+    </p>
+  } @else {
+    @if (quote) {
+      <p class="bill-amount">{{ quote.totalTtc | number:'1.2-2' }} € <span>TTC</span></p>
+      <p class="bill-hint">Repris du devis {{ quote.quoteNumber }}, signé par le client.</p>
+    } @else {
+      <div class="bill-lines">
+        <div class="bill-field">
+          <label class="form-label" for="bill-description">Ce qui a été fait</label>
+          <input id="bill-description" type="text" class="form-control" maxlength="255" [(ngModel)]="description" [disabled]="saving" />
+        </div>
+        <div class="bill-field">
+          <label class="form-label" for="bill-amount">Montant à payer</label>
+          <div class="bill-amount-input">
+            <input id="bill-amount" type="number" inputmode="decimal" min="0.01" step="0.01" class="form-control"
+                   placeholder="0,00" [(ngModel)]="amountTtc" [disabled]="saving" />
+            <span>€ TTC</span>
+          </div>
+        </div>
+      </div>
+    }
+    <p class="bill-hint">
+      La facture est émise : elle reçoit son numéro définitif et part au client par e-mail
+      si sa fiche a une adresse. Comment le client règle-t-il ?
+    </p>
+    <div class="bill-methods">
+      @for (m of methods; track m.value) {
+        <button type="button" class="bill-method" [disabled]="!canBill" (click)="bill(m.value)">{{ m.label }}</button>
+      }
+    </div>
+    @if (!quote) {
+      <p class="bill-more">
+        Des pièces ou plusieurs lignes ?
+        <a routerLink="/invoices/new" [queryParams]="{ appointmentId: appointment.id }">Faire une facture détaillée</a>
+      </p>
+    }
+    @if (mediatorMissing) {
+      <p class="bill-note">
+        Le médiateur de la consommation n'est pas renseigné : la facture partira sans cette mention.
+        <a routerLink="/settings/garage" [queryParams]="{ champ: 'legal' }">L'ajouter</a>
+      </p>
+    }
+  }
+  <div modal-footer>
+    <button class="btn btn-ghost" (click)="close()" [disabled]="saving" type="button">Annuler</button>
+    <button class="btn btn-secondary" (click)="bill(null)" [disabled]="loading || !canBill" type="button">Émettre, payé plus tard</button>
+  </div>
+</app-modal>

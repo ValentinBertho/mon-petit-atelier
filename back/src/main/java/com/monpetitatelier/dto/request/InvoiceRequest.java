@@ -23,6 +23,9 @@ public class InvoiceRequest {
 
     private UUID quoteId;
 
+    /** Rendez-vous terminé que cette facture règle, quand il n'y a pas eu d'OR. */
+    private UUID appointmentId;
+
     private LocalDate dueDate;
 
     private String notes;

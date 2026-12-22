@@ -29,6 +29,8 @@ public interface InvoiceRepository extends JpaRepository<Invoice, UUID> {
     @EntityGraph(attributePaths = {"client", "lines"})
     List<Invoice> findByGarageId(UUID garageId);
 
+    boolean existsByGarageId(UUID garageId);
+
     Optional<Invoice> findByIdAndGarageId(UUID id, UUID garageId);
 
     /**
@@ -49,6 +51,18 @@ public interface InvoiceRepository extends JpaRepository<Invoice, UUID> {
     Optional<Invoice> findByRepairOrderId(UUID repairOrderId);
 
     Optional<Invoice> findByQuoteId(UUID quoteId);
+
+    Optional<Invoice> findFirstByAppointmentIdAndStatusNotOrderByCreatedAtDesc(UUID appointmentId, InvoiceStatus status);
+
+    /** Facture saisie à part (sans rendez-vous rattaché) pour ce client dans la période. */
+    @Query("SELECT COUNT(i) > 0 FROM Invoice i LEFT JOIN i.repairOrder r LEFT JOIN i.quote q "
+            + "WHERE i.garage.id = :garageId AND i.client.id = :clientId "
+            + "AND i.appointment IS NULL AND r.appointment IS NULL AND q.appointment IS NULL "
+            + "AND i.status <> com.monpetitatelier.entity.enums.InvoiceStatus.CANCELLED "
+            + "AND i.type = com.monpetitatelier.entity.enums.InvoiceType.INVOICE "
+            + "AND i.createdAt >= :from AND i.createdAt < :to")
+    boolean existsUnattachedForClient(@Param("garageId") UUID garageId, @Param("clientId") UUID clientId,
+                                      @Param("from") java.time.LocalDateTime from, @Param("to") java.time.LocalDateTime to);
 
     List<Invoice> findByGarageIdAndStatusInAndDueDateBefore(UUID garageId, List<InvoiceStatus> statuses, LocalDate dueDate);
 

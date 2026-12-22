@@ -186,10 +186,10 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (décembre 2026 — v0.102.0 / frontend 1.102.0)
+### État actuel (décembre 2026 — v0.103.0 / frontend 1.103.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- Migrations Liquibase appliquées (001 → 084, le 047 est volontairement absent)
+- Migrations Liquibase appliquées (001 → 085, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 - **Préparation bêta ouverte** : vagues 0 et 1 livrées, plus les correctifs bloquants issus de
   l'audit produit (`docs/08-AUDIT-PRODUIT-UX-METIER.md`). Reste à traiter avant ouverture :
@@ -198,6 +198,32 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Ne plus oublier de facturer (v0.103.0 / frontend 1.103.0)** :
+  - CONTEXTE : première partie du chantier 2 de l'audit du 22/12, choisie par Anne le 22/12. Un
+    rendez-vous terminé sans OR n'alertait personne, et un devis signé n'apparaissait nulle part sur
+    l'accueil. Restent du chantier 2 : liste de prix unique, photos de l'inspection plein écran
+  - RENDEZ-VOUS SANS OR : bouton « Facturer et encaisser » sur le rendez-vous terminé (fiche, agenda,
+    liste, « À traiter »), fenêtre `<app-appointment-billing>` : prestation et prix **TTC** préremplis
+    et modifiables, puis mode de règlement. Un devis signé au plus tard le jour de la visite est
+    facturé à la place. « Faire une facture détaillée » ouvre `/invoices/new?appointmentId=`
+  - « RIEN À FACTURER » : `PATCH /appointments/{id}/billing-waived?waived=` (gérant), réversible
+  - « À TRAITER » : `APPOINTMENT_TO_INVOICE` (dès le lendemain, urgent à 3 jours, sur 30 jours),
+    `APPOINTMENT_INVOICE_DRAFT` (facture restée en brouillon), tous deux gérant seulement ;
+    `QUOTE_TO_START` (devis signé sans OR ni facture, urgent à 3 jours, sur 60 jours ; montant masqué au
+    mécanicien ; absent si un rendez-vous est à venir ou en cours avec ce client)
+  - PAS DE FAUSSE ALERTE : un OR ou une facture saisi à part pour le même client dans les 7 jours est
+    tenu pour celui du rendez-vous (limite : client à plusieurs véhicules). Un atelier qui n'a jamais
+    facturé ici et cumule plus de 5 rendez-vous à facturer n'est pas alerté
+  - PAS DE DOUBLE FACTURE : `InvoiceService.getBillableAppointment` (409 si OR actif ou facture
+    existante, 400 si pas terminé ou autre client)
+  - MODÈLE : migration 085, `invoices.appointment_id` (`ON DELETE SET NULL`),
+    `appointments.billing_waived_at`. Une facture tirée d'un devis garde aussi son rendez-vous
+  - FIX : **un devis révisé fait depuis un rendez-vous cassait la fiche du rendez-vous et l'agenda**
+    (erreur 500, deux devis pour le même rendez-vous) : on lit le plus récent. Idem pour un OR annulé
+    puis refait. `QuoteResponse.signedAt` n'était jamais renvoyé (« Accepté et signé le… » absent)
+  - TESTS : `UnbilledWorkQueryTest` (8, H2), `AppointmentBillingTest` (4), `AttentionServiceTest`
+    (+4), `appointment-billing.spec.ts` (3). Aucune dépendance ajoutée
 
 - **Audit produit du 22/12, chantier 1 : réparer la confiance (v0.102.0 / frontend 1.102.0)** :
   - CONTEXTE : audit produit demandé par Anne le 22/12 (un gérant seul, souvent interrompu, doit

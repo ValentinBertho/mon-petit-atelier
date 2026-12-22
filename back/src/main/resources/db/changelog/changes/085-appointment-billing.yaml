@@ -1,0 +1,46 @@
+databaseChangeLog:
+  - changeSet:
+      id: 085-appointment-billing
+      author: claude
+      comment: >-
+        Facturer un rendez-vous terminé sans passer par un OR : la facture garde son rendez-vous,
+        et l'atelier peut dire qu'un rendez-vous n'a rien à facturer.
+      changes:
+        - addColumn:
+            tableName: invoices
+            columns:
+              - column:
+                  name: appointment_id
+                  type: UUID
+        - addForeignKeyConstraint:
+            constraintName: fk_invoices_appointment
+            baseTableName: invoices
+            baseColumnNames: appointment_id
+            referencedTableName: appointments
+            referencedColumnNames: id
+            onDelete: SET NULL
+        - createIndex:
+            indexName: idx_invoices_appointment_id
+            tableName: invoices
+            columns:
+              - column:
+                  name: appointment_id
+        - addColumn:
+            tableName: appointments
+            columns:
+              - column:
+                  name: billing_waived_at
+                  type: TIMESTAMP
+      rollback:
+        - dropColumn:
+            tableName: appointments
+            columnName: billing_waived_at
+        - dropIndex:
+            tableName: invoices
+            indexName: idx_invoices_appointment_id
+        - dropForeignKeyConstraint:
+            baseTableName: invoices
+            constraintName: fk_invoices_appointment
+        - dropColumn:
+            tableName: invoices
+            columnName: appointment_id

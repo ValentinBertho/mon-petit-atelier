@@ -156,6 +156,11 @@ public class InvoiceController {
             invoice.setQuote(quoteService.getQuoteById(request.getQuoteId(), garageId));
         }
 
+        if (request.getAppointmentId() != null) {
+            invoice.setAppointment(invoiceService.getBillableAppointment(
+                    request.getAppointmentId(), garageId, request.getClientId()));
+        }
+
         if (request.getLines() != null) {
             List<InvoiceLine> lines = request.getLines().stream()
                     .map(lineReq -> {
@@ -373,6 +378,7 @@ public class InvoiceController {
                 .status(InvoiceStatus.DRAFT)
                 .client(quote.getClient())
                 .quote(quote)
+                .appointment(quote.getAppointment())
                 .build();
 
         if (quote.getLines() != null) {
@@ -448,7 +454,9 @@ public class InvoiceController {
                 .clientId(invoice.getClient() != null ? invoice.getClient().getId() : null)
                 .vehicleInfo(invoice.getRepairOrder() != null && invoice.getRepairOrder().getVehicle() != null
                         ? invoice.getRepairOrder().getVehicle().getDisplayLabel()
-                        : null)
+                        : (invoice.getAppointment() != null && invoice.getAppointment().getVehicle() != null
+                        ? invoice.getAppointment().getVehicle().getDisplayLabel()
+                        : null))
                 .repairOrderId(invoice.getRepairOrder() != null ? invoice.getRepairOrder().getId() : null)
                 .repairOrderNumber(invoice.getRepairOrder() != null ? invoice.getRepairOrder().getOrderNumber() : null)
                 .quoteId(invoice.getQuote() != null ? invoice.getQuote().getId() : null)
@@ -456,7 +464,7 @@ public class InvoiceController {
                         ? invoice.getRepairOrder().getAppointment().getId()
                         : (invoice.getQuote() != null && invoice.getQuote().getAppointment() != null
                         ? invoice.getQuote().getAppointment().getId()
-                        : null))
+                        : (invoice.getAppointment() != null ? invoice.getAppointment().getId() : null)))
                 .quoteNumber(invoice.getQuote() != null ? invoice.getQuote().getQuoteNumber() : null)
                 .paymentDate(invoice.getPaymentDate())
                 .paymentMethod(invoice.getPaymentMethod() != null ? invoice.getPaymentMethod().name() : null)

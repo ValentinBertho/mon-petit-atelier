@@ -1,0 +1,27 @@
+.bill-lines { margin: 0 0 16px; }
+
+.bill-field { margin-bottom: 12px; }
+
+.bill-amount-input {
+  position: relative;
+
+  input {
+    padding-right: 56px;
+    font-size: 22px;
+    font-weight: 700;
+    appearance: textfield;
+    -moz-appearance: textfield;
+    &::-webkit-inner-spin-button, &::-webkit-outer-spin-button { appearance: none; margin: 0; }
+  }
+
+  span {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink-3);
+    font-size: 14px;
+  }
+}
+
+.bill-more { margin: 14px 0 0; font-size: 14px; a { font-weight: 600; color: var(--primary-hover); text-decoration: underline; } }

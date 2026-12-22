@@ -1,17 +1,23 @@
 package com.monpetitatelier.service;
 
+import com.monpetitatelier.entity.Appointment;
 import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.Invoice;
 import com.monpetitatelier.entity.InvoiceLine;
 import com.monpetitatelier.entity.InvoicePayment;
+import com.monpetitatelier.entity.enums.AppointmentStatus;
 import com.monpetitatelier.entity.enums.InvoiceStatus;
 import com.monpetitatelier.entity.enums.InvoiceType;
 import com.monpetitatelier.entity.enums.PaymentMethod;
+import com.monpetitatelier.entity.enums.RepairOrderStatus;
 import com.monpetitatelier.exception.BadRequestException;
+import com.monpetitatelier.exception.ConflictException;
 import com.monpetitatelier.exception.ResourceNotFoundException;
+import com.monpetitatelier.repository.AppointmentRepository;
 import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.repository.InvoicePaymentRepository;
 import com.monpetitatelier.repository.InvoiceRepository;
+import com.monpetitatelier.repository.RepairOrderRepository;
 import com.monpetitatelier.util.AuditAction;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -38,11 +44,40 @@ public class InvoiceService {
     private final InvoicePaymentRepository invoicePaymentRepository;
     private final GarageRepository garageRepository;
     private final AuditLogService auditLogService;
+    private final AppointmentRepository appointmentRepository;
+    private final RepairOrderRepository repairOrderRepository;
 
     @PersistenceContext
     private EntityManager entityManager;
 
     private static final DateTimeFormatter MONTH_FORMAT = DateTimeFormatter.ofPattern("yyyyMM");
+
+    /**
+     * Rendez-vous que l'on peut facturer directement : terminé, du même client, sans OR en cours ni
+     * facture existante, pour ne jamais facturer deux fois la même visite.
+     */
+    public Appointment getBillableAppointment(UUID appointmentId, UUID garageId, UUID clientId) {
+        Appointment appointment = appointmentRepository.findByIdAndGarageId(appointmentId, garageId)
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", appointmentId));
+        if (appointment.getStatus() != AppointmentStatus.COMPLETED) {
+            throw new BadRequestException("Terminez le rendez-vous avant de le facturer.");
+        }
+        if (!appointment.getClient().getId().equals(clientId)) {
+            throw new BadRequestException("Ce rendez-vous est celui d'un autre client.");
+        }
+        repairOrderRepository.findFirstByAppointmentIdAndStatusNotOrderByCreatedAtDesc(appointmentId, RepairOrderStatus.CANCELLED)
+                .ifPresent(order -> {
+                    throw new ConflictException("Ce rendez-vous a un ordre de réparation ("
+                            + order.getOrderNumber() + ") : facturez-le depuis cet OR.");
+                });
+        invoiceRepository.findFirstByAppointmentIdAndStatusNotOrderByCreatedAtDesc(appointmentId, InvoiceStatus.CANCELLED)
+                .ifPresent(existing -> {
+                    throw new ConflictException(existing.getInvoiceNumber() != null
+                            ? "Ce rendez-vous est déjà facturé (" + existing.getInvoiceNumber() + ")."
+                            : "Ce rendez-vous a déjà une facture en brouillon.");
+                });
+        return appointment;
+    }
 
     @Transactional
     public Invoice createInvoice(UUID garageId, Invoice invoice) {
@@ -410,6 +445,9 @@ public class InvoiceService {
         }
         if (invoice.getQuote() != null) {
             return " depuis le devis " + invoice.getQuote().getQuoteNumber();
+        }
+        if (invoice.getAppointment() != null) {
+            return " depuis un rendez-vous";
         }
         return "";
     }

@@ -1,11 +1,14 @@
 package com.monpetitatelier.service;
 
 import com.monpetitatelier.dto.response.AttentionItemResponse;
+import com.monpetitatelier.entity.Appointment;
 import com.monpetitatelier.entity.Client;
 import com.monpetitatelier.entity.Garage;
+import com.monpetitatelier.entity.GarageService;
 import com.monpetitatelier.entity.Invoice;
 import com.monpetitatelier.entity.Quote;
 import com.monpetitatelier.entity.RepairOrder;
+import com.monpetitatelier.entity.enums.AppointmentStatus;
 import com.monpetitatelier.entity.enums.QuoteStatus;
 import com.monpetitatelier.entity.enums.RepairOrderStatus;
 import org.junit.jupiter.api.Test;
@@ -171,5 +174,61 @@ class AttentionServiceTest {
 
         quote.setClient(Client.builder().firstName("Marie").phone("06 39 98 00 11").build());
         assertThat(AttentionService.forQuote(quote, TODAY, true).clientPhone()).isEqualTo("06 39 98 00 11");
+    }
+
+    private static Appointment finished(LocalDate day) {
+        Appointment appointment = Appointment.builder().status(AppointmentStatus.COMPLETED).client(CLIENT)
+                .service(GarageService.builder().name("Climatisation").build())
+                .startTime(day.atTime(14, 0)).endTime(day.atTime(15, 0)).build();
+        appointment.setId(UUID.randomUUID());
+        return appointment;
+    }
+
+    @Test
+    void aFinishedAppointmentIsToBillFromTheNextDayAndUrgentAfterThree() {
+        assertThat(AttentionService.forUnbilledAppointment(finished(TODAY), null, TODAY)).isNull();
+
+        AttentionItemResponse item = AttentionService.forUnbilledAppointment(finished(TODAY.minusDays(1)), null, TODAY);
+        assertThat(item.type()).isEqualTo("APPOINTMENT_TO_INVOICE");
+        assertThat(item.severity()).isEqualTo("MEDIUM");
+        assertThat(item.detail()).contains("Climatisation", "Marie Durand", "11/11");
+        assertThat(AttentionService.forUnbilledAppointment(finished(TODAY.minusDays(3)), null, TODAY).severity())
+                .isEqualTo("HIGH");
+    }
+
+    @Test
+    void aDraftInvoiceIsOpenedRatherThanMadeAgain() {
+        Invoice draft = Invoice.builder().build();
+        draft.setId(UUID.randomUUID());
+
+        AttentionItemResponse item = AttentionService.forUnbilledAppointment(finished(TODAY.minusDays(1)), draft, TODAY);
+
+        assertThat(item.type()).isEqualTo("APPOINTMENT_INVOICE_DRAFT");
+        assertThat(item.targetType()).isEqualTo("INVOICE");
+        assertThat(item.targetId()).isEqualTo(draft.getId());
+    }
+
+    @Test
+    void aSignedQuoteShowsItsAmountToTheOwnerOnly() {
+        Quote quote = sentQuote(TODAY.minusDays(6), TODAY.plusDays(20));
+        quote.setSignedAt(TODAY.minusDays(1).atTime(18, 0));
+
+        AttentionItemResponse item = AttentionService.forAcceptedQuoteToStart(quote, TODAY, true);
+        assertThat(item.severity()).isEqualTo("MEDIUM");
+        assertThat(item.detail()).contains("480,00 €", "signé le 11/11");
+        assertThat(AttentionService.forAcceptedQuoteToStart(quote, TODAY, false).detail()).doesNotContain("480");
+        quote.setSignedAt(TODAY.minusDays(3).atTime(18, 0));
+        assertThat(AttentionService.forAcceptedQuoteToStart(quote, TODAY, true).severity()).isEqualTo("HIGH");
+    }
+
+    @Test
+    void aQuoteSignedAfterTheVisitIsWorkStillToStart() {
+        Quote quote = sentQuote(TODAY.minusDays(6), TODAY.plusDays(20));
+        quote.setAppointment(finished(TODAY.minusDays(4)));
+
+        quote.setSignedAt(TODAY.minusDays(4).atTime(16, 0));
+        assertThat(AttentionService.coveredByFinishedAppointment(quote)).isTrue();
+        quote.setSignedAt(TODAY.minusDays(3).atTime(9, 0));
+        assertThat(AttentionService.coveredByFinishedAppointment(quote)).isFalse();
     }
 }

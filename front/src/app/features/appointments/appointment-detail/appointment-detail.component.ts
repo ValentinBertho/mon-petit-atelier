@@ -9,7 +9,9 @@ import { VehicleReceptionService } from '../../../core/services/vehicle-receptio
 import { AuthService } from '../../../core/services/auth.service';
 import { MechanicService } from '../../../core/services/mechanic.service';
 import { MessageTemplateService } from '../../../core/services/message-template.service';
-import { Appointment } from '../../../core/models/appointment.model';
+import { Appointment, isAppointmentToBill } from '../../../core/models/appointment.model';
+import { ModuleService } from '../../../core/services/module.service';
+import { AppointmentBillingComponent } from '../appointment-billing/appointment-billing.component';
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
 import { BadgeComponent } from '../../../shared/components/badge/badge.component';
 import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/breadcrumb/breadcrumb.component';
@@ -27,7 +29,7 @@ interface WorkflowStep {
 
 interface NextAction {
   label: string;
-  type: 'status' | 'quote' | 'repair-order' | 'navigate' | 'none';
+  type: 'status' | 'quote' | 'repair-order' | 'bill' | 'navigate' | 'none';
   status?: string;
   route?: string[];
 }
@@ -38,7 +40,7 @@ interface NextAction {
   imports: [
     CommonModule, RouterModule, FormsModule,
     SpinnerComponent, BadgeComponent, BreadcrumbComponent,
-    InternalNotesComponent,
+    InternalNotesComponent, AppointmentBillingComponent,
   ],
   templateUrl: './appointment-detail.component.html',
   styleUrls: ['./appointment-detail.component.scss']
@@ -70,6 +72,9 @@ export class AppointmentDetailComponent implements OnInit, AfterViewChecked {
     }
     return items;
   }
+
+  showBilling = false;
+  private moduleService = inject(ModuleService);
 
   private messageTemplateService = inject(MessageTemplateService);
   get messageTemplates(): string[] { return this.messageTemplateService.getTemplates(); }
@@ -112,6 +117,8 @@ export class AppointmentDetailComponent implements OnInit, AfterViewChecked {
         this.selectedMechanicId = data.mechanicId || '';
         this.loading = false;
         if (data.vehicleId) this.loadReceptions(garageId, data.vehicleId);
+        // Depuis « À traiter » ou l'agenda : la fenêtre de facturation s'ouvre directement.
+        if (this.route.snapshot.queryParamMap.get('facturer') && this.canBill()) this.showBilling = true;
       },
       error: () => {
         this.error = 'Erreur lors du chargement du rendez-vous';
@@ -228,7 +235,7 @@ export class AppointmentDetailComponent implements OnInit, AfterViewChecked {
       { label: 'Devis', done: quoteDone, active: hasQuote && !hasRO, optional: quoteOptional },
       { label: 'OR', done: hasRO, active: hasRO && status === 'CONFIRMED' },
       { label: 'Intervention', done: status === 'COMPLETED', active: status === 'IN_PROGRESS' },
-      { label: 'Facture', done: hasInvoice, active: status === 'COMPLETED' && hasRO && !hasInvoice }
+      { label: 'Facture', done: hasInvoice, active: status === 'COMPLETED' && !hasInvoice && (hasRO || this.canBill()) }
     ];
   }
 
@@ -244,6 +251,7 @@ export class AppointmentDetailComponent implements OnInit, AfterViewChecked {
     if (this.appointment.status === 'IN_PROGRESS') {
       return { label: 'Terminer l\'intervention', type: 'status', status: 'COMPLETED' };
     }
+    if (this.canBill()) return { label: 'Facturer et encaisser', type: 'bill' };
     if (this.appointment.status === 'COMPLETED') {
       const hasRO = !!this.appointment.linkedRepairOrderId;
       const hasInvoice = !!this.appointment.linkedInvoiceId;
@@ -257,6 +265,7 @@ export class AppointmentDetailComponent implements OnInit, AfterViewChecked {
   runNextAction(): void {
     const action = this.getNextAction();
     if (action.type === 'status' && action.status) { this.updateStatus(action.status); return; }
+    if (action.type === 'bill') { this.showBilling = true; return; }
     if (action.type === 'quote') { this.createQuote(); return; }
     if (action.type === 'repair-order') { this.createRepairOrder(); return; }
     if (action.type === 'navigate' && action.route) { this.router.navigate(action.route); }
@@ -269,6 +278,27 @@ export class AppointmentDetailComponent implements OnInit, AfterViewChecked {
 
     this.appointmentService.updateAppointmentStatus(garageId, this.appointment.id, newStatus).subscribe({
       next: (updated) => { this.appointment = updated; this.toastService.success('Statut mis à jour.'); }
+    });
+  }
+
+  canBill(): boolean {
+    return !!this.appointment && isAppointmentToBill(this.appointment)
+      && this.authService.isGarageOwner() && this.moduleService.hasCommercial;
+  }
+
+  get canRestoreBilling(): boolean {
+    return !!this.appointment?.billingWaived && !this.appointment.linkedInvoiceId && this.authService.isGarageOwner();
+  }
+
+  setBillingWaived(waived: boolean): void {
+    const garageId = this.authService.getGarageId();
+    if (!this.appointment || !garageId) return;
+    this.appointmentService.setBillingWaived(garageId, this.appointment.id, waived).subscribe({
+      next: (updated) => {
+        this.appointment = updated;
+        this.toastService.success(waived ? 'Noté : rien à facturer.' : 'Le rendez-vous est de nouveau à facturer.');
+      },
+      error: (err) => this.toastService.error(err?.error?.message || 'La modification n\'a pas pu être enregistrée.')
     });
   }
 

@@ -127,16 +127,20 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   attentionBusyId: string | null = null;
 
-  /** Action directe dans la ligne, pour éviter d'ouvrir la fiche : confirmer un RDV, facturer un OR. */
+  /** Action directe dans la ligne, pour éviter d'ouvrir la fiche : confirmer un RDV, facturer un OR ou un RDV. */
   attentionAction(item: AttentionItem): string | null {
     if (item.type === 'APPOINTMENT_TO_CONFIRM') return 'Confirmer';
-    if (item.type === 'TO_INVOICE' && this.authService.isGarageOwner()) return 'Facturer';
+    if (['TO_INVOICE', 'APPOINTMENT_TO_INVOICE'].includes(item.type) && this.authService.isGarageOwner()) return 'Facturer';
     return null;
   }
 
   runAttentionAction(item: AttentionItem): void {
     if (item.type === 'TO_INVOICE') {
       this.router.navigate(['/repair-orders', item.targetId], { queryParams: { facturer: 1 } });
+      return;
+    }
+    if (item.type === 'APPOINTMENT_TO_INVOICE') {
+      this.router.navigate(['/appointments', item.targetId], { queryParams: { facturer: 1 } });
       return;
     }
     const garageId = this.authService.getGarageId();

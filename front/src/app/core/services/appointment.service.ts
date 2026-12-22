@@ -77,6 +77,12 @@ export class AppointmentService {
     return this.http.patch<Appointment>(`${this.apiUrl}/garages/${garageId}/appointments/${id}/no-show`, {});
   }
 
+  /** « Rien à facturer » sur un rendez-vous terminé, ou retour en arrière. */
+  setBillingWaived(garageId: string, id: string, waived: boolean): Observable<Appointment> {
+    const params = new HttpParams().set('waived', waived);
+    return this.http.patch<Appointment>(`${this.apiUrl}/garages/${garageId}/appointments/${id}/billing-waived`, null, { params });
+  }
+
   assignMechanic(garageId: string, appointmentId: string, mechanicId: string): Observable<Appointment> {
     const params = new HttpParams().set('mechanicId', mechanicId);
     return this.http.patch<Appointment>(`${this.apiUrl}/garages/${garageId}/appointments/${appointmentId}/assign-mechanic`, null, { params });

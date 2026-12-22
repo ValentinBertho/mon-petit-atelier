@@ -75,6 +75,29 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID> 
     @Query("SELECT a FROM Appointment a WHERE a.garage.id = :garageId AND a.status NOT IN ('CANCELLED') AND a.startTime >= :from ORDER BY a.startTime ASC")
     List<Appointment> findUpcomingByGarage(@Param("garageId") UUID garageId, @Param("from") LocalDateTime from, Pageable pageable);
 
+    /**
+     * Rendez-vous terminés que rien ne rattache à une facturation : ni OR en cours, ni facture émise
+     * (directe ou tirée de son devis), ni « rien à facturer ». Un brouillon de facture ne compte pas
+     * comme facturé.
+     */
+    @Query("SELECT a FROM Appointment a LEFT JOIN FETCH a.client LEFT JOIN FETCH a.vehicle LEFT JOIN FETCH a.service "
+            + "WHERE a.garage.id = :garageId AND a.status = com.monpetitatelier.entity.enums.AppointmentStatus.COMPLETED "
+            + "AND a.billingWaivedAt IS NULL AND a.startTime >= :from "
+            + "AND NOT EXISTS (SELECT r.id FROM RepairOrder r WHERE r.appointment = a "
+            + "  AND r.status <> com.monpetitatelier.entity.enums.RepairOrderStatus.CANCELLED) "
+            + "AND NOT EXISTS (SELECT i.id FROM Invoice i LEFT JOIN i.quote q WHERE (i.appointment = a OR q.appointment = a) "
+            + "  AND i.status NOT IN (com.monpetitatelier.entity.enums.InvoiceStatus.CANCELLED, "
+            + "    com.monpetitatelier.entity.enums.InvoiceStatus.DRAFT)) "
+            + "ORDER BY a.startTime")
+    List<Appointment> findCompletedNotBilled(@Param("garageId") UUID garageId, @Param("from") LocalDateTime from);
+
+    /** Travaux déjà prévus ou commencés avec ce client. */
+    @Query("SELECT COUNT(a) > 0 FROM Appointment a WHERE a.garage.id = :garageId AND a.client.id = :clientId "
+            + "AND (a.status = com.monpetitatelier.entity.enums.AppointmentStatus.IN_PROGRESS "
+            + "  OR (a.startTime >= :now AND a.status IN (com.monpetitatelier.entity.enums.AppointmentStatus.PENDING, "
+            + "    com.monpetitatelier.entity.enums.AppointmentStatus.CONFIRMED)))")
+    boolean hasPlannedWork(@Param("garageId") UUID garageId, @Param("clientId") UUID clientId, @Param("now") LocalDateTime now);
+
     /** GDPR: null-out vehicle references before vehicle deletion to avoid FK constraint violations. */
     @Modifying
     @Query("UPDATE Appointment a SET a.vehicle = null WHERE a.vehicle.id IN :vehicleIds")

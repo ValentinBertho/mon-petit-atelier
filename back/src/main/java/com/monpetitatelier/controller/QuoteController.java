@@ -374,6 +374,7 @@ public class QuoteController {
                 .quoteNumber(quote.getQuoteNumber())
                 .status(quote.getStatus().name())
                 .validUntil(quote.getValidUntil())
+                .signedAt(quote.getSignedAt())
                 .totalHt(quote.getTotalHt())
                 .totalTva(quote.getTotalTva())
                 .totalTtc(quote.getTotalTtc())

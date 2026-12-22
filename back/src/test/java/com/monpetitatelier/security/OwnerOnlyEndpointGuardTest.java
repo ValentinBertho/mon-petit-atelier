@@ -1,5 +1,6 @@
 package com.monpetitatelier.security;
 
+import com.monpetitatelier.controller.AppointmentController;
 import com.monpetitatelier.controller.AutomationSettingsController;
 import com.monpetitatelier.controller.AvailabilityController;
 import com.monpetitatelier.controller.ClientController;
@@ -55,6 +56,7 @@ class OwnerOnlyEndpointGuardTest {
                 Arguments.of(RepairOrderTemplateController.class, "delete"),
                 Arguments.of(DashboardController.class, "getCashClosing"),
                 Arguments.of(ClientController.class, "getClientInvoices"),
+                Arguments.of(AppointmentController.class, "setBillingWaived"),
                 Arguments.of(GarageController.class, "updateGarage"),
                 Arguments.of(GarageController.class, "addService"),
                 Arguments.of(GarageController.class, "updateService"),

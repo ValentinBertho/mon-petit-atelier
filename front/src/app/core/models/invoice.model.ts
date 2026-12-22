@@ -51,6 +51,8 @@ export interface InvoiceRequest {
   vehicleId?: string;
   repairOrderId?: string;
   quoteId?: string;
+  /** Rendez-vous terminé réglé par cette facture, sans OR. */
+  appointmentId?: string;
   dueDate?: string;
   operationCategory?: 'GOODS' | 'SERVICES' | 'MIXED';
   notes?: string;

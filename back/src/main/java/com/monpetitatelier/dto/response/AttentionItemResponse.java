@@ -9,7 +9,8 @@ import java.util.UUID;
  * Une chose qui mérite l'attention de l'atelier aujourd'hui, avec la fiche à ouvrir pour la régler.
  *
  * @param type       PART_LATE, PART_NO_DATE, TO_INVOICE, QUOTE_EXPIRING, QUOTE_SLEEPING,
- *                   INVOICE_OVERDUE, APPOINTMENT_TO_CONFIRM ou LEGAL_INFO_MISSING
+ *                   INVOICE_OVERDUE, APPOINTMENT_TO_CONFIRM, APPOINTMENT_TO_INVOICE,
+ *                   APPOINTMENT_INVOICE_DRAFT, QUOTE_TO_START ou LEGAL_INFO_MISSING
  * @param severity   HIGH (à faire aujourd'hui) ou MEDIUM
  * @param targetType REPAIR_ORDER, QUOTE, INVOICE, APPOINTMENT ou SETTINGS
  * @param since      depuis quand la situation dure (ou, pour une échéance, sa date)

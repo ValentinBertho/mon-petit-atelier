@@ -57,6 +57,9 @@ public class QuoteResponse {
 
     private String linkedInvoiceNumber;
 
+    /** Date de la signature du client. */
+    private java.time.LocalDateTime signedAt;
+
     private UUID appointmentId;
 
     private boolean complementary;

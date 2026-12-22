@@ -5,7 +5,8 @@ import { Router, RouterLink } from '@angular/router';
 import { AppointmentService } from '../../../core/services/appointment.service';
 import { RepairOrderService } from '../../../core/services/repair-order.service';
 import { AuthService } from '../../../core/services/auth.service';
-import { Appointment } from '../../../core/models/appointment.model';
+import { Appointment, isAppointmentToBill } from '../../../core/models/appointment.model';
+import { ModuleService } from '../../../core/services/module.service';
 import { BadgeComponent, SpinnerComponent, CardComponent } from '../../../shared/components';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
@@ -16,7 +17,7 @@ interface StatusTab {
 }
 
 interface PrimaryAction {
-  key: 'confirm' | 'start' | 'complete';
+  key: 'confirm' | 'start' | 'complete' | 'bill';
   label: string;
   btnClass: string;
 }
@@ -139,11 +140,19 @@ export class AppointmentListComponent implements OnInit, OnDestroy {
     return this.appointments.filter(apt => apt.status === status).length;
   }
 
+  private moduleService = inject(ModuleService);
+
+  /** Terminé, sans OR ni facture : le gérant peut le facturer tout de suite. */
+  canBill(appointment: Appointment): boolean {
+    return isAppointmentToBill(appointment) && this.authService.isGarageOwner() && this.moduleService.hasCommercial;
+  }
+
   getPrimaryAction(apt: Appointment): PrimaryAction | null {
     switch (apt.status) {
       case 'PENDING':    return { key: 'confirm',  label: 'Planifier', btnClass: 'btn btn-sm btn-primary' };
       case 'CONFIRMED':  return { key: 'start',    label: 'Démarrer',  btnClass: 'btn btn-sm btn-primary' };
       case 'IN_PROGRESS':return { key: 'complete', label: 'Clôturer',  btnClass: 'btn btn-sm btn-success' };
+      case 'COMPLETED':  return this.canBill(apt) ? { key: 'bill', label: 'Facturer', btnClass: 'btn btn-sm btn-primary' } : null;
       default:           return null;
     }
   }
@@ -154,6 +163,7 @@ export class AppointmentListComponent implements OnInit, OnDestroy {
     if (action.key === 'confirm')  this.confirmAppointment(apt.id);
     if (action.key === 'start')    this.startAppointment(apt.id);
     if (action.key === 'complete') this.completeAppointment(apt.id);
+    if (action.key === 'bill')     this.router.navigate(['/appointments', apt.id], { queryParams: { facturer: 1 } });
   }
 
   canCreateRepairOrder(apt: Appointment): boolean {
