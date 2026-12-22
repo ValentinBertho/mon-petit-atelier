@@ -419,9 +419,9 @@
       }
       <div class="cal-so-row"><span>Statut</span><strong><app-badge [status]="selectedAppointment.status">{{ getStatusLabel(selectedAppointment.status) }}</app-badge></strong></div>
     </div>
-    @if (getAvailableActions(selectedAppointment.status).length > 0) {
+    @if (getAvailableActions(selectedAppointment).length > 0) {
       <div class="cal-so-section">
-        @for (act of getAvailableActions(selectedAppointment.status); track act.action) {
+        @for (act of getAvailableActions(selectedAppointment); track act.action) {
           <button [class]="act.btnClass + ' btn-sm'" style="width:100%;justify-content:center;" (click)="updateStatus(selectedAppointment!.id, act.action)">
             {{ act.label }}
           </button>
@@ -551,9 +551,9 @@
     </div>
 
     <!-- Footer actions -->
-    @if (getAvailableActions(selectedAppointment.status).length > 0 || (canCreateReception(selectedAppointment.status) && selectedAppointment.vehicleId)) {
+    @if (getAvailableActions(selectedAppointment).length > 0 || (canCreateReception(selectedAppointment.status) && selectedAppointment.vehicleId)) {
       <div class="appt-modal-footer">
-        @for (act of getAvailableActions(selectedAppointment.status); track act.action) {
+        @for (act of getAvailableActions(selectedAppointment); track act.action) {
           <button [class]="act.btnClass" (click)="updateStatus(selectedAppointment!.id, act.action)">
             {{ act.label }}
           </button>

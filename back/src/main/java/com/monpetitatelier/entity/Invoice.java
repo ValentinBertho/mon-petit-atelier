@@ -103,6 +103,11 @@ public class Invoice extends BaseEntity {
     @JoinColumn(name = "quote_id")
     private Quote quote;
 
+    /** Rendez-vous facturé directement, sans OR ni devis. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "appointment_id")
+    private Appointment appointment;
+
     // Préchargement par lot : sur une liste paginée, les lignes de tous les documents de la
     // page sont chargées en une requête au lieu d'une par document.
     @BatchSize(size = 50)

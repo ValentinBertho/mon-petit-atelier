@@ -2,15 +2,18 @@ import { CatalogPickerComponent } from '../../../shared/components/catalog-picke
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, FormArray, Validators, FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
-import { switchMap, of, Subject, takeUntil } from 'rxjs';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { forkJoin, switchMap, of, Subject, takeUntil } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { InvoiceService } from '../../../core/services/invoice.service';
+import { AppointmentService } from '../../../core/services/appointment.service';
 import { ClientService } from '../../../core/services/client.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { GarageService } from '../../../core/services/garage.service';
 import { RepairOrderTemplateService, RepairOrderTemplate } from '../../../core/services/repair-order-template.service';
+import { Appointment } from '../../../core/models/appointment.model';
 import { Client } from '../../../core/models/client.model';
+import { appointmentLineDescription, unitPriceHtFromTtc } from '../../appointments/appointment-billing/appointment-billing';
 import { WorkshopCatalogItem } from '../../../core/models/garage.model';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { SearchableSelectComponent, SelectOption } from '../../../shared/components/searchable-select/searchable-select.component';
@@ -30,6 +33,11 @@ export class InvoiceFormComponent implements OnInit, OnDestroy {
   private templateService = inject(RepairOrderTemplateService);
   private authService = inject(AuthService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private appointmentService = inject(AppointmentService);
+
+  /** Rendez-vous terminé que cette facture règle, quand on vient de sa fiche. */
+  appointment: Appointment | null = null;
   private toastService = inject(ToastService);
 
   form!: FormGroup;
@@ -91,7 +99,10 @@ export class InvoiceFormComponent implements OnInit, OnDestroy {
     const garageId = this.authService.getGarageId();
     if (!garageId) return;
 
-    const saved = localStorage.getItem(this.DRAFT_KEY);
+    const appointmentId = this.route.snapshot.queryParamMap.get('appointmentId');
+    if (appointmentId) this.startFromAppointment(garageId, appointmentId);
+
+    const saved = appointmentId ? null : localStorage.getItem(this.DRAFT_KEY);
     if (saved) {
       try {
         const data = JSON.parse(saved);
@@ -104,7 +115,7 @@ export class InvoiceFormComponent implements OnInit, OnDestroy {
       debounceTime(2000),
       takeUntil(this.destroy$)
     ).subscribe(() => {
-      localStorage.setItem(this.DRAFT_KEY, JSON.stringify(this.form.value));
+      if (!appointmentId) localStorage.setItem(this.DRAFT_KEY, JSON.stringify(this.form.value));
     });
 
     this.garageService.getGarage(garageId).pipe(takeUntil(this.destroy$)).subscribe({
@@ -117,6 +128,30 @@ export class InvoiceFormComponent implements OnInit, OnDestroy {
     this.templateService.getTemplates(garageId).pipe(takeUntil(this.destroy$)).subscribe({ next: (t) => this.templates = t });
     this.clientService.getClients(garageId, 0, 1000).pipe(takeUntil(this.destroy$)).subscribe({
       next: (data) => { this.clients = data.content || []; }
+    });
+  }
+
+  /** Client et prestation du rendez-vous repris ; il reste à compléter les pièces. */
+  private startFromAppointment(garageId: string, appointmentId: string): void {
+    forkJoin({
+      appointment: this.appointmentService.getAppointment(garageId, appointmentId),
+      services: this.garageService.getServices(garageId),
+      garage: this.garageService.getGarage(garageId)
+    }).pipe(takeUntil(this.destroy$)).subscribe({
+      next: ({ appointment, services, garage }) => {
+        this.appointment = appointment;
+        this.form.patchValue({ clientId: appointment.clientId });
+        const tvaRate = garage.vatExempt ? 0 : (garage.defaultTvaRate ?? 20);
+        const price = services.find(s => s.id === appointment.serviceId)?.estimatedPrice ?? 0;
+        this.lines.push(this.fb.group({
+          description: [appointmentLineDescription(appointment), Validators.required],
+          quantity: [1, [Validators.required, Validators.min(0.01)]],
+          unitPriceHt: [unitPriceHtFromTtc(price, tvaRate), [Validators.required, Validators.min(0)]],
+          tvaRate: [tvaRate, Validators.required],
+          lineType: ['LABOR', Validators.required]
+        }));
+      },
+      error: () => this.toastService.error('Le rendez-vous n\'a pas pu être repris. Vous pouvez saisir la facture à la main.')
     });
   }
 
@@ -225,6 +260,7 @@ export class InvoiceFormComponent implements OnInit, OnDestroy {
   private saveInvoice(garageId: string): void {
     const payload = {
       clientId: this.form.value.clientId,
+      appointmentId: this.appointment?.id,
       dueDate: this.form.value.dueDate || undefined,
       operationCategory: this.form.value.operationCategory || undefined,
       notes: this.form.value.notes || undefined,
@@ -232,7 +268,7 @@ export class InvoiceFormComponent implements OnInit, OnDestroy {
     };
     this.invoiceService.createInvoice(garageId, payload).subscribe({
       next: (invoice) => {
-        localStorage.removeItem(this.DRAFT_KEY);
+        if (!this.appointment) localStorage.removeItem(this.DRAFT_KEY);
         this.toastService.success('Facture créée.');
         this.router.navigate(['/invoices', invoice.id]);
       },

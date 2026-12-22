@@ -1,0 +1,56 @@
+// Fenêtre « Facturer et encaisser », commune à l'OR et au rendez-vous.
+.bill-amount {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0 0 6px;
+  span { font-size: 14px; font-weight: 500; color: var(--ink-3); }
+}
+
+.bill-hint {
+  font-size: 14px;
+  color: var(--ink-2);
+  margin: 0 0 16px;
+}
+
+.bill-warning,
+.bill-note {
+  font-size: 14px;
+  color: var(--ink-2);
+  a { font-weight: 600; color: var(--primary-hover); text-decoration: underline; }
+}
+
+.bill-warning {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--danger);
+  border-radius: 12px;
+}
+
+.bill-note { margin: 14px 0 0; font-size: 13px; }
+
+.bill-methods {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.bill-method {
+  min-height: 56px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  &:hover:not(:disabled) { border-color: var(--primary); color: var(--primary-hover); }
+  &:disabled { opacity: 0.5; cursor: default; }
+}
+
+[modal-footer] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}

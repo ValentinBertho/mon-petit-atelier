@@ -40,6 +40,17 @@ public interface QuoteRepository extends JpaRepository<Quote, UUID> {
     List<Quote> findByGarageIdAndStatusAndComplementaryTrueAndLinesAddedToOrderAtIsNull(UUID garageId, QuoteStatus status);
 
     /**
+     * Devis acceptés dont rien n'est sorti : ni OR, ni facture. Les devis complémentaires ont leur
+     * propre suivi.
+     */
+    @Query("SELECT q FROM Quote q LEFT JOIN FETCH q.client LEFT JOIN FETCH q.vehicle LEFT JOIN FETCH q.appointment "
+            + "WHERE q.garage.id = :garageId AND q.status = com.monpetitatelier.entity.enums.QuoteStatus.ACCEPTED "
+            + "AND q.complementary = false AND q.repairOrder IS NULL AND q.signedAt >= :from "
+            + "AND NOT EXISTS (SELECT i.id FROM Invoice i WHERE i.quote = q "
+            + "  AND i.status <> com.monpetitatelier.entity.enums.InvoiceStatus.CANCELLED)")
+    List<Quote> findAcceptedWithoutFollowUp(@Param("garageId") UUID garageId, @Param("from") java.time.LocalDateTime from);
+
+    /**
      * Liste paginée de l'écran Devis. Seules les associations {@code @ManyToOne} entrent dans le
      * graphe : y ajouter la collection {@code lines} forcerait Hibernate à paginer en mémoire
      * après avoir tout chargé. Les lignes sont préchargées par lot ({@code @BatchSize} sur
@@ -57,7 +68,8 @@ public interface QuoteRepository extends JpaRepository<Quote, UUID> {
 
     Optional<Quote> findByRepairOrderId(UUID repairOrderId);
 
-    Optional<Quote> findByAppointmentId(UUID appointmentId);
+    /** Le plus récent : un devis révisé et sa révision partagent le même rendez-vous. */
+    Optional<Quote> findFirstByAppointmentIdOrderByCreatedAtDesc(UUID appointmentId);
 
     @Query("SELECT q.quoteNumber FROM Quote q WHERE q.garage.id = :garageId AND q.quoteNumber LIKE :pattern ORDER BY q.quoteNumber DESC")
     List<String> findQuoteNumbersByGarageIdAndPattern(@Param("garageId") UUID garageId, @Param("pattern") String pattern);

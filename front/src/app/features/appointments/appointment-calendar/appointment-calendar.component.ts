@@ -5,7 +5,8 @@ import { Router, RouterLink } from '@angular/router';
 import { AppointmentService } from '../../../core/services/appointment.service';
 import { RepairOrderService } from '../../../core/services/repair-order.service';
 import { AuthService } from '../../../core/services/auth.service';
-import { Appointment } from '../../../core/models/appointment.model';
+import { Appointment, isAppointmentToBill } from '../../../core/models/appointment.model';
+import { ModuleService } from '../../../core/services/module.service';
 import { BadgeComponent, SpinnerComponent } from '../../../shared/components';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { MechanicService } from '../../../core/services/mechanic.service';
@@ -30,6 +31,7 @@ export class AppointmentCalendarComponent implements OnInit, OnDestroy {
   private mechanicService = inject(MechanicService);
   private confirmService = inject(ConfirmDialogService);
   private router = inject(Router);
+  private moduleService = inject(ModuleService);
 
   private readonly destroy$ = new Subject<void>();
 
@@ -275,6 +277,11 @@ export class AppointmentCalendarComponent implements OnInit, OnDestroy {
     let obs;
     let successMessage = '';
 
+    if (action === 'bill') {
+      this.router.navigate(['/appointments', id], { queryParams: { facturer: 1 } });
+      return;
+    }
+
     switch (action) {
       case 'confirm':
         obs = this.appointmentService.confirmAppointment(garageId, id);
@@ -297,9 +304,10 @@ export class AppointmentCalendarComponent implements OnInit, OnDestroy {
     }
 
     obs.pipe(takeUntil(this.destroy$)).subscribe({
-      next: () => {
+      next: (updated) => {
         this.toastService.success(successMessage);
-        this.selectedAppointment = null;
+        // Terminé et rien de facturé : la fiche reste ouverte sur « Facturer ».
+        this.selectedAppointment = this.canBill(updated) ? updated : null;
         this.loadAppointments();
       },
       error: () => {
@@ -319,8 +327,13 @@ export class AppointmentCalendarComponent implements OnInit, OnDestroy {
     return labels[status] || status;
   }
 
-  getAvailableActions(status: string): { action: string; label: string; btnClass: string }[] {
-    switch (status) {
+  /** Terminé, sans OR ni facture : le gérant peut le facturer tout de suite. */
+  canBill(appointment: Appointment): boolean {
+    return isAppointmentToBill(appointment) && this.authService.isGarageOwner() && this.moduleService.hasCommercial;
+  }
+
+  getAvailableActions(appointment: Appointment): { action: string; label: string; btnClass: string }[] {
+    switch (appointment.status) {
       case 'PENDING':
         return [
           { action: 'confirm', label: 'Confirmer', btnClass: 'btn btn-sm btn-primary' },
@@ -335,6 +348,9 @@ export class AppointmentCalendarComponent implements OnInit, OnDestroy {
         return [
           { action: 'complete', label: 'Terminer', btnClass: 'btn btn-sm btn-primary' }
         ];
+      case 'COMPLETED':
+        return this.canBill(appointment)
+          ? [{ action: 'bill', label: 'Facturer', btnClass: 'btn btn-sm btn-primary' }] : [];
       default:
         return [];
     }

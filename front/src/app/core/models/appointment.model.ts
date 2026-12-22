@@ -21,7 +21,16 @@ export interface Appointment {
   linkedInvoiceNumber?: string;
   linkedRepairOrderId: string;
   linkedRepairOrderNumber: string;
+  linkedRepairOrderStatus?: string;
+  /** « Rien à facturer », d'après l'atelier. */
+  billingWaived?: boolean;
   createdAt: string;
+}
+
+/** Terminé, sans OR ni facture : se facture directement depuis le rendez-vous. */
+export function isAppointmentToBill(appointment: Appointment): boolean {
+  const hasActiveOrder = !!appointment.linkedRepairOrderId && appointment.linkedRepairOrderStatus !== 'CANCELLED';
+  return appointment.status === 'COMPLETED' && !appointment.linkedInvoiceId && !appointment.billingWaived && !hasActiveOrder;
 }
 
 export interface AppointmentRequest {

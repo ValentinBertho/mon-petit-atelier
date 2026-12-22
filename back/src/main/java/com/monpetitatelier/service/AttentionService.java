@@ -44,6 +44,14 @@ public class AttentionService {
     static final int PART_NO_DATE_DAYS = 3;
     static final int TO_INVOICE_URGENT_DAYS = 3;
     static final int INVOICE_OVERDUE_URGENT_DAYS = 30;
+    static final int QUOTE_TO_START_URGENT_DAYS = 3;
+    /** Au-delà, un oubli de facture ou un devis signé relève du ménage, pas de la journée. */
+    static final int APPOINTMENT_UNBILLED_WINDOW_DAYS = 30;
+    static final int QUOTE_TO_START_WINDOW_DAYS = 60;
+    /** Une facture ou un OR saisi à part dans ce délai est tenu pour celui du rendez-vous. */
+    static final int UNATTACHED_DOCUMENT_DAYS = 7;
+    /** Un atelier qui n'a jamais facturé ici et accumule plus de rendez-vous que cela facture ailleurs. */
+    static final int UNBILLED_WITHOUT_ANY_INVOICE = 5;
     private static final int APPOINTMENT_HORIZON_DAYS = 30;
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM");
     private static final DateTimeFormatter DAY_TIME = DateTimeFormatter.ofPattern("dd/MM 'à' HH'h'mm");
@@ -81,8 +89,18 @@ public class AttentionService {
             if (quote.getRepairOrder() == null || invoiceRepository.findByQuoteId(quote.getId()).isPresent()) continue;
             items.add(forAcceptedQuoteOutsideOrder(quote, today, includeFinance));
         }
+        boolean commercial = garageModuleService.isModuleEnabled(garageId, GarageModule.COMMERCIAL);
+        boolean booking = garageModuleService.isModuleEnabled(garageId, GarageModule.BOOKING);
+        if (commercial) {
+            for (Quote quote : quoteRepository.findAcceptedWithoutFollowUp(garageId, now.minusDays(QUOTE_TO_START_WINDOW_DAYS))) {
+                if (coveredByFinishedAppointment(quote)
+                        || appointmentRepository.hasPlannedWork(garageId, quote.getClient().getId(), now)) continue;
+                items.add(forAcceptedQuoteToStart(quote, today, includeFinance));
+            }
+        }
         if (includeFinance) {
-            if (garageModuleService.isModuleEnabled(garageId, GarageModule.COMMERCIAL)) {
+            if (commercial && booking) items.addAll(unbilledAppointments(garageId, now));
+            if (commercial) {
                 garageRepository.findById(garageId).map(AttentionService::forMissingLegalInfo)
                         .ifPresent(items::add);
             }
@@ -96,6 +114,65 @@ public class AttentionService {
             items.add(forPendingAppointment(appointment, now));
         }
         return sort(items);
+    }
+
+    private List<AttentionItemResponse> unbilledAppointments(UUID garageId, LocalDateTime now) {
+        List<Appointment> appointments = appointmentRepository
+                .findCompletedNotBilled(garageId, now.minusDays(APPOINTMENT_UNBILLED_WINDOW_DAYS));
+        if (appointments.size() > UNBILLED_WITHOUT_ANY_INVOICE && !invoiceRepository.existsByGarageId(garageId)) {
+            return List.of();
+        }
+        List<AttentionItemResponse> items = new ArrayList<>();
+        for (Appointment appointment : appointments) {
+            LocalDateTime from = appointment.getStartTime().toLocalDate().atStartOfDay();
+            LocalDateTime to = from.plusDays(UNATTACHED_DOCUMENT_DAYS);
+            UUID clientId = appointment.getClient().getId();
+            Invoice draft = invoiceRepository.findFirstByAppointmentIdAndStatusNotOrderByCreatedAtDesc(
+                    appointment.getId(), InvoiceStatus.CANCELLED).orElse(null);
+            if (draft == null && (invoiceRepository.existsUnattachedForClient(garageId, clientId, from, to)
+                    || repairOrderRepository.existsUnattachedForClient(garageId, clientId, from, to))) continue;
+            AttentionItemResponse item = forUnbilledAppointment(appointment, draft, now.toLocalDate());
+            if (item != null) items.add(item);
+        }
+        return items;
+    }
+
+    /** Devis signé avant ou pendant un rendez-vous désormais terminé : le suivi passe par la facturation. */
+    static boolean coveredByFinishedAppointment(Quote quote) {
+        Appointment appointment = quote.getAppointment();
+        return appointment != null && appointment.getStatus() == AppointmentStatus.COMPLETED
+                && !quote.getSignedAt().toLocalDate().isAfter(appointment.getEndTime().toLocalDate());
+    }
+
+    static AttentionItemResponse forAcceptedQuoteToStart(Quote quote, LocalDate today, boolean includeFinance) {
+        LocalDate signedOn = quote.getSignedAt().toLocalDate();
+        String amount = includeFinance && quote.getTotalTtc() != null
+                ? " · " + quote.getTotalTtc().setScale(2, java.math.RoundingMode.HALF_UP).toPlainString().replace('.', ',') + " € TTC" : "";
+        return new AttentionItemResponse("QUOTE_TO_START",
+                ChronoUnit.DAYS.between(signedOn, today) >= QUOTE_TO_START_URGENT_DAYS ? "HIGH" : "MEDIUM",
+                "Devis signé : travaux à lancer",
+                quote.getQuoteNumber() + " · "
+                        + subject(quote.getClient(), quote.getVehicle() != null ? quote.getVehicle().getDisplayLabel() : null)
+                        + amount + " · signé le " + signedOn.format(DAY),
+                "QUOTE", quote.getId(), signedOn).withPhoneOf(quote.getClient());
+    }
+
+    /** Signalé dès le lendemain, comme un OR terminé. */
+    static AttentionItemResponse forUnbilledAppointment(Appointment appointment, Invoice draft, LocalDate today) {
+        LocalDate doneOn = appointment.getEndTime().toLocalDate();
+        long days = ChronoUnit.DAYS.between(doneOn, today);
+        if (days < 1) return null;
+        String service = appointment.getService() != null ? appointment.getService().getName() + " · " : "";
+        String detail = service
+                + subject(appointment.getClient(), appointment.getVehicle() != null ? appointment.getVehicle().getDisplayLabel() : null)
+                + " · le " + doneOn.format(DAY);
+        String severity = days >= TO_INVOICE_URGENT_DAYS ? "HIGH" : "MEDIUM";
+        AttentionItemResponse item = draft != null
+                ? new AttentionItemResponse("APPOINTMENT_INVOICE_DRAFT", severity,
+                        "Rendez-vous terminé, facture restée en brouillon", detail, "INVOICE", draft.getId(), doneOn)
+                : new AttentionItemResponse("APPOINTMENT_TO_INVOICE", severity,
+                        "Rendez-vous terminé, pas encore facturé", detail, "APPOINTMENT", appointment.getId(), doneOn);
+        return item.withPhoneOf(appointment.getClient());
     }
 
     /** Les plus urgents d'abord, puis les mentions légales (sans date), puis ce qui traîne depuis le plus longtemps. */

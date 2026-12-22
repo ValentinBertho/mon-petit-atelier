@@ -59,5 +59,10 @@ public class AppointmentResponse {
 
     private String linkedRepairOrderNumber;
 
+    private String linkedRepairOrderStatus;
+
+    /** Rien à facturer pour ce rendez-vous, d'après l'atelier. */
+    private boolean billingWaived;
+
     private LocalDateTime createdAt;
 }

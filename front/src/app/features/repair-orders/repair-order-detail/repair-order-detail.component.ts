@@ -30,7 +30,7 @@ import { CarSideComponent } from '../../../shared/illustrations/car-side.compone
     CarSideComponent,
   ],
   templateUrl: './repair-order-detail.component.html',
-  styleUrl: './repair-order-detail.component.scss'
+  styleUrls: ['./repair-order-detail.component.scss', '../../invoices/billing-window.scss']
 })
 export class RepairOrderDetailComponent implements OnInit {
   @ViewChild('signatureCanvas') signatureCanvas?: ElementRef<HTMLCanvasElement>;

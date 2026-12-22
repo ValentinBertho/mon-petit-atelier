@@ -215,3 +215,5 @@ databaseChangeLog:
       file: db/changelog/changes/083-admin-account-follow-up.yaml
   - include:
       file: db/changelog/changes/084-admin-growth.yaml
+  - include:
+      file: db/changelog/changes/085-appointment-billing.yaml

@@ -500,6 +500,23 @@
   }
 }
 
+.apdt-billing-waived {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--ink-2);
+
+  button {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    color: var(--primary-hover);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+}
+
 .apdt-action-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

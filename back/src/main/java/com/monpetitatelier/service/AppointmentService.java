@@ -292,6 +292,17 @@ public class AppointmentService {
         return appointmentRepository.save(appointment);
     }
 
+    /** Rendez-vous terminé qui n'a rien à facturer : il sort de « À traiter ». */
+    @Transactional
+    public Appointment setBillingWaived(UUID id, UUID garageId, boolean waived) {
+        Appointment appointment = getAppointmentById(id, garageId);
+        if (appointment.getStatus() != AppointmentStatus.COMPLETED) {
+            throw new BadRequestException("Seul un rendez-vous terminé peut être marqué « rien à facturer ».");
+        }
+        appointment.setBillingWaivedAt(waived ? LocalDateTime.now() : null);
+        return appointmentRepository.save(appointment);
+    }
+
     public Appointment getAppointmentById(UUID id, UUID garageId) {
         return appointmentRepository.findByIdAndGarageId(id, garageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", id));

@@ -35,7 +35,24 @@ public interface RepairOrderRepository extends JpaRepository<RepairOrder, UUID> 
 
     List<RepairOrder> findByVehicleIdAndGarageIdOrderByCreatedAtDesc(UUID vehicleId, UUID garageId);
 
-    Optional<RepairOrder> findByAppointmentId(UUID appointmentId);
+    /** Un rendez-vous peut avoir un OR annulé puis un autre : on lit d'abord celui qui est actif. */
+    Optional<RepairOrder> findFirstByAppointmentIdAndStatusNotOrderByCreatedAtDesc(
+            UUID appointmentId, com.monpetitatelier.entity.enums.RepairOrderStatus status);
+
+    Optional<RepairOrder> findFirstByAppointmentIdOrderByCreatedAtDesc(UUID appointmentId);
+
+    default Optional<RepairOrder> findForAppointment(UUID appointmentId) {
+        return findFirstByAppointmentIdAndStatusNotOrderByCreatedAtDesc(
+                appointmentId, com.monpetitatelier.entity.enums.RepairOrderStatus.CANCELLED)
+                .or(() -> findFirstByAppointmentIdOrderByCreatedAtDesc(appointmentId));
+    }
+
+    /** OR ouvert à part (sans rendez-vous rattaché) pour ce client dans la période. */
+    @Query("SELECT COUNT(r) > 0 FROM RepairOrder r WHERE r.garage.id = :garageId AND r.client.id = :clientId "
+            + "AND r.appointment IS NULL AND r.status <> com.monpetitatelier.entity.enums.RepairOrderStatus.CANCELLED "
+            + "AND r.createdAt >= :from AND r.createdAt < :to")
+    boolean existsUnattachedForClient(@Param("garageId") UUID garageId, @Param("clientId") UUID clientId,
+                                      @Param("from") java.time.LocalDateTime from, @Param("to") java.time.LocalDateTime to);
 
     @Query("SELECT r.orderNumber FROM RepairOrder r WHERE r.garage.id = :garageId AND r.orderNumber LIKE :pattern ORDER BY r.orderNumber DESC")
     List<String> findOrderNumbersByGarageIdAndPattern(@Param("garageId") UUID garageId, @Param("pattern") String pattern);
