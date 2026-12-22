@@ -66,7 +66,23 @@ public interface QuoteRepository extends JpaRepository<Quote, UUID> {
 
     List<Quote> findByClientIdAndGarageIdOrderByCreatedAtDesc(UUID clientId, UUID garageId);
 
-    Optional<Quote> findByRepairOrderId(UUID repairOrderId);
+    Optional<Quote> findFirstByRepairOrderIdAndStatusOrderByCreatedAtDesc(UUID repairOrderId, QuoteStatus status);
+
+    Optional<Quote> findFirstByRepairOrderIdAndStatusNotOrderByCreatedAtDesc(UUID repairOrderId, QuoteStatus status);
+
+    Optional<Quote> findFirstByRepairOrderIdOrderByCreatedAtDesc(UUID repairOrderId);
+
+    /** Un OR peut avoir plusieurs devis (d'origine, puis d'inspection) : le plus récent non annulé. */
+    default Optional<Quote> findForRepairOrder(UUID repairOrderId) {
+        return findFirstByRepairOrderIdAndStatusNotOrderByCreatedAtDesc(repairOrderId, QuoteStatus.CANCELLED)
+                .or(() -> findFirstByRepairOrderIdOrderByCreatedAtDesc(repairOrderId));
+    }
+
+    /** Le devis à rappeler sur la facture d'un OR : d'abord celui que le client a accepté. */
+    default Optional<Quote> findForInvoicing(UUID repairOrderId) {
+        return findFirstByRepairOrderIdAndStatusOrderByCreatedAtDesc(repairOrderId, QuoteStatus.ACCEPTED)
+                .or(() -> findForRepairOrder(repairOrderId));
+    }
 
     /** Le plus récent : un devis révisé et sa révision partagent le même rendez-vous. */
     Optional<Quote> findFirstByAppointmentIdOrderByCreatedAtDesc(UUID appointmentId);

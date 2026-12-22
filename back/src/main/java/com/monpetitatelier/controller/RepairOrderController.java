@@ -316,8 +316,8 @@ public class RepairOrderController {
                 : Collections.emptyList();
 
         // Look up linked documents
-        Optional<Quote> linkedQuote = quoteRepository.findByRepairOrderId(order.getId());
-        Optional<Invoice> linkedInvoice = invoiceRepository.findByRepairOrderId(order.getId());
+        Optional<Quote> linkedQuote = quoteRepository.findForRepairOrder(order.getId());
+        Optional<Invoice> linkedInvoice = invoiceRepository.findForRepairOrder(order.getId());
 
         return RepairOrderResponse.builder()
                 .id(order.getId())

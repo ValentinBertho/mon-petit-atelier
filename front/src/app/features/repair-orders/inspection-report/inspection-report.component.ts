@@ -98,7 +98,15 @@ export class InspectionReportComponent implements OnInit, DoCheck, OnDestroy {
   }
 
   get hasOrangeOrRed(): boolean {
-    return this.items.some(item => item.status === 'ORANGE' || item.status === 'RED');
+    return this.items.some(item => this.isAlert(item));
+  }
+
+  get hasItemForQuote(): boolean {
+    return this.items.some(item => this.isAlert(item) && item.includeInQuote);
+  }
+
+  private isAlert(item: InspectionReportItem): boolean {
+    return item.status === 'ORANGE' || item.status === 'RED';
   }
 
   /** Contenu du dernier rapport enregistré (ou de la grille de départ) : tout écart est à enregistrer. */
@@ -295,9 +303,11 @@ export class InspectionReportComponent implements OnInit, DoCheck, OnDestroy {
   }
 
   setStatus(item: InspectionReportItem, status: InspectionItemStatus): void {
+    const wasAlert = this.isAlert(item);
     item.status = status;
-    if (status === 'ORANGE' || status === 'RED') {
-      item.includeInQuote = true;
+    if (this.isAlert(item)) {
+      // Passer d'orange à rouge ne recoche pas un point écarté du devis.
+      if (!wasAlert) item.includeInQuote = true;
     } else {
       // Corriger un orange touché par erreur : un point en bon état n'a rien à faire dans le devis.
       item.includeInQuote = false;
@@ -439,6 +449,10 @@ export class InspectionReportComponent implements OnInit, DoCheck, OnDestroy {
   }
 
   generateQuote(): void {
+    if (!this.hasItemForQuote) {
+      this.toastService.error('Cochez « Inclure dans le devis » sur au moins un point.');
+      return;
+    }
     this.withSavedReport(reportId => this.createQuote(reportId));
   }
 

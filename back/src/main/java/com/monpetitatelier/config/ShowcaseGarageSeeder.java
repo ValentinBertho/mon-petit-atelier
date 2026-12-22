@@ -1134,7 +1134,9 @@ public class ShowcaseGarageSeeder {
     private InspectionReportItem item(InspectionItemCategory category, String label, InspectionItemStatus status,
                                       String notes, int order) {
         return InspectionReportItem.builder()
-                .category(category).label(label).status(status).notes(notes).sortOrder(order).build();
+                .category(category).label(label).status(status).notes(notes).sortOrder(order)
+                .includeInQuote(status == InspectionItemStatus.ORANGE || status == InspectionItemStatus.RED)
+                .build();
     }
 
     private void inspection(RepairOrder order, LocalDate on, boolean sentToClient, String notes,

@@ -325,7 +325,7 @@ public class InvoiceController {
         RepairOrder order = repairOrderService.getRepairOrderById(repairOrderId, garageId);
 
         // Find linked quote if exists
-        Quote linkedQuote = quoteRepository.findByRepairOrderId(order.getId()).orElse(null);
+        Quote linkedQuote = quoteRepository.findForInvoicing(order.getId()).orElse(null);
 
         Invoice invoice = Invoice.builder()
                 .dueDate(LocalDate.now().plusDays(30))

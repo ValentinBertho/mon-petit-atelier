@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (décembre 2026 — v0.108.0 / frontend 1.108.0)
+### État actuel (décembre 2026 — v0.108.1 / frontend 1.108.1)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 088, le 047 est volontairement absent)
@@ -198,6 +198,21 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Devis d'inspection : la case décochée compte (v0.108.1 / frontend 1.108.1)** :
+  - CONTEXTE : défaut relevé en v0.108, correction choisie par Anne le 22/12
+  - FIX : **décocher « Inclure dans le devis » était sans effet** : `generateQuoteFromReport` reprenait tout
+    point orange ou rouge. Il faut désormais orange ou rouge **et** la case cochée (400 sinon, dit avant à
+    l'écran). Passer un point écarté d'orange à rouge ne le recoche plus. Il reste dans le rapport du client
+  - FIX : sur téléphone, **« Devis en un clic » et « PDF » étaient hors de l'écran** (cinq boutons sur une
+    rangée fixe) : la barre passe sur deux rangées
+  - FIX : **un second devis sur un OR bloquait la liste des OR et la fiche de l'OR** (erreur 500 : le lien
+    n'admettait qu'un devis par OR). Cas courant : devis d'origine puis devis d'inspection. Même défaut pour
+    une facture annulée puis refaite. `findForRepairOrder` / `findForQuote` : le plus récent non annulé ;
+    la facture d'un OR rappelle d'abord le devis accepté (`findForInvoicing`)
+  - DÉMO : les points orange et rouges du seed sont cochés ; ceux d'une base déjà peuplée ne le sont pas
+  - TESTS : `InspectionQuoteTest` (3), `LinkedDocumentLookupTest` (3, H2), `inspection-report.component.spec.ts` (+2). Aucune migration, aucune
+    dépendance ajoutée
 
 - **Photos pendant l'inspection, saisie gardée (v0.108.0 / frontend 1.108.0)** :
   - CONTEXTE : reste du chantier 2 de l'audit du 22/12, choisi par Anne le 22/12. En plein écran, on ne
@@ -216,8 +231,7 @@ mon-petit-atelier/
     « Réessayer » au lieu d'une grille vide qui écrasait l'existant ; un point orange corrigé en
     vert n'est plus ajouté au devis
   - LIMITES : une photo en cours d'envoi quand la page se ferme est perdue ; la saisie n'est visible que
-    sur l'appareil. CONNU, NON CORRIGÉ : décocher « Inclure dans le devis » sur un point orange ou rouge
-    est sans effet, `generateQuoteFromReport` les reprend tous
+    sur l'appareil
   - TESTS : `inspection-report.component.spec.ts` (10), `photo-shrink.spec.ts` (3),
     `RateLimitingFilterTest` (+1). Aucune migration, aucune dépendance ajoutée
 

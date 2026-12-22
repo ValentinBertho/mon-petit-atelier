@@ -87,7 +87,7 @@ public class AttentionService {
         }
         for (Quote quote : quoteRepository.findByGarageIdAndStatusAndComplementaryTrueAndLinesAddedToOrderAtIsNull(
                 garageId, QuoteStatus.ACCEPTED)) {
-            if (quote.getRepairOrder() == null || invoiceRepository.findByQuoteId(quote.getId()).isPresent()) continue;
+            if (quote.getRepairOrder() == null || invoiceRepository.findForQuote(quote.getId()).isPresent()) continue;
             items.add(forAcceptedQuoteOutsideOrder(quote, today, includeFinance));
         }
         boolean commercial = garageModuleService.isModuleEnabled(garageId, GarageModule.COMMERCIAL);
