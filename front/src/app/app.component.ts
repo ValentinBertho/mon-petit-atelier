@@ -12,6 +12,7 @@ import { NotificationService } from './core/services/notification.service';
 import { PushNotificationService } from './core/services/push-notification.service';
 import { MechanicService } from './core/services/mechanic.service';
 import { ConnectivityService } from './core/services/connectivity.service';
+import { InspectionDraftService } from './core/services/inspection-draft.service';
 import { ToastService } from './shared/components/toast/toast.service';
 import { Notification, notificationLink } from './core/models/notification.model';
 import { AuthResponse } from './core/models/user.model';
@@ -49,6 +50,7 @@ export class AppComponent implements OnInit, OnDestroy {
   private mechanicService = inject(MechanicService);
   private connectivityService = inject(ConnectivityService);
   private toastService = inject(ToastService);
+  private inspectionDraftService = inject(InspectionDraftService);
 
   isOnline$ = this.connectivityService.isOnline$;
   mobileSidebarOpen = false;
@@ -121,6 +123,8 @@ export class AppComponent implements OnInit, OnDestroy {
       this.notificationService.connectSse();
       this.loadMechanicCount();
     }
+
+    this.inspectionDraftService.purge();
 
     this.authService.currentUser$.subscribe(user => {
       if (user) {

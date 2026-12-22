@@ -289,6 +289,89 @@
   }
 }
 
+.photo-thumb.sending { opacity: 0.55; }
+
+// Masqué à l'œil seulement : le bouton photo reste atteignable au clavier.
+.photo-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.btn-photo { position: relative; }
+.btn-photo:focus-within { outline: 2px solid var(--orange, #E8531A); outline-offset: 2px; }
+
+.photo-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  color: #6B7280;
+}
+
+.photo-error { color: #B91C1C; font-weight: 600; }
+
+// En plein écran, sur fond sombre et avec des gants
+.photo-preview.large {
+  flex-shrink: 0;
+
+  .photo-thumb {
+    width: min(320px, 78vw);
+    height: 200px;
+    border-color: #374151;
+  }
+
+  .btn-remove-photo {
+    top: 8px;
+    right: 8px;
+    width: 44px;
+    height: 44px;
+    font-size: 16px;
+  }
+}
+
+.photo-status.large {
+  justify-content: center;
+  color: #D1D5DB;
+  .photo-error { color: #FCA5A5; }
+  .btn-photo { min-height: 44px; font-size: 15px; background: #1F2937; border: 1.5px solid #4B5563; color: white; }
+}
+
+.btn-photo.large {
+  min-height: 56px;
+  padding: 0 24px;
+  border: 1.5px solid #4B5563;
+  border-radius: 14px;
+  background: #1F2937;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.draft-notice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: #FFFBEB;
+  border-color: #FCD34D;
+  color: #78350F;
+
+  span { flex: 1 1 260px; }
+}
+
+.unsaved-hint { font-size: 13px; color: var(--ink-3); }
+
+.load-failed {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  p { margin: 0; flex: 1 1 260px; }
+}
+
 // Boutons d'ajout hors catégorie
 .add-item-row {
   display: flex;
@@ -447,9 +530,13 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   padding: 24px 24px 16px;
   gap: 16px;
+  min-height: 0;
+  overflow-y: auto;
+
+  // Centré tant qu'il y a la place, défilable depuis le haut quand le clavier est ouvert.
+  &::before, &::after { content: ''; margin: auto; }
 }
 
 .flashcard-category {
@@ -466,15 +553,6 @@
   color: white;
   text-align: center;
   line-height: 1.25;
-}
-
-.flashcard-photo {
-  width: 100%;
-  max-width: 360px;
-  max-height: 200px;
-  object-fit: cover;
-  border-radius: 12px;
-  border: 2px solid #374151;
 }
 
 .flashcard-notes {
@@ -502,6 +580,7 @@
   cursor: pointer;
   transition: transform 0.1s;
   &:active { transform: scale(0.97); }
+  &.chosen { box-shadow: 0 0 0 3px #111827, 0 0 0 6px white; }
 
   &.fc-green  { background: #22C55E; color: white; }
   &.fc-orange { background: #F59E0B; color: white; }

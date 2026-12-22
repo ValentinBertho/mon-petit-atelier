@@ -1148,7 +1148,7 @@ export class VehicleReceptionComponent implements OnInit {
     if (!file) return;
 
     item.uploading = true;
-    this.fileUploadService.upload(file).subscribe({
+    this.fileUploadService.uploadPhoto(file).subscribe({
       next: (url) => {
         item.photoUrl = url;
         item.uploading = false;
