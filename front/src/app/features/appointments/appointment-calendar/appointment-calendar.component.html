@@ -23,7 +23,8 @@
   </div>
 
   <!-- Week strip — 7 day buttons -->
-  <div class="week-strip">
+  <!-- En vue semaine sur ordinateur, la grille montre déjà les jours : pas de seconde bande -->
+  <div class="week-strip" [class.week-strip--hide-desktop]="viewMode === 'sem'">
     @for (day of weekDays; track formatDate(day)) {
       <button
         class="week-day"

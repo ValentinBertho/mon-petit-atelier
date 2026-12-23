@@ -61,110 +61,62 @@
 <!-- Garage list -->
 @if (!loading) {
   @if (filteredGarages.length > 0) {
-    <div class="garage-grid">
-      @for (garage of filteredGarages; track garage.id) {
-        <app-card [hover]="true" class="garage-card">
-          <div class="garage-card-content">
-            <div class="garage-card-header">
-              <div class="garage-icon">🏭</div>
-              <div class="garage-info">
-                <div class="garage-title">
-                  <h3 class="garage-name">{{ garage.name }}</h3>
-                  <app-badge [status]="garage.active ? 'ACTIVE' : 'INACTIVE'">
-                    {{ garage.active ? 'Actif' : 'Inactif' }}
-                  </app-badge>
+    <div class="garage-table-wrap">
+      <table class="garage-table">
+        <thead>
+          <tr>
+            <th>Atelier</th>
+            <th>Ville</th>
+            <th>Contact</th>
+            <th>Type</th>
+            <th>Ouvert le</th>
+            <th class="num">Santé</th>
+            <th><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (garage of filteredGarages; track garage.id) {
+            <tr>
+              <td>
+                <a class="gt-name" [routerLink]="['/admin/garages', garage.id]">{{ garage.name }}</a>
+                <div class="gt-sub">
+                  @if (!garage.active) { <app-badge status="INACTIVE">Inactif</app-badge> }
+                  <span class="mono">{{ garage.siret || 'SIRET à renseigner' }}</span>
+                  @for (t of tagsByGarage[garage.id] ?? []; track t.id) {
+                    <span class="garage-tag" [class]="'garage-tag c-' + t.color">{{ t.name }}</span>
+                  }
                 </div>
-                <p class="garage-siret">SIRET: {{ garage.siret }}</p>
-              </div>
-              <a class="score-pill" [class]="'score-pill lvl-' + (scoresState === 'ok' ? scoreLevel(scoreOf(garage)) : 'none')"
-                 [routerLink]="['/admin/garages', garage.id]" [attr.title]="scoreHint(garage)"
-                 [attr.aria-label]="'Score de santé : ' + (scoreOf(garage) ?? 'inconnu')">
-                @if (scoresState === 'loading') { … } @else { {{ scoreOf(garage) ?? '–' }} }
-              </a>
-            </div>
-            @if (tagsByGarage[garage.id]?.length) {
-              <div class="garage-tags">
-                @for (t of tagsByGarage[garage.id]; track t.id) {
-                  <span class="garage-tag" [class]="'garage-tag c-' + t.color">{{ t.name }}</span>
-                }
-              </div>
-            }
-
-            <div class="garage-details">
-              <div class="detail-item">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
-                  <circle cx="12" cy="10" r="3"/>
-                </svg>
-                <span>{{ garage.city }} ({{ garage.zipCode }})</span>
-              </div>
-              <div class="detail-item">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-                  <polyline points="22,6 12,13 2,6"/>
-                </svg>
-                <span>{{ garage.email }}</span>
-              </div>
-              <div class="detail-item">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-                </svg>
-                <span>{{ garage.phone }}</span>
-              </div>
-            </div>
-
-            <div class="garage-meta">
-              <div class="meta-item">
-                <span class="meta-label">Type:</span>
-                <span class="meta-value">{{ getGarageTypeLabel(garage.garageType) }}</span>
-              </div>
-              <div class="meta-item">
-                <span class="meta-label">Plan:</span>
-                <span class="meta-value">{{ garage.subscriptionPlan }}</span>
-              </div>
-              <div class="meta-item">
-                <span class="meta-label">Créé le:</span>
-                <span class="meta-value">{{ formatDate(garage.createdAt) }}</span>
-              </div>
-            </div>
-
-            <div class="garage-card-actions">
-              <button class="btn btn-sm btn-primary" [routerLink]="['/admin/garages', garage.id]">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
-                </svg>
-                Gérer
-              </button>
-              <button class="btn btn-sm btn-primary" (click)="openModulesPanel(garage)">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect x="3" y="3" width="7" height="7" rx="1"/>
-                  <rect x="14" y="3" width="7" height="7" rx="1"/>
-                  <rect x="3" y="14" width="7" height="7" rx="1"/>
-                  <rect x="14" y="14" width="7" height="7" rx="1"/>
-                </svg>
-                Modules
-              </button>
-              <button class="btn btn-sm btn-secondary" (click)="openForm(garage)">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                </svg>
-                Modifier
-              </button>
-              <button class="btn btn-sm btn-ghost" (click)="toggleStatus(garage)">
-                {{ garage.active ? 'Désactiver' : 'Activer' }}
-              </button>
-              <button class="btn btn-sm btn-ghost text-danger" (click)="openDeleteModal(garage)">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                  <polyline points="3 6 5 6 21 6"/>
-                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-                </svg>
-                Supprimer
-              </button>
-            </div>
-          </div>
-        </app-card>
-      }
+              </td>
+              <td>{{ garage.city }} @if (garage.zipCode) { <span class="gt-muted">{{ garage.zipCode }}</span> }</td>
+              <td>
+                <div class="gt-contact">{{ garage.email }}</div>
+                <div class="gt-muted mono">{{ garage.phone }}</div>
+              </td>
+              <td>{{ getGarageTypeLabel(garage.garageType) }}</td>
+              <td class="mono">{{ formatDate(garage.createdAt) }}</td>
+              <td class="num">
+                <a class="score-pill" [class]="'score-pill lvl-' + (scoresState === 'ok' ? scoreLevel(scoreOf(garage)) : 'none')"
+                   [routerLink]="['/admin/garages', garage.id]" [attr.title]="scoreHint(garage)"
+                   [attr.aria-label]="'Score de santé : ' + (scoreOf(garage) ?? 'inconnu')">
+                  @if (scoresState === 'loading') { … } @else { {{ scoreOf(garage) ?? '–' }} }
+                </a>
+              </td>
+              <td class="gt-actions-cell"><div class="gt-actions">
+                <a class="btn btn-sm btn-secondary" [routerLink]="['/admin/garages', garage.id]">Ouvrir</a>
+                <details class="gt-more">
+                  <summary class="btn btn-sm btn-ghost" aria-label="Plus d'actions">…</summary>
+                  <div class="gt-menu">
+                    <button type="button" (click)="openModulesPanel(garage)">Modules</button>
+                    <button type="button" (click)="openForm(garage)">Modifier</button>
+                    <button type="button" (click)="toggleStatus(garage)">{{ garage.active ? 'Désactiver' : 'Activer' }}</button>
+                    <button type="button" class="danger" (click)="openDeleteModal(garage)">Supprimer</button>
+                  </div>
+                </details>
+              </div></td>
+            </tr>
+          }
+        </tbody>
+      </table>
     </div>
   } @else {
     <app-card>

@@ -1,5 +1,5 @@
 @if (loading) {
-  <div class="loading"><div class="spinner"></div> Chargement...</div>
+  <app-spinner [center]="true" message="Chargement" />
 }
 
 @if (!loading && dashboard) {
@@ -9,7 +9,7 @@
       <div class="cp-avatar">{{ userInitials }}</div>
       <div class="cp-hello-text">
         <span class="cp-hello-label">Mon espace</span>
-        <span class="cp-hello-name">Bonjour {{ currentUser?.firstName }} !</span>
+        <span class="cp-hello-name">Bonjour {{ currentUser?.firstName }}</span>
         @if (singleGarage) {
           <span class="cp-hello-garage">{{ singleGarage.name }}</span>
         }
@@ -44,32 +44,31 @@
           [routerLink]="alert.link || null">
           <span class="cp-alert-message">{{ alert.message }}</span>
           @if (alert.link) {
-            <span class="cp-alert-link">Voir →</span>
+            <span class="cp-alert-link">Voir</span>
           }
         </a>
       }
     </div>
   }
 
-  <!-- Hero stats dark card -->
+  <!-- Chiffres -->
   <div class="cp-stats-hero">
-    <span class="cp-stats-hero-label">Vue d'ensemble</span>
     <div class="cp-stats-grid">
       <a routerLink="/mon-espace/vehicules" class="cp-stat-tile">
         <span class="cp-stat-number">{{ dashboard.vehicleCount }}</span>
-        <span class="cp-stat-label">Véhicule(s)</span>
+        <span class="cp-stat-label">{{ dashboard.vehicleCount > 1 ? 'véhicules' : 'véhicule' }}</span>
       </a>
       <a routerLink="/mon-espace/rendez-vous" class="cp-stat-tile">
         <span class="cp-stat-number">{{ dashboard.appointmentCount }}</span>
-        <span class="cp-stat-label">Rendez-vous</span>
+        <span class="cp-stat-label">rendez-vous</span>
       </a>
       <a routerLink="/mon-espace/reparations" class="cp-stat-tile">
         <span class="cp-stat-number">{{ dashboard.repairOrderCount }}</span>
-        <span class="cp-stat-label">Réparation(s)</span>
+        <span class="cp-stat-label">{{ dashboard.repairOrderCount > 1 ? 'réparations' : 'réparation' }}</span>
       </a>
       <a routerLink="/mon-espace/factures" class="cp-stat-tile">
         <span class="cp-stat-number">{{ dashboard.invoiceCount }}</span>
-        <span class="cp-stat-label">Facture(s)</span>
+        <span class="cp-stat-label">{{ dashboard.invoiceCount > 1 ? 'factures' : 'facture' }}</span>
       </a>
       <a routerLink="/mon-espace/receptions" class="cp-stat-tile">
         <span class="cp-stat-number">{{ dashboard.receptionCount || 0 }}</span>
@@ -111,7 +110,7 @@
       }
       @if (garages.length > 0) {
         <div class="cp-book-cta">
-          <a [routerLink]="bookingLink" class="btn btn-primary btn-sm">Prendre rendez-vous</a>
+          <a [routerLink]="bookingLink" class="btn btn-secondary btn-sm">Prendre rendez-vous</a>
         </div>
       }
     </div>

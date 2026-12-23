@@ -76,6 +76,11 @@ export class AppComponent implements OnInit, OnDestroy {
     return this.authService.isLoggedIn();
   }
 
+  /** Atelier vélo : le logo prend des roues de vélo. */
+  get isBikeWorkshop(): boolean {
+    return this.authService.isBikeWorkshop();
+  }
+
   get isPublicRoute(): boolean {
     return this.router.url.startsWith('/garage/') ||
            this.router.url.startsWith('/mon-espace') ||

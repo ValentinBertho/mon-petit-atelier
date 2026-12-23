@@ -185,7 +185,7 @@ export class RepairOrderDetailComponent implements OnInit {
   }
 
   getReceptionLabel(type: string): string {
-    return type === 'EXIT' ? 'SORTIE' : 'ENTRÉE';
+    return type === 'EXIT' ? 'Sortie' : 'Entrée';
   }
 
   // ── Inspection helpers ────────────────────────────────────────────────────
@@ -242,8 +242,8 @@ export class RepairOrderDetailComponent implements OnInit {
 
   getStatusPillClass(status: string): string {
     const map: Record<string, string> = {
-      DRAFT: 'pill-soft', IN_PROGRESS: 'pill-amber', WAITING_PARTS: 'pill-amber',
-      COMPLETED: 'pill-green', INVOICED: 'pill-green', CANCELLED: 'pill-red',
+      DRAFT: 'pill-soft', IN_PROGRESS: 'pill-blue', WAITING_PARTS: 'pill-amber',
+      COMPLETED: 'pill-green', INVOICED: 'pill-green', CANCELLED: 'pill-soft',
     };
     return map[status] || 'pill-soft';
   }

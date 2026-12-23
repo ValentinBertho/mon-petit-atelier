@@ -1,3 +1,4 @@
+import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -10,7 +11,7 @@ import { VideoHelpComponent } from '../../../shared/components/video-help/video-
 @Component({
   selector: 'app-portal-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink, VideoHelpComponent],
+  imports: [CommonModule, RouterLink, VideoHelpComponent, SpinnerComponent],
   templateUrl: './portal-dashboard.component.html',
   styleUrl: './portal-dashboard.component.scss'
 })

@@ -92,7 +92,7 @@
     font-size: var(--text-base);
     font-weight: 700;
     color: var(--ink);
-    font-family: var(--font-mono);
+    font-family: var(--font-ui);
     line-height: 1;
   }
 
@@ -129,7 +129,7 @@
 }
 
 .cp-apt-time {
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: var(--text-xs);
   white-space: nowrap;
   flex-shrink: 0;
@@ -161,7 +161,7 @@
   .cp-date-time {
     font-size: var(--text-xs);
     color: var(--ink-3);
-    font-family: var(--font-mono);
+    font-family: var(--font-ui);
   }
 }
 

@@ -30,6 +30,7 @@ public class GaragePublicResponse {
     private String description;
 
     private String logoUrl;
+    private String coverPhotoUrl;
 
     private List<GarageServiceResponse> services;
 

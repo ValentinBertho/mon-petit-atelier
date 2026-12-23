@@ -277,7 +277,7 @@
   font-size: var(--text-sm);
   color: var(--ink-3);
   margin-top: 2px;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
 }
 
 .cp-line-total {
@@ -285,7 +285,7 @@
   font-size: var(--text-base);
   white-space: nowrap;
   color: var(--ink);
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
 }
 
 // ── Total summary ─────────────────────────────────────────────────────────────
@@ -311,7 +311,7 @@
   color: var(--ink);
   border-bottom: none;
   padding-top: var(--sp-3);
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
 }
 
 // ── Card header ───────────────────────────────────────────────────────────────

@@ -538,3 +538,11 @@
   color: var(--ink-3);
   font-size: 12px;
 }
+
+.cover-img {
+  width: 240px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+}

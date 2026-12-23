@@ -6,6 +6,26 @@
 
 ---
 
+## 0. Charte du 23/12/2026 (prime sur les valeurs plus bas quand elles diffèrent)
+
+Issue de l'audit de design du 22/12 (propositions D1 à D20). `front/src/styles.scss` porte ces valeurs.
+
+| Sujet | Règle |
+|---|---|
+| Polices | Bricolage Grotesque pour les titres de page et les grands chiffres ; Geist pour tout le reste, chiffres en `tabular-nums` (classe `.mono` = Geist à chasse fixe). JetBrains Mono **seulement** pour plaques, n° de série, VIN, SIRET. Poppins et Inter retirées |
+| Tailles | 12, 13, 14, 16, 20, 28, 40 px. Corps 14 px sur ordinateur, 16 px sur téléphone. Interligne 1,45 (texte), 1,1 à 1,15 (titres). Libellés en minuscules, jamais de capitales espacées |
+| Orange `#E8531A` | Bouton principal, élément actif, focus. Texte orange : `--orange-text` `#B83A0A`. Jamais pour un prix, une heure, un numéro |
+| États | Bleu `--info` sur `--info-bg` = en cours / sur le pont ; ambre `--warning` `#8A5A0B` sur `#FBEDD4` = en attente ; vert = terminé, payé, accepté ; rouge = en retard, refusé ; neutre `--neutral-ink` sur `--neutral-bg` = brouillon, envoyé, annulé. Pas de violet |
+| Espacements | Marges de page 16 px sur téléphone, 28 à 32 px sur ordinateur ; contenu 1 240 px au plus. Les fiches n'ajoutent pas de marge à celle du shell |
+| Rayons | 4 (petits éléments), 8 (boutons, champs), 12 (blocs), 16 (fenêtres) |
+| Ombres | Aucune sur ce qui est posé (blocs, cartes, boutons). `--shadow-pop` seulement pour ce qui flotte (fenêtre, menu, barre fixe). Pas de halo orange |
+| Boutons | Principal (orange), secondaire (blanc bordé), discret. 40 px, 44 à 48 px sur téléphone. Un seul principal par écran ; sur téléphone, barre du bas à deux boutons au plus + « Plus » |
+| Mouvement | 120 à 200 ms, `cubic-bezier(.32,.72,0,1)`, coupé sous `prefers-reduced-motion` |
+| Contenu | Aucun emoji. Icône seulement si elle aide (pas dans les titres de bloc ni les chiffres). Chargement en lignes grises (`<app-spinner [center]="true">` les dessine), compteurs « – » tant qu'ils chargent |
+| Composants | `<app-plate>` (plaque à bande « F », ou n° de série pointillé pour un vélo), `<app-vehicle-icon>` (voiture, moto, utilitaire, vélo), logo vélo `assets/images/logo-velo.svg` |
+
+---
+
 ## 1. Identité visuelle
 
 | Élément | Valeur |

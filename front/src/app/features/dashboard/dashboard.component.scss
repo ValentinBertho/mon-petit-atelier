@@ -207,8 +207,9 @@
 // ── Doc links ─────────────────────────────────────────────────────────────
 .dash-doc-links {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 8px;
   margin-bottom: 16px;
 }
 
@@ -216,9 +217,10 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--ink-3);
   text-decoration: none;
+  white-space: nowrap;
   padding: 4px 10px;
   border: 1px solid var(--border);
   border-radius: 6px;

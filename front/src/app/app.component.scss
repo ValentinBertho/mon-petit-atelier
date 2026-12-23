@@ -1114,12 +1114,12 @@ $sidebar-width-collapsed: 68px;
   width: 52px;
   height: 52px;
   border-radius: var(--radius-lg);
-  background: var(--orange);
+  /* Le bouton principal de chaque écran reste orange : le « + » de la barre est en encre. */
+  background: var(--night);
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: var(--shadow-colored), inset 0 1px 0 rgba(255,255,255,0.20);
   margin-bottom: 4px;
   transition:
     transform 200ms var(--ease-spring),
@@ -1138,7 +1138,7 @@ $sidebar-width-collapsed: 68px;
     inset: -3px;
     border-radius: var(--radius-lg);
     background: transparent;
-    border: 1.5px solid rgba(232, 83, 26, 0.2);
+    border: 1.5px solid var(--line-strong);
     opacity: 0;
     transition: opacity 200ms var(--ease);
   }
@@ -1150,8 +1150,7 @@ $sidebar-width-collapsed: 68px;
 }
 
 .bn-fab-item:hover .bn-fab-circle {
-  transform: translateY(-2px) scale(1.03);
-  box-shadow: var(--shadow-colored);
+  transform: translateY(-1px);
 
   &::after { opacity: 1; }
 }

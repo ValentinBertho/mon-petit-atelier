@@ -33,6 +33,9 @@ public class GarageRequest {
 
     private String logoUrl;
 
+    /** Chaîne vide : retire la photo. */
+    private String coverPhotoUrl;
+
     private String subscriptionPlan;
 
     private String garageType;

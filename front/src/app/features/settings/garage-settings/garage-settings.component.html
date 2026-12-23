@@ -436,6 +436,24 @@
             </div>
           </div>
 
+          <!-- Photo de l'atelier (page publique) -->
+          <div class="form-group logo-section">
+            <label>Photo de l'atelier</label>
+            <div class="logo-upload-area">
+              @if (garage?.coverPhotoUrl) {
+                <div class="logo-preview">
+                  <img [src]="garage!.coverPhotoUrl" alt="Photo de l'atelier" class="cover-img" />
+                  <button type="button" class="btn btn-sm btn-ghost" (click)="removeCoverPhoto()" [disabled]="uploadingCover">Retirer</button>
+                </div>
+              }
+              <label class="btn btn-secondary btn-sm logo-upload-btn" [class.uploading]="uploadingCover">
+                <input type="file" accept="image/*" (change)="uploadCoverPhoto($event)" style="display:none" [disabled]="uploadingCover" />
+                {{ uploadingCover ? 'Envoi…' : (garage?.coverPhotoUrl ? 'Changer la photo' : 'Ajouter une photo') }}
+              </label>
+              <small class="text-secondary">La façade ou l'intérieur de l'atelier, en largeur. Affichée en haut de votre page de réservation.</small>
+            </div>
+          </div>
+
           <div class="form-actions">
             <button type="submit" class="btn btn-primary" [disabled]="saving || form.invalid">
               {{ saving ? 'Enregistrement...' : 'Enregistrer les modifications' }}

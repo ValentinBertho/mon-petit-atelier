@@ -244,6 +244,7 @@ public class PublicController {
                 .email(garage.getEmail())
                 .description(garage.getDescription())
                 .logoUrl(garage.getLogoUrl())
+                .coverPhotoUrl(garage.getCoverPhotoUrl())
                 .services(services)
                 .availabilities(availabilities)
                 .certifications(garage.getCertifications())

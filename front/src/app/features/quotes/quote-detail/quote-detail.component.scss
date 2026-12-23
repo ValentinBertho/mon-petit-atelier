@@ -1,8 +1,8 @@
 // ── Page wrapper ──────────────────────────────────────────────────────────────
 .qd-page {
-  max-width: min(1100px, 100% - 32px);
+  max-width: min(1100px, 100%);
   margin: 0 auto;
-  padding: 12px 16px 16px;
+  padding: 12px 0 16px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -89,7 +89,8 @@
   opacity: 0.7;
 }
 
-.pill-soft   { background: var(--paper-sunk); color: var(--ink-2); }
+.pill-soft   { background: var(--neutral-bg); color: var(--neutral-ink); }
+.pill-blue   { background: var(--info-bg); color: var(--info); }
 .pill-amber  { background: var(--warning-bg, #FEF3CD); color: var(--warning, #C97A0F); }
 .pill-green  { background: var(--success-bg, #D1FAE5); color: var(--success, #166534); }
 .pill-red    { background: var(--danger-bg, #FDECEA); color: var(--danger, #B2382A); }

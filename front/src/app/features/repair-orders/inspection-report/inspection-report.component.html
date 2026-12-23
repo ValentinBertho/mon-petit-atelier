@@ -234,21 +234,27 @@
     <button class="btn btn-primary" (click)="saveReport()" [disabled]="saving">
       {{ saving ? 'Enregistrement…' : 'Enregistrer' }}
     </button>
-    @if (report?.id) {
+    @if (hasOrangeOrRed && report?.id) {
+      <button class="btn btn-secondary" (click)="generateQuote()" [disabled]="generatingQuote">
+        {{ generatingQuote ? 'Création…' : 'Devis en un clic' }}
+      </button>
+    } @else if (report?.id) {
       <button class="btn btn-secondary" (click)="sendToClient()" [disabled]="sendingEmail">
         {{ sendingEmail ? 'Envoi…' : 'Envoyer au client' }}
       </button>
-      <button class="btn btn-ghost" (click)="previewPdf()" [disabled]="loadingPreview" title="Aperçu PDF">
-        {{ loadingPreview ? 'Chargement…' : 'Aperçu' }}
-      </button>
-      <button class="btn btn-ghost" (click)="downloadPdf()" [disabled]="downloadingPdf" title="Télécharger le PDF">
-        {{ downloadingPdf ? '⏳' : '⬇ PDF' }}
-      </button>
     }
-    @if (hasOrangeOrRed && report?.id) {
-      <button class="btn btn-warning" (click)="generateQuote()" [disabled]="generatingQuote">
-        {{ generatingQuote ? 'Création…' : 'Devis en un clic' }}
-      </button>
+    @if (report?.id) {
+      <!-- Deux boutons au plus dans la barre, le reste dans « Plus » -->
+      <details class="more-actions">
+        <summary class="btn btn-ghost" aria-label="Plus d'actions">Plus</summary>
+        <div class="more-actions__menu">
+          @if (hasOrangeOrRed) {
+            <button type="button" (click)="sendToClient()" [disabled]="sendingEmail">{{ sendingEmail ? 'Envoi…' : 'Envoyer au client' }}</button>
+          }
+          <button type="button" (click)="previewPdf()" [disabled]="loadingPreview">{{ loadingPreview ? 'Chargement…' : 'Aperçu du PDF' }}</button>
+          <button type="button" (click)="downloadPdf()" [disabled]="downloadingPdf">{{ downloadingPdf ? 'Téléchargement…' : 'Télécharger le PDF' }}</button>
+        </div>
+      </details>
     }
   </div>
 

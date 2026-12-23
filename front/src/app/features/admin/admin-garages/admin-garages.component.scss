@@ -457,3 +457,102 @@
   &.c-red { background: var(--danger-bg); color: var(--danger-text); }
   &.c-purple { background: #EFE9F7; color: #5B3F86; }
 }
+
+// ── Tableau des ateliers (charte du 23/12) ──────────────────────────────────
+.garage-table-wrap {
+  overflow-x: auto;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.garage-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+
+  th {
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-3);
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+    color: var(--ink);
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: var(--paper); }
+
+  .num { text-align: right; }
+}
+
+.gt-name {
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  &:hover { text-decoration: underline; }
+}
+
+.gt-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.gt-muted { color: var(--ink-3); font-size: 13px; }
+.gt-contact { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.gt-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.gt-more {
+  position: relative;
+
+  > summary { list-style: none; cursor: pointer; min-width: 34px; justify-content: center; }
+  > summary::-webkit-details-marker { display: none; }
+}
+
+.gt-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 20;
+  min-width: 170px;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-pop);
+
+  button {
+    text-align: left;
+    padding: 9px 12px;
+    border: none;
+    background: none;
+    border-radius: var(--radius-xs);
+    font: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    cursor: pointer;
+    &:hover { background: var(--paper-sunk); }
+    &.danger { color: var(--danger); }
+  }
+}

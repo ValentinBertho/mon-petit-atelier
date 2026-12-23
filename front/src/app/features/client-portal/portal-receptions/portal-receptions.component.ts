@@ -27,7 +27,7 @@ import { SpinnerComponent } from '../../../shared/components/spinner/spinner.com
             <a [routerLink]="['/mon-espace/receptions', r.id]" class="cp-reception-card">
               <div class="cp-rc-top">
                 <span class="cp-rc-type-badge" [class.cp-rc-entry]="r.type === 'ENTRY'" [class.cp-rc-exit]="r.type === 'EXIT'">
-                  {{ r.type === 'ENTRY' ? 'ENTRÉE' : 'SORTIE' }}
+                  {{ r.type === 'ENTRY' ? 'Entrée' : 'Sortie' }}
                 </span>
                 <span class="cp-rc-date">{{ r.performedAt | date:'dd/MM/yyyy à HH:mm' }}</span>
               </div>

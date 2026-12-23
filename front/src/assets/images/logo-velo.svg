@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Mon Petit Atelier, atelier vélo">
+  <rect width="256" height="256" rx="56" fill="#FF6935"/>
+  <!-- porte-clé, comme le logo auto -->
+  <circle cx="196" cy="74" r="19" fill="none" stroke="#FFF7F2" stroke-width="10"/>
+  <path d="M184 89 L172 112" stroke="#FFF7F2" stroke-width="9" stroke-linecap="round"/>
+  <!-- roues bleues -->
+  <circle cx="78" cy="170" r="34" fill="none" stroke="#1E3A8A" stroke-width="13"/>
+  <circle cx="180" cy="170" r="34" fill="none" stroke="#1E3A8A" stroke-width="13"/>
+  <!-- cadre blanc -->
+  <path d="M78 170 L108 112 L160 112 L180 170 M108 112 L128 170 L78 170 M160 112 L152 92 L138 92 M100 100 L122 100"
+        fill="none" stroke="#FFF7F2" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="128" cy="170" r="7" fill="#FFF7F2"/>
+</svg>

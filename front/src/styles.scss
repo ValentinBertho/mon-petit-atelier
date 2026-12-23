@@ -1163,8 +1163,9 @@ table {
 .tnum { font-variant-numeric: tabular-nums; }
 
 .mono {
-  font-family: var(--font-mono);
-  font-size: 0.875em;
+  /* Chiffres : Geist à chasse fixe. JetBrains Mono est réservée aux plaques et numéros de série. */
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
 }
 
 // ---------------------------------------------------------------------------
@@ -1525,3 +1526,5 @@ tr[tabindex]:focus-visible {
 [class*="-number"], [class*="__number"], [class*="-plate"], [class*="__plate"], .mono, .tnum {
   white-space: nowrap;
 }
+
+[hidden] { display: none !important; }

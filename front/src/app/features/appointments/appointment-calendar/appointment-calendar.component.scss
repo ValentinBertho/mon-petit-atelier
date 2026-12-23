@@ -259,7 +259,7 @@ $gutter: 48px;
   justify-content: flex-end;
   padding-right: 10px;
   padding-top: 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: 10.5px;
   color: var(--ink-3);
   font-weight: 500;
@@ -330,7 +330,7 @@ $gutter: 48px;
 }
 
 .now-time {
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: 9.5px;
   color: var(--orange);
   font-weight: 600;
@@ -732,7 +732,7 @@ $gutter: 48px;
   top: -7px;
 
   span {
-    font-family: var(--font-mono);
+    font-family: var(--font-ui);
     font-size: 10px;
     color: var(--ink-3);
     font-weight: 500;
@@ -1457,4 +1457,8 @@ $gutter: 48px;
   outline: 2px solid var(--primary);
   outline-offset: 2px;
   z-index: 5;
+}
+
+@media (min-width: 769px) {
+  .week-strip--hide-desktop { display: none; }
 }

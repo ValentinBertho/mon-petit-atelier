@@ -91,7 +91,7 @@ export class QuoteDetailComponent implements OnInit {
 
   getStatusPillClass(status: string): string {
     const map: Record<string, string> = {
-      DRAFT: 'pill-soft', SENT: 'pill-amber', ACCEPTED: 'pill-green',
+      DRAFT: 'pill-soft', SENT: 'pill-soft', ACCEPTED: 'pill-green',
       REFUSED: 'pill-red', EXPIRED: 'pill-red', CANCELLED: 'pill-red',
     };
     return map[status] || 'pill-soft';
