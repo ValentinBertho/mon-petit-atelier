@@ -1,6 +1,6 @@
 // ── Page wrapper ─────────────────────────────────────────────────────────────
 .af-page {
-  max-width: min(960px, 100% - 32px);
+  max-width: min(960px, 100%);
   margin: 0 auto;
 }
 
@@ -135,7 +135,7 @@
   &.active {
     background: var(--bg-raised);
     color: var(--primary);
-    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    box-shadow: none;
   }
 
   &:hover:not(.active) { color: var(--text); }

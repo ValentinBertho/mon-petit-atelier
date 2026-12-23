@@ -58,21 +58,21 @@ export class NotificationsComponent implements OnInit {
     switch (type) {
       case 'INVOICE_ISSUED':
       case 'INVOICE_SENT':
-        return '🧾';
+        return 'Facture';
       case 'REPAIR_ORDER_STATUS_CHANGED':
       case 'REPAIR_STARTED':
       case 'REPAIR_COMPLETED':
-        return '🔧';
+        return 'OR';
       case 'QUOTE_SENT':
       case 'QUOTE_EXPIRATION_REMINDER':
-        return '📋';
+        return 'Devis';
       case 'APPOINTMENT_CONFIRMATION':
       case 'APPOINTMENT_REMINDER':
       case 'APPOINTMENT_CANCELLED':
       case 'APPOINTMENT_STATUS_CHANGED':
-        return '📅';
+        return 'RDV';
       default:
-        return '🔔';
+        return 'Info';
     }
   }
 

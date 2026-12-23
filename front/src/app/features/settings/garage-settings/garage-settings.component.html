@@ -347,12 +347,6 @@
           <!-- QR Code Poster -->
           <div class="qr-section" *ngIf="garage?.slug">
             <div class="qr-section__header">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
-                <rect x="3" y="14" width="7" height="7"/><line x1="14" y1="14" x2="14.01" y2="14"/>
-                <line x1="18" y1="14" x2="18.01" y2="14"/><line x1="14" y1="18" x2="14.01" y2="18"/>
-                <line x1="18" y1="18" x2="18.01" y2="18"/>
-              </svg>
               Affiche de réservation
             </div>
             <p class="qr-section__desc">
@@ -412,7 +406,7 @@
                   </button>
                 </div>
                 <div class="qr-tip">
-                  <span class="qr-tip__icon">💡</span>
+                  
                   <p>Idées de partage : afficher à l'accueil de l'atelier, sur les cartes de visite, dans la signature email, ou en story sur vos réseaux sociaux.</p>
                 </div>
               </div>
@@ -436,9 +430,27 @@
               }
               <label class="btn btn-secondary btn-sm logo-upload-btn" [class.uploading]="uploadingLogo">
                 <input type="file" accept="image/*" (change)="uploadLogo($event)" style="display:none" [disabled]="uploadingLogo" />
-                {{ uploadingLogo ? '⏳ Upload…' : '📂 Changer le logo' }}
+                {{ uploadingLogo ? 'Envoi…' : 'Changer le logo' }}
               </label>
               <small class="text-secondary">Formats : JPG, PNG, WebP. Affiché sur les PDF.</small>
+            </div>
+          </div>
+
+          <!-- Photo de l'atelier (page publique) -->
+          <div class="form-group logo-section">
+            <label>Photo de l'atelier</label>
+            <div class="logo-upload-area">
+              @if (garage?.coverPhotoUrl) {
+                <div class="logo-preview">
+                  <img [src]="garage!.coverPhotoUrl" alt="Photo de l'atelier" class="cover-img" />
+                  <button type="button" class="btn btn-sm btn-ghost" (click)="removeCoverPhoto()" [disabled]="uploadingCover">Retirer</button>
+                </div>
+              }
+              <label class="btn btn-secondary btn-sm logo-upload-btn" [class.uploading]="uploadingCover">
+                <input type="file" accept="image/*" (change)="uploadCoverPhoto($event)" style="display:none" [disabled]="uploadingCover" />
+                {{ uploadingCover ? 'Envoi…' : (garage?.coverPhotoUrl ? 'Changer la photo' : 'Ajouter une photo') }}
+              </label>
+              <small class="text-secondary">La façade ou l'intérieur de l'atelier, en largeur. Affichée en haut de votre page de réservation.</small>
             </div>
           </div>
 

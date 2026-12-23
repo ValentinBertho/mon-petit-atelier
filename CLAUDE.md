@@ -186,10 +186,10 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (décembre 2026 — v0.108.1 / frontend 1.108.1)
+### État actuel (décembre 2026 — v0.109.0 / frontend 1.109.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- Migrations Liquibase appliquées (001 → 088, le 047 est volontairement absent)
+- Migrations Liquibase appliquées (001 → 089, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 - **Préparation bêta ouverte** : vagues 0 et 1 livrées, plus les correctifs bloquants issus de
   l'audit produit (`docs/08-AUDIT-PRODUIT-UX-METIER.md`). Reste à traiter avant ouverture :
@@ -198,6 +198,35 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Nouveau design, les 20 changements de l'audit (v0.109.0 / frontend 1.109.0)** :
+  - CONTEXTE : audit de design du 22/12 (rapport et maquettes, propositions D1 à D20), Anne a demandé
+    le 23/12 « Fais tous les changements puis fusionne ». Charte : section 0 de `CLAUDE_DESIGN.md`
+  - CHARTE (`styles.scss`, plus de 60 SCSS) : Bricolage/Geist seules (Poppins et Inter retirées), sept
+    tailles, gris Tailwind remplacés par les couleurs du thème, ombres retirées des blocs
+    (`--shadow-pop` pour ce qui flotte), rayons 4/8/12/16, boutons 40 px (secondaire blanc bordé), cinq
+    couleurs d'état (« En cours » bleu partout, « Envoyé » et « Annulé » neutres, plus de violet), orange
+    réservé à l'action (36 prix, heures, numéros repassés en encre), capitales espacées retirées
+  - ACCUEIL : « L'atelier aujourd'hui » en trois colonnes « À l'accueil / Sur le pont / Prêt à rendre ».
+    `GET /dashboard/day-overview` renvoie aussi `readyRepairOrders` (OR terminés depuis moins de
+    7 jours, pas facturés). Un seul bouton principal (« Accueil rapide »), compteurs « – » au chargement
+  - COMPOSANTS : `<app-plate>` et `<app-vehicle-icon>` (listes de véhicules, fiche client, espace
+    client), logo vélo pour un atelier `CYCLE`, page 404 (`public/not-found`, avant : renvoi vers la
+    connexion), chargement en lignes grises à la place des 52 roues de page
+  - TEXTES : 84 emojis retirés, « Mode flashcard » → « Point par point », accords (« 3 réparations »),
+    « ENTRÉE » → « Entrée », « v1.26 » retiré de la connexion, notifications typées par un mot
+  - TÉLÉPHONE : marges de 16 px sur les fiches (48 avant), inspection : deux boutons + « Plus », « + »
+    de la barre du bas en encre. Ordinateur : onglets de statut à zéro masqués, agenda semaine sans
+    seconde bande de jours
+  - ESPACE CLIENT : menu clair comme l'atelier, plus de bloc noir « Vue d'ensemble ». ADMIN : ateliers
+    en tableau avec menu « … »
+  - SITE PUBLIC : landing sans halo, pastille ni sur-titres, bande finale orange pleine, logo et nom
+    sur téléphone, logo du pied de page en couleur. Page du garage : en-tête simple ou **photo de
+    l'atelier** (migration 089 `garages.cover_photo_url`, Paramètres > Informations, envoyée réduite
+    par `uploadPhoto`), tarifs en tableau avec pictogramme par catégorie, bandeau « Confirmation
+    immédiate » retiré (faux sans confirmation d'office)
+  - TESTS : `plate.component.spec.ts` (3), 122 tests front, suite backend au vert. Captures après :
+    dossier du projet `audit-design-22-12/apres/`. Aucune dépendance ajoutée
 
 - **Devis d'inspection : la case décochée compte (v0.108.1 / frontend 1.108.1)** :
   - CONTEXTE : défaut relevé en v0.108, correction choisie par Anne le 22/12

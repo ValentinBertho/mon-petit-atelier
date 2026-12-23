@@ -53,6 +53,10 @@ public class Garage extends BaseEntity {
     @Column(name = "logo_url")
     private String logoUrl;
 
+    /** Photo de l'atelier en tête de la page publique (facultative). */
+    @Column(name = "cover_photo_url", length = 500)
+    private String coverPhotoUrl;
+
     @Column(nullable = false)
     @Builder.Default
     private boolean active = true;

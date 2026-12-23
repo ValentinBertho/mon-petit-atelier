@@ -13,7 +13,7 @@
   padding: 40px 28px;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   text-align: center;
 
   .app-logo { height: 44px; margin-bottom: 20px; }

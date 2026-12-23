@@ -76,6 +76,11 @@ export class AppComponent implements OnInit, OnDestroy {
     return this.authService.isLoggedIn();
   }
 
+  /** Atelier vélo : le logo prend des roues de vélo. */
+  get isBikeWorkshop(): boolean {
+    return this.authService.isBikeWorkshop();
+  }
+
   get isPublicRoute(): boolean {
     return this.router.url.startsWith('/garage/') ||
            this.router.url.startsWith('/mon-espace') ||
@@ -236,11 +241,11 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   getTypeIcon(type: string): string {
-    if (type.startsWith('INVOICE')) return '🧾';
-    if (type.startsWith('REPAIR')) return '🔧';
-    if (type.startsWith('QUOTE')) return '📋';
-    if (type.startsWith('APPOINTMENT')) return '📅';
-    return '🔔';
+    if (type.startsWith('INVOICE')) return 'Facture';
+    if (type.startsWith('REPAIR')) return 'OR';
+    if (type.startsWith('QUOTE')) return 'Devis';
+    if (type.startsWith('APPOINTMENT')) return 'RDV';
+    return 'Info';
   }
 
   formatDate(dateStr: string): string {

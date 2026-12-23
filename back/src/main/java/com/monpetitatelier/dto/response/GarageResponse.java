@@ -39,6 +39,7 @@ public class GarageResponse {
     private String slug;
 
     private String logoUrl;
+    private String coverPhotoUrl;
 
     private boolean active;
 

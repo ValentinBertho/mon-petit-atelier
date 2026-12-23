@@ -188,7 +188,7 @@
             </header>
             <div class="msg-body">{{ m.body }}</div>
             @if (m.attachmentNames) {
-              <p class="attachments">📎 Pièces jointes reçues (non conservées) : {{ m.attachmentNames }}</p>
+              <p class="attachments">Pièces jointes reçues (non conservées) : {{ m.attachmentNames }}</p>
             }
             @if (m.status === 'FAILED') {
               <p class="failed-note">

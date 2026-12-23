@@ -1,3 +1,4 @@
+import { PlateComponent } from '../../../shared/components/plate/plate.component';
 import { StatusLabelPipe } from '../../../shared/pipes/status-label.pipe';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -33,7 +34,7 @@ const UNPAID_STATUSES = ['ISSUED', 'PARTIALLY_PAID', 'OVERDUE'];
 @Component({
   selector: 'app-client-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, InternalNotesComponent, BreadcrumbComponent, SpinnerComponent],
+  imports: [PlateComponent, CommonModule, RouterLink, InternalNotesComponent, BreadcrumbComponent, SpinnerComponent],
   templateUrl: './client-detail.component.html',
   styleUrl: './client-detail.component.scss'
 })

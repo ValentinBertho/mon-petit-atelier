@@ -201,7 +201,7 @@ export class QuoteListComponent implements OnInit, OnDestroy {
     if (!garageId) return;
 
     const statusMessages: Record<string, string> = {
-      'ACCEPTED': 'Devis accepté 🎉',
+      'ACCEPTED': 'Devis accepté',
       'REFUSED': 'Devis refusé',
       'EXPIRED': 'Devis expiré'
     };

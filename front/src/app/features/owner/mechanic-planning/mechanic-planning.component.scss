@@ -16,7 +16,7 @@
   align-items: center;
   padding: 4px 12px;
   background: var(--primary-light);
-  color: var(--primary);
+  color: var(--ink);
   border-radius: var(--radius-full);
   font-size: var(--text-sm);
   font-weight: 600;
@@ -80,11 +80,11 @@
   color: var(--text-inverse);
   font-size: var(--text-sm);
   font-weight: 700;
-  font-family: 'Poppins', sans-serif;
+  font-family: var(--font-display);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 8px rgba(232, 83, 26, 0.3);
+  box-shadow: none;
 
   &.unassigned {
     background: var(--bg-raised);

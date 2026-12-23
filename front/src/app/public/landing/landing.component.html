@@ -4,7 +4,8 @@
   <header class="topbar">
     <div class="container topbar__inner">
       <a routerLink="/" class="brand">
-        <img src="assets/images/logo.png" alt="Mon Petit Atelier" />
+        <img src="assets/images/logo.png" alt="" />
+        <span class="brand__name">Mon Petit Atelier</span>
       </a>
       <nav class="topbar__nav" aria-label="Navigation principale">
         <a href="#video" (click)="goToVideo($event)">Vidéo</a>
@@ -21,13 +22,9 @@
 
   <!-- ── HERO ── -->
   <section class="hero">
-    <div class="hero__bg-decoration" aria-hidden="true"></div>
     <div class="container hero__inner">
       <div class="hero__text">
-        <span class="hero__pill">
-          <span class="hero__pill-dot" aria-hidden="true"></span>
-          Bêta ouverte · gratuite
-        </span>
+        <p class="hero__pill">Bêta ouverte, gratuite</p>
         <h1>Le logiciel des ateliers indépendants, enfin simple</h1>
         <p class="hero__sub">
           Garage, atelier moto ou vélo : vos clients réservent en ligne, signent leurs devis
@@ -140,14 +137,12 @@
   <section class="features" id="fonctionnalites">
     <div class="container">
       <div class="section-header">
-        <span class="label-eyebrow">Fonctionnalités</span>
         <h2>Du rendez-vous à la facture, au même endroit</h2>
         <p>Pensé avec des garagistes, pour le comptoir comme pour le pont. Sans formation.</p>
       </div>
       <div class="features__grid">
         @for (f of features; track f.title; let i = $index) {
           <div class="feature-card">
-            <div class="feature-card__icon" [innerHTML]="featureIcons[i]" aria-hidden="true"></div>
             <h3>{{ f.title }}</h3>
             <p>{{ f.desc }}</p>
           </div>
@@ -176,7 +171,6 @@
   <section class="how-it-works">
     <div class="container">
       <div class="section-header">
-        <span class="label-eyebrow">Démarrage</span>
         <h2>Opérationnel en une matinée</h2>
         <p>Pas d'installation, pas de matériel à acheter.</p>
       </div>
@@ -196,7 +190,6 @@
   <section class="faq" id="faq">
     <div class="container faq__inner">
       <div class="section-header">
-        <span class="label-eyebrow">FAQ</span>
         <h2>Questions fréquentes</h2>
       </div>
       <div class="faq__list" role="list">
@@ -222,7 +215,6 @@
   <section class="support" id="support">
     <div class="container support__inner">
       <div class="section-header">
-        <span class="label-eyebrow">Support</span>
         <h2>Signaler un bug ou poser une question</h2>
       </div>
       <div class="support-card">

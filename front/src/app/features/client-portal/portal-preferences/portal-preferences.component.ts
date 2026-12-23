@@ -51,10 +51,10 @@ export class PortalPreferencesComponent implements OnInit {
   };
 
   communicationChannels = [
-    { value: 'EMAIL', label: 'Email', icon: '📧' },
-    { value: 'SMS', label: 'SMS', icon: '💬' },
-    { value: 'PHONE', label: 'Téléphone', icon: '📞' },
-    { value: 'NONE', label: 'Aucun (urgences uniquement)', icon: '🔕' }
+    { value: 'EMAIL', label: 'Email' },
+    { value: 'SMS', label: 'SMS' },
+    { value: 'PHONE', label: 'Téléphone' },
+    { value: 'NONE', label: 'Aucun (urgences uniquement)' }
   ];
 
   consentTypes = [

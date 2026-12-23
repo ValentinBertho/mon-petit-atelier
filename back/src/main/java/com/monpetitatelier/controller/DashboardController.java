@@ -91,34 +91,43 @@ public class DashboardController {
 
         List<Appointment> appointments = appointmentRepository.findByGarageIdAndStartTimeBetween(garageId, start, end);
 
-        List<RepairOrder> activeOrders = repairOrderRepository.findByGarageId(garageId).stream()
+        List<RepairOrder> orders = repairOrderRepository.findByGarageId(garageId);
+        List<RepairOrder> activeOrders = orders.stream()
                 .filter(ro -> ro.getStatus() == RepairOrderStatus.DRAFT
                         || ro.getStatus() == RepairOrderStatus.IN_PROGRESS
                         || ro.getStatus() == RepairOrderStatus.WAITING_PARTS)
                 .collect(Collectors.toList());
 
-        List<DayOverviewResponse.RepairOrderSummary> orderSummaries = activeOrders.stream()
-                .map(ro -> DayOverviewResponse.RepairOrderSummary.builder()
-                        .id(ro.getId().toString())
-                        .orderNumber(ro.getOrderNumber())
-                        .status(ro.getStatus().name())
-                        .description(ro.getDescription())
-                        .clientFullName(ro.getClient() != null
-                                ? ro.getClient().getFirstName() + " " + ro.getClient().getLastName() : null)
-                        .vehicleInfo(ro.getVehicle() != null ? ro.getVehicle().getDisplayLabel() : null)
-                        .mechanicFullName(ro.getMechanic() != null
-                                ? ro.getMechanic().getFirstName() + " " + ro.getMechanic().getLastName() : null)
-                        .mechanicId(ro.getMechanic() != null ? ro.getMechanic().getId().toString() : null)
-                        .createdAt(ro.getCreatedAt())
-                        .build())
+        // Travaux terminés depuis moins de 7 jours et pas encore facturés : véhicule à rendre.
+        LocalDateTime readySince = day.minusDays(7).atStartOfDay();
+        List<RepairOrder> readyOrders = orders.stream()
+                .filter(ro -> ro.getStatus() == RepairOrderStatus.COMPLETED)
+                .filter(ro -> ro.getUpdatedAt() == null || !ro.getUpdatedAt().isBefore(readySince))
                 .collect(Collectors.toList());
 
         DayOverviewResponse response = DayOverviewResponse.builder()
                 .appointments(appointments.stream().map(this::mapToAppointmentResponse).collect(Collectors.toList()))
-                .activeRepairOrders(orderSummaries)
+                .activeRepairOrders(activeOrders.stream().map(this::toSummary).collect(Collectors.toList()))
+                .readyRepairOrders(readyOrders.stream().map(this::toSummary).collect(Collectors.toList()))
                 .build();
 
         return ResponseEntity.ok(response);
+    }
+
+    private DayOverviewResponse.RepairOrderSummary toSummary(RepairOrder ro) {
+        return DayOverviewResponse.RepairOrderSummary.builder()
+                .id(ro.getId().toString())
+                .orderNumber(ro.getOrderNumber())
+                .status(ro.getStatus().name())
+                .description(ro.getDescription())
+                .clientFullName(ro.getClient() != null
+                        ? ro.getClient().getFirstName() + " " + ro.getClient().getLastName() : null)
+                .vehicleInfo(ro.getVehicle() != null ? ro.getVehicle().getDisplayLabel() : null)
+                .mechanicFullName(ro.getMechanic() != null
+                        ? ro.getMechanic().getFirstName() + " " + ro.getMechanic().getLastName() : null)
+                .mechanicId(ro.getMechanic() != null ? ro.getMechanic().getId().toString() : null)
+                .createdAt(ro.getCreatedAt())
+                .build();
     }
 
     private AppointmentResponse mapToAppointmentResponse(Appointment appointment) {

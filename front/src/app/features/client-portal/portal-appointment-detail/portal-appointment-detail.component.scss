@@ -165,8 +165,7 @@
     label {
       font-size: var(--text-xs);
       font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0;
       color: var(--ink-3);
     }
 
@@ -396,7 +395,7 @@
   color: var(--ink-2);
   font-size: 14px;
   margin: 0 0 12px;
-  &::first-letter { text-transform: uppercase; }
+  &::first-letter {  }
 }
 
 .cp-move-days {
@@ -416,7 +415,7 @@
   align-items: center;
   padding: 6px 4px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--paper);
   color: var(--ink);
   cursor: pointer;

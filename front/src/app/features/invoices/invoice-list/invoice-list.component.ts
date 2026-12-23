@@ -255,7 +255,7 @@ export class InvoiceListComponent implements OnInit, OnDestroy {
     if (!garageId) return;
 
     const statusMessages: Record<string, string> = {
-      'ISSUED': 'Facture émise 📄',
+      'ISSUED': 'Facture émise',
       'CANCELLED': 'Facture annulée'
     };
 

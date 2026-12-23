@@ -13,6 +13,8 @@ export interface Garage {
   description: string;
   slug: string;
   logoUrl: string;
+  /** Photo de l'atelier en tête de la page publique. */
+  coverPhotoUrl?: string | null;
   active: boolean;
   garageType: string;
   subscriptionPlan: string;
@@ -52,6 +54,8 @@ export interface GaragePublic {
   email: string;
   description: string;
   logoUrl: string;
+  /** Photo de l'atelier en tête de la page publique. */
+  coverPhotoUrl?: string | null;
   services: GarageServiceModel[];
   availabilities: Availability[];
   certifications?: string;

@@ -32,7 +32,7 @@ interface CategoryGroup {
         <div class="cp-detail-header">
           <div>
             <span class="cp-rc-type-badge" [class.cp-rc-entry]="reception.type === 'ENTRY'" [class.cp-rc-exit]="reception.type === 'EXIT'">
-              {{ reception.type === 'ENTRY' ? 'ENTRÉE' : 'SORTIE' }}
+              {{ reception.type === 'ENTRY' ? 'Entrée' : 'Sortie' }}
             </span>
             <h1>PV de {{ reception.type === 'ENTRY' ? 'réception' : 'restitution' }}</h1>
             <p class="cp-detail-sub">{{ reception.performedAt | date:'EEEE d MMMM y à HH:mm' }}</p>

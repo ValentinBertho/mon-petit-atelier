@@ -40,35 +40,33 @@
           </a>
         }
         @if (garage.bookingEnabled) {
-          <button class="btn btn-primary btn-sm" (click)="navigateToBooking()">Prendre rendez-vous</button>
+          <button class="btn btn-secondary btn-sm" (click)="navigateToBooking()">Prendre rendez-vous</button>
         }
       </div>
     </div>
   </header>
 
-  <!-- Hero -->
-  <section class="gp-hero">
+  <!-- Hero : la photo de l'atelier si elle existe, sinon un fond simple -->
+  <section class="gp-hero" [class.gp-hero--photo]="garage.coverPhotoUrl">
+    @if (garage.coverPhotoUrl) {
+      <img class="gp-hero-photo" [src]="garage.coverPhotoUrl" [alt]="'Atelier ' + garage.name" />
+    }
     <div class="gp-hero-inner">
-      @if (garage.logoUrl) {
-        <div class="gp-hero-logo">
-          <img [src]="garage.logoUrl" [alt]="garage.name" />
-        </div>
-      }
       <h1 class="gp-hero-title">{{ garage.name }}</h1>
-      @if (garage.city) {
-        <p class="gp-hero-location">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-          {{ garage.city }}
-        </p>
-      }
+      <p class="gp-hero-location">
+        {{ activityLabel }}@if (garage.city) { · {{ garage.city }} }
+      </p>
       @if (garage.description) {
         <p class="gp-hero-desc">{{ garage.description }}</p>
       }
       @if (garage.bookingEnabled) {
-        <button class="btn btn-xl gp-hero-cta" (click)="navigateToBooking()">
-          Prendre rendez-vous en ligne
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-        </button>
+        <div class="gp-hero-actions">
+          <button class="btn btn-primary btn-lg" (click)="navigateToBooking()">Prendre rendez-vous en ligne</button>
+          @if (garage.phone) {
+            <a class="btn btn-secondary btn-lg" [href]="'tel:' + garage.phone">Appeler</a>
+          }
+        </div>
+        <p class="gp-hero-note">Réservation 24 h sur 24, sans créer de compte. Rappel par e-mail la veille.</p>
       } @else {
         <p class="gp-hero-desc">
           La réservation en ligne n'est pas disponible pour cet atelier.
@@ -80,63 +78,41 @@
     </div>
   </section>
 
-  <!-- Trust band -->
-  <div class="gp-trust">
-    <div class="gp-container gp-trust-inner">
-      <div class="gp-trust-item">
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-        Disponible 24h/24
-      </div>
-      <div class="gp-trust-sep" aria-hidden="true"></div>
-      <div class="gp-trust-item">
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-        Confirmation immédiate
-      </div>
-      <div class="gp-trust-sep" aria-hidden="true"></div>
-      <div class="gp-trust-item">
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-        Rappel par e-mail
-      </div>
-      <div class="gp-trust-sep" aria-hidden="true"></div>
-      <div class="gp-trust-item">
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        Sans création de compte
-      </div>
-    </div>
-  </div>
-
-  <!-- Prestations -->
+  <!-- Prestations : un tableau de prix, comme affiché au comptoir -->
   @if (activeServices.length > 0) {
     <section class="gp-section">
       <div class="gp-container">
-        <h2 class="gp-section-title">Nos prestations</h2>
-        <div class="gp-services-grid">
+        <h2 class="gp-section-title">Prestations et tarifs</h2>
+        <div class="gp-price-table">
           @for (service of activeServices; track service.id) {
-            <div class="gp-service-card">
-              <div class="gp-service-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                  <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+            <div class="gp-price-row">
+              <span class="gp-price-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  @switch (iconFor(service.category)) {
+                    @case ('brakes') { <circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M5 7.5a8 8 0 0 1 3.5-3.6"/> }
+                    @case ('tyre') { <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3v4.5M12 16.5V21M3 12h4.5M16.5 12H21"/> }
+                    @case ('oil') { <path d="M12 3c3 4.5 5.5 7.4 5.5 10.5a5.5 5.5 0 0 1-11 0C6.5 10.4 9 7.5 12 3z"/> }
+                    @case ('battery') { <rect x="3" y="7" width="18" height="12" rx="2"/><path d="M7 7V5h3v2M14 7V5h3v2M7 13h3M15.5 11.5v3M14 13h3"/> }
+                    @case ('diag') { <rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 10h2l1.5-3 2 6 1.5-3h3M9 20h6M12 16v4"/> }
+                    @case ('cold') { <path d="M12 2v20M4 7l16 10M20 7L4 17"/> }
+                    @case ('chain') { <rect x="3" y="9" width="8" height="6" rx="3"/><rect x="13" y="9" width="8" height="6" rx="3"/><path d="M9 12h6"/> }
+                    @default { <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/> }
+                  }
                 </svg>
-              </div>
-              <div class="gp-service-body">
-                <h3 class="gp-service-name">{{ service.name }}</h3>
-                @if (service.description) {
-                  <p class="gp-service-desc">{{ service.description }}</p>
-                }
-                <div class="gp-service-meta">
-                  <span class="gp-service-duration">
-                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                    {{ formatDuration(service.durationMinutes) }}
-                  </span>
-                  <span class="gp-service-price">{{ formatPrice(service.estimatedPrice) }}</span>
-                </div>
-              </div>
+              </span>
+              <span class="gp-price-body">
+                <span class="gp-price-name">{{ service.name }}</span>
+                @if (service.description) { <span class="gp-price-desc">{{ service.description }}</span> }
+              </span>
+              <span class="gp-price-duration tnum">{{ formatDuration(service.durationMinutes) }}</span>
+              <span class="gp-price-amount tnum">{{ formatPrice(service.estimatedPrice) }}</span>
               @if (garage.bookingEnabled) {
-                <button class="btn btn-sm btn-primary" (click)="navigateToBooking()">Réserver</button>
+                <button class="gp-price-book" (click)="navigateToBooking()">Réserver</button>
               }
             </div>
           }
         </div>
+        <p class="gp-price-note">Prix indicatifs TTC. Le prix définitif figure sur le devis.</p>
       </div>
     </section>
   }

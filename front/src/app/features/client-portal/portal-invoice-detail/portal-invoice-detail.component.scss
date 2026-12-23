@@ -148,7 +148,7 @@
 
 .cp-deposit-amount {
   font-weight: 700;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   color: var(--success-text);
 }
 
@@ -170,8 +170,7 @@
   display: block;
   font-size: var(--text-xs);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0;
   color: var(--ink-3);
   margin-bottom: var(--sp-1);
 }
@@ -211,8 +210,8 @@
 
 .cp-line-left { flex: 1; padding-right: var(--sp-3); }
 .cp-line-desc { font-size: var(--text-base); font-weight: 500; color: var(--ink); }
-.cp-line-qty  { font-size: var(--text-sm); color: var(--ink-3); margin-top: 2px; font-family: var(--font-mono); }
-.cp-line-total { font-weight: 700; font-size: var(--text-base); white-space: nowrap; color: var(--ink); font-family: var(--font-mono); }
+.cp-line-qty  { font-size: var(--text-sm); color: var(--ink-3); margin-top: 2px; font-family: var(--font-ui); }
+.cp-line-total { font-weight: 700; font-size: var(--text-base); white-space: nowrap; color: var(--ink); font-family: var(--font-ui); }
 
 // ── Total summary ─────────────────────────────────────────────────────────────
 .cp-total-summary { padding: var(--sp-4) var(--sp-5) 0; }
@@ -232,10 +231,10 @@
 .cp-grand-total {
   font-size: var(--text-lg);
   font-weight: 700;
-  color: var(--primary);
+  color: var(--ink);
   border-bottom: none;
   padding-top: var(--sp-3);
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
 }
 
 // ── Footer actions ────────────────────────────────────────────────────────────

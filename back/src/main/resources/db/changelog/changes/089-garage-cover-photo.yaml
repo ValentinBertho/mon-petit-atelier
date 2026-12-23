@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: 089-garage-cover-photo
+      author: monpetitatelier
+      comment: >
+        Photo de l'atelier affichée en tête de sa page publique (facultative).
+      changes:
+        - addColumn:
+            tableName: garages
+            columns:
+              - column:
+                  name: cover_photo_url
+                  type: VARCHAR(500)

@@ -62,6 +62,7 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
   success = '';
 
   uploadingLogo = false;
+  uploadingCover = false;
 
   activeTab: 'info' | 'prices' | 'mechanics' | 'msg-templates' | 'availabilities' | 'closures' | 'automations' | 'inspection-template' | 'or-templates' | 'notifications-log' | 'rgpd' | 'activity' | 'cash' = 'info';
   downloadingRgpd = false;
@@ -244,6 +245,32 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
         });
       },
       error: () => { this.uploadingLogo = false; this.toastService.error('Erreur lors de l\'upload du logo.'); }
+    });
+  }
+
+  uploadCoverPhoto(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    this.uploadingCover = true;
+    this.fileUploadService.uploadPhoto(file).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (url) => this.saveCoverPhoto(url, 'Photo de l\'atelier mise à jour.'),
+      error: () => { this.uploadingCover = false; this.toastService.error('La photo n\'a pas pu être envoyée.'); }
+    });
+    input.value = '';
+  }
+
+  removeCoverPhoto(): void {
+    this.saveCoverPhoto('', 'Photo de l\'atelier retirée.');
+  }
+
+  private saveCoverPhoto(url: string, message: string): void {
+    const garageId = this.authService.getGarageId();
+    if (!garageId || !this.garage) { this.uploadingCover = false; return; }
+    this.uploadingCover = true;
+    this.garageService.updateGarage(garageId, { ...this.form.value, coverPhotoUrl: url, allowedTvaRates: this.allowedTvaRates }).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (g) => { this.uploadingCover = false; this.garage = g; this.toastService.success(message); },
+      error: () => { this.uploadingCover = false; this.toastService.error('La photo n\'a pas pu être enregistrée.'); }
     });
   }
 

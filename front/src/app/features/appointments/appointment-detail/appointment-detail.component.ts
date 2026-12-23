@@ -147,7 +147,7 @@ export class AppointmentDetailComponent implements OnInit, AfterViewChecked {
   }
 
   getReceptionLabel(type: string): string {
-    return type === 'EXIT' ? 'SORTIE' : 'ENTRÉE';
+    return type === 'EXIT' ? 'Sortie' : 'Entrée';
   }
 
   goToCreateReception(receptionType: 'ENTRY' | 'EXIT'): void {

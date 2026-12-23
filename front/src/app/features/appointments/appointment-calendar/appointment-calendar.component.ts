@@ -293,7 +293,7 @@ export class AppointmentCalendarComponent implements OnInit, OnDestroy {
         break;
       case 'complete':
         obs = this.appointmentService.completeAppointment(garageId, id);
-        successMessage = 'Rendez-vous terminé ! 🎉';
+        successMessage = 'Rendez-vous terminé';
         break;
       case 'cancel':
         if (!await this.confirmService.confirm('Confirmer l\'annulation de ce rendez-vous ?')) return;
@@ -372,7 +372,7 @@ export class AppointmentCalendarComponent implements OnInit, OnDestroy {
     }).pipe(takeUntil(this.destroy$)).subscribe({
       next: (updated) => {
         this.selectedAppointment = updated;
-        this.toastService.success('Rendez-vous replanifié ✅');
+        this.toastService.success('Rendez-vous déplacé');
         this.loadAppointments();
       },
       error: () => this.toastService.error('Impossible de changer la date/heure')
@@ -387,7 +387,7 @@ export class AppointmentCalendarComponent implements OnInit, OnDestroy {
     this.appointmentService.assignMechanic(garageId, this.selectedAppointment.id, this.selectedMechanicId).pipe(takeUntil(this.destroy$)).subscribe({
       next: (updated) => {
         this.selectedAppointment = updated;
-        this.toastService.success('Mécanicien assigné 👨‍🔧');
+        this.toastService.success('Mécanicien assigné');
         this.loadAppointments();
       },
       error: () => this.toastService.error("Impossible d'assigner ce mécanicien")
@@ -619,7 +619,7 @@ export class AppointmentCalendarComponent implements OnInit, OnDestroy {
 
     this.appointmentService.updateAppointment(garageId, id, payload).pipe(takeUntil(this.destroy$)).subscribe({
       next: () => {
-        this.toastService.success('Rendez-vous replanifié ✅');
+        this.toastService.success('Rendez-vous déplacé');
         this.loadAppointments();
       },
       error: () => this.toastService.error('Impossible de replanifier ce rendez-vous')

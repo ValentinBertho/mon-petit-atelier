@@ -10,7 +10,7 @@
 .af-block {
   background: var(--paper-2);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   padding: 16px 18px;
 }
 
@@ -72,7 +72,7 @@
   font-weight: 800;
   line-height: 1;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   min-width: 96px;
   text-align: center;
 

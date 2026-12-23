@@ -198,5 +198,5 @@ export const routes: Routes = [
     loadComponent: () => import('./features/notifications/notifications.component').then(m => m.NotificationsComponent),
     canActivate: [authGuard]
   },
-  { path: '**', redirectTo: '/dashboard' }
+  { path: '**', loadComponent: () => import('./public/not-found/not-found.component').then(m => m.NotFoundComponent) }
 ];

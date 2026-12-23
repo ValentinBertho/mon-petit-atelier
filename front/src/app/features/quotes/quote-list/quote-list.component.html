@@ -27,6 +27,7 @@
     @for (tab of statusTabs; track tab.value) {
       <button
         class="status-tab"
+        [hidden]="tab.value !== 'ALL' && activeFilter !== tab.value && getFilterCount(tab.value) === 0"
         [class.active]="activeFilter === tab.value"
         (click)="setFilter(tab.value)">
         {{ tab.label }}
@@ -147,7 +148,7 @@
         } @else {
           <app-card>
             <div class="empty-state">
-              <div class="empty-icon"><span>📋</span></div>
+              
               <h3>Aucun devis</h3>
               @if (activeFilter !== 'ALL' || searchQuery) {
                 <p>Aucun résultat pour les filtres sélectionnés.</p>

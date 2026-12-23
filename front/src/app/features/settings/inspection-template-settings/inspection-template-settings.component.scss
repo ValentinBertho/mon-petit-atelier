@@ -1,6 +1,6 @@
 // Couleurs par catégorie (bordure gauche + badge)
 $cat-colors: (
-  'TIRES':      #6B7280,
+  'TIRES':      var(--ink-3),
   'BRAKES':     #EF4444,
   'LIGHTING':   #F59E0B,
   'BODYWORK':   #8B5CF6,
@@ -8,7 +8,7 @@ $cat-colors: (
   'SUSPENSION': #10B981,
   'WINDSHIELD': #06B6D4,
   'BATTERY':    #F97316,
-  'DRIVETRAIN': #475569,
+  'DRIVETRAIN': var(--ink-2),
   'WHEELS':     #0EA5E9,
   'FRAME':      #A16207,
 );
@@ -28,7 +28,7 @@ $cat-colors: (
   grid-template-columns: 24px 150px 1fr auto;
   gap: 8px;
   align-items: center;
-  border-left: 3px solid #E5E7EB;
+  border-left: 3px solid var(--line);
   padding-left: 8px;
   border-radius: 0 6px 6px 0;
   transition: border-color 0.15s;
@@ -42,7 +42,7 @@ $cat-colors: (
 .item-index {
   font-size: 11px;
   font-weight: 700;
-  color: #9CA3AF;
+  color: var(--ink-3);
   text-align: right;
   user-select: none;
 }
@@ -59,24 +59,24 @@ $cat-colors: (
 
 .btn-icon {
   background: none;
-  border: 1px solid #D1D5DB;
+  border: 1px solid var(--line-strong);
   border-radius: 6px;
   padding: 4px 8px;
   font-size: 11px;
   cursor: pointer;
-  color: #6B7280;
+  color: var(--ink-3);
   line-height: 1;
   transition: background 0.15s, border-color 0.15s;
 
-  &:hover:not(:disabled) { background: #F3F4F6; border-color: #9CA3AF; }
+  &:hover:not(:disabled) { background: var(--paper-sunk); border-color: var(--ink-3); }
   &:disabled { opacity: 0.3; cursor: not-allowed; }
 }
 
-.btn-icon-move { color: #374151; }
+.btn-icon-move { color: var(--ink-2); }
 .btn-icon-danger { color: #EF4444; border-color: #FECACA; &:hover:not(:disabled) { background: #FEF2F2; } }
 
 .empty-hint {
-  color: #9CA3AF;
+  color: var(--ink-3);
   font-size: 13px;
   font-style: italic;
   margin-bottom: 12px;
@@ -91,7 +91,7 @@ $cat-colors: (
 
 .template-footer {
   padding-top: 12px;
-  border-top: 1px solid #E5E7EB;
+  border-top: 1px solid var(--line);
 }
 
 // ---------------------------------------------------------------------------

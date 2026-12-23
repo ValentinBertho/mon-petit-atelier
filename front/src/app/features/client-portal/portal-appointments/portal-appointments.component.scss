@@ -91,16 +91,15 @@
   .cp-date-day {
     font-size: var(--text-base);
     font-weight: 700;
-    color: var(--primary);
-    font-family: var(--font-mono);
+    color: var(--ink);
+    font-family: var(--font-ui);
     line-height: 1;
   }
 
   .cp-date-month {
     font-size: 0.625rem;
-    color: var(--primary);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    color: var(--ink);
+    letter-spacing: 0;
     font-weight: 600;
     line-height: 1;
     margin-top: 1px;
@@ -130,7 +129,7 @@
 }
 
 .cp-apt-time {
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: var(--text-xs);
   white-space: nowrap;
   flex-shrink: 0;
@@ -162,7 +161,7 @@
   .cp-date-time {
     font-size: var(--text-xs);
     color: var(--ink-3);
-    font-family: var(--font-mono);
+    font-family: var(--font-ui);
   }
 }
 

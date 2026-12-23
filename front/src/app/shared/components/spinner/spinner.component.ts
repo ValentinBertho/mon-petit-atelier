@@ -13,6 +13,8 @@ export class SpinnerComponent {
   @Input() message?: string;
   @Input() center: boolean = false;
 
+  readonly rows = Array(5).fill(0);
+
   get spinnerClass(): string {
     let classes = 'spinner';
     if (this.size === 'sm') classes += ' spinner-sm';

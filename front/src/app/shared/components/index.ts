@@ -11,3 +11,5 @@ export * from './modal/modal.component';
 export * from './internal-notes/internal-notes.component';
 export * from './sparkline/sparkline.component';
 export * from './video-help/video-help.component';
+export * from './plate/plate.component';
+export * from './vehicle-icon/vehicle-icon.component';

@@ -80,7 +80,7 @@ interface CategoryGroup {
               </div>
             </div>
             <span class="type-badge" [class.type-entry]="reception.type === 'ENTRY'" [class.type-exit]="reception.type === 'EXIT'">
-              {{ reception.type === 'ENTRY' ? 'ENTRÉE' : 'SORTIE' }}
+              {{ reception.type === 'ENTRY' ? 'Entrée' : 'Sortie' }}
             </span>
           </div>
 

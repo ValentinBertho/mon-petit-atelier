@@ -34,7 +34,7 @@
     <label class="btn-photo" [class.large]="large">
       <input type="file" accept="image/*" capture="environment" class="photo-input"
              aria-label="Prendre une photo" (change)="takePhoto(item, $event)" />
-      <span>📷 {{ large ? 'Prendre une photo' : 'Photo' }}</span>
+      <span>{{ large ? 'Prendre une photo' : 'Photo' }}</span>
     </label>
   }
 </ng-template>
@@ -43,7 +43,7 @@
 @if (flashcardMode && flashcardItem) {
   <div class="flashcard-overlay">
     <div class="flashcard-close">
-      <button type="button" class="btn-close-flashcard" (click)="closeFlashcard()">✕ Quitter</button>
+      <button type="button" class="btn-close-flashcard" (click)="closeFlashcard()">Quitter</button>
       <span class="flashcard-progress">{{ flashcardIndex + 1 }} / {{ items.length }}</span>
     </div>
 
@@ -60,9 +60,9 @@
     </div>
 
     <div class="flashcard-actions">
-      <button type="button" class="fc-btn fc-green" [class.chosen]="flashcardItem.status === 'GREEN'" [attr.aria-pressed]="flashcardItem.status === 'GREEN'" (click)="flashcardSetStatus('GREEN')">✅ Bon état</button>
-      <button type="button" class="fc-btn fc-orange" [class.chosen]="flashcardItem.status === 'ORANGE'" [attr.aria-pressed]="flashcardItem.status === 'ORANGE'" (click)="flashcardSetStatus('ORANGE')">⚠️ Surveiller</button>
-      <button type="button" class="fc-btn fc-red" [class.chosen]="flashcardItem.status === 'RED'" [attr.aria-pressed]="flashcardItem.status === 'RED'" (click)="flashcardSetStatus('RED')">🔴 Attention</button>
+      <button type="button" class="fc-btn fc-green" [class.chosen]="flashcardItem.status === 'GREEN'" [attr.aria-pressed]="flashcardItem.status === 'GREEN'" (click)="flashcardSetStatus('GREEN')">Bon état</button>
+      <button type="button" class="fc-btn fc-orange" [class.chosen]="flashcardItem.status === 'ORANGE'" [attr.aria-pressed]="flashcardItem.status === 'ORANGE'" (click)="flashcardSetStatus('ORANGE')">À surveiller</button>
+      <button type="button" class="fc-btn fc-red" [class.chosen]="flashcardItem.status === 'RED'" [attr.aria-pressed]="flashcardItem.status === 'RED'" (click)="flashcardSetStatus('RED')">Attention requise</button>
     </div>
 
     <div class="flashcard-nav">
@@ -87,7 +87,7 @@
     }
     <button type="button" class="btn btn-secondary btn-sm ms-auto"
             (click)="startFlashcard()" [disabled]="items.length === 0">
-      ⚡ Mode flashcard
+      Point par point
     </button>
   </div>
 
@@ -180,7 +180,7 @@
             <!-- Pièces liées au devis (multi-sélection) -->
             @if (item.includeInQuote && catalogItems.length > 0) {
               <div class="item-link-panel">
-                <span class="link-panel-label">🔩 Pièces / Fournitures liées :</span>
+                <span class="link-panel-label">Pièces et fournitures liées</span>
 
                 <!-- Tags des pièces déjà ajoutées -->
                 <div class="linked-tags-row">
@@ -232,23 +232,29 @@
   <!-- Barre d'actions sticky -->
   <div class="sticky-actions">
     <button class="btn btn-primary" (click)="saveReport()" [disabled]="saving">
-      {{ saving ? 'Enregistrement…' : '💾 Enregistrer' }}
+      {{ saving ? 'Enregistrement…' : 'Enregistrer' }}
     </button>
-    @if (report?.id) {
+    @if (hasOrangeOrRed && report?.id) {
+      <button class="btn btn-secondary" (click)="generateQuote()" [disabled]="generatingQuote">
+        {{ generatingQuote ? 'Création…' : 'Devis en un clic' }}
+      </button>
+    } @else if (report?.id) {
       <button class="btn btn-secondary" (click)="sendToClient()" [disabled]="sendingEmail">
-        {{ sendingEmail ? 'Envoi…' : '📧 Envoyer au client' }}
-      </button>
-      <button class="btn btn-ghost" (click)="previewPdf()" [disabled]="loadingPreview" title="Aperçu PDF">
-        {{ loadingPreview ? '⏳' : '👁 Aperçu' }}
-      </button>
-      <button class="btn btn-ghost" (click)="downloadPdf()" [disabled]="downloadingPdf" title="Télécharger le PDF">
-        {{ downloadingPdf ? '⏳' : '⬇ PDF' }}
+        {{ sendingEmail ? 'Envoi…' : 'Envoyer au client' }}
       </button>
     }
-    @if (hasOrangeOrRed && report?.id) {
-      <button class="btn btn-warning" (click)="generateQuote()" [disabled]="generatingQuote">
-        {{ generatingQuote ? 'Création…' : '📋 Devis en un clic' }}
-      </button>
+    @if (report?.id) {
+      <!-- Deux boutons au plus dans la barre, le reste dans « Plus » -->
+      <details class="more-actions">
+        <summary class="btn btn-ghost" aria-label="Plus d'actions">Plus</summary>
+        <div class="more-actions__menu">
+          @if (hasOrangeOrRed) {
+            <button type="button" (click)="sendToClient()" [disabled]="sendingEmail">{{ sendingEmail ? 'Envoi…' : 'Envoyer au client' }}</button>
+          }
+          <button type="button" (click)="previewPdf()" [disabled]="loadingPreview">{{ loadingPreview ? 'Chargement…' : 'Aperçu du PDF' }}</button>
+          <button type="button" (click)="downloadPdf()" [disabled]="downloadingPdf">{{ downloadingPdf ? 'Téléchargement…' : 'Télécharger le PDF' }}</button>
+        </div>
+      </details>
     }
   </div>
 
@@ -260,7 +266,7 @@
           <span>Aperçu — Rapport d'inspection</span>
           <div class="pdf-preview-actions">
             <button class="btn btn-ghost btn-sm" (click)="downloadPdf()">⬇ Télécharger</button>
-            <button class="btn btn-ghost btn-sm" (click)="closePdfPreview()">✕ Fermer</button>
+            <button class="btn btn-ghost btn-sm" (click)="closePdfPreview()">Fermer</button>
           </div>
         </div>
         <iframe [src]="pdfPreviewUrl" class="pdf-preview-frame"></iframe>

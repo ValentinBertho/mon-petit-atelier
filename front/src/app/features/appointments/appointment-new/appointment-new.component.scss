@@ -161,7 +161,7 @@
   &--active {
     background: var(--paper-2);
     color: var(--orange);
-    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    box-shadow: none;
   }
 
   &:hover:not(&--active) { color: var(--ink); }
@@ -573,10 +573,10 @@
 }
 
 .an-rail-date-time {
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: var(--text-xl);
   font-weight: 600;
-  color: var(--orange);
+  color: var(--ink);
   letter-spacing: -0.02em;
 }
 
@@ -593,7 +593,7 @@
   font-weight: 600;
   color: var(--ink-3);
   text-transform: capitalize;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
 }
 
 .an-week-strip {
@@ -669,8 +669,7 @@
 .an-day-name {
   font-size: 9.5px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0;
   color: var(--ink-3);
   line-height: 1;
 }
@@ -745,8 +744,7 @@
 .an-slot-group-label {
   font-size: 10.5px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
   color: var(--ink-3);
 }
 
@@ -761,7 +759,7 @@
   border-radius: var(--radius);
   background: var(--paper);
   border: 1.5px solid var(--line);
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: 13px;
   font-weight: 600;
   color: var(--ink);
@@ -783,7 +781,7 @@
     background: var(--orange);
     border-color: var(--orange);
     color: #fff;
-    box-shadow: 0 4px 16px -4px rgba(232, 83, 26, 0.42);
+    box-shadow: none;
   }
 
   &--busy,
@@ -835,7 +833,7 @@
   font-family: var(--font-display);
   font-size: var(--text-xl);
   font-weight: 700;
-  color: var(--orange);
+  color: var(--ink);
   letter-spacing: -0.03em;
 }
 

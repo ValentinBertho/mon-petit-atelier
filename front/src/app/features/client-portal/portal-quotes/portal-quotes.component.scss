@@ -77,8 +77,8 @@
 .cp-q-number {
   font-size: var(--text-md);
   font-weight: 700;
-  color: var(--primary);
-  font-family: var(--font-mono);
+  color: var(--ink);
+  font-family: var(--font-ui);
 }
 
 .cp-q-vehicle {
@@ -101,7 +101,7 @@
   font-weight: 700;
   color: var(--ink);
   white-space: nowrap;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
 }
 
 .cp-q-card-actions {
@@ -119,7 +119,7 @@
   color: var(--primary);
   text-decoration: none;
   font-weight: 600;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
 
   &:hover { text-decoration: underline; }
 }

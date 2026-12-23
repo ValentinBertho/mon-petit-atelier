@@ -94,6 +94,9 @@ public class GarageManagementService {
         if (updates.getLogoUrl() != null) {
             garage.setLogoUrl(updates.getLogoUrl());
         }
+        if (updates.getCoverPhotoUrl() != null) {
+            garage.setCoverPhotoUrl(updates.getCoverPhotoUrl().isBlank() ? null : updates.getCoverPhotoUrl());
+        }
         if (updates.getSubscriptionPlan() != null) {
             garage.setSubscriptionPlan(updates.getSubscriptionPlan());
         }

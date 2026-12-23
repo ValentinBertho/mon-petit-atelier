@@ -1,8 +1,13 @@
 @if (center) {
-  <div [class]="containerClass">
-    <div [class]="spinnerClass"></div>
-    @if (message) {
-      <span>{{ message }}</span>
+  <!-- Chargement d'une page : des lignes grises à la place du contenu, plutôt qu'une roue. -->
+  <div class="page-skeleton" aria-busy="true" [attr.aria-label]="message || 'Chargement'" role="status">
+    <div class="page-skeleton__title"></div>
+    @for (row of rows; track $index) {
+      <div class="page-skeleton__row">
+        <div class="page-skeleton__cell page-skeleton__cell--lg"></div>
+        <div class="page-skeleton__cell page-skeleton__cell--md"></div>
+        <div class="page-skeleton__cell page-skeleton__cell--sm"></div>
+      </div>
     }
   </div>
 } @else {

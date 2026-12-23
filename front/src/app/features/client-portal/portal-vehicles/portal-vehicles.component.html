@@ -42,7 +42,7 @@
               </div>
               <div class="cp-plate">
                 <span class="cp-plate-label">{{ getRegistrationLabel(v.vehicleType) }}</span>
-                <span class="cp-plate-value">{{ v.vehicleType === 'CYCLE' ? (v.serialNumber || '—') : (v.registrationNumber || '—') }}</span>
+                <span class="cp-plate-value"><app-plate [value]="v.vehicleType === 'CYCLE' ? null : v.registrationNumber" [serial]="v.vehicleType === 'CYCLE' ? v.serialNumber : null" />@if (!v.registrationNumber && !v.serialNumber) { — }</span>
               </div>
             </div>
           </div>

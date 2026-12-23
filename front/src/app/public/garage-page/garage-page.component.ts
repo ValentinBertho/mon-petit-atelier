@@ -184,11 +184,32 @@ export class GaragePageComponent implements OnInit, OnDestroy {
     return this.dayLabels[day] || day;
   }
 
+  /** « Garage automobile », « Atelier vélo »… sous le nom de l'atelier. */
+  get activityLabel(): string {
+    const labels: Record<string, string> = { AUTO: 'Garage automobile', MOTO: 'Atelier moto', CYCLE: 'Atelier vélo', MULTI: 'Garage auto et vélo' };
+    return labels[this.garage?.garageType ?? ''] ?? 'Atelier';
+  }
+
+  /** Pictogramme d'une prestation selon sa catégorie. */
+  iconFor(category?: string | null): string {
+    switch (category) {
+      case 'BRAKES': return 'brakes';
+      case 'TYRES_WHEELS': return 'tyre';
+      case 'SERVICING': return 'oil';
+      case 'BATTERY_ELECTRICAL': return 'battery';
+      case 'DIAGNOSTICS': return 'diag';
+      case 'AIR_CONDITIONING': return 'cold';
+      case 'DRIVETRAIN': case 'TIMING_BELT': return 'chain';
+      default: return 'tool';
+    }
+  }
+
   formatTime(time: string): string {
     return time.substring(0, 5);
   }
 
-  formatDuration(minutes: number): string {
+  formatDuration(minutes: number | null | undefined): string {
+    if (!minutes) return '';
     if (minutes < 60) return `${minutes} min`;
     const h = Math.floor(minutes / 60);
     const m = minutes % 60;

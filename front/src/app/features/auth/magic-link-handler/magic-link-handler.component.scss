@@ -14,8 +14,8 @@
   padding: 32px 24px;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 16px;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-pop);
   text-align: center;
 
   h1 {
@@ -54,7 +54,7 @@
     padding: 12px;
     font-size: 16px;
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
     background: var(--paper);
     color: var(--ink);
   }

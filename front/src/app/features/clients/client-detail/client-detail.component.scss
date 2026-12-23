@@ -67,7 +67,7 @@
   align-items: center;
   gap: 5px;
   padding: 4px 10px;
-  border-radius: 20px;
+  border-radius: var(--radius-lg);
   font-size: 0.82rem;
   background: var(--paper-2);
   color: var(--ink-2);
@@ -119,8 +119,7 @@
   padding: 14px 16px 12px;
   font-size: 0.8rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: .05em;
+  letter-spacing: 0;
   color: var(--ink-3);
   border-bottom: 1px solid var(--border);
 
@@ -271,9 +270,7 @@
 }
 
 .cli-vehicle-plate {
-  font-size: 0.95rem;
-  font-weight: 700;
-  letter-spacing: 0.5px;
+  display: flex;
 }
 
 .cli-vehicle-name {
@@ -360,10 +357,9 @@
 
 .cli-status-pill {
   padding: 2px 8px;
-  border-radius: 20px;
+  border-radius: var(--radius-lg);
   font-size: 0.72rem;
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: .03em;
   white-space: nowrap;
 }

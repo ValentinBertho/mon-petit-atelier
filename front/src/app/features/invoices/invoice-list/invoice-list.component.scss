@@ -110,8 +110,7 @@
     padding: 10px 16px;
     font-size: 11px;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
+    letter-spacing: 0;
     color: var(--ink-3);
     white-space: nowrap;
     text-align: left;
@@ -145,7 +144,7 @@
   font-weight: 700;
   font-size: var(--text-sm);
   color: var(--orange-deep);
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   letter-spacing: 0.01em;
 
   &.credit-note {
@@ -178,7 +177,7 @@
   border-radius: 4px;
   font-size: 10px;
   font-weight: 700;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   letter-spacing: 0.02em;
   background: #fef2f2;
   color: #dc2626;
@@ -486,8 +485,7 @@
   display: inline-block;
   font-size: 10px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
   background: #fef2f2;
   color: #dc2626;
   border: 1px solid #fca5a5;
@@ -539,7 +537,7 @@
   overflow: hidden;
   cursor: pointer;
   transition: box-shadow var(--duration) var(--ease), border-color var(--duration) var(--ease);
-  &:hover { box-shadow: var(--shadow-md); border-color: var(--orange-tint); }
+  &:hover { border-color: var(--orange-tint); }
 }
 
 .doc-card-top {
