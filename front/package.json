@@ -1,12 +1,13 @@
 {
   "name": "mon-petit-atelier",
-  "version": "1.109.0",
+  "version": "1.110.0",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build --configuration=production",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "test:api": "node --test api/_garage-page.test.js"
   },
   "private": true,
   "dependencies": {

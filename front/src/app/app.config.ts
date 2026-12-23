@@ -1,5 +1,5 @@
 import { ApplicationConfig, LOCALE_ID, isDevMode, ErrorHandler } from '@angular/core';
-import { PreloadAllModules, provideRouter, Router, withPreloading } from '@angular/router';
+import { provideRouter, Router, withInMemoryScrolling, withPreloading } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideServiceWorker } from '@angular/service-worker';
@@ -8,6 +8,7 @@ import localeFr from '@angular/common/locales/fr';
 import * as Sentry from '@sentry/angular';
 import { environment } from '../environments/environment';
 import { routes } from './app.routes';
+import { AreaPreloading } from './core/area-preloading';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { errorInterceptor } from './core/interceptors/error.interceptor';
 
@@ -30,9 +31,12 @@ if (sentryEnabled) {
   console.warn('[Sentry] Aucun DSN configuré : les erreurs front ne seront pas remontées.');
 }
 
+// L'installation télécharge toute l'application : inutile à qui passe voir la page d'un garage.
+const visitsGaragePage = location.pathname.startsWith('/garage/') && !localStorage.getItem('auth_user');
+
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideRouter(routes, withPreloading(PreloadAllModules)),
+    provideRouter(routes, withPreloading(AreaPreloading), withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })),
     provideHttpClient(withInterceptors([authInterceptor, errorInterceptor])),
     provideAnimations(),
     { provide: LOCALE_ID, useValue: 'fr-FR' },
@@ -41,7 +45,7 @@ export const appConfig: ApplicationConfig = {
       { provide: Sentry.TraceService, deps: [Router] },
     ] : []),
     provideServiceWorker('ngsw-worker.js', {
-      enabled: !isDevMode(),
+      enabled: !isDevMode() && !visitsGaragePage,
       registrationStrategy: 'registerWhenStable:30000'
     })
   ]

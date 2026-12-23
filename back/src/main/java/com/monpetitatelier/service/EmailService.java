@@ -7,6 +7,7 @@ import com.monpetitatelier.config.MailProperties;
 import com.monpetitatelier.exception.EmailSendException;
 import com.monpetitatelier.entity.Client;
 import com.monpetitatelier.entity.EmailQueue;
+import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.enums.EmailQueueStatus;
 import com.monpetitatelier.repository.EmailQueueRepository;
 import jakarta.mail.MessagingException;
@@ -398,13 +399,19 @@ public class EmailService {
         sendEmail(to, subject, htmlContent);
     }
 
-    public void sendOtpEmail(String to, String firstName, String otpCode,
-                             String garageName, java.time.LocalDateTime appointmentTime) {
-        firstName = esc(firstName); garageName = esc(garageName);
+    /**
+     * Code de réservation. Le bouton rouvre la page du code, même sur un autre appareil que celui où la
+     * réservation a commencé. Le jeton et le code sont après un « # » : ils ne partent vers aucun serveur,
+     * et un antivirus qui visite le lien ne confirme rien (le client valide lui-même).
+     */
+    public void sendOtpEmail(String to, String firstName, String otpCode, Garage garage,
+                             java.time.LocalDateTime appointmentTime, String sessionToken) {
         String formattedDate = appointmentTime.format(
                 java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy \u00e0 HH:mm"));
-        String subject = "Votre code de confirmation - " + garageName;
-        String htmlContent = buildOtpEmail(firstName, otpCode, garageName, formattedDate);
+        String confirmUrl = appProperties.getUrl() + "/garage/" + garage.getSlug() + "/book/otp#t=" + sessionToken
+                + "&c=" + otpCode;
+        String subject = "Votre code de confirmation - " + garage.getName();
+        String htmlContent = buildOtpEmail(esc(firstName), otpCode, esc(garage.getName()), formattedDate, confirmUrl);
         sendEmail(to, subject, htmlContent);
     }
 
@@ -1033,7 +1040,8 @@ public class EmailService {
                         """, firstName, garageName, appointmentDate, serviceName, appProperties.getUrl()));
     }
 
-    private String buildOtpEmail(String firstName, String otpCode, String garageName, String appointmentDate) {
+    private String buildOtpEmail(String firstName, String otpCode, String garageName, String appointmentDate,
+                                 String confirmUrl) {
         return getEmailTemplate()
                 .replace("{{title}}", "Code de confirmation")
                 .replace("{{preheader}}", "Votre code pour confirmer votre rendez-vous")
@@ -1045,8 +1053,9 @@ public class EmailService {
                             <div class="otp-code">%s</div>
                             <p class="otp-expiry">Ce code est valable pendant <strong>10 minutes</strong>.</p>
                         </div>
+                        <div class="btn-wrapper"><a href="%s" class="btn" target="_blank">Finir ma r\u00e9servation</a></div>
                         <p>Si vous n\u2019avez pas effectu\u00e9 cette demande, ignorez simplement cet email.</p>
-                        """, firstName, garageName, appointmentDate, otpCode));
+                        """, firstName, garageName, appointmentDate, otpCode, confirmUrl));
     }
 
     private String getEmailTemplate() {

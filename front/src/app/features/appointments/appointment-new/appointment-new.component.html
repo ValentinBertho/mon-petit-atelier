@@ -373,8 +373,13 @@
             <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="var(--ink-4)" stroke-width="1.3">
               <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
             </svg>
-            <p>Aucun créneau disponible ce jour</p>
-            <span class="an-slot-hint-sub">Essayez un autre jour de la semaine</span>
+            @if (closedReason) {
+              <p>Atelier fermé ce jour-là : {{ closedReason }}</p>
+              <span class="an-slot-hint-sub">Vous travaillez ? Ouvrez ce jour dans Paramètres, onglet Fermetures</span>
+            } @else {
+              <p>Aucun créneau disponible ce jour</p>
+              <span class="an-slot-hint-sub">Essayez un autre jour de la semaine</span>
+            }
           </div>
         } @else {
 

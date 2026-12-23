@@ -4,6 +4,7 @@ import com.monpetitatelier.entity.Appointment;
 import com.monpetitatelier.entity.enums.AppointmentStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -48,6 +49,11 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID> 
                                               @Param("appointmentId") UUID appointmentId);
 
     Optional<Appointment> findByIdAndGarageId(UUID id, UUID garageId);
+
+    /** Avec tout ce qu'une réponse affiche, pour être lu hors transaction. */
+    @EntityGraph(attributePaths = {"client", "vehicle", "service", "garage", "mechanic"})
+    @Query("SELECT a FROM Appointment a WHERE a.id = :id")
+    Optional<Appointment> findWithDetails(@Param("id") UUID id);
 
     List<Appointment> findByGarageIdAndStartTimeGreaterThanEqualOrderByStartTimeAsc(UUID garageId, LocalDateTime startTime);
 

@@ -15,11 +15,12 @@ const SILENT_PATTERNS = [
   '/public/magic-link',
   '/public/unsubscribe',
   '/public/client-access',
-  '/public/otp',
-  '/public/booking/hold',
   // Jeton SSE : l'échec est déjà géré par le service (repli sur le polling), pas de toast.
   '/auth/sse-token',
 ];
+
+/** Réservation en ligne : chaque étape dit elle-même quoi faire (corriger, nouveau code, autre créneau). */
+const PUBLIC_BOOKING = /\/public\/garages\/[^/]+\/(hold|confirm|resend-otp|booking-status|booking-release)$/;
 
 /**
  * Cockpit et suivi des ateliers : chaque bloc dit lui-même « Bloc indisponible » et chaque action
@@ -41,7 +42,7 @@ function reportsItself(url: string): boolean {
 }
 
 function isSilent(url: string): boolean {
-  return SILENT_PATTERNS.some(p => url.includes(p));
+  return SILENT_PATTERNS.some(p => url.includes(p)) || PUBLIC_BOOKING.test(url);
 }
 
 /** Appels qui portent eux-mêmes la session : on ne tente pas de les renouveler, l'appelant décide. */

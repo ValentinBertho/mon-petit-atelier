@@ -63,6 +63,14 @@ export interface GaragePublic {
   bookingEnabled?: boolean;
   /** AUTO, MOTO, CYCLE, MULTI. */
   garageType?: string;
+  /** Fermetures des soixante prochains jours, jours fériés compris. */
+  upcomingClosures?: PublicClosure[];
+}
+
+export interface PublicClosure {
+  date: string;
+  /** Nom du jour férié, absent pour un jour fermé par l'atelier. */
+  holiday: string | null;
 }
 
 export interface GarageServiceModel {

@@ -3,6 +3,7 @@ package com.monpetitatelier.service;
 import com.monpetitatelier.entity.Appointment;
 import com.monpetitatelier.entity.Availability;
 import com.monpetitatelier.entity.GarageService;
+import com.monpetitatelier.entity.SlotReservation;
 import com.monpetitatelier.entity.enums.AppointmentStatus;
 import com.monpetitatelier.entity.enums.DayOfWeekFlag;
 import com.monpetitatelier.exception.BadRequestException;
@@ -10,7 +11,6 @@ import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.exception.SlotNotAvailableException;
 import com.monpetitatelier.repository.AppointmentRepository;
 import com.monpetitatelier.repository.AvailabilityRepository;
-import com.monpetitatelier.repository.ClosureDayRepository;
 import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.repository.GarageServiceRepository;
 import com.monpetitatelier.repository.SlotReservationRepository;
@@ -36,7 +36,7 @@ public class AppointmentService {
 
     private final AppointmentRepository appointmentRepository;
     private final AvailabilityRepository availabilityRepository;
-    private final ClosureDayRepository closureDayRepository;
+    private final ClosureDayService closureDayService;
     private final GarageRepository garageRepository;
     private final GarageServiceRepository garageServiceRepository;
     private final SlotReservationRepository slotReservationRepository;
@@ -45,12 +45,15 @@ public class AppointmentService {
 
     public record NearestSlot(LocalDate date, LocalDateTime startTime, LocalDateTime endTime) {}
 
+    /** Rendez-vous d'une réservation en ligne. {@code created} est faux si ce même code l'avait déjà créé. */
+    public record OnlineBooking(Appointment appointment, boolean created) {}
+
     /**
      * Get available slots for a given date, respecting concurrent capacity and active holds.
      */
     public List<TimeSlot> getAvailableSlots(UUID garageId, LocalDate date, UUID serviceId) {
         // 1. Check if date is a closure day
-        if (closureDayRepository.existsByGarageIdAndClosureDate(garageId, date)) {
+        if (closureDayService.isClosed(garageId, date)) {
             return List.of();
         }
 
@@ -100,66 +103,66 @@ public class AppointmentService {
         return new ArrayList<>(slotMap.values());
     }
 
-    /**
-     * Check if a specific slot has remaining capacity, excluding the hold from a given session token.
-     * Used during OTP confirmation to avoid counting the confirming session's own hold.
-     */
-    public boolean isSlotAvailableExcludingSession(UUID garageId, LocalDateTime startTime,
-                                                    LocalDateTime endTime, String excludedSessionToken) {
-        LocalDate date = startTime.toLocalDate();
-        if (closureDayRepository.existsByGarageIdAndClosureDate(garageId, date)) {
-            return false;
-        }
+    /** Vrai si le créneau fait partie de ceux proposés au client pour cette prestation. */
+    public boolean isSlotOffered(UUID garageId, LocalDateTime startTime, UUID serviceId) {
+        return getAvailableSlots(garageId, startTime.toLocalDate(), serviceId).stream()
+                .anyMatch(slot -> slot.startTime().equals(startTime));
+    }
 
-        DayOfWeekFlag dayFlag = mapDayOfWeek(date.getDayOfWeek());
-        List<Availability> availabilities = availabilityRepository
-                .findByGarageIdAndDayOfWeekAndActiveTrue(garageId, dayFlag);
+    /** Le créneau de cette réservation est-il encore à prendre, si l'on ne compte que qui est arrivé avant ? */
+    public boolean isStillFreeFor(SlotReservation reservation) {
+        return hasRoom(reservation, slotReservationRepository.countOlderActiveHolds(reservation.getGarageId(),
+                reservation.getStartTime(), reservation.getEndTime(), LocalDateTime.now(),
+                reservation.getSessionToken(), reservation.getCreatedAt()));
+    }
 
-        int maxConcurrent = 1;
-        for (Availability availability : availabilities) {
-            LocalDateTime windowStart = LocalDateTime.of(date, availability.getStartTime());
-            LocalDateTime windowEnd = LocalDateTime.of(date, availability.getEndTime());
-            if (!startTime.isBefore(windowStart) && !endTime.isAfter(windowEnd)) {
-                maxConcurrent = availability.getMaxConcurrentAppointments();
-                break;
-            }
-        }
+    /** Idem pour une réservation expirée que l'on prolonge : quelqu'un a pu retenir le créneau entre-temps. */
+    public boolean canBeRenewed(SlotReservation reservation) {
+        return hasRoom(reservation, slotReservationRepository.countActiveHoldsExcludingToken(reservation.getGarageId(),
+                reservation.getStartTime(), reservation.getEndTime(), LocalDateTime.now(),
+                reservation.getSessionToken()));
+    }
 
-        LocalDateTime now = LocalDateTime.now();
-        long confirmed = appointmentRepository.countOverlapping(garageId, startTime, endTime);
-        long held = slotReservationRepository.countActiveHoldsExcludingToken(
-                garageId, startTime, endTime, now, excludedSessionToken);
-        return (confirmed + held) < maxConcurrent;
+    private boolean hasRoom(SlotReservation reservation, long held) {
+        LocalDateTime start = reservation.getStartTime();
+        UUID garageId = reservation.getGarageId();
+        return start.isAfter(WorkshopClock.now())
+                && !closureDayService.isClosed(garageId, start.toLocalDate())
+                && appointmentRepository.countOverlapping(garageId, start, reservation.getEndTime()) + held
+                        < capacityOf(garageId, start, reservation.getEndTime());
     }
 
     /**
      * Check if a specific slot has remaining capacity (for hold validation).
      */
     public boolean isSlotAvailable(UUID garageId, LocalDateTime startTime, LocalDateTime endTime) {
-        LocalDate date = startTime.toLocalDate();
-        if (closureDayRepository.existsByGarageIdAndClosureDate(garageId, date)) {
+        if (closureDayService.isClosed(garageId, startTime.toLocalDate())) {
             return false;
         }
+
+        LocalDateTime now = LocalDateTime.now();
+        long confirmed = appointmentRepository.countOverlapping(garageId, startTime, endTime);
+        long held = slotReservationRepository.countActiveHolds(garageId, startTime, endTime, now);
+        return (confirmed + held) < capacityOf(garageId, startTime, endTime);
+    }
+
+    /** Rendez-vous acceptés en même temps sur ce créneau : ceux de la plage d'ouverture qui le contient, sinon un seul. */
+    private int capacityOf(UUID garageId, LocalDateTime startTime, LocalDateTime endTime) {
+        LocalDate date = startTime.toLocalDate();
 
         DayOfWeekFlag dayFlag = mapDayOfWeek(date.getDayOfWeek());
         List<Availability> availabilities = availabilityRepository
                 .findByGarageIdAndDayOfWeekAndActiveTrue(garageId, dayFlag);
 
         // Find the availability window that contains this slot
-        int maxConcurrent = 1;
         for (Availability availability : availabilities) {
             LocalDateTime windowStart = LocalDateTime.of(date, availability.getStartTime());
             LocalDateTime windowEnd = LocalDateTime.of(date, availability.getEndTime());
             if (!startTime.isBefore(windowStart) && !endTime.isAfter(windowEnd)) {
-                maxConcurrent = availability.getMaxConcurrentAppointments();
-                break;
+                return availability.getMaxConcurrentAppointments();
             }
         }
-
-        LocalDateTime now = LocalDateTime.now();
-        long confirmed = appointmentRepository.countOverlapping(garageId, startTime, endTime);
-        long held = slotReservationRepository.countActiveHolds(garageId, startTime, endTime, now);
-        return (confirmed + held) < maxConcurrent;
+        return 1;
     }
 
     /**
@@ -216,6 +219,29 @@ public class AppointmentService {
         Appointment saved = appointmentRepository.save(appointment);
         log.info("[RDV] Créé id={} garage={}", saved.getId(), garageId);
         return saved;
+    }
+
+    /**
+     * Crée le rendez-vous d'une réservation dont le code vient d'être vérifié. Le même code envoyé deux
+     * fois (double clic, réponse perdue en route) retrouve le rendez-vous au lieu d'échouer.
+     */
+    @Transactional(isolation = Isolation.SERIALIZABLE)
+    public OnlineBooking createFromReservation(UUID garageId, String sessionToken, Appointment appointment) {
+        SlotReservation reservation = slotReservationRepository.findBySessionToken(sessionToken)
+                .orElseThrow(() -> new SlotNotAvailableException("Ce créneau n'est plus disponible."));
+        if (reservation.getAppointmentId() != null) {
+            return new OnlineBooking(appointmentRepository.findWithDetails(reservation.getAppointmentId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", reservation.getAppointmentId())),
+                    false);
+        }
+        if (!isStillFreeFor(reservation)) {
+            throw new SlotNotAvailableException("Ce créneau vient d'être pris. Choisissez-en un autre.");
+        }
+        Appointment saved = appointmentRepository.save(appointment);
+        reservation.setConfirmed(true);
+        reservation.setAppointmentId(saved.getId());
+        log.info("[RDV] Réservé en ligne id={} garage={}", saved.getId(), garageId);
+        return new OnlineBooking(saved, true);
     }
 
     @Transactional

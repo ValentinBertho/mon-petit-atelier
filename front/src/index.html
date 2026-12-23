@@ -2,36 +2,28 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <title>Mon Petit Atelier — Logiciel de gestion pour garages et ateliers indépendants</title>
   <base href="/">
 
   <!-- Viewport -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
-  <!-- SEO -->
+  <!-- Lien d'un code de réservation (#t=…&c=…) : le code sort de l'adresse avant que la mesure d'audience la lise. -->
+  <script>
+    if (location.hash.indexOf('#t=') === 0) {
+      try {
+        sessionStorage.setItem('mpa-booking-link', location.hash.slice(1));
+        history.replaceState(history.state, '', location.pathname);
+      } catch (e) {}
+    }
+  </script>
+
+  <!-- Présentation de la page. Pour un garage, api/garage-page.js remplace tout ce bloc : garder les deux repères. -->
+  <!-- seo -->
+  <title>Mon Petit Atelier — Logiciel de gestion pour garages et ateliers indépendants</title>
   <meta name="description" content="Logiciel de gestion pour garages, ateliers moto et vélo indépendants : rendez-vous en ligne 24 h/24, ordres de réparation, inspection sur téléphone, devis signés à distance, factures Factur-X. Gratuit pendant la bêta.">
   <meta name="keywords" content="logiciel garage, gestion garage automobile, prise de rendez-vous garage, ordre de réparation, devis garage, facture garage, Factur-X, atelier moto, atelier vélo">
   <meta name="author" content="Mon Petit Atelier">
   <meta name="robots" content="index, follow">
-
-  <!-- PWA -->
-  <!-- theme-color = fond de la barre de statut en mode installé (iOS/Android).
-       Aligné sur le fond de l'en-tête de l'app pour une jonction invisible. -->
-  <meta name="theme-color" content="#FFFFFF">
-  <meta name="mobile-web-app-capable" content="yes">
-  <link rel="manifest" href="manifest.webmanifest">
-
-  <!-- Apple (iOS) PWA -->
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <!-- "default" et non "black-translucent" : en mode installé, black-translucent
-       dimensionne le viewport à (hauteur d'écran - barre de statut) tout en
-       l'ancrant en haut de l'écran. La bande basse (44 pt) devient inatteignable :
-       le contenu et la bottom-nav s'arrêtent au-dessus du bord physique. -->
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Mon Atelier">
-  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-  <link rel="apple-touch-icon" sizes="152x152" href="assets/icons/icon-152x152.png">
-  <link rel="apple-touch-icon" sizes="192x192" href="assets/icons/icon-192x192.png">
 
   <!-- Open Graph (partage réseaux sociaux). Les réseaux ne lisent que des URL absolues. -->
   <link rel="canonical" href="https://www.monpetitatelier.app/">
@@ -69,6 +61,30 @@
     "image": "https://www.monpetitatelier.app/assets/images/og-image.jpg"
   }
   </script>
+  <!-- /seo -->
+
+  <!-- Polices de toutes les pages, demandées avant que l'application démarre -->
+  <link rel="preload" href="/assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <!-- PWA -->
+  <!-- theme-color = fond de la barre de statut en mode installé (iOS/Android).
+       Aligné sur le fond de l'en-tête de l'app pour une jonction invisible. -->
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <!-- Apple (iOS) PWA -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <!-- "default" et non "black-translucent" : en mode installé, black-translucent
+       dimensionne le viewport à (hauteur d'écran - barre de statut) tout en
+       l'ancrant en haut de l'écran. La bande basse (44 pt) devient inatteignable :
+       le contenu et la bottom-nav s'arrêtent au-dessus du bord physique. -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Mon Atelier">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="assets/icons/icon-152x152.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="assets/icons/icon-192x192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/x-icon" href="favicon.ico">

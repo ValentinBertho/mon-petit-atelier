@@ -1,7 +1,10 @@
 package com.monpetitatelier.repository;
 
+import com.monpetitatelier.entity.Availability;
 import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.GarageModuleEntity;
+import com.monpetitatelier.entity.GarageService;
+import com.monpetitatelier.entity.enums.DayOfWeekFlag;
 import com.monpetitatelier.entity.enums.GarageModule;
 import com.monpetitatelier.entity.enums.GarageType;
 import jakarta.persistence.EntityManager;
@@ -11,7 +14,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -55,6 +60,28 @@ class GarageDirectoryTest {
         assertThat(garageRepository.searchDirectory("%", "lorient", true, GarageType.AUTO)).isEmpty();
         assertThat(garageRepository.searchDirectory("%", "", false, GarageType.AUTO)).hasSize(1);
         assertThat(garageRepository.searchDirectory("%", "", false, GarageType.CYCLE)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Moteurs de recherche : ateliers actifs avec prestations et horaires, ni essai ni démonstration")
+    void onlyRealPagesAreIndexable() {
+        for (String slug : List.of("martin", "dupont", "ferme", "essai", "atelier-demo", "sans-horaires")) {
+            Garage g = garageRepository.findBySlug(slug)
+                    .orElseGet(() -> garage(slug, slug, "Vannes", false, true, true));
+            g.setDemo(slug.equals("essai"));
+            em.persist(GarageService.builder().garage(g).name("Vidange").durationMinutes(60)
+                    .tvaRate(new BigDecimal("20.00")).active(true).bookable(!slug.equals("dupont")).build());
+            if (!slug.equals("sans-horaires")) {
+                em.persist(Availability.builder().garage(g).dayOfWeek(DayOfWeekFlag.MONDAY).startTime(LocalTime.of(8, 0))
+                        .endTime(LocalTime.of(12, 0)).slotDurationMinutes(30).active(true).build());
+            }
+        }
+        em.flush();
+
+        assertThat(garageRepository.findIndexable(List.of("atelier-demo"), "")).extracting(Garage::getSlug)
+                .containsExactly("martin");
+        assertThat(garageRepository.findIndexable(List.of("atelier-demo"), "martin")).hasSize(1);
+        assertThat(garageRepository.findIndexable(List.of("atelier-demo"), "dupont")).isEmpty();
     }
 
     @Test

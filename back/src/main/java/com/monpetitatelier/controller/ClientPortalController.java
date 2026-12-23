@@ -54,9 +54,8 @@ public class ClientPortalController {
     private final PasswordEncoder passwordEncoder;
     private final GdprService gdprService;
     // Booking dependencies
-    private final GarageManagementService garageManagementService;
     private final AppointmentService appointmentService;
-    private final VehicleService vehicleService;
+    private final OnlineBookingService onlineBookingService;
     private final EmailService emailService;
     private final QuoteService quoteService;
     private final com.monpetitatelier.service.AuditLogService auditLogService;
@@ -156,7 +155,7 @@ public class ClientPortalController {
                 .filter(v -> !v.isArchived())
                 .map(v -> {
                     Map<String, Object> map = buildVehicleMap(v);
-                    map.put("healthFindings", buildHealthFindings(v));
+                    map.put("healthFindings", buildHealthFindings(v, me));
                     return map;
                 })
                 .collect(Collectors.toList());
@@ -234,8 +233,8 @@ public class ClientPortalController {
     }
 
     /** Points d'inspection à suivre, tels que l'atelier les a déjà communiqués au client. */
-    private List<Map<String, Object>> buildHealthFindings(Vehicle v) {
-        return vehicleHealthService.getFindingsSharedWithClient(v.getGarage().getId(), v.getId()).stream()
+    private List<Map<String, Object>> buildHealthFindings(Vehicle v, PortalClient me) {
+        return vehicleHealthService.getFindingsSharedWithClient(v.getGarage().getId(), v.getId(), me.ids()).stream()
                 .map(f -> {
                     Map<String, Object> m = new LinkedHashMap<>();
                     m.put("category", f.category());
@@ -325,7 +324,7 @@ public class ClientPortalController {
                         map.put("servicePrice", a.getService().getEstimatedPrice());
                     }
                     if (a.getVehicle() != null) {
-                        map.put("vehicleInfo", a.getVehicle().getDisplayLabel());
+                        map.put("vehicleInfo", a.getClientVehicleLabel());
                     }
                     map.put("garageName", a.getGarage() != null ? a.getGarage().getName() : null);
                     return map;
@@ -436,7 +435,7 @@ public class ClientPortalController {
                     map.put("startTime", a.getStartTime());
                     map.put("status", a.getStatus().name());
                     map.put("serviceName", a.getService() != null ? a.getService().getName() : null);
-                    map.put("vehicleInfo", a.getVehicle() != null ? a.getVehicle().getBrand() + " " + a.getVehicle().getModel() : null);
+                    map.put("vehicleInfo", a.getClientVehicleLabel());
                     return map;
                 }).collect(Collectors.toList());
 
@@ -843,7 +842,7 @@ public class ClientPortalController {
             map.put("serviceId", appointment.getService().getId());
         }
         if (appointment.getVehicle() != null) {
-            map.put("vehicleInfo", appointment.getVehicle().getDisplayLabel());
+            map.put("vehicleInfo", appointment.getClientVehicleLabel());
         }
         map.put("garageName", appointment.getGarage() != null ? appointment.getGarage().getName() : null);
         // Pour « Déplacer » : les créneaux libres se lisent sur la page publique de l'atelier.
@@ -1313,82 +1312,47 @@ public class ClientPortalController {
      * Book an appointment directly for a logged-in client (no OTP required).
      */
     @PostMapping("/garages/{slug}/book")
-    @Transactional
+    // Sans la transaction en lecture seule de la classe : OnlineBookingService ouvre les siennes.
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
     public ResponseEntity<Map<String, Object>> bookAppointment(
             @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable String slug,
             @Valid @RequestBody ClientBookingRequest request) {
 
-        PortalClient me = getPortalClient(principal);
-
         Garage garage = garageRepository.findBySlug(slug)
                 .orElseThrow(() -> new ResourceNotFoundException("Garage", "slug", slug));
 
-        Client client = clientForGarage(me, garage);
-
-        // Resolve service and compute end time
-        GarageService garageService = garageManagementService.getBookableService(request.getServiceId(), garage.getId());
-        LocalDateTime endTime = request.getStartTime().plusMinutes(garageService.getDurationMinutes());
-
-        // Check slot availability
-        if (!appointmentService.isSlotAvailable(garage.getId(), request.getStartTime(), endTime)) {
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(Map.of("error", "Ce créneau n'est plus disponible, veuillez en choisir un autre."));
-        }
-
-        // Resolve vehicle
-        Vehicle vehicle = resolveVehicle(request, me, client, garage);
-
-        // Create appointment
-        Appointment appointment = Appointment.builder()
-                .bookedOnline(true)
-                .startTime(request.getStartTime())
-                .endTime(endTime)
-                .status(automationSettingsService.getForGarageOrDefault(garage.getId()).isBookingAutoConfirm()
-                        ? AppointmentStatus.CONFIRMED : AppointmentStatus.PENDING)
-                .clientNotes(request.getClientNotes())
-                .garage(garage)
-                .client(client)
-                .vehicle(vehicle)
-                .service(garageService)
-                .build();
-
-        Appointment saved = appointmentService.createAppointment(garage.getId(), appointment);
-
-        // Send confirmation email
-        if (client.getEmail() != null && !client.getEmail().isBlank()) {
-            try {
-                emailService.sendBookingEmail(saved);
-            } catch (Exception e) { log.warn("[PORTAIL] Email confirmation RDV en échec: {}", e.getMessage()); }
-        }
+        Appointment saved = onlineBookingService.book(garage, request.getServiceId(), request.getStartTime(),
+                request.getClientNotes(), () -> {
+                    PortalClient me = getPortalClient(principal);
+                    Client client = clientForGarage(me, garage);
+                    return new OnlineBookingService.Booker(client, bookedVehicle(request, me, client, garage));
+                });
 
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("id", saved.getId());
         response.put("startTime", saved.getStartTime());
         response.put("endTime", saved.getEndTime());
         response.put("status", saved.getStatus().name());
-        response.put("serviceName", garageService.getName());
+        response.put("serviceName", saved.getService().getName());
         response.put("garageName", garage.getName());
-        if (vehicle != null) {
-            response.put("registrationNumber", vehicle.getRegistrationNumber());
-            response.put("vehicleLabel", vehicle.getDisplayLabel());
-            response.put("vehicleBrand", vehicle.getBrand());
-            response.put("vehicleModel", vehicle.getModel());
-        }
+        response.put("vehicleLabel", saved.getClientVehicleLabel());
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    private Vehicle resolveVehicle(ClientBookingRequest request, PortalClient me, Client client, Garage garage) {
+    /** Véhicule choisi parmi ceux de la personne, ou décrit à la main. */
+    private OnlineBookingService.BookedVehicle bookedVehicle(ClientBookingRequest request, PortalClient me,
+                                                             Client client, Garage garage) {
         if (request.getVehicleId() != null) {
             Vehicle owned = vehicleRepository.findById(request.getVehicleId())
                     .filter(v -> me.owns(v.getClient()))
                     .orElseThrow(() -> new ResourceNotFoundException("Vehicle", "id", request.getVehicleId()));
             if (owned.getGarage().getId().equals(garage.getId())) {
-                return owned;
+                return new OnlineBookingService.BookedVehicle(owned, null);
             }
             // Véhicule connu d'un autre atelier de la personne : chaque atelier tient sa propre
             // fiche véhicule, on le déclare donc à celui-ci, sur la fiche client de cet atelier.
-            Vehicle copy = Vehicle.builder()
+            return onlineBookingService.resolveVehicle(garage, client, Vehicle.builder()
                     .vehicleType(VehicleService.resolveVehicleType(garage, owned.getVehicleType()))
                     .registrationNumber(owned.getRegistrationNumber())
                     .serialNumber(owned.getSerialNumber())
@@ -1397,63 +1361,18 @@ public class ClientPortalController {
                     .model(owned.getModel())
                     .year(owned.getYear())
                     .fuelType(owned.getFuelType())
-                    .client(client)
-                    .garage(garage)
-                    .build();
-            return vehicleService.findExisting(garage.getId(), copy)
-                    .filter(v -> v.getClient().getId().equals(client.getId()))
-                    .orElseGet(() -> vehicleService.createVehicle(garage.getId(), copy));
+                    .build());
         }
-        if (garage.getGarageType() == com.monpetitatelier.entity.enums.GarageType.CYCLE) {
-            return resolveNewBike(request, client, garage);
-        }
-        if (request.getRegistrationNumber() != null && !request.getRegistrationNumber().isBlank()) {
-            return vehicleService.findByGarageAndPlate(garage.getId(), request.getRegistrationNumber())
-                    .filter(v -> v.getClient().getId().equals(client.getId()))
-                    .orElseGet(() -> {
-                        Vehicle newVehicle = Vehicle.builder()
-                                .registrationNumber(request.getRegistrationNumber())
-                                .brand(request.getVehicleBrand())
-                                .model(request.getVehicleModel())
-                                .client(client)
-                                .garage(garage)
-                                .build();
-                        return vehicleService.createVehicle(garage.getId(), newVehicle);
-                    });
-        }
-        return null;
-    }
-
-    /**
-     * Nouveau vélo saisi pendant une réservation chez un atelier vélo : retrouvé par son numéro de
-     * série s'il est déjà sur la fiche de ce client, créé sinon (marque, numéro ou type suffisent).
-     */
-    private Vehicle resolveNewBike(ClientBookingRequest request, Client client, Garage garage) {
-        boolean hasSerial = request.getSerialNumber() != null && !request.getSerialNumber().isBlank();
-        boolean hasBrand = request.getVehicleBrand() != null && !request.getVehicleBrand().isBlank();
-        com.monpetitatelier.entity.enums.BikeType bikeType =
-                com.monpetitatelier.entity.enums.BikeType.parse(request.getBikeType());
-        if (!hasSerial && !hasBrand && bikeType == null) {
-            return null;
-        }
-        if (hasSerial) {
-            Optional<Vehicle> known = vehicleService.findByGarageAndSerial(garage.getId(), request.getSerialNumber());
-            if (known.isPresent()) {
-                // Un numéro déjà enregistré pour un autre client n'est pas rattaché à celui-ci.
-                return known.get().getClient().getId().equals(client.getId()) ? known.get() : null;
-            }
-        }
-        return vehicleService.createVehicle(garage.getId(), Vehicle.builder()
-                .vehicleType(com.monpetitatelier.entity.enums.VehicleType.CYCLE)
-                .serialNumber(hasSerial ? request.getSerialNumber().trim() : null)
-                .bikeType(bikeType)
+        VehicleType type = VehicleService.resolveVehicleType(garage, null);
+        return onlineBookingService.resolveVehicle(garage, client, Vehicle.builder()
+                .vehicleType(type)
+                .registrationNumber(request.getRegistrationNumber())
+                .serialNumber(type == VehicleType.CYCLE ? request.getSerialNumber() : null)
+                .bikeType(type == VehicleType.CYCLE ? BikeType.parse(request.getBikeType()) : null)
                 .brand(request.getVehicleBrand())
                 .model(request.getVehicleModel())
-                .client(client)
-                .garage(garage)
                 .build());
     }
-
 
     // POST /client-portal/quote-requests - Request a quote from client portal
     @PostMapping("/quote-requests")

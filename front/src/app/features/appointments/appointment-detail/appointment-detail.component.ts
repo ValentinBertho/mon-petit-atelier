@@ -12,6 +12,7 @@ import { MessageTemplateService } from '../../../core/services/message-template.
 import { Appointment, isAppointmentToBill } from '../../../core/models/appointment.model';
 import { ModuleService } from '../../../core/services/module.service';
 import { AppointmentBillingComponent } from '../appointment-billing/appointment-billing.component';
+import { BookingMatchComponent } from '../booking-match/booking-match.component';
 import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
 import { BadgeComponent } from '../../../shared/components/badge/badge.component';
 import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/breadcrumb/breadcrumb.component';
@@ -40,7 +41,7 @@ interface NextAction {
   imports: [
     CommonModule, RouterModule, FormsModule,
     SpinnerComponent, BadgeComponent, BreadcrumbComponent,
-    InternalNotesComponent, AppointmentBillingComponent,
+    InternalNotesComponent, AppointmentBillingComponent, BookingMatchComponent,
   ],
   templateUrl: './appointment-detail.component.html',
   styleUrls: ['./appointment-detail.component.scss']
@@ -125,6 +126,10 @@ export class AppointmentDetailComponent implements OnInit, AfterViewChecked {
         this.loading = false;
       }
     });
+  }
+
+  reload(): void {
+    this.loadAppointment(this.authService.getGarageId() ?? '', this.appointment!.id);
   }
 
   loadReceptions(garageId: string, vehicleId: string): void {

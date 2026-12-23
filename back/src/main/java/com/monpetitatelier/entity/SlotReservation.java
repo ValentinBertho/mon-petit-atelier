@@ -84,6 +84,10 @@ public class SlotReservation {
     @Builder.Default
     private boolean confirmed = false;
 
+    /** Rendez-vous créé avec ce code : le même code envoyé deux fois le retrouve, au lieu d'échouer. */
+    @Column(name = "appointment_id")
+    private UUID appointmentId;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

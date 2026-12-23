@@ -28,7 +28,7 @@
     <h2 class="step-title">Vos coordonnées</h2>
     <p class="step-subtitle">Ces informations nous permettent de vous envoyer votre confirmation de rendez-vous.</p>
 
-    <form (ngSubmit)="goNext()" #clientForm="ngForm">
+    <form (ngSubmit)="goNext()" (input)="keep()" (change)="keep()" #clientForm="ngForm">
 
       <div class="form-row">
         <div class="form-group">

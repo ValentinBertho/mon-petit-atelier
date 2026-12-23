@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
+import { map, Observable, of, switchMap } from 'rxjs';
 import { Vehicle, VehicleHealth, VehicleRequest } from '../models/vehicle.model';
 import { environment } from '../../../environments/environment';
 
@@ -50,8 +50,13 @@ export class VehicleService {
     return this.http.get<any>(`${this.apiUrl}/garages/${garageId}/vehicles/${id}/history`);
   }
 
-  getByClient(garageId: string, clientId: string): Observable<Vehicle[]> {
-    return this.http.get<Vehicle[]>(`${this.apiUrl}/garages/${garageId}/vehicles/client/${clientId}`);
+  /** @param bookedVehicleId véhicule du document : réservé en ligne, il peut être sur la fiche d'un autre client */
+  getByClient(garageId: string, clientId: string, bookedVehicleId?: string): Observable<Vehicle[]> {
+    return this.http.get<Vehicle[]>(`${this.apiUrl}/garages/${garageId}/vehicles/client/${clientId}`).pipe(
+      switchMap(vehicles => !bookedVehicleId || vehicles.some(v => v.id === bookedVehicleId)
+        ? of(vehicles)
+        : this.getVehicle(garageId, bookedVehicleId).pipe(map(vehicle => [...vehicles, vehicle])))
+    );
   }
 
   createVehicle(garageId: string, vehicle: VehicleRequest): Observable<Vehicle> {

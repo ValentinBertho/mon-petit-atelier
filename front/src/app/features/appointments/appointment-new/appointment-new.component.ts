@@ -2,9 +2,10 @@ import { Component, OnInit, inject, ViewChild } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
-import { switchMap, of } from 'rxjs';
+import { forkJoin, switchMap, of } from 'rxjs';
 
 import { AppointmentService } from '../../../core/services/appointment.service';
+import { ClosureDayService } from '../../../core/services/closure-day.service';
 import { GarageService } from '../../../core/services/garage.service';
 import { ClientService } from '../../../core/services/client.service';
 import { VehicleService } from '../../../core/services/vehicle.service';
@@ -46,6 +47,7 @@ export class AppointmentNewComponent implements OnInit {
   private clientService      = inject(ClientService);
   private vehicleService     = inject(VehicleService);
   private mechanicService    = inject(MechanicService);
+  private closureDayService  = inject(ClosureDayService);
   private authService        = inject(AuthService);
   /** Atelier vélo : le nouveau véhicule est un vélo (type, marque, n° de série), sans plaque. */
   readonly isBike = this.authService.isBikeWorkshop();
@@ -75,6 +77,8 @@ export class AppointmentNewComponent implements OnInit {
   confirming   = false;
   error        = '';
   loadingSlots = false;
+  /** Jours fermés et leur motif : « 2026-12-25 » → « Noël ». */
+  private closures = new Map<string, string>();
   minDate      = '';
   submitted    = false;
 
@@ -211,6 +215,13 @@ export class AppointmentNewComponent implements OnInit {
     });
     this.clientService.getClients(garageId, 0, 1000).subscribe({
       next: (data) => (this.clients = data.content || []),
+    });
+    forkJoin([this.closureDayService.getHolidays(garageId), this.closureDayService.getClosureDays(garageId)]).subscribe({
+      next: ([holidays, days]) => {
+        holidays.filter(h => !h.open).forEach(h => this.closures.set(h.nextDate, h.label));
+        days.forEach(d => this.closures.set(d.closureDate, d.reason || 'jour de fermeture'));
+      },
+      error: () => {},
     });
     this.mechanicService.getMechanics(garageId).subscribe({
       next: (data) => (this.mechanics = data || []),
@@ -386,6 +397,11 @@ export class AppointmentNewComponent implements OnInit {
 
   get afternoonSlots(): TimeSlot[] {
     return this.availableSlots.filter(s => new Date(s.startTime).getHours() >= 13);
+  }
+
+  /** Pourquoi l'atelier est fermé le jour choisi, `null` s'il ouvre. */
+  get closedReason(): string | null {
+    return this.closures.get(this.selectedDate) ?? null;
   }
 
   get hasNoAvailableSlots(): boolean {

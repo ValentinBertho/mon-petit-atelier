@@ -58,7 +58,7 @@ class DueDateReminderSchedulerTest {
     @Mock private AppProperties appProperties;
     @Mock private EmailQueueRepository emailQueueRepository;
     @Mock private AuditLogRepository auditLogRepository;
-    @Mock private SlotReservationRepository slotReservationRepository;
+    @Mock private SlotReservationService slotReservationService;
     @Mock private ClientRepository clientRepository;
     @Mock private GdprService gdprService;
 

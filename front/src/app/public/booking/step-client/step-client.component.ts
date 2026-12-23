@@ -42,26 +42,36 @@ export class StepClientComponent implements OnInit {
       || this.route.snapshot.paramMap.get('slug')
       || '';
 
-    if (!this.bookingState.hasVehicle) {
+    this.bookingState.open(this.slug);
+    const state = this.bookingState.state;
+    if (state.confirmed) {
+      this.router.navigate(['/garage', this.slug, 'book', 'confirmation'], { replaceUrl: true });
+      return;
+    }
+    if (!state.selectedSlot || !this.bookingState.hasVehicle) {
       this.router.navigate(['/garage', this.slug, 'book']);
       return;
     }
 
-    const state = this.bookingState.state;
-    if (state.firstName) {
-      this.firstName = state.firstName;
-      this.lastName = state.lastName;
-      this.email = state.email;
-      this.phone = state.phone;
-      this.clientNotes = state.clientNotes;
-    } else {
-      const currentUser = this.authService.getCurrentUser();
-      if (currentUser && currentUser.role === 'CLIENT') {
-        this.firstName = currentUser.firstName || '';
-        this.lastName = currentUser.lastName || '';
-        this.email = currentUser.email || '';
-      }
-    }
+    const currentUser = this.authService.isClient() ? this.authService.getCurrentUser() : null;
+    this.firstName = state.firstName || currentUser?.firstName || '';
+    this.lastName = state.lastName || currentUser?.lastName || '';
+    this.email = state.email || currentUser?.email || '';
+    this.phone = state.phone;
+    this.clientNotes = state.clientNotes;
+    this.rgpdConsent = state.rgpdConsent;
+  }
+
+  /** À chaque frappe : une page rechargée ne fait pas ressaisir. */
+  keep(): void {
+    this.bookingState.update({
+      firstName: this.firstName.trim(),
+      lastName: this.lastName.trim(),
+      email: this.email.trim(),
+      phone: this.phone.trim(),
+      clientNotes: this.clientNotes.trim(),
+      rgpdConsent: this.rgpdConsent
+    });
   }
 
   get isValid(): boolean {
@@ -83,6 +93,7 @@ export class StepClientComponent implements OnInit {
 
     this.loading = true;
     this.errorMessage = '';
+    this.keep();
 
     const state = this.bookingState.state;
 
@@ -90,36 +101,32 @@ export class StepClientComponent implements OnInit {
       startTime: state.selectedSlot!.startTime,
       serviceId: state.serviceId,
       serviceDurationMinutes: state.serviceDuration,
-      email: this.email.trim(),
-      firstName: this.firstName.trim(),
-      lastName: this.lastName.trim(),
-      phone: this.phone.trim(),
+      email: state.email,
+      firstName: state.firstName,
+      lastName: state.lastName,
+      phone: state.phone,
       registrationNumber: state.registrationNumber,
       vehicleBrand: state.vehicleBrand,
       vehicleModel: state.vehicleModel,
       serialNumber: state.serialNumber || undefined,
       bikeType: state.bikeType || undefined,
-      clientNotes: this.clientNotes.trim()
+      clientNotes: state.clientNotes,
+      previousSessionToken: state.sessionToken || undefined
     };
 
     this.appointmentService.holdPublicSlot(this.slug, holdRequest).subscribe({
       next: (response) => {
-        this.bookingState.update({
-          firstName: this.firstName.trim(),
-          lastName: this.lastName.trim(),
-          email: this.email.trim(),
-          phone: this.phone.trim(),
-          clientNotes: this.clientNotes.trim(),
-          sessionToken: response.sessionToken,
-          holdExpiresAt: response.expiresAt,
-          maskedEmail: response.email
-        });
+        this.bookingState.hold(response);
         this.router.navigate(['/garage', this.slug, 'book', 'otp']);
       },
       error: (err) => {
-        this.errorMessage = err.error?.message
-          || 'Ce créneau n\'est plus disponible. Veuillez en choisir un autre.';
         this.loading = false;
+        const message = err.error?.message || err.error?.error;
+        if (err.status === 409) {
+          this.router.navigate(['/garage', this.slug, 'book', 'slot'], { state: { notice: message } });
+        } else {
+          this.errorMessage = message || 'Le code n\'a pas pu être envoyé. Vérifiez votre connexion et réessayez.';
+        }
       }
     });
   }

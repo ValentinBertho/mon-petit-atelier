@@ -125,6 +125,10 @@ jobs:
         working-directory: ./front
         run: npm ci
 
+      - name: Page d'un garage lue par Google et WhatsApp (fonction Vercel)
+        working-directory: ./front
+        run: npm run test:api
+
       - name: Tests unitaires (Karma / ChromeHeadless)
         working-directory: ./front
         run: npm run test -- --watch=false --browsers=ChromeHeadlessCI

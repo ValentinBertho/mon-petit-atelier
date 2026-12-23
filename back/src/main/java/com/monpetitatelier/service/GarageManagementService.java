@@ -58,6 +58,15 @@ public class GarageManagementService {
                 .orElseThrow(() -> new ResourceNotFoundException("Garage", "slug", slug));
     }
 
+    /** Ateliers dont la page publique peut paraître dans les moteurs de recherche. */
+    public List<Garage> getIndexableGarages() {
+        return garageRepository.findIndexable(DatabaseResetService.TEST_GARAGE_SLUGS, "");
+    }
+
+    public boolean isIndexable(Garage garage) {
+        return !garageRepository.findIndexable(DatabaseResetService.TEST_GARAGE_SLUGS, garage.getSlug()).isEmpty();
+    }
+
     @Transactional
     public Garage updateGarage(UUID id, Garage updates) {
         Garage garage = getGarageById(id);

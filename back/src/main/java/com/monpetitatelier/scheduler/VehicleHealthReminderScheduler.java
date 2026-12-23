@@ -84,6 +84,8 @@ public class VehicleHealthReminderScheduler {
         Garage garage = ro.getGarage();
         Client client = vehicle != null ? vehicle.getClient() : null;
         if (vehicle == null || garage == null || client == null || vehicle.isArchived()) return false;
+        // La voiture a changé de propriétaire : l'inspection ne concerne plus celui-ci.
+        if (ro.getClient() != null && !ro.getClient().getId().equals(client.getId())) return false;
         if (!automationSettingsService.getOrCreateForGarage(garage.getId()).isHealthReminderEnabled()) return false;
         if (!emailService.canEmailClient(client)) return false;
 

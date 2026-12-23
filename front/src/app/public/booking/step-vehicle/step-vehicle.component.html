@@ -38,7 +38,7 @@
   </header>
 
   <!-- ── Contenu ── -->
-  <main class="booking-content">
+  <main class="booking-content" (input)="keep()" (change)="keep()">
     <h2 class="step-title">{{ isBike ? 'Votre vélo' : 'Votre véhicule' }}</h2>
 
     <!-- ── MODE CONNECTÉ ── -->

@@ -186,10 +186,10 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (décembre 2026 — v0.109.0 / frontend 1.109.0)
+### État actuel (décembre 2026 — v0.110.0 / frontend 1.110.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- Migrations Liquibase appliquées (001 → 089, le 047 est volontairement absent)
+- Migrations Liquibase appliquées (001 → 090, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 - **Préparation bêta ouverte** : vagues 0 et 1 livrées, plus les correctifs bloquants issus de
   l'audit produit (`docs/08-AUDIT-PRODUIT-UX-METIER.md`). Reste à traiter avant ouverture :
@@ -198,6 +198,40 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Page publique et réservation réparées (v0.110.0 / frontend 1.110.0)** :
+  - CONTEXTE : lot 1 (P1 à P5) de l'audit de la page publique du 23/12, choisi par Anne le 23/12
+    (« Réparer, puis la façade dessinée »). Lot 2 (façade dessinée, P6 à P9) à suivre
+  - CLIENT CONNU : une plaque déjà au garage sous un autre e-mail (ou sans e-mail) faisait refuser la
+    réservation (409), et le second essai disait « déjà confirmée » sans rendez-vous. Le rendez-vous est
+    pris (`OnlineBookingService`, page publique et espace client), le véhicule reste sur sa fiche et la
+    personne ne revoit que ce qu'elle a tapé (`appointments.declared_vehicle`)
+  - RAPPROCHEMENT : `<app-booking-match>` sur la fiche du rendez-vous (« Déjà client chez vous ? », même
+    véhicule ou même téléphone). Le gérant réunit les fiches ou passe le véhicule au nouveau
+    propriétaire (`BookingMatchService`, `/appointments/{id}/client-match`). Jamais d'office. Deux
+    fiches avec des factures émises ne se réunissent pas. Nouvelle table avec un `client_id` :
+    l'ajouter à `CLIENT_TABLES`
+  - RIEN NE SE PERD : saisie gardée une heure (`localStorage` `mpa-booking:<slug>`, coordonnées retirées
+    une fois le rendez-vous pris), bandeau « Reprendre » sur la page du garage. Confirmation rejouable
+    (`slot_reservations.appointment_id`), 5 essais de code, code expiré redemandé sans ressaisie (410).
+    Le bouton de l'e-mail remplit le code, même sur un autre appareil (`/book/otp#t=…&c=…`, retiré de
+    l'adresse par le script en tête d'`index.html`)
+  - HORAIRES VRAIS (`core/opening-hours.ts`) : ouvert ou fermé en ce moment, fermetures à venir.
+    **Un atelier est fermé les jours fériés**, sauf ceux cochés dans Paramètres > Fermetures
+    (`garages.worked_holidays`, `util/PublicHoliday`) : aucun créneau n'y est proposé. Sans place libre :
+    téléphone du garage
+  - GOOGLE, WHATSAPP : `front/api/garage-page.js` (fonction Vercel, robots seulement, par
+    `vercel.json`) remplace le bloc `<!-- seo -->` d'`index.html` par le nom, la ville, le métier, l'image
+    et les horaires du garage. Garages au sitemap (`/sitemap-garages.xml`), hors essais et démonstration.
+    `vercel.json` existe à la racine et dans `front/` : les garder identiques
+  - PAGE LÉGÈRE : 43 fichiers et 448 Ko au lieu de 160 et 979. Carte Google remplacée par « Itinéraire »,
+    polices servies par le site (`assets/fonts`, licences OFL), `core/area-preloading.ts` ne précharge que
+    l'espace de la personne. Impression en deux pages
+  - MODÈLE : migration 090. Politique de confidentialité mise à jour
+  - TESTS : `OnlineBookingTest` (8), `BookingMatchTest` (6), `npm run test:api` (7, en CI), cinq nouvelles specs front.
+    694 tests backend, 142 front, 6 parcours e2e. Aucune dépendance ajoutée
+  - LIMITES : pas vérifié sur un vrai iPhone ni dans un vrai aperçu WhatsApp. Un atelier `MULTI` demande
+    toujours une plaque pour un vélo en réservation en ligne
 
 - **Nouveau design, les 20 changements de l'audit (v0.109.0 / frontend 1.109.0)** :
   - CONTEXTE : audit de design du 22/12 (rapport et maquettes, propositions D1 à D20), Anne a demandé

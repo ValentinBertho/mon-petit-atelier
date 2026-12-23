@@ -66,6 +66,13 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.CONFLICT, ex.getMessage(), request);
     }
 
+    @ExceptionHandler(BookingExpiredException.class)
+    public ResponseEntity<Map<String, Object>> handleBookingExpiredException(
+            BookingExpiredException ex, WebRequest request) {
+        log.warn("[BOOKING_EXPIRED] {} | path={}", ex.getMessage(), extractPath(request));
+        return error(HttpStatus.GONE, ex.getMessage(), request);
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, Object>> handleMethodArgumentNotValidException(
             MethodArgumentNotValidException ex, WebRequest request) {

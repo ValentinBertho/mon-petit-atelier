@@ -44,8 +44,8 @@ public class CounterIntakeService {
     @Transactional
     public CounterIntakeResponse open(UUID garageId, CounterIntakeRequest request) {
         Client client = resolveClient(garageId, request);
-        Vehicle vehicle = resolveVehicle(garageId, request, client);
         Appointment appointment = resolveAppointment(garageId, request, client);
+        Vehicle vehicle = resolveVehicle(garageId, request, client, appointment);
         String demand = blankToNull(request.getDemand());
 
         if (request.getTarget() == Target.QUOTE) {
@@ -107,10 +107,13 @@ public class CounterIntakeService {
                 .firstName(firstName).lastName(lastName).phone(phone).build()).client();
     }
 
-    private Vehicle resolveVehicle(UUID garageId, CounterIntakeRequest request, Client client) {
+    private Vehicle resolveVehicle(UUID garageId, CounterIntakeRequest request, Client client, Appointment appointment) {
         if (request.getVehicleId() != null) {
             Vehicle vehicle = vehicleService.getVehicleById(request.getVehicleId(), garageId);
-            ensureOwner(vehicle, client);
+            // Voiture du rendez-vous pris en ligne : elle peut être sur la fiche d'un autre (conjoint, ancien propriétaire).
+            boolean booked = appointment != null && appointment.getVehicle() != null
+                    && appointment.getVehicle().getId().equals(vehicle.getId());
+            if (!booked) ensureOwner(vehicle, client);
             return vehicle;
         }
         CounterIntakeRequest.NewVehicle input = request.getNewVehicle();

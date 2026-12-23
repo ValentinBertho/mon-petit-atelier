@@ -3,6 +3,7 @@ import { provideRouter, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { AppointmentService } from '../../../core/services/appointment.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { ClosureDayService } from '../../../core/services/closure-day.service';
 import { ClientService } from '../../../core/services/client.service';
 import { GarageService } from '../../../core/services/garage.service';
 import { MechanicService } from '../../../core/services/mechanic.service';
@@ -36,6 +37,10 @@ describe('AppointmentNewComponent', () => {
         { provide: VehicleService, useValue: vehicles },
         { provide: AppointmentService, useValue: appointments },
         { provide: GarageService, useValue: { getServices: () => of([]) } },
+        { provide: ClosureDayService, useValue: {
+          getHolidays: () => of([{ key: 'CHRISTMAS', label: 'Noël', nextDate: '2026-12-25', open: false }, { key: 'NEW_YEAR', label: 'Jour de l\'An', nextDate: '2027-01-01', open: true }]),
+          getClosureDays: () => of([{ id: 'f1', closureDate: '2026-12-28', reason: 'Congés' }]),
+        } },
         { provide: MechanicService, useValue: { getMechanics: () => of([]) } },
         { provide: ToastService, useValue: jasmine.createSpyObj('ToastService', ['success', 'error']) },
         { provide: AuthService, useValue: { getGarageId: () => 'g1', isBikeWorkshop: () => false, getCurrentUser: () => ({}) } },
@@ -71,6 +76,13 @@ describe('AppointmentNewComponent', () => {
     expect(vehicles.createVehicle).toHaveBeenCalledTimes(1);
     expect(appointments.createAppointment).toHaveBeenCalledTimes(2);
     expect(appointments.createAppointment.calls.mostRecent().args[1]).toEqual(jasmine.objectContaining({ clientId: 'c1', vehicleId: 'v1' }));
+  });
+
+  it('dit pourquoi un jour fermé n\'a aucun créneau', () => {
+    const reasonOn = (date: string) => { component.selectedDate = date; return component.closedReason; };
+    expect(reasonOn('2026-12-25')).toBe('Noël');
+    expect(reasonOn('2026-12-28')).toBe('Congés');
+    expect(reasonOn('2027-01-01')).toBeNull();
   });
 
   it('choisit le seul véhicule du client', () => {

@@ -2,6 +2,7 @@ package com.monpetitatelier.controller;
 
 import com.monpetitatelier.dto.request.AppointmentRequest;
 import com.monpetitatelier.dto.response.AppointmentResponse;
+import com.monpetitatelier.dto.response.BookingMatchResponse;
 import com.monpetitatelier.dto.response.TimeSlotResponse;
 import com.monpetitatelier.entity.Appointment;
 import com.monpetitatelier.entity.GarageService;
@@ -28,6 +29,7 @@ import com.monpetitatelier.entity.enums.InvoiceStatus;
 import com.monpetitatelier.security.RequiresModule;
 import com.monpetitatelier.service.AppointmentMessageService;
 import com.monpetitatelier.service.AppointmentService;
+import com.monpetitatelier.service.BookingMatchService;
 import com.monpetitatelier.service.ClientService;
 import com.monpetitatelier.service.GarageManagementService;
 import com.monpetitatelier.service.NotificationTriggerService;
@@ -42,6 +44,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
@@ -74,6 +77,7 @@ public class AppointmentController {
     private final QuoteRepository quoteRepository;
     private final InvoiceRepository invoiceRepository;
     private final NotificationTriggerService notificationTriggerService;
+    private final BookingMatchService bookingMatchService;
 
     @GetMapping
     public ResponseEntity<?> listAppointments(
@@ -276,6 +280,36 @@ public class AppointmentController {
                                                                 @PathVariable UUID id,
                                                                 @RequestParam boolean waived) {
         return ResponseEntity.ok(mapToResponse(appointmentService.setBillingWaived(id, garageId, waived)));
+    }
+
+    /** Fiche déjà au garage qui ressemble à celle de la personne qui a réservé en ligne. 204 s'il n'y en a pas. */
+    @GetMapping("/{id}/client-match")
+    public ResponseEntity<BookingMatchResponse> getClientMatch(@PathVariable UUID garageId, @PathVariable UUID id) {
+        return bookingMatchService.find(garageId, id).map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.noContent().build());
+    }
+
+    /** « C'est la même personne » : les deux fiches n'en font plus qu'une. */
+    @PostMapping("/{id}/client-match/merge")
+    @Transactional
+    @PreAuthorize(GarageAccessValidator.OWNER_OF_GARAGE)
+    public ResponseEntity<Void> mergeClientMatch(@PathVariable UUID garageId,
+                                                 @PathVariable UUID id,
+                                                 @RequestParam UUID clientId,
+                                                 @AuthenticationPrincipal UserPrincipal principal) {
+        bookingMatchService.merge(garageId, id, clientId, principal.getId());
+        return ResponseEntity.noContent().build();
+    }
+
+    /** « La voiture est à lui maintenant » : elle quitte la fiche {@code clientId}. */
+    @PostMapping("/{id}/client-match/transfer-vehicle")
+    @Transactional
+    @PreAuthorize(GarageAccessValidator.OWNER_OF_GARAGE)
+    public ResponseEntity<Void> transferVehicleOfClientMatch(@PathVariable UUID garageId,
+                                                             @PathVariable UUID id,
+                                                             @RequestParam UUID clientId) {
+        bookingMatchService.transferVehicle(garageId, id, clientId);
+        return ResponseEntity.noContent().build();
     }
 
     @PatchMapping("/{id}/assign-mechanic")

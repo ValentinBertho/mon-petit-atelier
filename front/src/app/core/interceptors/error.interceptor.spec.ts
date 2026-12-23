@@ -51,6 +51,17 @@ describe('errorInterceptor — renouvellement de la session', () => {
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
+  it('la réservation en ligne dit elle-même ce qui manque, pas la confirmation côté atelier', () => {
+    const fail = (url: string) => {
+      http.post(url, null).subscribe({ error: () => {} });
+      backend.expectOne(url).flush({ message: 'Refusé' }, { status: 400, statusText: 'Bad Request' });
+    };
+    fail(`${api}/public/garages/garage-des-tilleuls/confirm`);
+    expect(toast.error).not.toHaveBeenCalled();
+    fail(`${api}/garages/g1/appointments/a1/confirm`);
+    expect(toast.error).toHaveBeenCalledOnceWith('Refusé');
+  });
+
   it('un bloc du suivi en erreur ne déclenche pas de toast, mais sa session se renouvelle', () => {
     const url = `${api}/admin/accounts/g1/score`;
     let failed = false;

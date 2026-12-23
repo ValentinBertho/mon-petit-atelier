@@ -4,7 +4,7 @@
   <header class="booking-header">
     <div class="booking-header-inner">
       <div class="booking-brand">
-        <h1 class="garage-name">{{ bookingState.state.garageName || bookingState.state.garageSlug }}</h1>
+        <h1 class="garage-name">{{ bookingState.state.garageName }}</h1>
         <span class="booking-tag">Prise de rendez-vous</span>
       </div>
       <nav class="booking-progress" aria-label="Étapes de réservation">
@@ -26,26 +26,35 @@
   <!-- ── Contenu ── -->
   <main class="booking-content">
 
-    <!-- Session expirée -->
-    @if (isExpired) {
-      <div class="otp-expired-card">
-        <div class="otp-expired-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
-          </svg>
-        </div>
-        <h2>Session expirée</h2>
-        <p>Le code de confirmation a expiré. Veuillez recommencer la réservation.</p>
-        <button class="btn-primary" (click)="startOver()" type="button" style="margin-top: var(--sp-2)">
-          Recommencer depuis le début
-        </button>
+    @if (loadingLink) {
+      <div class="booking-loading">
+        <div class="spinner"></div>
+        <p>Ouverture de votre réservation…</p>
       </div>
-    }
-
-    <!-- Formulaire OTP -->
-    @if (!isExpired) {
-      <h2 class="step-title">Confirmez votre identité</h2>
-      <p class="step-subtitle">Saisissez le code à 6 chiffres reçu par e-mail.</p>
+    } @else if (linkGone) {
+      <div class="otp-expired-card">
+        <h2>Ce lien ne sert plus</h2>
+        <p>La réservation n'est plus en attente. Choisissez un nouveau créneau, cela prend une minute.</p>
+        <button class="btn-primary" (click)="startAgain()" type="button">Prendre rendez-vous</button>
+      </div>
+    } @else if (isExpired) {
+      <div class="otp-expired-card">
+        <h2>Il vous faut un nouveau code</h2>
+        <p>{{ expiredMessage || 'Votre code a expiré.' }}</p>
+        <p class="otp-summary">{{ bookingState.summary }}</p>
+        @if (errorMessage) {
+          <div class="error-banner" role="alert">{{ errorMessage }}</div>
+        }
+        <button class="btn-primary" (click)="resendOtp()" [disabled]="resendLoading || resendCooldown > 0" type="button">
+          @if (resendLoading) { Envoi en cours… }
+          @else if (resendCooldown > 0) { Nouveau code possible dans {{ resendCooldown }} s }
+          @else { Recevoir un nouveau code }
+        </button>
+        <button class="btn-link btn-link-muted" type="button" (click)="changeSlot()">Changer de créneau</button>
+      </div>
+    } @else {
+      <h2 class="step-title">Entrez le code reçu par <span class="nowrap">e-mail</span></h2>
+      <p class="step-subtitle">{{ bookingState.summary }}. Votre place est gardée en attendant.</p>
 
       <div class="otp-info">
         <div class="otp-info-icon" aria-hidden="true">
@@ -56,8 +65,8 @@
         </div>
         <div class="otp-info-text">
           <span>Code envoyé à</span>
-          <strong class="otp-email">{{ bookingState.state.maskedEmail }}</strong>
-          <span class="otp-hint">Vérifiez également vos spams.</span>
+          <strong class="otp-email">{{ bookingState.state.email || bookingState.state.maskedEmail }}</strong>
+          <span class="otp-hint">Rien reçu ? Regardez dans les courriers indésirables.</span>
         </div>
       </div>
 
@@ -70,13 +79,13 @@
       </div>
 
       @if (errorMessage) {
-        <div class="error-banner">{{ errorMessage }}</div>
+        <div class="error-banner" role="alert">{{ errorMessage }}</div>
       }
 
       <!-- Saisie du code -->
       <form (ngSubmit)="submitOtp()">
         <div class="otp-field-wrap">
-          <label class="form-label" for="otpInput">Code de confirmation</label>
+          <label class="form-label" for="otpInput">Code à 6 chiffres</label>
           <input
             id="otpInput"
             type="text"
@@ -89,7 +98,6 @@
             inputmode="numeric"
             pattern="[0-9]*"
             [disabled]="loading"
-            aria-label="Code à 6 chiffres"
           />
         </div>
 
@@ -104,12 +112,13 @@
         <button class="btn-link" type="button" (click)="resendOtp()"
           [disabled]="resendCooldown > 0 || resendLoading">
           @if (resendLoading) { Envoi en cours… }
-          @else if (resendCooldown > 0) { Renvoyer le code ({{ resendCooldown }}s) }
+          @else if (resendCooldown > 0) { Code renvoyé. Un autre possible dans {{ resendCooldown }} s }
           @else { Renvoyer le code }
         </button>
-        <button class="btn-link btn-link-muted" type="button" (click)="startOver()">
-          Changer de créneau
-        </button>
+        @if (bookingState.state.email) {
+          <button class="btn-link btn-link-muted" type="button" (click)="correctEmail()">Corriger mon adresse e-mail</button>
+        }
+        <button class="btn-link btn-link-muted" type="button" (click)="changeSlot()">Changer de créneau</button>
       </div>
     }
 

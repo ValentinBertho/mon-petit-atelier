@@ -1,7 +1,7 @@
 import { AdminInboxService } from './core/services/admin-inbox.service';
 import { StatusLabelPipe } from './shared/pipes/status-label.pipe';
 import { Component, HostListener, inject, OnDestroy, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, DOCUMENT } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterOutlet, RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -13,6 +13,7 @@ import { PushNotificationService } from './core/services/push-notification.servi
 import { MechanicService } from './core/services/mechanic.service';
 import { ConnectivityService } from './core/services/connectivity.service';
 import { InspectionDraftService } from './core/services/inspection-draft.service';
+import { BookingStateService } from './public/booking/booking-state.service';
 import { ToastService } from './shared/components/toast/toast.service';
 import { Notification, notificationLink } from './core/models/notification.model';
 import { AuthResponse } from './core/models/user.model';
@@ -51,6 +52,8 @@ export class AppComponent implements OnInit, OnDestroy {
   private connectivityService = inject(ConnectivityService);
   private toastService = inject(ToastService);
   private inspectionDraftService = inject(InspectionDraftService);
+  private bookingState = inject(BookingStateService);
+  private document = inject(DOCUMENT);
 
   isOnline$ = this.connectivityService.isOnline$;
   mobileSidebarOpen = false;
@@ -130,6 +133,7 @@ export class AppComponent implements OnInit, OnDestroy {
     }
 
     this.inspectionDraftService.purge();
+    this.bookingState.purge();
 
     this.authService.currentUser$.subscribe(user => {
       if (user) {
@@ -158,7 +162,16 @@ export class AppComponent implements OnInit, OnDestroy {
       if (this.currentUser?.role === 'GARAGE_OWNER' && (e.url?.includes('/settings') || e.previousNavigation?.finalUrl?.toString().includes('/settings'))) {
         this.loadMechanicCount();
       }
+      this.describePage();
     });
+  }
+
+  private describePage(): void {
+    const path = this.router.url.split(/[?#]/)[0];
+    const garagePage = path.match(/^\/garage\/[^/]+/)?.[0];
+    // Sinon toutes les pages se déclareraient copies de l'accueil, et Google n'en garderait qu'une.
+    this.document.querySelector('link[rel="canonical"]')?.setAttribute('href', location.origin + (garagePage ?? path));
+    this.document.documentElement.classList.toggle('document-scroll', !!garagePage);
   }
 
   ngOnDestroy(): void {

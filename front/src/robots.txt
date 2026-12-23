@@ -21,3 +21,4 @@ Disallow: /api/
 
 # Sitemap
 Sitemap: https://www.monpetitatelier.app/sitemap.xml
+Sitemap: https://www.monpetitatelier.app/sitemap-garages.xml

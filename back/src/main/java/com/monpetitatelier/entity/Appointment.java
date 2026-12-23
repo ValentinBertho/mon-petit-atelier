@@ -51,6 +51,13 @@ public class Appointment extends BaseEntity {
     @Column(name = "billing_waived_at")
     private LocalDateTime billingWaivedAt;
 
+    /**
+     * Véhicule tel que le client l'a saisi en ligne, quand cette plaque est sur la fiche de quelqu'un
+     * d'autre. Il ne voit que ce qu'il a tapé, jamais la fiche de l'autre.
+     */
+    @Column(name = "declared_vehicle", length = 400)
+    private String declaredVehicle;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "garage_id", nullable = false)
     private Garage garage;
@@ -70,4 +77,11 @@ public class Appointment extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "mechanic_id")
     private User mechanic;
+
+    /** Libellé du véhicule à montrer au client (espace client, réponse de la réservation). */
+    @Transient
+    public String getClientVehicleLabel() {
+        if (declaredVehicle != null) return declaredVehicle;
+        return vehicle != null ? vehicle.getDisplayLabel() : null;
+    }
 }

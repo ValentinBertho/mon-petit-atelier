@@ -57,7 +57,7 @@ public class ReminderScheduler {
     private final AppProperties appPropertiesBean;
     private final EmailQueueRepository emailQueueRepository;
     private final AuditLogRepository auditLogRepository;
-    private final com.monpetitatelier.repository.SlotReservationRepository slotReservationRepository;
+    private final com.monpetitatelier.service.SlotReservationService slotReservationService;
     private final com.monpetitatelier.repository.ClientRepository clientRepository;
     private final com.monpetitatelier.service.GdprService gdprService;
     private final com.monpetitatelier.repository.ServerErrorRepository serverErrorRepository;
@@ -513,10 +513,7 @@ public class ReminderScheduler {
     @SchedulerLock(name = "cleanupExpiredSlotHolds", lockAtMostFor = "PT5M", lockAtLeastFor = "PT5S")
     @Transactional
     public void cleanupExpiredSlotHolds() {
-        int deleted = slotReservationRepository.deleteExpiredReservations(LocalDateTime.now());
-        if (deleted > 0) {
-            log.debug("[CLEANUP] {} slot hold(s) expirés supprimés", deleted);
-        }
+        slotReservationService.cleanExpiredReservations();
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────
