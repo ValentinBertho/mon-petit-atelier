@@ -44,8 +44,7 @@
 .qd-header-eyebrow {
   font-size: 10.5px;
   color: var(--ink-3);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
   font-weight: 600;
 }
 
@@ -76,7 +75,7 @@
   align-items: center;
   gap: 5px;
   padding: 4px 10px;
-  border-radius: 20px;
+  border-radius: var(--radius-lg);
   font-size: 11.5px;
   font-weight: 600;
   flex-shrink: 0;
@@ -168,8 +167,7 @@
 .qd-info-label {
   font-size: 10.5px;
   color: var(--ink-3);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
   font-weight: 600;
 }
 
@@ -200,8 +198,7 @@
 .qd-sig-label {
   font-size: 10.5px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0;
   color: var(--ink-3);
   margin-bottom: 8px;
 }
@@ -226,8 +223,8 @@
 }
 
 @keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(232, 83, 26, 0.4); }
-  50%       { box-shadow: 0 0 0 8px rgba(232, 83, 26, 0); }
+  0%, 100% { box-shadow: none; }
+  50%       { box-shadow: none; }
 }
 
 .ord-primary-btn {
@@ -279,7 +276,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-md, 10px);
   overflow: hidden;
-  box-shadow: 0 2px 12px rgba(21, 17, 13, 0.06);
+  box-shadow: none;
 }
 
 // Document header
@@ -291,8 +288,7 @@
 .qd-doc-eyebrow {
   font-size: 10px;
   color: var(--ink-3);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
   font-weight: 600;
   margin-bottom: 4px;
 }
@@ -323,8 +319,7 @@
 .qd-doc-meta-label {
   font-size: 10px;
   color: var(--ink-3);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
   font-weight: 600;
 }
 
@@ -349,8 +344,7 @@
     padding: 6px 8px 8px;
     font-size: 10px;
     color: var(--ink-3);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: 0;
     font-weight: 600;
     text-align: right;
     white-space: nowrap;
@@ -444,7 +438,7 @@
   background: var(--paper-2);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--shadow-pop);
   min-width: 170px;
   z-index: 100;
   overflow: hidden;
@@ -478,7 +472,7 @@
   width: 100%;
   height: 180px;
   border: 1px dashed var(--line-strong);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   touch-action: none;
   display: block;
 }
@@ -524,14 +518,14 @@
 
 .pdf-preview-modal {
   background: #fff;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   width: 100%;
   max-width: 900px;
   height: 85vh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-pop);
 }
 
 .pdf-preview-header {

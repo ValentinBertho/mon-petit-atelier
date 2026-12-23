@@ -1,3 +1,4 @@
+import { PlateComponent } from '../../../shared/components/plate/plate.component';
 import { Component, OnInit, OnDestroy, inject, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -18,7 +19,7 @@ export type SortKey = 'name' | 'recent' | 'vehicles';
 @Component({
   selector: 'app-client-list',
   standalone: true,
-  imports: [
+  imports: [PlateComponent, 
     CommonModule,
     FormsModule,
     RouterLink,

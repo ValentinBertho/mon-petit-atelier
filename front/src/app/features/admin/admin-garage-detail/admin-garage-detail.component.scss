@@ -10,16 +10,16 @@
 }
 .agd-back {
   font-size: 13px;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, var(--ink-3));
   text-decoration: none;
   &:hover { text-decoration: underline; }
 }
-.agd-sub { color: var(--text-muted, #64748b); font-size: 14px; margin: 0; }
+.agd-sub { color: var(--text-muted, var(--ink-3)); font-size: 14px; margin: 0; }
 
 .agd-tabs {
   display: flex;
   gap: 8px;
-  border-bottom: 1px solid var(--border, #e2e8f0);
+  border-bottom: 1px solid var(--border, var(--line));
   margin-bottom: 18px;
 }
 .agd-tab {
@@ -28,7 +28,7 @@
   padding: 10px 14px;
   font-size: 15px;
   font-weight: 600;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, var(--ink-3));
   cursor: pointer;
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
@@ -36,7 +36,7 @@
 }
 .agd-count {
   font-size: 12px;
-  background: var(--paper-1, #f1f5f9);
+  background: var(--paper-1, var(--paper-sunk));
   border-radius: 999px;
   padding: 1px 8px;
   margin-left: 4px;
@@ -48,14 +48,14 @@
   font-size: 14px;
   font-weight: 700;
   margin: 20px 0 8px;
-  &--muted { color: var(--text-muted, #94a3b8); }
+  &--muted { color: var(--text-muted, var(--ink-3)); }
 }
 
 .agd-empty {
   padding: 18px;
-  background: var(--paper-1, #f8fafc);
-  border-radius: 10px;
-  color: var(--text-muted, #64748b);
+  background: var(--paper-1, var(--paper));
+  border-radius: var(--radius-sm);
+  color: var(--text-muted, var(--ink-3));
   font-size: 14px;
 }
 
@@ -66,17 +66,16 @@
   th {
     text-align: left;
     font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: .04em;
-    color: var(--text-muted, #94a3b8);
+    letter-spacing: 0;
+    color: var(--text-muted, var(--ink-3));
     padding: 8px 10px;
-    border-bottom: 1px solid var(--border, #e2e8f0);
+    border-bottom: 1px solid var(--border, var(--line));
   }
   td {
     padding: 10px;
     border-bottom: 1px solid var(--border, #eef2f6);
   }
-  &--muted td { color: var(--text-muted, #94a3b8); }
+  &--muted td { color: var(--text-muted, var(--ink-3)); }
 }
 .agd-actions {
   text-align: right;

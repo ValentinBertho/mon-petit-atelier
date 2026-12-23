@@ -24,7 +24,7 @@
   margin: 0;
   padding: 12px 14px;
   border: 1px solid var(--danger);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
 }
 
 .bill-note { margin: 14px 0 0; font-size: 13px; }
@@ -38,7 +38,7 @@
 .bill-method {
   min-height: 56px;
   border: 1.5px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   background: var(--paper);
   color: var(--ink);
   font: inherit;

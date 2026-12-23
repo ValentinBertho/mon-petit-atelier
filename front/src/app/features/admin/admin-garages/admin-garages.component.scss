@@ -46,7 +46,7 @@
     font-weight: 700;
     color: var(--text);
     margin: 0;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-display);
   }
 
   .garage-siret {
@@ -98,8 +98,7 @@
       .meta-label {
         font-size: 0.6875rem;
         color: var(--text-muted);
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
+        letter-spacing: 0;
         font-weight: 500;
       }
 
@@ -167,7 +166,7 @@
     font-weight: 600;
     color: var(--text);
     margin: 0;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-display);
   }
 }
 
@@ -367,7 +366,7 @@
     position: absolute;
     inset: 0;
     background: var(--border, #ccc);
-    border-radius: 24px;
+    border-radius: var(--radius-lg);
     transition: background 0.2s;
 
     &::before {
@@ -435,7 +434,7 @@
   font-weight: 800;
   font-size: 1rem;
   padding: 6px 8px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   text-decoration: none;
   &.lvl-good { background: var(--success-bg); color: var(--success-text); }
   &.lvl-mid { background: var(--warning-bg); color: var(--warning-text); }

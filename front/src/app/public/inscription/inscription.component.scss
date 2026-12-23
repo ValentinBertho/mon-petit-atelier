@@ -1,10 +1,10 @@
 $primary: #E8531A;
 $accent: #E8531A;
 $accent-light: #FEE8DD;
-$text: #0f172a;
-$text-muted: #64748b;
-$border: #e2e8f0;
-$bg: #f8fafc;
+$text: var(--ink);
+$text-muted: var(--ink-3);
+$border: var(--line);
+$bg: var(--paper);
 $white: #fff;
 $error-bg: #fef2f2;
 $error-border: #fca5a5;
@@ -149,9 +149,9 @@ $error-text: #b91c1c;
 .form-card {
   background: $white;
   border: 1px solid $border;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   padding: 40px;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+  box-shadow: none;
 
   @media (max-width: 600px) { padding: 24px; }
 
@@ -181,8 +181,7 @@ $error-text: #b91c1c;
   &__title {
     font-size: 12px;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: 0;
     color: $text-muted;
     margin-bottom: 16px;
   }
@@ -228,7 +227,7 @@ $error-text: #b91c1c;
     box-shadow: 0 0 0 3px rgba($accent, 0.1);
   }
 
-  &::placeholder { color: #cbd5e1; }
+  &::placeholder { color: var(--line-strong); }
 }
 
 textarea.form-control { resize: vertical; }
@@ -343,10 +342,10 @@ textarea.form-control { resize: vertical; }
 
   background: $white;
   border: 1px solid $border;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   padding: 48px 40px;
   text-align: center;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+  box-shadow: none;
 
   &__icon {
     margin-bottom: 24px;

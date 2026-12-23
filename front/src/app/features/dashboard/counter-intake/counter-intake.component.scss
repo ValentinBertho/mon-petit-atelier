@@ -18,7 +18,7 @@
   overflow: hidden;
   background: var(--paper-2);
   border-radius: var(--radius-lg);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-pop);
 }
 
 .ci-head {

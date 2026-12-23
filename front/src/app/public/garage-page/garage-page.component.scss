@@ -182,8 +182,7 @@
   gap: var(--sp-1);
   font-size: var(--text-sm);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
   opacity: 0.65;
   margin: 0 0 var(--sp-3) 0;
 }
@@ -329,7 +328,7 @@
 .gp-service-price {
   font-size: var(--text-md);
   font-weight: 700;
-  color: var(--primary);
+  color: var(--ink);
 }
 
 // ── Certifications ────────────────────────────────────────────────────────────
@@ -393,8 +392,7 @@
   color: #fff;
   padding: 2px 8px;
   border-radius: var(--radius-full);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
 }
 
 .gp-hours-time {
@@ -472,8 +470,7 @@
   h4 {
     font-size: var(--text-xs);
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0;
     color: var(--ink-3);
     margin: 0 0 4px 0;
   }

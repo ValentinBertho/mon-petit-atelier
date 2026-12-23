@@ -16,10 +16,10 @@
         <span class="badge badge-{{ quote.status }}">{{ statusLabels[quote.status] || quote.status }}</span>
       </div>
       @if (quote.vehicleInfo) {
-        <div class="cp-qd-meta">{{ quote.bike ? '🚲' : '🚗' }} {{ quote.vehicleInfo }}</div>
+        <div class="cp-qd-meta">{{ quote.vehicleInfo }}</div>
       }
       @if (quote.garageName) {
-        <div class="cp-qd-meta">🔧 {{ quote.garageName }}</div>
+        <div class="cp-qd-meta">{{ quote.garageName }}</div>
       }
       @if (quote.validUntil) {
         <div class="cp-qd-date">Valable jusqu'au {{ quote.validUntil | date:'dd/MM/yyyy' }}</div>
@@ -52,10 +52,10 @@
         <p class="cp-action-desc">Ce devis est en attente de votre approbation. Vous pouvez le signer électroniquement avant de l'accepter.</p>
         <div class="cp-action-btns">
           <button class="btn btn-success" (click)="openSignatureModal()" [disabled]="updating">
-            ✓ {{ updating ? 'Traitement...' : 'Accepter et signer' }}
+            {{ updating ? 'Traitement…' : 'Accepter et signer' }}
           </button>
           <button class="btn btn-danger-ghost" (click)="refuseQuote()" [disabled]="updating">
-            ✗ Refuser
+            Refuser
           </button>
         </div>
         <label class="cp-refusal-label" for="refusalReason">Vous refusez ? Dites-nous pourquoi (facultatif)</label>
@@ -77,7 +77,7 @@
     <!-- Signature enregistrée -->
     @if (quote.clientSignatureUrl) {
       <div class="card cp-signature-card">
-        <span class="cp-signature-label">✍️ Signature client enregistrée</span>
+        <span class="cp-signature-label">Signature du client enregistrée</span>
         <img [src]="quote.clientSignatureUrl" alt="Signature client" class="cp-signature-img" />
       </div>
     }

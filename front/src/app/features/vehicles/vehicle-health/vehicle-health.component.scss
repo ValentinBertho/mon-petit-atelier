@@ -34,7 +34,7 @@
   color: var(--ink-3);
   background: var(--paper-2);
   border: 1px dashed var(--line);
-  border-radius: var(--r-lg);
+  border-radius: var(--radius-lg);
 }
 
 .findings {
@@ -55,7 +55,7 @@
   background: var(--paper-2);
   border: 1px solid var(--line);
   border-left: 4px solid var(--finding-color);
-  border-radius: var(--r-lg);
+  border-radius: var(--radius-lg);
 
   &--red { --finding-color: var(--danger, #B2382A); }
 }
@@ -130,7 +130,7 @@
   font-size: 13px;
   background: var(--paper-2);
   border: 1px solid var(--line);
-  border-radius: var(--r-lg);
+  border-radius: var(--radius-lg);
   overflow: hidden;
 
   td {

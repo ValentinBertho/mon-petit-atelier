@@ -150,8 +150,8 @@
   .slider {
     position: absolute;
     inset: 0;
-    background: #d1d5db;
-    border-radius: 24px;
+    background: var(--line-strong);
+    border-radius: var(--radius-lg);
     cursor: pointer;
     transition: background 0.2s;
 
@@ -258,7 +258,7 @@
   margin: 4px 0 16px;
   padding: 12px 14px;
   border: 1px solid var(--line, #E5DED3);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
 
   summary {
     cursor: pointer;

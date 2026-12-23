@@ -67,24 +67,24 @@ export class PortalDashboardComponent implements OnInit {
     });
   }
 
-  getAlerts(): { type: 'urgent' | 'info'; icon: string; message: string; link?: any[] }[] {
+  getAlerts(): { type: 'urgent' | 'info'; message: string; link?: any[] }[] {
     if (!this.dashboard) return [];
-    const alerts: { type: 'urgent' | 'info'; icon: string; message: string; link?: any[] }[] = [];
+    const alerts: { type: 'urgent' | 'info'; message: string; link?: any[] }[] = [];
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
     // Overdue invoices
     const overdueInvoices = (this.dashboard.unpaidInvoices || []).filter((inv: any) => inv.status === 'OVERDUE');
     if (overdueInvoices.length === 1) {
-      alerts.push({ type: 'urgent', icon: '⚠️', message: `Vous avez une facture en retard de paiement (${overdueInvoices[0].invoiceNumber}).`, link: ['/mon-espace/factures', overdueInvoices[0].id] });
+      alerts.push({ type: 'urgent', message: `Vous avez une facture en retard de paiement (${overdueInvoices[0].invoiceNumber}).`, link: ['/mon-espace/factures', overdueInvoices[0].id] });
     } else if (overdueInvoices.length > 1) {
-      alerts.push({ type: 'urgent', icon: '⚠️', message: `${overdueInvoices.length} factures sont en retard de paiement.`, link: ['/mon-espace/factures'] });
+      alerts.push({ type: 'urgent', message: `${overdueInvoices.length} factures sont en retard de paiement.`, link: ['/mon-espace/factures'] });
     }
 
     // Repair orders waiting for parts
     const waitingOrders = (this.dashboard.activeRepairOrders || []).filter((ro: any) => ro.status === 'WAITING_PARTS');
     for (const ro of waitingOrders) {
-      alerts.push({ type: 'info', icon: '🔧', message: `Votre véhicule (${ro.orderNumber}) est en attente de pièces. Vous serez notifié dès la reprise.`, link: ['/mon-espace/reparations', ro.id] });
+      alerts.push({ type: 'info', message: `Votre véhicule (${ro.orderNumber}) est en attente de pièces. Vous serez notifié dès la reprise.`, link: ['/mon-espace/reparations', ro.id] });
     }
 
     // Vehicle CT / service date alerts
@@ -94,18 +94,18 @@ export class PortalDashboardComponent implements OnInit {
         const motDate = new Date(v.nextMotDate);
         const diffDays = Math.ceil((motDate.getTime() - today.getTime()) / 86400000);
         if (diffDays < 0) {
-          alerts.push({ type: 'urgent', icon: '🚨', message: `Contrôle technique dépassé pour ${vehicleName} (échéance : ${this.formatDate(motDate)}).`, link: ['/mon-espace/vehicules'] });
+          alerts.push({ type: 'urgent', message: `Contrôle technique dépassé pour ${vehicleName} (échéance : ${this.formatDate(motDate)}).`, link: ['/mon-espace/vehicules'] });
         } else if (diffDays <= 60) {
-          alerts.push({ type: 'info', icon: '🔔', message: `Contrôle technique de ${vehicleName} dans ${diffDays} jour${diffDays > 1 ? 's' : ''} (${this.formatDate(motDate)}).`, link: ['/mon-espace/vehicules'] });
+          alerts.push({ type: 'info', message: `Contrôle technique de ${vehicleName} dans ${diffDays} jour${diffDays > 1 ? 's' : ''} (${this.formatDate(motDate)}).`, link: ['/mon-espace/vehicules'] });
         }
       }
       if (v.nextServiceDate) {
         const serviceDate = new Date(v.nextServiceDate);
         const diffDays = Math.ceil((serviceDate.getTime() - today.getTime()) / 86400000);
         if (diffDays < 0) {
-          alerts.push({ type: 'urgent', icon: '🛠️', message: `Révision dépassée pour ${vehicleName} (échéance : ${this.formatDate(serviceDate)}).`, link: ['/mon-espace/vehicules'] });
+          alerts.push({ type: 'urgent', message: `Révision dépassée pour ${vehicleName} (échéance : ${this.formatDate(serviceDate)}).`, link: ['/mon-espace/vehicules'] });
         } else if (diffDays <= 60) {
-          alerts.push({ type: 'info', icon: '🛠️', message: `Révision de ${vehicleName} dans ${diffDays} jour${diffDays > 1 ? 's' : ''} (${this.formatDate(serviceDate)}).`, link: ['/mon-espace/vehicules'] });
+          alerts.push({ type: 'info', message: `Révision de ${vehicleName} dans ${diffDays} jour${diffDays > 1 ? 's' : ''} (${this.formatDate(serviceDate)}).`, link: ['/mon-espace/vehicules'] });
         }
       }
     }

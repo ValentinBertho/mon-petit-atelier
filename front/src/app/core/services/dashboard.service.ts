@@ -31,6 +31,8 @@ export interface DayOverviewRepairOrder {
 export interface DayOverview {
   appointments: DayOverviewAppointment[];
   activeRepairOrders: DayOverviewRepairOrder[];
+  /** Travaux terminés, pas encore facturés : véhicules à rendre. */
+  readyRepairOrders?: DayOverviewRepairOrder[];
 }
 
 export interface CashClosingLine {

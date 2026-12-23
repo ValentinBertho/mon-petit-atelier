@@ -7,7 +7,7 @@ import { debounceTime, distinctUntilChanged, switchMap, takeUntil } from 'rxjs/o
 import { VehicleService } from '../../../core/services/vehicle.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Vehicle } from '../../../core/models/vehicle.model';
-import { CardComponent, SpinnerComponent } from '../../../shared/components';
+import { CardComponent, SpinnerComponent, PlateComponent, VehicleIconComponent } from '../../../shared/components';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { CarSideComponent } from '../../../shared/illustrations/car-side.component';
 import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
@@ -18,7 +18,7 @@ export type SortKey   = 'name' | 'brand' | 'mot_date';
 @Component({
   selector: 'app-vehicle-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, CardComponent, SpinnerComponent, CarSideComponent],
+  imports: [CommonModule, FormsModule, RouterLink, CardComponent, SpinnerComponent, CarSideComponent, PlateComponent, VehicleIconComponent],
   templateUrl: './vehicle-list.component.html',
   styleUrl: './vehicle-list.component.scss'
 })
@@ -215,10 +215,6 @@ export class VehicleListComponent implements OnInit, OnDestroy {
     return (v.vehicleType === 'CYCLE' ? v.serialNumber : v.registrationNumber) || '';
   }
 
-  getVehicleIcon(vehicleType?: string): string {
-    const icons: Record<string, string> = { AUTO: '🚗', MOTO: '🏍️', TRUCK: '🚚', VAN: '🚐', CYCLE: '🚲' };
-    return icons[vehicleType || 'AUTO'] || '🚗';
-  }
 
   async archiveVehicle(vehicle: Vehicle): Promise<void> {
     const label = `${this.identifierOf(vehicle)} (${vehicle.brand || ''} ${vehicle.model || ''})`.trim();

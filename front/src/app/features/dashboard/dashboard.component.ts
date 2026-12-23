@@ -159,6 +159,31 @@ export class DashboardComponent implements OnInit, OnDestroy {
     return [base, item.targetId];
   }
 
+  // ── Tableau de l'atelier ─────────────────────────────────────────────────
+  /** À l'accueil : clients attendus aujourd'hui, pas encore pris en charge. */
+  get atDeskAppointments(): DayOverviewAppointment[] {
+    return this.todayAppointments
+      .filter(a => ['PENDING', 'CONFIRMED'].includes(a.status))
+      .sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime());
+  }
+  get draftOrders(): DayOverviewRepairOrder[] {
+    return this.workshopOrders.filter(or => ['DRAFT', 'OPEN'].includes(or.status));
+  }
+  get atDeskCount(): number { return this.atDeskAppointments.length + this.draftOrders.length; }
+  /** Sur le pont : réparations commencées, y compris celles qui attendent une pièce. */
+  get onLiftOrders(): DayOverviewRepairOrder[] {
+    return this.workshopOrders.filter(or => ['IN_PROGRESS', 'WAITING_PARTS'].includes(or.status));
+  }
+  get onLiftCount(): number {
+    return (this.dayOverview?.activeRepairOrders ?? []).filter(or => or.status === 'IN_PROGRESS').length;
+  }
+  get readyOrders(): DayOverviewRepairOrder[] { return this.dayOverview?.readyRepairOrders ?? []; }
+  get myWorkshopOnly(): boolean { return this.myWorkshopOrders.length > 0; }
+  get boardIsEmpty(): boolean {
+    return this.atDeskCount === 0 && this.onLiftOrders.length === 0
+      && this.inProgressAppointments.length === 0 && this.readyOrders.length === 0;
+  }
+
   // ── KPI getters ──────────────────────────────────────────────────────────
 
   get activeORsCount(): number {
@@ -203,7 +228,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   // ── Helpers ──────────────────────────────────────────────────────────────
 
   getTodayFormatted(): string {
-    return new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const text = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    return text.charAt(0).toUpperCase() + text.slice(1);
   }
 
   getUserFirstName(): string { return this.currentUser?.firstName ?? ''; }

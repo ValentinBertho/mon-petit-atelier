@@ -18,8 +18,8 @@
 
   background: var(--paper-2);
   color: var(--ink);
-  border-radius: 18px;
-  box-shadow: 0 12px 40px rgba(20, 17, 14, 0.3);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-pop);
   overflow: hidden;
 
   animation: slide-up 0.28s ease-out;
@@ -77,7 +77,7 @@
 
   img {
     flex-shrink: 0;
-    border-radius: 12px;
+    border-radius: var(--radius-sm);
   }
 
   p {
@@ -94,7 +94,7 @@
   margin: 18px;
   padding: 13px 16px;
   border: none;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   background: var(--primary);
   color: var(--text-on-primary);
   font-size: 1rem;
@@ -126,7 +126,7 @@
   justify-content: center;
   width: 40px;
   height: 40px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
 
   svg {
     width: 26px;

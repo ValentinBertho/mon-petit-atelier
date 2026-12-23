@@ -84,9 +84,9 @@ export class InspectionReportComponent implements OnInit, DoCheck, OnDestroy {
   /** Vélo électrique ; `undefined` si le type n'est pas renseigné. */
   private isElectricBike: boolean | undefined;
   readonly statusOptions: { value: InspectionItemStatus; label: string }[] = [
-    { value: 'GREEN',  label: '✅ Bon état' },
-    { value: 'ORANGE', label: '⚠️ À surveiller' },
-    { value: 'RED',    label: '🔴 Attention' },
+    { value: 'GREEN',  label: 'Bon état' },
+    { value: 'ORANGE', label: 'À surveiller' },
+    { value: 'RED',    label: 'Attention requise' },
   ];
 
   get groupedItems(): { category: InspectionItemCategory; label: string; items: InspectionReportItem[] }[] {

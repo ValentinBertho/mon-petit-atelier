@@ -79,7 +79,7 @@
         } @else {
           <div class="id-field">
             <span class="id-label">Immat.</span>
-            <span class="id-value">{{ vehicle.registrationNumber || '—' }}</span>
+            <span class="id-value">@if (vehicle.registrationNumber) { <app-plate [value]="vehicle.registrationNumber" /> } @else { — }</span>
           </div>
           <div class="id-field">
             <span class="id-label">VIN</span>

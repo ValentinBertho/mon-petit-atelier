@@ -165,7 +165,7 @@ export class RepairOrderListComponent implements OnInit, OnDestroy {
 
     const statusMessages: Record<string, string> = {
       'IN_PROGRESS': 'OR démarré',
-      'COMPLETED': 'OR terminé 🎉',
+      'COMPLETED': 'OR terminé',
       'WAITING_PARTS': 'OR en attente de pièces',
       'CANCELLED': 'OR annulé',
       'INVOICED': 'OR facturé'

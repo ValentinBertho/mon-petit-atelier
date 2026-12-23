@@ -22,7 +22,7 @@
       </div>
       <div class="dash-page-head__actions">
         @if (moduleService.hasCommercial) {
-        <button class="btn btn-walkin" (click)="counterOpen = true">
+        <button class="btn btn-primary" (click)="counterOpen = true">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/>
           </svg>
@@ -30,7 +30,7 @@
         </button>
         }
         @if (moduleService.hasBooking) {
-        <a routerLink="/appointments/new" class="btn btn-primary">
+        <a routerLink="/appointments/new" class="btn btn-secondary">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           Nouveau RDV
         </a>
@@ -97,157 +97,129 @@
     </section>
     }
 
-    <!-- ── KPI strip ────────────────────────────────────────────────────── -->
+    <!-- ── Chiffres du jour ─────────────────────────────────────────────── -->
     <div class="dash-kpi-row">
       @if (moduleService.hasBooking) {
       <a routerLink="/jour" class="dash-kpi">
         <span class="dash-kpi__val tnum">{{ stats.todayAppointments }}</span>
-        <span class="dash-kpi__label">RDV aujourd'hui</span>
-        <svg class="dash-kpi__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span class="dash-kpi__label">rendez-vous aujourd'hui</span>
       </a>
       }
       @if (moduleService.hasCommercial) {
       <a routerLink="/repair-orders" class="dash-kpi">
-        <span class="dash-kpi__val tnum">{{ activeORsCount }}</span>
-        <span class="dash-kpi__label">OR en cours</span>
-        <svg class="dash-kpi__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        <span class="dash-kpi__val tnum">{{ dayOverview ? onLiftCount : '–' }}</span>
+        <span class="dash-kpi__label">sur le pont</span>
       </a>
       <a routerLink="/repair-orders" class="dash-kpi" [class.dash-kpi--warn]="waitingPartsCount > 0">
-        <span class="dash-kpi__val tnum">{{ waitingPartsCount }}</span>
-        <span class="dash-kpi__label">Pièces attendues</span>
-        <svg class="dash-kpi__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span class="dash-kpi__val tnum">{{ dayOverview ? waitingPartsCount : '–' }}</span>
+        <span class="dash-kpi__label">{{ waitingPartsCount > 1 ? 'pièces attendues' : 'pièce attendue' }}</span>
       </a>
       <a routerLink="/quotes" class="dash-kpi">
         <span class="dash-kpi__val tnum">{{ stats.pendingQuotes }}</span>
-        <span class="dash-kpi__label">Devis actifs</span>
-        <svg class="dash-kpi__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span class="dash-kpi__label">devis en attente</span>
       </a>
       }
     </div>
 
-    <!-- ── Main: atelier du jour + side ─────────────────────────────────── -->
+    <!-- ── Main: l'atelier aujourd'hui, en trois colonnes ───────────────── -->
     <div class="dash-main">
 
-      <!-- Atelier du jour -->
-      <div class="card dash-atelier">
+      <section class="card dash-board" aria-label="L'atelier aujourd'hui">
         <div class="dash-section-head">
           <div>
-            <h2 class="dash-section-head__title">Atelier du jour</h2>
-            @if (todayAppointments.length > 0 || (dayOverview?.activeRepairOrders?.length ?? 0) > 0) {
-              <span class="dash-section-head__sub">
-                {{ todayAppointments.length }} RDV · {{ dayOverview?.activeRepairOrders?.length ?? 0 }} OR
-              </span>
+            <h2 class="dash-section-head__title">L'atelier aujourd'hui</h2>
+            @if (!dayOverview) {
+              <span class="dash-section-head__sub">Chargement…</span>
+            } @else if (boardIsEmpty) {
+              <span class="dash-section-head__sub">Rien d'urgent ce matin.</span>
             }
           </div>
-          <a routerLink="/jour" class="dash-section-head__link">
-            Vue complète
-            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
-          </a>
+          @if (moduleService.hasBooking) {
+          <a routerLink="/jour" class="dash-section-head__link">Vue de la journée</a>
+          }
         </div>
 
-        <!-- Prochain RDV highlight -->
-        @if (nextAppointment) {
-          <a [routerLink]="['/appointments', nextAppointment.id]" class="dash-next-rdv">
-            <div class="dash-next-rdv__time tnum">{{ formatTime(nextAppointment.startTime) }}</div>
-            <div class="dash-next-rdv__body">
-              <span class="dash-next-rdv__service">{{ nextAppointment.serviceName || 'Prestation' }}</span>
-              <span class="dash-next-rdv__meta">{{ nextAppointment.clientFullName }} · {{ nextAppointment.vehicleInfo || '—' }}</span>
-            </div>
-            <span class="badge badge-confirmed">Prochain</span>
-          </a>
-        }
-
-        <!-- RDV du jour list -->
-        @if (todayAppointments.length > 0) {
-          <div class="apt-list">
-            @for (apt of todayAppointments.slice(0, 5); track apt.id) {
-              <a [routerLink]="['/appointments', apt.id]" class="apt-row">
-                <div class="apt-rail">
-                  <span class="apt-rail__time tnum">{{ formatTime(apt.startTime) }}</span>
-                  <span class="apt-rail__dur">{{ getDuration(apt.startTime, apt.endTime) }}</span>
-                  <div class="apt-rail__bar" [style.background]="getApptColor(apt.id)"></div>
-                </div>
-                <div class="apt-body">
-                  <div class="apt-body__head">
-                    <span class="apt-body__service">{{ apt.serviceName || 'Prestation' }}</span>
-                    <app-badge [status]="apt.status">{{ getStatusLabel(apt.status) }}</app-badge>
-                  </div>
-                  <div class="apt-body__sub">{{ apt.clientFullName }} · {{ apt.vehicleInfo || '—' }}</div>
-                </div>
-                <svg class="apt-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        <div class="board">
+          <!-- À l'accueil : clients attendus, réparations pas encore commencées -->
+          <div class="board-col">
+            <h3 class="board-col__title">À l'accueil <span class="board-col__count tnum">{{ dayOverview ? atDeskCount : '' }}</span></h3>
+            @for (apt of atDeskAppointments; track apt.id) {
+              <a [routerLink]="['/appointments', apt.id]" class="board-item" [class.board-item--next]="apt.id === nextAppointment?.id">
+                <span class="board-item__top">
+                  <span class="board-item__time tnum">{{ formatTime(apt.startTime) }}</span>
+                  @if (apt.status === 'PENDING') { <span class="tag tag--neutral">à confirmer</span> }
+                  @if (apt.id === nextAppointment?.id) { <span class="tag tag--next">prochain</span> }
+                </span>
+                <span class="board-item__vehicle">{{ apt.vehicleInfo || apt.serviceName || 'Rendez-vous' }}</span>
+                <span class="board-item__meta">{{ apt.clientFullName }}@if (apt.serviceName && apt.vehicleInfo) { · {{ apt.serviceName }} }</span>
               </a>
             }
-          </div>
-        } @else {
-          <div class="dash-empty">
-            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            <p>Aucun rendez-vous aujourd'hui</p>
-            <a routerLink="/appointments/new" class="btn btn-primary btn-sm">Planifier un RDV</a>
-          </div>
-        }
-
-        <!-- OR actifs section divider -->
-        @if (workshopOrders.length > 0) {
-          <div class="dash-section-divider">
-            <span>{{ workshopTitle }}</span>
-          </div>
-          <div class="workshop-list">
-            @for (or of workshopOrders.slice(0, 4); track or.id) {
-              <a [routerLink]="['/repair-orders', or.id]" class="workshop-card" [class.workshop-card--wait]="isWaiting(or.status)">
-                <div class="workshop-card__head">
-                  <div class="workshop-card__info">
-                    <span class="workshop-card__vehicle">{{ or.vehicleInfo || or.description || 'Véhicule' }}</span>
-                    <span class="workshop-card__client">{{ or.clientFullName }}</span>
-                  </div>
-                  <div class="workshop-card__right">
-                    @if (isWaiting(or.status)) {
-                      <span class="badge badge-warning">Pièces att.</span>
-                    }
-                    <div class="avatar avatar-sm">{{ getInitials(or.mechanicFullName || '') }}</div>
-                  </div>
-                </div>
-                <div class="workshop-card__progress-row">
-                  <span class="workshop-card__step">{{ getRepairStep(or.status) }}</span>
-                  <span class="mono workshop-card__pct">{{ getRepairProgress(or.status) }}%</span>
-                </div>
-                <div class="workshop-track">
-                  <div class="workshop-track__fill"
-                       [class.workshop-track__fill--wait]="isWaiting(or.status)"
-                       [style.width.%]="getRepairProgress(or.status)">
-                  </div>
-                </div>
+            @for (or of draftOrders; track or.id) {
+              <a [routerLink]="['/repair-orders', or.id]" class="board-item">
+                <span class="board-item__top"><span class="tag tag--neutral">à commencer</span></span>
+                <span class="board-item__vehicle">{{ or.vehicleInfo || or.description || 'Véhicule' }}</span>
+                <span class="board-item__meta">{{ or.clientFullName }}</span>
               </a>
             }
+            @if (dayOverview && atDeskCount === 0) {
+              <p class="board-col__empty">Personne n'est attendu.</p>
+              @if (moduleService.hasBooking) {
+                <a routerLink="/appointments/new" class="board-col__add">Planifier un rendez-vous</a>
+              }
+            }
           </div>
-        }
-      </div>
+
+          <!-- Sur le pont : réparations en cours -->
+          <div class="board-col">
+            <h3 class="board-col__title">{{ myWorkshopOnly ? 'Mes véhicules sur le pont' : 'Sur le pont' }} <span class="board-col__count tnum">{{ dayOverview ? onLiftOrders.length : '' }}</span></h3>
+            @for (or of onLiftOrders; track or.id) {
+              <a [routerLink]="['/repair-orders', or.id]" class="board-item" [class.board-item--wait]="isWaiting(or.status)">
+                <span class="board-item__top">
+                  @if (isWaiting(or.status)) { <span class="tag tag--wait">pièce attendue</span> }
+                  @else { <span class="tag tag--lift">en cours</span> }
+                  @if (or.mechanicFullName) { <span class="board-item__mechanic">{{ getInitials(or.mechanicFullName) }}</span> }
+                </span>
+                <span class="board-item__vehicle">{{ or.vehicleInfo || or.description || 'Véhicule' }}</span>
+                <span class="board-item__meta">{{ or.clientFullName }}</span>
+              </a>
+            }
+            @for (apt of inProgressAppointments; track apt.id) {
+              <a [routerLink]="['/appointments', apt.id]" class="board-item">
+                <span class="board-item__top"><span class="tag tag--lift">en cours</span></span>
+                <span class="board-item__vehicle">{{ apt.vehicleInfo || apt.serviceName || 'Rendez-vous' }}</span>
+                <span class="board-item__meta">{{ apt.clientFullName }}</span>
+              </a>
+            }
+            @if (dayOverview && onLiftOrders.length === 0 && inProgressAppointments.length === 0) {
+              <p class="board-col__empty">Aucun véhicule en réparation.</p>
+            }
+          </div>
+
+          <!-- Prêt à rendre : travaux terminés, pas encore facturés -->
+          <div class="board-col">
+            <h3 class="board-col__title">Prêt à rendre <span class="board-col__count tnum">{{ dayOverview ? readyOrders.length : '' }}</span></h3>
+            @for (or of readyOrders; track or.id) {
+              <a [routerLink]="['/repair-orders', or.id]" class="board-item board-item--ready">
+                <span class="board-item__top"><span class="tag tag--done">terminé</span></span>
+                <span class="board-item__vehicle">{{ or.vehicleInfo || or.description || 'Véhicule' }}</span>
+                <span class="board-item__meta">{{ or.clientFullName }}</span>
+              </a>
+            }
+            @if (dayOverview && readyOrders.length === 0) {
+              <p class="board-col__empty">Aucun véhicule à rendre.</p>
+            }
+          </div>
+        </div>
+      </section>
 
       <!-- Side column -->
       <div class="dash-side">
-
-        <!-- OR bloqués en attente de pièces -->
-        @if (waitingPartsORs.length > 0) {
-          <div class="card dash-alert-card">
-            <div class="dash-alert-card__head">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              <span>Pièces attendues</span>
-            </div>
-            <div class="dash-alert-list">
-              @for (or of waitingPartsORs; track or.id) {
-                <a [routerLink]="['/repair-orders', or.id]" class="dash-alert-item">
-                  <span class="dash-alert-item__vehicle">{{ or.vehicleInfo || 'Véhicule' }}</span>
-                  <span class="dash-alert-item__client">{{ or.clientFullName }}</span>
-                </a>
-              }
-            </div>
-          </div>
-        }
 
         <!-- Factures impayées (propriétaire uniquement) -->
         @if (currentUser?.role === 'GARAGE_OWNER') {
         <div class="card dash-stat-tile">
           <div class="dash-stat-tile__head">
-            <span class="label-eyebrow">Factures impayées</span>
+            <span class="label-eyebrow">Factures en retard de paiement</span>
           </div>
           <div class="display-md tnum dash-stat-tile__val">{{ formatCurrency(stats.overdueAmount) }}</div>
           <a routerLink="/invoices" class="btn btn-secondary btn-sm dash-stat-tile__link">

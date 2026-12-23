@@ -309,31 +309,31 @@
       </div>
       <div class="test-buttons-grid">
         <button class="btn btn-ghost btn-sm" (click)="sendTestEmail('APPOINTMENT_CONFIRMATION')" [disabled]="sendingTest !== null">
-          {{ sendingTest === 'APPOINTMENT_CONFIRMATION' ? '⏳' : '✉️' }} Confirmation RDV
+          {{ sendingTest === 'APPOINTMENT_CONFIRMATION' ? 'Envoi… ' : '' }}Confirmation RDV
         </button>
         <button class="btn btn-ghost btn-sm" (click)="sendTestEmail('APPOINTMENT_REMINDER')" [disabled]="sendingTest !== null">
-          {{ sendingTest === 'APPOINTMENT_REMINDER' ? '⏳' : '✉️' }} Rappel RDV
+          {{ sendingTest === 'APPOINTMENT_REMINDER' ? 'Envoi… ' : '' }}Rappel RDV
         </button>
         <button class="btn btn-ghost btn-sm" (click)="sendTestEmail('APPOINTMENT_CANCELLED')" [disabled]="sendingTest !== null">
-          {{ sendingTest === 'APPOINTMENT_CANCELLED' ? '⏳' : '✉️' }} Annulation RDV
+          {{ sendingTest === 'APPOINTMENT_CANCELLED' ? 'Envoi… ' : '' }}Annulation RDV
         </button>
         <button class="btn btn-ghost btn-sm" (click)="sendTestEmail('QUOTE_SENT')" [disabled]="sendingTest !== null">
-          {{ sendingTest === 'QUOTE_SENT' ? '⏳' : '✉️' }} Envoi devis
+          {{ sendingTest === 'QUOTE_SENT' ? 'Envoi… ' : '' }}Envoi devis
         </button>
         <button class="btn btn-ghost btn-sm" (click)="sendTestEmail('QUOTE_ACCEPTED')" [disabled]="sendingTest !== null">
-          {{ sendingTest === 'QUOTE_ACCEPTED' ? '⏳' : '✉️' }} Devis accepté
+          {{ sendingTest === 'QUOTE_ACCEPTED' ? 'Envoi… ' : '' }}Devis accepté
         </button>
         <button class="btn btn-ghost btn-sm" (click)="sendTestEmail('INVOICE_SENT')" [disabled]="sendingTest !== null">
-          {{ sendingTest === 'INVOICE_SENT' ? '⏳' : '✉️' }} Envoi facture
+          {{ sendingTest === 'INVOICE_SENT' ? 'Envoi… ' : '' }}Envoi facture
         </button>
         <button class="btn btn-ghost btn-sm" (click)="sendTestEmail('INVOICE_PAID')" [disabled]="sendingTest !== null">
-          {{ sendingTest === 'INVOICE_PAID' ? '⏳' : '✉️' }} Facture payée
+          {{ sendingTest === 'INVOICE_PAID' ? 'Envoi… ' : '' }}Facture payée
         </button>
         <button class="btn btn-ghost btn-sm" (click)="sendTestEmail('VEHICLE_READY')" [disabled]="sendingTest !== null">
-          {{ sendingTest === 'VEHICLE_READY' ? '⏳' : '✉️' }} Véhicule prêt
+          {{ sendingTest === 'VEHICLE_READY' ? 'Envoi… ' : '' }}Véhicule prêt
         </button>
         <button class="btn btn-ghost btn-sm" (click)="sendTestEmail('MAINTENANCE_REMINDER')" [disabled]="sendingTest !== null">
-          {{ sendingTest === 'MAINTENANCE_REMINDER' ? '⏳' : '✉️' }} Rappel entretien
+          {{ sendingTest === 'MAINTENANCE_REMINDER' ? 'Envoi… ' : '' }}Rappel entretien
         </button>
       </div>
     </div>

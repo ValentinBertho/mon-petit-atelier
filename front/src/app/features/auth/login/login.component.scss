@@ -36,13 +36,13 @@
 .login-brand-logo {
   width: 44px;
   height: 44px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   object-fit: contain;
   flex-shrink: 0;
 }
 
 .login-brand-name {
-  font-family: var(--font-display, 'Poppins', sans-serif);
+  font-family: var(--font-display);
   font-size: 14px;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -53,8 +53,7 @@
 .login-brand-sub {
   font-size: 10.5px;
   color: var(--ink-3);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  letter-spacing: 0;
   font-weight: 500;
   line-height: 1.4;
 }
@@ -111,7 +110,7 @@
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border: 1.5px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   padding: 10px 16px;
   transition: border-color 150ms ease;
   cursor: text;
@@ -175,7 +174,7 @@
 
 .login-field--password {
   font-family: var(--font-mono, monospace);
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
 }
 
 // ── CTA button ─────────────────────────────────────────────────────────────
@@ -192,7 +191,7 @@
 .login-error {
   background: rgba(178, 56, 42, 0.08);
   border: 1px solid rgba(178, 56, 42, 0.20);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   padding: 10px 14px;
   font-size: 13px;
   color: var(--danger, #B2382A);
@@ -278,7 +277,7 @@
   height: 200px;
   padding: 8px;
   background: #fff;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--line);
 }
 
@@ -288,7 +287,7 @@
   border-radius: 8px;
   background: var(--canvas);
   font-size: 13px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
   word-break: break-all;
   user-select: all;
 }

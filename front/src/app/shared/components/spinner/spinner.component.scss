@@ -1,1 +1,48 @@
 // Spinner styles are defined in the global styles.scss file
+
+.page-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 8px 0;
+  max-width: 1240px;
+}
+
+.page-skeleton__title {
+  width: 220px;
+  height: 28px;
+  margin-bottom: 24px;
+  border-radius: var(--radius-sm);
+}
+
+.page-skeleton__row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.page-skeleton__cell {
+  height: 14px;
+  border-radius: var(--radius-xs);
+  &--lg { flex: 1; max-width: 320px; }
+  &--md { width: 140px; }
+  &--sm { width: 64px; margin-left: auto; }
+}
+
+.page-skeleton__title,
+.page-skeleton__cell {
+  background: linear-gradient(90deg, var(--paper-sunk) 25%, var(--line) 50%, var(--paper-sunk) 75%);
+  background-size: 200% 100%;
+  animation: page-skeleton-shimmer 1.4s infinite;
+}
+
+@keyframes page-skeleton-shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-skeleton__title, .page-skeleton__cell { animation: none; }
+}

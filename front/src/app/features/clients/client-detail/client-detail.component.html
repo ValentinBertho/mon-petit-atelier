@@ -133,9 +133,6 @@
       <!-- Coordonnées -->
       <div class="card cli-info-card">
         <div class="cli-info-head">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
-          </svg>
           <span>Adresse et notes</span>
         </div>
         <div class="cli-info-rows">
@@ -227,7 +224,7 @@
                   @for (v of vehicles; track v.id) {
                     <a [routerLink]="['/vehicles', v.id]" class="cli-vehicle-card">
                       <div class="cli-vehicle-card__left">
-                        <span class="cli-vehicle-plate mono">{{ vehicleIdentifier(v) }}</span>
+                        <span class="cli-vehicle-plate"><app-plate [value]="v.vehicleType === 'CYCLE' ? null : v.registrationNumber" [serial]="v.vehicleType === 'CYCLE' ? v.serialNumber : null" size="sm" /></span>
                         <span class="cli-vehicle-name">{{ v.brand }} {{ v.model }}{{ v.year ? ' · ' + v.year : '' }}</span>
                         <span class="cli-vehicle-meta">
                           {{ v.fuelType || '—' }}

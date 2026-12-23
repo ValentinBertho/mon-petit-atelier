@@ -1,3 +1,4 @@
+import { PlateComponent } from '../../../shared/components/plate/plate.component';
 import { Component, OnInit, inject, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -11,7 +12,7 @@ import { BIKE_TYPES, bikeTypeLabel } from '../../../core/models/bike-types';
 @Component({
   selector: 'app-portal-vehicles',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [PlateComponent, CommonModule, FormsModule, RouterLink],
   templateUrl: './portal-vehicles.component.html',
   styleUrl: './portal-vehicles.component.scss'
 })

@@ -1,3 +1,4 @@
+import { PlateComponent } from '../../../shared/components/plate/plate.component';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -32,7 +33,7 @@ interface TimelineEvent {
 @Component({
   selector: 'app-vehicle-detail',
   standalone: true,
-  imports: [
+  imports: [PlateComponent, 
     CommonModule, RouterLink,
     InternalNotesComponent, BreadcrumbComponent,
     SpinnerComponent, CarSideComponent, KmGaugeComponent, VehicleHealthComponent,

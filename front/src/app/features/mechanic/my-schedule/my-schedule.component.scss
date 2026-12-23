@@ -59,8 +59,7 @@
 
   .day-name {
     font-size: var(--text-xs);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0;
     color: var(--text-muted);
     font-weight: 500;
   }
@@ -80,7 +79,7 @@
     &.today-number {
       background: var(--primary);
       color: var(--text-inverse);
-      box-shadow: 0 2px 8px rgba(232, 83, 26, 0.4);
+      box-shadow: none;
     }
   }
 

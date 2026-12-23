@@ -42,7 +42,6 @@
           [class.cp-alert-urgent]="alert.type === 'urgent'"
           [class.cp-alert-info]="alert.type === 'info'"
           [routerLink]="alert.link || null">
-          <span class="cp-alert-icon">{{ alert.icon }}</span>
           <span class="cp-alert-message">{{ alert.message }}</span>
           @if (alert.link) {
             <span class="cp-alert-link">Voir →</span>

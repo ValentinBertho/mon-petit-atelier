@@ -1,7 +1,7 @@
 <!-- Header -->
 <div class="page-header">
   <div>
-    <h1>🏭 Gestion des Garages</h1>
+    <h1>Ateliers</h1>
     <p class="subtitle">Administrez les garages de la plateforme</p>
   </div>
   <div class="actions">
@@ -169,7 +169,7 @@
   } @else {
     <app-card>
       <div class="empty-state">
-        <div class="empty-icon"><span>🏭</span></div>
+        
         <h3>Aucun garage</h3>
         @if (searchQuery) {
           <p>Aucun garage ne correspond à "{{ searchQuery }}".</p>
@@ -301,7 +301,7 @@
             <div class="module-card" [class.module-enabled]="mod.enabled">
               <div class="module-info">
                 <div class="module-header">
-                  <span class="module-icon">{{ mod.module === 'BOOKING' ? '📅' : '📄' }}</span>
+                  
                   <div>
                     <h3 class="module-name">{{ getModuleLabel(mod.module) }}</h3>
                     <p class="module-desc">{{ getModuleDescription(mod.module) }}</p>
@@ -343,7 +343,7 @@
       </div>
 
       <div class="delete-warning">
-        <strong>⚠️ Action irréversible.</strong>
+        <strong>Action irréversible.</strong>
         Vous êtes sur le point de supprimer le garage <strong>« {{ deleteTarget.name }} »</strong>
         et <strong>toutes</strong> ses données associées (clients, véhicules, rendez-vous,
         devis, ordres de réparation et factures incluses). Cette opération ne peut pas être annulée.

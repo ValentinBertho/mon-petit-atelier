@@ -10,6 +10,8 @@ import java.util.List;
 public class DayOverviewResponse {
     private List<AppointmentResponse> appointments;
     private List<RepairOrderSummary> activeRepairOrders;
+    /** Travaux terminés, pas encore facturés : véhicules à rendre. */
+    private List<RepairOrderSummary> readyRepairOrders;
 
     @Data
     @Builder

@@ -208,7 +208,7 @@ export class AdminGaragesComponent implements OnInit {
     if (this.editingGarage) {
       this.adminService.updateGarage(this.editingGarage.id, this.garageForm).subscribe({
         next: () => {
-          this.toastService.success('Garage mis à jour 🎉');
+          this.toastService.success('Garage mis à jour');
           this.loadGarages();
           this.closeForm();
         },
@@ -219,7 +219,7 @@ export class AdminGaragesComponent implements OnInit {
     } else {
       this.adminService.createGarage(this.garageForm).subscribe({
         next: () => {
-          this.toastService.success('Garage créé 🎉');
+          this.toastService.success('Garage créé');
           this.loadGarages();
           this.closeForm();
         },

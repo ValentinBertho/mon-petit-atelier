@@ -119,8 +119,7 @@
 .id-label {
   font-size: 10.5px;
   color: var(--night-text-2);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
   font-weight: 600;
 }
 
@@ -150,7 +149,7 @@
   padding: 14px 16px;
   background: var(--orange-wash);
   border: 1px solid var(--orange-tint);
-  border-radius: var(--r-lg);
+  border-radius: var(--radius-lg);
   cursor: pointer;
   text-decoration: none;
 
@@ -163,7 +162,7 @@
 .service-alert-icon {
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   background: var(--orange);
   color: #fff;
   display: flex;
@@ -202,7 +201,7 @@
   padding: 14px 16px;
   background: var(--paper-2);
   border: 1px solid var(--line);
-  border-radius: var(--r-lg);
+  border-radius: var(--radius-lg);
   text-decoration: none;
   transition: background 0.15s;
 
@@ -224,8 +223,7 @@
 .owner-eyebrow {
   font-size: 10.5px;
   color: var(--ink-3);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
   font-weight: 600;
 }
 
@@ -321,10 +319,10 @@
   min-width: 0;
   padding: 12px 14px;
   position: relative;
-  border-radius: var(--r-lg);
+  border-radius: var(--radius-lg);
 
   &.is-link { cursor: pointer; }
-  &.is-link:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  &.is-link:hover { box-shadow: none; }
 }
 
 .logbook-card-link {
@@ -382,7 +380,7 @@
   display: inline-flex;
   align-items: center;
   padding: 1px 7px;
-  border-radius: 20px;
+  border-radius: var(--radius-lg);
   font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -500,7 +498,7 @@
   padding: 12px 14px;
   background: var(--paper-2);
   border: 1px solid var(--line);
-  border-radius: var(--r-lg);
+  border-radius: var(--radius-lg);
   text-decoration: none;
   color: inherit;
   transition: background 0.15s;
@@ -513,7 +511,7 @@
   border-radius: 999px;
   font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0;
   flex-shrink: 0;
 }
 
@@ -547,7 +545,7 @@
   padding: 24px 16px;
   background: var(--paper-2);
   border: 1px dashed var(--line);
-  border-radius: var(--r-lg);
+  border-radius: var(--radius-lg);
   text-align: center;
   color: var(--ink-3);
 

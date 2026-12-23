@@ -91,16 +91,15 @@
   .cp-date-day {
     font-size: var(--text-base);
     font-weight: 700;
-    color: var(--primary);
+    color: var(--ink);
     font-family: var(--font-mono);
     line-height: 1;
   }
 
   .cp-date-month {
     font-size: 0.625rem;
-    color: var(--primary);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    color: var(--ink);
+    letter-spacing: 0;
     font-weight: 600;
     line-height: 1;
     margin-top: 1px;

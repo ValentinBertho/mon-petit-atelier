@@ -18,7 +18,7 @@
 .gr-block {
   background: var(--paper-2);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   padding: 16px 18px;
   margin-bottom: 16px;
   min-width: 0;
@@ -78,7 +78,7 @@
     color: var(--ink-3);
     cursor: pointer;
 
-    &.active { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+    &.active { background: var(--paper); color: var(--ink); box-shadow: none; }
   }
 }
 
@@ -89,7 +89,7 @@
 
   th, td { text-align: right; padding: 7px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
   th:first-child { text-align: left; white-space: normal; }
-  thead th { font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink-3); font-weight: 600; }
+  thead th { font-size: 0.6875rem;  letter-spacing: 0.03em; color: var(--ink-3); font-weight: 600; }
   tbody th { font-weight: 600; font-size: 0.875rem; text-transform: none; letter-spacing: normal; background: transparent; color: var(--ink); }
   tbody tr:last-child th, tbody tr:last-child td { border-bottom: none; }
 }
@@ -120,7 +120,7 @@
   li {
     background: var(--paper);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
     padding: 10px;
     display: flex;
     flex-direction: column;
