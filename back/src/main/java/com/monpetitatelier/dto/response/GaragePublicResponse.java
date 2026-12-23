@@ -31,6 +31,8 @@ public class GaragePublicResponse {
 
     private String logoUrl;
     private String coverPhotoUrl;
+    /** Absente : façade proposée par le site. */
+    private FacadeResponse facade;
 
     private List<GarageServiceResponse> services;
 

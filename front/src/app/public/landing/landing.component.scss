@@ -49,6 +49,9 @@
   font-weight: 600;
   letter-spacing: -0.02em;
   white-space: nowrap;
+
+  // Deux boutons à côté : le nom entier ne tient pas, le logo suffit.
+  @media (max-width: 479px) { display: none; }
 }
 
 .topbar__nav {
@@ -360,6 +363,18 @@
     margin-right: auto;
     line-height: 1.55;
   }
+}
+
+// ── Votre garage ───────────────────────────────────────────────────────────────
+
+.your-garage {
+  padding: 72px 0 0;
+  scroll-margin-top: 56px;
+
+  .section-header { margin-bottom: 32px; }
+
+  // La place de la façade avant qu'elle ne se charge : la page ne saute pas.
+  &__space { height: 640px; @media (min-width: 900px) { height: 588px; } }
 }
 
 // ── Features ───────────────────────────────────────────────────────────────────

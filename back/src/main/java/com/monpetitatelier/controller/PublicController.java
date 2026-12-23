@@ -237,6 +237,7 @@ public class PublicController {
                 .description(garage.getDescription())
                 .logoUrl(garage.getLogoUrl())
                 .coverPhotoUrl(garage.getCoverPhotoUrl())
+                .facade(FacadeResponse.of(garage.getFacade()))
                 .services(services)
                 .availabilities(availabilities)
                 .certifications(garage.getCertifications())

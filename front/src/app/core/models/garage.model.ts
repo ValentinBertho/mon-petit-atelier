@@ -1,3 +1,4 @@
+import { Facade } from '../facade/facade.mjs';
 import { Availability } from './appointment.model';
 
 export interface Garage {
@@ -15,6 +16,8 @@ export interface Garage {
   logoUrl: string;
   /** Photo de l'atelier en tête de la page publique. */
   coverPhotoUrl?: string | null;
+  /** Absente tant que le gérant n'a rien réglé : façade dessinée d'office. */
+  facade?: Facade | null;
   active: boolean;
   garageType: string;
   subscriptionPlan: string;
@@ -56,6 +59,8 @@ export interface GaragePublic {
   logoUrl: string;
   /** Photo de l'atelier en tête de la page publique. */
   coverPhotoUrl?: string | null;
+  /** Absente tant que le gérant n'a rien réglé : façade dessinée d'office. */
+  facade?: Facade | null;
   services: GarageServiceModel[];
   availabilities: Availability[];
   certifications?: string;
@@ -65,6 +70,15 @@ export interface GaragePublic {
   garageType?: string;
   /** Fermetures des soixante prochains jours, jours fériés compris. */
   upcomingClosures?: PublicClosure[];
+}
+
+/** Ce que règle l'écran « Ma page ». Un champ vide efface. */
+export interface PublicPageRequest {
+  facade: Facade | null;
+  coverPhotoUrl: string | null;
+  logoUrl: string | null;
+  description: string | null;
+  certifications: string | null;
 }
 
 export interface PublicClosure {

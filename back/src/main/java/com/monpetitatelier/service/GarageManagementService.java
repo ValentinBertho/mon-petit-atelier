@@ -1,5 +1,8 @@
 package com.monpetitatelier.service;
 
+import com.monpetitatelier.dto.request.FacadeRequest;
+import com.monpetitatelier.dto.request.PublicPageRequest;
+import com.monpetitatelier.entity.Facade;
 import com.monpetitatelier.entity.Garage;
 import com.monpetitatelier.entity.GarageService;
 import com.monpetitatelier.entity.enums.GarageType;
@@ -181,6 +184,31 @@ public class GarageManagementService {
                 "GARAGE", garageId.toString(),
                 listed ? "Atelier visible dans l'annuaire" : "Atelier retiré de l'annuaire");
         return saved;
+    }
+
+    /** Écran « Ma page » : la façade ou la photo, le logo, la présentation et les certifications. */
+    @Transactional
+    public Garage updatePublicPage(UUID garageId, PublicPageRequest request) {
+        Garage garage = getGarageById(garageId);
+        FacadeRequest facade = request.getFacade();
+        garage.setFacade(facade == null ? null : Facade.builder()
+                .building(facade.getBuilding())
+                .sign(facade.getSign())
+                .bays(facade.getBays())
+                .accent(facade.getAccent())
+                .wall(facade.getWall())
+                .door(facade.getDoor())
+                .signText(blankToNull(facade.getSignText()))
+                .build());
+        garage.setCoverPhotoUrl(blankToNull(request.getCoverPhotoUrl()));
+        garage.setLogoUrl(blankToNull(request.getLogoUrl()));
+        garage.setDescription(blankToNull(request.getDescription()));
+        garage.setCertifications(blankToNull(request.getCertifications()));
+        return garageRepository.save(garage);
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.strip();
     }
 
     /**

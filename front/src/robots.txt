@@ -15,8 +15,10 @@ Disallow: /repair-orders
 Disallow: /quotes
 Disallow: /invoices
 Disallow: /settings
+Disallow: /ma-page
 Disallow: /admin
 Disallow: /mon-espace
+Allow: /api/garage-image
 Disallow: /api/
 
 # Sitemap

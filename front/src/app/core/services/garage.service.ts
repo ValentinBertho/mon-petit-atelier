@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Garage, GaragePublic, GarageServiceModel, WorkshopCatalogItem, WorkshopCatalogItemRequest } from '../models/garage.model';
+import { Garage, GaragePublic, GarageServiceModel, PublicPageRequest, WorkshopCatalogItem, WorkshopCatalogItemRequest } from '../models/garage.model';
 import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
@@ -16,6 +16,10 @@ export class GarageService {
 
   updateGarage(id: string, garage: any): Observable<Garage> {
     return this.http.put<Garage>(`${this.apiUrl}/garages/${id}`, garage);
+  }
+
+  updatePublicPage(id: string, page: PublicPageRequest): Observable<Garage> {
+    return this.http.put<Garage>(`${this.apiUrl}/garages/${id}/public-page`, page);
   }
 
   getPublicGarage(slug: string): Observable<GaragePublic> {

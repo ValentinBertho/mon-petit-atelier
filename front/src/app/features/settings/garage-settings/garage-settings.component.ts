@@ -2,15 +2,11 @@ import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { QRCodeComponent } from 'angularx-qrcode';
 import { ActivatedRoute } from '@angular/router';
 import { GarageService } from '../../../core/services/garage.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ModuleService } from '../../../core/services/module.service';
 import { ToastService } from '../../../shared/components/toast/toast.service';
-import { VideoHelpComponent } from '../../../shared/components/video-help/video-help.component';
-import { FileUploadService } from '../../../core/services/file-upload.service';
-import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 import { Garage } from '../../../core/models/garage.model';
 import { PriceListComponent } from '../price-list/price-list.component';
 import { MechanicSettingsComponent } from '../mechanic-settings/mechanic-settings.component';
@@ -29,7 +25,7 @@ import { takeUntil } from 'rxjs/operators';
 @Component({
   selector: 'app-garage-settings',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, QRCodeComponent, VideoHelpComponent,
+  imports: [CommonModule, ReactiveFormsModule, RouterLink,
     MechanicSettingsComponent, AvailabilitySettingsComponent, ClosureDaysComponent,
     AutomationSettingsComponent, InspectionTemplateSettingsComponent, OrTemplateSettingsComponent,
     NotificationsLogComponent, MessageTemplatesSettingsComponent, ActivityLogComponent, PriceListComponent, CashJournalComponent],
@@ -42,11 +38,8 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
   private garageService = inject(GarageService);
   private authService = inject(AuthService);
 
-  get isBikeWorkshop(): boolean { return this.authService.isBikeWorkshop(); }
   moduleService = inject(ModuleService);
   private toastService = inject(ToastService);
-  private fileUploadService = inject(FileUploadService);
-  private confirmService = inject(ConfirmDialogService);
 
   private readonly destroy$ = new Subject<void>();
 
@@ -60,9 +53,6 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
 
   error = '';
   success = '';
-
-  uploadingLogo = false;
-  uploadingCover = false;
 
   activeTab: 'info' | 'prices' | 'mechanics' | 'msg-templates' | 'availabilities' | 'closures' | 'automations' | 'inspection-template' | 'or-templates' | 'notifications-log' | 'rgpd' | 'activity' | 'cash' = 'info';
   downloadingRgpd = false;
@@ -85,7 +75,6 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
       city: [''],
       phone: [''],
       email: ['', Validators.email],
-      description: [''],
       defaultTvaRate: [20, [Validators.required, Validators.min(0)]],
       allowedTvaRatesInput: ['20,10,5.5,0', Validators.required],
       // TVA UE : code pays (2 lettres) + 2 à 13 caractères.
@@ -101,7 +90,6 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
       iban: ['', Validators.pattern(/^[A-Za-z0-9 ]{14,40}$|^$/)],
       // BIC/SWIFT : 8 ou 11 caractères alphanumériques.
       bic: ['', Validators.pattern(/^[A-Za-z0-9]{8}([A-Za-z0-9]{3})?$|^$/)],
-      certifications: [''],
       legalForm: [''],
       directoryListed: [false]
     });
@@ -208,7 +196,6 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
     this.garageService
       .updateGarage(garageId, {
         ...raw,
-        logoUrl: this.garage?.logoUrl,
         allowedTvaRates: this.allowedTvaRates
       })
       .pipe(takeUntil(this.destroy$))
@@ -227,60 +214,6 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
           this.toastService.error(err.error?.message || 'Erreur lors de la mise à jour.');
         }
       });
-  }
-
-  uploadLogo(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    if (!file) return;
-    this.uploadingLogo = true;
-    this.fileUploadService.upload(file).pipe(takeUntil(this.destroy$)).subscribe({
-      next: (url) => {
-        this.uploadingLogo = false;
-        const garageId = this.authService.getGarageId();
-        if (!garageId || !this.garage) return;
-        this.garageService.updateGarage(garageId, { ...this.form.value, logoUrl: url, allowedTvaRates: this.allowedTvaRates }).pipe(takeUntil(this.destroy$)).subscribe({
-          next: (g) => { this.garage = g; this.toastService.success('Logo mis à jour.'); },
-          error: () => this.toastService.error('Erreur lors de la sauvegarde du logo.')
-        });
-      },
-      error: () => { this.uploadingLogo = false; this.toastService.error('Erreur lors de l\'upload du logo.'); }
-    });
-  }
-
-  uploadCoverPhoto(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    if (!file) return;
-    this.uploadingCover = true;
-    this.fileUploadService.uploadPhoto(file).pipe(takeUntil(this.destroy$)).subscribe({
-      next: (url) => this.saveCoverPhoto(url, 'Photo de l\'atelier mise à jour.'),
-      error: () => { this.uploadingCover = false; this.toastService.error('La photo n\'a pas pu être envoyée.'); }
-    });
-    input.value = '';
-  }
-
-  removeCoverPhoto(): void {
-    this.saveCoverPhoto('', 'Photo de l\'atelier retirée.');
-  }
-
-  private saveCoverPhoto(url: string, message: string): void {
-    const garageId = this.authService.getGarageId();
-    if (!garageId || !this.garage) { this.uploadingCover = false; return; }
-    this.uploadingCover = true;
-    this.garageService.updateGarage(garageId, { ...this.form.value, coverPhotoUrl: url, allowedTvaRates: this.allowedTvaRates }).pipe(takeUntil(this.destroy$)).subscribe({
-      next: (g) => { this.uploadingCover = false; this.garage = g; this.toastService.success(message); },
-      error: () => { this.uploadingCover = false; this.toastService.error('La photo n\'a pas pu être enregistrée.'); }
-    });
-  }
-
-  removeLogo(): void {
-    const garageId = this.authService.getGarageId();
-    if (!garageId || !this.garage) return;
-    this.garageService.updateGarage(garageId, { ...this.form.value, logoUrl: null, allowedTvaRates: this.allowedTvaRates }).pipe(takeUntil(this.destroy$)).subscribe({
-      next: (g) => { this.garage = g; this.toastService.success('Logo supprimé.'); },
-      error: () => this.toastService.error('Erreur lors de la suppression du logo.')
-    });
   }
 
   setTab(tab: 'info' | 'prices' | 'mechanics' | 'msg-templates' | 'availabilities' | 'closures' | 'automations' | 'inspection-template' | 'or-templates' | 'notifications-log' | 'rgpd' | 'activity' | 'cash'): void {
@@ -303,119 +236,4 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
       error: () => { this.downloadingRgpd = false; this.toastService.error('Erreur lors de la génération du registre.'); }
     });
   }
-
-  get publicUrl(): string {
-    return this.garage?.slug ? `${window.location.origin}/garage/${this.garage.slug}` : '';
-  }
-
-  copyPublicUrl(): void {
-    if (this.publicUrl) {
-      navigator.clipboard.writeText(this.publicUrl);
-    }
-  }
-
-  downloadQrCode(): void {
-    const qrEl = document.querySelector('#qr-code-canvas canvas') as HTMLCanvasElement;
-    if (!qrEl) return;
-    const link = document.createElement('a');
-    const safe = (this.garage?.name || 'atelier').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    link.download = `qr-code-${safe}.png`;
-    link.href = qrEl.toDataURL('image/png');
-    link.click();
-  }
-
-  downloadQrPoster(): void {
-    const qrEl = document.querySelector('#qr-code-canvas canvas') as HTMLCanvasElement;
-    if (!qrEl) return;
-
-    const W = 600, H = 860;
-    const canvas = document.createElement('canvas');
-    canvas.width = W;
-    canvas.height = H;
-    const ctx = canvas.getContext('2d')!;
-    const FONT = 'Arial, Helvetica, sans-serif';
-    const ORANGE = '#e85c0d';
-    const DARK = '#0f172a';
-    const WHITE = '#ffffff';
-
-    // Background
-    ctx.fillStyle = DARK;
-    ctx.fillRect(0, 0, W, H);
-
-    // Orange top bar
-    ctx.fillStyle = ORANGE;
-    ctx.fillRect(0, 0, W, 8);
-
-    // Garage name
-    ctx.fillStyle = WHITE;
-    ctx.font = `bold 36px ${FONT}`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillText(this.garage?.name || '', W / 2, 85, W - 80);
-
-    // Tagline
-    ctx.fillStyle = 'rgba(255,255,255,0.6)';
-    ctx.font = `20px ${FONT}`;
-    ctx.fillText('Prenez rendez-vous en ligne', W / 2, 122);
-    ctx.font = `14px ${FONT}`;
-    ctx.fillText('24h/24 · 7j/7 · Rapide et gratuit', W / 2, 148);
-
-    // White QR background
-    const qrSize = 260, qrX = (W - qrSize) / 2, qrY = 185, pad = 16;
-    ctx.fillStyle = WHITE;
-    ctx.fillRect(qrX - pad, qrY - pad, qrSize + pad * 2, qrSize + pad * 2);
-
-    // QR code image
-    ctx.drawImage(qrEl, qrX, qrY, qrSize, qrSize);
-
-    // URL under QR
-    ctx.fillStyle = 'rgba(255,255,255,0.35)';
-    ctx.font = `11px monospace`;
-    ctx.fillText(this.publicUrl, W / 2, qrY + qrSize + pad + 22);
-
-    // Separator
-    ctx.fillStyle = 'rgba(255,255,255,0.1)';
-    ctx.fillRect(60, 535, W - 120, 1);
-
-    // Steps
-    const steps = [
-      ['1', 'Scannez le QR code'],
-      ['2', 'Choisissez votre prestation'],
-      ['3', 'Sélectionnez un créneau disponible'],
-      ["4", "Confirmez — c'est réservé !"],
-    ];
-    steps.forEach(([num, label], i) => {
-      const y = 578 + i * 50;
-      ctx.fillStyle = ORANGE;
-      ctx.beginPath();
-      ctx.arc(92, y, 15, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = WHITE;
-      ctx.font = `bold 13px ${FONT}`;
-      ctx.textAlign = 'center';
-      ctx.fillText(num, 92, y + 5);
-      ctx.font = `16px ${FONT}`;
-      ctx.textAlign = 'left';
-      ctx.fillText(label, 118, y + 5);
-    });
-
-    // Orange bottom bar
-    ctx.fillStyle = ORANGE;
-    ctx.fillRect(0, H - 8, W, 8);
-
-    // Footer
-    ctx.fillStyle = 'rgba(255,255,255,0.3)';
-    ctx.font = `12px ${FONT}`;
-    ctx.textAlign = 'center';
-    ctx.fillText('Propulsé par Mon Petit Atelier', W / 2, H - 18);
-
-    const safe = (this.garage?.name || 'atelier').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    const link = document.createElement('a');
-    link.download = `affiche-reservation-${safe}.png`;
-    link.href = canvas.toDataURL('image/png');
-    link.click();
-  }
-
-  trackById = (i: number, item: any) => item?.id ?? i;
-  trackByValue = (i: number, v: any) => v;
 }

@@ -418,12 +418,12 @@ await login(owner, EMAILS.owner);
     await page.close();
   });
 
-  // Affiche de réservation avec son QR code (Paramètres > Informations)
+  // Affiche de réservation avec son QR code (Ma page)
   await safe('10-garage-qr', async () => {
     const page = await owner.newPage();
-    await page.goto(`${BASE}/settings/garage`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${BASE}/ma-page/imprimer/affiche`, { waitUntil: 'domcontentloaded' });
     await settle(page);
-    await shotElement(page.locator('.qr-section').first(), '10-garage-qr.png');
+    await shotElement(page.locator('.pp-sheet').first(), '10-garage-qr.png');
     await page.close();
   });
 

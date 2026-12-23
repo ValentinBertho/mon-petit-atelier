@@ -55,7 +55,8 @@ Aucun message ne part au moment de l'import et les clients déjà connus ne chan
 
 Dans **Paramètres** (en bas du menu) :
 
-- **Informations** : logo (image de 5 Mo maximum, imprimée sur tous les PDF), n° de TVA ou franchise en base de TVA, option TVA sur les débits, **médiateur de la consommation** (repris sur les devis et factures), IBAN et BIC si vous voulez qu'ils figurent sur vos factures
+- **Ma page** (menu principal) : façade ou photo, logo (image de 5 Mo maximum, imprimée sur tous les PDF), présentation
+- **Informations** : n° de TVA ou franchise en base de TVA, option TVA sur les débits, **médiateur de la consommation** (repris sur les devis et factures), IBAN et BIC si vous voulez qu'ils figurent sur vos factures
 - **Annuaire** (même page, facultatif) : la case « Apparaître dans l'annuaire Mon Petit Atelier » est décochée par défaut. Cochée, elle permet aux clients qui ont déjà un espace de vous trouver et de réserver chez vous
 - **Tarifs** : complétez la description et, si vous le souhaitez, la catégorie de chaque prestation
 - **Horaires** : le champ **Simultanés** indique combien de rendez-vous vous acceptez à la même heure (ponts, mécaniciens)
@@ -73,7 +74,7 @@ Dans **Paramètres** (en bas du menu) :
 ### Partager votre lien
 
 - Ajoutez-le à votre site, votre fiche Google, vos réseaux sociaux (un simple lien : la page ne peut pas être intégrée dans un cadre d'un autre site)
-- Imprimez le QR code et affichez-le au comptoir
+- **Ma page** > « Affiche pour le comptoir » : imprimez-la avec son QR code
 
 ---
 

@@ -1,4 +1,4 @@
-import { Availability } from './models/appointment.model';
+import { Availability, NearestSlot } from './models/appointment.model';
 import { PublicClosure } from './models/garage.model';
 
 export interface DayHours {
@@ -77,6 +77,18 @@ export function closureNotices(hours: Availability[], closures: PublicClosure[],
     const sameMonth = first.substring(0, 7) === last.substring(0, 7);
     return `Du ${sameMonth ? formatDay(first).split(' ').slice(0, 2).join(' ') : formatDay(first)} au ${formatDay(last)}`;
   });
+}
+
+/** « aujourd'hui », « demain », « jeudi 8 janvier », et « 8 h 30 ». */
+export function slotWords(slot: NearestSlot, now = new Date()): { day: string; hour: string } {
+  const { date } = parisTime(now);
+  const day = slot.date === date ? "aujourd'hui" : slot.date === addDays(date, 1) ? 'demain' : formatDay(slot.date);
+  return { day, hour: formatHour(slot.startTime.substring(11, 16)) };
+}
+
+/** Date du jour à l'atelier. */
+export function parisDate(now = new Date()): string {
+  return parisTime(now).date;
 }
 
 /** Date et heure à l'atelier, quel que soit le réglage du téléphone : « 2026-12-24 », « 09:05 ». */

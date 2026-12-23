@@ -1,0 +1,47 @@
+.yg-form {
+  display: grid;
+  gap: 16px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto 32px;
+  padding: 0 var(--sp-5);
+
+  @media (min-width: 900px) { grid-template-columns: minmax(0, 1.6fr) 120px auto auto; align-items: end; }
+}
+
+.yg-field { min-width: 0; }
+label, .yg-label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: var(--ink); }
+.form-control { height: 48px; }
+
+.yg-types {
+  display: flex;
+  height: 48px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+
+  button {
+    flex: 1;
+    padding: 0 18px;
+    border: 0;
+    background: var(--paper-2);
+    color: var(--ink);
+    font: 500 15px var(--font-ui);
+    cursor: pointer;
+    & + button { border-left: 1px solid var(--line-strong); }
+    &[aria-pressed='true'] { background: var(--ink); color: #fff; }
+    &:focus-visible { outline: 3px solid var(--primary-ring); outline-offset: -3px; }
+  }
+}
+
+:host { display: flex; flex-direction: column; }
+
+app-facade {
+  // Au téléphone, la façade reste sous les yeux pendant qu'on tape.
+  order: -1;
+  height: 330px;
+  margin-bottom: 24px;
+  border-block: 1px solid var(--line-strong);
+  @media (min-width: 900px) { order: 0; height: 480px; margin-bottom: 0; }
+}

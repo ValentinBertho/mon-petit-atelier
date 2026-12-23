@@ -227,3 +227,5 @@ databaseChangeLog:
       file: db/changelog/changes/089-garage-cover-photo.yaml
   - include:
       file: db/changelog/changes/090-online-booking-repair.yaml
+  - include:
+      file: db/changelog/changes/091-garage-facade.yaml

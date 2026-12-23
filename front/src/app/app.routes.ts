@@ -144,6 +144,18 @@ export const routes: Routes = [
     ]
   },
   {
+    path: 'ma-page',
+    canActivate: [authGuard, garageOwnerGuard],
+    children: [
+      {
+        path: '',
+        canDeactivate: [(page: { confirmLeaving(): boolean | Promise<boolean> }) => page.confirmLeaving()],
+        loadComponent: () => import('./features/my-page/my-page.component').then(m => m.MyPageComponent)
+      },
+      { path: 'imprimer/:what', loadComponent: () => import('./features/my-page/print/page-print.component').then(m => m.PagePrintComponent) }
+    ]
+  },
+  {
     path: 'settings',
     canActivate: [authGuard, garageOwnerGuard],
     children: [

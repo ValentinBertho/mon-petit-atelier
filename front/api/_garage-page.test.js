@@ -73,14 +73,22 @@ test('un atelier vélo n\'est pas un garage automobile, et ne promet que ce qu\'
   assert.equal(content(res, 'description'), '12 rue des Tilleuls, 49000 Angers.');
 });
 
-test('montre la photo de l\'atelier, sinon son logo, sinon rien', async () => {
+test('montre la photo de l\'atelier, sinon sa façade dessinée', async () => {
   let res = await read({ coverPhotoUrl: 'https://photos.example.com/atelier.jpg', logoUrl: '/api/uploads/logo.png' });
   assert.equal(content(res, 'og:image'), 'https://photos.example.com/atelier.jpg');
-  assert.equal(content(res, 'twitter:card'), 'summary_large_image');
+  assert.equal(structured(res).image, 'https://photos.example.com/atelier.jpg');
+
   res = await read({ logoUrl: '/api/uploads/logo.png' });
-  assert.equal(content(res, 'og:image'), 'https://api.monpetitatelier.app/api/uploads/logo.png');
-  assert.equal(content(res, 'twitter:card'), 'summary');
-  assert.equal(content(await read({}), 'og:image'), undefined);
+  assert.match(content(res, 'og:image'), /^https:\/\/www\.monpetitatelier\.app\/api\/garage-image\?slug=garage-des-tilleuls&amp;v=\w{8}$/);
+  assert.equal(content(res, 'twitter:card'), 'summary_large_image');
+  assert.equal(structured(res).image, 'https://api.monpetitatelier.app/api/uploads/logo.png');
+});
+
+test('une façade modifiée change l\'adresse de l\'image', async () => {
+  const facade = { building: 'SHED', sign: 'NEON', bays: 3, accent: '#C8401C', wall: '#EFE3CF', door: '#3E6E73', signText: null };
+  const image = async garage => content(await read(garage), 'og:image');
+  assert.equal(await image({ facade }), await image({ facade }));
+  assert.notEqual(await image({ facade }), await image({ facade: { ...facade, sign: 'DECO' } }));
 });
 
 test('tient les démonstrations hors de Google', async () => {

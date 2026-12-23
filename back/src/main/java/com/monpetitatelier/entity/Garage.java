@@ -57,6 +57,9 @@ public class Garage extends BaseEntity {
     @Column(name = "cover_photo_url", length = 500)
     private String coverPhotoUrl;
 
+    @Embedded
+    private Facade facade;
+
     @Column(nullable = false)
     @Builder.Default
     private boolean active = true;

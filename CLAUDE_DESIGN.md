@@ -24,6 +24,12 @@ Issue de l'audit de design du 22/12 (propositions D1 à D20). `front/src/styles.
 | Contenu | Aucun emoji. Icône seulement si elle aide (pas dans les titres de bloc ni les chiffres). Chargement en lignes grises (`<app-spinner [center]="true">` les dessine), compteurs « – » tant qu'ils chargent |
 | Composants | `<app-plate>` (plaque à bande « F », ou n° de série pointillé pour un vélo), `<app-vehicle-icon>` (voiture, moto, utilitaire, vélo), logo vélo `assets/images/logo-velo.svg` |
 
+**Exception : la page publique d'un garage** (`/garage/:slug`, « Ma page » pour ce qu'elle imprime). C'est la page du garage, pas
+la nôtre : ses boutons et ses liens prennent la couleur de son enseigne (`--gp-accent`, `--gp-on-accent`, texte par `readable()`).
+Le tunnel de réservation reste à l'orange. La façade est dessinée par `core/facade/facade.mjs` : jamais d'image retouchée à côté, un
+nouveau bâtiment ou une nouvelle enseigne s'ajoute là. Quatre polices d'enseigne, réservées à l'enseigne : Big Shoulders Display,
+Limelight, Yellowtail, Bricolage Grotesque.
+
 ---
 
 ## 1. Identité visuelle
