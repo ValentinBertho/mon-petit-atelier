@@ -1,0 +1,32 @@
+databaseChangeLog:
+  - changeSet:
+      id: 091-garage-facade
+      author: monpetitatelier
+      comment: >
+        Façade dessinée en tête de la page publique, réglée par le gérant dans « Ma page ».
+        Tout est vide tant qu'il n'a rien choisi : le site propose alors une façade.
+      changes:
+        - addColumn:
+            tableName: garages
+            columns:
+              - column:
+                  name: facade_building
+                  type: VARCHAR(20)
+              - column:
+                  name: facade_sign
+                  type: VARCHAR(20)
+              - column:
+                  name: facade_bays
+                  type: INTEGER
+              - column:
+                  name: facade_accent
+                  type: VARCHAR(7)
+              - column:
+                  name: facade_wall
+                  type: VARCHAR(7)
+              - column:
+                  name: facade_door
+                  type: VARCHAR(7)
+              - column:
+                  name: facade_sign_text
+                  type: VARCHAR(40)

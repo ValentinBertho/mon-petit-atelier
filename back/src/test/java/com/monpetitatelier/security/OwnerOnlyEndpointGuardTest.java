@@ -71,6 +71,7 @@ class OwnerOnlyEndpointGuardTest {
                 Arguments.of(AppointmentController.class, "mergeClientMatch"),
                 Arguments.of(AppointmentController.class, "transferVehicleOfClientMatch"),
                 Arguments.of(GarageController.class, "updateGarage"),
+                Arguments.of(GarageController.class, "updatePublicPage"),
                 Arguments.of(GarageController.class, "addService"),
                 Arguments.of(GarageController.class, "updateService"),
                 Arguments.of(GarageController.class, "deleteService"),

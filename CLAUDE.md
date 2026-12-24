@@ -186,10 +186,10 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (décembre 2026 — v0.110.0 / frontend 1.110.0)
+### État actuel (décembre 2026 — v0.111.0 / frontend 1.111.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- Migrations Liquibase appliquées (001 → 090, le 047 est volontairement absent)
+- Migrations Liquibase appliquées (001 → 091, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 - **Préparation bêta ouverte** : vagues 0 et 1 livrées, plus les correctifs bloquants issus de
   l'audit produit (`docs/08-AUDIT-PRODUIT-UX-METIER.md`). Reste à traiter avant ouverture :
@@ -198,6 +198,31 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **La devanture : la façade dessinée de chaque garage (v0.111.0 / frontend 1.111.0)** :
+  - CONTEXTE : lot 2 (P6 à P9) de l'audit de la page publique du 23/12, choisi par Anne le 23/12
+  - DESSIN (`core/facade/facade.mjs`, module JavaScript sans dépendance, typé par `facade.d.mts`) : le même code sert à la page, à
+    « Ma page », aux impressions, à la landing **et à la fonction Vercel**. 3 bâtiments, 4 enseignes, 1 à 3 portes, vitrine pour un
+    atelier vélo, toits selon la région. Rien de réglé : `defaultFacade` propose toujours la même façade au même nom et code postal.
+    La largeur des enseignes vient de tables de chasses (pas de mesure dans le navigateur) : changer de police = refaire la table
+  - PAGE DU GARAGE : façade (ou photo) en tête, portes selon les horaires, nuit selon l'heure de Paris (`core/facade/sky.ts`),
+    guirlande du 1er décembre au 6 janvier, ardoise « Prochaine place » (prestation la plus courte). Boutons à la couleur de
+    l'enseigne : exception voulue à l'orange, cette page seulement (`CLAUDE_DESIGN.md`)
+  - « MA PAGE » (`features/my-page/`, `/ma-page`, gérant) : façade ou photo, logo, présentation, certifications, lien et QR code, avec
+    aperçu en direct. Ces champs ont quitté Paramètres > Informations. `PUT /garages/{id}/public-page` (`OWNER_OF_GARAGE`) :
+    contrairement à `PUT /garages/{id}`, un champ vide efface. Impressions A4 : affiche du comptoir et panneau de prix
+    (`/ma-page/imprimer/affiche|prix`), ce dernier avec le taux horaire et sa base de calcul (arrêté du 27 mars 1987)
+  - LIEN PARTAGÉ : `front/api/garage-image.js` rend la façade en PNG 1200×630 (`/api/garage-image?slug=…&v=…`, `v` change avec le
+    dessin, polices dans `api/_fonts`). La photo passe avant. En cas d'échec : image de Mon Petit Atelier
+  - LANDING : « Voyez votre garage en ligne, avant de vous inscrire » (`landing/your-garage.component`, `/#votre-garage`), puis
+    `/inscription?nom=…&type=…` prérempli. Rien n'est envoyé ni enregistré avant l'inscription
+  - MODÈLE : migration 091, `garages.facade_*` (`Facade`, `@Embeddable`), couleurs contrôlées en `#RRGGBB`
+  - DÉPENDANCE AJOUTÉE (front, fonction Vercel seulement) : `@resvg/resvg-js` 2.6.2 (MPL-2.0), SVG vers PNG. Polices ajoutées (OFL et
+    Apache 2.0) : Big Shoulders Display, Limelight, Yellowtail
+  - TESTS : `PublicPageTest` (5), `facade.spec.ts` (8), `my-page.component.spec.ts` (4), `garage-page.component.spec.ts` (4),
+    `api/_garage-image.test.js` (2). 701 tests backend, 159 front, 10 `test:api`, 6 parcours e2e
+  - LIMITES : image partagée pas vue dans un vrai WhatsApp ; panneau de prix à relire par chaque garage (la loi ne se limite pas à
+    ces lignes)
 
 - **Page publique et réservation réparées (v0.110.0 / frontend 1.110.0)** :
   - CONTEXTE : lot 1 (P1 à P5) de l'audit de la page publique du 23/12, choisi par Anne le 23/12

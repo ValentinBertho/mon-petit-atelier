@@ -25,49 +25,56 @@
 
 <!-- ── Page garage ── -->
 @if (!loading && !error && garage) {
-<div class="gp-root">
+<div class="gp-root" [style]="colors">
 
-  <!-- Topbar sticky -->
-  <header class="gp-topbar">
+  <!-- Barre du haut : seulement quand la façade et ses boutons sont hors de l'écran -->
+  <header class="gp-topbar" [class.gp-topbar--shown]="scrolled" [attr.inert]="scrolled ? null : ''">
     <div class="gp-topbar-inner">
       <div class="gp-topbar-brand">
         @if (garage.logoUrl) {
-          <img [src]="garage.logoUrl" [alt]="garage.name" class="gp-topbar-logo" />
+          <img [src]="garage.logoUrl" alt="" class="gp-topbar-logo" />
         }
         <span class="gp-topbar-name">{{ garage.name }}</span>
       </div>
-      <div class="gp-topbar-actions">
-        @if (garage.phone) {
-          <a [href]="'tel:' + garage.phone" class="gp-topbar-phone">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.21 15.2 19.79 19.79 0 0 1 1.14 6.53 2 2 0 0 1 3.11 4.5h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 12a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
-            </svg>
-            <span class="gp-topbar-phone-text">{{ garage.phone }}</span>
-          </a>
-        }
-        @if (garage.bookingEnabled) {
-          <button class="btn btn-secondary btn-sm" (click)="navigateToBooking()">Prendre rendez-vous</button>
-        }
-      </div>
+      @if (garage.bookingEnabled) {
+        <button class="btn btn-primary" (click)="navigateToBooking()">Prendre rendez-vous</button>
+      } @else if (garage.phone) {
+        <a class="btn btn-primary" [href]="'tel:' + garage.phone">Appeler</a>
+      }
     </div>
   </header>
 
-  <!-- Hero : la photo de l'atelier si elle existe, sinon un fond simple -->
-  <section class="gp-hero" [class.gp-hero--photo]="garage.coverPhotoUrl">
-    @if (garage.coverPhotoUrl) {
-      <img class="gp-hero-photo" [src]="garage.coverPhotoUrl" [alt]="'Atelier ' + garage.name" />
-    }
-    <div class="gp-hero-inner">
-      <h1 class="gp-hero-title">{{ garage.name }}</h1>
-      <p class="gp-hero-location">
-        {{ activityLabel }}@if (garage.city) { · {{ garage.city }} }
-      </p>
-      @if (status) {
-        <p class="gp-status" [class.gp-status--open]="status.open">{{ status.text }}</p>
-      }
-      @if (garage.description) {
-        <p class="gp-hero-desc">{{ garage.description }}</p>
-      }
+  <!-- La façade du garage : la photo de l'atelier si elle existe, sinon le dessin -->
+  @if (garage.coverPhotoUrl && !photoFailed) {
+    <img class="gp-front" (error)="photoFailed = true" [src]="garage.coverPhotoUrl" [alt]="'Atelier ' + garage.name" />
+  } @else {
+    <app-facade class="gp-front" [garage]="garage" [open]="status?.open ?? true" [slot]="slate" [animate]="true" />
+  }
+
+  <section class="gp-road" [class.gp-road--night]="night" #road>
+    <div class="gp-container gp-road-inner">
+      <div class="gp-road-words">
+        <h1 [class.gp-sr]="!garage.coverPhotoUrl || photoFailed">{{ garage.name }}<span>{{ activityLabel }}@if (garage.city) { à {{ garage.city }} }</span></h1>
+        @if (status) {
+          <p class="gp-status" [class.gp-status--open]="status.open">{{ status.text }}</p>
+        }
+        @if (nextSlot) {
+          <p class="gp-next">Prochaine place <strong>{{ nextSlot.day }}, {{ nextSlot.hour }}</strong></p>
+        } @else if (!garage.bookingEnabled) {
+          <p class="gp-next">Sur rendez-vous @if (garage.phone) { <strong>{{ garage.phone }}</strong> }</p>
+        }
+      </div>
+      <div class="gp-road-actions">
+        @if (garage.bookingEnabled && !bookingState.resumeStep) {
+          <button class="btn btn-primary btn-lg" (click)="navigateToBooking()">Prendre rendez-vous</button>
+        }
+        @if (garage.phone) {
+          <a class="btn btn-lg gp-btn-road" [href]="'tel:' + garage.phone">Appeler</a>
+        }
+        @if (garage.addressLine1) {
+          <a class="btn btn-lg gp-btn-road" [href]="directionsUrl" target="_blank" rel="noopener">Itinéraire</a>
+        }
+      </div>
       @if (garage.bookingEnabled && bookingState.resumeStep) {
         <div class="gp-resume">
           <p class="gp-resume-text">
@@ -78,24 +85,16 @@
           <button class="btn btn-secondary" (click)="forgetBooking()">Effacer</button>
         </div>
       }
-      <div class="gp-hero-actions">
-        @if (garage.bookingEnabled && !bookingState.resumeStep) {
-          <button class="btn btn-primary btn-lg" (click)="navigateToBooking()">Prendre rendez-vous en ligne</button>
-        }
-        @if (garage.phone) {
-          <a class="btn btn-secondary btn-lg" [href]="'tel:' + garage.phone">Appeler</a>
-        }
-        @if (garage.addressLine1) {
-          <a class="btn btn-secondary btn-lg" [href]="directionsUrl" target="_blank" rel="noopener">Itinéraire</a>
-        }
-      </div>
-      @if (garage.bookingEnabled) {
-        <p class="gp-hero-note">Réservation 24 h sur 24, sans créer de compte. Rappel par e-mail la veille.</p>
-      } @else {
-        <p class="gp-hero-note">Cet atelier ne prend pas de rendez-vous en ligne{{ garage.phone ? ' : appelez-le au ' + garage.phone : '' }}.</p>
-      }
     </div>
   </section>
+
+  @if (garage.description) {
+    <section class="gp-section gp-about">
+      <div class="gp-container">
+        <p>{{ garage.description }}</p>
+      </div>
+    </section>
+  }
 
   <!-- Prestations : un tableau de prix, comme affiché au comptoir -->
   @if (activeServices.length > 0) {
@@ -292,43 +291,24 @@
     </section>
   }
 
-  <!-- CTA bas de page -->
+  <!-- Bas de page -->
   <section class="gp-cta-section">
     <div class="gp-container gp-cta-inner">
-      <div class="gp-cta-text">
-        @if (garage.bookingEnabled) {
-          <h2>Prêt à prendre rendez-vous ?</h2>
-          <p>Réservez votre créneau en quelques clics, disponible 24h/24.</p>
-        } @else {
-          <h2>Contactez l'atelier</h2>
-          <p>La réservation en ligne n'est pas disponible pour cet atelier.</p>
-        }
-      </div>
+      <h2>{{ garage.bookingEnabled ? 'Réservez votre place en ligne, 24 h sur 24' : "Contactez l'atelier" }}</h2>
       <div class="gp-cta-actions">
         @if (garage.bookingEnabled) {
-          <button class="btn btn-xl gp-cta-btn" (click)="navigateToBooking()">
-            Prendre rendez-vous
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-          </button>
+          <button class="btn btn-lg gp-cta-btn" (click)="navigateToBooking()">Prendre rendez-vous</button>
         }
-        <button class="btn btn-ghost btn-sm" (click)="shareGarage()">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
-            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
-          </svg>
-          Partager
-        </button>
+        <button class="btn btn-lg gp-cta-share" (click)="shareGarage()">Partager cette page</button>
       </div>
     </div>
   </section>
 
-  <!-- Footer -->
   <footer class="gp-footer">
     <div class="gp-container gp-footer-inner">
-      <span>{{ garage.name }}</span>
-      @if (garage.city) { <span> · {{ garage.city }}</span> }
-      <span class="gp-footer-sep">·</span>
-      <span>Réservation propulsée par <strong>Mon Petit Atelier</strong></span>
+      <span>{{ garage.name }}@if (garage.city) { · {{ garage.city }} }</span>
+      <span>Page faite avec <strong>Mon Petit Atelier</strong></span>
+      <a routerLink="/" fragment="votre-garage">Vous êtes garagiste ? Voyez votre garage en ligne</a>
     </div>
   </footer>
 

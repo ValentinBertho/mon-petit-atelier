@@ -1,6 +1,6 @@
 import { Availability } from './models/appointment.model';
 import { PublicClosure } from './models/garage.model';
-import { closureNotices, openingStatus, weekHours } from './opening-hours';
+import { closureNotices, openingStatus, slotWords, weekHours } from './opening-hours';
 
 describe('horaires de la page publique', () => {
   const range = (dayOfWeek: string, startTime: string, endTime: string, active = true) =>
@@ -61,5 +61,13 @@ describe('horaires de la page publique', () => {
 
     const leave = ['2026-12-25', '2026-12-28', '2026-12-29', '2027-01-04'].map(date => ({ date, holiday: null }));
     expect(closureNotices(hours, leave, now)).toEqual(['Du vendredi 25 au mardi 29 décembre', 'Lundi 4 janvier']);
+  });
+
+  it('dit la prochaine place en mots, à l\'heure de l\'atelier', () => {
+    const slot = (date: string, hour: string) => ({ date, startTime: `${date}T${hour}:00`, endTime: '' });
+    const now = new Date('2026-12-23T23:30:00Z');
+    expect(slotWords(slot('2026-12-24', '08:00'), now)).toEqual({ day: "aujourd'hui", hour: '8\u00a0h' });
+    expect(slotWords(slot('2026-12-25', '14:30'), now)).toEqual({ day: 'demain', hour: '14\u00a0h\u00a030' });
+    expect(slotWords(slot('2026-12-28', '08:00'), now).day).toBe('lundi 28 décembre');
   });
 });

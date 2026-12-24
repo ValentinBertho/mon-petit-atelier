@@ -1,0 +1,66 @@
+<div class="pp-bar">
+  <a class="btn btn-secondary" routerLink="/ma-page">Retour</a>
+  @if (prices && hourly.length) {
+    <label>
+      Main-d'œuvre comptée
+      <select [(ngModel)]="timeBasis">
+        <option value="spent">au temps passé</option>
+        <option value="scale">d'après un barème de temps</option>
+      </select>
+    </label>
+  }
+  <button class="btn btn-primary" [disabled]="!garage || (prices && !hourly.length && !services.length)" (click)="print()">Imprimer</button>
+</div>
+
+@if (failed) {
+  <p class="pp-message">L'affiche n'a pas pu être préparée. <button class="btn btn-secondary" (click)="load()">Réessayer</button></p>
+} @else if (garage && prices && !hourly.length && !services.length) {
+  <p class="pp-message">
+    Aucun prix à afficher pour l'instant.
+    <a class="btn btn-secondary" routerLink="/settings/garage" [queryParams]="{ onglet: 'tarifs' }">Remplir mes tarifs</a>
+  </p>
+} @else if (garage) {
+  <article class="pp-sheet" [class.pp-sheet--prices]="prices" [style.--accent]="accent" [style.--on-accent]="onAccent">
+    @if (garage.coverPhotoUrl) {
+      <img class="pp-front" [src]="garage.coverPhotoUrl" alt="" />
+    } @else {
+      <app-facade class="pp-front" [garage]="garage" [daytime]="true" [margin]="60" [air]="40" [foot]="46" />
+    }
+
+    @if (prices) {
+      <h1>Nos prix <small>{{ garage.name }}</small></h1>
+      @if (hourly.length) {
+        <section>
+          <h2>Main-d'œuvre, l'heure</h2>
+          <ul>
+            @for (item of hourly; track item.id) {
+              <li><span>{{ item.name }}</span><i></i><b>{{ item.priceTtc | number: '1.2-2' : 'fr' }}&nbsp;€</b></li>
+            }
+          </ul>
+          <p>{{ timeBasis === 'spent' ? 'Le prix est calculé sur le temps passé.' : "Le prix est calculé d'après un barème de temps, consultable à l'accueil." }}</p>
+        </section>
+      }
+      @if (services.length) {
+        <section>
+          <h2>Forfaits</h2>
+          <ul>
+            @for (item of services; track item.id) {
+              <li><span>{{ item.name }}</span><i></i><b>{{ item.priceTtc | number: '1.2-2' : 'fr' }}&nbsp;€</b></li>
+            }
+          </ul>
+          <p>La liste détaillée des opérations et des pièces comprises dans chaque forfait est consultable à l'accueil.</p>
+        </section>
+      }
+      <footer>{{ garage.vatExempt ? 'Prix nets, TVA non applicable (art. 293 B du CGI).' : 'Prix toutes taxes comprises (TTC).' }}</footer>
+    } @else {
+      <h1>Prenez rendez-vous ici</h1>
+      <div class="pp-scan">
+        <p>Le matin, le soir, le dimanche : choisissez votre prestation et votre heure, votre place est gardée.</p>
+        <div class="pp-qr">
+          <qrcode [qrdata]="publicUrl" [width]="260" [margin]="0" errorCorrectionLevel="M" colorDark="#15110D" colorLight="#ffffff" elementType="svg" />
+        </div>
+      </div>
+      <footer>{{ garage.name }}@if (garage.phone) { · {{ garage.phone }} }<br />{{ publicUrl.split('://')[1] }}</footer>
+    }
+  </article>
+}

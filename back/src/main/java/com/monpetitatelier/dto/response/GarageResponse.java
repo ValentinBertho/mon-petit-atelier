@@ -40,6 +40,8 @@ public class GarageResponse {
 
     private String logoUrl;
     private String coverPhotoUrl;
+    /** Absente : façade proposée par le site. */
+    private FacadeResponse facade;
 
     private boolean active;
 

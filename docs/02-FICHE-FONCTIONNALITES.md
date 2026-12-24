@@ -28,7 +28,8 @@
 
 ### 1.1 Réservation en ligne (côté client)
 
-- Page publique de l'atelier (`/garage/<slug>`) : prestations, horaires, contacts cliquables, bouton « Réserver » par prestation, QR code à imprimer
+- Page publique de l'atelier (`/garage/<slug>`) : prestations, horaires, contacts cliquables, bouton « Réserver » par prestation. En haut, la façade du garage dessinée à partir de son nom, son adresse et ses horaires, ou sa photo
+- « Ma page » (`/ma-page`, gérant) : façade, logo, présentation, lien, QR code, affiche du comptoir et panneau de prix à imprimer
 - Parcours : prestation → créneau → véhicule → coordonnées → **code reçu par e-mail** → confirmation
 - Créneaux calculés selon les horaires (une ou deux plages par jour), les fermetures, la durée de la prestation et le nombre de RDV simultanés acceptés
 - Réservation protégée contre les doubles réservations (transaction sérialisable, créneau réservé le temps du parcours)
@@ -202,7 +203,7 @@ Dans l'application et en notification push : nouveau RDV, annulation par le clie
 
 | Section | Contenu |
 |---|---|
-| Informations | Identité, adresse (position calculée, « Adresse localisée sur la carte »), type d'activité, logo, mentions légales (SIRET, forme juridique, TVA, franchise, TVA sur les débits), **annuaire** (accord, décoché par défaut), médiateur, IBAN / BIC, certifications |
+| Informations | Identité, adresse (position calculée, « Adresse localisée sur la carte »), type d'activité, mentions légales (SIRET, forme juridique, TVA, franchise, TVA sur les débits), **annuaire** (accord, décoché par défaut), médiateur, IBAN / BIC |
 | Tarifs | Une seule liste de prix : forfaits, pièces, main d'œuvre. Prix saisi TTC ou HT, TVA, actif / inactif ; « Proposer en rendez-vous » avec durée et catégorie facultative. Le prix du rendez-vous arrive au devis, à l'OR et à la facture |
 | Mécaniciens | Ajout (e-mail pour choisir le mot de passe), désactivation, suppression |
 | Messages | Messages types pour la messagerie |

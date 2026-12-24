@@ -1,0 +1,194 @@
+<div class="page-header">
+  <div>
+    <h1>Ma page</h1>
+    <p class="mp-lead">Ce que voient vos clients avant de réserver.</p>
+  </div>
+  @if (garage) {
+    <a class="btn btn-secondary" [href]="publicUrl" target="_blank" rel="noopener">Voir ma page</a>
+  }
+</div>
+
+@if (loadFailed) {
+  <div class="card mp-failed">
+    <p>Votre page n'a pas pu être chargée.</p>
+    <button class="btn btn-primary" (click)="load()">Réessayer</button>
+  </div>
+} @else if (garage) {
+<div class="mp-grid">
+
+  <!-- Aperçu : reste à l'écran pendant qu'on règle -->
+  <div class="mp-preview">
+    @if (photoUrl) {
+      <img class="mp-front" [src]="photoUrl" alt="Votre photo, telle qu'elle s'affiche en haut de la page" />
+    } @else {
+      <app-facade class="mp-front" [garage]="preview" [daytime]="true" />
+    }
+    <p class="mp-preview-note">
+      Le nom et l'adresse viennent de <a routerLink="/settings/garage">Paramètres</a>.
+      Sur votre page, les portes suivent vos horaires, et la nuit tombe à la bonne heure.
+    </p>
+  </div>
+
+  <form class="mp-form" (ngSubmit)="save()">
+    <section class="card">
+      <h2>En haut de la page</h2>
+      <div class="mp-choice" role="group" aria-label="Dessin ou photo">
+        <button type="button" [attr.aria-pressed]="!photoUrl" (click)="showDrawing()">Ma façade dessinée</button>
+        <button type="button" [attr.aria-pressed]="!!photoUrl" (click)="showPhoto(photoInput)">Ma photo</button>
+      </div>
+      <input #photoInput type="file" accept="image/*" hidden (change)="upload($event, 'photo')" />
+      @if (uploading === 'photo') { <p class="mp-hint">Envoi de la photo…</p> }
+
+      @if (photoUrl) {
+        <button type="button" class="btn btn-secondary" [disabled]="!!uploading" (click)="photoInput.click()">Changer la photo</button>
+        <p class="mp-hint">La façade ou l'intérieur de l'atelier, en largeur.</p>
+      } @else {
+        <fieldset>
+          <legend>Bâtiment</legend>
+          <div class="mp-thumbs">
+            @for (building of buildings; track building.value) {
+              <button type="button" [attr.aria-pressed]="current.building === building.value" (click)="set('building', building.value)">
+                <app-facade [garage]="thumb(building.value)" [daytime]="true" [margin]="40" [air]="30" [foot]="24" />
+                {{ building.label }}
+              </button>
+            }
+          </div>
+        </fieldset>
+
+        @if (!isBike) {
+          <fieldset>
+            <legend>Portes</legend>
+            <div class="mp-choice">
+              @for (bays of [1, 2, 3]; track bays) {
+                <button type="button" [attr.aria-pressed]="current.bays === bays" (click)="set('bays', bays)">{{ ['Une', 'Deux', 'Trois'][bays - 1] }}</button>
+              }
+            </div>
+          </fieldset>
+        }
+
+        <fieldset>
+          <legend>Enseigne</legend>
+          <div class="mp-thumbs mp-thumbs--signs">
+            @for (sign of signs; track sign.value) {
+              <button type="button" [attr.aria-pressed]="current.sign === sign.value" (click)="set('sign', sign.value)">
+                <span class="mp-sign" [style]="signStyle(sign.value)">{{ signWord }}</span>
+                {{ sign.label }}
+              </button>
+            }
+          </div>
+          <label class="mp-label" for="mp-sign-text">Texte de l'enseigne</label>
+          <input id="mp-sign-text" name="signText" class="form-control" maxlength="40" [placeholder]="garage.name"
+                 [ngModel]="current.signText" (ngModelChange)="set('signText', $event)" />
+        </fieldset>
+
+        <fieldset>
+          <legend>Couleur de l'enseigne et des boutons</legend>
+          <div class="mp-colors">
+            @for (color of accents; track color.value) {
+              <button type="button" [style.background]="color.value" [title]="color.label" [attr.aria-label]="color.label"
+                      [attr.aria-pressed]="current.accent === color.value" (click)="set('accent', color.value)"></button>
+            }
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Murs</legend>
+          <div class="mp-colors">
+            @for (color of walls; track color.value) {
+              <button type="button" [style.background]="color.value" [title]="color.label" [attr.aria-label]="color.label"
+                      [attr.aria-pressed]="current.wall === color.value" (click)="set('wall', color.value)"></button>
+            }
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Portes et volets</legend>
+          <div class="mp-colors">
+            @for (color of doors; track color.value) {
+              <button type="button" [style.background]="color.value" [title]="color.label" [attr.aria-label]="color.label"
+                      [attr.aria-pressed]="current.door === color.value" (click)="set('door', color.value)"></button>
+            }
+          </div>
+        </fieldset>
+        <div class="mp-row">
+          <button type="button" class="btn btn-secondary" (click)="surprise()">Autre idée</button>
+          <button type="button" class="btn btn-secondary" [disabled]="!facade" (click)="reset()">Revenir au départ</button>
+        </div>
+      }
+    </section>
+
+    <section class="card">
+      <h2>Votre atelier en quelques mots</h2>
+      <label class="mp-label" for="mp-description">Présentation</label>
+      <textarea id="mp-description" name="description" class="form-control" rows="4" maxlength="2000"
+                placeholder="Depuis quand, ce que vous réparez, voiture de prêt…"
+                [(ngModel)]="description" (ngModelChange)="changed = true"></textarea>
+      <label class="mp-label" for="mp-certifications">Certifications et labels</label>
+      <input id="mp-certifications" name="certifications" class="form-control" maxlength="1000"
+             placeholder="Séparés par des virgules" [(ngModel)]="certifications" (ngModelChange)="changed = true" />
+
+      <span class="mp-label">Logo</span>
+      <div class="mp-row">
+        @if (logoUrl) { <img class="mp-logo" [src]="logoUrl" alt="Votre logo" /> }
+        <button type="button" class="btn btn-secondary" [disabled]="!!uploading" (click)="logoInput.click()">
+          {{ uploading === 'logo' ? 'Envoi…' : logoUrl ? 'Changer' : 'Ajouter un logo' }}
+        </button>
+        @if (logoUrl) { <button type="button" class="btn btn-ghost" (click)="removeLogo()">Retirer</button> }
+        <input #logoInput type="file" accept="image/*" hidden (change)="upload($event, 'logo')" />
+      </div>
+      <p class="mp-hint">Il figure aussi sur vos devis et vos factures.</p>
+    </section>
+
+    @if (changed) {
+      <div class="mp-save">
+        <span>Modifications non enregistrées</span>
+        <button class="btn btn-primary" [disabled]="saving || !!uploading">{{ saving ? 'Enregistrement…' : 'Enregistrer' }}</button>
+      </div>
+    }
+  </form>
+
+  <section class="card mp-share">
+    <h2>À partager, à imprimer</h2>
+    <div class="mp-link">
+      <code>{{ publicUrl }}</code>
+      <button type="button" class="btn btn-primary" (click)="copyLink()">Copier le lien</button>
+    </div>
+
+    <div class="mp-objects">
+      <figure>
+        <figcaption>Le lien envoyé par message</figcaption>
+        <div class="mp-message">
+          @if (photoUrl) {
+            <img [src]="photoUrl" alt="" />
+          } @else {
+            <app-facade [garage]="preview" [daytime]="true" [margin]="20" [air]="20" [foot]="46" />
+          }
+          <p><strong>{{ garage.name }}</strong>{{ garage.city }}</p>
+        </div>
+      </figure>
+
+      @if (modules.hasBooking) {
+        <figure>
+          <figcaption>L'affiche du comptoir</figcaption>
+          <p>Votre façade et le QR code qui ouvre votre page.</p>
+          <div class="mp-qr" #qr>
+            <qrcode [qrdata]="publicUrl" [width]="260" errorCorrectionLevel="M" colorDark="#15110D" colorLight="#ffffff" elementType="canvas" />
+          </div>
+          <div class="mp-row">
+            <a class="btn btn-secondary" routerLink="/ma-page/imprimer/affiche">Imprimer l'affiche</a>
+            <button type="button" class="btn btn-ghost" (click)="downloadQrCode(qr)">QR code seul</button>
+          </div>
+          <app-video-help video="reservation" [bike]="isBike" label="Ce que vit le client qui réserve" />
+        </figure>
+      }
+
+      <figure>
+        <figcaption>Le panneau de prix</figcaption>
+        <p>Vos prix TTC et votre taux horaire, à afficher à l'entrée et à l'accueil. Ils viennent de vos <a routerLink="/settings/garage" [queryParams]="{ onglet: 'tarifs' }">tarifs</a>.</p>
+        <div class="mp-row">
+          <a class="btn btn-secondary" routerLink="/ma-page/imprimer/prix">Imprimer le panneau</a>
+        </div>
+      </figure>
+    </div>
+    @if (changed) { <p class="mp-hint">Enregistrez avant d'imprimer : l'affiche reprend la dernière version enregistrée.</p> }
+  </section>
+</div>
+}

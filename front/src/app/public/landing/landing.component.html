@@ -9,6 +9,7 @@
       </a>
       <nav class="topbar__nav" aria-label="Navigation principale">
         <a href="#video" (click)="goToVideo($event)">Vidéo</a>
+        <a href="#votre-garage">Votre garage</a>
         <a href="#fonctionnalites">Fonctionnalités</a>
         <a href="#faq">FAQ</a>
         <a href="#support">Support</a>
@@ -132,6 +133,19 @@
       </div>
     </div>
   </div>
+
+  <!-- ── VOTRE GARAGE ── -->
+  <section class="your-garage" id="votre-garage">
+    <div class="container section-header">
+      <h2>Voyez votre garage en ligne, avant de vous inscrire</h2>
+      <p>Tapez son nom : sa façade se dessine, prête à recevoir vos clients.</p>
+    </div>
+    @defer (on viewport) {
+      <app-your-garage />
+    } @placeholder {
+      <div class="your-garage__space"></div>
+    }
+  </section>
 
   <!-- ── FONCTIONNALITÉS ── -->
   <section class="features" id="fonctionnalites">

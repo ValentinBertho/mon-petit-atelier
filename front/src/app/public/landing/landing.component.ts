@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
+import { YourGarageComponent } from './your-garage.component';
 import { ToastService } from '../../shared/components/toast/toast.service';
 
 const ICON_OPEN = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">';
@@ -12,7 +13,7 @@ const ICON_OPEN = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" s
 @Component({
   selector: 'app-landing',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule],
+  imports: [CommonModule, RouterLink, FormsModule, YourGarageComponent],
   templateUrl: './landing.component.html',
   styleUrl: './landing.component.scss'
 })
@@ -144,6 +145,10 @@ export class LandingComponent implements OnInit, AfterViewInit {
     const fragment = this.route.snapshot.fragment;
     if (fragment === 'video' || fragment === 'video-velo') {
       setTimeout(() => this.scrollToVideo(), 0);
+    }
+    // Lien au bas de la page de chaque garage.
+    if (fragment === 'votre-garage') {
+      setTimeout(() => document.getElementById('votre-garage')?.scrollIntoView(), 0);
     }
   }
 

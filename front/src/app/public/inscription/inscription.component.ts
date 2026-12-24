@@ -1,7 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { rememberedCampaign, rememberedTrial } from '../../core/signup-source';
 import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../shared/components/toast/toast.service';
@@ -54,7 +54,13 @@ export class InscriptionComponent implements OnInit {
   demoAvailable = false;
   demoLoading = false;
 
+  private queryParams = inject(ActivatedRoute).snapshot.queryParamMap;
+
   ngOnInit(): void {
+    // Depuis « Voyez votre garage en ligne », sur la page d'accueil.
+    this.form.workshopName = this.queryParams.get('nom')?.slice(0, 60) ?? '';
+    const type = this.queryParams.get('type');
+    if (type === 'MOTO' || type === 'CYCLE') this.form.garageType = type;
     this.authService.isDemoAvailable().subscribe({
       next: available => this.demoAvailable = available,
       error: () => this.demoAvailable = false

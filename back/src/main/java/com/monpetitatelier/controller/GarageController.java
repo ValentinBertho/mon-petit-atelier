@@ -3,7 +3,9 @@ package com.monpetitatelier.controller;
 import com.monpetitatelier.dto.request.GarageRequest;
 import com.monpetitatelier.dto.request.GarageServiceRequest;
 import com.monpetitatelier.dto.request.InspectionTemplateRequest;
+import com.monpetitatelier.dto.request.PublicPageRequest;
 import com.monpetitatelier.dto.response.EmailQueueResponse;
+import com.monpetitatelier.dto.response.FacadeResponse;
 import com.monpetitatelier.dto.response.GarageResponse;
 import com.monpetitatelier.dto.response.GarageServiceResponse;
 import com.monpetitatelier.dto.response.InspectionTemplateResponse;
@@ -131,6 +133,13 @@ public class GarageController {
         return ResponseEntity.ok(mapToGarageResponse(updated));
     }
 
+    @PutMapping("/{id}/public-page")
+    @PreAuthorize("hasAnyRole('GARAGE_OWNER','ADMIN') and @garageAccessValidator.hasAccess(authentication, #id)")
+    public ResponseEntity<GarageResponse> updatePublicPage(@PathVariable UUID id,
+                                                           @Valid @RequestBody PublicPageRequest request) {
+        return ResponseEntity.ok(mapToGarageResponse(garageManagementService.updatePublicPage(id, request)));
+    }
+
     @GetMapping("/{garageId}/services")
     @PreAuthorize("@garageAccessValidator.hasAccess(authentication, #garageId)")
     public ResponseEntity<List<GarageServiceResponse>> getGarageServices(@PathVariable UUID garageId) {
@@ -198,6 +207,7 @@ public class GarageController {
                 .slug(garage.getSlug())
                 .logoUrl(garage.getLogoUrl())
                 .coverPhotoUrl(garage.getCoverPhotoUrl())
+                .facade(FacadeResponse.of(garage.getFacade()))
                 .active(garage.isActive())
                 .subscriptionPlan(garage.getSubscriptionPlan())
                 .defaultTvaRate(garage.getDefaultTvaRate())

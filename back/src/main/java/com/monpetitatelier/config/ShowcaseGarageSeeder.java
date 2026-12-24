@@ -1,6 +1,8 @@
 package com.monpetitatelier.config;
 
 import com.monpetitatelier.entity.*;
+import com.monpetitatelier.entity.enums.FacadeBuilding;
+import com.monpetitatelier.entity.enums.FacadeSign;
 import com.monpetitatelier.entity.enums.*;
 import com.monpetitatelier.repository.*;
 import com.monpetitatelier.service.GarageModuleService;
@@ -165,6 +167,7 @@ public class ShowcaseGarageSeeder {
                 .bic("AGRIFRPP")
                 .mediatorName("CM2C - Centre de la Médiation de la Consommation de Conciliateurs de Justice")
                 .mediatorUrl("https://www.cm2c.net")
+                .facade(new Facade(FacadeBuilding.TOWNHOUSE, FacadeSign.PAINTED, 2, "#C8401C", "#EFE3CF", "#3E6E73", null))
                 .certifications("Qualification climatisation (attestation de capacité catégorie V)")
                 .onboardingCompleted(true)
                 .active(true)
@@ -575,6 +578,7 @@ public class ShowcaseGarageSeeder {
                 .bic("AGRIFRPP")
                 .mediatorName("CM2C - Centre de la Médiation de la Consommation de Conciliateurs de Justice")
                 .mediatorUrl("https://www.cm2c.net")
+                .facade(new Facade(FacadeBuilding.TOWNHOUSE, FacadeSign.MODERN, 1, "#2D6A4F", "#F3E7D3", "#2D6A4F", null))
                 .certifications("Technicien cycles certifié (CQP), réparateur agréé Bosch eBike")
                 .onboardingCompleted(true)
                 .active(true)

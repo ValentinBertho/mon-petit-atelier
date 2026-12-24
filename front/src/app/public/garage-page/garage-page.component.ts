@@ -1,18 +1,22 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { GarageService } from '../../core/services/garage.service';
 import { AppointmentService } from '../../core/services/appointment.service';
 import { GaragePublic, GarageServiceModel } from '../../core/models/garage.model';
-import { DayHours, OpeningStatus, closureNotices, openingStatus, weekHours } from '../../core/opening-hours';
+import { DayHours, OpeningStatus, closureNotices, openingStatus, parisDate, slotWords, weekHours } from '../../core/opening-hours';
+import { defaultFacade, inkOn, readable } from '../../core/facade/facade.mjs';
+import { skyAt } from '../../core/facade/sky';
+import { FacadeComponent } from '../../shared/components/facade/facade.component';
+import { ToastService } from '../../shared/components/toast/toast.service';
 import { BookingStateService } from '../booking/booking-state.service';
 
 @Component({
   selector: 'app-garage-page',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink, FacadeComponent],
   templateUrl: './garage-page.component.html',
   styleUrl: './garage-page.component.scss'
 })
@@ -38,6 +42,27 @@ export class GaragePageComponent implements OnInit, OnDestroy {
   status: OpeningStatus | null = null;
   week: DayHours[] = [];
   closures: string[] = [];
+  night = false;
+  /** Première place libre pour la prestation la plus courte. */
+  nextSlot: { day: string; hour: string } | null = null;
+  slate: [string, string, string] | null = null;
+  /** Photo illisible : la façade dessinée prend sa place. */
+  photoFailed = false;
+  /** Boutons et liens de la page à la couleur de l'enseigne. */
+  colors: Record<string, string> = {};
+
+  /** La façade et ses boutons sont passés au-dessus de l'écran. */
+  scrolled = false;
+  private roadWatcher?: IntersectionObserver;
+  @ViewChild('road') set road(road: ElementRef<HTMLElement> | undefined) {
+    this.roadWatcher?.disconnect();
+    if (!road) return;
+    this.roadWatcher = new IntersectionObserver(([entry]) => {
+      this.scrolled = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+    });
+    this.roadWatcher.observe(road.nativeElement);
+  }
+
   private clock?: ReturnType<typeof setInterval>;
 
   bookingState = inject(BookingStateService);
@@ -46,6 +71,7 @@ export class GaragePageComponent implements OnInit, OnDestroy {
   private garageService = inject(GarageService);
   private appointmentService = inject(AppointmentService);
   private titleService = inject(Title);
+  private toastService = inject(ToastService);
 
   ngOnInit(): void {
     this.slug = this.route.snapshot.paramMap.get('slug') || '';
@@ -55,6 +81,7 @@ export class GaragePageComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     clearInterval(this.clock);
+    this.roadWatcher?.disconnect();
     this.titleService.setTitle('Mon Petit Atelier');
   }
 
@@ -67,6 +94,8 @@ export class GaragePageComponent implements OnInit, OnDestroy {
         this.loading = false;
         // Ce que lisent Google et WhatsApp vient de front/api/garage-page.js.
         this.titleService.setTitle(`${garage.name} · ${this.activityLabel}${garage.city ? ' à ' + garage.city : ''}`);
+        this.colors = this.signColors(garage);
+        this.loadNextSlot(garage);
         this.refreshHours();
         this.clock = setInterval(() => this.refreshHours(), 60_000);
       },
@@ -83,6 +112,32 @@ export class GaragePageComponent implements OnInit, OnDestroy {
     this.status = openingStatus(hours, closures);
     this.week = this.status ? weekHours(hours, closures) : [];
     this.closures = closureNotices(hours, closures);
+    this.night = skyAt().night;
+  }
+
+  private loadNextSlot(garage: GaragePublic): void {
+    const shortest = this.activeServices.reduce<GarageServiceModel | null>(
+      (best, s) => !best || s.durationMinutes < best.durationMinutes ? s : best, null);
+    if (!garage.bookingEnabled || !shortest) return;
+    // Sans réponse, la page s'affiche simplement sans la prochaine place.
+    this.appointmentService.getNearestPublicSlots(this.slug, parisDate(), shortest.id, 1).subscribe({
+      next: ([slot]) => {
+        if (!slot) return;
+        this.nextSlot = slotWords(slot);
+        // « samedi 26 décembre » ne tient pas sur une ardoise.
+        this.slate = ['Prochaine place', this.nextSlot.day.split(' ').slice(0, 2).join(' '), this.nextSlot.hour];
+      },
+      error: () => {}
+    });
+  }
+
+  private signColors(garage: GaragePublic): Record<string, string> {
+    const { accent } = garage.facade ?? defaultFacade(garage);
+    const text = readable(accent);
+    return {
+      '--gp-accent': accent, '--gp-on-accent': inkOn(accent), '--gp-accent-text': text,
+      '--primary': text, '--primary-hover': text, '--orange-text': text
+    };
   }
 
   get activeServices(): GarageServiceModel[] {
@@ -161,15 +216,16 @@ export class GaragePageComponent implements OnInit, OnDestroy {
   }
 
   shareGarage(): void {
+    const url = window.location.href;
     if (navigator.share) {
-      navigator.share({
-        title: this.garage?.name || 'Garage en ligne',
-        text: `Prenez rendez-vous en ligne chez ${this.garage?.name}`,
-        url: window.location.href
-      });
-    } else {
-      navigator.clipboard.writeText(window.location.href);
+      // Refermer la fenêtre de partage n'est pas une erreur.
+      navigator.share({ title: this.garage?.name, text: `Prenez rendez-vous en ligne chez ${this.garage?.name}`, url }).catch(() => {});
+      return;
     }
+    navigator.clipboard.writeText(url).then(
+      () => this.toastService.success('Lien copié.'),
+      () => this.toastService.error(`Copiez le lien : ${url}`)
+    );
   }
 
   navigateToBooking(): void {
@@ -186,7 +242,4 @@ export class GaragePageComponent implements OnInit, OnDestroy {
     if (sessionToken) this.appointmentService.releasePublicSlot(this.slug, sessionToken).subscribe({ error: () => {} });
     this.bookingState.reset();
   }
-
-  trackById = (i: number, item: any) => item?.id ?? i;
-  trackByValue = (i: number, v: any) => v;
 }

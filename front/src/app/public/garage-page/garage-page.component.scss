@@ -5,7 +5,24 @@
   background: var(--canvas);
   font-family: var(--font-ui);
   color: var(--ink);
-  padding-top: 56px;
+}
+
+// À la couleur de l'enseigne, pas à l'orange de Mon Petit Atelier : cette page est celle du garage.
+.btn-primary {
+  background: var(--gp-accent);
+  border-color: var(--gp-accent);
+  color: var(--gp-on-accent);
+
+  &:hover:not(:disabled) { background: var(--gp-accent); border-color: var(--gp-accent); filter: brightness(0.92); }
+}
+
+.gp-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .gp-container {
@@ -76,8 +93,12 @@
   z-index: 100;
   background: var(--paper-2);
   border-bottom: 1px solid var(--border);
-  box-shadow: var(--shadow-xs);
   height: 56px;
+  transform: translateY(-100%);
+  visibility: hidden;
+  transition: transform 0.2s var(--ease), visibility 0s 0.2s;
+
+  &--shown { transform: none; visibility: visible; transition-delay: 0s; }
 }
 
 .gp-topbar-inner {
@@ -116,97 +137,51 @@
   text-overflow: ellipsis;
 }
 
-.gp-topbar-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  flex-shrink: 0;
-}
+// ── Façade et rue ─────────────────────────────────────────────────────────────
 
-.gp-topbar-phone {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  color: var(--ink-3);
-  text-decoration: none;
-  font-size: var(--text-sm);
-  font-weight: 500;
-  transition: color var(--duration) var(--ease);
-
-  &:hover { color: var(--primary); }
-}
-
-.gp-topbar-phone-text {
-  @media (max-width: 480px) { display: none; }
-}
-
-// ── Hero ──────────────────────────────────────────────────────────────────────
-
-.gp-hero {
-  position: relative;
-  background: var(--paper-2);
-  border-bottom: 1px solid var(--line);
-  padding: 56px var(--sp-5) 48px;
-}
-
-.gp-hero--photo {
-  padding: 0;
-  background: var(--night);
-  color: #fff;
-  min-height: 420px;
-  display: flex;
-  align-items: flex-end;
-
-  .gp-hero-inner {
-    position: relative;
-    width: 100%;
-    padding: 120px var(--sp-5) 40px;
-    background: linear-gradient(to top, rgba(20, 17, 14, 0.85) 0%, rgba(20, 17, 14, 0.55) 55%, transparent 100%);
-    max-width: none;
-  }
-  .gp-hero-inner > * { max-width: 920px; margin-left: auto; margin-right: auto; }
-  .gp-hero-title, .gp-hero-desc, .gp-status { color: #fff; }
-  .gp-hero-location, .gp-hero-note { color: rgba(255, 255, 255, 0.8); }
-}
-
-.gp-hero-photo {
-  position: absolute;
-  inset: 0;
+.gp-front {
+  display: block;
   width: 100%;
-  height: 100%;
+  height: clamp(390px, 60vh, 470px);
   object-fit: cover;
+
+  @media (min-width: 980px) { height: clamp(460px, 62vh, 600px); }
 }
 
-.gp-hero-inner {
-  max-width: 920px;
-  margin: 0 auto;
+.gp-road {
+  padding: 18px 0 34px;
+  background: #3A342F repeating-linear-gradient(90deg, rgba(247, 241, 230, 0.42) 0 30px, transparent 30px 62px) 0 calc(100% - 12px) / 100% 3px no-repeat;
+  color: #E4DACB;
+
+  &--night { background-color: #1A1D33; }
+
+  h1 {
+    margin: 0 0 var(--sp-3);
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 5vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: #fff;
+
+    span { display: block; margin-top: 4px; font: 400 16px/1.4 var(--font-ui); letter-spacing: 0; color: #E4DACB; }
+  }
 }
 
-.gp-hero-title {
-  font-family: var(--font-display);
-  font-size: clamp(1.75rem, 5vw, 2.5rem);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-  margin: 0 0 var(--sp-2) 0;
-}
+.gp-road-inner {
+  display: grid;
+  gap: 16px;
 
-.gp-hero-location {
-  margin: 0 0 var(--sp-4);
-  font-size: 16px;
-  color: var(--ink-3);
+  @media (min-width: 980px) { grid-template-columns: 1fr auto; align-items: center; column-gap: 36px; }
 }
 
 // Ouvert ou fermé en ce moment
 .gp-status {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 0 0 var(--sp-4);
+  gap: 9px;
+  margin: 0;
   font-size: 16px;
-  font-weight: 600;
-  color: var(--ink-2);
 
   &::before {
     content: '';
@@ -214,30 +189,51 @@
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    background: var(--ink-4);
+    background: #E2705F;
   }
 
-  &--open::before { background: var(--success); }
+  &--open::before { background: #67B58E; }
 }
 
-.gp-hero-desc {
-  margin: 0 0 var(--sp-5);
-  max-width: 620px;
-  font-size: 16px;
-  line-height: 1.5;
-  color: var(--ink-2);
+.gp-next {
+  margin: 12px 0 0;
+  font-size: 15px;
+
+  strong {
+    display: block;
+    font: 700 28px/1.15 var(--font-display);
+    letter-spacing: -0.015em;
+    color: #fff;
+
+    &::first-letter { text-transform: uppercase; }
+  }
 }
 
-.gp-hero-actions {
+.gp-road-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sp-3);
+  gap: 10px;
+
+  .btn { flex: 1 1 auto; }
+  .btn-primary { flex-basis: 100%; }
+
+  @media (min-width: 640px) { .btn, .btn-primary { flex: none; } }
 }
 
-.gp-hero-note {
-  margin: var(--sp-3) 0 0;
-  font-size: 13px;
-  color: var(--ink-3);
+.gp-btn-road {
+  background: transparent;
+  border-color: #8D8275;
+  color: #F7F1E6;
+
+  &:hover { background: rgba(247, 241, 230, 0.1); }
+}
+
+.gp-about p {
+  max-width: 62ch;
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.55;
+  white-space: pre-line;
 }
 
 // Réservation commencée sur cet appareil
@@ -246,8 +242,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-3);
-  max-width: 620px;
-  margin-bottom: var(--sp-4);
+  grid-column: 1 / -1;
   padding: 14px 16px;
   background: var(--paper-2);
   border: 1px solid var(--line-strong);
@@ -270,7 +265,9 @@
 // ── Sections ──────────────────────────────────────────────────────────────────
 
 .gp-section {
-  padding: 56px 0;
+  padding: 48px 0;
+
+  &.gp-about { padding-bottom: 0; }
 
   &--alt { background: var(--paper-2); }
 }
@@ -612,82 +609,45 @@ textarea.gp-input {
   color: var(--success);
 }
 
-// ── CTA bas de page ───────────────────────────────────────────────────────────
+// ── Bas de page ───────────────────────────────────────────────────────────────
 
 .gp-cta-section {
-  background: linear-gradient(150deg, var(--night) 0%, #2A1508 55%, var(--primary) 100%);
-  padding: 64px var(--sp-5);
+  padding: 40px 0;
+  background: var(--gp-accent);
+  color: var(--gp-on-accent);
 }
 
 .gp-cta-inner {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--sp-6);
-  text-align: center;
-
-  @media (min-width: 760px) {
-    flex-direction: row;
-    justify-content: space-between;
-    text-align: left;
-  }
-}
-
-.gp-cta-text {
-  color: #fff;
+  justify-content: space-between;
+  gap: var(--sp-5);
 
   h2 {
-    font-family: var(--font-display);
-    font-size: clamp(1.4rem, 3vw, 1.9rem);
-    font-weight: 800;
-    margin: 0 0 var(--sp-2) 0;
+    flex: 1 1 320px;
+    margin: 0;
+    font: 700 1.75rem/1.15 var(--font-display);
     letter-spacing: -0.02em;
+    color: inherit;
   }
-
-  p { font-size: var(--text-base); opacity: 0.75; margin: 0; }
 }
 
-.gp-cta-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  flex-shrink: 0;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-.gp-cta-btn {
-  background: #fff;
-  color: var(--primary);
-  border-color: #fff;
-  font-weight: 700;
-
-  &:hover { background: var(--primary-light); border-color: var(--primary-light); }
-}
-
-// ── Footer ────────────────────────────────────────────────────────────────────
+.gp-cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.gp-cta-btn { background: #fff; color: var(--ink); }
+.gp-cta-share { background: transparent; border-color: currentColor; color: inherit; }
 
 .gp-footer {
-  background: var(--night);
-  color: rgba(246,239,226,0.45);
   padding: var(--sp-5) 0;
-}
-
-.gp-footer-inner {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 4px var(--sp-2);
+  background: var(--night);
+  color: var(--night-text-2);
   font-size: var(--text-sm);
-  text-align: center;
 
-  strong { color: rgba(246,239,226,0.75); font-weight: 600; }
+  strong { color: var(--night-text); font-weight: 600; }
+  a { color: var(--night-text); text-underline-offset: 3px; }
 }
 
-.gp-footer-sep {
-  opacity: 0.3;
-}
+.gp-footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px var(--sp-5); }
 
 // Champ piège anti-robot : hors de l'écran, ignoré par le clavier et les lecteurs d'écran.
 .gp-hp-field {
@@ -701,14 +661,14 @@ textarea.gp-input {
 // ── Impression : les renseignements, sans ce qui ne marche qu'à l'écran ───────
 
 @media print {
-  .gp-topbar, .gp-hero-photo, .gp-status, .gp-resume, .gp-hero-actions, .gp-hero-note,
-  .gp-price-book, .gp-today-badge, .gp-contact-hint, .gp-message, .gp-cta-section { display: none; }
+  .gp-topbar, .gp-front, .gp-status, .gp-next, .gp-resume, .gp-road-actions,
+  .gp-price-book, .gp-today-badge, .gp-contact-hint, .gp-message, .gp-cta-section, .gp-footer a { display: none; }
 
-  .gp-root { padding-top: 0; min-height: 0; background: none; }
-  .gp-hero, .gp-hero--photo .gp-hero-inner { min-height: 0; padding: 0; background: none; border: 0; }
-  .gp-hero--photo { .gp-hero-title, .gp-hero-location, .gp-hero-desc { color: var(--ink); } }
+  .gp-root { min-height: 0; background: none; }
+  .gp-road { padding: 0; background: none; h1, h1 span { color: var(--ink); } }
+  .gp-sr { position: static; width: auto; height: auto; clip-path: none; white-space: normal; }
   .gp-container { max-width: none; padding: 0; }
-  .gp-section { padding: 24px 0 0; }
+  .gp-section, .gp-section.gp-about { padding: 24px 0 0; }
   .gp-section-title { margin-bottom: 12px; font-size: 1.25rem; break-after: avoid; }
   .gp-price-row, .gp-hours-row, .gp-contact-card { break-inside: avoid; padding-block: 8px; }
   .gp-hours-row--today { background: none; }

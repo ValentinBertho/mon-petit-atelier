@@ -2,6 +2,8 @@
 // réserve cette route. Ils n'exécutent pas l'application, et présentaient chaque garage sous le nom,
 // l'image et la publicité de Mon Petit Atelier. Les visiteurs reçoivent index.html comme avant.
 
+const { createHash } = require('node:crypto');
+
 const SITE = 'https://www.monpetitatelier.app';
 const API = process.env.GARAGE_API_URL || 'https://api.monpetitatelier.app/api';
 
@@ -62,8 +64,9 @@ function garageTags(garage) {
   const url = `${SITE}/garage/${encodeURIComponent(garage.slug)}`;
   const title = `${garage.name} · ${activity}${garage.city ? ` à ${garage.city}` : ''}`;
   const description = garage.description ? shorten(garage.description, 160) : describe(garage);
-  const image = garage.coverPhotoUrl || garage.logoUrl;
-  const imageUrl = image ? new URL(image, API).href : null;
+  const cover = garage.coverPhotoUrl ? new URL(garage.coverPhotoUrl, API).href : drawingUrl(garage);
+  // Google veut une vraie image de l'établissement : la photo ou le logo, pas le dessin.
+  const picture = garage.coverPhotoUrl || garage.logoUrl;
 
   const tags = [
     `<title>${escape(title)}</title>`,
@@ -75,13 +78,20 @@ function garageTags(garage) {
     meta('property', 'og:url', url),
     meta('property', 'og:title', title),
     meta('property', 'og:description', description),
-    imageUrl && meta('property', 'og:image', imageUrl),
-    imageUrl && meta('property', 'og:image:alt', garage.name),
-    // Le logo est petit et carré, la photo de l'atelier remplit la carte.
-    meta('name', 'twitter:card', garage.coverPhotoUrl ? 'summary_large_image' : 'summary'),
-    `<script type="application/ld+json">${JSON.stringify(business(garage, type, url, description, imageUrl)).replace(/</g, '\\u003c')}</script>`
+    meta('property', 'og:image', cover),
+    !garage.coverPhotoUrl && meta('property', 'og:image:width', '1200'),
+    !garage.coverPhotoUrl && meta('property', 'og:image:height', '630'),
+    meta('property', 'og:image:alt', garage.name),
+    meta('name', 'twitter:card', 'summary_large_image'),
+    `<script type="application/ld+json">${JSON.stringify(business(garage, type, url, description, picture && new URL(picture, API).href)).replace(/</g, '\\u003c')}</script>`
   ];
   return tags.filter(Boolean).join('\n  ');
+}
+
+/** L'adresse change dès que le dessin change : les messageries gardent longtemps l'image d'une adresse. */
+function drawingUrl({ slug, name, addressLine1, zipCode, garageType, facade }) {
+  const version = createHash('sha256').update(JSON.stringify([name, addressLine1, zipCode, garageType, facade])).digest('hex').slice(0, 8);
+  return `${SITE}/api/garage-image?slug=${encodeURIComponent(slug)}&v=${version}`;
 }
 
 /** Rien que ce que l'atelier propose : ni « devis gratuit », ni rendez-vous en ligne s'il n'en prend pas. */

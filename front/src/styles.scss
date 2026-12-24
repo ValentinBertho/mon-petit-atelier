@@ -27,6 +27,16 @@ $latin-ext: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0
 @include font('Geist', 'geist', 300 700);
 @include font('JetBrains Mono', 'jetbrains-mono', 400 600);
 
+// Lettres des enseignes dessinées (core/facade) : chargées seulement quand une façade s'affiche.
+@each $family, $file, $weight in ('Big Shoulders Display', 'big-shoulders-display', 800), ('Limelight', 'limelight', 400), ('Yellowtail', 'yellowtail', 400) {
+  @font-face {
+    font-family: $family;
+    font-weight: $weight;
+    font-display: swap;
+    src: url('/assets/fonts/#{$file}-latin.woff2') format('woff2');
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Design tokens — Forge palette v2 (Vague 1)
 // ---------------------------------------------------------------------------
