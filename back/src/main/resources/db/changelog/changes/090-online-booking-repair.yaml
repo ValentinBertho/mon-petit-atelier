@@ -1,0 +1,47 @@
+databaseChangeLog:
+  - changeSet:
+      id: 090-online-booking-repair
+      author: monpetitatelier
+      comment: >
+        Réservation en ligne : un code validé deux fois rend le même rendez-vous, un véhicule déjà connu
+        sous la fiche d'un autre client ne bloque plus la réservation, et l'atelier choisit les jours
+        fériés où il ouvre.
+      changes:
+        - addColumn:
+            tableName: slot_reservations
+            columns:
+              - column:
+                  name: appointment_id
+                  type: UUID
+        - addForeignKeyConstraint:
+            constraintName: fk_slot_reservations_appointment
+            baseTableName: slot_reservations
+            baseColumnNames: appointment_id
+            referencedTableName: appointments
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - addColumn:
+            tableName: appointments
+            columns:
+              - column:
+                  name: declared_vehicle
+                  type: VARCHAR(400)
+        - addColumn:
+            tableName: garages
+            columns:
+              - column:
+                  name: worked_holidays
+                  type: VARCHAR(255)
+      rollback:
+        - dropColumn:
+            tableName: garages
+            columnName: worked_holidays
+        - dropColumn:
+            tableName: appointments
+            columnName: declared_vehicle
+        - dropForeignKeyConstraint:
+            baseTableName: slot_reservations
+            constraintName: fk_slot_reservations_appointment
+        - dropColumn:
+            tableName: slot_reservations
+            columnName: appointment_id

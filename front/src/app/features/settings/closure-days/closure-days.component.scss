@@ -38,7 +38,42 @@
   border: 1px solid rgba(39, 174, 96, 0.2);
 }
 
+.holidays-hint {
+  margin: 0 0 12px;
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+
+.holidays {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  column-gap: 32px;
+}
+
+.holiday {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+
+  input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--ink);
+  }
+}
+
+.holiday-date {
+  margin-left: auto;
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+}
+
 @media (max-width: 768px) {
+  .holidays { grid-template-columns: 1fr; }
+
   .add-form {
     flex-direction: column;
     align-items: stretch;

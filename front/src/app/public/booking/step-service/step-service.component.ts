@@ -32,7 +32,8 @@ export class StepServiceComponent implements OnInit {
       || this.route.snapshot.paramMap.get('slug')
       || '';
     if (this.slug) {
-      this.bookingState.update({ garageSlug: this.slug });
+      this.bookingState.open(this.slug);
+      if (this.bookingState.state.confirmed) this.bookingState.reset();
       this.loadGarage();
     } else {
       this.error = true;
@@ -44,7 +45,11 @@ export class StepServiceComponent implements OnInit {
     this.garageService.getPublicGarage(this.slug).subscribe({
       next: (garage) => {
         this.garage = garage;
-        this.bookingState.update({ garageName: garage.name, garageType: garage.garageType || '' });
+        this.bookingState.update({
+          garageName: garage.name,
+          garageType: garage.garageType || '',
+          garagePhone: garage.phone || ''
+        });
         this.loading = false;
       },
       error: () => {
@@ -55,7 +60,8 @@ export class StepServiceComponent implements OnInit {
   }
 
   get activeServices(): GarageServiceModel[] {
-    return this.garage?.services?.filter(s => s.active) || [];
+    if (!this.garage?.bookingEnabled) return [];
+    return this.garage.services?.filter(s => s.active) || [];
   }
 
   formatDuration(minutes: number): string {
@@ -71,7 +77,9 @@ export class StepServiceComponent implements OnInit {
   }
 
   selectService(service: GarageServiceModel): void {
+    const state = this.bookingState.state;
     this.bookingState.update({
+      selectedSlot: service.id === state.serviceId ? state.selectedSlot : null,
       serviceId: service.id,
       serviceName: service.name,
       serviceDuration: service.durationMinutes

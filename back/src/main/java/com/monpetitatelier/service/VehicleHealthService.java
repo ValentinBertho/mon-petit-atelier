@@ -77,19 +77,23 @@ public class VehicleHealthService {
 
     /**
      * Ce que le client voit dans son espace : seulement les points d'un rapport qui lui a été
-     * envoyé, et seulement s'ils sont toujours ouverts pour l'atelier (une inspection plus récente,
-     * même non envoyée, ou un clic « Traité » les retire).
+     * envoyé, à lui et pas au propriétaire précédent, et seulement s'ils sont toujours ouverts pour
+     * l'atelier (une inspection plus récente, même non envoyée, ou un clic « Traité » les retire).
+     *
+     * @param clientIds les fiches de la personne, une par atelier
      */
     @Transactional(readOnly = true)
-    public List<Finding> getFindingsSharedWithClient(UUID garageId, UUID vehicleId) {
+    public List<Finding> getFindingsSharedWithClient(UUID garageId, UUID vehicleId, Set<UUID> clientIds) {
         List<InspectionReport> reports = inspectionReportRepository.findForVehicleHealth(vehicleId, garageId);
-        return sharedWithClient(reports);
+        return sharedWithClient(reports, clientIds);
     }
 
-    static List<Finding> sharedWithClient(List<InspectionReport> reportsOldestFirst) {
+    static List<Finding> sharedWithClient(List<InspectionReport> reportsOldestFirst, Set<UUID> clientIds) {
         Set<String> stillOpen = openFindings(reportsOldestFirst).stream()
                 .map(f -> key(f.category(), f.label())).collect(Collectors.toSet());
-        List<InspectionReport> sent = reportsOldestFirst.stream().filter(r -> r.getSentAt() != null).toList();
+        List<InspectionReport> sent = reportsOldestFirst.stream()
+                .filter(r -> r.getSentAt() != null && clientIds.contains(r.getRepairOrder().getClient().getId()))
+                .toList();
         return openFindings(sent).stream()
                 .filter(f -> stillOpen.contains(key(f.category(), f.label())))
                 .toList();

@@ -91,8 +91,9 @@ export class StepConfirmationComponent implements OnInit {
       || this.route.snapshot.paramMap.get('slug')
       || '';
 
-    this.isLoggedIn = this.authService.isLoggedIn();
+    this.isLoggedIn = this.authService.isClient();
 
+    this.bookingState.open(this.slug);
     if (!this.bookingState.state.confirmed) {
       this.router.navigate(['/garage', this.slug, 'book']);
       return;

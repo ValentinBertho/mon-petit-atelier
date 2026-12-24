@@ -42,6 +42,8 @@ test.describe('Client : réservation en ligne depuis la page publique', () => {
     const html = await waitForEmail(email, /code|confirm/i);
     const code = html.match(/class="otp-code">\s*(\d{6})/)?.[1];
     expect(code, 'code à 6 chiffres dans l\'e-mail').toBeTruthy();
+    // Au retour de la messagerie, le téléphone a souvent rechargé la page
+    await page.reload();
     await page.locator('#otpInput').fill(code!);
     await page.getByRole('button', { name: 'Confirmer le rendez-vous' }).click();
 

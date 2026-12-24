@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -61,6 +62,24 @@ public interface GarageRepository extends JpaRepository<Garage, UUID> {
                                  @Param("city") String city,
                                  @Param("anyType") boolean anyType,
                                  @Param("garageType") GarageType garageType);
+
+    /**
+     * Pages d'atelier à montrer dans les moteurs de recherche : ateliers actifs qui affichent au moins
+     * une prestation et leurs horaires. {@code slug} vide : toutes.
+     *
+     * @param hiddenSlugs ateliers de démonstration
+     */
+    @Query("""
+            SELECT g FROM Garage g
+            WHERE g.active = true
+              AND g.demo = false
+              AND g.slug NOT IN :hiddenSlugs
+              AND (:slug = '' OR g.slug = :slug)
+              AND EXISTS (SELECT s FROM GarageService s WHERE s.garage = g AND s.active = true AND s.bookable = true)
+              AND EXISTS (SELECT a FROM Availability a WHERE a.garage = g AND a.active = true)
+            ORDER BY g.slug
+            """)
+    List<Garage> findIndexable(@Param("hiddenSlugs") Collection<String> hiddenSlugs, @Param("slug") String slug);
 
     long countByDemoTrue();
 

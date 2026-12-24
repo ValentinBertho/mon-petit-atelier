@@ -27,6 +27,22 @@ export interface Appointment {
   createdAt: string;
 }
 
+/** Fiche du garage qui ressemble à celle de la personne qui a réservé en ligne. */
+export interface BookingMatch {
+  /** VEHICLE : la voiture du rendez-vous est sur cette fiche. PHONE : même téléphone. */
+  reason: 'VEHICLE' | 'PHONE';
+  clientId: string;
+  clientName: string;
+  clientPhone: string | null;
+  clientEmail: string | null;
+  vehicleLabel: string | null;
+  /** Véhicule tel que la personne l'a saisi. */
+  declaredVehicle: string | null;
+  samePhone: boolean;
+  /** Faux si les deux fiches ont chacune des factures émises. */
+  mergeable: boolean;
+}
+
 /** Terminé, sans OR ni facture : se facture directement depuis le rendez-vous. */
 export function isAppointmentToBill(appointment: Appointment): boolean {
   const hasActiveOrder = !!appointment.linkedRepairOrderId && appointment.linkedRepairOrderStatus !== 'CANCELLED';
@@ -75,12 +91,24 @@ export interface HoldSlotRequest {
   serialNumber?: string;
   bikeType?: string;
   clientNotes?: string;
+  /** Réservation que celle-ci remplace : le client a changé d'heure ou corrigé son adresse. */
+  previousSessionToken?: string;
 }
 
 export interface HoldSlotResponse {
   sessionToken: string;
-  expiresAt: string;
+  expiresInSeconds: number;
   email: string;
+}
+
+/** Réservation qui attend son code, relue depuis le lien de l'e-mail. */
+export interface HoldStatus {
+  serviceId: string;
+  serviceName: string;
+  startTime: string;
+  endTime: string;
+  email: string;
+  expiresInSeconds: number;
 }
 
 export interface ConfirmBookingRequest {
@@ -124,4 +152,12 @@ export interface ClosureDay {
   id: string;
   closureDate: string;
   reason: string;
+}
+
+/** Jour férié et sa prochaine date. L'atelier est fermé, sauf s'il a choisi d'ouvrir. */
+export interface Holiday {
+  key: string;
+  label: string;
+  nextDate: string;
+  open: boolean;
 }

@@ -106,6 +106,15 @@ class VehicleHealthReminderSchedulerTest {
     }
 
     @Test
+    void noReminderToTheNewOwnerForAnInspectionDoneBeforeThem() {
+        Client previousOwner = Client.builder().firstName("Paul").build();
+        previousOwner.setId(UUID.randomUUID());
+        inspectedOrder.setClient(previousOwner);
+
+        assertThat(scheduler.sendVehicleHealthReminders(TODAY)).isZero();
+    }
+
+    @Test
     void noReminderOnceTheClientCameBack() {
         RepairOrder newer = RepairOrder.builder().garage(garage).vehicle(vehicle).orderNumber("OR-2").build();
         newer.setId(UUID.randomUUID());

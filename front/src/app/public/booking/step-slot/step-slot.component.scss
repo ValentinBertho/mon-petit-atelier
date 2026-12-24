@@ -16,6 +16,25 @@
   margin-bottom: var(--sp-6);
 }
 
+.slot-notice {
+  padding: var(--sp-3) var(--sp-4);
+  margin-bottom: var(--sp-5);
+  background: var(--paper-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-base);
+  color: var(--ink);
+}
+
+.slot-load-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.slot-full { margin-bottom: var(--sp-6); }
+
 // ── Date input ────────────────────────────────────────────────────────────────
 
 .slot-date-input {

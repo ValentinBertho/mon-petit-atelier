@@ -56,6 +56,7 @@ public class ImpersonationGuardInterceptor implements HandlerInterceptor {
             "/gdpr/**",
             "/**/force-delete",
             "/**/anonymize",
+            "/**/client-match/merge",
             // Compte et identité : bloquer, sinon l'admin peut enfermer l'utilisateur hors de chez lui
             "/**/change-password",
             "/**/set-password",

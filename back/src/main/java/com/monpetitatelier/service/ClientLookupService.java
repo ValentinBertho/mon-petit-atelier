@@ -53,7 +53,15 @@ public class ClientLookupService {
         boolean looksLikePhone = digits.length() >= 4 && query.chars().noneMatch(Character::isLetter);
         String code = alphanumeric(query);
 
+        List<Appointment> appointments = todayAppointments(garageId);
         Map<UUID, List<Vehicle>> vehiclesByClient = vehiclesByClient(garageId);
+        // Réservé en ligne avec la voiture d'une autre fiche : qui arrive aujourd'hui avec elle se retrouve par sa plaque.
+        for (Appointment appointment : appointments) {
+            Vehicle vehicle = appointment.getVehicle();
+            if (vehicle != null && !vehicle.getClient().getId().equals(appointment.getClient().getId())) {
+                vehiclesByClient.computeIfAbsent(appointment.getClient().getId(), id -> new ArrayList<>()).add(vehicle);
+            }
+        }
         List<Found> found = new ArrayList<>();
         for (Client client : clientRepository.findByGarageId(garageId)) {
             List<Vehicle> vehicles = vehiclesByClient.getOrDefault(client.getId(), List.of());
@@ -78,7 +86,7 @@ public class ClientLookupService {
         }
         found.sort(Comparator.comparingInt(Found::rank)
                 .thenComparing(f -> fold(f.client().getLastName() + " " + f.client().getFirstName())));
-        return toResponses(garageId, found.stream().limit(MAX_RESULTS).toList(), null);
+        return toResponses(appointments, found.stream().limit(MAX_RESULTS).toList(), null);
     }
 
     /**
@@ -96,7 +104,7 @@ public class ClientLookupService {
                     .filter(v -> !v.isCycle() && alphanumeric(v.getRegistrationNumber()).equals(code))
                     .forEach(v -> byPlate.add(new Found(v.getClient(),
                             vehiclesByClient.get(v.getClient().getId()), v, 0)));
-            if (!byPlate.isEmpty()) return toResponses(garageId, byPlate, "PLATE");
+            if (!byPlate.isEmpty()) return toResponses(todayAppointments(garageId), byPlate, "PLATE");
         }
 
         String number = normalizePhone(phone);
@@ -105,7 +113,7 @@ public class ClientLookupService {
                     .filter(c -> normalizePhone(c.getPhone()).equals(number))
                     .map(c -> new Found(c, vehiclesByClient.getOrDefault(c.getId(), List.of()), null, 0))
                     .limit(MAX_RESULTS).toList();
-            if (!byPhone.isEmpty()) return toResponses(garageId, byPhone, "PHONE");
+            if (!byPhone.isEmpty()) return toResponses(todayAppointments(garageId), byPhone, "PHONE");
         }
 
         String wanted = sortedWords(name);
@@ -114,7 +122,7 @@ public class ClientLookupService {
                 .filter(c -> sortedWords(c.getFirstName() + " " + c.getLastName()).equals(wanted))
                 .map(c -> new Found(c, vehiclesByClient.getOrDefault(c.getId(), List.of()), null, 0))
                 .limit(MAX_RESULTS).toList();
-        return toResponses(garageId, byName, "NAME");
+        return toResponses(todayAppointments(garageId), byName, "NAME");
     }
 
     private record Found(Client client, List<Vehicle> vehicles, Vehicle matched, int rank) {}
@@ -124,12 +132,13 @@ public class ClientLookupService {
                 .collect(Collectors.groupingBy(v -> v.getClient().getId()));
     }
 
-    private List<ClientMatchResponse> toResponses(UUID garageId, List<Found> found, String reason) {
-        if (found.isEmpty()) return List.of();
+    private List<Appointment> todayAppointments(UUID garageId) {
         LocalDate today = WorkshopClock.now().toLocalDate();
-        List<Appointment> appointments = appointmentRepository.findByGarageIdAndStatusInAndStartTimeBetween(
+        return appointmentRepository.findByGarageIdAndStatusInAndStartTimeBetween(
                 garageId, OPEN_APPOINTMENTS, today.atStartOfDay(), today.plusDays(1).atStartOfDay().minusNanos(1));
+    }
 
+    private List<ClientMatchResponse> toResponses(List<Appointment> appointments, List<Found> found, String reason) {
         return found.stream().map(f -> ClientMatchResponse.builder()
                 .clientId(f.client().getId())
                 .firstName(f.client().getFirstName())

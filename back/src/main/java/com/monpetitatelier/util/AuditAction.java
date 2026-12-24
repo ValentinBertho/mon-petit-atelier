@@ -54,6 +54,7 @@ public final class AuditAction {
     public static final String CLIENT_RESTORED = "CLIENT:RESTORED";
     public static final String CLIENT_IMPORTED = "CLIENT:IMPORTED";
     public static final String CLIENT_IMPORT_CANCELLED = "CLIENT:IMPORT_CANCELLED";
+    public static final String CLIENT_MERGED   = "CLIENT:MERGED";
 
     // ── Véhicules ────────────────────────────────────────────────────────────
     public static final String VEHICLE_CREATED  = "VEHICLE:CREATED";
@@ -61,6 +62,7 @@ public final class AuditAction {
     public static final String VEHICLE_ARCHIVED = "VEHICLE:ARCHIVED";
     public static final String VEHICLE_RESTORED = "VEHICLE:RESTORED";
     public static final String VEHICLE_DELETED  = "VEHICLE:DELETED";
+    public static final String VEHICLE_OWNER_CHANGED = "VEHICLE:OWNER_CHANGED";
     public static final String VEHICLE_HEALTH_FINDING_RESOLVED = "VEHICLE:HEALTH_FINDING_RESOLVED";
 
     // ── Atelier ──────────────────────────────────────────────────────────────

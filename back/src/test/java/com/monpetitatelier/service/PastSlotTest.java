@@ -4,7 +4,6 @@ import com.monpetitatelier.entity.Availability;
 import com.monpetitatelier.entity.GarageService;
 import com.monpetitatelier.repository.AppointmentRepository;
 import com.monpetitatelier.repository.AvailabilityRepository;
-import com.monpetitatelier.repository.ClosureDayRepository;
 import com.monpetitatelier.repository.GarageRepository;
 import com.monpetitatelier.repository.GarageServiceRepository;
 import com.monpetitatelier.repository.SlotReservationRepository;
@@ -32,7 +31,7 @@ class PastSlotTest {
 
     @Mock private AppointmentRepository appointmentRepository;
     @Mock private AvailabilityRepository availabilityRepository;
-    @Mock private ClosureDayRepository closureDayRepository;
+    @Mock private ClosureDayService closureDayService;
     @Mock private GarageRepository garageRepository;
     @Mock private GarageServiceRepository garageServiceRepository;
     @Mock private SlotReservationRepository slotReservationRepository;

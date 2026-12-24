@@ -60,14 +60,20 @@ export class StepVehicleComponent implements OnInit {
       || this.route.snapshot.paramMap.get('slug')
       || '';
 
-    if (!this.bookingState.state.selectedSlot) {
+    this.bookingState.open(this.slug);
+    const state = this.bookingState.state;
+    if (state.confirmed) {
+      this.router.navigate(['/garage', this.slug, 'book', 'confirmation'], { replaceUrl: true });
+      return;
+    }
+    if (!state.selectedSlot) {
       this.router.navigate(['/garage', this.slug, 'book']);
       return;
     }
 
-    this.isLoggedIn = this.authService.isLoggedIn();
+    // Le gérant qui essaie sa propre page réserve comme un visiteur : l'espace client n'est pas à lui.
+    this.isLoggedIn = this.authService.isClient();
 
-    const state = this.bookingState.state;
     this.registrationNumber = state.registrationNumber;
     this.serialNumber = state.serialNumber;
     this.bikeType = state.bikeType;
@@ -75,10 +81,24 @@ export class StepVehicleComponent implements OnInit {
     this.vehicleModel = state.vehicleModel;
     this.clientNotes = state.clientNotes;
     if (state.vehicleId) this.selectedVehicleId = state.vehicleId;
+    this.showNewVehicleForm = !state.vehicleId && this.newVehicleDescribed;
 
     if (this.isLoggedIn) {
       this.loadVehicles();
     }
+  }
+
+  /** À chaque frappe : une page rechargée ne fait pas ressaisir. */
+  keep(): void {
+    this.bookingState.update({
+      vehicleId: this.selectedVehicleId || '',
+      registrationNumber: this.isBike ? '' : this.registrationNumber.trim(),
+      serialNumber: this.isBike ? this.serialNumber.trim() : '',
+      bikeType: this.isBike ? this.bikeType : '',
+      vehicleBrand: this.vehicleBrand.trim(),
+      vehicleModel: this.vehicleModel.trim(),
+      clientNotes: this.clientNotes.trim()
+    });
   }
 
   private loadVehicles(): void {
@@ -89,7 +109,7 @@ export class StepVehicleComponent implements OnInit {
         this.vehicles = (list as ClientVehicle[])
           .filter(v => (v.vehicleType === 'CYCLE') === this.isBike);
         this.loadingVehicles = false;
-        if (this.vehicles.length === 1 && !this.selectedVehicleId) {
+        if (this.vehicles.length === 1 && !this.selectedVehicleId && !this.showNewVehicleForm) {
           this.selectVehicle(this.vehicles[0]);
         }
       },
@@ -100,11 +120,12 @@ export class StepVehicleComponent implements OnInit {
   selectVehicle(vehicle: ClientVehicle): void {
     this.selectedVehicleId = vehicle.id;
     this.showNewVehicleForm = false;
-    this.registrationNumber = vehicle.registrationNumber;
+    this.registrationNumber = vehicle.registrationNumber || '';
     this.serialNumber = vehicle.serialNumber || '';
     this.bikeType = vehicle.bikeType || '';
     this.vehicleBrand = vehicle.brand || '';
     this.vehicleModel = vehicle.model || '';
+    this.keep();
   }
 
   toggleNewVehicleForm(): void {
@@ -116,6 +137,7 @@ export class StepVehicleComponent implements OnInit {
       this.bikeType = '';
       this.vehicleBrand = '';
       this.vehicleModel = '';
+      this.keep();
     }
   }
 
@@ -136,17 +158,10 @@ export class StepVehicleComponent implements OnInit {
 
   goNext(): void {
     if (!this.isValid) return;
+    this.keep();
     if (this.isLoggedIn) {
       this.bookDirectly();
     } else {
-      this.bookingState.update({
-        registrationNumber: this.isBike ? '' : this.registrationNumber.trim(),
-        serialNumber: this.isBike ? this.serialNumber.trim() : '',
-        bikeType: this.isBike ? this.bikeType : '',
-        vehicleBrand: this.vehicleBrand.trim(),
-        vehicleModel: this.vehicleModel.trim(),
-        clientNotes: this.clientNotes.trim()
-      });
       this.router.navigate(['/garage', this.slug, 'book', 'client']);
     }
   }
@@ -182,21 +197,18 @@ export class StepVehicleComponent implements OnInit {
         this.bookingState.update({
           confirmed: true,
           appointmentId: res.id || '',
-          appointmentStatus: res.status || '',
-          vehicleId: this.selectedVehicleId || '',
-          registrationNumber: res.registrationNumber || this.registrationNumber,
-          serialNumber: this.serialNumber,
-          bikeType: this.bikeType,
-          vehicleBrand: res.vehicleBrand || this.vehicleBrand,
-          vehicleModel: res.vehicleModel || this.vehicleModel,
-          clientNotes: this.clientNotes.trim()
+          appointmentStatus: res.status || ''
         });
-        this.router.navigate(['/garage', this.slug, 'book', 'confirmation']);
+        this.router.navigate(['/garage', this.slug, 'book', 'confirmation'], { replaceUrl: true });
       },
       error: (err) => {
         this.bookingLoading = false;
-        const msg = err?.error?.error;
-        this.errorMessage = msg || 'Une erreur est survenue. Veuillez réessayer.';
+        const message = err.error?.message || err.error?.error;
+        if (err.status === 409) {
+          this.router.navigate(['/garage', this.slug, 'book', 'slot'], { state: { notice: message } });
+        } else {
+          this.errorMessage = message || 'Le rendez-vous n\'a pas été enregistré. Réessayez.';
+        }
       }
     });
   }

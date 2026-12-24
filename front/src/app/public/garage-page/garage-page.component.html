@@ -7,13 +7,19 @@
 }
 
 <!-- ── Erreur ── -->
-@if (error && !loading) {
+@if (error) {
   <div class="gp-error">
     <div class="gp-error-icon" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
     </div>
-    <h2>Garage introuvable</h2>
-    <p>Le garage que vous recherchez n'existe pas ou n'est plus disponible.</p>
+    @if (error === 'missing') {
+      <h2>Garage introuvable</h2>
+      <p>Le garage que vous recherchez n'existe pas ou n'est plus disponible.</p>
+    } @else {
+      <h2>La page ne s'ouvre pas</h2>
+      <p>Vérifiez votre connexion internet, puis réessayez.</p>
+      <button class="btn btn-primary" (click)="loadGarage()">Réessayer</button>
+    }
   </div>
 }
 
@@ -56,24 +62,37 @@
       <p class="gp-hero-location">
         {{ activityLabel }}@if (garage.city) { · {{ garage.city }} }
       </p>
+      @if (status) {
+        <p class="gp-status" [class.gp-status--open]="status.open">{{ status.text }}</p>
+      }
       @if (garage.description) {
         <p class="gp-hero-desc">{{ garage.description }}</p>
       }
-      @if (garage.bookingEnabled) {
-        <div class="gp-hero-actions">
-          <button class="btn btn-primary btn-lg" (click)="navigateToBooking()">Prendre rendez-vous en ligne</button>
-          @if (garage.phone) {
-            <a class="btn btn-secondary btn-lg" [href]="'tel:' + garage.phone">Appeler</a>
-          }
+      @if (garage.bookingEnabled && bookingState.resumeStep) {
+        <div class="gp-resume">
+          <p class="gp-resume-text">
+            <strong>Votre réservation n'est pas terminée</strong>
+            <span>{{ bookingState.summary }}</span>
+          </p>
+          <button class="btn btn-primary" (click)="resumeBooking()">Reprendre</button>
+          <button class="btn btn-secondary" (click)="forgetBooking()">Effacer</button>
         </div>
+      }
+      <div class="gp-hero-actions">
+        @if (garage.bookingEnabled && !bookingState.resumeStep) {
+          <button class="btn btn-primary btn-lg" (click)="navigateToBooking()">Prendre rendez-vous en ligne</button>
+        }
+        @if (garage.phone) {
+          <a class="btn btn-secondary btn-lg" [href]="'tel:' + garage.phone">Appeler</a>
+        }
+        @if (garage.addressLine1) {
+          <a class="btn btn-secondary btn-lg" [href]="directionsUrl" target="_blank" rel="noopener">Itinéraire</a>
+        }
+      </div>
+      @if (garage.bookingEnabled) {
         <p class="gp-hero-note">Réservation 24 h sur 24, sans créer de compte. Rappel par e-mail la veille.</p>
       } @else {
-        <p class="gp-hero-desc">
-          La réservation en ligne n'est pas disponible pour cet atelier.
-          @if (garage.phone) {
-            Contactez-le au <a href="tel:{{ garage.phone }}">{{ garage.phone }}</a> pour prendre rendez-vous.
-          }
-        </p>
+        <p class="gp-hero-note">Cet atelier ne prend pas de rendez-vous en ligne{{ garage.phone ? ' : appelez-le au ' + garage.phone : '' }}.</p>
       }
     </div>
   </section>
@@ -135,48 +154,37 @@
   }
 
   <!-- Horaires -->
-  @if (sortedAvailabilities.length > 0) {
+  @if (status) {
     <section class="gp-section">
       <div class="gp-container gp-section-narrow">
         <h2 class="gp-section-title">Horaires d'ouverture</h2>
         <div class="gp-hours-card">
-          @for (availability of sortedAvailabilities; track availability.id) {
-            <div class="gp-hours-row" [class.gp-hours-row--today]="isToday(availability.dayOfWeek)">
+          @for (day of week; track day.label) {
+            <div class="gp-hours-row" [class.gp-hours-row--today]="day.today">
               <span class="gp-hours-day">
-                {{ getDayLabel(availability.dayOfWeek) }}
-                @if (isToday(availability.dayOfWeek)) {
+                {{ day.label }}
+                @if (day.today) {
                   <span class="gp-today-badge">Aujourd'hui</span>
                 }
               </span>
-              <span class="gp-hours-time">{{ formatTime(availability.startTime) }} – {{ formatTime(availability.endTime) }}</span>
+              <span class="gp-hours-time" [class.gp-hours-time--closed]="!day.ranges.length">
+                @for (range of day.ranges; track range) {
+                  <span>{{ range }}</span>
+                } @empty {
+                  Fermé
+                }
+              </span>
             </div>
           }
         </div>
-      </div>
-    </section>
-  }
-
-  <!-- Carte Google Maps -->
-  @if (garage.addressLine1) {
-    <section class="gp-section gp-section--alt">
-      <div class="gp-container gp-section-narrow">
-        <h2 class="gp-section-title">Nous trouver</h2>
-        <div class="gp-map-wrap">
-          <iframe
-            [src]="getMapsEmbedUrl()"
-            width="100%"
-            height="280"
-            style="border:0;border-radius:12px;display:block;"
-            allowfullscreen=""
-            loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade"
-            title="Carte de localisation du garage">
-          </iframe>
-          <a [href]="getMapsUrl()" target="_blank" rel="noopener noreferrer" class="gp-map-link">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            Ouvrir dans Google Maps
-          </a>
-        </div>
+        @if (closures.length) {
+          <p class="gp-closures">
+            <strong>Fermetures à venir</strong>
+            @for (closure of closures; track closure) {
+              <span>{{ closure }}</span>
+            }
+          </p>
+        }
       </div>
     </section>
   }
@@ -187,7 +195,7 @@
       <h2 class="gp-section-title">Nous contacter</h2>
       <div class="gp-contact-grid">
         @if (garage.addressLine1) {
-          <a [href]="getMapsUrl()" target="_blank" rel="noopener noreferrer" class="gp-contact-card">
+          <a [href]="directionsUrl" target="_blank" rel="noopener" class="gp-contact-card">
             <div class="gp-contact-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
             </div>
@@ -195,7 +203,7 @@
               <h4>Adresse</h4>
               <p>{{ garage.addressLine1 }}</p>
               <p>{{ garage.zipCode }} {{ garage.city }}</p>
-              <span class="gp-contact-hint">Ouvrir dans Maps →</span>
+              <span class="gp-contact-hint">Itinéraire →</span>
             </div>
           </a>
         }
@@ -234,7 +242,7 @@
 
   <!-- Formulaire de contact -->
   @if (garage.email) {
-    <section class="gp-section gp-section--alt">
+    <section class="gp-section gp-section--alt gp-message">
       <div class="gp-container gp-section-narrow">
         <h2 class="gp-section-title">Envoyer un message</h2>
         @if (!contactSent) {

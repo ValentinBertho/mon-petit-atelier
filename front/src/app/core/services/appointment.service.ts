@@ -5,8 +5,10 @@ import {
   Appointment,
   AppointmentRequest,
   TimeSlot,
+  BookingMatch,
   HoldSlotRequest,
   HoldSlotResponse,
+  HoldStatus,
   ConfirmBookingRequest,
   NearestSlot
 } from '../models/appointment.model';
@@ -92,6 +94,23 @@ export class AppointmentService {
     return this.http.get<Appointment>(`${this.apiUrl}/garages/${garageId}/appointments/${id}`);
   }
 
+  /** Le garage connaît-il déjà la personne qui a réservé en ligne ? `null` si rien ne ressemble. */
+  getBookingMatch(garageId: string, id: string): Observable<BookingMatch | null> {
+    return this.http.get<BookingMatch | null>(`${this.apiUrl}/garages/${garageId}/appointments/${id}/client-match`);
+  }
+
+  /** « C'est la même personne » : les deux fiches n'en font plus qu'une. */
+  mergeBookingMatch(garageId: string, id: string, clientId: string): Observable<void> {
+    const params = new HttpParams().set('clientId', clientId);
+    return this.http.post<void>(`${this.apiUrl}/garages/${garageId}/appointments/${id}/client-match/merge`, null, { params });
+  }
+
+  /** Le véhicule a changé de propriétaire : il passe sur la fiche de la personne qui a réservé. */
+  transferMatchedVehicle(garageId: string, id: string, clientId: string): Observable<void> {
+    const params = new HttpParams().set('clientId', clientId);
+    return this.http.post<void>(`${this.apiUrl}/garages/${garageId}/appointments/${id}/client-match/transfer-vehicle`, null, { params });
+  }
+
   updateAppointmentStatus(garageId: string, id: string, status: string): Observable<Appointment> {
     switch (status) {
       case 'CONFIRMED':
@@ -139,9 +158,21 @@ export class AppointmentService {
       `${this.apiUrl}/public/garages/${slug}/confirm`, request);
   }
 
-  resendPublicOtp(slug: string, sessionToken: string): Observable<void> {
-    return this.http.post<void>(
+  resendPublicOtp(slug: string, sessionToken: string): Observable<HoldSlotResponse> {
+    return this.http.post<HoldSlotResponse>(
       `${this.apiUrl}/public/garages/${slug}/resend-otp`, { sessionToken });
+  }
+
+  /** Réservation désignée par le lien de l'e-mail, quand il s'ouvre sur un autre appareil. */
+  getPublicBookingStatus(slug: string, sessionToken: string): Observable<HoldStatus> {
+    return this.http.post<HoldStatus>(
+      `${this.apiUrl}/public/garages/${slug}/booking-status`, { sessionToken });
+  }
+
+  /** Rend le créneau retenu : le client revient en choisir un autre. */
+  releasePublicSlot(slug: string, sessionToken: string): Observable<void> {
+    return this.http.post<void>(
+      `${this.apiUrl}/public/garages/${slug}/booking-release`, { sessionToken });
   }
 
   getNearestPublicSlots(slug: string, requestedDate: string, serviceId: string, maxResults = 5): Observable<NearestSlot[]> {

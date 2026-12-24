@@ -42,4 +42,8 @@ public class GaragePublicResponse {
     private boolean bookingEnabled;
     /** AUTO, MOTO, CYCLE, MULTI : un atelier vélo demande un vélo, pas une immatriculation. */
     private String garageType;
+    /** Fermetures des soixante prochains jours, jours fériés compris. */
+    private List<PublicClosureResponse> upcomingClosures;
+    /** Page à montrer dans les moteurs de recherche : ni un essai, ni une démonstration, ni une page vide. */
+    private boolean indexable;
 }

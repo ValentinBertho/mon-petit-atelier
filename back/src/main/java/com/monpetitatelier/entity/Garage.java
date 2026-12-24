@@ -121,6 +121,10 @@ public class Garage extends BaseEntity {
     @Column(name = "certifications", length = 1000)
     private String certifications;
 
+    /** Jours fériés où l'atelier ouvre quand même (clés de {@code PublicHoliday}, séparées par des virgules). */
+    @Column(name = "worked_holidays")
+    private String workedHolidays;
+
     @Column(name = "onboarding_completed", nullable = false)
     @Builder.Default
     private boolean onboardingCompleted = false;

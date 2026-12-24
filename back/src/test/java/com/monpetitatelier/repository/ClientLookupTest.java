@@ -87,8 +87,30 @@ class ClientLookupTest {
         assertThat(service.lookup(garage.getId(), "le goff").get(0).getAppointment().id()).isEqualTo(today.getId());
     }
 
+    /** Réservé en ligne par quelqu'un d'autre que son propriétaire : la plaque retrouve les deux fiches. */
+    @Test
+    void findsWhoComesTodayWithTheCarOfAnotherRecord() {
+        Client marc = client(garage, "Marc", "Petit", "06 00 00 00 02");
+        em.flush();
+        assertThat(service.lookup(garage.getId(), "aa123")).hasSize(1);
+
+        Appointment booked = appointment(marc, WorkshopClock.now().toLocalDate().atTime(12, 0), AppointmentStatus.CONFIRMED);
+        ClientMatchResponse match = service.lookup(garage.getId(), "aa123").stream()
+                .filter(found -> found.getClientId().equals(marc.getId())).findFirst().orElseThrow();
+        assertThat(match.getAppointment().id()).isEqualTo(booked.getId());
+        assertThat(match.getVehicles()).extracting(ClientMatchResponse.VehicleChoice::id).containsExactly(car.getId());
+        assertThat(service.lookup(garage.getId(), "marc")).hasSize(1);
+        // Avant de créer une fiche, la plaque ne désigne que son propriétaire.
+        assertThat(service.findKnown(garage.getId(), "Autre Nom", null, "AA-123-BB"))
+                .extracting(ClientMatchResponse::getClientId).containsExactly(julie.getId());
+    }
+
     private Appointment appointment(LocalDateTime start, AppointmentStatus status) {
-        Appointment appointment = Appointment.builder().garage(garage).client(julie).vehicle(car)
+        return appointment(julie, start, status);
+    }
+
+    private Appointment appointment(Client client, LocalDateTime start, AppointmentStatus status) {
+        Appointment appointment = Appointment.builder().garage(garage).client(client).vehicle(car)
                 .status(status).startTime(start).endTime(start.plusHours(1)).build();
         em.persist(appointment);
         em.flush();

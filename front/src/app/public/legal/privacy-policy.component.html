@@ -62,6 +62,8 @@
           saisies par le garagiste ou renseignées par le client lui-même.
           Le garagiste peut aussi les reprendre d'un fichier (Excel ou CSV) : le fichier est lu puis
           oublié, il n'est pas conservé.
+          Quand une réservation en ligne ressemble à une fiche que le garage a déjà (même véhicule ou
+          même téléphone), le garage en est averti et peut réunir les deux fiches.
         </p>
         <p>
           Dans ce cadre, le garagiste est <strong>responsable du traitement</strong> pour
@@ -177,8 +179,15 @@
         <h2>8. Cookies</h2>
         <p>
           La plateforme utilise uniquement des cookies <strong>strictement nécessaires</strong>
-          à son fonctionnement (token d'authentification JWT stocké en
-          <code>localStorage</code>). Aucun cookie publicitaire ou de tracking tiers n'est utilisé.
+          à son fonctionnement (session de connexion). Aucun cookie publicitaire ou de tracking tiers
+          n'est utilisé.
+        </p>
+        <p>
+          Une réservation en ligne pas encore terminée (prestation, créneau, véhicule, nom et
+          coordonnées) est gardée une heure dans le navigateur de l'appareil utilisé, pour reprendre au
+          même endroit si la page se recharge. Elle est effacée à l'ouverture du site passé ce délai, ou
+          tout de suite avec « Effacer » sur la page du garage. Une fois le rendez-vous pris, le nom et
+          les coordonnées en sont retirés.
         </p>
         <p>
           Une inspection de véhicule pas encore enregistrée (état des points, notes, photos déjà

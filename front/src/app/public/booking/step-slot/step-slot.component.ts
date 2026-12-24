@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Observable, catchError, of, tap } from 'rxjs';
 import { AppointmentService } from '../../../core/services/appointment.service';
 import { TimeSlot, NearestSlot } from '../../../core/models/appointment.model';
 import { BookingStateService } from '../booking-state.service';
@@ -21,7 +22,11 @@ export class StepSlotComponent implements OnInit {
   selectedSlot: TimeSlot | null = null;
   loading = false;
   slotsLoaded = false;
+  /** Créneaux impossibles à charger : à ne pas confondre avec « plus de place ». */
+  loadError = false;
   minDate = '';
+  /** Pourquoi le client revient ici : sa place vient d'être prise, ou n'est plus gardée. */
+  notice = '';
 
   nearestSlots: NearestSlot[] = [];
   nearestLoading = false;
@@ -44,21 +49,45 @@ export class StepSlotComponent implements OnInit {
       || this.route.snapshot.paramMap.get('slug')
       || '';
 
-    const today = new Date();
-    this.minDate = today.toISOString().split('T')[0];
+    this.minDate = this.toIsoDate(new Date());
 
-    if (!this.bookingState.state.serviceId) {
+    this.bookingState.open(this.slug);
+    const state = this.bookingState.state;
+    if (state.confirmed) {
+      this.router.navigate(['/garage', this.slug, 'book', 'confirmation'], { replaceUrl: true });
+      return;
+    }
+    if (!state.serviceId) {
       this.router.navigate(['/garage', this.slug, 'book']);
       return;
     }
 
+    this.notice = history.state?.notice ?? '';
     this.days = this.buildDays(14);
+    this.selectedDate = state.selectedDate >= this.minDate ? state.selectedDate : '';
+    this.firstLoading = true;
+    this.releaseHold().subscribe(() => this.loadAll());
+  }
 
-    if (this.bookingState.state.selectedDate) {
-      this.selectedDate = this.bookingState.state.selectedDate;
-      this.loadSlots();
-    }
+  /** Le créneau que le client retient lui-même lui paraîtrait pris : il est rendu avant la recherche. */
+  private releaseHold(): Observable<unknown> {
+    const { sessionToken } = this.bookingState.state;
+    if (!sessionToken) return of(null);
+    return this.appointmentService.releasePublicSlot(this.slug, sessionToken).pipe(
+      tap(() => this.bookingState.update({ sessionToken: '', holdExpiresAt: 0 })),
+      catchError(() => of(null))
+    );
+  }
+
+  loadAll(): void {
+    this.loadError = false;
+    if (this.selectedDate) this.loadSlots();
     this.loadFirstSlots();
+  }
+
+  /** Plus rien de libre dans les 30 jours que l'API regarde. */
+  get isFull(): boolean {
+    return !this.firstLoading && !this.loadError && this.firstSlots.length === 0;
   }
 
   private buildDays(count: number): { date: string; weekday: string; day: string; month: string }[] {
@@ -96,7 +125,10 @@ export class StepSlotComponent implements OnInit {
           this.loadSlots();
         }
       },
-      error: () => { this.firstLoading = false; }
+      error: () => {
+        this.firstLoading = false;
+        this.loadError = true;
+      }
     });
   }
 
@@ -135,7 +167,6 @@ export class StepSlotComponent implements OnInit {
       this.bookingState.state.serviceId
     ).subscribe({
       next: (slots) => {
-        const now = new Date();
         const seen = new Set<string>();
         this.slots = slots.filter(s => {
           if (!s.available) return false;
@@ -144,6 +175,8 @@ export class StepSlotComponent implements OnInit {
           seen.add(s.startTime);
           return true;
         });
+        const previous = this.bookingState.state.selectedSlot?.startTime;
+        this.selectedSlot ??= this.slots.find(s => s.startTime === previous) ?? null;
         this.loading = false;
         this.slotsLoaded = true;
         if (this.slots.length === 0) {
@@ -153,8 +186,7 @@ export class StepSlotComponent implements OnInit {
       error: () => {
         this.slots = [];
         this.loading = false;
-        this.slotsLoaded = true;
-        this.loadNearestSlots();
+        this.loadError = true;
       }
     });
   }
@@ -233,7 +265,9 @@ export class StepSlotComponent implements OnInit {
           endTime: this.selectedSlot.endTime
         }
       });
-      this.router.navigate(['/garage', this.slug, 'book', 'vehicle']);
+      // Véhicule et coordonnées déjà donnés (il change seulement d'heure) : on ne les redemande pas.
+      const next = this.bookingState.resumeStep === 'client' ? 'client' : 'vehicle';
+      this.router.navigate(['/garage', this.slug, 'book', next]);
     }
   }
 

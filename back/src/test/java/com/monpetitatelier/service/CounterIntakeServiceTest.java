@@ -153,6 +153,25 @@ class CounterIntakeServiceTest {
         assertThat(again.documentId()).isEqualTo(existing.getId());
     }
 
+    /** Voiture réservée en ligne par quelqu'un d'autre que son propriétaire (conjoint, voiture rachetée). */
+    @Test
+    void theCarOfTheAppointmentIsAcceptedEvenOnAnotherRecord() {
+        Vehicle marcsCar = vehicle(client("Marc", "Petit"));
+        when(vehicleService.getVehicleById(marcsCar.getId(), garageId)).thenReturn(marcsCar);
+        CounterIntakeRequest request = knownClient(Target.REPAIR_ORDER);
+        request.setVehicleId(marcsCar.getId());
+        assertThatThrownBy(() -> service.open(garageId, request)).isInstanceOf(ConflictException.class);
+
+        Appointment appointment = new Appointment();
+        appointment.setId(UUID.randomUUID());
+        appointment.setClient(julie);
+        appointment.setVehicle(marcsCar);
+        appointment.setStatus(AppointmentStatus.CONFIRMED);
+        when(appointmentService.getAppointmentById(appointment.getId(), garageId)).thenReturn(appointment);
+        request.setAppointmentId(appointment.getId());
+        assertThat(service.open(garageId, request).documentType()).isEqualTo("REPAIR_ORDER");
+    }
+
     private static Client client(String firstName, String lastName) {
         Client client = Client.builder().firstName(firstName).lastName(lastName).build();
         client.setId(UUID.randomUUID());

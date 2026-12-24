@@ -2,6 +2,7 @@ package com.monpetitatelier.service;
 
 import com.monpetitatelier.dto.response.VehicleHealthResponse.Finding;
 import com.monpetitatelier.dto.response.VehicleHealthResponse.MileageReading;
+import com.monpetitatelier.entity.Client;
 import com.monpetitatelier.entity.InspectionReport;
 import com.monpetitatelier.entity.InspectionReportItem;
 import com.monpetitatelier.entity.RepairOrder;
@@ -13,6 +14,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import static com.monpetitatelier.entity.enums.InspectionItemStatus.GREEN;
@@ -23,8 +25,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** Carnet de santé : quand un point reste ouvert, depuis quand, et lecture du kilométrage. */
 class VehicleHealthServiceTest {
 
+    private static final Client OWNER = client();
+
+    private static Client client() {
+        Client client = Client.builder().firstName("Julie").lastName("Robin").build();
+        client.setId(UUID.randomUUID());
+        return client;
+    }
+
     private static InspectionReport report(String date, Object... labelAndStatus) {
-        RepairOrder ro = RepairOrder.builder().orderNumber("OR-" + date).build();
+        RepairOrder ro = RepairOrder.builder().client(OWNER).orderNumber("OR-" + date).build();
         ro.setId(UUID.randomUUID());
         InspectionReport report = InspectionReport.builder().repairOrder(ro).items(new ArrayList<>()).build();
         report.setId(UUID.randomUUID());
@@ -116,7 +126,7 @@ class VehicleHealthServiceTest {
         sent.setSentAt(LocalDateTime.parse("2026-03-12T17:00"));
         InspectionReport notSent = report("2026-06-20", "Pneus arrière", RED);
 
-        assertThat(VehicleHealthService.sharedWithClient(List.of(sent, notSent)))
+        assertThat(VehicleHealthService.sharedWithClient(List.of(sent, notSent), Set.of(OWNER.getId())))
                 .singleElement().satisfies(f -> assertThat(f.label()).isEqualTo("Plaquettes avant"));
     }
 
@@ -126,6 +136,14 @@ class VehicleHealthServiceTest {
         sent.setSentAt(LocalDateTime.parse("2026-03-12T17:00"));
         InspectionReport notSent = report("2026-06-20", "Plaquettes avant", GREEN);
 
-        assertThat(VehicleHealthService.sharedWithClient(List.of(sent, notSent))).isEmpty();
+        assertThat(VehicleHealthService.sharedWithClient(List.of(sent, notSent), Set.of(OWNER.getId()))).isEmpty();
+    }
+
+    @Test
+    void theNewOwnerOfACarDoesNotSeeTheReportSentToThePreviousOne() {
+        InspectionReport sent = report("2026-03-12", "Plaquettes avant", ORANGE);
+        sent.setSentAt(LocalDateTime.parse("2026-03-12T17:00"));
+
+        assertThat(VehicleHealthService.sharedWithClient(List.of(sent), Set.of(client().getId()))).isEmpty();
     }
 }

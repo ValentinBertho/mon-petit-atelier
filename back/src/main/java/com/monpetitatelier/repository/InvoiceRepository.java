@@ -31,6 +31,9 @@ public interface InvoiceRepository extends JpaRepository<Invoice, UUID> {
 
     boolean existsByGarageId(UUID garageId);
 
+    /** Vrai si une facture numérotée est au nom de ce client. */
+    boolean existsByClientIdAndInvoiceNumberIsNotNull(UUID clientId);
+
     Optional<Invoice> findByIdAndGarageId(UUID id, UUID garageId);
 
     /**

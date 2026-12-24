@@ -104,6 +104,11 @@ export class AuthService {
     return this.getCurrentUser()?.role === 'GARAGE_OWNER';
   }
 
+  /** Client d'un atelier : son espace connaît déjà son nom et ses véhicules. */
+  isClient(): boolean {
+    return this.getCurrentUser()?.role === 'CLIENT';
+  }
+
   /** Atelier vélo : on y parle de vélos, de numéro de série, jamais de plaque ni de kilométrage. */
   isBikeWorkshop(): boolean {
     return this.getCurrentUser()?.garageType === 'CYCLE';

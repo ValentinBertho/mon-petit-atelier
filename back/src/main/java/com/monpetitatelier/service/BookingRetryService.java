@@ -39,9 +39,20 @@ public class BookingRetryService {
     private final AppointmentService appointmentService;
 
     public Appointment createWithRetry(UUID garageId, Supplier<Appointment> appointmentSupplier) {
+        return withRetry(garageId, () -> appointmentService.createAppointment(garageId, appointmentSupplier.get()));
+    }
+
+    /** Rendez-vous d'une réservation en ligne, créé une seule fois par code. */
+    public AppointmentService.OnlineBooking createFromReservation(UUID garageId, String sessionToken,
+                                                                  Supplier<Appointment> appointmentSupplier) {
+        return withRetry(garageId, () -> appointmentService.createFromReservation(garageId, sessionToken,
+                appointmentSupplier.get()));
+    }
+
+    private <T> T withRetry(UUID garageId, Supplier<T> creation) {
         for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
             try {
-                return appointmentService.createAppointment(garageId, appointmentSupplier.get());
+                return creation.get();
             } catch (ConcurrencyFailureException e) {
                 if (attempt >= MAX_ATTEMPTS) {
                     log.warn("[RDV] Conflit de sérialisation persistant après {} tentatives garage={}", attempt, garageId);

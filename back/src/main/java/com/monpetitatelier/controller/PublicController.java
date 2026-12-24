@@ -2,32 +2,32 @@ package com.monpetitatelier.controller;
 
 import com.monpetitatelier.util.BotCheck;
 import com.monpetitatelier.util.LogMask;
+import com.monpetitatelier.util.WorkshopClock;
+import com.monpetitatelier.dto.request.BookingSessionRequest;
 import com.monpetitatelier.dto.request.ConfirmBookingRequest;
 import com.monpetitatelier.dto.request.HoldSlotRequest;
-import com.monpetitatelier.dto.request.ResendOtpRequest;
+import com.monpetitatelier.config.AppProperties;
 import com.monpetitatelier.dto.response.*;
 import com.monpetitatelier.entity.*;
-import com.monpetitatelier.entity.enums.AppointmentStatus;
 import com.monpetitatelier.entity.enums.GarageModule;
 import com.monpetitatelier.entity.enums.GarageType;
-import com.monpetitatelier.entity.enums.UserRole;
 import com.monpetitatelier.entity.enums.WorkshopRequestStatus;
 import com.monpetitatelier.exception.BadRequestException;
 import com.monpetitatelier.exception.ResourceNotFoundException;
 import com.monpetitatelier.repository.ClientRepository;
-import com.monpetitatelier.repository.SlotReservationRepository;
-import com.monpetitatelier.repository.UserRepository;
 import com.monpetitatelier.repository.WorkshopCreationRequestRepository;
 import com.monpetitatelier.service.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.util.UriUtils;
 
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -43,23 +43,17 @@ public class PublicController {
 
     private final GarageManagementService garageManagementService;
     private final AppointmentService appointmentService;
-    private final BookingRetryService bookingRetryService;
-    private final ClientService clientService;
-    private final VehicleService vehicleService;
-    private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
+    private final OnlineBookingService onlineBookingService;
     private final AuthService authService;
     private final EmailService emailService;
     private final ClientRepository clientRepository;
     private final SlotReservationService slotReservationService;
-    private final SlotReservationRepository slotReservationRepository;
     private final WorkshopCreationRequestRepository workshopCreationRequestRepository;
     private final com.monpetitatelier.repository.DemoTrialRepository demoTrialRepository;
-    private final SmsService smsService;
-    private final AutomationSettingsService automationSettingsService;
-    private final NotificationTriggerService notificationTriggerService;
     private final MagicLinkService magicLinkService;
     private final GarageModuleService garageModuleService;
+    private final ClosureDayService closureDayService;
+    private final AppProperties appProperties;
     private final com.monpetitatelier.service.AuditLogService auditLogService;
 
     @org.springframework.beans.factory.annotation.Value("${app.admin.notification-email:}")
@@ -89,13 +83,8 @@ public class PublicController {
      * voir dans son agenda (403 côté back-office) — le client recevait pourtant sa confirmation.
      */
     private Garage resolveBookableGarage(String slug) {
-        Garage garage = resolveActiveGarage(slug);
-        garageModuleService.requireModule(garage.getId(), GarageModule.BOOKING);
-        // Atelier d'essai : la réservation envoie un code par e-mail à l'adresse saisie, ce qui en
-        // ferait un relais d'e-mails vers n'importe qui.
-        if (garage.isDemo()) {
-            throw new BadRequestException("La réservation en ligne est désactivée sur un atelier d'essai.");
-        }
+        Garage garage = garageManagementService.getGarageBySlug(slug);
+        onlineBookingService.requireBookable(garage);
         return garage;
     }
 
@@ -224,14 +213,17 @@ public class PublicController {
                 .map(this::mapToServiceResponse)
                 .collect(Collectors.toList());
 
-        // Module BOOKING désactivé : la vitrine reste consultable (adresse, horaires, prestations)
-        // mais on n'expose aucun créneau, pour que le front masque le tunnel de réservation.
-        List<AvailabilityResponse> availabilities = bookingEnabled
-                ? garage.getAvailabilities().stream()
-                        .filter(Availability::isActive)
-                        .map(this::mapToAvailabilityResponse)
-                        .collect(Collectors.toList())
-                : List.of();
+        // Sans réservation en ligne, les horaires restent affichés : le client peut appeler ou passer.
+        List<AvailabilityResponse> availabilities = garage.getAvailabilities().stream()
+                .filter(Availability::isActive)
+                .map(this::mapToAvailabilityResponse)
+                .collect(Collectors.toList());
+
+        LocalDate today = WorkshopClock.now().toLocalDate();
+        List<PublicClosureResponse> closures = closureDayService.closuresBetween(garage, today, today.plusDays(60)).stream()
+                .map(closure -> new PublicClosureResponse(closure.date(),
+                        closure.holiday() != null ? closure.holiday().label() : null))
+                .toList();
 
         GaragePublicResponse response = GaragePublicResponse.builder()
                 .garageType(garage.getGarageType() != null ? garage.getGarageType().name() : null)
@@ -249,9 +241,24 @@ public class PublicController {
                 .availabilities(availabilities)
                 .certifications(garage.getCertifications())
                 .bookingEnabled(bookingEnabled)
+                .upcomingClosures(closures)
+                .indexable(garageManagementService.isIndexable(garage))
                 .build();
 
         return ResponseEntity.ok(response);
+    }
+
+    /** Pages des ateliers pour les moteurs de recherche, servies par le site sous {@code /sitemap-garages.xml}. */
+    @GetMapping(value = "/sitemap-garages.xml", produces = MediaType.APPLICATION_XML_VALUE)
+    public String getGarageSitemap() {
+        StringBuilder xml = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+                + "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n");
+        for (Garage garage : garageManagementService.getIndexableGarages()) {
+            xml.append("  <url><loc>").append(appProperties.getUrl()).append("/garage/")
+                    .append(UriUtils.encodePathSegment(garage.getSlug(), StandardCharsets.UTF_8).replace("&", "&amp;"))
+                    .append("</loc><lastmod>").append(garage.getUpdatedAt().toLocalDate()).append("</lastmod></url>\n");
+        }
+        return xml.append("</urlset>\n").toString();
     }
 
     @GetMapping("/garages/{slug}/slots")
@@ -301,11 +308,8 @@ public class PublicController {
     @Transactional
     public ResponseEntity<HoldSlotResponse> holdSlot(@PathVariable String slug,
                                                       @Valid @RequestBody HoldSlotRequest request) {
-        Garage garage = resolveBookableGarage(slug);
-        // Enrich the request with the garage name for the OTP email
-        request.setGarageName(garage.getName());
-        HoldSlotResponse response = slotReservationService.holdSlot(garage.getId(), request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(slotReservationService.holdSlot(resolveBookableGarage(slug), request));
     }
 
     /**
@@ -320,124 +324,32 @@ public class PublicController {
                                                                @Valid @RequestBody ConfirmBookingRequest request) {
         Garage garage = resolveBookableGarage(slug);
         log.info("[RDV] Confirmation réservation → garage={}", garage.getId());
-
-        // Verify OTP and mark reservation as confirmed
-        SlotReservation reservation = slotReservationService.confirmReservation(
-                request.getSessionToken(), request.getOtpCode());
-        // Le créneau a été réservé sur la page d'un atelier : il ne peut pas être confirmé sur
-        // celle d'un autre (rendez-vous créé chez B avec la prestation et les horaires de A).
-        if (!garage.getId().equals(reservation.getGarageId())) {
-            throw new com.monpetitatelier.exception.BadRequestException(
-                    "Cette réservation ne correspond pas à cet atelier.");
-        }
-
-        // Find or create client
-        Client client = findOrCreateClient(reservation, garage);
-
-        Vehicle vehicle = garage.getGarageType() == com.monpetitatelier.entity.enums.GarageType.CYCLE
-                ? findOrCreateBike(reservation, garage, client)
-                : findOrCreateCar(reservation, garage, client);
-
-        // Get service
-        GarageService garageService = garageManagementService.getBookableService(reservation.getServiceId(), garage.getId());
-
-        // Create the appointment in its own SERIALIZABLE transaction, with retry on serialization
-        // conflicts (concurrent bookings on the same slot). The builder runs fresh on each attempt.
-        final Vehicle bookedVehicle = vehicle;
-        final AppointmentStatus initialStatus = automationSettingsService.getForGarageOrDefault(garage.getId())
-                .isBookingAutoConfirm() ? AppointmentStatus.CONFIRMED : AppointmentStatus.PENDING;
-        Appointment saved = bookingRetryService.createWithRetry(garage.getId(), () -> Appointment.builder()
-                .bookedOnline(true)
-                .startTime(reservation.getStartTime())
-                .endTime(reservation.getEndTime())
-                .status(initialStatus)
-                .clientNotes(reservation.getClientNotes())
-                .garage(garage)
-                .client(client)
-                .vehicle(bookedVehicle)
-                .service(garageService)
-                .build());
-
-        // Notifie le garage du nouveau RDV (push + in-app)
-        try { notificationTriggerService.notifyGarageNewAppointment(saved); } catch (Exception e) { log.warn("[PUBLIC] Action non-bloquante (notification/email) en échec: {}", e.getMessage()); }
-
-        // Handle first-connection email + appointment confirmation
-        handleClientAuthentication(client, saved, garage);
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(mapToAppointmentResponse(saved));
+        Appointment appointment = onlineBookingService.confirm(garage, request.getSessionToken(), request.getOtpCode());
+        return ResponseEntity.status(HttpStatus.CREATED).body(mapToAppointmentResponse(appointment));
     }
 
-    /** Véhicule d'une réservation chez un atelier auto : retrouvé ou créé par sa plaque. */
-    private Vehicle findOrCreateCar(SlotReservation reservation, Garage garage, Client client) {
-        if (reservation.getRegistrationNumber() == null || reservation.getRegistrationNumber().isBlank()) {
-            return null;
-        }
-        java.util.Optional<Vehicle> existingVehicle = vehicleService.findByGarageAndPlate(garage.getId(), reservation.getRegistrationNumber());
-        if (existingVehicle.isPresent()) {
-            Vehicle found = existingVehicle.get();
-            // Si la plaque appartient à un autre client, vérifier que l'email correspond
-            if (found.getClient() != null && !found.getClient().getId().equals(client.getId())) {
-                String vehicleClientEmail = found.getClient().getEmail();
-                String reservationEmail = reservation.getEmail();
-                if (vehicleClientEmail == null || reservationEmail == null
-                        || !vehicleClientEmail.equalsIgnoreCase(reservationEmail)) {
-                    throw new com.monpetitatelier.exception.ConflictException(
-                            "Cette plaque est déjà enregistrée avec un autre compte. Veuillez utiliser l'adresse email associée à ce véhicule.");
-                }
-            }
-            return found;
-        }
-        Vehicle newVehicle = Vehicle.builder()
-                .registrationNumber(reservation.getRegistrationNumber())
-                .brand(reservation.getVehicleBrand())
-                .model(reservation.getVehicleModel())
-                .client(client)
-                .garage(garage)
-                .build();
-        return vehicleService.createVehicle(garage.getId(), newVehicle);
-    }
-
-    /**
-     * Vélo d'une réservation chez un atelier vélo : pas de plaque, on retrouve le vélo par son
-     * numéro de série s'il a été donné, sinon on le crée dès qu'on a une marque, un numéro ou un
-     * type. Un numéro de série connu sous un autre client n'est pas rattaché à ce client-ci : le
-     * rendez-vous part sans vélo, le garage le complétera.
-     */
-    private Vehicle findOrCreateBike(SlotReservation reservation, Garage garage, Client client) {
-        boolean hasSerial = reservation.getSerialNumber() != null && !reservation.getSerialNumber().isBlank();
-        boolean hasBrand = reservation.getVehicleBrand() != null && !reservation.getVehicleBrand().isBlank();
-        if (!hasSerial && !hasBrand && reservation.getBikeType() == null) {
-            return null;
-        }
-        if (hasSerial) {
-            java.util.Optional<Vehicle> known = vehicleService.findByGarageAndSerial(garage.getId(), reservation.getSerialNumber());
-            if (known.isPresent()) {
-                Vehicle found = known.get();
-                boolean sameClient = found.getClient() != null && found.getClient().getId().equals(client.getId());
-                return sameClient ? found : null;
-            }
-        }
-        Vehicle newBike = Vehicle.builder()
-                .vehicleType(com.monpetitatelier.entity.enums.VehicleType.CYCLE)
-                .serialNumber(hasSerial ? reservation.getSerialNumber().trim() : null)
-                .bikeType(reservation.getBikeType())
-                .brand(reservation.getVehicleBrand())
-                .model(reservation.getVehicleModel())
-                .client(client)
-                .garage(garage)
-                .build();
-        return vehicleService.createVehicle(garage.getId(), newBike);
-    }
-
-    /**
-     * Resend OTP for an existing session.
-     */
+    /** Nouveau code. Une réservation expirée repart pour dix minutes si son créneau est resté libre. */
     @PostMapping("/garages/{slug}/resend-otp")
     @Transactional
-    public ResponseEntity<Void> resendOtp(@PathVariable String slug,
-                                           @Valid @RequestBody ResendOtpRequest request) {
-        Garage garage = resolveBookableGarage(slug);
-        slotReservationService.resendOtp(request.getSessionToken(), garage.getName());
+    public ResponseEntity<HoldSlotResponse> resendOtp(@PathVariable String slug,
+                                                      @Valid @RequestBody BookingSessionRequest request) {
+        return ResponseEntity.ok(slotReservationService.resendOtp(resolveBookableGarage(slug), request.getSessionToken()));
+    }
+
+    /** Réservation en attente de son code, pour la page ouverte depuis l'e-mail sur un autre appareil. */
+    @PostMapping("/garages/{slug}/booking-status")
+    public ResponseEntity<HoldStatusResponse> getBookingStatus(@PathVariable String slug,
+                                                               @Valid @RequestBody BookingSessionRequest request) {
+        return ResponseEntity.ok(slotReservationService.getStatus(resolveBookableGarage(slug).getId(),
+                request.getSessionToken()));
+    }
+
+    /** Le client revient choisir un autre créneau : le sien est rendu tout de suite. */
+    @PostMapping("/garages/{slug}/booking-release")
+    @Transactional
+    public ResponseEntity<Void> releaseBooking(@PathVariable String slug,
+                                               @Valid @RequestBody BookingSessionRequest request) {
+        slotReservationService.release(resolveBookableGarage(slug).getId(), request.getSessionToken());
         return ResponseEntity.noContent().build();
     }
 
@@ -536,89 +448,6 @@ public class PublicController {
 
     // ---- Private helpers ----
 
-    private Client findOrCreateClient(SlotReservation reservation, Garage garage) {
-        // createClient renvoie la fiche de cet atelier si l'e-mail y est déjà connu, sinon en crée
-        // une — reliée au compte portail existant si la personne est cliente d'un autre atelier.
-        Client newClient = Client.builder()
-                .firstName(reservation.getFirstName())
-                .lastName(reservation.getLastName())
-                .email(reservation.getEmail())
-                .phone(reservation.getPhone())
-                .build();
-        return clientService.createClient(garage.getId(), newClient, false).client();
-    }
-
-    private void handleClientAuthentication(Client client, Appointment appointment, Garage garage) {
-        if (client.getEmail() == null || client.getEmail().isBlank()) {
-            return;
-        }
-
-        boolean consentUpdated = false;
-        if (client.getConsentDate() == null) {
-            client.setConsentDate(java.time.LocalDateTime.now());
-            consentUpdated = true;
-        }
-
-        if (client.getUser() != null) {
-            if (consentUpdated) clientRepository.save(client);
-            // Send confirmation to existing client
-            try {
-                emailService.sendBookingEmail(appointment, magicLinkService.createAppointmentAccessLink(appointment));
-            } catch (Exception e) { log.warn("[PUBLIC] Action non-bloquante (notification/email) en échec: {}", e.getMessage()); }
-            sendSmsConfirmationIfEnabled(client, appointment, garage);
-            return;
-        }
-
-        java.util.Optional<User> existingUser = userRepository.findByEmail(client.getEmail());
-        if (existingUser.isPresent()) {
-            client.setUser(existingUser.get());
-            clientRepository.save(client);
-            // Email de confirmation manquant dans ce cas — ajouté
-            try {
-                emailService.sendBookingEmail(appointment, magicLinkService.createAppointmentAccessLink(appointment));
-            } catch (Exception ex) {
-                log.warn("Failed to send confirmation email for {}", LogMask.email(client.getEmail()), ex);
-            }
-            sendSmsConfirmationIfEnabled(client, appointment, garage);
-            return;
-        }
-
-        // Create new user account
-        User newUser = User.builder()
-                .email(client.getEmail())
-                .password(passwordEncoder.encode(UUID.randomUUID().toString()))
-                .firstName(client.getFirstName())
-                .lastName(client.getLastName())
-                .phone(client.getPhone())
-                .role(UserRole.CLIENT)
-                .enabled(true)
-                .build();
-
-        User savedUser = userRepository.save(newUser);
-        client.setUser(savedUser);
-        clientRepository.save(client);
-
-        // Pas d'e-mail de bienvenue séparé : l'e-mail de réservation porte un lien qui ouvre l'espace
-        // client sans mot de passe. Un nouveau client recevait trois e-mails en trente secondes.
-
-        try {
-            emailService.sendBookingEmail(appointment, magicLinkService.createAppointmentAccessLink(appointment));
-        } catch (Exception ex) {
-            log.warn("Failed to send appointment confirmation email for {}", LogMask.email(client.getEmail()), ex);
-        }
-
-        sendSmsConfirmationIfEnabled(client, appointment, garage);
-    }
-
-    private void sendSmsConfirmationIfEnabled(Client client, Appointment appointment, Garage garage) {
-        // Logique centralisée dans SmsService (gating paramètres + présence du numéro + message).
-        try {
-            smsService.sendAppointmentConfirmation(appointment);
-        } catch (Exception ex) {
-            log.warn("[SMS] Échec confirmation RDV → client={}", client.getId(), ex);
-        }
-    }
-
     @PostMapping("/garages/{slug}/contact")
     @Transactional(readOnly = false)
     public ResponseEntity<Void> sendContactForm(@PathVariable String slug,
@@ -673,9 +502,7 @@ public class PublicController {
                         ? appointment.getClient().getFirstName() + " " + appointment.getClient().getLastName()
                         : null)
                 .clientPhone(appointment.getClient() != null ? appointment.getClient().getPhone() : null)
-                .vehicleInfo(appointment.getVehicle() != null
-                        ? appointment.getVehicle().getDisplayLabel()
-                        : null)
+                .vehicleInfo(appointment.getClientVehicleLabel())
                 .serviceName(appointment.getService() != null ? appointment.getService().getName() : null)
                 .serviceDuration(appointment.getService() != null ? appointment.getService().getDurationMinutes() : null)
                 .mechanicFullName(appointment.getMechanic() != null

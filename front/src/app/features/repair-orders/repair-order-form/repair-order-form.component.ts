@@ -197,7 +197,7 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
         this.form.patchValue({ clientId: ro.clientId, vehicleId: ro.vehicleId || '', description: ro.description || '', notes: ro.notes || '', laborHours, hourlyRate, mechanicId: ro.mechanicId || '', mileageAtEntry: ro.mileageAtEntry || null, nextMotDate: ro.nextMotDate || null, nextServiceDate: ro.nextServiceDate || null });
         if (ro.clientId) {
           this.clientMode = 'existing';
-          this.vehicleService.getByClient(garageId, ro.clientId).pipe(takeUntil(this.destroy$)).subscribe({ next: (vehicles) => { this.vehicles = vehicles; if (ro.vehicleId) this.vehicleMode = 'existing'; } });
+          this.vehicleService.getByClient(garageId, ro.clientId, ro.vehicleId).pipe(takeUntil(this.destroy$)).subscribe({ next: (vehicles) => { this.vehicles = vehicles; if (ro.vehicleId) this.vehicleMode = 'existing'; } });
         }
         nonLaborLines.forEach(line => this.lines.push(this.fb.group({ description: [line.description || '', Validators.required], quantity: [line.quantity || 1, [Validators.required, Validators.min(0.01)]], unitPrice: [line.unitPrice || 0, [Validators.required, Validators.min(0)]], tvaRate: [line.tvaRate ?? this.defaultTvaRate, Validators.required], lineType: [line.lineType || 'PART', Validators.required] })));
       },

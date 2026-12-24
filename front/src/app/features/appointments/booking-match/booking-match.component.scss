@@ -1,0 +1,38 @@
+.bm {
+  padding: 16px 20px;
+  background: var(--paper-2);
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-xl);
+
+  p {
+    margin: 0 0 8px;
+    font-size: var(--text-sm);
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+
+  a {
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: underline;
+  }
+}
+
+.bm-title {
+  margin: 0 0 6px;
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.bm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.bm .bm-hint {
+  margin: 0;
+  color: var(--ink-3);
+}

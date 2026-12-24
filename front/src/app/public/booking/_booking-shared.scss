@@ -374,3 +374,21 @@ textarea.form-input {
   &:disabled { color: var(--ink-4); cursor: default; text-decoration: none; }
   &.btn-link-muted { color: var(--ink-3); }
 }
+
+/* Numéro de l'atelier quand la réservation en ligne ne suffit pas. */
+.btn-call {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 var(--sp-6);
+  background: var(--paper-2);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+
+  &:hover { border-color: var(--ink-2); }
+}

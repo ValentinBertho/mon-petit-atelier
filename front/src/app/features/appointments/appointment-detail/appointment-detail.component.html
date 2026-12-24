@@ -171,6 +171,8 @@
         }
       </div>
 
+      <app-booking-match [appointment]="appointment" (settled)="reload()"></app-booking-match>
+
       <!-- Note client -->
       @if (appointment.clientNotes) {
         <div class="apdt-note-card">

@@ -181,7 +181,7 @@ export class QuoteFormComponent implements OnInit, OnDestroy {
         this.form.patchValue({ clientId: quote.clientId, vehicleId: quote.vehicleId || '', validUntil: quote.validUntil?.split('T')[0] || '', notes: quote.notes || '' });
         if (quote.clientId) {
           this.clientMode = 'existing';
-          this.vehicleService.getByClient(garageId, quote.clientId).pipe(takeUntil(this.destroy$)).subscribe({ next: (vehicles) => { this.vehicles = vehicles; if (quote.vehicleId) this.vehicleMode = 'existing'; } });
+          this.vehicleService.getByClient(garageId, quote.clientId, quote.vehicleId).pipe(takeUntil(this.destroy$)).subscribe({ next: (vehicles) => { this.vehicles = vehicles; if (quote.vehicleId) this.vehicleMode = 'existing'; } });
         }
         if (quote.lines?.length) quote.lines.forEach(line => this.lines.push(this.fb.group({ description: [line.description || '', Validators.required], quantity: [line.quantity || 1, [Validators.required, Validators.min(0.01)]], unitPriceHt: [line.unitPriceHt || 0, [Validators.required, Validators.min(0)]], tvaRate: [line.tvaRate ?? this.defaultTvaRate, Validators.required], lineType: [line.lineType || 'PART', Validators.required] })));
       },
