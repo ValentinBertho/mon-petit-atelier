@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { PUBLISHER, formatSiren } from '../../core/legal/publisher';
 
 @Component({
   selector: 'app-terms',
@@ -10,6 +11,8 @@ import { RouterLink } from '@angular/router';
   styleUrl: './cgu.component.scss'
 })
 export class TermsComponent {
+  readonly publisher = PUBLISHER;
+  readonly siren = formatSiren(PUBLISHER.siren);
   currentDate = new Date().toLocaleDateString('fr-FR', {
     day: 'numeric',
     month: 'long',

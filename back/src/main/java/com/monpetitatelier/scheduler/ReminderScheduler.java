@@ -18,6 +18,8 @@ import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+import com.monpetitatelier.service.admin.ServerErrorRecorder;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -66,6 +68,8 @@ public class ReminderScheduler {
     private final com.monpetitatelier.repository.NpsResponseRepository npsResponseRepository;
     private final com.monpetitatelier.repository.DemoTrialRepository demoTrialRepository;
     private final com.monpetitatelier.service.cash.CashJournalPurge cashJournalPurge;
+    private final com.monpetitatelier.service.admin.ServerErrorRecorder serverErrorRecorder;
+    private final org.springframework.transaction.PlatformTransactionManager transactionManager;
 
     @org.springframework.beans.factory.annotation.Value("${app.audit.retention-years:6}")
     private int auditRetentionYears = 6;
@@ -85,6 +89,9 @@ public class ReminderScheduler {
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     // ── RDV J-1 (08:00) ─────────────────────────────────────────────────────
+    // Chaque relance tourne dans sa propre transaction (runInTransaction) : la tâche planifiée n'en
+    // a pas, et sans elle le client, l'atelier ou le véhicule d'une fiche ne peuvent pas être lus
+    // (LazyInitializationException). Un échec n'emporte pas les relances suivantes.
     @Scheduled(cron = "0 0 8 * * *")
     @SchedulerLock(name = "sendAppointmentRemindersJ1", lockAtMostFor = "PT10M", lockAtLeastFor = "PT30S")
     public void sendAppointmentRemindersJ1() {
@@ -93,22 +100,27 @@ public class ReminderScheduler {
         LocalDateTime end = tomorrow.atTime(23, 59, 59);
 
         List<Appointment> appointments = appointmentRepository.findAllConfirmedOrPendingBetween(start, end);
-        for (Appointment a : appointments) {
+        for (Appointment found : appointments) {
             try {
-                AutomationSettings settings = getSettings(a.getGarage().getId());
-                if (!settings.isAppointmentReminderJ1()) continue;
-                if (!reminderDedupService.tryReserve("RDV_J1", "APPOINTMENT", a.getId())) continue;
+                runInTransaction(() -> {
+                    Appointment a = appointmentRepository.findById(found.getId()).orElse(null);
+                    if (a == null) return false;
+                    AutomationSettings settings = getSettings(a.getGarage().getId());
+                    if (!settings.isAppointmentReminderJ1()) return false;
+                    if (!reminderDedupService.tryReserve("RDV_J1", "APPOINTMENT", a.getId())) return false;
 
-                notificationTriggerService.notifyAppointmentReminder(a);
+                    notificationTriggerService.notifyAppointmentReminder(a);
 
-                // SMS J-1 (gating paramètres + présence du numéro centralisés dans SmsService)
-                try {
-                    smsService.sendAppointmentReminderJ1(a);
-                } catch (Exception smsEx) {
-                    log.warn("Failed SMS J-1 for appointment={}", a.getId(), smsEx);
-                }
+                    // SMS J-1 (gating paramètres + présence du numéro centralisés dans SmsService)
+                    try {
+                        smsService.sendAppointmentReminderJ1(a);
+                    } catch (Exception smsEx) {
+                        log.warn("Failed SMS J-1 for appointment={}", a.getId(), smsEx);
+                    }
+                    return true;
+                });
             } catch (Exception e) {
-                log.error("Failed J-1 reminder for appointment={}", a.getId(), e);
+                reminderFailed("Rappel RDV la veille", "Failed J-1 reminder for appointment=" + found.getId(), e);
             }
         }
         log.info("RDV J-1 reminders: {} appointments for {}", appointments.size(), tomorrow);
@@ -122,27 +134,32 @@ public class ReminderScheduler {
         LocalDateTime to = LocalDateTime.now().plusHours(2).plusMinutes(5);
 
         List<Appointment> appointments = appointmentRepository.findConfirmedStartingBetween(from, to);
-        for (Appointment a : appointments) {
+        for (Appointment found : appointments) {
             try {
-                AutomationSettings settings = getSettings(a.getGarage().getId());
-                if (!settings.isAppointmentReminderH2()) continue;
-                if (a.getClient() == null || !emailService.canEmailClient(a.getClient())) continue;
-                if (!reminderDedupService.tryReserve("RDV_H2", "APPOINTMENT", a.getId())) continue;
+                runInTransaction(() -> {
+                    Appointment a = appointmentRepository.findById(found.getId()).orElse(null);
+                    if (a == null) return false;
+                    AutomationSettings settings = getSettings(a.getGarage().getId());
+                    if (!settings.isAppointmentReminderH2()) return false;
+                    if (a.getClient() == null || !emailService.canEmailClient(a.getClient())) return false;
+                    if (!reminderDedupService.tryReserve("RDV_H2", "APPOINTMENT", a.getId())) return false;
 
-                String cancelLink = magicLinkService.createMagicLink(
-                        MagicLinkType.CANCEL_APPOINTMENT, a.getId(),
-                        a.getClient(), a.getGarage(), 4);
-                String date = a.getStartTime().format(DATETIME_FMT);
-                String service = a.getService() != null ? a.getService().getName() : "Prestation";
-                String phone = a.getGarage().getPhone();
+                    String cancelLink = magicLinkService.createMagicLink(
+                            MagicLinkType.CANCEL_APPOINTMENT, a.getId(),
+                            a.getClient(), a.getGarage(), 4);
+                    String date = a.getStartTime().format(DATETIME_FMT);
+                    String service = a.getService() != null ? a.getService().getName() : "Prestation";
+                    String phone = a.getGarage().getPhone();
 
-                emailService.sendAppointmentReminderH2Email(
-                        a.getClient().getEmail(),
-                        a.getClient().getFirstName() != null ? a.getClient().getFirstName() : "Client",
-                        a.getGarage().getName(), date, service, cancelLink, phone,
-                        emailService.buildUnsubscribeLink(a.getClient(), appProperties().getUrl()));
+                    emailService.sendAppointmentReminderH2Email(
+                            a.getClient().getEmail(),
+                            a.getClient().getFirstName() != null ? a.getClient().getFirstName() : "Client",
+                            a.getGarage().getName(), date, service, cancelLink, phone,
+                            emailService.buildUnsubscribeLink(a.getClient(), appProperties().getUrl()));
+                    return true;
+                });
             } catch (Exception e) {
-                log.error("Failed H-2 reminder for appointment={}", a.getId(), e);
+                reminderFailed("Rappel RDV 2 h avant", "Failed H-2 reminder for appointment=" + found.getId(), e);
             }
         }
         log.info("RDV H-2 reminders sent for {} appointments", appointments.size());
@@ -156,15 +173,20 @@ public class ReminderScheduler {
         for (int daysLeft : thresholds) {
             LocalDate targetDate = LocalDate.now().plusDays(daysLeft);
             List<Quote> quotes = quoteRepository.findByStatusAndValidUntil(QuoteStatus.SENT, targetDate);
-            for (Quote q : quotes) {
+            for (Quote found : quotes) {
                 try {
-                    AutomationSettings settings = getSettings(q.getGarage().getId());
-                    if (!settings.isQuoteFollowupJ2()) continue;
-                    if (!reminderDedupService.tryReserve("QUOTE_EXP_J" + daysLeft, "QUOTE", q.getId())) continue;
+                    runInTransaction(() -> {
+                        Quote q = quoteRepository.findById(found.getId()).orElse(null);
+                        if (q == null) return false;
+                        AutomationSettings settings = getSettings(q.getGarage().getId());
+                        if (!settings.isQuoteFollowupJ2()) return false;
+                        if (!reminderDedupService.tryReserve("QUOTE_EXP_J" + daysLeft, "QUOTE", q.getId())) return false;
 
-                    notificationTriggerService.notifyQuoteExpirationReminder(q, daysLeft);
+                        notificationTriggerService.notifyQuoteExpirationReminder(q, daysLeft);
+                        return true;
+                    });
                 } catch (Exception e) {
-                    log.error("Failed quote expiry reminder for quote={}", q.getId(), e);
+                    reminderFailed("Rappel expiration de devis", "Failed quote expiry reminder for quote=" + found.getId(), e);
                 }
             }
         }
@@ -177,27 +199,32 @@ public class ReminderScheduler {
         // J+5 supprimé : trop proche des rappels d'expiration J-7/J-1, effet spam
         LocalDate sentOn = LocalDate.now().minusDays(2);
         List<Quote> quotes = quoteRepository.findSentOn(sentOn);
-        for (Quote q : quotes) {
+        for (Quote found : quotes) {
             try {
-                if (q.getClient() == null || !emailService.canEmailClient(q.getClient())) continue;
-                AutomationSettings settings = getSettings(q.getGarage().getId());
-                if (!settings.isQuoteFollowupJ2()) continue;
-                if (!reminderDedupService.tryReserve("QUOTE_FOLLOWUP_J2", "QUOTE", q.getId())) continue;
+                runInTransaction(() -> {
+                    Quote q = quoteRepository.findById(found.getId()).orElse(null);
+                    if (q == null) return false;
+                    if (q.getClient() == null || !emailService.canEmailClient(q.getClient())) return false;
+                    AutomationSettings settings = getSettings(q.getGarage().getId());
+                    if (!settings.isQuoteFollowupJ2()) return false;
+                    if (!reminderDedupService.tryReserve("QUOTE_FOLLOWUP_J2", "QUOTE", q.getId())) return false;
 
-                String signLink = magicLinkService.createMagicLink(
-                        MagicLinkType.SIGN_QUOTE, q.getId(),
-                        q.getClient(), q.getGarage(), 72);
-                String totalTtc = q.getTotalTtc() != null ? String.format("%.2f", q.getTotalTtc()) : "0.00";
-                String validUntil = q.getValidUntil() != null ? q.getValidUntil().format(DATE_FMT) : "-";
+                    String signLink = magicLinkService.createMagicLink(
+                            MagicLinkType.SIGN_QUOTE, q.getId(),
+                            q.getClient(), q.getGarage(), 72);
+                    String totalTtc = q.getTotalTtc() != null ? String.format("%.2f", q.getTotalTtc()) : "0.00";
+                    String validUntil = q.getValidUntil() != null ? q.getValidUntil().format(DATE_FMT) : "-";
 
-                emailService.sendQuoteFollowupEmail(
-                        q.getClient().getEmail(),
-                        q.getClient().getFirstName() != null ? q.getClient().getFirstName() : "Client",
-                        q.getGarage().getName(),
-                        q.getQuoteNumber(), totalTtc, validUntil, signLink, 2,
-                        emailService.buildUnsubscribeLink(q.getClient(), appProperties().getUrl()));
+                    emailService.sendQuoteFollowupEmail(
+                            q.getClient().getEmail(),
+                            q.getClient().getFirstName() != null ? q.getClient().getFirstName() : "Client",
+                            q.getGarage().getName(),
+                            q.getQuoteNumber(), totalTtc, validUntil, signLink, 2,
+                            emailService.buildUnsubscribeLink(q.getClient(), appProperties().getUrl()));
+                    return true;
+                });
             } catch (Exception e) {
-                log.error("Failed quote followup J+2 for quote={}", q.getId(), e);
+                reminderFailed("Relance de devis J+2", "Failed quote followup J+2 for quote=" + found.getId(), e);
             }
         }
     }
@@ -210,34 +237,39 @@ public class ReminderScheduler {
         for (int d : days) {
             LocalDate sentOn = LocalDate.now().minusDays(d);
             List<Invoice> invoices = invoiceRepository.findUnpaidSentOn(sentOn);
-            for (Invoice inv : invoices) {
+            for (Invoice found : invoices) {
                 try {
-                    if (inv.getClient() == null || !emailService.canEmailClient(inv.getClient())) continue;
-                    AutomationSettings settings = getSettings(inv.getGarage().getId());
-                    boolean enabled = switch (d) {
-                        case 3 -> settings.isInvoiceUnpaidReminderJ3();
-                        case 7 -> settings.isInvoiceUnpaidReminderJ7();
-                        case 14 -> settings.isInvoiceUnpaidReminderJ14();
-                        case 30 -> settings.isInvoiceUnpaidReminderJ30();
-                        default -> false;
-                    };
-                    if (!enabled) continue;
-                    if (!reminderDedupService.tryReserve("INVOICE_UNPAID_J" + d, "INVOICE", inv.getId())) continue;
+                    runInTransaction(() -> {
+                        Invoice inv = invoiceRepository.findById(found.getId()).orElse(null);
+                        if (inv == null) return false;
+                        if (inv.getClient() == null || !emailService.canEmailClient(inv.getClient())) return false;
+                        AutomationSettings settings = getSettings(inv.getGarage().getId());
+                        boolean enabled = switch (d) {
+                            case 3 -> settings.isInvoiceUnpaidReminderJ3();
+                            case 7 -> settings.isInvoiceUnpaidReminderJ7();
+                            case 14 -> settings.isInvoiceUnpaidReminderJ14();
+                            case 30 -> settings.isInvoiceUnpaidReminderJ30();
+                            default -> false;
+                        };
+                        if (!enabled) return false;
+                        if (!reminderDedupService.tryReserve("INVOICE_UNPAID_J" + d, "INVOICE", inv.getId())) return false;
 
-                    String viewLink = magicLinkService.createMagicLink(
-                            MagicLinkType.VIEW_INVOICE, inv.getId(),
-                            inv.getClient(), inv.getGarage(), 72);
-                    String totalTtc = inv.getTotalTtc() != null ? String.format("%.2f", inv.getTotalTtc()) : "0.00";
-                    String dueDate = inv.getDueDate() != null ? inv.getDueDate().format(DATE_FMT) : "-";
+                        String viewLink = magicLinkService.createMagicLink(
+                                MagicLinkType.VIEW_INVOICE, inv.getId(),
+                                inv.getClient(), inv.getGarage(), 72);
+                        String totalTtc = inv.getTotalTtc() != null ? String.format("%.2f", inv.getTotalTtc()) : "0.00";
+                        String dueDate = inv.getDueDate() != null ? inv.getDueDate().format(DATE_FMT) : "-";
 
-                    emailService.sendInvoiceUnpaidReminderEmail(
-                            inv.getClient().getEmail(),
-                            inv.getClient().getFirstName() != null ? inv.getClient().getFirstName() : "Client",
-                            inv.getGarage().getName(),
-                            inv.getInvoiceNumber(), totalTtc, dueDate, viewLink, d,
-                            emailService.buildUnsubscribeLink(inv.getClient(), appProperties().getUrl()));
+                        emailService.sendInvoiceUnpaidReminderEmail(
+                                inv.getClient().getEmail(),
+                                inv.getClient().getFirstName() != null ? inv.getClient().getFirstName() : "Client",
+                                inv.getGarage().getName(),
+                                inv.getInvoiceNumber(), totalTtc, dueDate, viewLink, d,
+                                emailService.buildUnsubscribeLink(inv.getClient(), appProperties().getUrl()));
+                        return true;
+                    });
                 } catch (Exception e) {
-                    log.error("Failed invoice unpaid reminder J+{} for invoice={}", d, inv.getId(), e);
+                    reminderFailed("Relance d'impayé", "Failed invoice unpaid reminder J+" + d + " for invoice=" + found.getId(), e);
                 }
             }
         }
@@ -258,35 +290,39 @@ public class ReminderScheduler {
         LocalDate today = LocalDate.now();
         List<Vehicle> vehicles = vehicleRepository.findByNextServiceDateBetween(today, today.plusDays(DUE_DATE_WINDOW_DAYS));
         int sent = 0;
-        for (Vehicle v : vehicles) {
+        for (Vehicle found : vehicles) {
             try {
-                if (v.getGarage() == null || v.getClient() == null) continue;
-                if (!emailService.canEmailClient(v.getClient())) continue;
+                boolean done = runInTransaction(() -> {
+                    Vehicle v = vehicleRepository.findById(found.getId()).orElse(null);
+                    if (v == null || v.getGarage() == null || v.getClient() == null) return false;
+                    if (!emailService.canEmailClient(v.getClient())) return false;
 
-                AutomationSettings settings = getSettings(v.getGarage().getId());
-                if (!settings.isMaintenanceReminderEnabled()) continue;
+                    AutomationSettings settings = getSettings(v.getGarage().getId());
+                    if (!settings.isMaintenanceReminderEnabled()) return false;
 
-                long daysLeft = java.time.temporal.ChronoUnit.DAYS.between(today, v.getNextServiceDate());
-                if (daysLeft > settings.getMaintenanceReminderDaysBefore()) continue;
+                    long daysLeft = java.time.temporal.ChronoUnit.DAYS.between(today, v.getNextServiceDate());
+                    if (daysLeft > settings.getMaintenanceReminderDaysBefore()) return false;
 
-                // Clé sur la date d'échéance, pas sur le nombre de jours restants : un rappel par
-                // véhicule et par échéance. Quand le garage repositionne la date après la révision,
-                // la clé change et un nouveau cycle de rappel redevient possible.
-                if (!reminderDedupService.tryReserve("MAINTENANCE_" + v.getNextServiceDate(), "VEHICLE", v.getId())) continue;
+                    // Clé sur la date d'échéance, pas sur le nombre de jours restants : un rappel par
+                    // véhicule et par échéance. Quand le garage repositionne la date après la révision,
+                    // la clé change et un nouveau cycle de rappel redevient possible.
+                    if (!reminderDedupService.tryReserve("MAINTENANCE_" + v.getNextServiceDate(), "VEHICLE", v.getId())) return false;
 
-                emailService.sendMaintenanceReminderEmail(
-                        v.getClient().getEmail(),
-                        v.getClient().getFirstName() != null ? v.getClient().getFirstName() : "Client",
-                        v.getGarage().getName(),
-                        describeVehicle(v),
-                        v.getNextServiceDate().format(DATE_FMT),
-                        appProperties().getUrl() + "/garage/" + v.getGarage().getSlug(),
-                        (int) daysLeft,
-                        emailService.buildUnsubscribeLink(v.getClient(), appProperties().getUrl()),
-                        v.isCycle());
-                sent++;
+                    emailService.sendMaintenanceReminderEmail(
+                            v.getClient().getEmail(),
+                            v.getClient().getFirstName() != null ? v.getClient().getFirstName() : "Client",
+                            v.getGarage().getName(),
+                            describeVehicle(v),
+                            v.getNextServiceDate().format(DATE_FMT),
+                            appProperties().getUrl() + "/garage/" + v.getGarage().getSlug(),
+                            (int) daysLeft,
+                            emailService.buildUnsubscribeLink(v.getClient(), appProperties().getUrl()),
+                            v.isCycle());
+                    return true;
+                });
+                if (done) sent++;
             } catch (Exception e) {
-                log.error("Failed maintenance reminder for vehicle={}", v.getId(), e);
+                reminderFailed("Rappel d'entretien", "Failed maintenance reminder for vehicle=" + found.getId(), e);
             }
         }
         log.info("Rappels entretien : {} envoyé(s) sur {} véhicule(s) à échéance sous {} j",
@@ -300,33 +336,37 @@ public class ReminderScheduler {
         LocalDate today = LocalDate.now();
         List<Vehicle> vehicles = vehicleRepository.findByNextMotDateBetween(today, today.plusDays(DUE_DATE_WINDOW_DAYS));
         int sent = 0;
-        for (Vehicle v : vehicles) {
+        for (Vehicle found : vehicles) {
             try {
-                if (v.getGarage() == null || v.getClient() == null) continue;
-                // Un vélo ne passe pas de contrôle technique : une date restée d'un ancien type ne relance personne.
-                if (v.isCycle()) continue;
-                if (!emailService.canEmailClient(v.getClient())) continue;
+                boolean done = runInTransaction(() -> {
+                    Vehicle v = vehicleRepository.findById(found.getId()).orElse(null);
+                    if (v == null || v.getGarage() == null || v.getClient() == null) return false;
+                    // Un vélo ne passe pas de contrôle technique : une date restée d'un ancien type ne relance personne.
+                    if (v.isCycle()) return false;
+                    if (!emailService.canEmailClient(v.getClient())) return false;
 
-                AutomationSettings settings = getSettings(v.getGarage().getId());
-                if (!settings.isMotReminderEnabled()) continue;
+                    AutomationSettings settings = getSettings(v.getGarage().getId());
+                    if (!settings.isMotReminderEnabled()) return false;
 
-                long daysLeft = java.time.temporal.ChronoUnit.DAYS.between(today, v.getNextMotDate());
-                if (daysLeft > settings.getMotReminderDaysBefore()) continue;
+                    long daysLeft = java.time.temporal.ChronoUnit.DAYS.between(today, v.getNextMotDate());
+                    if (daysLeft > settings.getMotReminderDaysBefore()) return false;
 
-                if (!reminderDedupService.tryReserve("MOT_" + v.getNextMotDate(), "VEHICLE", v.getId())) continue;
+                    if (!reminderDedupService.tryReserve("MOT_" + v.getNextMotDate(), "VEHICLE", v.getId())) return false;
 
-                emailService.sendMotReminderEmail(
-                        v.getClient().getEmail(),
-                        v.getClient().getFirstName() != null ? v.getClient().getFirstName() : "Client",
-                        v.getGarage().getName(),
-                        describeVehicle(v),
-                        v.getNextMotDate().format(DATE_FMT),
-                        appProperties().getUrl() + "/garage/" + v.getGarage().getSlug(),
-                        (int) daysLeft,
-                        emailService.buildUnsubscribeLink(v.getClient(), appProperties().getUrl()));
-                sent++;
+                    emailService.sendMotReminderEmail(
+                            v.getClient().getEmail(),
+                            v.getClient().getFirstName() != null ? v.getClient().getFirstName() : "Client",
+                            v.getGarage().getName(),
+                            describeVehicle(v),
+                            v.getNextMotDate().format(DATE_FMT),
+                            appProperties().getUrl() + "/garage/" + v.getGarage().getSlug(),
+                            (int) daysLeft,
+                            emailService.buildUnsubscribeLink(v.getClient(), appProperties().getUrl()));
+                    return true;
+                });
+                if (done) sent++;
             } catch (Exception e) {
-                log.error("Failed MOT reminder for vehicle={}", v.getId(), e);
+                reminderFailed("Rappel de contrôle technique", "Failed MOT reminder for vehicle=" + found.getId(), e);
             }
         }
         log.info("Rappels CT : {} envoyé(s) sur {} véhicule(s) à échéance sous {} j",
@@ -446,11 +486,16 @@ public class ReminderScheduler {
         for (Quote quote : expiredQuotes) {
             if (reminderDedupService.tryReserve("QUOTE_EXPIRED", "QUOTE", quote.getId())) {
                 try {
-                    quote.setStatus(QuoteStatus.EXPIRED);
-                    quoteRepository.save(quote);
-                    notificationTriggerService.notifyGarageQuoteExpired(quote);
+                    runInTransaction(() -> {
+                        Quote q = quoteRepository.findById(quote.getId()).orElse(null);
+                        if (q == null || q.getStatus() != QuoteStatus.SENT) return false;
+                        q.setStatus(QuoteStatus.EXPIRED);
+                        quoteRepository.save(q);
+                        notificationTriggerService.notifyGarageQuoteExpired(q);
+                        return true;
+                    });
                 } catch (Exception e) {
-                    log.error("Error processing expired quote {}: {}", quote.getId(), e.getMessage());
+                    reminderFailed("Devis expirés", "Error processing expired quote " + quote.getId(), e);
                 }
             }
         }
@@ -517,6 +562,24 @@ public class ReminderScheduler {
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────
+
+    /**
+     * Exécute une relance dans sa propre transaction et renvoie vrai si elle est partie. Une
+     * exception annule la transaction et remonte à l'appelant, qui la note sans arrêter la boucle.
+     */
+    private boolean runInTransaction(java.util.function.Supplier<Boolean> work) {
+        Boolean done = new TransactionTemplate(transactionManager).execute(status -> work.get());
+        return Boolean.TRUE.equals(done);
+    }
+
+    /**
+     * Une relance en échec : journalisée, et comptée comme erreur serveur pour que le cockpit et
+     * l'alerte e-mail de l'équipe la voient (avant, ces échecs ne se lisaient que dans les journaux).
+     */
+    private void reminderFailed(String task, String message, Exception e) {
+        log.error(message, e);
+        serverErrorRecorder.record(0, ServerErrorRecorder.TASK_METHOD, task, e, null);
+    }
 
     private AutomationSettings getSettings(java.util.UUID garageId) {
         return automationSettingsService.getOrCreateForGarage(garageId);

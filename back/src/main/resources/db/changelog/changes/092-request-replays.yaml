@@ -1,0 +1,49 @@
+databaseChangeLog:
+  - changeSet:
+      id: 092-request-replays
+      author: claude
+      comment: >-
+        Envois reçus deux fois (double appui, réseau qui relance). Une ligne par création récente
+        (accueil rapide, client, devis, OR, facture, règlement) : empreinte de l'envoi (compte,
+        adresse, contenu) et réponse rendue. Le même envoi reçu dans la minute reçoit la même
+        réponse au lieu de créer un doublon. Aucune donnée lisible : seulement l'empreinte et la
+        réponse, purgées après un jour.
+      changes:
+        - createTable:
+            tableName: request_replays
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: request_hash
+                  type: varchar(64)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_request_replays_hash
+              - column:
+                  name: status_code
+                  type: int
+              - column:
+                  name: response_body
+                  type: text
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp
+        - createIndex:
+            tableName: request_replays
+            indexName: idx_request_replays_created_at
+            columns:
+              - column:
+                  name: created_at

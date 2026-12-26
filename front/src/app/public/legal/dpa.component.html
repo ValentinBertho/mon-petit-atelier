@@ -27,7 +27,8 @@
             <strong>Responsable du traitement</strong> des données personnelles de ses propres clients ;
           </li>
           <li>
-            <strong>Valentin Bertho</strong>, éditeur de la plateforme <strong>Mon Petit Atelier</strong>,
+            <strong>{{ publisher.name }}</strong>@if (publisher.legalForm) {, {{ publisher.legalForm }}}@if (publisher.siren) {, SIREN {{ siren }}}@if (publisher.address) {, {{ publisher.address }}},
+            éditeur de la plateforme <strong>Mon Petit Atelier</strong>,
             agissant en qualité de <strong>Sous-traitant</strong>
             (contact : <a href="mailto:valentin.bertho@gmail.com">valentin.bertho&#64;gmail.com</a>).
           </li>

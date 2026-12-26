@@ -18,13 +18,10 @@ export class AutomationSettingsComponent implements OnInit {
   private toastService = inject(ToastService);
 
   settings: AutomationSettings = {
-    appointmentConfirmationEmail: true,
     appointmentReminderJ1: true,
     appointmentReminderH2: false,
     appointmentCancellationNotifyGarage: true,
-    appointmentCancellationSuggestSlots: true,
     bookingAutoConfirm: false,
-    quoteAutoSendOnCreation: false,
     quoteFollowupJ2: true,
     invoiceAutoSendOnCreation: true,
     invoiceUnpaidReminderJ3: true,

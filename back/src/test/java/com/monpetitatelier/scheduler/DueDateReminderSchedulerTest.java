@@ -61,6 +61,9 @@ class DueDateReminderSchedulerTest {
     @Mock private SlotReservationService slotReservationService;
     @Mock private ClientRepository clientRepository;
     @Mock private GdprService gdprService;
+    @Mock private com.monpetitatelier.service.admin.ServerErrorRecorder serverErrorRecorder;
+    // Les relances tournent chacune dans une transaction : un gestionnaire simulé suffit ici.
+    @Mock private org.springframework.transaction.PlatformTransactionManager transactionManager;
 
     @InjectMocks private ReminderScheduler scheduler;
 
@@ -110,6 +113,7 @@ class DueDateReminderSchedulerTest {
         // Échéance à 20 jours, préavis réglé à 30 : l'ancienne égalité stricte ne la voyait jamais.
         Vehicle vehicle = vehicleWithMot(LocalDate.now().plusDays(20));
         when(vehicleRepository.findByNextMotDateBetween(any(), any())).thenReturn(List.of(vehicle));
+        when(vehicleRepository.findById(vehicle.getId())).thenReturn(java.util.Optional.of(vehicle));
         when(automationSettingsService.getOrCreateForGarage(garage.getId())).thenReturn(settings);
         when(emailService.canEmailClient(client)).thenReturn(true);
         when(reminderDedupService.tryReserve(anyString(), eq("VEHICLE"), eq(vehicle.getId()))).thenReturn(true);
@@ -127,6 +131,7 @@ class DueDateReminderSchedulerTest {
     void motReminderSkipsDueDateBeyondNoticePeriod() {
         Vehicle vehicle = vehicleWithMot(LocalDate.now().plusDays(60));
         when(vehicleRepository.findByNextMotDateBetween(any(), any())).thenReturn(List.of(vehicle));
+        when(vehicleRepository.findById(vehicle.getId())).thenReturn(java.util.Optional.of(vehicle));
         when(automationSettingsService.getOrCreateForGarage(garage.getId())).thenReturn(settings);
         when(emailService.canEmailClient(client)).thenReturn(true);
 
@@ -142,6 +147,7 @@ class DueDateReminderSchedulerTest {
         Vehicle vehicle = vehicleWithMot(LocalDate.now().plusDays(10));
         vehicle.setVehicleType(com.monpetitatelier.entity.enums.VehicleType.CYCLE);
         when(vehicleRepository.findByNextMotDateBetween(any(), any())).thenReturn(List.of(vehicle));
+        when(vehicleRepository.findById(vehicle.getId())).thenReturn(java.util.Optional.of(vehicle));
 
         scheduler.sendMotReminders();
 
@@ -155,6 +161,7 @@ class DueDateReminderSchedulerTest {
     void motReminderRespectsEmailOptOut() {
         Vehicle vehicle = vehicleWithMot(LocalDate.now().plusDays(10));
         when(vehicleRepository.findByNextMotDateBetween(any(), any())).thenReturn(List.of(vehicle));
+        when(vehicleRepository.findById(vehicle.getId())).thenReturn(java.util.Optional.of(vehicle));
         when(emailService.canEmailClient(client)).thenReturn(false);
 
         scheduler.sendMotReminders();
@@ -170,6 +177,7 @@ class DueDateReminderSchedulerTest {
         LocalDate due = LocalDate.now().plusDays(12);
         Vehicle vehicle = vehicleWithMot(due);
         when(vehicleRepository.findByNextMotDateBetween(any(), any())).thenReturn(List.of(vehicle));
+        when(vehicleRepository.findById(vehicle.getId())).thenReturn(java.util.Optional.of(vehicle));
         when(automationSettingsService.getOrCreateForGarage(garage.getId())).thenReturn(settings);
         when(emailService.canEmailClient(client)).thenReturn(true);
         when(reminderDedupService.tryReserve(anyString(), anyString(), any())).thenReturn(true);
@@ -186,6 +194,7 @@ class DueDateReminderSchedulerTest {
     void maintenanceReminderFiresForDueDateCloserThanNoticePeriod() {
         Vehicle vehicle = vehicleWithService(LocalDate.now().plusDays(5));
         when(vehicleRepository.findByNextServiceDateBetween(any(), any())).thenReturn(List.of(vehicle));
+        when(vehicleRepository.findById(vehicle.getId())).thenReturn(java.util.Optional.of(vehicle));
         when(automationSettingsService.getOrCreateForGarage(garage.getId())).thenReturn(settings);
         when(emailService.canEmailClient(client)).thenReturn(true);
         when(reminderDedupService.tryReserve(anyString(), anyString(), any())).thenReturn(true);
@@ -203,6 +212,7 @@ class DueDateReminderSchedulerTest {
     void maintenanceReminderRespectsEmailOptOut() {
         Vehicle vehicle = vehicleWithService(LocalDate.now().plusDays(5));
         when(vehicleRepository.findByNextServiceDateBetween(any(), any())).thenReturn(List.of(vehicle));
+        when(vehicleRepository.findById(vehicle.getId())).thenReturn(java.util.Optional.of(vehicle));
         when(emailService.canEmailClient(client)).thenReturn(false);
 
         scheduler.sendMaintenanceReminders();

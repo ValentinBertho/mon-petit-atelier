@@ -18,6 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 public class ServerErrorRecorder {
 
+    /** Méthode notée pour l'échec d'une tâche planifiée (relance, rappel) : il n'y a pas de requête HTTP. */
+    public static final String TASK_METHOD = "TACHE";
+
     private final ServerErrorRepository repository;
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)

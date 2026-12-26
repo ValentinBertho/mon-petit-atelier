@@ -7,14 +7,11 @@ import lombok.Data;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class AutomationSettingsRequest {
     // RDV
-    private boolean appointmentConfirmationEmail = true;
     private boolean appointmentReminderJ1 = true;
     private boolean appointmentReminderH2 = false;
     private boolean appointmentCancellationNotifyGarage = true;
-    private boolean appointmentCancellationSuggestSlots = true;
     private boolean bookingAutoConfirm = false;
     // Devis
-    private boolean quoteAutoSendOnCreation = false;
     private boolean quoteFollowupJ2 = true;
     // Factures
     private boolean invoiceAutoSendOnCreation = true;

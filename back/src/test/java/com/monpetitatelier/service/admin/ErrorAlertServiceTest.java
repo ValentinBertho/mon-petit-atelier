@@ -52,7 +52,8 @@ class ErrorAlertServiceTest {
         row.put("method", "GET");
         row.put("route", "/garages/{id}/invoices");
         row.put("n", n);
-        when(jdbc.queryForList(anyString(), any(Object[].class))).thenReturn(List.of(row));
+        when(jdbc.queryForList(contains("http_method <> ?"), any(Object[].class))).thenReturn(List.of(row));
+        when(jdbc.queryForList(contains("http_method = ?"), any(Object[].class))).thenReturn(List.of());
     }
 
     @Test

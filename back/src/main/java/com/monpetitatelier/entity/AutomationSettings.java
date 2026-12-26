@@ -17,10 +17,6 @@ public class AutomationSettings extends BaseEntity {
     private Garage garage;
 
     // ── Rendez-vous ──────────────────────────────────────────────────────────
-    @Column(name = "appointment_confirmation_email", nullable = false)
-    @Builder.Default
-    private boolean appointmentConfirmationEmail = true;
-
     @Column(name = "appointment_reminder_j1", nullable = false)
     @Builder.Default
     private boolean appointmentReminderJ1 = true;
@@ -32,10 +28,6 @@ public class AutomationSettings extends BaseEntity {
     @Column(name = "appointment_cancellation_notify_garage", nullable = false)
     @Builder.Default
     private boolean appointmentCancellationNotifyGarage = true;
-
-    @Column(name = "appointment_cancellation_suggest_slots", nullable = false)
-    @Builder.Default
-    private boolean appointmentCancellationSuggestSlots = true;
 
     /**
      * Préavis minimal (en heures) pour qu'un client annule lui-même depuis le portail.
@@ -54,10 +46,6 @@ public class AutomationSettings extends BaseEntity {
     private int clientCancellationNoticeHours = 24;
 
     // ── Devis ─────────────────────────────────────────────────────────────────
-    @Column(name = "quote_auto_send_on_creation", nullable = false)
-    @Builder.Default
-    private boolean quoteAutoSendOnCreation = false;
-
     /** Relance J+2 après envoi + rappels d'expiration J-7 et J-1 */
     @Column(name = "quote_followup_j2", nullable = false)
     @Builder.Default

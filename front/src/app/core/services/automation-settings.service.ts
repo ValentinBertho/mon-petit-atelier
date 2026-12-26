@@ -5,14 +5,11 @@ import { environment } from '../../../environments/environment';
 
 export interface AutomationSettings {
   // Rendez-vous
-  appointmentConfirmationEmail: boolean;
   appointmentReminderJ1: boolean;
   appointmentReminderH2: boolean;
   appointmentCancellationNotifyGarage: boolean;
-  appointmentCancellationSuggestSlots: boolean;
   bookingAutoConfirm: boolean;
   // Devis
-  quoteAutoSendOnCreation: boolean;
   quoteFollowupJ2: boolean; // relance J+2 + rappels expiration J-7 et J-1
   // Factures
   invoiceAutoSendOnCreation: boolean;

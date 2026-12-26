@@ -36,13 +36,10 @@ public class AutomationSettingsController {
     public ResponseEntity<AutomationSettingsResponse> update(@PathVariable UUID garageId,
                                                               @Valid @RequestBody AutomationSettingsRequest request) {
         AutomationSettings patch = AutomationSettings.builder()
-                .appointmentConfirmationEmail(request.isAppointmentConfirmationEmail())
                 .appointmentReminderJ1(request.isAppointmentReminderJ1())
                 .appointmentReminderH2(request.isAppointmentReminderH2())
                 .appointmentCancellationNotifyGarage(request.isAppointmentCancellationNotifyGarage())
-                .appointmentCancellationSuggestSlots(request.isAppointmentCancellationSuggestSlots())
                 .bookingAutoConfirm(request.isBookingAutoConfirm())
-                .quoteAutoSendOnCreation(request.isQuoteAutoSendOnCreation())
                 .quoteFollowupJ2(request.isQuoteFollowupJ2())
                 .invoiceAutoSendOnCreation(request.isInvoiceAutoSendOnCreation())
                 .invoiceUnpaidReminderJ3(request.isInvoiceUnpaidReminderJ3())
@@ -79,13 +76,10 @@ public class AutomationSettingsController {
     private AutomationSettingsResponse toResponse(AutomationSettings s) {
         return AutomationSettingsResponse.builder()
                 .id(s.getId())
-                .appointmentConfirmationEmail(s.isAppointmentConfirmationEmail())
                 .appointmentReminderJ1(s.isAppointmentReminderJ1())
                 .appointmentReminderH2(s.isAppointmentReminderH2())
                 .appointmentCancellationNotifyGarage(s.isAppointmentCancellationNotifyGarage())
-                .appointmentCancellationSuggestSlots(s.isAppointmentCancellationSuggestSlots())
                 .bookingAutoConfirm(s.isBookingAutoConfirm())
-                .quoteAutoSendOnCreation(s.isQuoteAutoSendOnCreation())
                 .quoteFollowupJ2(s.isQuoteFollowupJ2())
                 .invoiceAutoSendOnCreation(s.isInvoiceAutoSendOnCreation())
                 .invoiceUnpaidReminderJ3(s.isInvoiceUnpaidReminderJ3())

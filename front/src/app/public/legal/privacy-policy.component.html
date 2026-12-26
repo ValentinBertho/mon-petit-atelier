@@ -22,9 +22,11 @@
           <strong>Mon Petit Atelier</strong> est :
         </p>
         <p>
-          <strong>Valentin Bertho</strong><br>
-          Email : <a href="mailto:valentin.bertho@gmail.com">valentin.bertho&#64;gmail.com</a><br>
-          <!-- SIRET : <em>[À compléter lors de l'immatriculation]</em> -->
+          <strong>{{ publisher.name }}</strong>
+          @if (publisher.legalForm) {<br>{{ publisher.legalForm }}}
+          @if (publisher.siren) {<br>SIREN : {{ siren }}}
+          @if (publisher.address) {<br>{{ publisher.address }}}
+          <br>Email : <a [href]="'mailto:' + publisher.email">{{ publisher.email }}</a>
         </p>
         <p>
           La plateforme étant hébergée sur des services tiers (Vercel pour le frontend,

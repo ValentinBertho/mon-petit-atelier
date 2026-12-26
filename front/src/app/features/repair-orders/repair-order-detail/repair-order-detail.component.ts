@@ -39,6 +39,10 @@ export class RepairOrderDetailComponent implements OnInit {
   private router = inject(Router);
   private sanitizer = inject(DomSanitizer);
   private repairOrderService = inject(RepairOrderService);
+
+  get offlineCopyAt(): Date | null {
+    return this.repairOrderService.offlineCopyAt;
+  }
   private invoiceService = inject(InvoiceService);
   private garageService = inject(GarageService);
   private authService = inject(AuthService);

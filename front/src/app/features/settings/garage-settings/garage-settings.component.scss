@@ -34,6 +34,18 @@
   margin-bottom: 4px;
 }
 
+.settings-nav-toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+}
+
 .settings-nav-item {
   display: flex;
   align-items: center;
@@ -224,6 +236,14 @@
 
     .settings-nav-label {
       display: none;
+    }
+
+    .settings-nav-label.settings-nav-toggle {
+      display: flex;
+      width: auto;
+      gap: 6px;
+      padding: 6px 10px;
+      margin: 0;
     }
   }
 

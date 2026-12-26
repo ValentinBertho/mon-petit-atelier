@@ -28,45 +28,6 @@
       }
     }
   ],
-  "dataGroups": [
-    {
-      "name": "api-auth",
-      "urls": ["/api/auth/**"],
-      "cacheConfig": {
-        "strategy": "freshness",
-        "maxSize": 10,
-        "maxAge": "5m",
-        "timeout": "10s"
-      }
-    },
-    {
-      "name": "api-data",
-      "urls": [
-        "/api/clients/**",
-        "/api/vehicles/**",
-        "/api/appointments/**",
-        "/api/dashboard/**"
-      ],
-      "cacheConfig": {
-        "strategy": "freshness",
-        "maxSize": 100,
-        "maxAge": "5m",
-        "timeout": "10s"
-      }
-    },
-    {
-      "name": "api-static",
-      "urls": [
-        "/api/garages/*/public"
-      ],
-      "cacheConfig": {
-        "strategy": "performance",
-        "maxSize": 50,
-        "maxAge": "1h",
-        "timeout": "10s"
-      }
-    }
-  ],
   "navigationUrls": [
     "/**",
     "!/**/*.*",

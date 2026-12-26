@@ -3,6 +3,11 @@
      ═══════════════════════════════════════════════════════════════════════════ -->
 
 <div class="crm-root">
+  @if (offlineCopyAt) {
+    <div class="offline-copy" role="status">
+      Pas de réseau : copie de {{ offlineCopyAt | date:'HH:mm' }}, en lecture seule. Rien ne s'enregistre avant le retour du réseau.
+    </div>
+  }
 
   <!-- ── Top bar ────────────────────────────────────────────────────────────── -->
   <div class="crm-topbar">

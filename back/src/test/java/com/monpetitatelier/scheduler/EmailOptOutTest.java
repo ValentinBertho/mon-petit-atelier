@@ -70,6 +70,9 @@ class EmailOptOutTest {
     @Mock private SlotReservationService slotReservationService;
     @Mock private ClientRepository clientRepository;
     @Mock private GdprService gdprService;
+    @Mock private com.monpetitatelier.service.admin.ServerErrorRecorder serverErrorRecorder;
+    // Les relances tournent chacune dans une transaction : un gestionnaire simulé suffit ici.
+    @Mock private org.springframework.transaction.PlatformTransactionManager transactionManager;
 
     @InjectMocks private ReminderScheduler scheduler;
 
@@ -121,6 +124,7 @@ class EmailOptOutTest {
             appointment.setId(UUID.randomUUID());
             when(appointmentRepository.findConfirmedStartingBetween(any(), any()))
                     .thenReturn(List.of(appointment));
+            when(appointmentRepository.findById(appointment.getId())).thenReturn(java.util.Optional.of(appointment));
         }
 
         @Test
@@ -162,6 +166,7 @@ class EmailOptOutTest {
                     .build();
             quote.setId(UUID.randomUUID());
             when(quoteRepository.findSentOn(any())).thenReturn(List.of(quote));
+            when(quoteRepository.findById(quote.getId())).thenReturn(java.util.Optional.of(quote));
         }
 
         @Test
@@ -205,6 +210,7 @@ class EmailOptOutTest {
             invoice.setId(UUID.randomUUID());
             when(invoiceRepository.findUnpaidSentOn(LocalDate.now().minusDays(3)))
                     .thenReturn(List.of(invoice));
+            when(invoiceRepository.findById(invoice.getId())).thenReturn(java.util.Optional.of(invoice));
             when(invoiceRepository.findUnpaidSentOn(LocalDate.now().minusDays(7))).thenReturn(List.of());
             when(invoiceRepository.findUnpaidSentOn(LocalDate.now().minusDays(14))).thenReturn(List.of());
             when(invoiceRepository.findUnpaidSentOn(LocalDate.now().minusDays(30))).thenReturn(List.of());

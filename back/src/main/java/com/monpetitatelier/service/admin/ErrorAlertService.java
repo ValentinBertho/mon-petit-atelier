@@ -81,8 +81,9 @@ public class ErrorAlertService {
         try {
             List<Map<String, Object>> routes = jdbc.queryForList("""
                     SELECT http_method AS method, route, COUNT(*) AS n FROM server_errors WHERE created_at >= ?
+                    AND (http_method IS NULL OR http_method <> ?)
                     GROUP BY http_method, route ORDER BY n DESC
-                    """, Timestamp.valueOf(now.minusMinutes(WINDOW_MINUTES)));
+                    """, Timestamp.valueOf(now.minusMinutes(WINDOW_MINUTES)), ServerErrorRecorder.TASK_METHOD);
             long total = routes.stream().mapToLong(r -> ((Number) r.get("n")).longValue()).sum();
             if (total >= threshold) {
                 StringBuilder s = new StringBuilder("<p><b>" + total + " erreurs serveur</b> en " + WINDOW_MINUTES
@@ -95,6 +96,23 @@ public class ErrorAlertService {
             }
         } catch (RuntimeException e) {
             log.warn("[ALERTE] Erreurs serveur illisibles : {}", e.getMessage());
+        }
+        // Une relance planifiée en échec alerte dès la première : un rappel qui échoue échoue tous
+        // les jours, et personne ne le voit à l'écran.
+        try {
+            List<Map<String, Object>> tasks = jdbc.queryForList("""
+                    SELECT route, COUNT(*) AS n FROM server_errors WHERE created_at >= ? AND http_method = ?
+                    GROUP BY route ORDER BY n DESC
+                    """, Timestamp.valueOf(now.minusMinutes(WINDOW_MINUTES)), ServerErrorRecorder.TASK_METHOD);
+            if (!tasks.isEmpty()) {
+                StringBuilder s = new StringBuilder("<p><b>Tâche planifiée en échec</b></p><ul>");
+                tasks.stream().limit(5).forEach(r -> s.append("<li>")
+                        .append(HtmlUtils.htmlEscape(Objects.toString(r.get("route"), "?")))
+                        .append(" : ").append(r.get("n")).append(" échec(s)</li>"));
+                reasons.add(s.append("</ul>").toString());
+            }
+        } catch (RuntimeException e) {
+            log.warn("[ALERTE] Échecs de tâches illisibles : {}", e.getMessage());
         }
         try {
             List<ScheduledTaskMonitor.Result> late = healthService.lateTasks();

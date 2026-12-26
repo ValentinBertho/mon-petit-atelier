@@ -186,10 +186,10 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (décembre 2026 — v0.111.0 / frontend 1.111.0)
+### État actuel (décembre 2026 — v0.112.0 / frontend 1.112.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
-- Migrations Liquibase appliquées (001 → 091, le 047 est volontairement absent)
+- Migrations Liquibase appliquées (001 → 093, le 047 est volontairement absent)
 - Toutes les fonctionnalités core implémentées
 - **Préparation bêta ouverte** : vagues 0 et 1 livrées, plus les correctifs bloquants issus de
   l'audit produit (`docs/08-AUDIT-PRODUIT-UX-METIER.md`). Reste à traiter avant ouverture :
@@ -198,6 +198,37 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Fiabilité de l'audit du 26/12 : rappels réparés, doublons, alerte, hors ligne (v0.112.0 / frontend 1.112.0)** :
+  - CONTEXTE : audit concurrents et fiabilité du 26/12 (`/mnt/project-files/audit-concurrents-26-12/`), points 0, 1, 3, 4, 7
+    et 8 choisis par Anne le 26/12
+  - FIX (point 0) : **les rappels de contrôle technique, d'entretien et d'expiration de devis échouaient chaque jour en
+    production depuis au moins le 27/11** (`LazyInitializationException` sur le client : `ReminderScheduler` lisait hors
+    transaction, `open-in-view` coupé). Chaque élément est relu et traité dans sa propre transaction (`runInTransaction`),
+    un échec n'arrête plus la boucle. `ReminderTransactionTest` (vraie base H2) reproduisait l'erreur ; les tests simulés ne la
+    voyaient pas. Au premier passage, les véhicules dont l'échéance est dans la fenêtre reçoivent leur rappel (rattrapage)
+  - ALERTE (point 3) : un échec de tâche planifiée est inscrit dans `server_errors` (statut 0, méthode `TACHE`, route = nom
+    de la tâche en français, `ServerErrorRecorder.TASK_METHOD`). `ErrorAlertService` envoie l'e-mail dès le premier échec de
+    tâche (« Tâche planifiée en échec ») ; le seuil des erreurs 500 ne les compte pas. Le cockpit les compte dans les erreurs
+  - DOUBLONS (point 1) : `DuplicateSubmissionFilter` (après Spring Security) sur les `POST` et `PATCH` sous `/garages/`,
+    hors envoi de fichiers : empreinte SHA-256 du compte, de la méthode, de l'adresse et du contenu. Le même envoi dans les
+    30 s reçoit la réponse du premier (en-tête `X-Duplicate-Submission`), et attend s'il est en cours. Seules les réponses
+    2xx en JSON sont gardées. Table `request_replays` (migration 092), purgée après un jour. Vérifié : deux accueils rapides
+    simultanés = un client, un OR ; deux acomptes identiques = un règlement. **Limite voulue** : deux règlements identiques
+    (même montant, même mode) saisis à moins de 30 s d'écart n'en font qu'un
+  - CONFORMITÉ (point 4) : coordonnées de l'éditeur dans un seul fichier, `front/src/app/core/legal/publisher.ts`, lu par les
+    mentions légales, la politique de confidentialité et l'accord de sous-traitance (champ vide = ligne absente). Date de mise
+    sur le marché du module d'encaissement (22/12/2026) reportée dans `docs/technique/encaissements.md`. **Reste** : forme,
+    SIREN, adresse, n° de TVA après l'immatriculation, puis signer l'attestation
+  - SIMPLICITÉ (point 7) : trois réglages lus nulle part supprimés (migration 093 : `appointment_confirmation_email`,
+    `appointment_cancellation_suggest_slots`, `quote_auto_send_on_creation`). Relances d'impayé : un seul interrupteur
+    (les quatre colonnes restent). Paramètres : modèles de messages, d'OR et de contrôle repliés sous « Avancé »
+  - HORS LIGNE (point 8) : `dataGroups` retirés de `ngsw-config.json` (leurs adresses n'étaient pas celles de l'API). Les OR
+    en cours (liste, page 1, et fiches ouvertes) sont copiés dans `localStorage` (`mpa-offline-or:<atelier>`, la journée
+    seulement, effacés à la déconnexion, `core/offline-repair-orders.ts`) et relus en lecture seule quand le réseau manque
+    (bandeau « Pas de réseau : copie de 14:32 »)
+  - TESTS : `ReminderTransactionTest` (3), `DuplicateSubmissionTest` (4), `ErrorAlertQueryTest` (+1), `offline-repair-orders.spec.ts`
+    (3), `repair-order.service.spec.ts` (2). 709 tests backend, 164 front. Aucune dépendance ajoutée
 
 - **La devanture : la façade dessinée de chaque garage (v0.111.0 / frontend 1.111.0)** :
   - CONTEXTE : lot 2 (P6 à P9) de l'audit de la page publique du 23/12, choisi par Anne le 23/12

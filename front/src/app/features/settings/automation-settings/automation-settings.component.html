@@ -103,7 +103,7 @@
         <div class="toggle-row">
           <div class="toggle-label">
             <strong>Relances impayées</strong>
-            <p>Envoie des relances automatiques pour les factures non réglées après échéance.</p>
+            <p>Quatre e-mails au client tant que la facture n'est pas réglée : 3, 7 et 14 jours après l'échéance, puis une mise en demeure à 30 jours.</p>
           </div>
           <label class="toggle-switch">
             <input type="checkbox" [(ngModel)]="invoiceUnpaidReminder">
@@ -111,51 +111,6 @@
           </label>
         </div>
 
-        @if (invoiceUnpaidReminder) {
-          <div class="toggle-row toggle-row--sub">
-            <div class="toggle-label">
-              <strong>Relance J+3</strong>
-              <p>Premier rappel courtois 3 jours après l'échéance.</p>
-            </div>
-            <label class="toggle-switch">
-              <input type="checkbox" [(ngModel)]="settings.invoiceUnpaidReminderJ3">
-              <span class="slider"></span>
-            </label>
-          </div>
-
-          <div class="toggle-row toggle-row--sub">
-            <div class="toggle-label">
-              <strong>Relance J+7</strong>
-              <p>Deuxième rappel une semaine après l'échéance.</p>
-            </div>
-            <label class="toggle-switch">
-              <input type="checkbox" [(ngModel)]="settings.invoiceUnpaidReminderJ7">
-              <span class="slider"></span>
-            </label>
-          </div>
-
-          <div class="toggle-row toggle-row--sub">
-            <div class="toggle-label">
-              <strong>Relance J+14</strong>
-              <p>Troisième rappel deux semaines après l'échéance.</p>
-            </div>
-            <label class="toggle-switch">
-              <input type="checkbox" [(ngModel)]="settings.invoiceUnpaidReminderJ14">
-              <span class="slider"></span>
-            </label>
-          </div>
-
-          <div class="toggle-row toggle-row--sub">
-            <div class="toggle-label">
-              <strong>Mise en demeure J+30</strong>
-              <p>Dernier rappel ferme un mois après l'échéance, ton formel.</p>
-            </div>
-            <label class="toggle-switch">
-              <input type="checkbox" [(ngModel)]="settings.invoiceUnpaidReminderJ30">
-              <span class="slider"></span>
-            </label>
-          </div>
-        }
       </div>
     </div>
 

@@ -49,10 +49,10 @@ l'atelier le second. Elle est nominative : une par atelier.
 
 | À remplir | Valeur |
 |---|---|
-| Éditeur : nom, forme, adresse, SIREN, signataire | **À compléter après l'immatriculation** |
+| Éditeur : nom, forme, adresse, SIREN, signataire | **À compléter après l'immatriculation**, puis reporter dans `front/src/app/core/legal/publisher.ts` (mentions légales, confidentialité, sous-traitance) |
 | Logiciel | Mon Petit Atelier, module d'encaissement |
 | Version | 1 |
-| Date de mise sur le marché de cette version | Date de mise en ligne de la v0.107 |
+| Date de mise sur le marché de cette version | 22/12/2026 (v0.107.0) |
 | Atelier : nom, adresse, SIRET, date de début d'utilisation | Fiche de l'atelier |
 
 À décider avant de signer : faire relire ce dossier par un expert-comptable ou un avocat fiscaliste. Une
