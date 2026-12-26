@@ -95,6 +95,7 @@ class CashJournalTest {
 
         assertThat(overview.getIssues()).isEmpty();
         assertThat(overview.getRecords()).isEqualTo(4);
+        assertThat(overview.getModuleVersion()).isEqualTo(CashJournalService.MODULE_VERSION);
         assertThat(overview.getPeriod().salesTtc()).isEqualByComparingTo("120.00");
         assertThat(overview.getPeriod().collected()).isEqualByComparingTo("120.00");
         assertThat(overview.getPeriod().collectedByMethod()).containsOnlyKeys("CB", "INCONNU");

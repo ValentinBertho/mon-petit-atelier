@@ -15,7 +15,7 @@ const totals = {
   collected: 120, collectedByMethod: { CB: 0, ESPECES: 120 }
 };
 const journal: CashJournal = {
-  from: '2026-01-01', to: '2026-12-31', openedAt: '2026-12-22T21:00:00+01:00', records: 6,
+  from: '2026-01-01', to: '2026-12-31', openedAt: '2026-12-22T21:00:00+01:00', moduleVersion: '1', records: 6,
   period: totals, sinceOpening: totals, issues: [], archives: []
 };
 

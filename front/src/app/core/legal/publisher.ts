@@ -18,6 +18,17 @@ export interface Publisher {
   address: string;
   publicationDirector: string;
   email: string;
+  /** Représentant légal qui signe l'attestation de logiciel de caisse : « Prénom NOM ». */
+  signatory: string;
+  /** Sa qualité : « Président », « Gérant », « Entrepreneur individuel »… */
+  signatoryTitle: string;
+  /** Ville du « Fait à » de l'attestation. */
+  signatureCity: string;
+  /**
+   * Signature scannée (image sous `assets/`), imprimée sur l'attestation. Vide : l'attestation
+   * s'imprime avec une place pour signer à la main.
+   */
+  signatureImage: string;
 }
 
 export const PUBLISHER: Publisher = {
@@ -30,9 +41,22 @@ export const PUBLISHER: Publisher = {
   address: '',
   publicationDirector: 'Valentin Bertho',
   email: 'valentin.bertho@gmail.com',
+  signatory: '',
+  signatoryTitle: '',
+  signatureCity: '',
+  signatureImage: '',
 };
 
 /** SIREN lisible : « 123 456 789 ». */
 export function formatSiren(siren: string): string {
   return siren.replace(/\s/g, '').replace(/(\d{3})(?=\d)/g, '$1 ');
+}
+
+/**
+ * L'attestation de logiciel de caisse engage l'éditeur : elle n'est proposée aux ateliers que
+ * lorsque la société et son signataire sont renseignés.
+ */
+export function canIssueCashAttestation(publisher: Publisher = PUBLISHER): boolean {
+  return [publisher.name, publisher.legalForm, publisher.siren, publisher.address, publisher.signatory,
+    publisher.signatoryTitle, publisher.signatureCity].every(field => field.trim() !== '');
 }

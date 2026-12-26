@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (décembre 2026 — v0.112.0 / frontend 1.112.0)
+### État actuel (décembre 2026 — v0.113.0 / frontend 1.113.0)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 093, le 047 est volontairement absent)
@@ -198,6 +198,20 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Attestation du logiciel de caisse générée par l'application (v0.113.0 / frontend 1.113.0)** :
+  - CONTEXTE : la loi de finances 2026 (art. 125, depuis le 21/02/2026) a rétabli l'attestation individuelle de
+    l'éditeur (modèle BOI-LETTRE-000242). Anne a demandé le 26/12 de tout préparer, SIREN donné plus tard
+  - PAGE (`features/settings/cash-attestation/`, `/settings/encaissements/attestation`, gérant) : les deux volets
+    du modèle sur une page A4 à imprimer. Volet 1 : éditeur (`core/legal/publisher.ts`, nouveaux champs
+    `signatory`, `signatoryTitle`, `signatureCity`, `signatureImage`), version du module et date de mise sur le
+    marché (`core/legal/cash-module.ts`), périmètre couvert et non couvert. Volet 2 : fiche de l'atelier, date
+    d'ouverture de son journal ; l'atelier signe
+  - CACHÉE tant que `canIssueCashAttestation()` est faux (société et signataire non renseignés) : aujourd'hui
+    rien n'apparaît aux ateliers. Version du module sans date dans `CASH_MODULE_RELEASES` : rien de proposé
+  - API : `CashJournalResponse.moduleVersion` (`CashJournalService.MODULE_VERSION`)
+  - TESTS : `cash-attestation.component.spec.ts` (3), `CashJournalTest` (+1 assertion). Aucune migration,
+    aucune dépendance ajoutée. Texte à comparer avec le PDF officiel avant la première remise
 
 - **Fiabilité de l'audit du 26/12 : rappels réparés, doublons, alerte, hors ligne (v0.112.0 / frontend 1.112.0)** :
   - CONTEXTE : audit concurrents et fiabilité du 26/12 (`/mnt/project-files/audit-concurrents-26-12/`), points 0, 1, 3, 4, 7

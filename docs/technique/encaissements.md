@@ -55,5 +55,21 @@ l'atelier le second. Elle est nominative : une par atelier.
 | Date de mise sur le marché de cette version | 22/12/2026 (v0.107.0) |
 | Atelier : nom, adresse, SIRET, date de début d'utilisation | Fiche de l'atelier |
 
+### Générée par l'application
+
+Paramètres > Encaissements > « Voir l'attestation » (`/settings/encaissements/attestation`,
+`features/settings/cash-attestation/`) imprime le modèle prérempli sur une page A4 : volet 1 avec l'éditeur
+(`core/legal/publisher.ts`), la version du module (renvoyée par l'API, `moduleVersion`) et sa date de mise sur
+le marché (`core/legal/cash-module.ts`, `CASH_MODULE_RELEASES`), volet 2 avec la fiche de l'atelier et la date
+d'ouverture de son journal (date d'acquisition et de début d'utilisation). L'atelier signe le volet 2.
+
+- Le bouton reste caché tant que `canIssueCashAttestation()` est faux : nom, forme, SIREN, adresse,
+  signataire, qualité et ville de `publisher.ts` doivent être remplis.
+- `signatureImage` (facultatif) : signature scannée sous `assets/`. Vide, une place est laissée pour signer.
+- Nouvelle version du module : ajouter sa date dans `CASH_MODULE_RELEASES`, sinon l'attestation n'est plus
+  proposée (« vient de changer de version »).
+- Texte construit sur la structure du modèle du 25/03/2026 : à comparer avec le PDF officiel avant la
+  première remise.
+
 À décider avant de signer : faire relire ce dossier par un expert-comptable ou un avocat fiscaliste. Une
 fausse attestation est un délit (3 ans de prison et 45 000 €), et elle engage la personne qui signe.

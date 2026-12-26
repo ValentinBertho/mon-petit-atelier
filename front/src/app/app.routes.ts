@@ -165,6 +165,7 @@ export const routes: Routes = [
       { path: 'mechanics', loadComponent: () => import('./features/settings/mechanic-settings/mechanic-settings.component').then(m => m.MechanicSettingsComponent) },
       { path: 'automations', loadComponent: () => import('./features/settings/automation-settings/automation-settings.component').then(m => m.AutomationSettingsComponent) },
       { path: 'or-templates', loadComponent: () => import('./features/settings/or-template-settings/or-template-settings.component').then(m => m.OrTemplateSettingsComponent) },
+      { path: 'encaissements/attestation', loadComponent: () => import('./features/settings/cash-attestation/cash-attestation.component').then(m => m.CashAttestationComponent) },
       { path: 'notifications-log', loadComponent: () => import('./features/settings/notifications-log/notifications-log.component').then(m => m.NotificationsLogComponent) }
     ]
   },
