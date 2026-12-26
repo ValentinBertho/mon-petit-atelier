@@ -4,7 +4,6 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { switchMap } from 'rxjs';
-import { QRCodeComponent } from 'angularx-qrcode';
 import { InvoiceService } from '../../../core/services/invoice.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { GarageService } from '../../../core/services/garage.service';
@@ -25,7 +24,6 @@ import { invoiceDeliveryMessage } from '../../../core/models/email-delivery.mode
   standalone: true,
   imports: [
     CommonModule, FormsModule, RouterLink,
-    QRCodeComponent,
     SpinnerComponent, ModalComponent, BreadcrumbComponent, InternalNotesComponent,
     PerfEdgeComponent,
   ],

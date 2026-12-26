@@ -8,16 +8,16 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
 
-  h2 { margin: 0 0 16px; font-size: 20px; }
-
   @media (min-width: 1080px) {
     grid-template-columns: 400px minmax(0, 1fr);
     align-items: start;
     .mp-form { grid-column: 1; grid-row: 1; }
     .mp-preview { grid-column: 2; grid-row: 1; }
-    .mp-share { grid-column: 1 / -1; }
   }
 }
+
+.mp-share { margin-top: 24px; }
+.mp-grid, .mp-share { h2 { margin: 0 0 16px; font-size: 20px; } }
 
 .mp-preview {
   position: sticky;

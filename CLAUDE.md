@@ -186,7 +186,7 @@ mon-petit-atelier/
 
 > Cette section est mise à jour au fil du temps pour refléter l'état actuel du projet.
 
-### État actuel (décembre 2026 — v0.113.0 / frontend 1.113.0)
+### État actuel (décembre 2026 — v0.113.1 / frontend 1.113.1)
 
 - Application fonctionnelle en production (Vercel + Docker)
 - Migrations Liquibase appliquées (001 → 093, le 047 est volontairement absent)
@@ -198,6 +198,16 @@ mon-petit-atelier/
 - Vagues 2 et 3 toujours à traiter (vue journée, multi-établissement)
 
 ### Dernières évolutions significatives
+
+- **Quatre défauts du ré-audit du 26/12 (v0.113.1 / frontend 1.113.1)** :
+  - FIX : dans « Ma page », l'aperçu collant recouvrait « À partager, à imprimer » en bas de page. Un élément
+    collant s'arrête au bord de toute la grille, pas de sa ligne : ce bloc est sorti de `.mp-grid`
+  - FIX : la fiche facture affichait « Signature numérique horodatée » près d'un QR code qui ne contenait que
+    le numéro. Encadré retiré (écran seulement, le PDF n'a jamais porté cette mention)
+  - FIX : une page quittée avant la fin de la réponse (`ClientAbortException`) comptait comme une erreur 500 dans
+    `server_errors` et pouvait déclencher l'alerte d'incident
+  - FIX : « Aujourd'hui » débordait de son bouton sur téléphone (planning du mécanicien et des mécaniciens)
+  - TESTS : `ClientAbortTest` (2), `my-page.component.spec.ts` (+1). Aucune migration, aucune dépendance ajoutée
 
 - **Attestation du logiciel de caisse générée par l'application (v0.113.0 / frontend 1.113.0)** :
   - CONTEXTE : la loi de finances 2026 (art. 125, depuis le 21/02/2026) a rétabli l'attestation individuelle de

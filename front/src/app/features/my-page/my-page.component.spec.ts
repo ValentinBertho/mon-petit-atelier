@@ -55,6 +55,13 @@ describe('MyPageComponent', () => {
     expect(page.changed).toBeFalse();
   });
 
+  it('garde le bloc à partager hors de la grille de l\'aperçu, qui le recouvrirait au défilement', () => {
+    open();
+    const element = document.querySelector('.mp-share');
+    expect(element).not.toBeNull();
+    expect(element!.closest('.mp-grid')).toBeNull();
+  });
+
   it('revient à la photo gardée après un passage par le dessin', () => {
     const page = open({ coverPhotoUrl: '/atelier.jpg' });
     page.showDrawing();

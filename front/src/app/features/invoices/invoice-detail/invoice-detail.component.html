@@ -342,30 +342,6 @@
             </div>
           </div>
 
-          <!-- QR signature zone -->
-          @if (invoice.status !== 'DRAFT' && invoice.invoiceNumber) {
-            <div class="ind-doc-dash" aria-hidden="true"></div>
-            <div class="ind-doc-qr-row">
-              <qrcode
-                [qrdata]="invoice.invoiceNumber"
-                [width]="64"
-                [errorCorrectionLevel]="'M'"
-                [margin]="1"
-                cssClass="ticket-qr-code"
-                aria-label="QR code de vérification">
-              </qrcode>
-              <div class="ind-doc-qr-text">
-                <div class="ind-doc-qr-title">Scanner pour vérifier</div>
-                <div class="ind-doc-qr-sub">
-                  Signature numérique horodatée.
-                  @if (invoice.issueDate) {
-                    Émise le {{ formatShortDate(invoice.issueDate) }}.
-                  }
-                </div>
-              </div>
-            </div>
-          }
-
         </div>
       </div><!-- /ind-right -->
 

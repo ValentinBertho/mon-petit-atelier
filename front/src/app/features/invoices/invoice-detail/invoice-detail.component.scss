@@ -575,56 +575,6 @@
   margin-left: 2px;
 }
 
-// Separator
-.ind-doc-dash {
-  height: 1px;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--line-strong) 0,
-    var(--line-strong) 6px,
-    transparent 6px,
-    transparent 12px
-  );
-  margin: 0 22px;
-}
-
-// QR zone
-.ind-doc-qr-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 22px 18px;
-}
-
-:host ::ng-deep .ticket-qr-code img,
-:host ::ng-deep .ticket-qr-code canvas {
-  display: block;
-  width: 64px !important;
-  height: 64px !important;
-  border-radius: 8px;
-  border: 1px solid var(--line);
-  padding: 4px;
-  background: #fff;
-  flex-shrink: 0;
-}
-
-.ind-doc-qr-text {
-  flex: 1;
-}
-
-.ind-doc-qr-title {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink);
-  margin-bottom: 3px;
-}
-
-.ind-doc-qr-sub {
-  font-size: 10.5px;
-  color: var(--ink-3);
-  line-height: 1.45;
-}
-
 // ── Modals helpers ────────────────────────────────────────────────────────────
 
 .modal-hint {
