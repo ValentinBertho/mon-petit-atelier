@@ -15,6 +15,8 @@ public class CashJournalResponse {
     private LocalDate from;
     private LocalDate to;
     private String openedAt;
+    /** Version du module d'encaissement, citée par l'attestation de l'éditeur. */
+    private String moduleVersion;
     private int records;
     private CashTotals period;
     private CashTotals sinceOpening;

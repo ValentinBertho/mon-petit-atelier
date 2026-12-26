@@ -1,6 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { canIssueCashAttestation } from '../../../core/legal/publisher';
 import { CashJournal } from '../../../core/models/cash-journal.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { CashJournalService } from '../../../core/services/cash-journal.service';
@@ -15,7 +17,7 @@ const METHOD_LABELS: Record<string, string> = {
 @Component({
   selector: 'app-cash-journal',
   standalone: true,
-  imports: [CommonModule, FormsModule, SpinnerComponent],
+  imports: [CommonModule, FormsModule, RouterLink, SpinnerComponent],
   templateUrl: './cash-journal.component.html',
   styleUrl: './cash-journal.component.scss'
 })
@@ -25,6 +27,8 @@ export class CashJournalComponent implements OnInit {
   private toastService = inject(ToastService);
 
   readonly thisYear = new Date().getFullYear();
+  /** Caché tant que la société de l'éditeur n'est pas renseignée. */
+  readonly attestationAvailable = canIssueCashAttestation();
   from = '';
   to = '';
   journal: CashJournal | null = null;

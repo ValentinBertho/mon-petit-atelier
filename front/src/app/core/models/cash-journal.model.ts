@@ -23,6 +23,8 @@ export interface CashJournal {
   from: string;
   to: string;
   openedAt: string;
+  /** Version du module d'encaissement, citée par l'attestation de l'éditeur. */
+  moduleVersion: string;
   records: number;
   period: CashTotals;
   sinceOpening: CashTotals;

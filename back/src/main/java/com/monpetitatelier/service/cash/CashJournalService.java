@@ -157,6 +157,7 @@ public class CashJournalService {
                 .from(from)
                 .to(to)
                 .openedAt(CashEntry.read(records.get(0)).path("enregistreLe").asText())
+                .moduleVersion(MODULE_VERSION)
                 .records(records.size())
                 .period(CashTotals.of(within(records, from, to)))
                 .sinceOpening(CashTotals.of(records))

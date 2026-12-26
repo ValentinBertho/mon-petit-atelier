@@ -76,4 +76,14 @@
       </ul>
     }
   </div>
+
+  @if (attestationAvailable) {
+    <div class="card cash-archive">
+      <div>
+        <h3>Attestation du logiciel de caisse</h3>
+        <p>Signée par l'éditeur, elle prouve que ces enregistrements ne peuvent pas être modifiés. Signez le second volet et gardez-la avec votre comptabilité.</p>
+      </div>
+      <a class="btn btn-secondary" routerLink="/settings/encaissements/attestation">Voir l'attestation</a>
+    </div>
+  }
 }

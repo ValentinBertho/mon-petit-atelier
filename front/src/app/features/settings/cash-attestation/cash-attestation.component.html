@@ -1,0 +1,74 @@
+<div class="ca-bar">
+  <a routerLink="/settings/garage" [queryParams]="{ onglet: 'encaissements' }" class="btn btn-secondary btn-sm">Retour aux encaissements</a>
+  @if (garage && releaseDate) {
+    <button type="button" class="btn btn-primary btn-sm" (click)="print()">Imprimer ou enregistrer en PDF</button>
+  }
+</div>
+
+@if (!available) {
+  <p class="ca-message">L'attestation n'est pas encore disponible : les coordonnées de l'éditeur sont en cours d'enregistrement.</p>
+} @else if (failed) {
+  <p class="ca-message">L'attestation n'a pas pu être préparée. <button type="button" class="btn btn-secondary btn-sm" (click)="load()">Réessayer</button></p>
+} @else if (!garage || !journal) {
+  <p class="ca-message">Préparation de l'attestation...</p>
+} @else if (!releaseDate) {
+  <p class="ca-message">Le module d'encaissement vient de changer de version. Sa nouvelle attestation sera disponible ici sous peu.</p>
+} @else {
+  <article class="ca-sheet">
+    <h1>Attestation individuelle relative à l'utilisation d'un logiciel ou système de caisse satisfaisant à des conditions d'inaltérabilité, de sécurisation, de conservation et d'archivage des données</h1>
+    <p class="ca-ref">Article 286, I-3° bis du code général des impôts · modèle BOI-LETTRE-000242</p>
+
+    <section>
+      <h2>Volet 1 · à remplir par l'éditeur du logiciel</h2>
+      <p>
+        Je soussigné(e), <b>{{ publisher.signatory }}</b>, {{ publisher.signatoryTitle | lowercase }}, représentant légal de
+        <b>{{ publisher.name }}</b> ({{ publisher.legalForm }}, SIREN {{ siren }}, {{ publisher.address }}), éditeur du logiciel
+        <b>{{ module.software }}</b>, mis sur le marché à compter du <b>{{ releaseDate | date:'dd/MM/yyyy' }}</b>,
+      </p>
+      <p>
+        atteste que les fonctionnalités de caisse de ce logiciel, dans sa version <b>module d'encaissement {{ journal.moduleVersion }}</b>,
+        satisfont aux conditions d'inaltérabilité, de sécurisation, de conservation et d'archivage des données en vue du contrôle de
+        l'administration fiscale, prévues au 3° bis du I de l'article 286 du code général des impôts.
+      </p>
+      <p>Le logiciel est fourni en ligne, par abonnement : il n'a pas de numéro de licence.</p>
+      <p class="ca-label">Le périmètre couvert par cette attestation concerne les fonctionnalités suivantes :</p>
+      <ul>@for (item of module.covered; track item) { <li>{{ item }}</li> }</ul>
+      <p class="ca-label">Les fonctionnalités suivantes ne sont pas couvertes par cette attestation :</p>
+      <ul>@for (item of module.notCovered; track item) { <li>{{ item }}</li> }</ul>
+      <div class="ca-sign">
+        <p>Fait à {{ publisher.signatureCity }}, le {{ today | date:'dd/MM/yyyy' }}, pour servir et valoir ce que de droit.</p>
+        <p>Signature du représentant légal de l'éditeur :</p>
+        @if (publisher.signatureImage) {
+          <img [src]="publisher.signatureImage" alt="Signature de {{ publisher.signatory }}" class="ca-signature" />
+        } @else {
+          <div class="ca-signature ca-signature--blank"></div>
+        }
+        <p><b>{{ publisher.signatory }}</b></p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Volet 2 · à remplir par l'entreprise utilisatrice</h2>
+      <p>
+        Je soussigné(e), ......................................................, représentant légal de
+        <b>{{ garageName }}</b>{{ garageDetails }},
+      </p>
+      <p>
+        certifie avoir acquis ou téléchargé le <b>{{ journal.openedAt | date:'dd/MM/yyyy' }}</b>, auprès de <b>{{ publisher.name }}</b>,
+        le logiciel <b>{{ module.software }}</b>, dans sa version module d'encaissement {{ journal.moduleVersion }}, et l'utiliser
+        depuis le <b>{{ journal.openedAt | date:'dd/MM/yyyy' }}</b> pour enregistrer les règlements de mes clients non assujettis
+        à la taxe sur la valeur ajoutée.
+      </p>
+      <div class="ca-sign">
+        <p>Fait à ......................................., le .......................................</p>
+        <p>Signature du représentant légal :</p>
+        <div class="ca-signature ca-signature--blank"></div>
+      </div>
+    </section>
+
+    <footer>
+      Une fausse attestation est un délit puni de trois ans d'emprisonnement et de 45 000 € d'amende (article 441-1 du code pénal).
+      À conserver par l'atelier et à présenter en cas de contrôle de l'administration fiscale.
+    </footer>
+  </article>
+}
