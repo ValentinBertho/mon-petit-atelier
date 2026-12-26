@@ -22,6 +22,10 @@ interface StatusTab {
 })
 export class RepairOrderListComponent implements OnInit, OnDestroy {
   private repairOrderService = inject(RepairOrderService);
+
+  get offlineCopyAt(): Date | null {
+    return this.repairOrderService.offlineCopyAt;
+  }
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
   private router = inject(Router);

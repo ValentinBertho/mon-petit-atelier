@@ -5,6 +5,7 @@ import com.monpetitatelier.entity.ServerError;
 import com.monpetitatelier.service.EmailService;
 import com.monpetitatelier.service.admin.CockpitHealthService;
 import com.monpetitatelier.service.admin.ErrorAlertService;
+import com.monpetitatelier.service.admin.ServerErrorRecorder;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -44,5 +45,18 @@ class ErrorAlertQueryTest {
 
         assertThat(service.check(LocalDateTime.now().plusSeconds(1))).isTrue();
         verify(emailService).sendEmail(eq("equipe@test.fr"), anyString(), contains("POST /garages/{id}/quotes : 10"));
+    }
+
+    @Test
+    @DisplayName("Une seule relance planifiée en échec suffit à alerter, sans compter dans le seuil des écrans")
+    void failedTaskAlertsAtOnce() {
+        when(healthService.lateTasks()).thenReturn(List.of());
+        em.persist(ServerError.builder().statusCode(0).httpMethod(ServerErrorRecorder.TASK_METHOD)
+                .route("Rappel de contrôle technique").exceptionType("LazyInitializationException").build());
+        em.flush();
+
+        assertThat(service.check(LocalDateTime.now().plusSeconds(1))).isTrue();
+        verify(emailService).sendEmail(eq("equipe@test.fr"), anyString(), contains("Rappel de contr&ocirc;le technique : 1 échec(s)"));
+        verify(emailService, never()).sendEmail(anyString(), anyString(), contains("erreurs serveur"));
     }
 }

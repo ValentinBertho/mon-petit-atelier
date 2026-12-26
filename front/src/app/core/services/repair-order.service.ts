@@ -1,6 +1,9 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
+import { Observable, catchError, of, tap, throwError } from 'rxjs';
+import {
+  offlineRepairOrder, offlineRepairOrderList, saveRepairOrder, saveRepairOrderList
+} from '../offline-repair-orders';
 import { RepairOrder, RepairOrderRequest } from '../models/repair-order.model';
 import { environment } from '../../../environments/environment';
 
@@ -8,17 +11,42 @@ import { environment } from '../../../environments/environment';
 export class RepairOrderService {
   private readonly apiUrl = environment.apiUrl;
 
+  /** Heure de la copie affichée quand le réseau manque, sinon null. */
+  offlineCopyAt: Date | null = null;
+
   constructor(private http: HttpClient) {}
 
   getRepairOrders(garageId: string, page: number, size: number): Observable<any> {
     const params = new HttpParams()
       .set('page', page.toString())
       .set('size', size.toString());
-    return this.http.get<any>(`${this.apiUrl}/garages/${garageId}/repair-orders`, { params });
+    return this.http.get<any>(`${this.apiUrl}/garages/${garageId}/repair-orders`, { params }).pipe(
+      tap(data => {
+        this.offlineCopyAt = null;
+        if (page === 0) saveRepairOrderList(garageId, data?.content || []);
+      }),
+      catchError((error: HttpErrorResponse) => {
+        const copy = error.status === 0 && page === 0 ? offlineRepairOrderList(garageId) : null;
+        if (!copy) return throwError(() => error);
+        this.offlineCopyAt = copy.savedAt;
+        return of({ content: copy.orders, totalPages: 1, totalElements: copy.orders.length });
+      })
+    );
   }
 
   getRepairOrder(garageId: string, id: string): Observable<RepairOrder> {
-    return this.http.get<RepairOrder>(`${this.apiUrl}/garages/${garageId}/repair-orders/${id}`);
+    return this.http.get<RepairOrder>(`${this.apiUrl}/garages/${garageId}/repair-orders/${id}`).pipe(
+      tap(ro => {
+        this.offlineCopyAt = null;
+        saveRepairOrder(garageId, ro);
+      }),
+      catchError((error: HttpErrorResponse) => {
+        const copy = error.status === 0 ? offlineRepairOrder(garageId, id) : null;
+        if (!copy) return throwError(() => error);
+        this.offlineCopyAt = copy.savedAt;
+        return of(copy.order);
+      })
+    );
   }
 
   createRepairOrder(garageId: string, request: RepairOrderRequest): Observable<RepairOrder> {

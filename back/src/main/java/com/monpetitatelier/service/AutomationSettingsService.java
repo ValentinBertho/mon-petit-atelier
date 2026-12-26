@@ -46,13 +46,10 @@ public class AutomationSettingsService {
     @Transactional
     public AutomationSettings update(UUID garageId, AutomationSettings patch) {
         AutomationSettings settings = getOrCreateForGarage(garageId);
-        settings.setAppointmentConfirmationEmail(patch.isAppointmentConfirmationEmail());
         settings.setAppointmentReminderJ1(patch.isAppointmentReminderJ1());
         settings.setAppointmentReminderH2(patch.isAppointmentReminderH2());
         settings.setAppointmentCancellationNotifyGarage(patch.isAppointmentCancellationNotifyGarage());
-        settings.setAppointmentCancellationSuggestSlots(patch.isAppointmentCancellationSuggestSlots());
         settings.setBookingAutoConfirm(patch.isBookingAutoConfirm());
-        settings.setQuoteAutoSendOnCreation(patch.isQuoteAutoSendOnCreation());
         settings.setQuoteFollowupJ2(patch.isQuoteFollowupJ2());
         settings.setInvoiceAutoSendOnCreation(patch.isInvoiceAutoSendOnCreation());
         settings.setInvoiceUnpaidReminderJ3(patch.isInvoiceUnpaidReminderJ3());

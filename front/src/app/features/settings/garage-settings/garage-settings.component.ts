@@ -216,6 +216,13 @@ export class GarageSettingsComponent implements OnInit, OnDestroy {
       });
   }
 
+  /** Modèles (messages, OR et devis, contrôle) : rarement touchés, repliés sous « Avancé ». */
+  advancedOpen = false;
+
+  isAdvancedTab(): boolean {
+    return this.activeTab === 'msg-templates' || this.activeTab === 'or-templates' || this.activeTab === 'inspection-template';
+  }
+
   setTab(tab: 'info' | 'prices' | 'mechanics' | 'msg-templates' | 'availabilities' | 'closures' | 'automations' | 'inspection-template' | 'or-templates' | 'notifications-log' | 'rgpd' | 'activity' | 'cash'): void {
     this.activeTab = tab;
   }

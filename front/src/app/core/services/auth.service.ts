@@ -5,6 +5,7 @@ import { BehaviorSubject, Observable, finalize, map, shareReplay, tap } from 'rx
 import { AuthResponse, LoginRequest, MfaSetupResponse, RegisterRequest } from '../models/user.model';
 import { environment } from '../../../environments/environment';
 
+import { clearOfflineRepairOrders } from '../offline-repair-orders';
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly apiUrl = environment.apiUrl;
@@ -62,6 +63,7 @@ export class AuthService {
     }
     localStorage.removeItem(this.LEGACY_TOKEN_KEY);
     localStorage.removeItem(this.USER_KEY);
+    clearOfflineRepairOrders();
     this.currentUserSubject.next(null);
   }
 

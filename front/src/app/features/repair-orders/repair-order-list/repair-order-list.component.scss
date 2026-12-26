@@ -508,3 +508,13 @@
   border-top: 1px solid var(--line);
   list-style: none;
 }
+
+.offline-copy {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--line, #E5DCCF);
+  background: var(--paper-2, #FBF7F1);
+  color: var(--ink-2, #3A2F27);
+  font-size: 14px;
+}

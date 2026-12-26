@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: 093-drop-unused-automation-settings
+      author: claude
+      comment: >-
+        Trois réglages d'automatisation lus nulle part, déjà retirés de l'écran en v0.97 :
+        e-mail de confirmation (il part toujours), créneaux proposés après annulation (e-mail
+        supprimé), envoi du devis à la création (le devis s'envoie par son bouton).
+      changes:
+        - dropColumn:
+            tableName: automation_settings
+            columnName: appointment_confirmation_email
+        - dropColumn:
+            tableName: automation_settings
+            columnName: appointment_cancellation_suggest_slots
+        - dropColumn:
+            tableName: automation_settings
+            columnName: quote_auto_send_on_creation

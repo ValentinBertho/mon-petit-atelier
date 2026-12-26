@@ -229,3 +229,7 @@ databaseChangeLog:
       file: db/changelog/changes/090-online-booking-repair.yaml
   - include:
       file: db/changelog/changes/091-garage-facade.yaml
+  - include:
+      file: db/changelog/changes/092-request-replays.yaml
+  - include:
+      file: db/changelog/changes/093-drop-unused-automation-settings.yaml

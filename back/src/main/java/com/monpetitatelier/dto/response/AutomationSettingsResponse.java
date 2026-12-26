@@ -10,14 +10,11 @@ import java.util.UUID;
 public class AutomationSettingsResponse {
     private UUID id;
     // RDV
-    private boolean appointmentConfirmationEmail;
     private boolean appointmentReminderJ1;
     private boolean appointmentReminderH2;
     private boolean appointmentCancellationNotifyGarage;
-    private boolean appointmentCancellationSuggestSlots;
     private boolean bookingAutoConfirm;
     // Devis
-    private boolean quoteAutoSendOnCreation;
     private boolean quoteFollowupJ2;
     // Factures
     private boolean invoiceAutoSendOnCreation;
