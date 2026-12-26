@@ -144,51 +144,52 @@
       </div>
     }
   </form>
-
-  <section class="card mp-share">
-    <h2>À partager, à imprimer</h2>
-    <div class="mp-link">
-      <code>{{ publicUrl }}</code>
-      <button type="button" class="btn btn-primary" (click)="copyLink()">Copier le lien</button>
-    </div>
-
-    <div class="mp-objects">
-      <figure>
-        <figcaption>Le lien envoyé par message</figcaption>
-        <div class="mp-message">
-          @if (photoUrl) {
-            <img [src]="photoUrl" alt="" />
-          } @else {
-            <app-facade [garage]="preview" [daytime]="true" [margin]="20" [air]="20" [foot]="46" />
-          }
-          <p><strong>{{ garage.name }}</strong>{{ garage.city }}</p>
-        </div>
-      </figure>
-
-      @if (modules.hasBooking) {
-        <figure>
-          <figcaption>L'affiche du comptoir</figcaption>
-          <p>Votre façade et le QR code qui ouvre votre page.</p>
-          <div class="mp-qr" #qr>
-            <qrcode [qrdata]="publicUrl" [width]="260" errorCorrectionLevel="M" colorDark="#15110D" colorLight="#ffffff" elementType="canvas" />
-          </div>
-          <div class="mp-row">
-            <a class="btn btn-secondary" routerLink="/ma-page/imprimer/affiche">Imprimer l'affiche</a>
-            <button type="button" class="btn btn-ghost" (click)="downloadQrCode(qr)">QR code seul</button>
-          </div>
-          <app-video-help video="reservation" [bike]="isBike" label="Ce que vit le client qui réserve" />
-        </figure>
-      }
-
-      <figure>
-        <figcaption>Le panneau de prix</figcaption>
-        <p>Vos prix TTC et votre taux horaire, à afficher à l'entrée et à l'accueil. Ils viennent de vos <a routerLink="/settings/garage" [queryParams]="{ onglet: 'tarifs' }">tarifs</a>.</p>
-        <div class="mp-row">
-          <a class="btn btn-secondary" routerLink="/ma-page/imprimer/prix">Imprimer le panneau</a>
-        </div>
-      </figure>
-    </div>
-    @if (changed) { <p class="mp-hint">Enregistrez avant d'imprimer : l'affiche reprend la dernière version enregistrée.</p> }
-  </section>
 </div>
+
+<!-- Hors de la grille : l'aperçu collant s'arrête avec elle, au lieu de recouvrir ce bloc -->
+<section class="card mp-share">
+  <h2>À partager, à imprimer</h2>
+  <div class="mp-link">
+    <code>{{ publicUrl }}</code>
+    <button type="button" class="btn btn-primary" (click)="copyLink()">Copier le lien</button>
+  </div>
+
+  <div class="mp-objects">
+    <figure>
+      <figcaption>Le lien envoyé par message</figcaption>
+      <div class="mp-message">
+        @if (photoUrl) {
+          <img [src]="photoUrl" alt="" />
+        } @else {
+          <app-facade [garage]="preview" [daytime]="true" [margin]="20" [air]="20" [foot]="46" />
+        }
+        <p><strong>{{ garage.name }}</strong>{{ garage.city }}</p>
+      </div>
+    </figure>
+
+    @if (modules.hasBooking) {
+      <figure>
+        <figcaption>L'affiche du comptoir</figcaption>
+        <p>Votre façade et le QR code qui ouvre votre page.</p>
+        <div class="mp-qr" #qr>
+          <qrcode [qrdata]="publicUrl" [width]="260" errorCorrectionLevel="M" colorDark="#15110D" colorLight="#ffffff" elementType="canvas" />
+        </div>
+        <div class="mp-row">
+          <a class="btn btn-secondary" routerLink="/ma-page/imprimer/affiche">Imprimer l'affiche</a>
+          <button type="button" class="btn btn-ghost" (click)="downloadQrCode(qr)">QR code seul</button>
+        </div>
+        <app-video-help video="reservation" [bike]="isBike" label="Ce que vit le client qui réserve" />
+      </figure>
+    }
+
+    <figure>
+      <figcaption>Le panneau de prix</figcaption>
+      <p>Vos prix TTC et votre taux horaire, à afficher à l'entrée et à l'accueil. Ils viennent de vos <a routerLink="/settings/garage" [queryParams]="{ onglet: 'tarifs' }">tarifs</a>.</p>
+      <div class="mp-row">
+        <a class="btn btn-secondary" routerLink="/ma-page/imprimer/prix">Imprimer le panneau</a>
+      </div>
+    </figure>
+  </div>
+  @if (changed) { <p class="mp-hint">Enregistrez avant d'imprimer : l'affiche reprend la dernière version enregistrée.</p> }
+</section>
 }

@@ -1,6 +1,8 @@
 package com.monpetitatelier.exception;
 
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.catalina.connector.ClientAbortException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -180,6 +182,15 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleUnreadableRequest(Exception ex, WebRequest request) {
         log.warn("[BAD_REQUEST] {} | path={}", ex.getClass().getSimpleName(), extractPath(request));
         return error(HttpStatus.BAD_REQUEST, "Requête invalide", request);
+    }
+
+    /**
+     * La personne a quitté la page avant la fin de la réponse : il n'y a plus personne à qui répondre, et
+     * ce n'est pas une panne. Compté comme une erreur 500, ce départ pouvait déclencher une fausse alerte.
+     */
+    @ExceptionHandler(ClientAbortException.class)
+    public void handleClientAbort(ClientAbortException ex, HttpServletResponse response) {
+        log.debug("[CLIENT_ABORT] {}", ex.getMessage());
     }
 
     @ExceptionHandler(Exception.class)

@@ -5,6 +5,9 @@
   display: flex;
   align-items: center;
   gap: 4px;
+
+  // Sur téléphone, les boutons d'en-tête se partagent la largeur : jamais moins que leur texte.
+  .btn { flex-shrink: 0; flex-basis: auto; }
 }
 
 .date-input {
